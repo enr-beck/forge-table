@@ -31,6 +31,8 @@ export interface ButtonsState {
   readonly okEnabled: boolean;
   readonly cancelEnabled: boolean;
   readonly focusOk: boolean;
+  /** OK pays the mana of something you are casting (Forge's Auto); see useAutoPay. */
+  readonly autoPay: boolean;
 }
 
 /**
@@ -288,6 +290,7 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
           okEnabled: message.okEnabled,
           cancelEnabled: message.cancelEnabled,
           focusOk: message.focusOk,
+          autoPay: message.autoPay,
         },
       };
     case "selection":

@@ -11,6 +11,7 @@ import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
 import { PhaseStopsPanel } from "./PhaseStopsPanel.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
+import { useAutoPay } from "./useAutoPay.ts";
 import { PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
 
 /**
@@ -89,6 +90,8 @@ export function GameTable({
     sendAction.current({ kind: "setPhaseStops", ownTurn: stops.ownTurn, opponentTurn: stops.opponentTurn });
   }, [stops]);
 
+  const autoPay = useAutoPay(buttons, act);
+
   return (
     <div className="table" ref={setTableElement}>
       {opponent && (
@@ -141,7 +144,7 @@ export function GameTable({
           yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
           onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
         />
-        <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
+        <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} autoPay={autoPay} />
       </aside>
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={game} />
     </div>

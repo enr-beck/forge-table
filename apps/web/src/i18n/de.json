@@ -141,6 +141,8 @@
   "stops.toggleOwn": "Stopp in deinem Zug: {phase}",
   "stops.toggleOpponent": "Stopp im Zug des Gegners: {phase}",
   "stops.hint": "Forge hält trotzdem an, wenn du etwas entscheiden musst oder etwas auf dem Stapel liegt.",
+  "settings.autoPay": "Mana automatisch zahlen",
+  "settings.autoPayHint": "Forge wählt das Mana für deine Zauber und Fähigkeiten und zahlt sofort. Aus: Du wirst jedes Mal gefragt. Freiwillige Kosten (z. B. Echo, „es sei denn, du zahlst“) und phyrexianisches Mana werden immer abgefragt.",
   "settings.cardImages": "Kartenbilder",
   "settings.cardImagesHint": "Kartenbilder anzeigen (von Scryfall, über das Gateway). Aus: Karten als Text.",
   "preview.label": "Kartenvorschau",

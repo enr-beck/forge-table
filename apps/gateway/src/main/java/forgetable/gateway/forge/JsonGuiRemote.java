@@ -14,12 +14,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.gamemodes.match.Selection;
+import forge.gamemodes.match.input.PaymentInfo;
 import forge.gamemodes.net.IRemote;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gamemodes.net.ProtocolMethod;
 import forge.gamemodes.net.event.GuiGameEvent;
 import forge.gamemodes.net.event.IdentifiableNetEvent;
 import forge.gamemodes.net.event.NetEvent;
+import forge.player.PlayerControllerHuman;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.ServerMessage;
@@ -97,7 +99,7 @@ public final class JsonGuiRemote implements IRemote {
             case updateButtons ->
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
                     out.send(new ServerMessage.Buttons((String) a[1], (String) a[2],
-                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5]));
+                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5], isOwnManaCost()));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
                     out.send(projector.selection((Selection) a[0]));
@@ -109,6 +111,12 @@ public final class JsonGuiRemote implements IRemote {
                 // Display-only calls without meaning for the protocol yet (overlays, highlights, ...).
             }
         }
+    }
+
+    /** Whether Forge's current prompt asks for the mana of something this player is casting. */
+    private boolean isOwnManaCost() {
+        return gui.getGameController() instanceof PlayerControllerHuman controller
+                && PaymentInfo.isOwnManaCost(controller.getInputQueue().getInput());
     }
 
     @Override

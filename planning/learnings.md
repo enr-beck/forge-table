@@ -78,6 +78,11 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Cause:** `core.autocrlf=true` on the owner's machine: the repo stores LF, the checkout used CRLF, and files written by tools with LF did not match.
 - **Fix:** `.gitattributes` with `* text=auto eol=lf` – LF in the repo and in every checkout, whatever `core.autocrlf` says. Existing CRLF files were checked out again once (delete, `git checkout -- <file>`). Check with `git ls-files --eol | awk '{print $2}' | sort | uniq -c` (only `w/lf` expected).
 
+## 2026-12-19 · Testing next to the owner's running dev servers
+- Maven in `apps/gateway` rebuilds `target/classes` under a running gateway: copy `apps/gateway` (`src`, `pom.xml`), `packages/protocol`, `decks` and `.env.example` to the scratchpad and run Maven there with `FT_FORGE_ASSETS_DIR` set to the real `vendor/forge/forge-gui`.
+- A second Vite dev server in the same project is refused (`vite:command-lock`): build with `npx vite build --outDir <scratchpad>/web` and serve it from a second gateway (`FT_PORT`, `FT_WEB_DIR`, `FT_ALLOWED_ORIGINS`).
+- German Windows: `netstat` prints "ABHÖREN", not "LISTEN"; find processes on a port with PowerShell `Get-NetTCPConnection`.
+
 ## 2026-12-18 · Hanging gateway tests
 - **Problem:** a vs-AI test hung for many minutes (game thread waiting for input, test bot waiting for a message that never came); `mvn test` only ended when the JVM was killed by hand.
 - **Cause:** the test bot reacted only to `buttons`; when Forge dropped a click without new buttons, or a request could not be answered, nobody moved. Only the 240 s game timeout would end it, per test.

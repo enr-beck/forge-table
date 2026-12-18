@@ -105,6 +105,7 @@ How to play:
 - When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
 - **Stops** (side bar): the dots set where Forge stops for you while the stack is empty, for your turn (*You*) and the opponent's (*Opp.*). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
 - **Pass until end of turn** (bottom right) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
+- **Auto mana usage** (bottom right, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Questions (mulligan, choices, numbers, ordering, damage split) open as dialogs.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.

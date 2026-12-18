@@ -16,11 +16,14 @@ export function PromptBar({
   buttons,
   onAction,
   onConcede,
+  autoPay = null,
 }: {
   prompt: PromptState | null;
   buttons: ButtonsState | null;
   onAction: (action: ClientAction) => void;
   onConcede: () => void;
+  /** The "auto mana usage" setting; null = no switch. */
+  autoPay?: { readonly on: boolean; readonly onChange: (on: boolean) => void } | null;
 }) {
   const t = useT();
   const okRef = useRef<HTMLButtonElement>(null);
@@ -70,6 +73,12 @@ export function PromptBar({
           </>
         )}
       </div>
+      {autoPay && (
+        <label className="setting" title={t("settings.autoPayHint")}>
+          <input type="checkbox" checked={autoPay.on} onChange={(e) => autoPay.onChange(e.target.checked)} />
+          <span>{t("settings.autoPay")}</span>
+        </label>
+      )}
       <div className="prompt-bar__extra">
         <button
           type="button"

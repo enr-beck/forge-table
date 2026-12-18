@@ -270,7 +270,7 @@ describe("GameTable drag to target", () => {
 
   it("forgets the dropped target as soon as you do something else", () => {
     const onAction = vi.fn<(a: ClientAction) => void>();
-    const buttons = { okLabel: "Auto", cancelLabel: "Cancel", okEnabled: true, cancelEnabled: true, focusOk: true };
+    const buttons = { okLabel: "Auto", cancelLabel: "Cancel", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false };
     const table = (selection: SelectionState) => (
       <GameTable game={fixtureState} prompt={null} buttons={buttons} selection={selection} onAction={onAction} onConcede={() => {}} />
     );

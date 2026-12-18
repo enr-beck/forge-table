@@ -41,7 +41,9 @@ public sealed interface ServerMessage {
     record Prompt(String text, Integer cardId) implements ServerMessage {
     }
 
-    record Buttons(String okLabel, String cancelLabel, boolean okEnabled, boolean cancelEnabled, boolean focusOk)
+    /** autoPay: OK is Forge's Auto button for the mana of a spell or ability the player is casting (see PaymentInfo). */
+    record Buttons(String okLabel, String cancelLabel, boolean okEnabled, boolean cancelEnabled, boolean focusOk,
+            boolean autoPay)
             implements ServerMessage {
     }
 

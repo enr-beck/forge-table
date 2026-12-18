@@ -237,6 +237,11 @@ export type ServerMessage =
       readonly okEnabled: boolean;
       readonly cancelEnabled: boolean;
       readonly focusOk: boolean;
+      /**
+       * OK is Forge's Auto button for the mana of a spell or ability the player is casting or activating.
+       * False for costs asked while something resolves (there Cancel = "do not pay") and for Phyrexian mana.
+       */
+      readonly autoPay: boolean;
     }
   /**
    * What the current prompt accepts and marks, from Forge's setSelection. Replaces the previous selection.

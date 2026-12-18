@@ -189,7 +189,8 @@
     "cancelLabel": "End Turn",
     "okEnabled": true,
     "cancelEnabled": true,
-    "focusOk": true
+    "focusOk": true,
+    "autoPay": false
   },
   {
     "type": "selection",
