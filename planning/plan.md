@@ -1,31 +1,31 @@
 # forge-table – Plan
 
 ## Vision
-Ein Browser-Client für die Forge-Engine, mit dem eine Freundesrunde online gegeneinander spielen kann – ohne Forge-Desktop zu installieren. Forge bleibt die einzige Quelle für Regeln; wir bauen nur eine dünne Übersetzungsschicht und eine Web-Oberfläche.
+A browser client for the Forge engine that lets a group of friends play each other online – without installing Forge desktop. Forge stays the only source of rules; we build a thin translation layer and a web UI.
 
-## Architektur
+## Architecture
 
 ```
-Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway, Java)  ──Java-Aufrufe──▶  Forge (vendor/forge)
+Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway, Java)  ──Java calls──▶  Forge (vendor/forge)
         ▲                                              │
-        └──────── packages/protocol (TS-Typen) ◀───────┘  forgetable.gateway.protocol (Java), Vertragstest
+        └──────── packages/protocol (TS types) ◀───────┘  forgetable.gateway.protocol (Java), contract test
 ```
 
-- **Forge** spricht mit jeder Oberfläche nur über `forge.gui.interfaces.IGuiGame`; menschliche Spieler steuert `PlayerControllerHuman`.
-- **Gateway:** pro menschlichem Spieler eine eigene `IGuiGame`-Implementierung nach dem Vorbild von `forge.gamemodes.net.server.RemoteClientGuiGame`. Sie übersetzt Aufrufe in JSON und wartet (mit Timeout) auf Antworten aus dem Browser – analog zu Forges `ReplyPool`. Anzeige-Zustand kommt aus `GameView`/`CardView`/`PlayerView`/`StackItemView`, gefiltert pro Spieler.
-- Forges eigener Netzwerkmodus (Netty + Java-Serialisierung) wird **nicht** genutzt, nur als Vorlage für die Liste der Aufrufe (`ProtocolMethod`).
-- **Kartenbilder:** Scryfall-API, mit Cache und unter Beachtung der Nutzungsrichtlinien (Rate-Limit, User-Agent).
-- **Headless-Start von Forge:** eigene schlanke `IGuiBase` (Vorbild: `forge-gui/tools/java/ForgeMatrixWriter.java`), Assets-Verzeichnis = `vendor/forge/forge-gui/`.
+- **Forge** talks to any UI only through `forge.gui.interfaces.IGuiGame`; human players are driven by `PlayerControllerHuman`, their clicks go back through `forge.interfaces.IGameController`.
+- **Gateway:** one `IGuiGame` per human player. We reuse Forge's own `ProtocolGuiGame` (it already packs every `IGuiGame` call into `ProtocolMethod` + arguments) and plug in our own transport (`IRemote`) that turns those calls into JSON and waits for the browser's reply. Game state is not taken from Forge's delta packets: since the gateway runs in the same process as the engine, it reads the live `GameView` and builds a filtered snapshot per player.
+- Forge's own network mode (Netty + Java serialization) is **not** used on the wire; it only serves as a model.
+- **Card images:** Scryfall API, cached, following its usage guidelines (rate limit, user agent).
+- **Headless Forge start:** own minimal `IGuiBase` (model: `forge-gui/tools/java/ForgeMatrixWriter.java`), assets directory = `vendor/forge/forge-gui/`.
 
-## Phasen-Index
+## Phase index
 
-| Nr. | Datei | Ziel | Status |
+| No. | File | Goal | Status |
 |---|---|---|---|
-| 001 | [phase-001-geruest.md](phase-001-geruest.md) | Monorepo, Submodul, Maven-Build der Forge-Module, JDK aus Forge, CI | abgeschlossen |
-| 002 | [phase-002-machbarkeit.md](phase-002-machbarkeit.md) | Headless KI gegen KI mit Decks aus Textlisten | abgeschlossen |
-| 003 | – | Gateway: `IGuiGame` über WebSocket; ein Mensch gegen KI, nur über JSON (Testkonsole) | offen |
-| 004 | – | Minimaler React-Client: Hand, Spielfeld, Stack, Leben, Hinweistext mit OK/Abbrechen, Auswahldialoge | offen |
-| 005 | – | Mensch gegen Mensch: Lobby mit Raumcode, Deck-Import als Textliste, Wiederverbinden, Playwright-Smoke-Test | offen |
-| 006+ | – | Feinschliff: Ziel-Pfeile, Kampfzuweisung, Mana-Bezahlung, Timer, Commander mit mehr Spielern | offen |
+| 001 | [phase-001-scaffold.md](phase-001-scaffold.md) | Monorepo, submodule, Maven build of Forge modules, JDK from Forge, CI | done |
+| 002 | [phase-002-feasibility.md](phase-002-feasibility.md) | Headless AI vs AI with decks from text lists | done |
+| 003 | [phase-003-gateway.md](phase-003-gateway.md) | Gateway: `IGuiGame` over WebSocket; one human vs AI, driven only via JSON (test console) | in progress |
+| 004 | – | Minimal React client: hand, battlefield, stack, life, prompt with OK/Cancel, choice dialogs | open |
+| 005 | – | Human vs human: lobby with room code, deck import as text list, reconnect, Playwright smoke test | open |
+| 006+ | – | Polish: target arrows, combat damage UI, mana payment, timers, Commander with more players | open |
 
-Phasen-Dateien ab 003 werden zu Beginn der jeweiligen Phase angelegt.
+Phase files from 004 on are created when the phase starts.
