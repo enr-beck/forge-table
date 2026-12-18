@@ -97,6 +97,23 @@ describe("Card faces", () => {
 });
 
 describe("large preview", () => {
+  it("closes when a clickable card is clicked (it may move away without a mouseleave)", () => {
+    vi.useFakeTimers();
+    const onClick = vi.fn();
+    const view = renderIn(
+      <CardImagesProvider enabled>
+        <Card card={bolt} onClick={onClick} />
+      </CardImagesProvider>,
+    );
+    const button = view.container.querySelector(".card")!;
+    fireEvent.mouseEnter(button);
+    act(() => void vi.advanceTimersByTime(PREVIEW_DELAY_MS));
+    expect(screen.queryByRole("tooltip")).toBeTruthy();
+    fireEvent.click(button);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
   it("opens after hovering a card and closes when the pointer leaves", () => {
     vi.useFakeTimers();
     const view = renderCard(bolt);

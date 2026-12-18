@@ -212,6 +212,15 @@
     ]
   },
   {
+    "type": "suggestLands",
+    "main": [
+      0,
+      1,
+      5,
+      8
+    ]
+  },
+  {
     "type": "chooseOpponent",
     "seat": 1
   },

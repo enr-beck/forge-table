@@ -6,7 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
-- Booster draft (phase 010): up to 8 seats, people and Forge AI drafters. One player opens a draft and shares its code; the host chooses set, seats and seed and starts. Picking in lockstep (packs move on when everyone has picked), seats bar with who is still picking, your picks below the pack. Afterwards a deck builder (pool → deck and sideboard, basic lands; Forge checks the 40-card minimum) and pairing: play an AI drafter at once, or a friend when you both choose each other; after the match back to the draft.
+- Booster draft (phase 010): up to 8 seats, people and Forge AI drafters. One player opens a draft and shares its code; the host chooses set, seats and seed and starts. Picking in lockstep (packs move on when everyone has picked), the pack sorted by rarity (rarest first), seats bar with who is still picking, your picks below the pack (copies of a card shown once with ×2, ×3 …). Afterwards a deck builder (pool → deck and sideboard, basic lands; Forge checks the 40-card minimum) and pairing: play an AI drafter at once, or a friend when you both choose each other; after the match back to the draft.
+- Deck builder: **Suggest lands** asks Forge for basic lands that match the mana costs of the chosen cards (Forge's own suggestion from its desktop deck editor). Protocol version 9: `suggestLands` / `suggestedLands`.
 - Reproducible drafts: the seed (16 hex digits, shown with a copy button) fixes the packs and every AI pick for the same set and seat count. **Download pick log** saves seed, set, seats and every pick as JSON; `mvn -q compile exec:exec@draft-replay -Ddraft.log=FILE` replays it and checks it pick by pick.
 - Draft seats survive a lost connection or reload; the host can let the AI pick for an absent player until they return. Optional pick timer.
 - Gateway settings `FT_DRAFT_DEFAULT_SET` (default `FDN`), `FT_DRAFT_DEFAULT_SEATS` (8), `FT_DRAFT_PICK_TIMER_SECONDS` (0 = off), `FT_MAX_DRAFTS` (4).
@@ -56,6 +57,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The web client's own *Undo* button. It duplicated Forge's second button, which reads *Undo (n)* exactly when Forge can undo (priority, undoable last action); at any other time the own button did nothing. The protocol action `undo` stays.
 
 ### Fixed
+- The large card preview stayed open when the clicked card moved away (in the deck builder, for example).
 - A target chosen by dragging a spell onto it could be taken over by the next spell played within 10 seconds, without asking. It is now forgotten with your next action.
 - Downloads of card images from Scryfall could follow each other faster than `FT_SCRYFALL_MIN_INTERVAL_MS` allows when several were waiting. The interval now always holds.
 - Clicks beside an open ability menu were carried out after the menu was cancelled (*OK* ended the phase, for example). They are now ignored.

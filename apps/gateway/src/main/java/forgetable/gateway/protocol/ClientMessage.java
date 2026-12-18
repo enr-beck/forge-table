@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ClientMessage.DraftPickMessage.class, name = "draftPick"),
         @JsonSubTypes.Type(value = ClientMessage.HandToAi.class, name = "handToAi"),
         @JsonSubTypes.Type(value = ClientMessage.SubmitDraftDeck.class, name = "submitDraftDeck"),
+        @JsonSubTypes.Type(value = ClientMessage.SuggestLands.class, name = "suggestLands"),
         @JsonSubTypes.Type(value = ClientMessage.ChooseOpponent.class, name = "chooseOpponent"),
 })
 public sealed interface ClientMessage {
@@ -94,6 +95,10 @@ public sealed interface ClientMessage {
 
     /** main = indices into the pool, lands = basic lands in WUBRG order (5 numbers). */
     record SubmitDraftDeck(List<Integer> main, List<Integer> lands) implements ClientMessage {
+    }
+
+    /** Which basic lands fit these pool cards? main = indices into the pool. Answered with SuggestedLands. */
+    record SuggestLands(List<Integer> main) implements ClientMessage {
     }
 
     /** seat null = no opponent chosen. */

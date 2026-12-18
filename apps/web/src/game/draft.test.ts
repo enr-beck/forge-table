@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DraftCard } from "@forge-table/protocol";
-import { deckCount, draftCardState, pickLogFileName, secondsLeft, sortedPoolIndices } from "./draft.ts";
+import { deckCount, draftCardState, pickLogFileName, secondsLeft, sortedPackIndices, sortedPoolIndices, stackCopies } from "./draft.ts";
 import { fixture } from "../test/fixtures.ts";
 
 const card = (name: string, colors: string): DraftCard => ({
@@ -26,6 +26,33 @@ describe("draft helpers", () => {
   it("sorts the pool by colour group, then name, keeping the gateway's indices", () => {
     const pool = [card("Zebra", "G"), card("Golem", ""), card("Angel", "W"), card("Gold", "WU"), card("Ant", "G")];
     expect(sortedPoolIndices(pool)).toEqual([2, 4, 0, 3, 1]);
+  });
+
+  it("puts lands at the end of the pool, after colourless cards", () => {
+    const land = (name: string, typeLine: string) => ({ ...card(name, ""), typeLine });
+    const pool = [land("Cave", "Land"), card("Golem", ""), land("Forest", "Basic Land - Forest"), card("Ant", "G")];
+    expect(sortedPoolIndices(pool)).toEqual([3, 1, 0, 2]);
+  });
+
+  it("sorts a pack by rarity, rarest first, then colour and name, keeping the gateway's indices", () => {
+    const rated = (name: string, colors: string, rarity: string) => ({ ...card(name, colors), rarity });
+    const pack = [
+      rated("Forest", "", "L"),
+      rated("Bear", "G", "C"),
+      rated("Odd", "W", "?"),
+      rated("Angel", "W", "C"),
+      rated("Trick", "U", "U"),
+      rated("Dragon", "R", "M"),
+      rated("Bonus", "B", "S"),
+      rated("Knight", "W", "R"),
+    ];
+    expect(sortedPackIndices(pack)).toEqual([5, 7, 6, 4, 3, 1, 0, 2]);
+  });
+
+  it("stacks copies of a card by name, keeping order and indices", () => {
+    const pool = [card("Bear", "G"), card("Ant", "G"), card("Bear", "G"), card("Bear", "G")];
+    expect(stackCopies(pool, [1, 0, 2, 3])).toEqual([[1], [0, 2, 3]]);
+    expect(stackCopies(pool, [3])).toEqual([[3]]);
   });
 
   it("counts deck cards and timer seconds", () => {

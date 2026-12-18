@@ -264,6 +264,9 @@ button.mana-symbol { cursor: pointer; }
 .draft__cards { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .draft__cards .card { width: 9rem; height: 12.6rem; font-size: 0.75rem; }
 .draft__cards--small .card { width: 6rem; height: 8.4rem; font-size: 0.62rem; }
+.card-stack { position: relative; }
+/* Number of copies: over the art, so name, text and (on images) the artist line stay readable. */
+.card-stack__count { position: absolute; right: 0.3rem; top: 16%; padding: 0.05rem 0.4rem; border-radius: 0.3rem; background: var(--color-accent); color: var(--color-accent-text); font-size: 0.95rem; font-weight: 700; pointer-events: none; }
 .draft__waiting { padding: 1rem; background: var(--color-surface-raised); border-radius: 0.3rem; }
 .deck-builder__lands { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; margin-top: 0.6rem; }
 .deck-builder__land { width: 4rem; }

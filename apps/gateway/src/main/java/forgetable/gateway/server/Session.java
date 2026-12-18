@@ -221,6 +221,8 @@ public final class Session {
             requireDraft().handToAi(requireDraftSeat(), m.seat());
         } else if (message instanceof ClientMessage.SubmitDraftDeck m) {
             send(requireDraft().submitDeck(requireDraftSeat(), m.main(), m.lands()));
+        } else if (message instanceof ClientMessage.SuggestLands m) {
+            send(requireDraft().suggestLands(requireDraftSeat(), m.main()));
         } else if (message instanceof ClientMessage.ChooseOpponent m) {
             requireDraft().chooseOpponent(requireDraftSeat(), m.seat());
         } else if (message instanceof ClientMessage.LeaveDraft) {

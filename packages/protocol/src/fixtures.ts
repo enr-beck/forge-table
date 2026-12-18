@@ -332,6 +332,7 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "draftPack", step: 4, round: 1, pick: 4, cards: [draftBear, draftWalker], secondsLeft: 45 },
   { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null },
   { type: "draftPool", cards: [draftWalker, draftBear] },
+  { type: "suggestedLands", lands: [0, 0, 8, 0, 9] },
   {
     type: "draftLog",
     log: {
@@ -386,6 +387,7 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "draftPick", step: 4, index: 1 },
   { type: "handToAi", seat: 2 },
   { type: "submitDraftDeck", main: [0, 1, 5, 8], lands: [0, 0, 8, 0, 9] },
+  { type: "suggestLands", main: [0, 1, 5, 8] },
   { type: "chooseOpponent", seat: 1 },
   { type: "chooseOpponent", seat: null },
 ];

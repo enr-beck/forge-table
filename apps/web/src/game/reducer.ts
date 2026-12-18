@@ -113,6 +113,8 @@ export interface DraftState {
   readonly pack: DraftPackState | null;
   readonly pool: readonly DraftCard[];
   readonly log: DraftLog | null;
+  /** Forge's last answer to suggestLands; a new object for every answer. */
+  readonly suggestedLands: { readonly lands: readonly number[] } | null;
 }
 
 /** Why the seat is gone: token no longer valid, opened in another window, or room removed. */
@@ -374,7 +376,7 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
         draft:
           state.draft?.seat === message.seat && state.draft.info?.code === message.code
             ? state.draft
-            : { seat: message.seat, info: null, pack: null, pool: [], log: null },
+            : { seat: message.seat, info: null, pack: null, pool: [], log: null, suggestedLands: null },
       };
     case "draft": {
       const { type: _type, ...info } = message;
@@ -386,6 +388,8 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
     }
     case "draftPool":
       return updateDraft(state, (d) => ({ ...d, pool: message.cards }));
+    case "suggestedLands":
+      return updateDraft(state, (d) => ({ ...d, suggestedLands: { lands: message.lands } }));
     case "draftLog":
       return updateDraft(state, (d) => ({ ...d, log: message.log }));
   }

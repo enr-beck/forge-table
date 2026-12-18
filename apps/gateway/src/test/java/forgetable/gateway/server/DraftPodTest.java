@@ -17,6 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import forge.card.mana.ManaCostShard;
 import forge.item.PaperCard;
 import forgetable.gateway.Config;
 import forgetable.gateway.draft.DraftEngine;
@@ -337,6 +338,27 @@ class DraftPodTest {
         for (int i = 0; i < 23; i++) {
             main.add(i);
         }
+        // Forge's land suggestion fills the deck up to 40, with lands only for colours in the mana costs.
+        alex.send(new ClientMessage.SuggestLands(main));
+        List<Integer> lands = alex.browser.last(ServerMessage.SuggestedLands.class).lands();
+        assertEquals(5, lands.size());
+        assertTrue(lands.stream().mapToInt(Integer::intValue).sum() >= 17, "fills up to 40: " + lands);
+        ManaCostShard[] colors = {ManaCostShard.WHITE, ManaCostShard.BLUE, ManaCostShard.BLACK, ManaCostShard.RED,
+                ManaCostShard.GREEN};
+        for (int c = 0; c < colors.length; c++) {
+            int symbols = 0;
+            for (int i : main) {
+                symbols += engine.pool(0).get(i).getRules().getManaCost().getShardCount(colors[c]);
+            }
+            assertEquals(symbols > 0, lands.get(c) > 0, colors[c] + " in " + lands);
+        }
+        alex.send(new ClientMessage.SubmitDraftDeck(main, lands));
+        assertTrue(alex.browser.last(ServerMessage.DeckResult.class).ok());
+        int answers = sam.browser.all(ServerMessage.SuggestedLands.class).size();
+        assertEquals(0, answers, "only the player who asked gets the answer");
+        alex.send(new ClientMessage.SuggestLands(List.of(0, 999)));
+        assertEquals("bad_deck", alex.browser.lastErrorCode());
+
         alex.send(new ClientMessage.SubmitDraftDeck(main, List.of(3, 3, 3, 4, 4)));
         ServerMessage.DeckResult ok = alex.browser.last(ServerMessage.DeckResult.class);
         assertTrue(ok.ok(), ok.text());

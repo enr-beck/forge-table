@@ -147,7 +147,11 @@ export function Card({
         data-card-id={card.id}
         data-ref={`card:${card.id}`}
         data-mark={mark ?? undefined}
-        onClick={() => onClick(card)}
+        onClick={() => {
+          // The click may take the card away; then no mouseleave comes and the preview would stay open.
+          images.preview(null);
+          onClick(card);
+        }}
         {...preview}
         draggable={drag ? true : undefined}
         onDragStart={

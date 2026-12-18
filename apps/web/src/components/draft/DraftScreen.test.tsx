@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ClientMessage } from "@forge-table/protocol";
 import { DraftScreen } from "./DraftScreen.tsx";
 import type { DraftInfo, DraftState } from "../../game/reducer.ts";
+import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 import { renderIn } from "../../test/render.tsx";
 import { fixture, serverMessages } from "../../test/fixtures.ts";
 
@@ -22,7 +23,7 @@ function info(phase: "lobby" | "drafting" | "building", host = 0): DraftInfo {
 }
 
 function draftState(seat: number, phase: "lobby" | "drafting" | "building", extra: Partial<DraftState> = {}): DraftState {
-  return { seat, info: info(phase), pack: null, pool, log: null, ...extra };
+  return { seat, info: info(phase), pack: null, pool, log: null, suggestedLands: null, ...extra };
 }
 
 function renderDraft(draft: DraftState) {
@@ -67,6 +68,9 @@ describe("DraftScreen", () => {
     const sent = renderDraft(draftState(2, "drafting", { pack: { ...pack, receivedAt: Date.now() } }));
     expect(screen.getByText("Pack 1 of 3 · pick 4")).toBeTruthy();
     expect(screen.getByRole("timer").textContent).toBe("45 s left");
+    // the mythic comes first on screen, but is picked by its place in the gateway's pack (index 1)
+    const shown = within(screen.getByRole("region", { name: "Your pack" })).getAllByRole("button");
+    expect(shown[0]).toBe(screen.getByRole("button", { name: "Liliana, Dreadhorde General" }));
     fireEvent.click(screen.getByRole("button", { name: "Liliana, Dreadhorde General" }));
     expect(sent.at(-1)).toEqual({ type: "draftPick", step: 4, index: 1 });
     // after the click the pack is gone until the gateway sends the next one
@@ -97,6 +101,50 @@ describe("DraftScreen", () => {
     // Sam (seat 2) has no deck yet in the fixture: Play is disabled; Alex wants to play Sam.
     expect(screen.getByText("wants to play you")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Accept" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("shows copies of a card once with a count and moves one copy per click", () => {
+    const bear = pool[1]!;
+    const sent = renderDraft(draftState(2, "building", { pool: [bear, bear, bear] }));
+    const region = (name: string) => within(screen.getByRole("region", { name }));
+    expect(region("Sideboard").getAllByRole("button")).toHaveLength(1);
+    expect(region("Sideboard").getByText("×3")).toBeTruthy();
+    fireEvent.click(region("Sideboard").getByRole("button", { name: "Grizzly Bears" }));
+    expect(region("Sideboard").getByText("×2")).toBeTruthy();
+    expect(region("Deck").getByRole("button", { name: "Grizzly Bears" })).toBeTruthy();
+    expect(region("Deck").queryByText(/×/)).toBeNull(); // a single copy has no count
+    fireEvent.click(region("Sideboard").getByRole("button", { name: "Grizzly Bears" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this deck" }));
+    expect(sent.at(-1)).toEqual({ type: "submitDraftDeck", main: [0, 1], lands: [0, 0, 0, 0, 0] });
+  });
+
+  it("fills in Forge's land suggestion once per click", () => {
+    const sent: ClientMessage[] = [];
+    const screenFor = (suggestedLands: DraftState["suggestedLands"]) => (
+      <LocaleProvider value="en">
+        <DraftScreen
+          draft={draftState(2, "building", { suggestedLands })}
+          sets={null}
+          deckResult={null}
+          onSend={(m) => void sent.push(m)}
+          onLeave={() => {}}
+        />
+      </LocaleProvider>
+    );
+    const forest = () => (screen.getByRole("spinbutton", { name: "Forest" }) as HTMLInputElement).value;
+    // an answer from before this screen was opened (e.g. after a match) changes nothing
+    const view = render(screenFor({ lands: [9, 9, 9, 9, 9] }));
+    expect(forest()).toBe("0");
+    const suggest = screen.getByRole("button", { name: "Suggest lands" }) as HTMLButtonElement;
+    expect(suggest.disabled).toBe(true); // no cards in the deck yet
+    fireEvent.click(screen.getByRole("button", { name: "Grizzly Bears" }));
+    fireEvent.click(suggest);
+    expect(sent.at(-1)).toEqual({ type: "suggestLands", main: [1] });
+    view.rerender(screenFor({ lands: [0, 0, 8, 0, 9] }));
+    expect(forest()).toBe("9");
+    expect(screen.getByText("Deck (18 cards)")).toBeTruthy();
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Forest" }), { target: { value: "7" } });
+    expect(forest()).toBe("7");
   });
 
   it("chooses an opponent once the deck is accepted", () => {

@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ServerMessage.Draft.class, name = "draft"),
         @JsonSubTypes.Type(value = ServerMessage.DraftPack.class, name = "draftPack"),
         @JsonSubTypes.Type(value = ServerMessage.DraftPool.class, name = "draftPool"),
+        @JsonSubTypes.Type(value = ServerMessage.SuggestedLands.class, name = "suggestedLands"),
         @JsonSubTypes.Type(value = ServerMessage.DraftLogMessage.class, name = "draftLog"),
 })
 public sealed interface ServerMessage {
@@ -104,6 +105,10 @@ public sealed interface ServerMessage {
 
     /** The seat's picks in order, only ever sent to that seat. */
     record DraftPool(List<DraftCard> cards) implements ServerMessage {
+    }
+
+    /** Forge's suggestion: number of each basic land in WUBRG order. */
+    record SuggestedLands(List<Integer> lands) implements ServerMessage {
     }
 
     /** JSON type "draftLog" (the name DraftLog is taken by the log itself). */

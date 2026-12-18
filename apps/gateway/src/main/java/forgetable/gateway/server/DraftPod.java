@@ -3,15 +3,18 @@ package forgetable.gateway.server;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 import forge.card.CardEdition;
+import forge.card.mana.ManaCostShard;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
 import forge.deck.DeckSection;
+import forge.deck.DeckgenUtil;
 import forge.item.PaperCard;
 import forge.model.FModel;
 import forgetable.gateway.draft.DraftCards;
@@ -238,14 +241,8 @@ final class DraftPod {
         if (main == null || lands == null || lands.size() != BASIC_LANDS.size()) {
             throw new RoomException("bad_message", "main and five land counts are required.");
         }
-        Set<Integer> used = new HashSet<>();
         Deck deck = new Deck(seat.name);
-        for (Integer i : main) {
-            if (i == null || i < 0 || i >= pool.size() || !used.add(i)) {
-                throw new RoomException("bad_deck", "The deck names a card that is not in your pool.");
-            }
-            deck.getMain().add(pool.get(i));
-        }
+        Set<Integer> used = addPoolCards(deck, pool, main);
         for (int i = 0; i < pool.size(); i++) {
             if (!used.contains(i)) {
                 deck.getOrCreate(DeckSection.Sideboard).add(pool.get(i));
@@ -272,6 +269,32 @@ final class DraftPod {
         seat.deck = deck;
         broadcast();
         return new ServerMessage.DeckResult(true, count, null);
+    }
+
+    /** Forge's suggestion for the basic lands of a deck with these pool cards, as in its desktop deck editor. */
+    synchronized ServerMessage.SuggestedLands suggestLands(DraftSeat seat, List<Integer> main) {
+        requirePhase(Phase.BUILDING, "Decks are built after the draft.");
+        if (main == null) {
+            throw new RoomException("bad_message", "main is required.");
+        }
+        Deck deck = new Deck(seat.name);
+        addPoolCards(deck, engine.pool(seat.index), main);
+        Map<ManaCostShard, Integer> lands = DeckgenUtil.suggestBasicLandCount(deck);
+        return new ServerMessage.SuggestedLands(List.of( // same order as BASIC_LANDS
+                lands.get(ManaCostShard.WHITE), lands.get(ManaCostShard.BLUE), lands.get(ManaCostShard.BLACK),
+                lands.get(ManaCostShard.RED), lands.get(ManaCostShard.GREEN)));
+    }
+
+    /** Puts the pool cards with these indices into the main deck; returns the indices, each allowed once. */
+    private static Set<Integer> addPoolCards(Deck deck, List<PaperCard> pool, List<Integer> main) {
+        Set<Integer> used = new HashSet<>();
+        for (Integer i : main) {
+            if (i == null || i < 0 || i >= pool.size() || !used.add(i)) {
+                throw new RoomException("bad_deck", "The deck names a card that is not in your pool.");
+            }
+            deck.getMain().add(pool.get(i));
+        }
+        return used;
     }
 
     /**

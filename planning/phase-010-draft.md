@@ -39,6 +39,8 @@ Out of scope: sealed, cubes and custom drafts, Conspiracy-style "draft matters" 
 - 2026-12-18: Web done; Vitest 140/140. Browser check against a local gateway (temporary Playwright script, not committed): lobby, settings, 3-seat draft to the end, deck of 40, match against the AI drafter starts; no page errors. Fixed: Forge's oracle texts contain `\\n` literally, `DraftCards` turns them into line breaks.
 
 - 2026-12-18: Smoke test needed `exact: true` on the room's *Join* button (the start page now also has *Join draft*). CI green on `phase-010-draft` (run 50402858083): gateway, AI vs AI, web and Playwright. Phase done; PR against `main` opened, not merged.
+- 2026-12-18: Pack sorted by rarity, rarest first, then colour and name (owner, after trying it). Display only: a pick still names the index in the gateway's pack. Your picks and the deck builder stay sorted by colour, with lands at the end and copies of a card shown once with a count (`CardStacks`; a click moves one copy).
+- 2026-12-18: **Suggest lands** in the deck builder (owner): `DraftPod.suggestLands` passes the chosen cards to Forge's `DeckgenUtil.suggestBasicLandCount`; protocol 9 (`suggestLands` / `suggestedLands`). Forge's limits: hybrid mana is not counted, colours of picked nonbasic lands neither, and from 30 nonland cards on it fills up to 60.
 
 ## Open items
 - Replay in the browser (watch a past draft pick by pick) – today replay is the `exec:exec@draft-replay` command.

@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
-import { deckCount, draftCardState, LAND_COLORS, pickLogFileName, pickLogJson, sortedPoolIndices } from "../../game/draft.ts";
+import { deckCount, LAND_COLORS, pickLogFileName, pickLogJson, sortedPoolIndices } from "../../game/draft.ts";
 import { readStored, writeStored } from "../../net/storage.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
-import { Card } from "../Card.tsx";
+import { CardStacks } from "./CardStacks.tsx";
 import { CopyValue } from "./DraftScreen.tsx";
 
 interface DeckDraft {
@@ -66,6 +66,20 @@ export function DeckBuilder({
   const setLand = (c: number, n: number) =>
     setDeck((d) => ({ ...d, lands: d.lands.map((v, i) => (i === c ? Math.max(0, Math.min(40, n)) : v)) }));
 
+  // Forge's suggestion fills the land fields once per click; an old answer must not undo later changes
+  // (this screen opens again after every match).
+  const askedForLands = useRef(false);
+  const suggestLands = () => {
+    askedForLands.current = true;
+    onSend({ type: "suggestLands", main: [...main] });
+  };
+  const suggested = draft.suggestedLands;
+  useEffect(() => {
+    if (suggested === null || !askedForLands.current) return;
+    askedForLands.current = false;
+    setDeck((d) => ({ ...d, lands: suggested.lands }));
+  }, [suggested]);
+
   const download = () => {
     if (!draft.log) return;
     const url = URL.createObjectURL(new Blob([pickLogJson(draft.log)], { type: "application/json" }));
@@ -90,14 +104,7 @@ export function DeckBuilder({
       <section aria-label={t("draft.main")}>
         <h3>{t("draft.mainCount", { n: count })}</h3>
         <p className="muted">{t("draft.buildHint")}</p>
-        <div className="draft__cards draft__cards--small">
-          {sorted
-            .filter((i) => main.has(i))
-            .map((i) => {
-              const card = pool[i];
-              return card ? <Card key={i} card={draftCardState(card, i)} printed compact onClick={() => toggle(i)} /> : null;
-            })}
-        </div>
+        <CardStacks pool={pool} indices={sorted.filter((i) => main.has(i))} onClick={toggle} />
         <div className="deck-builder__lands">
           {LAND_COLORS.map((c, ci) => (
             <label key={c} className="field field--inline">
@@ -112,19 +119,15 @@ export function DeckBuilder({
               />
             </label>
           ))}
+          <button type="button" className="button" disabled={main.size === 0} title={t("draft.suggestLandsHint")} onClick={suggestLands}>
+            {t("draft.suggestLands")}
+          </button>
         </div>
       </section>
 
       <section aria-label={t("draft.sideboard")}>
         <h3>{t("draft.sideboardCount", { n: pool.length - main.size })}</h3>
-        <div className="draft__cards draft__cards--small">
-          {sorted
-            .filter((i) => !main.has(i))
-            .map((i) => {
-              const card = pool[i];
-              return card ? <Card key={i} card={draftCardState(card, i)} printed compact onClick={() => toggle(i)} /> : null;
-            })}
-        </div>
+        <CardStacks pool={pool} indices={sorted.filter((i) => !main.has(i))} onClick={toggle} />
       </section>
 
       <div className="lobby__buttons">

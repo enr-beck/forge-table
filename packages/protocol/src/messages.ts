@@ -302,6 +302,8 @@ export type ServerMessage =
     }
   /** Your picks so far, in pick order (only ever sent to their seat). Deck building refers to these indices. */
   | { readonly type: "draftPool"; readonly cards: readonly DraftCard[] }
+  /** Answer to suggestLands: Forge's number of each basic land, in the order of submitDraftDeck.lands. */
+  | { readonly type: "suggestedLands"; readonly lands: readonly number[] }
   /** The pick log, sent to everyone when the draft is over. */
   | { readonly type: "draftLog"; readonly log: DraftLog };
 
@@ -396,6 +398,7 @@ export const SERVER_MESSAGE_TYPES = [
   "draft",
   "draftPack",
   "draftPool",
+  "suggestedLands",
   "draftLog",
   "state",
   "prompt",
@@ -480,6 +483,8 @@ export type ClientMessage =
    * order (Plains, Island, Swamp, Mountain, Forest). The rest of the pool is the sideboard. Answer: deckResult.
    */
   | { readonly type: "submitDraftDeck"; readonly main: readonly number[]; readonly lands: readonly number[] }
+  /** Asks Forge which basic lands fit these pool cards (indices into draftPool). Answer: suggestedLands. */
+  | { readonly type: "suggestLands"; readonly main: readonly number[] }
   /** Building only: the seat to play against (null = none). AI seats start a match at once. */
   | { readonly type: "chooseOpponent"; readonly seat: number | null };
 
@@ -503,6 +508,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "draftPick",
   "handToAi",
   "submitDraftDeck",
+  "suggestLands",
   "chooseOpponent",
 ] as const;
 

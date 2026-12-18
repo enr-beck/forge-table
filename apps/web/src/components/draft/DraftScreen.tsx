@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import type { ClientMessage, DraftCard, DraftSeatState, DraftSet } from "@forge-table/protocol";
 import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
-import { draftCardState, secondsLeft, sortedPoolIndices } from "../../game/draft.ts";
+import { draftCardState, secondsLeft, sortedPackIndices, sortedPoolIndices } from "../../game/draft.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { CardStacks } from "./CardStacks.tsx";
 import { DeckBuilder } from "./DeckBuilder.tsx";
 
 export interface DraftScreenProps {
@@ -229,17 +230,20 @@ function DraftPicking({
           <>
             <p className="muted">{t("draft.pickHint")}</p>
             <div className="draft__cards">
-              {pack.cards.map((card, i) => (
-                <Card
-                  key={`${pack.step}-${i}`}
-                  card={draftCardState(card, i)}
-                  printed
-                  onClick={() => {
-                    setPickedStep(pack.step);
-                    onSend({ type: "draftPick", step: pack.step, index: i });
-                  }}
-                />
-              ))}
+              {sortedPackIndices(pack.cards).map((i) => {
+                const card = pack.cards[i];
+                return card ? (
+                  <Card
+                    key={`${pack.step}-${i}`}
+                    card={draftCardState(card, i)}
+                    printed
+                    onClick={() => {
+                      setPickedStep(pack.step);
+                      onSend({ type: "draftPick", step: pack.step, index: i });
+                    }}
+                  />
+                ) : null;
+              })}
             </div>
           </>
         ) : (
@@ -307,12 +311,7 @@ export function PoolView({ pool }: { pool: readonly DraftCard[] }) {
   return (
     <section className="draft__pool" aria-label={t("draft.pool")}>
       <h3>{t("draft.poolCount", { n: pool.length })}</h3>
-      <div className="draft__cards draft__cards--small">
-        {sortedPoolIndices(pool).map((i) => {
-          const card = pool[i];
-          return card ? <Card key={i} card={draftCardState(card, i)} printed compact /> : null;
-        })}
-      </div>
+      <CardStacks pool={pool} indices={sortedPoolIndices(pool)} />
     </section>
   );
 }

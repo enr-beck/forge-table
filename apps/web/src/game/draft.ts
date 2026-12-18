@@ -41,14 +41,15 @@ function wholeNumber(value: string | null): number | null {
   return value !== null && /^-?\d+$/.test(value) ? Number(value) : null;
 }
 
-/** Group order for showing a pool: the colours Forge reports, mono-coloured first, then multicoloured, then colourless. */
-function colorGroup(colors: string): number {
+/** Group order for showing a pool: the colours Forge reports, mono-coloured first, then multicoloured, then colourless, lands last. */
+function displayGroup({ colors, typeLine }: DraftCard): number {
+  if (/\bLand\b/.test(typeLine)) return 8;
   if (colors.length === 0) return 7;
   if (colors.length > 1) return 6;
   return LAND_COLORS.indexOf(colors as LandColor) + 1;
 }
 
-/** Pool indices sorted for display: by colour group, then by name. The indices themselves stay as the gateway sent them. */
+/** Pool indices sorted for display: by colour group (lands last), then by name. The indices themselves stay as the gateway sent them. */
 export function sortedPoolIndices(pool: readonly DraftCard[]): number[] {
   return pool
     .map((_, i) => i)
@@ -56,8 +57,33 @@ export function sortedPoolIndices(pool: readonly DraftCard[]): number[] {
       const ca = pool[a];
       const cb = pool[b];
       if (!ca || !cb) return 0;
-      return colorGroup(ca.colors) - colorGroup(cb.colors) || ca.name.localeCompare(cb.name) || a - b;
+      return displayGroup(ca) - displayGroup(cb) || ca.name.localeCompare(cb.name) || a - b;
     });
+}
+
+/** Groups pool indices by card name (copies may have different art), in the order the names first appear. */
+export function stackCopies(pool: readonly DraftCard[], indices: readonly number[]): number[][] {
+  const byName = new Map<string, number[]>();
+  for (const i of indices) {
+    const name = pool[i]?.name;
+    if (name === undefined) continue;
+    const copies = byName.get(name);
+    if (copies) copies.push(i);
+    else byName.set(name, [i]);
+  }
+  return [...byName.values()];
+}
+
+/** Forge's rarity letters, rarest first: mythic, rare, special (bonus cards), uncommon, common, basic land. */
+const RARITY_ORDER = "MRSUCL";
+
+/** Pack indices sorted for display: rarest first, then like the pool. A pick still sends the gateway's index. */
+export function sortedPackIndices(cards: readonly DraftCard[]): number[] {
+  const rank = (i: number) => {
+    const at = RARITY_ORDER.indexOf(cards[i]?.rarity ?? "?");
+    return at === -1 ? RARITY_ORDER.length : at; // token or unknown: last
+  };
+  return sortedPoolIndices(cards).sort((a, b) => rank(a) - rank(b)); // sort keeps the order of equal cards
 }
 
 /** Cards in the deck: chosen pool cards plus basic lands. Only a count for display; the gateway checks the deck. */
