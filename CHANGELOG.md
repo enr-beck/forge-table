@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Start page: a *sample deck* dropdown above your deck list and above the AI deck list offers every `decks/*.txt` file. Picking one replaces the list, which stays editable; the browser still remembers your last deck.
+- 26 sample decks `decks/standard-*.txt`: one Standard best-of-one list per colour combination (metagame of December 2026, source link in each file).
 - Fewer clicks at the table (phase 008): drag a playable hand card onto your battlefield to play it, or onto a card or a player to play it with that target (sent only if Forge then offers exactly that target, otherwise Forge's normal target prompt stays). Clicking still works everywhere.
 - When Forge asks which ability of a card to play (land or cycling, MDFC side, adventure …), the options open as a small menu right at the card instead of a dialog.
 - Phase stops: a panel in the side bar sets where Forge stops for you with an empty stack, per phase for your turn and the opponent's. Default: your own main phases only; stored in the browser. Forge still stops whenever you must decide something or the stack is not empty. New button *Pass until end of turn*.

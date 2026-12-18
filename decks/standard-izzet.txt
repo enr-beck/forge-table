@@ -1,0 +1,36 @@
+# Izzet - Standard BO1, 1.54% of the meta, 18 wins / 13 losses (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/izzet-1439004
+4 Flashback
+4 Opt
+3 Into the Flood Maw
+2 Consult the Star Charts
+2 Long River's Pull
+3 Spell Pierce
+2 Spell Snare
+2 Torch the Tower
+2 Burst Lightning
+1 Fire Magic
+1 Sear
+1 Traumatic Critique
+4 Sleight of Hand
+4 Anthropological Mission
+3 Ral, Crackling Wit
+6 Island
+4 Riverpyre Verge
+4 Spirebluff Canal
+4 Steam Vents
+2 Great Hall of the Biblioplex
+1 Multiversal Passage
+1 Stormcarved Coast
+
+Sideboard
+3 Bothersome Noisemaker
+2 Annul
+2 Essence Burn
+2 Stock Up
+1 Fire Magic
+1 Flashfreeze
+1 Ghost Vacuum
+1 Impractical Joke
+1 Spell Snare
+1 Petrified Hamlet

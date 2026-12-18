@@ -1,0 +1,25 @@
+# Jund - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/jund-1442679
+3 Ajani Unrelenting
+3 Chandra, Torch of Defiance
+2 Garruk, Curse Breaker
+2 Garruk, Veiled Butcher
+1 Liliana, Dreadhorde General
+3 Professor Dellian Fel
+3 Day of Black Sun
+2 Duress
+3 Requiting Hex
+2 Vraska's Final Mercy
+2 Way of the Paradox
+3 Way of the Pyromancer
+2 Feed the Swarm
+4 Sanctum Lurker
+2 Simulacrum Shaper
+4 Blazemire Verge
+4 Blood Crypt
+2 Forest
+1 Mountain
+4 Multiversal Passage
+4 Overgrown Tomb
+1 Swamp
+4 Wastewood Verge

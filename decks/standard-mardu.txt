@@ -1,0 +1,32 @@
+# Mardu - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/mardu-1441983
+1 Ajani, Outland Chaperone
+1 Ashiok, Wicked Manipulator
+1 Chandra, Flameshaper
+2 Elspeth, Storm Slayer
+1 Kaya, Spirits' Justice
+1 Liliana, Dreadhorde General
+1 Quintorius Kand
+1 Ajani Unrelenting
+3 Caretaker's Talent
+3 Day of Judgment
+3 Improvisation Capstone
+3 Inevitable Defeat
+2 Kinbinding
+3 Requiting Hex
+4 Soul Search
+2 Strategic Betrayal
+1 The Soul Stone
+2 Authority of the Consuls
+2 Blazemire Verge
+2 Bleachbone Verge
+3 Blood Crypt
+2 Fountainport
+3 Godless Shrine
+4 Nomad Outpost
+1 Plains
+2 Sacred Foundry
+2 Shattered Sanctum
+2 Sunbillow Verge
+2 Sundown Pass
+1 Swamp

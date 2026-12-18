@@ -1,0 +1,53 @@
+# Sultai - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/sultai-1442840
+2 The Soul Stone
+4 Ancient Cornucopia
+2 The Holodeck
+2 Requiting Hex
+2 Intimidation Tactics
+2 Strategic Betrayal
+2 Maelstrom Pulse
+1 Deadly Cover-Up
+2 Innkeeper's Talent
+2 Doubling Season
+3 Kotis, the Fangkeeper
+2 Ouroboroid
+2 Overlord of the Hauntwoods
+1 The Theorist, Jace Beleren
+1 Garruk, Curse Breaker
+2 Garruk, Veiled Butcher
+1 Vivien Reid
+1 Liliana, Dreadhorde General
+2 Forest
+2 Island
+2 Swamp
+1 Ba Sing Se
+3 Breeding Pool
+2 Watery Grave
+2 Overgrown Tomb
+2 Opulent Palace
+1 Restless Cottage
+2 Gloomlake Verge
+2 Wastewood Verge
+1 Willowrush Verge
+1 Mistrise Village
+1 Multiversal Passage
+1 Artificial Anomaly
+1 Gaseous Anomaly
+
+Sideboard
+1 Soul-Guide Lantern
+1 Doubling Season
+1 The Rise of Sozin
+1 Torpor Orb
+1 The Ooze
+1 Sin, Spira's Punishment
+1 Muldrotha, the Gravetide
+1 Armus, Skin of Evil
+1 Valgavoth, Terror Eater
+1 The Theorist, Jace Beleren
+1 Garruk, Curse Breaker
+1 Garruk, Veiled Butcher
+1 Vivien Reid
+1 Liliana, Dreadhorde General
+1 Ugin, Eye of the Storms

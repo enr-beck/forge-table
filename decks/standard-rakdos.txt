@@ -1,0 +1,21 @@
+# Rakdos - Standard BO1, 1.93% of the meta, 20 wins / 11 losses (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/rakdos-1443309
+3 Burst Lightning
+3 Stingerquill Charm
+4 Iridescent Vinelasher
+2 Ravine Raider
+4 Flamecache Gecko
+4 Hired Claw
+1 Valley Flamecaller
+4 Fireglass Mentor
+4 Gev, Scaled Scorch
+2 Gastal Thrillseeker
+4 Master of Barbs
+3 Ingris Stingerquill
+5 Swamp
+7 Mountain
+4 Blood Crypt
+2 Rockface Village
+1 Blazemire Verge
+1 Multiversal Passage
+2 Starting Town

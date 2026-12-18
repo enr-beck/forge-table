@@ -1,0 +1,27 @@
+# Esper - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/esper-1442191
+4 Nurturing Pixie
+4 Spyglass Siren
+4 Fear of Isolation
+4 Sunpearl Kirin
+2 Novice Inspector
+4 Cosmogrand Zenith
+4 Momentum Breaker
+4 Nowhere to Run
+4 Cryogen Relic
+3 Shoot the Sheriff
+2 Airbender Ascension
+1 Island
+1 Swamp
+3 Godless Shrine
+4 Watery Grave
+2 Starting Town
+2 Concealed Courtyard
+2 Restless Anchorage
+3 Floodfarm Verge
+3 Gloomlake Verge
+
+Sideboard
+1 Break the Spell
+1 Grim Bauble
+1 Rest in Peace

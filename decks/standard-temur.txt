@@ -1,0 +1,34 @@
+# Temur - Standard BO1, 0.77% of the meta, 111 wins / 75 losses (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/temur-1442669
+4 Omniscience
+3 Spell Snare
+2 Lost in the Maze
+2 Into the Flood Maw
+4 Stock Up
+3 Dispelling Exhale
+2 Roiling Dragonstorm
+4 Consult the Star Charts
+4 Kona, Rescue Beastie
+4 Marang River Regent
+3 Formidable Speaker
+1 North Wind Avatar
+4 Island
+4 Breeding Pool
+4 Cavern of Souls
+4 Willowrush Verge
+4 Evendo, Waking Haven
+4 Uthros, Titanic Godcore
+
+Sideboard
+1 Weftwalking
+1 Soul-Guide Lantern
+1 Lost in the Maze
+1 Bounce Off
+1 Roiling Dragonstorm
+1 Extinguisher Battleship
+1 Amazing Acrobatics
+3 Spider-Sense
+1 Terror of the Peaks
+1 Formidable Speaker
+2 North Wind Avatar
+1 Kavaron, Memorial World

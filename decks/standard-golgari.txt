@@ -1,0 +1,32 @@
+# Golgari - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/golgari-1439804
+4 Llanowar Elves
+3 Salt Vampire
+4 Sanctum Lurker
+3 Tragedy Feaster
+3 Duress
+3 Requiting Hex
+3 Bitter Triumph
+4 Unholy Annex // Ritual Chamber
+3 Cruelclaw's Heist
+3 Vicious Rivalry
+3 Professor Dellian Fel
+2 Forest
+4 Swamp
+3 Soulstone Sanctuary
+4 Blooming Marsh
+4 Wastewood Verge
+4 Overgrown Tomb
+2 Restless Cottage
+1 Ba Sing Se
+
+Sideboard
+3 Test of Courage
+3 Day of Black Sun
+1 Duress
+1 Cruelclaw's Heist
+1 Vicious Rivalry
+1 Urgent Necropsy
+1 Terminal Criticism
+1 Strategic Betrayal
+3 Sunset Saboteur
