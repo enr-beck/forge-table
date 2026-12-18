@@ -111,6 +111,28 @@ class RoomGameTest {
         alexAgain.close();
     }
 
+    /** A click without an open prompt waits in the input gate; it must not hold up a concede behind it. */
+    @Test
+    void concedeIsNotHeldUpByALateClick() throws Exception {
+        Object[] game = startTwoHumanGame();
+        TestClient alex = (TestClient) game[0];
+        TestClient sam = (TestClient) game[1];
+        sam.holdAtPrompt = text -> text.contains("Priority: Sam");
+        long until = System.nanoTime() + GAME.toNanos();
+        while (sam.autoPlay && System.nanoTime() < until) {
+            Thread.sleep(20);
+        }
+        assertFalse(sam.autoPlay, "Sam never got priority");
+        alex.autoPlay = false;
+
+        // Forge waits for Sam, so Alex has no prompt: this OK is late.
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
+        assertEquals("Sam", sam.await("gameOver", m -> true, SHORT).path("winner").asText());
+        alex.close();
+        sam.close();
+    }
+
     @Test
     void disconnectedPlayerConcedesAfterGracePeriod() throws Exception {
         Object[] game = startTwoHumanGame();

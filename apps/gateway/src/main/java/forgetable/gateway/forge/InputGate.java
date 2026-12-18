@@ -18,9 +18,14 @@ import java.util.concurrent.CountDownLatch;
  */
 public final class InputGate {
 
+    /** Guards the fields below. Held only briefly, never while an action runs. */
     private final Object lock = new Object();
     /** The latch the game thread is parked on, or null while it is running. */
     private CountDownLatch pending;
+    /** An action is being handled; the game thread must not go on yet. */
+    private boolean running;
+    /** Greater than 0: clicks are dropped instead of run (a concede is queued behind them). */
+    private int dropping;
 
     /** Game thread: wait for the player's input (Forge's IGuiGame.awaitInput). */
     public void awaitInput(CountDownLatch done) throws InterruptedException {
@@ -31,8 +36,11 @@ public final class InputGate {
         try {
             done.await();
         } finally {
-            // blocks while a click is still being handled, so the game thread never runs alongside it
             synchronized (lock) {
+                // a click may have released the latch but still be busy: wait until it is done
+                while (running) {
+                    lock.wait();
+                }
                 if (pending == done) {
                     pending = null;
                 }
@@ -42,16 +50,21 @@ public final class InputGate {
 
     /**
      * Action thread: run a click once the game thread waits for input. A click that arrives while
-     * the game thread is busy (still showing the prompt, or in the AI's turn) waits for the next prompt.
+     * the game thread is busy (still showing the prompt, or in another player's turn) waits for the
+     * next prompt, unless {@link #dropClicks} is called meanwhile: then it is dropped.
      */
     public void runWhenAwaitingInput(Runnable action) throws InterruptedException {
         synchronized (lock) {
             // a released latch means the input is over even if the game thread has not woken up yet
-            while (pending == null || pending.getCount() == 0) {
+            while (dropping == 0 && (running || pending == null || pending.getCount() == 0)) {
                 lock.wait();
             }
-            action.run();
+            if (dropping > 0) {
+                return;
+            }
+            running = true;
         }
+        finish(action);
     }
 
     /**
@@ -59,9 +72,42 @@ public final class InputGate {
      * (yield settings: Forge passes priority right away if a prompt is open). A parked game thread
      * stays parked until it is done; a running game thread is not stopped.
      */
-    public void runWithoutWaiting(Runnable action) {
+    public void runWithoutWaiting(Runnable action) throws InterruptedException {
         synchronized (lock) {
+            while (running) {
+                lock.wait();
+            }
+            running = true;
+        }
+        finish(action);
+    }
+
+    /**
+     * Any thread: drop the waiting click and all later ones until {@link #acceptClicks}. The actions
+     * of a seat run one after the other, so a waiting click would hold up a concede queued behind it.
+     */
+    public void dropClicks() {
+        synchronized (lock) {
+            dropping++;
+            lock.notifyAll();
+        }
+    }
+
+    /** Ends one {@link #dropClicks}. */
+    public void acceptClicks() {
+        synchronized (lock) {
+            dropping--;
+        }
+    }
+
+    private void finish(Runnable action) {
+        try {
             action.run();
+        } finally {
+            synchronized (lock) {
+                running = false;
+                lock.notifyAll();
+            }
         }
     }
 }
