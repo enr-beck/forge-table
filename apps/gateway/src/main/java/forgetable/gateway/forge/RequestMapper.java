@@ -56,14 +56,6 @@ final class RequestMapper {
                 boolean defaultYes = (Boolean) a[2];
                 return confirm(null, (String) a[1], card == null ? List.of() : List.of(card.getId()), labels, defaultYes);
             }
-            case confirmWithCards: {
-                // (CardView card, List<CardView> cards, String question, boolean defaultYes, List<String> options)
-                List<Integer> ids = new ArrayList<>();
-                for (CardView c : (List<CardView>) a[1]) {
-                    ids.add(c.getId());
-                }
-                return confirm(null, (String) a[2], ids, (List<String>) a[4], (Boolean) a[3]);
-            }
             case showConfirmDialog: {
                 // (String message, String title, String yes, String no, boolean defaultYes)
                 List<String> labels = new ArrayList<>();
@@ -131,7 +123,8 @@ final class RequestMapper {
                         ordered -> new IGuiGame.OrderResult<>(ordered, false));
             }
             case manipulateCardList: {
-                // (String title, Iterable<CardView> cards, Iterable<CardView> manipulable, ZoneType zone)
+                // (String title, Iterable<CardView> cards, Iterable<CardView> manipulable,
+                //  boolean toTop, boolean toBottom, boolean toAnywhere)
                 List<Object> items = new ArrayList<>();
                 for (Object o : (Iterable<Object>) a[1]) {
                     items.add(o);
@@ -178,9 +171,6 @@ final class RequestMapper {
 
     /** Answer for blocking methods that need no question to the player. */
     static Object immediateAnswer(ProtocolMethod method) {
-        if (method == ProtocolMethod.showPlanarDiceResult) {
-            return Boolean.TRUE; // only an acknowledgement of a displayed result
-        }
         return null; // e.g. sideboard: not reachable with one game per match
     }
 
