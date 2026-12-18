@@ -35,7 +35,7 @@ Out of scope: card images, timers, more than two players, own rules hints (e.g. 
 - [x] Web tests (reducer for `selection`, arrows from state, highlights), i18n de/en
 - [ ] Playwright smoke test still green (done); manual game through the tunnel (owner)
 - [x] README (how to play: colours of marks and arrows), CHANGELOG
-- [ ] Full runs + CI (local runs done; CI after push to main, ask first)
+- [x] Full runs + CI
 
 ## Status log
 - 2026-12-18: Phase file created. Checked Forge 2.0.16: `Selection` record and `setSelection` in `IGuiGame`/`ProtocolMethod`; `InputPayMana.getActionable` reports mana sources and auto-tap preview; both Forge highlight preferences default to `false`; `CombatView` and `StackItemView` target getters available. No Forge patch needed.
@@ -52,3 +52,5 @@ Out of scope: card images, timers, more than two players, own rules hints (e.g. 
 - 2026-12-18: Web WPs were committed as `84596a8`. Looked at the visual-check screenshots: payment (auto-tap), targeting, stack-target arrow, attack and block arrows all as intended. **Bug found:** every permanent showed "Loyalty 0" – Forge sets `CardStateView.Loyalty` to `getCurrentLoyalty()` for every card on the battlefield. `ViewProjector` now sends loyalty only for planeswalkers (like power/toughness only for creatures); new test `SelectionCombatTest.loyaltyOnlyForPlaneswalkers`. Rerun of the visual check confirmed it; `apps/web/e2e/tmp-visual.spec.ts` deleted. Playwright smoke test green. README section on mark/arrow colours, CHANGELOG (protocol v4, the gateway fixes). Full runs: web 88/88, protocol 5/5, typecheck clean, gateway `mvn -q clean test` 35/35.
 - Minor observations, not fixed (now in the backlog, section A): during priority with a spell on the stack Forge labels its second button *Undo*, so the bar shows two *Undo* buttons (Forge's and ours); the *Attacking* badge covers a line of card text; tapped cards are rotated so their text reads sideways.
 - **Next steps:** commit; manual game through the tunnel with a friend (owner); push to main (ask first) and run `ci-watch`; then close the phase.
+- 2026-12-18: Pushed to main (`a957951`…`11292a0`), CI run 50375431884 green: web ~14 s, e2e smoke ~23 s, gateway tests ~48 s, AI vs AI ~13 s. README: both Cloudflare doc links were 404 (Cloudflare moved its docs); now quick tunnels page and cloudflared downloads page.
+- **Open:** manual game through the tunnel with a friend (owner), then close the phase.

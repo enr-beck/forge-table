@@ -105,9 +105,9 @@ VITE_GATEWAY_URL=ws://192.168.1.20:8080/ws npm run dev -w @forge-table/web
 
 ## Host a game for friends
 
-Your friends play in their browser from home; your computer runs Forge. A free [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-tunnel/) makes it reachable: no account, no router settings, your machine is not opened to the network (the gateway keeps listening on `127.0.0.1`).
+Your friends play in their browser from home; your computer runs Forge. A free [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) makes it reachable: no account, no router settings, your machine is not opened to the network (the gateway keeps listening on `127.0.0.1`).
 
-Once: install [`cloudflared`](https://developers.cloudflare.com/cloudflare-tunnel/downloads/), and run `./scripts/build-forge.sh` (see above). Then, in Git Bash with `npm`, `mvn`, JDK 17 and `cloudflared` on `PATH`:
+Once: install [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/), and run `./scripts/build-forge.sh` (see above). Then, in Git Bash with `npm`, `mvn`, JDK 17 and `cloudflared` on `PATH`:
 
 ```bash
 cd forge-table
