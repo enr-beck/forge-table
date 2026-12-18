@@ -20,7 +20,7 @@ Java cannot be compiled in the Claude cloud workspace (Maven Central is blocked)
 3. Read the result:
    - exit 0: all jobs green; the step timings are printed – put notable ones in the phase file's status log.
    - exit 1: failure; the error lines are printed (compiler errors, failed assertions, exceptions). Fix and push again.
-   - exit 2: no run found for this commit – check the push and the workflow's `branches` filter.
+   - exit 2: no run found for this commit – check the push and the workflow's `branches` filter. Expected when the commit only touched `*.md` or `planning/**` (`paths-ignore`).
    - exit 3: still running after the given seconds; the running steps are printed.
 4. If the printed lines are not enough, look at one failed step only:
    `gh run view <run> -R enr-beck/forge-table --log-failed | grep -n "<pattern>" | head`, never dump the whole log.

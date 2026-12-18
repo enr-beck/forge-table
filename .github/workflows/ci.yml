@@ -3,12 +3,15 @@ name: CI
 on:
   push:
     branches: [main, "phase-*", "claude/**"]
-  pull_request:
+    # Docs-only commits start no run (ci-watch then finds none: exit 2).
+    paths-ignore: ["**.md", "planning/**"]
+  # No pull_request trigger: every PR here comes from one of the branches above, whose push run
+  # already shows on the PR; with both, each push to a PR branch ran twice.
 
-# A newer push to the same branch or PR cancels the older, still running run.
+# A newer push to the same branch cancels the older, still running run.
 # On main every commit keeps its own run, so each one stays verified.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:

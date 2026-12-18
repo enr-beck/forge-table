@@ -81,4 +81,4 @@ Read at the start of every session. Format: problem – cause – workaround.
 ## 2026-12-18 · CI did not run on Claude session branches
 - **Problem:** `ci-watch` found no run for a commit pushed to `claude/project-thread-…`.
 - **Cause:** `.github/workflows/ci.yml` only listed `main` and `phase-*` under `push.branches`.
-- **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push starts two runs (push and `pull_request`); both are fine, `ci-watch` reports the one for the commit.
+- **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push started two runs (push and `pull_request`); the `pull_request` trigger was therefore removed – the push run shows on the PR. Docs-only commits (`**.md`, `planning/**`) start no run at all (`paths-ignore`).
