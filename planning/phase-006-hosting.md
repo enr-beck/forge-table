@@ -29,8 +29,9 @@ Out of scope: a permanent server (options B/C), own domain or fixed address, acc
 - [x] Script `scripts/host.sh` (Git Bash): build web + gateway, start tunnel, read address, start gateway, print address, stop everything on Ctrl+C
 - [x] Try it for real: the owner opened and used the tunnel address (2026-12-18: "works")
 - [x] README (host a game), CLAUDE.md quick reference, CHANGELOG, learnings
-- [ ] Full runs + CI
+- [x] Full runs + CI
 
 ## Status log
 - 2026-12-18: Phase file created. Owner decisions: Cloudflare Quick Tunnel; work directly on `main`. Forge now on release tag `forge-2.0.16` (done before this phase, CI #50352298251 green).
 - 2026-12-18: Gateway serves the web build (`FT_WEB_DIR`, `StaticFilesTest`), console at `/console/`; web client derives `/ws` from the page, Vite proxies `/ws` (Playwright smoke test green through the proxy). `scripts/host.sh` written. Real tunnel check from this machine: page and `/console/` 200 through the tunnel, WebSocket over `wss://` gets `welcome`, foreign origin rejected; TERM stops tunnel, gateway and its java.exe. New tunnel names took 2–7 minutes in public DNS, so the script prints the address at once and reports reachability later. Owner tested through the tunnel: works.
+- 2026-12-18: Full runs green locally (gateway `clean test`, typecheck, Vitest 5 + 69, Playwright). Fixed on the way: `host.sh` printed a false "not reachable" warning after Ctrl+C (cleanup now exits); protocol fixture test failed locally on Windows because of CRLF checkouts (`.gitattributes`). Committed as `cf9c131` on `main`, CI #50360998335 green. **Phase 006 done.**
