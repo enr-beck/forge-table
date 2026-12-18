@@ -19,6 +19,16 @@ public final class DraftSets {
     private DraftSets() {
     }
 
+    private static List<DraftSet> cached;
+
+    /** {@link #list()}, computed once per JVM (Forge's editions do not change while it runs). */
+    public static synchronized List<DraftSet> cached() {
+        if (cached == null) {
+            cached = List.copyOf(list());
+        }
+        return cached;
+    }
+
     /** Newest first. */
     public static List<DraftSet> list() {
         List<CardEdition> editions = new ArrayList<>();

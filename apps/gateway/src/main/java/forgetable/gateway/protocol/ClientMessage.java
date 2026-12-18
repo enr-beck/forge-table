@@ -1,5 +1,7 @@
 package forgetable.gateway.protocol;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
@@ -15,6 +17,17 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ClientMessage.Action.class, name = "action"),
         @JsonSubTypes.Type(value = ClientMessage.Reply.class, name = "reply"),
         @JsonSubTypes.Type(value = ClientMessage.Ping.class, name = "ping"),
+        @JsonSubTypes.Type(value = ClientMessage.GetDraftSets.class, name = "getDraftSets"),
+        @JsonSubTypes.Type(value = ClientMessage.CreateDraft.class, name = "createDraft"),
+        @JsonSubTypes.Type(value = ClientMessage.ConfigureDraft.class, name = "configureDraft"),
+        @JsonSubTypes.Type(value = ClientMessage.JoinDraft.class, name = "joinDraft"),
+        @JsonSubTypes.Type(value = ClientMessage.ResumeDraft.class, name = "resumeDraft"),
+        @JsonSubTypes.Type(value = ClientMessage.LeaveDraft.class, name = "leaveDraft"),
+        @JsonSubTypes.Type(value = ClientMessage.StartDraft.class, name = "startDraft"),
+        @JsonSubTypes.Type(value = ClientMessage.DraftPickMessage.class, name = "draftPick"),
+        @JsonSubTypes.Type(value = ClientMessage.HandToAi.class, name = "handToAi"),
+        @JsonSubTypes.Type(value = ClientMessage.SubmitDraftDeck.class, name = "submitDraftDeck"),
+        @JsonSubTypes.Type(value = ClientMessage.ChooseOpponent.class, name = "chooseOpponent"),
 })
 public sealed interface ClientMessage {
 
@@ -45,5 +58,45 @@ public sealed interface ClientMessage {
     }
 
     record Ping() implements ClientMessage {
+    }
+
+    // ------------------------------------------------------------------ booster draft (phase 010)
+
+    record GetDraftSets() implements ClientMessage {
+    }
+
+    /** setCode, seed (1-16 hex digits) and seats may be null = gateway default / random seed. */
+    record CreateDraft(String playerName, String setCode, String seed, Integer seats) implements ClientMessage {
+    }
+
+    /** Host only, lobby only. seed null = new random seed. */
+    record ConfigureDraft(String setCode, String seed, int seats) implements ClientMessage {
+    }
+
+    record JoinDraft(String code, String playerName) implements ClientMessage {
+    }
+
+    record ResumeDraft(String token) implements ClientMessage {
+    }
+
+    record LeaveDraft() implements ClientMessage {
+    }
+
+    record StartDraft() implements ClientMessage {
+    }
+
+    /** JSON type "draftPick" (the name DraftPick is taken by the pick log entry). */
+    record DraftPickMessage(int step, int index) implements ClientMessage {
+    }
+
+    record HandToAi(int seat) implements ClientMessage {
+    }
+
+    /** main = indices into the pool, lands = basic lands in WUBRG order (5 numbers). */
+    record SubmitDraftDeck(List<Integer> main, List<Integer> lands) implements ClientMessage {
+    }
+
+    /** seat null = no opponent chosen. */
+    record ChooseOpponent(Integer seat) implements ClientMessage {
     }
 }

@@ -147,5 +147,76 @@
   },
   {
     "type": "ping"
+  },
+  {
+    "type": "getDraftSets"
+  },
+  {
+    "type": "createDraft",
+    "playerName": "Alex",
+    "setCode": null,
+    "seed": null,
+    "seats": null
+  },
+  {
+    "type": "createDraft",
+    "playerName": "Alex",
+    "setCode": "FDN",
+    "seed": "3f2a09c1d4e5b677",
+    "seats": 6
+  },
+  {
+    "type": "configureDraft",
+    "setCode": "M21",
+    "seed": null,
+    "seats": 4
+  },
+  {
+    "type": "joinDraft",
+    "code": "d3kq7p",
+    "playerName": "Sam"
+  },
+  {
+    "type": "resumeDraft",
+    "token": "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE"
+  },
+  {
+    "type": "leaveDraft"
+  },
+  {
+    "type": "startDraft"
+  },
+  {
+    "type": "draftPick",
+    "step": 4,
+    "index": 1
+  },
+  {
+    "type": "handToAi",
+    "seat": 2
+  },
+  {
+    "type": "submitDraftDeck",
+    "main": [
+      0,
+      1,
+      5,
+      8
+    ],
+    "lands": [
+      0,
+      0,
+      8,
+      0,
+      9
+    ]
+  },
+  {
+    "type": "chooseOpponent",
+    "seat": 1
+  },
+  {
+    "type": "chooseOpponent",
+    "seat": null
   }
 ]

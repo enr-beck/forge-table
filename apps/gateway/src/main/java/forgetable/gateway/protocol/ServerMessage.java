@@ -22,6 +22,12 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ServerMessage.Joined.class, name = "joined"),
         @JsonSubTypes.Type(value = ServerMessage.Room.class, name = "room"),
         @JsonSubTypes.Type(value = ServerMessage.DeckResult.class, name = "deckResult"),
+        @JsonSubTypes.Type(value = ServerMessage.DraftSets.class, name = "draftSets"),
+        @JsonSubTypes.Type(value = ServerMessage.DraftJoined.class, name = "draftJoined"),
+        @JsonSubTypes.Type(value = ServerMessage.Draft.class, name = "draft"),
+        @JsonSubTypes.Type(value = ServerMessage.DraftPack.class, name = "draftPack"),
+        @JsonSubTypes.Type(value = ServerMessage.DraftPool.class, name = "draftPool"),
+        @JsonSubTypes.Type(value = ServerMessage.DraftLogMessage.class, name = "draftLog"),
 })
 public sealed interface ServerMessage {
 
@@ -76,5 +82,31 @@ public sealed interface ServerMessage {
 
     /** Answer to setDeck; text = reason when not ok. */
     record DeckResult(boolean ok, int cardCount, String text) implements ServerMessage {
+    }
+
+    // ------------------------------------------------------------------ booster draft (phase 010)
+
+    record DraftSets(List<DraftSet> sets, String defaultSet) implements ServerMessage {
+    }
+
+    /** Sent once after createDraft/joinDraft/resumeDraft. The token lets the client resume its draft seat. */
+    record DraftJoined(String code, int seat, String token) implements ServerMessage {
+    }
+
+    /** phase is "lobby", "drafting" or "building". round/pick are 1-based. timerSeconds 0 = no pick timer. */
+    record Draft(String code, String phase, int host, String setCode, String setName, String seed,
+            List<DraftSeatState> seats, int round, int pick, int rounds, int timerSeconds) implements ServerMessage {
+    }
+
+    /** The seat's current pack, only ever sent to that seat. cards empty = waiting for the others. */
+    record DraftPack(int step, int round, int pick, List<DraftCard> cards, Integer secondsLeft) implements ServerMessage {
+    }
+
+    /** The seat's picks in order, only ever sent to that seat. */
+    record DraftPool(List<DraftCard> cards) implements ServerMessage {
+    }
+
+    /** JSON type "draftLog" (the name DraftLog is taken by the log itself). */
+    record DraftLogMessage(DraftLog log) implements ServerMessage {
     }
 }

@@ -15,7 +15,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+import forge.card.CardEdition;
 import forge.deck.Deck;
+import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.images.ImageRegistry;
 
@@ -35,6 +37,10 @@ public final class RoomRegistry {
     record Membership(Room room, Seat seat, String token) {
     }
 
+    /** Result of creating, joining or resuming a draft. */
+    record DraftMembership(DraftPod pod, DraftSeat seat, String token) {
+    }
+
     private final GatewaySettings settings;
     private final SecureRandom random = new SecureRandom();
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
@@ -42,6 +48,10 @@ public final class RoomRegistry {
     private final Map<Seat, Room> roomsBySeat = new ConcurrentHashMap<>();
     private final ScheduledExecutorService timers;
     private final ImageRegistry images;
+    private final DraftSettings draftSettings;
+    private final Map<String, DraftPod> drafts = new ConcurrentHashMap<>();
+    private final Map<String, DraftSeat> draftSeatsByTokenHash = new ConcurrentHashMap<>();
+    private final Map<DraftSeat, DraftPod> podsBySeat = new ConcurrentHashMap<>();
 
     public RoomRegistry(GatewaySettings settings) {
         this(settings, null);
@@ -49,8 +59,13 @@ public final class RoomRegistry {
 
     /** images: card image ids for game states (phase 009); null = images switched off. */
     public RoomRegistry(GatewaySettings settings, ImageRegistry images) {
+        this(settings, images, DraftSettings.fromConfig());
+    }
+
+    public RoomRegistry(GatewaySettings settings, ImageRegistry images, DraftSettings draftSettings) {
         this.settings = settings;
         this.images = images;
+        this.draftSettings = draftSettings;
         this.timers = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "room-timers");
             t.setDaemon(true);
@@ -69,6 +84,13 @@ public final class RoomRegistry {
         for (Room room : rooms.values()) {
             forget(room);
         }
+        for (DraftPod pod : drafts.values()) {
+            forget(pod);
+        }
+    }
+
+    DraftSettings draftSettings() {
+        return draftSettings;
     }
 
     // ------------------------------------------------------------------ create / join / resume
@@ -81,22 +103,134 @@ public final class RoomRegistry {
         if (Seat.AI.equals(opponent)) {
             aiDeck = loadAiDeck(aiDeckText);
         }
-        Room room;
-        synchronized (this) {
-            if (rooms.size() >= settings.maxRooms()) {
-                throw new RoomException("too_many_rooms", "The gateway has no room left. Try again later.");
-            }
-            String code;
-            do {
-                code = randomCode();
-            } while (rooms.containsKey(code));
-            room = new Room(code, opponent, settings, timers, images);
-            rooms.put(code, room);
-        }
+        Room room = newRoom(opponent);
         if (aiDeck != null) {
             room.seatAi(aiDeck);
         }
         return takeSeat(room, playerName);
+    }
+
+    private synchronized Room newRoom(String opponent) {
+        if (rooms.size() >= settings.maxRooms()) {
+            throw new RoomException("too_many_rooms", "The gateway has no room left. Try again later.");
+        }
+        Room room = new Room(freeCode(), opponent, settings, timers, images);
+        rooms.put(room.code, room);
+        return room;
+    }
+
+    /** A code used by no room and no draft (callers hold the registry lock). */
+    private String freeCode() {
+        String code;
+        do {
+            code = randomCode();
+        } while (rooms.containsKey(code) || drafts.containsKey(code));
+        return code;
+    }
+
+    /**
+     * A match between two drafters (phase 010): a normal room whose seats are filled with the drafted
+     * decks and start at once. b null = player a against the AI drafter named nameB with Forge's deck.
+     */
+    void startDraftMatch(Session a, String nameA, Deck deckA, Session b, String nameB, Deck deckB) {
+        if (a == null) {
+            throw new RoomException("not_connected", "The player is not connected.");
+        }
+        Room room = newRoom(b == null ? Seat.AI : Seat.HUMAN);
+        if (b == null) {
+            room.seatAi(deckB, nameB);
+        }
+        Membership ma = takeSeat(room, nameA);
+        room.presetDeck(ma.seat(), deckA);
+        Membership mb = null;
+        if (b != null) {
+            mb = takeSeat(room, nameB);
+            room.presetDeck(mb.seat(), deckB);
+        }
+        a.enterMatch(ma);
+        if (b != null) {
+            b.enterMatch(mb);
+        }
+        if (room.setReady(ma.seat(), true)) {
+            room.startGameInBackground();
+        }
+    }
+
+    // ------------------------------------------------------------------ drafts (phase 010)
+
+    DraftMembership createDraft(String playerName, String setCode, String seedText, Integer seats) {
+        String set = setCode == null || setCode.isBlank() ? draftSettings.defaultSet() : setCode;
+        CardEdition edition = DraftSets.find(set);
+        if (edition == null) {
+            throw new RoomException("bad_set", "Forge has no draftable set " + set + ".");
+        }
+        int seatCount = seats == null ? draftSettings.defaultSeats() : seats;
+        if (seatCount < 2 || seatCount > 8) {
+            throw new RoomException("bad_seats", "A draft has 2 to 8 seats.");
+        }
+        long seed = DraftPod.parseSeed(seedText);
+        DraftPod pod;
+        synchronized (this) {
+            if (drafts.size() >= draftSettings.maxDrafts()) {
+                throw new RoomException("too_many_drafts", "The gateway has no draft left. Try again later.");
+            }
+            pod = new DraftPod(freeCode(), edition, seed, seatCount, settings, draftSettings, timers, images, this);
+            drafts.put(pod.code, pod);
+        }
+        return takeDraftSeat(pod, playerName);
+    }
+
+    DraftMembership joinDraft(String code, String playerName) {
+        DraftPod pod = drafts.get(normalizeCode(code));
+        if (pod == null) {
+            throw new RoomException("draft_not_found", "No free seat in a draft with this code.");
+        }
+        return takeDraftSeat(pod, playerName);
+    }
+
+    DraftMembership resumeDraft(String token) {
+        DraftSeat seat = token == null ? null : draftSeatsByTokenHash.get(hash(token));
+        DraftPod pod = seat == null ? null : podsBySeat.get(seat);
+        if (pod == null) {
+            throw new RoomException("invalid_draft_token", "This draft session is no longer valid.");
+        }
+        return new DraftMembership(pod, seat, token);
+    }
+
+    void leaveDraft(DraftPod pod, DraftSeat seat) {
+        String hash = pod.leave(seat);
+        if (hash != null) {
+            draftSeatsByTokenHash.remove(hash);
+        }
+        podsBySeat.remove(seat);
+    }
+
+    private DraftMembership takeDraftSeat(DraftPod pod, String playerName) {
+        String token = newToken();
+        String tokenHash = hash(token);
+        DraftSeat seat = pod.takeSeat(playerName, tokenHash);
+        draftSeatsByTokenHash.put(tokenHash, seat);
+        podsBySeat.put(seat, pod);
+        return new DraftMembership(pod, seat, token);
+    }
+
+    private void forget(DraftPod pod) {
+        drafts.remove(pod.code, pod);
+        for (String h : pod.close()) {
+            DraftSeat seat = draftSeatsByTokenHash.remove(h);
+            if (seat != null) {
+                podsBySeat.remove(seat);
+            }
+        }
+    }
+
+    /** For tests: the draft with this code, or null. */
+    DraftPod draft(String code) {
+        return drafts.get(normalizeCode(code));
+    }
+
+    int draftCount() {
+        return drafts.size();
     }
 
     Membership join(String code, String playerName) {
@@ -133,6 +267,11 @@ public final class RoomRegistry {
         for (Room room : rooms.values()) {
             if (room.isExpired(nowMillis)) {
                 forget(room);
+            }
+        }
+        for (DraftPod pod : drafts.values()) {
+            if (pod.isExpired(nowMillis)) {
+                forget(pod);
             }
         }
     }
