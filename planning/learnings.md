@@ -23,3 +23,15 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Problem:** human vs AI over the gateway froze at the first question (play or draw); OK clicks had no effect. AI vs AI (phase 002) worked.
 - **Cause:** `InputSyncronizedBase.awaitLatchRelease()` calls `FThreads.assertExecutedByEdt(false)`: the game thread must not be the GUI thread. Our first `HeadlessGuiBase.isGuiThread()` returned `true` for every thread, so the game thread threw `IllegalStateException` silently as soon as it waited for human input.
 - **Workaround:** `HeadlessGuiBase` runs one dedicated daemon thread as GUI thread, with the same semantics as `forge.GuiDesktop` (`invokeInEdtNow` = run here, `invokeInEdtLater` = queue, `invokeInEdtAndWait` = queue and wait, `isGuiThread` = "am I that thread").
+
+## 2026-12-18 · Local Windows machine: Maven not via winget, Java 8 first on PATH
+- **Problem:** `scripts/build-forge.sh` fails with `mvn: command not found`; `java -version` reports 1.8.
+- **Cause:** winget has no Apache Maven package. An old Java 8 sits before JDK 17 on `PATH` (`JAVA_HOME` already points to Liberica JDK 17).
+- **Workaround:** Maven 3.9.16 unpacked from the official Apache binary zip (SHA-512 checked) to `C:\Users\User\tools\apache-maven-3.9.16`. In Git Bash before any Maven command:
+  `export JAVA_HOME="/c/Program Files/BellSoft/LibericaJDK-17"; export PATH="$JAVA_HOME/bin:/c/Users/User/tools/apache-maven-3.9.16/bin:$PATH"`
+  With that, `./scripts/build-forge.sh` installs Forge 2.0.17-SNAPSHOT into `~/.m2` without problems.
+
+## 2026-12-18 · Windows: stopping `mvn exec:exec@gateway` leaves Java running
+- **Problem:** after stopping the Maven process, port 8080 is still taken.
+- **Cause:** `exec:exec` starts the gateway as a separate `java.exe` child process; on Windows killing Maven does not kill that child.
+- **Workaround:** find and stop the process on the port: PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen | % { Stop-Process -Id $_.OwningProcess }`.

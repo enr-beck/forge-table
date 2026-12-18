@@ -1,0 +1,150 @@
+import { useState } from "react";
+import { MANA_COLORS, type CardState, type ManaColor, type PlayerState } from "@forge-table/protocol";
+import { useT } from "../i18n/I18nContext.tsx";
+import type { MessageKey } from "../i18n/index.ts";
+import { withAttachments } from "../game/display.ts";
+import { Card } from "./Card.tsx";
+
+interface PlayerAreaProps {
+  readonly player: PlayerState;
+  readonly isYou: boolean;
+  readonly isActive: boolean;
+  /** Card id Forge's prompt points at. */
+  readonly highlightCardId: number | null;
+  readonly onSelectCard: (card: CardState) => void;
+  readonly onSelectPlayer: (playerId: number) => void;
+  readonly onUseMana?: (color: ManaColor) => void;
+}
+
+/** One player's half of the table. Every battlefield card is clickable; Forge decides what a click means. */
+export function PlayerArea(props: PlayerAreaProps) {
+  const { player, isYou, isActive, highlightCardId, onSelectCard, onSelectPlayer, onUseMana } = props;
+  const t = useT();
+  return (
+    <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
+      <header className="player-area__header">
+        <button
+          type="button"
+          className={`avatar ${isActive ? "avatar--active" : ""}`}
+          aria-label={t("player.select", { name: player.name })}
+          onClick={() => onSelectPlayer(player.id)}
+        >
+          <span className="avatar__name">{player.name}</span>
+          <span className="avatar__life" title={t("player.life")}>
+            ♥ {player.life}
+          </span>
+        </button>
+        <Stat label={t("player.poison")} value={player.poison} />
+        <Stat label={t("player.hand")} value={player.handSize} />
+        <Stat label={t("player.library")} value={player.librarySize} />
+        <ZoneCounter labelKey="player.graveyard" cards={player.graveyard} onSelectCard={onSelectCard} />
+        <ZoneCounter labelKey="player.exile" cards={player.exile} onSelectCard={onSelectCard} />
+        {player.command.length > 0 && (
+          <ZoneCounter labelKey="player.command" cards={player.command} onSelectCard={onSelectCard} />
+        )}
+        <ManaPool pool={player.manaPool} onUseMana={onUseMana} />
+        {!isYou && player.hand.length > 0 && (
+          // Others' hand cards (backs, or revealed ones) are not clickable: the gateway cannot resolve them.
+          <span className="hand hand--others" aria-label={t("player.hand")}>
+            {player.hand.map((card) => (
+              <Card key={card.id} card={card} highlighted={card.id === highlightCardId} />
+            ))}
+          </span>
+        )}
+      </header>
+
+      <div className="battlefield" aria-label={t("player.battlefield")}>
+        {withAttachments(player.battlefield).map(({ card, attached }) => (
+          <Card
+            key={card.id}
+            card={card}
+            attached={attached}
+            highlighted={card.id === highlightCardId}
+            onClick={onSelectCard}
+          />
+        ))}
+      </div>
+
+      {isYou && (
+        <div className="hand" aria-label={t("player.hand")}>
+          {player.hand.map((card) => (
+            <Card key={card.id} card={card} highlighted={card.id === highlightCardId} onClick={onSelectCard} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <span className="stat">
+      <span className="stat__label">{label}</span> <span className="stat__value">{value}</span>
+    </span>
+  );
+}
+
+/** Zone shown as "Graveyard 3"; click expands the card list. Cards inside stay clickable. */
+export function ZoneCounter({
+  labelKey,
+  cards,
+  onSelectCard,
+}: {
+  labelKey: MessageKey;
+  cards: readonly CardState[];
+  onSelectCard: (card: CardState) => void;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="zone-counter">
+      <button type="button" className="zone-counter__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {t(labelKey)} {cards.length} {open ? "▴" : "▾"}
+      </button>
+      {open && (
+        <div className="zone-counter__list" role="group" aria-label={t(labelKey)}>
+          {cards.length === 0 ? (
+            <span className="muted">{t("player.empty")}</span>
+          ) : (
+            cards.map((c) => <Card key={c.id} card={c} compact onClick={onSelectCard} />)
+          )}
+        </div>
+      )}
+    </span>
+  );
+}
+
+/** Mana pool; for your own pool each colour with mana is a button → useMana. */
+export function ManaPool({
+  pool,
+  onUseMana,
+}: {
+  pool: Readonly<Record<ManaColor, number>>;
+  onUseMana?: ((color: ManaColor) => void) | undefined;
+}) {
+  const t = useT();
+  return (
+    <span className="mana-pool" role="group" aria-label={t("mana.pool")}>
+      {MANA_COLORS.map((color) => {
+        const amount = pool[color];
+        const name = t(`mana.${color}`);
+        const className = `mana-symbol mana-symbol--${color.toLowerCase()} ${amount === 0 ? "mana-symbol--empty" : ""}`;
+        return onUseMana ? (
+          <button
+            key={color}
+            type="button"
+            className={className}
+            aria-label={`${t("mana.use", { color: name })}: ${amount}`}
+            onClick={() => onUseMana(color)}
+          >
+            {amount}
+          </button>
+        ) : (
+          <span key={color} className={className} title={name}>
+            {amount}
+          </span>
+        );
+      })}
+    </span>
+  );
+}

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Web client (phase 004): play a whole game against the Forge AI in the browser. Start page with name and deck lists, game table (players, battlefield, hand, graveyard/exile, stack, turn and phase, mana pool), text cards with card backs for hidden cards, prompt bar with Forge's buttons, dialogs for every request kind, game-over screen, undo and concede, German/English language switch.
+- Web client settings `VITE_GATEWAY_URL` and `VITE_PING_INTERVAL_MS` (`apps/web/.env.example`).
 - Gateway (phase 003): WebSocket endpoint `/ws` speaking the JSON protocol (version 2); one human plays against the Forge AI. Reuses Forge's `ProtocolGuiGame` with an own JSON transport; game state is a per-player filtered snapshot of Forge's `GameView`.
 - Protocol types in `packages/protocol` with typed fixtures shared by the TypeScript and Java contract tests.
 - Test console page served by the gateway at `/`.

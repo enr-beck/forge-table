@@ -11,6 +11,6 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <App locale={detectLocale(navigator.languages)} />
+    <App initialLocale={detectLocale(navigator.languages)} />
   </StrictMode>,
 );
