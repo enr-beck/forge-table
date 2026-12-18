@@ -23,6 +23,8 @@ export default defineConfig({
     {
       command: "mvn -q -B compile exec:exec@gateway",
       cwd: "../gateway",
+      // No card images: the smoke test must not depend on Scryfall being reachable (text cards carry it).
+      env: { FT_IMAGES_ENABLED: "false" },
       url: "http://127.0.0.1:8080/console/",
       // Forge loads its card database at start-up; on a cold machine that takes a while.
       timeout: 240_000,

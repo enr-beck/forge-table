@@ -2,9 +2,12 @@ package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +20,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 class HiddenInfoTest {
 
     private static final String[] DETAIL_FIELDS = {"name", "manaCost", "typeLine", "text", "power", "toughness",
-            "loyalty", "setCode", "attachedToId"};
+            "loyalty", "setCode", "imageKey", "attachedToId"};
 
     @Test
     void everyStateIsFilteredForThePlayer() throws Exception {
@@ -26,6 +29,38 @@ class HiddenInfoTest {
 
         for (JsonNode message : t.ofType("state")) {
             assertFilteredFor(message.path("state"));
+        }
+    }
+
+    /**
+     * Phase 009: visible cards carry an image id that the gateway resolved to a Scryfall URL through
+     * Forge; hidden and face-down cards never do (assertFilteredFor checks those on every state).
+     */
+    @Test
+    void visibleCardsHaveScryfallImageKeys() throws Exception {
+        GameHarness.Transcript t = GameHarness.playVsAi();
+        List<String> keys = new ArrayList<>();
+        for (JsonNode message : t.ofType("state")) {
+            collectImageKeys(message.path("state"), keys);
+        }
+        assertFalse(keys.isEmpty(), "no visible card had an imageKey");
+        for (String key : keys) {
+            assertTrue(key.matches("[0-9a-f]{32}"), "imageKey format: " + key);
+            String url = GameHarness.IMAGES.urlFor(key);
+            assertNotNull(url, "imageKey not registered: " + key);
+            assertTrue(url.startsWith("https://api.scryfall.com/cards/") && url.contains("format=image"), url);
+        }
+    }
+
+    private static void collectImageKeys(JsonNode node, List<String> out) {
+        if (node.isObject()) {
+            JsonNode key = node.path("imageKey");
+            if (key.isTextual()) {
+                out.add(key.asText());
+            }
+            node.elements().forEachRemaining(n -> collectImageKeys(n, out));
+        } else if (node.isArray()) {
+            node.forEach(n -> collectImageKeys(n, out));
         }
     }
 
@@ -64,6 +99,9 @@ class HiddenInfoTest {
 
     private static void assertHiddenCardsHaveNoDetails(JsonNode node) {
         if (node.isObject()) {
+            if (node.path("faceDown").asBoolean(false)) {
+                assertTrue(node.path("imageKey").isNull(), "face-down card exposes its image: " + node);
+            }
             if (node.path("hidden").asBoolean(false)) {
                 for (String field : DETAIL_FIELDS) {
                     assertTrue(node.path(field).isNull(), "hidden card exposes " + field + ": " + node);

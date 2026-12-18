@@ -1,0 +1,154 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { CardState } from "@forge-table/protocol";
+import { Card } from "./Card.tsx";
+import { CardImagesProvider, PREVIEW_DELAY_MS } from "./CardImages.tsx";
+import { renderIn } from "../test/render.tsx";
+import { fixtureState } from "../test/fixtures.ts";
+import { App } from "../App.tsx";
+import { CARD_IMAGES_KEY, cardImageUrl, imageBaseUrl, loadCardImagesSetting } from "../game/cardImages.ts";
+import type { SocketFactory } from "../net/useGateway.ts";
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.useRealTimers();
+});
+
+const [you, opponent] = fixtureState.players;
+const bolt = you!.hand[0]!; // has an imageKey in the fixtures
+const hidden = opponent!.hand[0]!;
+const bears = opponent!.battlefield[0]!;
+
+function renderCard(card: CardState, enabled = true) {
+  return renderIn(
+    <CardImagesProvider enabled={enabled}>
+      <Card card={card} />
+    </CardImagesProvider>,
+  );
+}
+
+describe("card image URL", () => {
+  it("comes from the gateway's imageKey only, never for hidden or face-down cards", () => {
+    expect(cardImageUrl(bolt)).toMatch(new RegExp(`/img/${bolt.imageKey}$`));
+    expect(cardImageUrl(hidden)).toBeNull();
+    expect(cardImageUrl({ ...bolt, faceDown: true })).toBeNull();
+    expect(cardImageUrl({ ...bolt, imageKey: null })).toBeNull();
+  });
+
+  it("is served by the gateway's own origin", () => {
+    expect(imageBaseUrl("ws://localhost:5173/ws")).toBe("http://localhost:5173");
+    expect(imageBaseUrl("wss://abc.trycloudflare.com/ws")).toBe("https://abc.trycloudflare.com");
+  });
+});
+
+describe("Card faces", () => {
+  it("shows the text face while the image loads, then the image", () => {
+    const view = renderCard(bolt);
+    const img = view.container.querySelector("img.card__image");
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute("loading")).toBe("lazy");
+    expect(view.container.querySelector(".card__name")?.textContent).toBe("Lightning Bolt");
+
+    fireEvent.load(img!);
+    const card = view.container.querySelector('[data-card-id="101"]');
+    expect(card?.classList.contains("card--image")).toBe(true);
+    expect(view.container.querySelector(".card__name")).toBeNull();
+    expect(card?.getAttribute("aria-label")).toBe("Lightning Bolt");
+  });
+
+  it("falls back to text when the image fails", () => {
+    const view = renderCard(bolt);
+    fireEvent.error(view.container.querySelector("img.card__image")!);
+    expect(view.container.querySelector("img.card__image")).toBeNull();
+    expect(view.container.querySelector(".card__name")?.textContent).toBe("Lightning Bolt");
+  });
+
+  it("shows text only when images are switched off or no image is known", () => {
+    expect(renderCard(bolt, false).container.querySelector("img")).toBeNull();
+    cleanup();
+    const view = renderCard({ ...bolt, imageKey: null });
+    expect(view.container.querySelector("img")).toBeNull();
+    expect(view.container.querySelector(".card__name")?.textContent).toBe("Lightning Bolt");
+  });
+
+  it("shows our card back for hidden cards, and for face-down cards while images are on", () => {
+    const h = renderCard(hidden);
+    expect(h.container.querySelector(".card__back")).not.toBeNull();
+    expect(h.container.querySelector("img")).toBeNull();
+    cleanup();
+    const morph: CardState = { ...bears, faceDown: true, imageKey: null, name: "", typeLine: "Creature", text: "" };
+    const m = renderCard(morph);
+    expect(m.container.querySelector(".card__back")).not.toBeNull();
+    expect(screen.getByText("face down")).toBeDefined();
+    expect(m.container.querySelector(".card__stats .card__pt")?.textContent).toBe("2/2");
+    cleanup();
+    expect(renderCard(morph, false).container.querySelector(".card__back")).toBeNull();
+  });
+
+  it("keeps damage, counters and current P/T on an image", () => {
+    const view = renderCard(bears);
+    fireEvent.load(view.container.querySelector("img.card__image")!);
+    expect(screen.getByText("1 damage")).toBeDefined();
+    expect(screen.getByText("P1P1 ×1")).toBeDefined();
+    expect(view.container.querySelector(".card__stats .card__pt")).not.toBeNull();
+    expect(view.container.querySelector(".card--tapped")).not.toBeNull();
+  });
+});
+
+describe("large preview", () => {
+  it("opens after hovering a card and closes when the pointer leaves", () => {
+    vi.useFakeTimers();
+    const view = renderCard(bolt);
+    const card = view.container.querySelector('[data-card-id="101"]')!;
+    fireEvent.mouseEnter(card, { clientX: 10 });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10);
+    });
+    const preview = screen.getByRole("tooltip");
+    expect(preview.querySelector("img")?.getAttribute("src")).toMatch(new RegExp(`/img/${bolt.imageKey}$`));
+    fireEvent.mouseLeave(card);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("shows the text face large when images are off, and nothing for hidden cards", () => {
+    vi.useFakeTimers();
+    const view = renderCard(bolt, false);
+    fireEvent.mouseEnter(view.container.querySelector('[data-card-id="101"]')!);
+    act(() => {
+      vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10);
+    });
+    expect(screen.getByRole("tooltip").querySelector(".card__name")?.textContent).toBe("Lightning Bolt");
+    cleanup();
+    const h = renderCard(hidden);
+    fireEvent.mouseEnter(h.container.querySelector('[data-card-id="202"]')!);
+    act(() => {
+      vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10);
+    });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+});
+
+describe("Card images setting", () => {
+  const noSocket: SocketFactory = () => ({
+    readyState: 0,
+    onopen: null,
+    onclose: null,
+    onerror: null,
+    onmessage: null,
+    send: () => {},
+    close: () => {},
+  });
+
+  it("is on by default and stored in localStorage when switched", () => {
+    expect(loadCardImagesSetting()).toBe(true);
+    render(<App initialLocale="en" createSocket={noSocket} />);
+    const box = screen.getByRole("checkbox", { name: "Card images" });
+    expect((box as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(box);
+    expect((box as HTMLInputElement).checked).toBe(false);
+    expect(localStorage.getItem(CARD_IMAGES_KEY)).toBe("off");
+    expect(loadCardImagesSetting()).toBe(false);
+  });
+});

@@ -23,6 +23,7 @@ import forge.interfaces.IGameController;
 import forge.player.PlayerControllerHuman;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.JsonGuiRemote;
+import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ClientAction;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.SeatState;
@@ -100,8 +101,8 @@ final class Seat {
      * browser arrive on the WebSocket thread; clicks run on this seat's own action thread, because
      * Forge may ask a follow-up question while handling a click (see phase 003).
      */
-    ProtocolGuiGame createGui(Duration replyTimeout) {
-        remote = new JsonGuiRemote(this::deliver, replyTimeout);
+    ProtocolGuiGame createGui(Duration replyTimeout, ImageRegistry images) {
+        remote = new JsonGuiRemote(this::deliver, replyTimeout, images);
         // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with one method replaced.
         // Forge's game thread parks in awaitInput; the gate keeps clicks out until it is parked.
         gui = new ProtocolGuiGame(remote) {

@@ -103,11 +103,68 @@ public final class Config {
         return positiveIntEnv("FT_ROOM_FINISHED_TTL_SECONDS", 300);
     }
 
+    // ------------------------------------------------------------------ card images (phase 009)
+
+    /** Card images from Scryfall through the gateway. false = clients get imageKey null and show text. */
+    public static boolean imagesEnabled() {
+        return boolEnv("FT_IMAGES_ENABLED", true);
+    }
+
+    /**
+     * Where downloaded card images are kept, outside the repository. A leading "~" stands for the
+     * user's home directory (also on Windows); relative paths resolve against the working directory.
+     */
+    public static Path imageCacheDir() {
+        return homePath(env("FT_IMAGE_CACHE_DIR", "~/.forge-table/image-cache"));
+    }
+
+    /** Least time between two requests to Scryfall (Scryfall asks for 50–100 ms). */
+    public static int scryfallMinIntervalMs() {
+        return positiveIntEnv("FT_SCRYFALL_MIN_INTERVAL_MS", 100);
+    }
+
+    /** Timeout for connecting to Scryfall and for one image download. */
+    public static int imageTimeoutSeconds() {
+        return positiveIntEnv("FT_IMAGE_TIMEOUT_SECONDS", 15);
+    }
+
+    /** Largest image the gateway accepts from Scryfall (normal-size card images are ~100 KB). */
+    public static int imageMaxBytes() {
+        return positiveIntEnv("FT_IMAGE_MAX_BYTES", 2000000);
+    }
+
+    /** After a failed download, the same image is not tried again for this long. */
+    public static int imageRetrySeconds() {
+        return positiveIntEnv("FT_IMAGE_RETRY_SECONDS", 600);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static String env(String name, String fallback) {
         String value = System.getenv(name);
         return (value == null || value.isBlank()) ? fallback : value.trim();
+    }
+
+    /** "true"/"false" (any case); anything else is rejected so that a typo does not go unnoticed. */
+    static boolean boolEnv(String name, boolean fallback) {
+        String value = env(name, null);
+        if (value == null) {
+            return fallback;
+        }
+        if (value.equalsIgnoreCase("true")) {
+            return true;
+        }
+        if (value.equalsIgnoreCase("false")) {
+            return false;
+        }
+        throw new IllegalArgumentException("Environment variable " + name + " must be true or false, got: " + value);
+    }
+
+    static Path homePath(String value) {
+        if (value.equals("~") || value.startsWith("~/") || value.startsWith("~\\")) {
+            value = System.getProperty("user.home") + value.substring(1);
+        }
+        return Path.of(value).toAbsolutePath().normalize();
     }
 
     static int intEnv(String name, int fallback) {

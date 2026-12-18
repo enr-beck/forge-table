@@ -23,6 +23,7 @@ import forge.game.zone.ZoneType;
 import forge.gamemodes.match.AbstractGuiGame;
 import forge.gamemodes.match.Selection;
 import forge.trackable.TrackableObject;
+import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.AttackerState;
 import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ChoiceOption;
@@ -38,14 +39,22 @@ import forgetable.gateway.protocol.StackItemState;
  *
  * Hidden information: whether a card's details may be sent is decided only by Forge
  * ({@code gui.mayView(card)}). We never send library contents, never a card's alternate
- * (e.g. real face of a face-down) state, and for hidden cards only public facts.
+ * (e.g. real face of a face-down) state, and for hidden cards only public facts. The same goes for
+ * image ids (phase 009): only for cards this player may see, never for face-down cards.
  */
 public final class ViewProjector {
 
     private final AbstractGuiGame gui;
+    /** Null = card images switched off (FT_IMAGES_ENABLED=false): every imageKey is null. */
+    private final ImageRegistry images;
 
     public ViewProjector(AbstractGuiGame gui) {
+        this(gui, null);
+    }
+
+    public ViewProjector(AbstractGuiGame gui, ImageRegistry images) {
         this.gui = gui;
+        this.images = images;
     }
 
     /** The player this projector works for (null before the game is wired up). */
@@ -133,7 +142,7 @@ public final class ViewProjector {
         Integer controller = id(c.getController());
         if (!gui.mayView(c)) {
             return new CardState(c.getId(), true, zone, owner, controller,
-                    null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null,
                     c.isTapped(), c.isFaceDown(), false, false, 0, null, Map.of());
         }
         CardStateView s = c.getCurrentState();
@@ -154,6 +163,7 @@ public final class ViewProjector {
                 creature ? s.getToughness() : null,
                 planeswalker ? s.getLoyalty() : null,
                 s.getSetCode(),
+                imageKey(c),
                 c.isTapped(),
                 c.isFaceDown(),
                 c.isSick(),
@@ -163,9 +173,25 @@ public final class ViewProjector {
                 counters(c.getCounters()));
     }
 
+    /**
+     * The image id of the card's current face for this player, or null. Same visibility as the name:
+     * nothing unless Forge's mayView allows it, and nothing for face-down cards (the client draws its
+     * own card back there; Forge's own face-down key would only say "morph", "manifest", ...).
+     * Which printing and face it is comes from Forge's image key (getImageKey with this player as viewer).
+     */
+    private String imageKey(CardView c) {
+        PlayerView you = you();
+        if (images == null || c == null || you == null || c.isFaceDown() || !gui.mayView(c)) {
+            return null;
+        }
+        CardStateView s = c.getCurrentState();
+        return s == null ? null : images.idFor(s.getImageKey(List.of(you)));
+    }
+
     private StackItemState stackItem(StackItemView item) {
         return new StackItemState(item.getId(), item.getText(),
                 item.getSourceCard() == null ? null : item.getSourceCard().getId(),
+                imageKey(item.getSourceCard()),
                 id(item.getActivatingPlayer()),
                 stackTargets(item));
     }

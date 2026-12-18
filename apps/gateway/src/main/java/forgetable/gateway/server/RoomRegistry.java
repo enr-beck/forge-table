@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 import forge.deck.Deck;
 import forgetable.gateway.deck.ForgeDecks;
+import forgetable.gateway.images.ImageRegistry;
 
 /**
  * All rooms of this gateway: invite codes, session tokens, limits, cleanup.
@@ -40,9 +41,16 @@ public final class RoomRegistry {
     private final Map<String, Seat> seatsByTokenHash = new ConcurrentHashMap<>();
     private final Map<Seat, Room> roomsBySeat = new ConcurrentHashMap<>();
     private final ScheduledExecutorService timers;
+    private final ImageRegistry images;
 
     public RoomRegistry(GatewaySettings settings) {
+        this(settings, null);
+    }
+
+    /** images: card image ids for game states (phase 009); null = images switched off. */
+    public RoomRegistry(GatewaySettings settings, ImageRegistry images) {
         this.settings = settings;
+        this.images = images;
         this.timers = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "room-timers");
             t.setDaemon(true);
@@ -82,7 +90,7 @@ public final class RoomRegistry {
             do {
                 code = randomCode();
             } while (rooms.containsKey(code));
-            room = new Room(code, opponent, settings, timers);
+            room = new Room(code, opponent, settings, timers, images);
             rooms.put(code, room);
         }
         if (aiDeck != null) {

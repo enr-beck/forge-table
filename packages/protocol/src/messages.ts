@@ -58,6 +58,12 @@ export interface CardState {
   readonly toughness: number | null;
   readonly loyalty: string | null;
   readonly setCode: string | null;
+  /**
+   * Opaque id of this card face's image, served by the gateway at /img/<imageKey> (phase 009).
+   * Null when the card is hidden or face down, when the gateway has no image for it, or when
+   * images are switched off (FT_IMAGES_ENABLED=false): the client then shows text or the card back.
+   */
+  readonly imageKey: string | null;
   readonly tapped: boolean;
   readonly faceDown: boolean;
   readonly sick: boolean;
@@ -87,6 +93,8 @@ export interface StackItemState {
   readonly id: number;
   readonly text: string;
   readonly sourceCardId: number | null;
+  /** Image of the source card, same rules as CardState.imageKey (null if hidden or face down). */
+  readonly imageKey: string | null;
   readonly controllerId: number | null;
   /** Cards, players and stack items this spell or ability targets (Forge's StackItemView). */
   readonly targets: readonly EntityRef[];

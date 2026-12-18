@@ -7,7 +7,6 @@ Only open ideas, grouped roughly by topic. An idea gets a phase number and its o
 Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open questions if any.`
 
 **A. At the table (web client)**
-- [ ] **Card images** (plan, phase 004): images from the Scryfall API, cached, following its usage guidelines (rate limit, user agent). Also solves the awkward rotated text of tapped cards (phase 004).
 - [ ] **Readable counter names** (phase 004): Forge sends `P1P1 ×1`; show `+1/+1` etc. via UI translations, no rules logic.
 - [ ] **Timers / chess clock** (plan, phase 007 out of scope): optional time limit per player.
 - [ ] **Spectators** (plan): join a room read-only; needs its own hidden-info view (no hand of either player).
@@ -32,6 +31,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Tests for heartbeat close and rate-limit close** (phase 005): checked by reading the code only. Add if they ever misbehave.
 
 ## Done and discarded
+- **Card images** (plan, phase 004) → Phase 009: Scryfall images through the gateway with a disk cache, text fallback, large preview.
 - **Combat badge covers card text** (phase 007) → Phase 007: badges moved into their own strip at the card bottom.
 - **Two *Undo* buttons** (phase 007) → Phase 007: own button removed; Forge's second button reads *Undo* exactly when undo is possible.
 - (none yet)

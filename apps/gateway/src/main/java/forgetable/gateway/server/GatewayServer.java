@@ -14,7 +14,10 @@ import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ProtocolJson;
 import forgetable.gateway.protocol.ProtocolVersion;
 import forgetable.gateway.protocol.ServerMessage;
+import forgetable.gateway.images.CardImages;
+import forgetable.gateway.images.ImageCache;
 import io.javalin.Javalin;
+import io.javalin.http.Context;
 import io.javalin.http.staticfiles.Location;
 import io.javalin.websocket.WsContext;
 
@@ -28,14 +31,21 @@ public final class GatewayServer {
 
     private final GatewaySettings settings;
     private final RoomRegistry registry;
+    private final CardImages images;
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
     private final Map<String, WsContext> contexts = new ConcurrentHashMap<>();
     private ScheduledExecutorService heartbeat;
     private Javalin app;
 
     public GatewayServer(GatewaySettings settings) {
+        this(settings, null);
+    }
+
+    /** images: card images (phase 009), served at /img/{id}; null = switched off (no route, imageKey null). */
+    public GatewayServer(GatewaySettings settings, CardImages images) {
         this.settings = settings;
-        this.registry = new RoomRegistry(settings);
+        this.images = images;
+        this.registry = new RoomRegistry(settings, images == null ? null : images.registry());
     }
 
     /** Starts the server and returns the actual port (useful with port 0 = any free port). */
@@ -52,6 +62,9 @@ public final class GatewayServer {
                         + " Build it with: npm run build -w @forge-table/web%n", settings.webDir());
             }
         });
+        if (images != null) {
+            app.get("/img/{id}", ctx -> serveImage(ctx, images.cache(), ctx.pathParam("id")));
+        }
         app.ws("/ws", ws -> {
             ws.onConnect(ctx -> {
                 String origin = ctx.header("Origin");
@@ -96,6 +109,24 @@ public final class GatewayServer {
         app.start(host, port);
         startHeartbeatCheck();
         return app.port();
+    }
+
+    /**
+     * GET /img/{id}: a card image from the gateway's cache (downloaded from Scryfall on a miss).
+     * Only ids the gateway handed out in a game state, or already has on disk, are served; anything
+     * else is a 404. An id always means the same image, so browsers may keep it for a year.
+     */
+    static void serveImage(Context ctx, ImageCache cache, String id) throws InterruptedException {
+        ImageCache.Image image = cache.get(id);
+        if (image == null) {
+            ctx.status(404);
+            ctx.header("Cache-Control", "no-store"); // may work later (network back, retry time passed)
+            ctx.result("No image");
+            return;
+        }
+        ctx.header("Cache-Control", "public, max-age=31536000, immutable");
+        ctx.contentType(image.contentType());
+        ctx.result(image.bytes());
     }
 
     public void stop() {

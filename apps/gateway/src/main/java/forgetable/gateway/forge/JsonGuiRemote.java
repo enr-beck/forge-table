@@ -20,6 +20,7 @@ import forge.gamemodes.net.ProtocolMethod;
 import forge.gamemodes.net.event.GuiGameEvent;
 import forge.gamemodes.net.event.IdentifiableNetEvent;
 import forge.gamemodes.net.event.NetEvent;
+import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.ServerMessage;
 
@@ -48,19 +49,26 @@ public final class JsonGuiRemote implements IRemote {
     private final AtomicBoolean gameOverSent = new AtomicBoolean();
     private volatile boolean closed;
 
+    private final ImageRegistry images;
     private ProtocolGuiGame gui;
     private ViewProjector projector;
     private RequestMapper mapper;
 
     public JsonGuiRemote(Outbox out, Duration replyTimeout) {
+        this(out, replyTimeout, null);
+    }
+
+    /** images: card image ids for the states (phase 009); null = images switched off. */
+    public JsonGuiRemote(Outbox out, Duration replyTimeout, ImageRegistry images) {
         this.out = out;
         this.replyTimeout = replyTimeout;
+        this.images = images;
     }
 
     /** Must be called once, right after {@code new ProtocolGuiGame(remote)}. */
     public void attach(ProtocolGuiGame gui) {
         this.gui = gui;
-        this.projector = new ViewProjector(gui);
+        this.projector = new ViewProjector(gui, images);
         this.mapper = new RequestMapper(projector);
     }
 

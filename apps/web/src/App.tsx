@@ -12,15 +12,30 @@ import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
 import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
+import { CardImagesProvider, CardImagesToggle } from "./components/CardImages.tsx";
+import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
 
 /** Gateway errors after which this tab's seat is gone, so its token is useless. */
 const SESSION_ERROR_CODES = new Set(["invalid_token", "replaced", "room_closed"]);
 
 export function App({ initialLocale, createSocket }: { initialLocale: Locale; createSocket?: SocketFactory }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
+  const [cardImages, setCardImages] = useState(loadCardImagesSetting);
+  const changeCardImages = (on: boolean) => {
+    saveCardImagesSetting(on);
+    setCardImages(on);
+  };
   return (
     <LocaleProvider value={locale}>
-      <Shell locale={locale} onLocale={setLocale} {...(createSocket ? { createSocket } : {})} />
+      <CardImagesProvider enabled={cardImages}>
+        <Shell
+          locale={locale}
+          onLocale={setLocale}
+          cardImages={cardImages}
+          onCardImages={changeCardImages}
+          {...(createSocket ? { createSocket } : {})}
+        />
+      </CardImagesProvider>
     </LocaleProvider>
   );
 }
@@ -28,10 +43,14 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
 function Shell({
   locale,
   onLocale,
+  cardImages,
+  onCardImages,
   createSocket,
 }: {
   locale: Locale;
   onLocale: (l: Locale) => void;
+  cardImages: boolean;
+  onCardImages: (on: boolean) => void;
   createSocket?: SocketFactory;
 }) {
   const t = useT();
@@ -153,6 +172,7 @@ function Shell({
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
+        <CardImagesToggle enabled={cardImages} onChange={onCardImages} />
         <label className="lang">
           <span className="lang__label">{t("lang.label")}</span>
           <select value={locale} onChange={(e) => onLocale(e.target.value === "de" ? "de" : "en")}>

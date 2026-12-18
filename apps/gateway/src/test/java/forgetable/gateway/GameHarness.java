@@ -1,5 +1,6 @@
 package forgetable.gateway;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -8,6 +9,12 @@ import java.util.List;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import forgetable.gateway.forge.ForgeBootstrap;
+import forgetable.gateway.images.CardImages;
+import forgetable.gateway.images.ImageCache;
+import forgetable.gateway.images.ImageDownloader;
+import forgetable.gateway.images.ImageRegistry;
+import forgetable.gateway.images.MinIntervalLimiter;
+import forgetable.gateway.images.ScryfallUrls;
 import forgetable.gateway.server.GatewayServer;
 import forgetable.gateway.server.GatewaySettings;
 
@@ -39,9 +46,21 @@ final class GameHarness {
                 Path.of("no-web-dir"));
     }
 
+    /**
+     * Card images as in production (Forge's image keys -> Scryfall URLs), but the downloader never
+     * touches the network: tests and CI must not depend on Scryfall. Shared so tests can look up
+     * which URL an imageKey in a transcript stands for.
+     */
+    static final ImageRegistry IMAGES = new ImageRegistry(ScryfallUrls::forForgeKey);
+
     static GatewayServer startServer(GatewaySettings settings) {
         ForgeBootstrap.init(Config.forgeAssetsDir());
-        return new GatewayServer(settings);
+        ImageDownloader offline = url -> {
+            throw new IOException("no network in tests: " + url);
+        };
+        ImageCache cache = new ImageCache(Path.of("target", "test-image-cache"), IMAGES, new MinIntervalLimiter(0),
+                offline, 60_000);
+        return new GatewayServer(settings, new CardImages(IMAGES, cache));
     }
 
     static String deck(String file) throws Exception {

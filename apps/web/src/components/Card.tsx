@@ -1,18 +1,12 @@
+import { useState, type MouseEvent } from "react";
 import type { CardState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
+import { cardImageUrl } from "../game/cardImages.ts";
+import { useCardImages } from "./CardImages.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { ManaCost } from "./ManaCost.tsx";
 import type { CardMark, CombatRole } from "../game/marks.ts";
 import { useDropZone } from "./useDropZone.ts";
-
-/**
- * Image URL for a card, or null to draw a text card.
- * Phase 006 (images) only needs to implement this – e.g. from `card.setCode` and `card.name` –
- * plus `ImageCardFace`; frame, rotation, overlays and clicks stay as they are.
- */
-export function cardImageUrl(_card: CardState): string | null {
-  return null;
-}
 
 interface CardProps {
   readonly card: CardState;
@@ -33,7 +27,12 @@ interface CardProps {
   readonly onDropHere?: (() => void) | undefined;
 }
 
-/** One card: frame, tapped rotation, overlays and click handling. The face is a text or (later) image face. */
+/**
+ * One card: frame, tapped rotation, overlays and click handling. The face is the card image from the gateway
+ * (phase 009) or, as fallback, the text face: images switched off, no image known, still loading or failed.
+ * Hidden cards – and face-down cards while images are on – show our own card back.
+ * Hovering (or focusing) a card opens the large preview; a click on a card that has no action opens it too.
+ */
 export function Card({
   card,
   onClick,
@@ -47,9 +46,18 @@ export function Card({
 }: CardProps) {
   const t = useT();
   const drop = useDropZone(onDropHere);
+  const images = useCardImages();
+  const url = images.enabled ? cardImageUrl(card) : null;
+  // Remember which URL loaded or failed, so a card that changes face (transform) starts over.
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const tryImage = url !== null && failedUrl !== url;
+  const imageReady = tryImage && loadedUrl === url;
+  const showBack = card.hidden || (images.enabled && card.faceDown);
   const classes = [
     "card",
-    card.hidden ? "card--back" : "",
+    showBack ? "card--back" : "",
+    imageReady ? "card--image" : "",
     card.tapped ? "card--tapped" : "",
     highlighted ? "card--highlighted" : "",
     attached ? "card--attached" : "",
@@ -63,16 +71,55 @@ export function Card({
     .filter(Boolean)
     .join(" ");
   const label = card.hidden ? t("card.hidden") : (card.name ?? "");
-  const imageUrl = card.hidden ? null : cardImageUrl(card);
   const counters = Object.entries(card.counters).filter(([, n]) => n !== 0);
-  const hasBadges = combatRole !== null || card.tapped || card.sick || card.damage > 0 || counters.length > 0;
+  const faceDownBack = showBack && !card.hidden;
+  const hasBadges =
+    combatRole !== null || card.tapped || card.sick || card.damage > 0 || counters.length > 0 || faceDownBack;
+  // On an image or a card back the text face is gone, so current P/T and loyalty get their own badge
+  // (they may differ from the printed values). Values come from Forge as they are.
+  const pt = imageReady || faceDownBack ? powerToughness(card) : null;
+  const loyalty = imageReady || faceDownBack ? loyaltyText(card.loyalty) : null;
+
+  // Large preview: on hover/focus, and on click for cards without an action of their own.
+  const previewTarget = card.hidden ? null : { url: tryImage ? url : null, card };
+  const preview = {
+    onMouseEnter: (e: MouseEvent) => images.preview(previewTarget, e.clientX),
+    onMouseLeave: () => images.preview(null),
+    onFocus: () => images.preview(previewTarget),
+    onBlur: () => images.preview(null),
+  };
 
   const content = (
     <>
-      {card.hidden ? <CardBack /> : imageUrl ? <ImageCardFace url={imageUrl} card={card} /> : <TextCardFace card={card} />}
-      {/* Own strip at the bottom edge (not over the text); only when there is something to show. */}
+      {showBack ? (
+        <CardBack />
+      ) : (
+        <>
+          {!imageReady && <TextCardFace card={card} />}
+          {tryImage && (
+            <img
+              className={`card__image ${imageReady ? "card__image--ready" : ""}`}
+              src={url}
+              alt=""
+              loading="lazy"
+              draggable={false}
+              onLoad={() => setLoadedUrl(url)}
+              onError={() => setFailedUrl(url)}
+            />
+          )}
+        </>
+      )}
+      {(pt !== null || loyalty !== null) && (
+        <div className="card__stats">
+          {loyalty !== null && <span className="card__loyalty">{t("card.loyalty", { n: loyalty })}</span>}
+          {pt !== null && <span className="card__pt">{pt}</span>}
+        </div>
+      )}
+      {/* Own strip at the bottom edge (not over the text); on an image it sits over the art instead,
+          so the artist and copyright line at the bottom stay visible (Scryfall's image guidelines). */}
       {hasBadges && (
         <div className="card__overlays">
+          {faceDownBack && <span className="badge badge--tapped">{t("card.faceDown")}</span>}
           {combatRole && <span className={`badge badge--${combatRole}`}>{t(`card.${combatRole}`)}</span>}
           {card.tapped && <span className="badge badge--tapped">{t("card.tapped")}</span>}
           {card.sick && <span className="badge badge--sick" title={t("card.sick")}>{t("card.sick")}</span>}
@@ -97,6 +144,7 @@ export function Card({
         data-ref={`card:${card.id}`}
         data-mark={mark ?? undefined}
         onClick={() => onClick(card)}
+        {...preview}
         draggable={drag ? true : undefined}
         onDragStart={
           drag &&
@@ -104,6 +152,7 @@ export function Card({
             // Firefox starts a drag only with data set; the id itself is kept by the caller.
             e.dataTransfer.setData("text/plain", String(card.id));
             e.dataTransfer.effectAllowed = "move";
+            images.preview(null);
             drag.onStart(card);
           })
         }
@@ -121,6 +170,8 @@ export function Card({
       data-card-id={card.id}
       data-ref={`card:${card.id}`}
       data-mark={mark ?? undefined}
+      onClick={(e) => images.preview(previewTarget, e.clientX)}
+      {...preview}
       {...drop.props}
     >
       {content}
@@ -152,9 +203,4 @@ export function TextCardFace({ card }: { card: CardState }) {
       </div>
     </div>
   );
-}
-
-/** Placeholder for phase 006; not used while `cardImageUrl` returns null. */
-function ImageCardFace({ url, card }: { url: string; card: CardState }) {
-  return <img className="card__image" src={url} alt={card.name ?? ""} loading="lazy" />;
 }

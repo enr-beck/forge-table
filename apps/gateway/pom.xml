@@ -73,6 +73,16 @@
     </dependencies>
 
     <build>
+        <!-- src/main/resources is copied as is; only the version file gets ${project.version} filled in. -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>src/main/resources-filtered</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
