@@ -58,6 +58,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 - The large card preview stayed open when the clicked card moved away (in the deck builder, for example).
+- After a click, the large card preview opened again for the card that moved under the resting pointer (the next pack in a draft, for example) and covered part of the cards. It now waits until the mouse moves. While the large image loads, the preview shows the text card instead of a black area.
 - A target chosen by dragging a spell onto it could be taken over by the next spell played within 10 seconds, without asking. It is now forgotten with your next action.
 - Downloads of card images from Scryfall could follow each other faster than `FT_SCRYFALL_MIN_INTERVAL_MS` allows when several were waiting. The interval now always holds.
 - Clicks beside an open ability menu were carried out after the menu was cancelled (*OK* ended the phase, for example). They are now ignored.

@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import type { CardState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { cardImageUrl } from "../game/cardImages.ts";
@@ -86,9 +86,19 @@ export function Card({
 
   // Large preview: on hover/focus, and on click for cards without an action of their own.
   const previewTarget = card.hidden ? null : { url: tryImage ? url : null, card };
+  // A card that moved under the resting pointer after a click waits for the mouse to move.
+  const waitsForMove = useRef(false);
   const preview = {
-    onMouseEnter: (e: MouseEvent) => images.preview(previewTarget, e.clientX),
-    onMouseLeave: () => images.preview(null),
+    onMouseEnter: (e: MouseEvent) => {
+      waitsForMove.current = !images.hover(previewTarget, e);
+    },
+    onMouseMove: (e: MouseEvent) => {
+      if (waitsForMove.current) waitsForMove.current = !images.hover(previewTarget, e);
+    },
+    onMouseLeave: () => {
+      waitsForMove.current = false;
+      images.preview(null);
+    },
     onFocus: () => images.preview(previewTarget),
     onBlur: () => images.preview(null),
   };
@@ -147,9 +157,10 @@ export function Card({
         data-card-id={card.id}
         data-ref={`card:${card.id}`}
         data-mark={mark ?? undefined}
-        onClick={() => {
+        onClick={(e) => {
           // The click may take the card away; then no mouseleave comes and the preview would stay open.
-          images.preview(null);
+          waitsForMove.current = false;
+          images.closeOnClick(e);
           onClick(card);
         }}
         {...preview}

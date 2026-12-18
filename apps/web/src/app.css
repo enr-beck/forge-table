@@ -172,7 +172,8 @@ button.mana-symbol { cursor: pointer; }
 .card-preview { position: fixed; z-index: 60; top: 50%; transform: translateY(-50%); width: min(20rem, 40vw); aspect-ratio: 63 / 88; pointer-events: none; border-radius: 0.9rem; overflow: hidden; box-shadow: 0 6px 24px var(--color-backdrop); background: var(--color-card-image-bg); }
 .card-preview--right { right: 1rem; }
 .card-preview--left { left: 1rem; }
-.card-preview__image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.card-preview__image { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+.card-preview__image--ready { visibility: visible; }
 .card.card-preview__text { width: 100%; height: 100%; font-size: 1rem; }
 .card__overlays { position: relative; flex: none; margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.15rem; padding: 0.15rem 0.2rem; border-top: 1px solid var(--color-card-border); pointer-events: none; }
 .badge { font-size: 0.58rem; padding: 0.05rem 0.25rem; border-radius: 0.2rem; color: var(--color-badge-text); }

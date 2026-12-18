@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { CardState } from "@forge-table/protocol";
 import { Card } from "./Card.tsx";
-import { CardImagesProvider, PREVIEW_DELAY_MS } from "./CardImages.tsx";
+import { CardImagesProvider, PREVIEW_DELAY_MS, PREVIEW_MOVE_PX } from "./CardImages.tsx";
 import { renderIn } from "../test/render.tsx";
+import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import { fixtureState } from "../test/fixtures.ts";
 import { App } from "../App.tsx";
 import { CARD_IMAGES_KEY, cardImageUrl, imageBaseUrl, loadCardImagesSetting } from "../game/cardImages.ts";
@@ -112,6 +113,48 @@ describe("large preview", () => {
     fireEvent.click(button);
     expect(screen.queryByRole("tooltip")).toBeNull();
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("stays closed for the card that replaces a clicked one until the pointer moves", () => {
+    vi.useFakeTimers();
+    const table = (card: CardState) => (
+      <LocaleProvider value="en">
+        <CardImagesProvider enabled>
+          <Card key={card.id} card={card} onClick={() => {}} />
+        </CardImagesProvider>
+      </LocaleProvider>
+    );
+    const view = render(table(bolt));
+    const wait = () => act(() => void vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10));
+    const at = { clientX: 100, clientY: 100 };
+    fireEvent.mouseEnter(view.container.querySelector(".card")!, at);
+    fireEvent.click(view.container.querySelector(".card")!, { ...at, detail: 1 });
+
+    // The next card is now under the resting pointer: the browser sends mouseenter without a movement.
+    view.rerender(table(bears));
+    const next = view.container.querySelector(".card")!;
+    fireEvent.mouseEnter(next, at);
+    wait();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+
+    fireEvent.mouseMove(next, { clientX: 100 + PREVIEW_MOVE_PX - 1, clientY: 100 });
+    wait();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.mouseMove(next, { clientX: 100 + PREVIEW_MOVE_PX, clientY: 100 });
+    wait();
+    expect(screen.getByRole("tooltip").querySelector("img")?.getAttribute("alt")).toBe(bears.name);
+  });
+
+  it("shows the text face until the large image has loaded", () => {
+    vi.useFakeTimers();
+    const view = renderCard(bolt);
+    fireEvent.mouseEnter(view.container.querySelector(".card")!);
+    act(() => void vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10));
+    const preview = screen.getByRole("tooltip");
+    expect(preview.querySelector(".card__name")?.textContent).toBe("Lightning Bolt");
+    fireEvent.load(preview.querySelector("img")!);
+    expect(preview.querySelector(".card__name")).toBeNull();
+    expect(preview.querySelector(".card-preview__image--ready")).not.toBeNull();
   });
 
   it("opens after hovering a card and closes when the pointer leaves", () => {
