@@ -47,6 +47,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Settings `FT_HOST`, `FT_PORT`, `FT_ALLOWED_ORIGINS`, `FT_MAX_MESSAGE_BYTES`, `FT_REPLY_TIMEOUT_SECONDS`, `FT_AI_DECK`.
 
 ### Changed
+- New table layout: the whole game fits the window without scrolling. Creatures face each other in the middle, lands (left) and other permanents (right) stand behind them, your hand peeks in from the bottom edge and rises under the pointer, the opponent's card backs hang in at the top. Library, graveyard and exile are small piles, life totals sit next to the names at the left edge, and Forge's prompt with its buttons is at the bottom right below stack and stops. Equal cards share a pile, attachments lie behind their host, and cards shrink when a row gets full. The mana pool shows only colours with floating mana, poison only when there is some.
 - The test console moved from `/` to `/console/`.
 - The web client connects to `/ws` on its own host by default (`wss://` on https); the Vite dev server forwards `/ws` to the gateway. `VITE_GATEWAY_URL` is only an override now.
 - Forge is pinned to its latest release tag `forge-2.0.16` instead of a `master` commit (`forge.version` 2.0.16). `scripts/build-forge.sh` reads the version from the tagged POM. The gateway sends no `state` before Forge has assigned the seat its player (Forge 2.0.16 pushes the game view once earlier). Requests that only exist after 2.0.16 (`confirmWithCards`, planar dice result) are no longer mapped.

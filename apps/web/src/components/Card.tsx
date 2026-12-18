@@ -14,8 +14,6 @@ interface CardProps {
   readonly onClick?: (card: CardState) => void;
   /** Forge's prompt points at this card. */
   readonly highlighted?: boolean;
-  /** Attached to the previous card in the row (aura, equipment). */
-  readonly attached?: boolean;
   readonly compact?: boolean;
   /** Highlight from Forge's selection (see game/marks.ts). */
   readonly mark?: CardMark | null;
@@ -39,7 +37,6 @@ export function Card({
   card,
   onClick,
   highlighted = false,
-  attached = false,
   compact = false,
   mark = null,
   combatRole = null,
@@ -63,7 +60,6 @@ export function Card({
     imageReady ? "card--image" : "",
     card.tapped ? "card--tapped" : "",
     highlighted ? "card--highlighted" : "",
-    attached ? "card--attached" : "",
     compact ? "card--compact" : "",
     onClick ? "card--clickable" : "",
     mark ? `card--mark-${mark}` : "",

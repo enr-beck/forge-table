@@ -2,8 +2,12 @@ import { useState } from "react";
 import { MANA_COLORS, type CardState, type ManaColor, type PlayerState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import type { MessageKey } from "../i18n/index.ts";
-import { withAttachments } from "../game/display.ts";
-import { Card } from "./Card.tsx";
+import { battlefieldRows } from "../game/battlefield.ts";
+import { cardImageUrl } from "../game/cardImages.ts";
+import { BattlefieldRow } from "./BattlefieldRow.tsx";
+import { Card, CardBack } from "./Card.tsx";
+import { useCardImages } from "./CardImages.tsx";
+import { Hand, OpponentHand } from "./Hand.tsx";
 import { NO_MARKS, type CombatRole, type Marks } from "../game/marks.ts";
 import type { DragPlay } from "../game/dragPlay.ts";
 import { useDropZone } from "./useDropZone.ts";
@@ -26,7 +30,11 @@ interface PlayerAreaProps {
 
 const NO_ROLES: ReadonlyMap<number, CombatRole> = new Map();
 
-/** One player's half of the table. Every battlefield card is clickable; Forge decides what a click means. */
+/**
+ * One player's half of the table: creatures next to the middle, behind them lands (left) and other permanents
+ * (right), at the outer edge name, life, zones and hand. The opponent's half is the same, mirrored.
+ * Every battlefield card is clickable; Forge decides what a click means.
+ */
 export function PlayerArea(props: PlayerAreaProps) {
   const { player, isYou, isActive, highlightCardId, onSelectCard, onSelectPlayer, onUseMana } = props;
   const marks = props.marks ?? NO_MARKS;
@@ -52,71 +60,105 @@ export function PlayerArea(props: PlayerAreaProps) {
   ]
     .filter(Boolean)
     .join(" ");
-  return (
-    <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
-      <header className="player-area__header">
-        <button
-          type="button"
-          className={`avatar ${isActive ? "avatar--active" : ""} ${playerMark ? `avatar--${playerMark}` : ""} ${avatarDrop.hover ? "avatar--drop-hover" : ""}`}
-          data-ref={`player:${player.id}`}
-          data-mark={playerMark ?? undefined}
-          aria-label={t("player.select", { name: player.name })}
-          onClick={() => onSelectPlayer(player.id)}
-          {...avatarDrop.props}
-        >
-          <span className="avatar__name">{player.name}</span>
-          <span className="avatar__life" title={t("player.life")}>
-            ♥ {player.life}
-          </span>
-        </button>
-        <Stat label={t("player.poison")} value={player.poison} />
-        <Stat label={t("player.hand")} value={player.handSize} />
-        <Stat label={t("player.library")} value={player.librarySize} />
-        <ZoneCounter labelKey="player.graveyard" cards={player.graveyard} onSelectCard={onSelectCard} marks={marks} />
-        <ZoneCounter labelKey="player.exile" cards={player.exile} onSelectCard={onSelectCard} marks={marks} />
-        {player.command.length > 0 && (
-          <ZoneCounter labelKey="player.command" cards={player.command} onSelectCard={onSelectCard} marks={marks} />
-        )}
-        <ManaPool pool={player.manaPool} onUseMana={onUseMana} />
-        {!isYou && player.hand.length > 0 && (
-          // Others' hand cards (backs, or revealed ones) are not clickable: the gateway cannot resolve them.
-          <span className="hand hand--others" aria-label={t("player.hand")}>
-            {player.hand.map((card) => (
-              <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />
-            ))}
-          </span>
-        )}
-      </header>
+  const rows = battlefieldRows(player.battlefield, roles);
+  const battlefieldCard = (card: CardState) => (
+    <Card
+      card={card}
+      highlighted={card.id === highlightCardId}
+      mark={marks.card(card.id)}
+      combatRole={roles.get(card.id) ?? null}
+      onClick={onSelectCard}
+      onDropHere={dropOn({ kind: "card", id: card.id })}
+    />
+  );
 
-      <div className={battlefieldClass} aria-label={t("player.battlefield")} {...battlefieldDrop.props}>
-        {withAttachments(player.battlefield).map(({ card, attached }) => (
+  const avatar = (
+    <button
+      type="button"
+      className={`avatar ${isActive ? "avatar--active" : ""} ${playerMark ? `avatar--${playerMark}` : ""} ${avatarDrop.hover ? "avatar--drop-hover" : ""}`}
+      data-ref={`player:${player.id}`}
+      data-mark={playerMark ?? undefined}
+      aria-label={t("player.select", { name: player.name })}
+      onClick={() => onSelectPlayer(player.id)}
+      {...avatarDrop.props}
+    >
+      <span className="avatar__life" title={t("player.life")}>
+        {player.life}
+      </span>
+      <span className="avatar__name">{player.name}</span>
+    </button>
+  );
+  const stats = (
+    <div className="player-area__stats">
+      {!isYou && <Stat label={t("player.hand")} value={player.handSize} />}
+      {player.poison > 0 && <Stat label={t("player.poison")} value={player.poison} />}
+      <ManaPool pool={player.manaPool} onUseMana={onUseMana} />
+    </div>
+  );
+  const zones = (
+    <div className="zones">
+      <div className="zone-counter" title={`${t("player.library")} ${player.librarySize}`}>
+        <div className="zone-pile">
+          <CardBack />
+          <span className="zone-pile__count">{player.librarySize}</span>
+        </div>
+        <span className="zone-counter__label">{t("player.library")}</span>
+      </div>
+      <ZoneCounter labelKey="player.graveyard" cards={player.graveyard} onSelectCard={onSelectCard} marks={marks} />
+      <ZoneCounter labelKey="player.exile" cards={player.exile} onSelectCard={onSelectCard} marks={marks} />
+      {player.command.length > 0 && (
+        <ZoneCounter labelKey="player.command" cards={player.command} onSelectCard={onSelectCard} marks={marks} />
+      )}
+    </div>
+  );
+
+  const edge = isYou ? (
+    <div className="player-area__edge">
+      <div className="player-area__info">
+        <div className="player-area__name-row">
+          {avatar}
+          {stats}
+        </div>
+        {zones}
+      </div>
+      <Hand cards={player.hand}>
+        {(card) => (
           <Card
             key={card.id}
             card={card}
-            attached={attached}
             highlighted={card.id === highlightCardId}
             mark={marks.card(card.id)}
-            combatRole={roles.get(card.id) ?? null}
             onClick={onSelectCard}
-            onDropHere={dropOn({ kind: "card", id: card.id })}
+            drag={marks.card(card.id) === "actionable" ? dragHandlers : undefined}
           />
-        ))}
+        )}
+      </Hand>
+    </div>
+  ) : (
+    <div className="player-area__edge">
+      <div className="player-area__info">
+        {avatar}
+        {stats}
       </div>
+      <OpponentHand cards={player.hand} size={player.handSize}>
+        {(card) => <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />}
+      </OpponentHand>
+      {zones}
+    </div>
+  );
 
-      {isYou && (
-        <div className="hand" aria-label={t("player.hand")}>
-          {player.hand.map((card) => (
-            <Card
-              key={card.id}
-              card={card}
-              highlighted={card.id === highlightCardId}
-              mark={marks.card(card.id)}
-              onClick={onSelectCard}
-              drag={marks.card(card.id) === "actionable" ? dragHandlers : undefined}
-            />
-          ))}
-        </div>
-      )}
+  // Mirrored with CSS (column-reverse): your creatures are the upper row, the opponent's the lower one.
+  return (
+    <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
+      <div className={battlefieldClass} aria-label={t("player.battlefield")} {...battlefieldDrop.props}>
+        <BattlefieldRow className="battle-row--front" groups={[rows.creatures]}>
+          {battlefieldCard}
+        </BattlefieldRow>
+        <BattlefieldRow className="battle-row--back" groups={[rows.lands, rows.others]}>
+          {battlefieldCard}
+        </BattlefieldRow>
+      </div>
+      {edge}
     </section>
   );
 }
@@ -129,7 +171,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-/** Zone shown as "Graveyard 3"; click expands the card list. Cards inside stay clickable. */
+/** Zone shown as a small pile with its top card and size; click expands the card list. Cards inside stay clickable. */
 export function ZoneCounter({
   labelKey,
   cards,
@@ -151,9 +193,15 @@ export function ZoneCounter({
         type="button"
         className={`zone-counter__toggle ${marked ? "zone-counter__toggle--marked" : ""}`}
         aria-expanded={open}
+        aria-label={`${t(labelKey)} ${cards.length}`}
         onClick={() => setOpen(!open)}
       >
-        {t(labelKey)} {cards.length} {open ? "▴" : "▾"}
+        <span className="zone-pile">
+          {/* Forge appends to these zones: the last card is the top one. */}
+          <PileTop card={cards[cards.length - 1]} />
+          <span className="zone-pile__count">{cards.length}</span>
+        </span>
+        <span className="zone-counter__label">{t(labelKey)}</span>
       </button>
       {open && (
         <div className="zone-counter__list" role="group" aria-label={t(labelKey)}>
@@ -168,7 +216,18 @@ export function ZoneCounter({
   );
 }
 
-/** Mana pool; for your own pool each colour with mana is a button → useMana. */
+/** Top card of a zone pile: its image, a card back, or (images off, none known) its name. */
+function PileTop({ card }: { card: CardState | undefined }) {
+  const images = useCardImages();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (!card) return null;
+  if (card.hidden || card.faceDown) return <CardBack />;
+  const url = images.enabled ? cardImageUrl(card) : null;
+  if (url === null || url === failedUrl) return <span className="zone-pile__name">{card.name}</span>;
+  return <img className="zone-pile__image" src={url} alt="" onError={() => setFailedUrl(url)} />;
+}
+
+/** Floating mana, only the colours there is some of; in your own pool each one is a button → useMana. */
 export function ManaPool({
   pool,
   onUseMana,
@@ -179,10 +238,10 @@ export function ManaPool({
   const t = useT();
   return (
     <span className="mana-pool" role="group" aria-label={t("mana.pool")}>
-      {MANA_COLORS.map((color) => {
+      {MANA_COLORS.filter((color) => pool[color] > 0).map((color) => {
         const amount = pool[color];
         const name = t(`mana.${color}`);
-        const className = `mana-symbol mana-symbol--${color.toLowerCase()} ${amount === 0 ? "mana-symbol--empty" : ""}`;
+        const className = `mana-symbol mana-symbol--${color.toLowerCase()}`;
         return onUseMana ? (
           <button
             key={color}

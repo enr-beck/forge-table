@@ -55,29 +55,3 @@ export function seats(game: GameState): { me: PlayerState | null; opponent: Play
   const opponent = game.players.find((p) => p.id !== game.youId) ?? null;
   return { me, opponent };
 }
-
-/**
- * Battlefield order for display: every card followed by the cards attached to it.
- * Cards attached to something not on this battlefield stay in their own place.
- */
-export function withAttachments(cards: readonly CardState[]): { card: CardState; attached: boolean }[] {
-  const ids = new Set(cards.map((c) => c.id));
-  const byHost = new Map<number, CardState[]>();
-  for (const c of cards) {
-    if (c.attachedToId !== null && ids.has(c.attachedToId)) {
-      const list = byHost.get(c.attachedToId) ?? [];
-      list.push(c);
-      byHost.set(c.attachedToId, list);
-    }
-  }
-  const out: { card: CardState; attached: boolean }[] = [];
-  const visit = (card: CardState, attached: boolean, depth: number) => {
-    out.push({ card, attached });
-    if (depth > 5) return; // guard against odd cycles
-    for (const child of byHost.get(card.id) ?? []) visit(child, true, depth + 1);
-  };
-  for (const c of cards) {
-    if (c.attachedToId === null || !ids.has(c.attachedToId)) visit(c, false, 0);
-  }
-  return out;
-}

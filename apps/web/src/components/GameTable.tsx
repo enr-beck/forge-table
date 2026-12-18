@@ -14,7 +14,8 @@ import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseSt
 import { PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
 
 /**
- * The whole table: opponent on top, stack and turn info at the side, you at the bottom, prompt bar below.
+ * The whole table, always as high as the window: opponent's half on top, yours below; on the right
+ * turn info, stack, phase stops and – bottom right – Forge's prompt with its buttons.
  * Highlights and arrows show Forge's selection, combat and stack targets (game/marks.ts, game/arrows.ts).
  */
 export function GameTable({
@@ -103,30 +104,6 @@ export function GameTable({
           drag={drag}
         />
       )}
-      <aside className="table__side">
-        <div className="turn-info" aria-label="turn">
-          <span className="turn-info__turn">{t("table.turn", { turn: game.turn })}</span>
-          {phase && <span className="turn-info__phase">{phase}</span>}
-          {active && (
-            <span className="turn-info__active">
-              {t("table.activePlayer", { name: game.activePlayerId === game.youId ? `${active} (${t("table.you")})` : active })}
-            </span>
-          )}
-        </div>
-        <PhaseStopsPanel
-          stops={stops}
-          currentPhase={game.phase}
-          yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
-          onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
-        />
-        <StackView
-          stack={game.stack}
-          playerName={playerName}
-          marks={marks}
-          onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}
-          onSelectStackItem={(stackId) => act({ kind: "selectStackItem", stackId })}
-        />
-      </aside>
       {me && (
         <PlayerArea
           player={me}
@@ -141,8 +118,32 @@ export function GameTable({
           drag={drag}
         />
       )}
+      <aside className="table__side">
+        <div className="turn-info" aria-label="turn">
+          <span className="turn-info__turn">{t("table.turn", { turn: game.turn })}</span>
+          {phase && <span className="turn-info__phase">{phase}</span>}
+          {active && (
+            <span className="turn-info__active">
+              {t("table.activePlayer", { name: game.activePlayerId === game.youId ? `${active} (${t("table.you")})` : active })}
+            </span>
+          )}
+        </div>
+        <StackView
+          stack={game.stack}
+          playerName={playerName}
+          marks={marks}
+          onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}
+          onSelectStackItem={(stackId) => act({ kind: "selectStackItem", stackId })}
+        />
+        <PhaseStopsPanel
+          stops={stops}
+          currentPhase={game.phase}
+          yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
+          onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
+        />
+        <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
+      </aside>
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={game} />
-      <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
     </div>
   );
 }

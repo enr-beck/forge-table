@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import type { CardState } from "@forge-table/protocol";
+import { battlefieldRows, CARD_RATIO, fitCardWidth, type Slot } from "./battlefield.ts";
+import { fixtureState } from "../test/fixtures.ts";
+
+const bears: CardState = { ...fixtureState.players[1]!.battlefield[0]!, tapped: false };
+const creature = (id: number, more: Partial<CardState> = {}): CardState => ({ ...bears, id, ...more });
+const permanent = (id: number, typeLine: string | null, more: Partial<CardState> = {}): CardState =>
+  creature(id, { name: typeLine, typeLine, power: null, toughness: null, ...more });
+const ids = (slots: readonly Slot[]) => slots.map((s) => s.card.id);
+const NO_ROLES = new Map();
+
+describe("battlefieldRows", () => {
+  it("creatures in front, lands and everything else behind", () => {
+    const rows = battlefieldRows(
+      [
+        permanent(1, "Basic Land - Forest"),
+        creature(2),
+        permanent(3, "Enchantment"),
+        creature(4, { name: "Dryad Arbor", typeLine: "Land Creature - Forest Dryad" }),
+        permanent(5, null, { hidden: true, faceDown: true }),
+      ],
+      NO_ROLES,
+    );
+    expect(ids(rows.creatures)).toEqual([2, 4, 5]);
+    expect(ids(rows.lands)).toEqual([1]);
+    expect(ids(rows.others)).toEqual([3]);
+  });
+
+  it("equal cards share a pile, tapped ones get their own", () => {
+    const land = (id: number, tapped: boolean) => permanent(id, "Basic Land - Forest", { tapped });
+    const { lands } = battlefieldRows([land(1, false), land(2, true), land(3, false)], NO_ROLES);
+    expect(ids(lands)).toEqual([1, 3, 2]);
+    expect(lands.map((s) => s.shift === null)).toEqual([true, false, true]);
+    expect(lands[2]!.width).toBe(CARD_RATIO);
+  });
+
+  it("creatures in combat and face-down cards stand alone", () => {
+    const { creatures } = battlefieldRows(
+      [creature(1), creature(2), creature(3, { faceDown: true }), creature(4, { faceDown: true })],
+      new Map([[1, "attacking"], [2, "attacking"]]),
+    );
+    expect(creatures.every((s) => s.shift === null)).toBe(true);
+  });
+
+  it("attachments lie behind their host and follow it into its row", () => {
+    const { creatures, others } = battlefieldRows(
+      [permanent(2, "Enchantment - Aura", { attachedToId: 1 }), creature(3), creature(1), permanent(4, "Enchantment - Aura", { attachedToId: 99 })],
+      NO_ROLES,
+    );
+    expect(ids(creatures)).toEqual([3, 2, 1]);
+    expect(creatures[2]!.shift).toBeLessThan(0);
+    expect(ids(others)).toEqual([4]); // its host is on another battlefield
+  });
+
+  it("cards shrink until the row fits", () => {
+    const { creatures } = battlefieldRows(Array.from({ length: 10 }, (_, i) => creature(i, { name: `C${i}` })), NO_ROLES);
+    expect(fitCardWidth(creatures.slice(0, 1), { width: 1000, height: 140 }, 10)).toBeCloseTo(140 / CARD_RATIO);
+    expect(fitCardWidth(creatures, { width: 600, height: 140 }, 10)).toBe(50);
+  });
+});

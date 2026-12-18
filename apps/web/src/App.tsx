@@ -200,7 +200,7 @@ function Shell({
   }
 
   return (
-    <div className="app">
+    <div className={`app ${state.game ? "app--game" : ""}`}>
       <header className="app-header">
         <h1 className="app-header__title">{t("app.title")}</h1>
         {state.room && <span className="app-header__room">{t("lobby.codeShort", { code: state.room.code })}</span>}

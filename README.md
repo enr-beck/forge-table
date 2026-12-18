@@ -98,12 +98,13 @@ Friends on other computers: see **Host a game for friends** below.
 **Lost connection:** the client reconnects by itself and takes its seat back (state, prompt and open questions come back). During a game the seat is kept for `FT_RECONNECT_GRACE_SECONDS` (default 120 s); if the player is not back by then, Forge concedes for them. Reloading the page also keeps the seat.
 
 How to play:
-- The bar at the bottom shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
+- The table: the opponent's half on top, yours below. Creatures stand next to the middle, lands (left) and other permanents (right) behind them; equal cards share a pile. Your hand is at the bottom edge. Library, graveyard and exile are small piles; click graveyard or exile to see the cards.
+- The box at the bottom right shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
 - Click cards to play them, attack, block, pick targets or discard; click a player's name badge to target that player. The client sends every click to Forge, which decides what it means.
 - **Drag & drop** (mouse): drag a card with a green frame from your hand onto your battlefield to play it. Drop it on a card or a player's name badge instead to play it with that target: if Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
 - When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
 - **Stops** (side bar): the dots set where Forge stops for you while the stack is empty, for your turn (*You*) and the opponent's (*Opp.*). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
-- **Pass until end of turn** (bottom bar) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
+- **Pass until end of turn** (bottom right) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Questions (mulligan, choices, numbers, ordering, damage split) open as dialogs.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
@@ -119,7 +120,7 @@ What the colours mean (all of it comes from Forge; the client only shows it):
 - **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
 - **Pink frame:** chosen so far (targets picked, the player being attacked).
 - **Arrows:** orange = a spell or ability on the stack and its targets; pink = targets picked while casting; red = attacker → defender; blue = blocker → attacker. Attacking and blocking cards carry a badge.
-- While paying, the bottom bar shows the cost with mana symbols.
+- While paying, the prompt box shows the cost with mana symbols.
 
 The web client connects to `/ws` on the host it was loaded from (`wss://` on https). The Vite dev server forwards `/ws` to the gateway on `127.0.0.1:8080`. `VITE_GATEWAY_URL` overrides this, `VITE_PING_INTERVAL_MS` sets the ping interval (default 15000); see `apps/web/.env.example`. To use a different gateway, e.g.:
 
