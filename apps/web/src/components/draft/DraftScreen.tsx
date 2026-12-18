@@ -1,0 +1,318 @@
+import { useEffect, useState } from "react";
+import type { ClientMessage, DraftCard, DraftSeatState, DraftSet } from "@forge-table/protocol";
+import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
+import { draftCardState, secondsLeft, sortedPoolIndices } from "../../game/draft.ts";
+import { useT } from "../../i18n/I18nContext.tsx";
+import { Card } from "../Card.tsx";
+import { DeckBuilder } from "./DeckBuilder.tsx";
+
+export interface DraftScreenProps {
+  readonly draft: DraftState;
+  readonly sets: { readonly sets: readonly DraftSet[]; readonly defaultSet: string } | null;
+  readonly deckResult: DeckCheck | null;
+  readonly onSend: (message: ClientMessage) => void;
+  readonly onLeave: () => void;
+}
+
+/**
+ * The draft from lobby to deck building (phase 010). Shows only what the gateway sends: your own pack
+ * and pool, counts for everyone else. Picks, decks and pairings are checked by the gateway and Forge.
+ */
+export function DraftScreen({ draft, sets, deckResult, onSend, onLeave }: DraftScreenProps) {
+  const t = useT();
+  const info = draft.info;
+  if (!info) return <p className="muted">{t("draft.loading")}</p>;
+  switch (info.phase) {
+    case "lobby":
+      return <DraftLobby info={info} seat={draft.seat} sets={sets} onSend={onSend} onLeave={onLeave} />;
+    case "drafting":
+      return <DraftPicking draft={draft} info={info} onSend={onSend} onLeave={onLeave} />;
+    case "building":
+      return <DeckBuilder draft={draft} info={info} deckResult={deckResult} onSend={onSend} onLeave={onLeave} />;
+  }
+}
+
+/** A value with a copy button (invite code, seed). */
+export function CopyValue({ label, value }: { label: string; value: string }) {
+  const t = useT();
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(value).then(
+      () => setCopied(true),
+      () => setCopied(false),
+    );
+  };
+  return (
+    <div className="copy-value">
+      <span className="field__label">{label}</span>
+      <strong className="copy-value__value" aria-label={label}>
+        {value}
+      </strong>
+      <button type="button" className="button" onClick={copy}>
+        {copied ? t("lobby.copied") : t("draft.copy")}
+      </button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- lobby
+
+function DraftLobby({
+  info,
+  seat,
+  sets,
+  onSend,
+  onLeave,
+}: {
+  info: DraftInfo;
+  seat: number;
+  sets: DraftScreenProps["sets"];
+  onSend: (message: ClientMessage) => void;
+  onLeave: () => void;
+}) {
+  const t = useT();
+  const isHost = info.host === seat;
+  const [setCode, setSetCode] = useState(info.setCode);
+  const [seed, setSeed] = useState(info.seed);
+  const [seatCount, setSeatCount] = useState(info.seats.length);
+
+  useEffect(() => {
+    if (sets === null) onSend({ type: "getDraftSets" });
+  }, [sets, onSend]);
+  // The gateway's values win (e.g. after the host applied them, or for everyone else).
+  useEffect(() => {
+    setSetCode(info.setCode);
+    setSeed(info.seed);
+    setSeatCount(info.seats.length);
+  }, [info.setCode, info.seed, info.seats.length]);
+
+  const taken = info.seats.filter((s) => s.name !== null).length;
+  const apply = (newSeed: string | null) =>
+    onSend({ type: "configureDraft", setCode, seed: newSeed, seats: seatCount });
+
+  return (
+    <div className="draft draft-lobby">
+      <h2>{t("draft.lobbyHeading")}</h2>
+      <CopyValue label={t("lobby.code")} value={info.code} />
+      <p className="muted">{t("draft.shareHint")}</p>
+
+      <ul className="lobby__seats" aria-label={t("lobby.seats")}>
+        {info.seats.map((s) => (
+          <li key={s.seat} className={`lobby__seat ${s.name === null ? "lobby__seat--free" : ""}`}>
+            <span className="lobby__seat-name">
+              {s.name ?? t("draft.freeSeat")}
+              {s.seat === seat && ` (${t("table.you")})`}
+              {s.seat === info.host && ` · ${t("draft.host")}`}
+            </span>
+            {s.name !== null && !s.connected && <span className="muted">{t("lobby.disconnected")}</span>}
+          </li>
+        ))}
+      </ul>
+
+      {isHost ? (
+        <div className="draft-lobby__settings">
+          <label className="field">
+            <span className="field__label">{t("draft.set")}</span>
+            <select className="input" value={setCode} onChange={(e) => setSetCode(e.target.value)}>
+              {(sets?.sets ?? [{ code: info.setCode, name: info.setName }]).map((s) => (
+                <option key={s.code} value={s.code}>
+                  {s.name} ({s.code})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span className="field__label">{t("draft.seed")}</span>
+            <input
+              className="input draft-lobby__seed"
+              value={seed}
+              maxLength={16}
+              spellCheck={false}
+              onChange={(e) => setSeed(e.target.value.toUpperCase())}
+            />
+            <span className="muted">{t("draft.seedHint")}</span>
+          </label>
+          <label className="field">
+            <span className="field__label">{t("draft.seats")}</span>
+            <select className="input" value={seatCount} onChange={(e) => setSeatCount(Number(e.target.value))}>
+              {[2, 3, 4, 5, 6, 7, 8]
+                .filter((n) => n >= taken)
+                .map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <div className="lobby__buttons">
+            <button type="button" className="button" onClick={() => apply(seed)}>
+              {t("draft.apply")}
+            </button>
+            <button type="button" className="button" onClick={() => apply(null)}>
+              {t("draft.newSeed")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p>{t("draft.settings", { set: info.setName, seats: info.seats.length })}</p>
+      )}
+      <CopyValue label={t("draft.seed")} value={info.seed} />
+
+      <div className="lobby__buttons">
+        {isHost && (
+          <button type="button" className="button button--primary" onClick={() => onSend({ type: "startDraft" })}>
+            {t("draft.start")}
+          </button>
+        )}
+        {!isHost && <span className="muted">{t("draft.waitForHost")}</span>}
+        <button type="button" className="button" onClick={onLeave}>
+          {t("draft.leave")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- picking
+
+function DraftPicking({
+  draft,
+  info,
+  onSend,
+  onLeave,
+}: {
+  draft: DraftState;
+  info: DraftInfo;
+  onSend: (message: ClientMessage) => void;
+  onLeave: () => void;
+}) {
+  const t = useT();
+  const pack = draft.pack;
+  // One click per pack: the next click is possible once the gateway sent the next pack.
+  const [pickedStep, setPickedStep] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (pack?.secondsLeft === null || pack === null) return;
+    const id = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [pack]);
+
+  const me = info.seats.find((s) => s.seat === draft.seat);
+  const hostAway = !info.seats.find((s) => s.seat === info.host)?.connected;
+  const canHandOver = info.host === draft.seat || hostAway;
+  const waitingFor = info.seats.filter((s) => s.picking && s.seat !== draft.seat).map((s) => s.name ?? "");
+  const left = pack ? secondsLeft(pack, now) : null;
+  const canPick = pack !== null && pack.cards.length > 0 && pickedStep !== pack.step && (me?.picking ?? false);
+
+  return (
+    <div className="draft draft-picking">
+      <div className="draft__header">
+        <h2>{t("draft.packPick", { round: info.round, rounds: info.rounds, pick: info.pick })}</h2>
+        <span className="muted">{info.setName}</span>
+        {left !== null && canPick && (
+          <span className={`draft__timer ${left <= 10 ? "draft__timer--low" : ""}`} role="timer">
+            {t("draft.timer", { n: left })}
+          </span>
+        )}
+        <CopyValue label={t("draft.seed")} value={info.seed} />
+      </div>
+
+      <SeatsBar
+        info={info}
+        mySeat={draft.seat}
+        canHandOver={canHandOver}
+        onHandOver={(seat) => onSend({ type: "handToAi", seat })}
+      />
+
+      <section aria-label={t("draft.pack")}>
+        {canPick ? (
+          <>
+            <p className="muted">{t("draft.pickHint")}</p>
+            <div className="draft__cards">
+              {pack.cards.map((card, i) => (
+                <Card
+                  key={`${pack.step}-${i}`}
+                  card={draftCardState(card, i)}
+                  printed
+                  onClick={() => {
+                    setPickedStep(pack.step);
+                    onSend({ type: "draftPick", step: pack.step, index: i });
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="draft__waiting" role="status">
+            {me?.auto ? t("draft.aiPicksForYou") : t("draft.waitingFor", { names: waitingFor.join(", ") })}
+          </p>
+        )}
+      </section>
+
+      <PoolView pool={draft.pool} />
+
+      <div className="lobby__buttons">
+        <button type="button" className="button" onClick={onLeave}>
+          {t("draft.leave")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SeatsBar({
+  info,
+  mySeat,
+  canHandOver,
+  onHandOver,
+}: {
+  info: DraftInfo;
+  mySeat: number;
+  canHandOver: boolean;
+  onHandOver: (seat: number) => void;
+}) {
+  const t = useT();
+  return (
+    <ul className="draft__seats" aria-label={t("lobby.seats")}>
+      {info.seats.map((s) => (
+        <li key={s.seat} className={`draft__seat ${s.picking ? "draft__seat--picking" : ""}`}>
+          <span className="draft__seat-name">
+            {s.name}
+            {s.seat === mySeat && ` (${t("table.you")})`}
+          </span>
+          <span className="muted">{seatStatus(t, s)}</span>
+          {canHandOver && s.kind === "human" && !s.connected && !s.auto && s.seat !== mySeat && (
+            <button type="button" className="button button--small" onClick={() => onHandOver(s.seat)}>
+              {t("draft.handToAi")}
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function seatStatus(t: ReturnType<typeof useT>, s: DraftSeatState): string {
+  const parts = [t("draft.picks", { n: s.picks })];
+  if (s.kind === "ai") parts.push(t("lobby.ai"));
+  else if (s.auto) parts.push(t("draft.autoSeat"));
+  else if (!s.connected) parts.push(t("lobby.disconnected"));
+  parts.push(s.picking ? t("draft.picking") : t("draft.picked"));
+  return parts.join(" · ");
+}
+
+/** Your picks so far, grouped by colour for reading. */
+export function PoolView({ pool }: { pool: readonly DraftCard[] }) {
+  const t = useT();
+  return (
+    <section className="draft__pool" aria-label={t("draft.pool")}>
+      <h3>{t("draft.poolCount", { n: pool.length })}</h3>
+      <div className="draft__cards draft__cards--small">
+        {sortedPoolIndices(pool).map((i) => {
+          const card = pool[i];
+          return card ? <Card key={i} card={draftCardState(card, i)} printed compact /> : null;
+        })}
+      </div>
+    </section>
+  );
+}

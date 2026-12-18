@@ -1,4 +1,16 @@
-import type { EntityRef, GameState, RequestPayload, RoomPhase, SeatState, ServerMessage } from "@forge-table/protocol";
+import type {
+  DraftCard,
+  DraftLog,
+  DraftPhase,
+  DraftSeatState,
+  DraftSet,
+  EntityRef,
+  GameState,
+  RequestPayload,
+  RoomPhase,
+  SeatState,
+  ServerMessage,
+} from "@forge-table/protocol";
 import { PROTOCOL_VERSION } from "@forge-table/protocol";
 
 /**
@@ -68,6 +80,41 @@ export interface DeckCheck {
   readonly text: string | null;
 }
 
+/** Draft overview from the gateway's `draft` message (phase 010). */
+export interface DraftInfo {
+  readonly code: string;
+  readonly phase: DraftPhase;
+  readonly host: number;
+  readonly setCode: string;
+  readonly setName: string;
+  readonly seed: string;
+  readonly seats: readonly DraftSeatState[];
+  readonly round: number;
+  readonly pick: number;
+  readonly rounds: number;
+  readonly timerSeconds: number;
+}
+
+/** Your current pack. `receivedAt` (ms) lets the pick timer count down locally. */
+export interface DraftPackState {
+  readonly step: number;
+  readonly round: number;
+  readonly pick: number;
+  readonly cards: readonly DraftCard[];
+  readonly secondsLeft: number | null;
+  readonly receivedAt: number;
+}
+
+/** Everything about the draft this tab sits in; kept while a drafted match is played. */
+export interface DraftState {
+  /** Our draft seat after `draftJoined`. */
+  readonly seat: number;
+  readonly info: DraftInfo | null;
+  readonly pack: DraftPackState | null;
+  readonly pool: readonly DraftCard[];
+  readonly log: DraftLog | null;
+}
+
 /** Why the seat is gone: token no longer valid, opened in another window, or room removed. */
 export type SessionLost = "invalid" | "replaced" | "closed";
 
@@ -76,6 +123,13 @@ const SESSION_ERRORS: Readonly<Record<string, SessionLost>> = {
   invalid_token: "invalid",
   replaced: "replaced",
   room_closed: "closed",
+};
+
+/** Gateway error codes that end this browser's draft seat. */
+const DRAFT_SESSION_ERRORS: Readonly<Record<string, SessionLost>> = {
+  invalid_draft_token: "invalid",
+  draft_replaced: "replaced",
+  draft_closed: "closed",
 };
 
 export interface ClientState {
@@ -100,6 +154,12 @@ export interface ClientState {
   readonly gameOver: { readonly winner: string | null } | null;
   /** The seat could not be kept (see SessionLost); shown as a dialog until reset. */
   readonly sessionLost: SessionLost | null;
+  /** Sets a draft can use (answer to getDraftSets); null until asked. */
+  readonly draftSets: { readonly sets: readonly DraftSet[]; readonly defaultSet: string } | null;
+  /** The draft this tab sits in; null = none. */
+  readonly draft: DraftState | null;
+  /** createDraft/joinDraft sent, waiting for `draftJoined`. */
+  readonly draftEntering: boolean;
 }
 
 export type ClientEvent =
@@ -110,7 +170,13 @@ export type ClientEvent =
   | { readonly type: "replySent"; readonly requestId: number }
   | { readonly type: "dismissNotice"; readonly id: number }
   /** Back to the start page (new game). */
-  | { readonly type: "reset" };
+  | { readonly type: "reset" }
+  /** createDraft or joinDraft was sent. */
+  | { readonly type: "draftEntering" }
+  /** A drafted match is over: back to the draft, which stays. */
+  | { readonly type: "leaveMatch" }
+  /** Left the draft (or its seat was lost): back to the start page. */
+  | { readonly type: "leaveDraft" };
 
 /** At most this many notices are kept; older ones drop out. */
 export const MAX_NOTICES = 5;
@@ -131,7 +197,24 @@ export const initialState: ClientState = {
   nextNoticeId: 1,
   gameOver: null,
   sessionLost: null,
+  draftSets: null,
+  draft: null,
+  draftEntering: false,
 };
+
+/** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
+const NO_ROOM = {
+  entering: false,
+  seat: null,
+  room: null,
+  deckResult: null,
+  game: null,
+  prompt: null,
+  buttons: null,
+  selection: null,
+  request: null,
+  gameOver: null,
+} as const;
 
 export function reducer(state: ClientState, event: ClientEvent): ClientState {
   switch (event.type) {
@@ -156,8 +239,23 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
     case "dismissNotice":
       return { ...state, notices: state.notices.filter((n) => n.id !== event.id) };
     case "reset":
-      return { ...initialState, connection: state.connection, nextNoticeId: state.nextNoticeId };
+      return {
+        ...initialState,
+        connection: state.connection,
+        nextNoticeId: state.nextNoticeId,
+        draftSets: state.draftSets,
+      };
+    case "draftEntering":
+      return { ...state, draftEntering: true, sessionLost: null };
+    case "leaveMatch":
+      return { ...state, ...NO_ROOM, deckResult: null };
+    case "leaveDraft":
+      return { ...state, draft: null, draftEntering: false, deckResult: null };
   }
+}
+
+function updateDraft(state: ClientState, change: (d: DraftState) => DraftState): ClientState {
+  return state.draft ? { ...state, draft: change(state.draft) } : state;
 }
 
 function onServerMessage(state: ClientState, message: ServerMessage): ClientState {
@@ -224,20 +322,33 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
       if (message.code === "invalid_reply" && state.request?.submitted) {
         return { ...state, request: { ...state.request, submitted: false, error: message.text } };
       }
+      const draftLost = DRAFT_SESSION_ERRORS[message.code];
+      if (draftLost !== undefined) {
+        const wasInDraft = state.draft !== null;
+        return {
+          ...state,
+          draft: null,
+          draftEntering: false,
+          sessionLost: wasInDraft && state.seat === null ? draftLost : state.sessionLost,
+        };
+      }
       const lost = SESSION_ERRORS[message.code];
       if (lost !== undefined) {
         // Without a seat (e.g. a stale token after reloading the page) there is nothing to report.
         const wasInRoom = state.seat !== null;
+        // A drafted match ends this way too: the draft itself stays.
         return {
           ...initialState,
           connection: state.connection,
           serverProtocolVersion: state.serverProtocolVersion,
           notices: state.notices,
           nextNoticeId: state.nextNoticeId,
-          sessionLost: wasInRoom ? lost : null,
+          sessionLost: wasInRoom && state.draft === null ? lost : null,
+          draftSets: state.draftSets,
+          draft: state.draft,
         };
       }
-      return addNotice({ ...state, entering: false }, {
+      return addNotice({ ...state, entering: false, draftEntering: false }, {
         level: "error",
         source: "gateway",
         title: null,
@@ -253,6 +364,30 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
       return { ...state, room: { code: message.code, phase: message.phase, seats: message.seats } };
     case "deckResult":
       return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
+    case "draftSets":
+      return { ...state, draftSets: { sets: message.sets, defaultSet: message.defaultSet } };
+    case "draftJoined":
+      return {
+        ...state,
+        draftEntering: false,
+        sessionLost: null,
+        draft:
+          state.draft?.seat === message.seat && state.draft.info?.code === message.code
+            ? state.draft
+            : { seat: message.seat, info: null, pack: null, pool: [], log: null },
+      };
+    case "draft": {
+      const { type: _type, ...info } = message;
+      return updateDraft(state, (d) => ({ ...d, info }));
+    }
+    case "draftPack": {
+      const { type: _type, ...pack } = message;
+      return updateDraft(state, (d) => ({ ...d, pack: { ...pack, receivedAt: Date.now() } }));
+    }
+    case "draftPool":
+      return updateDraft(state, (d) => ({ ...d, pool: message.cards }));
+    case "draftLog":
+      return updateDraft(state, (d) => ({ ...d, log: message.log }));
   }
 }
 

@@ -21,6 +21,7 @@ import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.protocol.DraftLog;
 import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftPick;
+import forgetable.gateway.protocol.ProtocolJson;
 
 /** Reproducibility of a Forge draft: same seed and human picks = same packs, AI picks and pools. No network. */
 class DraftEngineTest {
@@ -148,6 +149,17 @@ class DraftEngineTest {
         assertTrue(replayed.isFinished());
         assertEquals(log, replayed.log());
         assertEquals(pools(live), pools(replayed));
+    }
+
+    /** The downloaded file is the protocol's DraftLog JSON; it must replay after a round trip. */
+    @Test
+    void pickLogSurvivesJsonAndReplays() throws Exception {
+        DraftEngine live = play(2024L, seats(0, 2), new int[] {2, 0}, 5);
+        String json = ProtocolJson.mapper().writerWithDefaultPrettyPrinter().writeValueAsString(live.log());
+        java.nio.file.Files.writeString(java.nio.file.Path.of("target/draft-log-sample.json"), json);
+        DraftLog back = ProtocolJson.mapper().readValue(json, DraftLog.class);
+        assertEquals(live.log(), back);
+        assertEquals(pools(live), pools(DraftEngine.replay(set, back)));
     }
 
     @Test

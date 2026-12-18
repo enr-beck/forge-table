@@ -24,7 +24,8 @@ public final class DraftCards {
                 card.getName(),
                 rules.getManaCost() == null || rules.getManaCost().isNoCost() ? null : rules.getManaCost().toString(),
                 rules.getType().toString(),
-                rules.getOracleText() == null ? "" : rules.getOracleText(),
+                // Forge's card scripts write line breaks as the two characters backslash and n.
+                rules.getOracleText() == null ? "" : rules.getOracleText().replace("\\n", "\n"),
                 creature ? rules.getPower() : null,
                 creature ? rules.getToughness() : null,
                 planeswalker ? rules.getInitialLoyalty() : null,
