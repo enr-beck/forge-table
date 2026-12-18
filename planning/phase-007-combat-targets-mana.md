@@ -33,7 +33,7 @@ Out of scope: card images, timers, more than two players, own rules hints (e.g. 
 - [x] Web: cost of the spell being paid in the prompt bar (mana symbols)
 - [x] Web: combat damage dialog with cards
 - [x] Web tests (reducer for `selection`, arrows from state, highlights), i18n de/en
-- [ ] Playwright smoke test still green (done); manual game through the tunnel (owner)
+- [x] Playwright smoke test still green; manual game through the tunnel moved: owner tests with friends after phase 008
 - [x] README (how to play: colours of marks and arrows), CHANGELOG
 - [x] Full runs + CI
 
@@ -56,3 +56,4 @@ Out of scope: card images, timers, more than two players, own rules hints (e.g. 
 - **Open:** manual game through the tunnel with a friend (owner), then close the phase.
 - 2026-12-18: **Two *Undo* buttons fixed** (owner request, from the backlog). Forge: `InputPassPriority.showNormalPrompt` labels the second button *Undo (n)* when `canUndoLastAction()`; `PlayerControllerHuman.undoLastAction` does something only under that same condition (priority player, `InputPassPriority`, undo manager can undo). So our own button never offered more than Forge's – removed from `PromptBar` (i18n key `actions.undo` too), test now checks only one undo button exists. Forge's `updateButtons(…, undoAvailable)` flag would have been an alternative, but `ProtocolGuiGame` drops it and it is not needed. Protocol action `undo` kept (unused by the client). Web 89/89, smoke test green.
 - 2026-12-18: **Combat badge over card text fixed** (owner request, from the backlog). `.card__overlays` was absolute at `bottom: 1.6rem`, i.e. over the oracle text. Now `.card` is a flex column, the face takes the remaining height (`flex: 1; min-height: 0`), and the badges are an own strip at the bottom edge (`margin-top: auto`, also for card backs), rendered only when there is a badge – cards without badges keep their full text height. Card size unchanged. Visual check vs AI in the browser (temporary spec, deleted again): upright and tapped attacking/blocking cards, nothing covered. New GameTable test (strip outside the face, absent without badges). Web 90/90. Backlog: new item *Formatter and linter* (owner).
+- 2026-12-18: **Phase closed** (owner). All work packages done; the manual game through the tunnel with friends is moved to after phase 008 (listed there under open items).
