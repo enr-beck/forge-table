@@ -1,11 +1,5 @@
 [
   {
-    "type": "startVsAi",
-    "playerName": "You",
-    "deck": "20 Mountain\n4 Lightning Bolt",
-    "aiDeck": null
-  },
-  {
     "type": "createRoom",
     "playerName": "Alex",
     "opponent": "human",

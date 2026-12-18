@@ -1,0 +1,146 @@
+package forgetable.gateway.server;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+
+import forgetable.gateway.Config;
+import forgetable.gateway.forge.ForgeBootstrap;
+import forgetable.gateway.protocol.ServerMessage;
+
+/** Rooms in the lobby, without a running game: codes, tokens, seats, limits, decks, cleanup. */
+class RoomRegistryTest {
+
+    private static final String DECK = "20 Mountain\n4 Lightning Bolt";
+
+    private RoomRegistry registry;
+
+    @BeforeAll
+    static void forge() {
+        ForgeBootstrap.init(Config.forgeAssetsDir()); // the card database is needed to check decks
+    }
+
+    private RoomRegistry registry(int maxRooms) {
+        registry = new RoomRegistry(new GatewaySettings(List.of(), 65536, 20, 40, 45, 900, 120, maxRooms, 1800, 300,
+                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize()));
+        return registry;
+    }
+
+    @AfterEach
+    void shutdown() {
+        if (registry != null) {
+            registry.shutdown();
+        }
+    }
+
+    @Test
+    void codesAreSixUnambiguousCharactersAndJoinIgnoresCase() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership alex = r.create("Alex", "human", null);
+        assertTrue(alex.room().code.matches("[A-HJ-NP-Z2-9]{6}"), alex.room().code);
+        RoomRegistry.Membership sam = r.join(" " + alex.room().code.toLowerCase() + " ", "Sam");
+        assertSame(alex.room(), sam.room());
+        assertEquals(1, sam.seat().index);
+        assertNotEquals(alex.token(), sam.token());
+    }
+
+    @Test
+    void fullRoomAiRoomAndUnknownCodeLookTheSame() {
+        RoomRegistry r = registry(20);
+        String human = r.create("Alex", "human", null).room().code;
+        r.join(human, "Sam");
+        String ai = r.create("Kim", "ai", null).room().code;
+        assertCode("room_not_found", () -> r.join(human, "Third"));
+        assertCode("room_not_found", () -> r.join(ai, "Third"));
+        assertCode("room_not_found", () -> r.join("ZZZZZZ", "Third"));
+    }
+
+    @Test
+    void tokensAreStoredOnlyAsHashAndResumeTheSeat() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "human", null);
+        assertEquals(43, m.token().length(), "32 bytes base64url without padding");
+        assertFalse(r.knownTokenHashes().contains(m.token()));
+        assertTrue(r.knownTokenHashes().contains(RoomRegistry.hash(m.token())));
+        assertSame(m.seat(), r.resume(m.token()).seat());
+        assertCode("invalid_token", () -> r.resume("wrong"));
+        assertCode("invalid_token", () -> r.resume(null));
+    }
+
+    @Test
+    void sameNameGetsANumber() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership a = r.create("Alex", "human", null);
+        RoomRegistry.Membership b = r.join(a.room().code, "alex");
+        assertEquals("alex 2", b.seat().name);
+    }
+
+    @Test
+    void maxRoomsIsEnforced() {
+        RoomRegistry r = registry(2);
+        r.create("A", "human", null);
+        r.create("B", "ai", null);
+        assertCode("too_many_rooms", () -> r.create("C", "human", null));
+    }
+
+    @Test
+    void invalidAiDeckCreatesNoRoom() {
+        RoomRegistry r = registry(20);
+        assertCode("invalid_deck", () -> r.create("A", "ai", "4 No Such Card"));
+        assertCode("bad_message", () -> r.create("A", "robot", null));
+        assertEquals(0, r.roomCount());
+    }
+
+    @Test
+    void deckAndReadyRules() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "human", null);
+        Room room = m.room();
+        assertCode("no_deck", () -> room.setReady(m.seat(), true));
+
+        ServerMessage.DeckResult bad = room.setDeck(m.seat(), "4 Lightnig Bolt");
+        assertFalse(bad.ok());
+        assertTrue(bad.text().contains("Lightnig Bolt"), bad.text());
+
+        ServerMessage.DeckResult good = room.setDeck(m.seat(), DECK);
+        assertTrue(good.ok());
+        assertEquals(24, good.cardCount());
+        assertFalse(room.setReady(m.seat(), true), "must not start while seat 1 is free");
+        assertEquals(Room.Phase.LOBBY, room.phase());
+        assertTrue(room.view().seats().get(0).ready());
+
+        room.setDeck(m.seat(), DECK);
+        assertFalse(room.view().seats().get(0).ready(), "a new deck resets ready");
+    }
+
+    @Test
+    void cleanupRemovesIdleLobbiesAndLeftRooms() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership idle = r.create("A", "human", null);
+        RoomRegistry.Membership left = r.create("B", "human", null);
+        r.leave(left.room(), left.seat());
+
+        r.cleanup(System.currentTimeMillis());
+        assertEquals(1, r.roomCount(), "a lobby nobody sits in is removed at once");
+
+        r.cleanup(System.currentTimeMillis() + 1801 * 1000L);
+        assertEquals(0, r.roomCount(), "idle lobby removed after FT_ROOM_IDLE_TIMEOUT_SECONDS");
+        assertCode("invalid_token", () -> r.resume(idle.token()));
+    }
+
+    private static void assertCode(String code, Executable call) {
+        RoomException e = assertThrows(RoomException.class, call);
+        assertEquals(code, e.code());
+    }
+}

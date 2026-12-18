@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION, SERVER_MESSAGE_TYPES, type ServerMessage } from "@forge-table/protocol";
-import { initialState, MAX_NOTICES, reducer, type ClientState } from "./reducer.ts";
+import { disconnectedOpponents, initialState, MAX_NOTICES, reducer, type ClientState } from "./reducer.ts";
 import { fixture, fixtureState, requestFixture, serverMessages } from "../test/fixtures.ts";
 
 const server = (state: ClientState, message: ServerMessage) => reducer(state, { type: "server", message });
@@ -90,16 +90,20 @@ describe("reducer: local events", () => {
     expect(reducer(s, { type: "replySent", requestId: 42 })).toBe(s);
   });
 
-  it("closing the connection during a game marks it lost", () => {
-    const started = reducer(reducer(initialState, { type: "connection", status: "open" }), { type: "gameRequested" });
-    const lost = reducer(started, { type: "connection", status: "closed" });
-    expect(lost.connectionLost).toBe(true);
-    expect(reducer(initialState, { type: "connection", status: "closed" }).connectionLost).toBe(false);
+  it("a closed connection keeps the game (the seat is resumed) but drops the open dialog", () => {
+    let s = server(server(initialState, joinedFixture()), fixture("state"));
+    s = server(s, { type: "request", ...requestFixture("confirm") });
+    const closed = reducer(s, { type: "connection", status: "closed" });
+    expect(closed.game).toBe(fixtureState);
+    expect(closed.seat).toBe(1);
+    expect(closed.request).toBeNull();
+    expect(closed.sessionLost).toBeNull();
   });
 
-  it("closing after gameOver is not a lost connection", () => {
-    const over = server(reducer(initialState, { type: "gameRequested" }), fixture("gameOver"));
-    expect(reducer(over, { type: "connection", status: "closed" }).connectionLost).toBe(false);
+  it("a closed connection while entering a room ends the waiting", () => {
+    const s = reducer(initialState, { type: "entering" });
+    expect(s.entering).toBe(true);
+    expect(reducer(s, { type: "connection", status: "closed" }).entering).toBe(false);
   });
 
   it("dismissNotice removes one notice", () => {
@@ -110,10 +114,72 @@ describe("reducer: local events", () => {
 
   it("reset returns to the start page but keeps the connection status", () => {
     let s = reducer(initialState, { type: "connection", status: "open" });
-    s = server(reducer(s, { type: "gameRequested" }), fixture("state"));
+    s = server(server(s, joinedFixture()), fixture("state"));
     const r = reducer(s, { type: "reset" });
     expect(r.game).toBeNull();
-    expect(r.gameRequested).toBe(false);
+    expect(r.seat).toBeNull();
     expect(r.connection).toBe("open");
   });
 });
+
+describe("reducer: rooms", () => {
+  it("joined stores the seat and ends entering", () => {
+    const s = server(reducer(initialState, { type: "entering" }), joinedFixture());
+    expect(s.seat).toBe(1);
+    expect(s.entering).toBe(false);
+  });
+
+  it("room and deckResult are stored as sent", () => {
+    const room = fixture("room");
+    const s = server(server(initialState, room), fixture("deckResult"));
+    expect(s.room).toEqual({ code: room.code, phase: room.phase, seats: room.seats });
+    expect(s.deckResult).toEqual({ ok: true, cardCount: 60, text: null });
+  });
+
+  it("an error while entering (e.g. wrong code) ends entering and shows a notice", () => {
+    const s = server(reducer(initialState, { type: "entering" }), {
+      type: "error",
+      code: "room_not_found",
+      text: "No free seat",
+    });
+    expect(s.entering).toBe(false);
+    expect(s.notices[0]).toMatchObject({ code: "room_not_found" });
+  });
+
+  it("invalid_token, replaced and room_closed end the seat; reported only if we had one", () => {
+    const inGame = server(server(initialState, joinedFixture()), fixture("state"));
+    for (const [code, reason] of [
+      ["invalid_token", "invalid"],
+      ["replaced", "replaced"],
+      ["room_closed", "closed"],
+    ] as const) {
+      const s = server(inGame, { type: "error", code, text: "" });
+      expect(s.sessionLost).toBe(reason);
+      expect(s.seat).toBeNull();
+      expect(s.game).toBeNull();
+      expect(s.notices).toEqual([]);
+    }
+    // Stale token after a page reload: silently back to the start page.
+    expect(server(initialState, { type: "error", code: "invalid_token", text: "" }).sessionLost).toBeNull();
+  });
+
+  it("disconnectedOpponents lists other humans who dropped during a game", () => {
+    const base = server(initialState, joinedFixture()); // we are seat 1
+    const playing = (connected0: boolean) =>
+      server(base, {
+        type: "room",
+        code: "K7QX2M",
+        phase: "playing",
+        seats: [
+          { seat: 0, kind: "human", name: "Alex", ready: true, connected: connected0, deckOk: true },
+          { seat: 1, kind: "human", name: "Sam", ready: true, connected: true, deckOk: true },
+        ],
+      });
+    expect(disconnectedOpponents(playing(false)).map((s) => s.name)).toEqual(["Alex"]);
+    expect(disconnectedOpponents(playing(true))).toEqual([]);
+  });
+});
+
+function joinedFixture(): Extract<ServerMessage, { type: "joined" }> {
+  return fixture("joined");
+}

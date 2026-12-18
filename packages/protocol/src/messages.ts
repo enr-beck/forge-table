@@ -231,12 +231,7 @@ export type ClientAction =
 export const ACTION_KINDS = ["selectCard", "selectPlayer", "ok", "cancel", "useMana", "undo", "concede"] as const;
 
 export type ClientMessage =
-  /**
-   * Decks are plain text lists ("4 Lightning Bolt"). `aiDeck: null` = gateway default.
-   * Deprecated: replaced by createRoom with `opponent: "ai"`; removed once the gateway runs vs AI through rooms.
-   */
-  | { readonly type: "startVsAi"; readonly playerName: string; readonly deck: string; readonly aiDeck: string | null }
-  /** Opens a room on seat 0. `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default). */
+  /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default). */
   | { readonly type: "createRoom"; readonly playerName: string; readonly opponent: SeatKind; readonly aiDeck: string | null }
   /** Takes the free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
@@ -253,7 +248,6 @@ export type ClientMessage =
   | { readonly type: "ping" };
 
 export const CLIENT_MESSAGE_TYPES = [
-  "startVsAi",
   "createRoom",
   "joinRoom",
   "resume",

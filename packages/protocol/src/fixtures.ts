@@ -209,7 +209,6 @@ export const serverMessages: readonly ServerMessage[] = [
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
-  { type: "startVsAi", playerName: "You", deck: "20 Mountain\n4 Lightning Bolt", aiDeck: null },
   { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null },
   { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: "20 Forest\n4 Grizzly Bears" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
