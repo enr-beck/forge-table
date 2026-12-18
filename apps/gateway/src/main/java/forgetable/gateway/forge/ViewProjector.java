@@ -51,7 +51,7 @@ public final class ViewProjector {
         GameView game = gui.getGameView();
         PlayerView you = you();
         if (game == null) {
-            return new GameState(id(you), 0, null, null, List.of(), List.of(), false);
+            return new GameState(id(you), 0, null, null, List.of(), List.of(), null, false);
         }
         List<PlayerState> players = new ArrayList<>();
         for (PlayerView p : game.getPlayers()) {
@@ -70,6 +70,7 @@ public final class ViewProjector {
                 id(game.getPlayerTurn()),
                 players,
                 stack,
+                null, // TODO phase 007: combat from GameView.getCombat()
                 game.isGameOver());
     }
 
@@ -157,7 +158,8 @@ public final class ViewProjector {
     private StackItemState stackItem(StackItemView item) {
         return new StackItemState(item.getId(), item.getText(),
                 item.getSourceCard() == null ? null : item.getSourceCard().getId(),
-                id(item.getActivatingPlayer()));
+                id(item.getActivatingPlayer()),
+                List.of()); // TODO phase 007: targets from StackItemView
     }
 
     private static Map<String, Integer> counters(Multiset<CounterType> counters) {

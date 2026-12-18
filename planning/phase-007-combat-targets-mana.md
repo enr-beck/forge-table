@@ -25,7 +25,7 @@ Out of scope: card images, timers, more than two players, own rules hints (e.g. 
 - New server message `selection { cardIds, min, max, targets: EntityRef[], chosen: EntityRef[], actionableIds, autoTapIds }`. Sent on every `setSelection`, again on resume (like `prompt`/`buttons`).
 
 ## Work packages
-- [ ] Protocol v4: TS types, fixtures, Java records, contract test
+- [x] Protocol v4: TS types, fixtures, Java records, contract test
 - [ ] Gateway: `setSelection` → `selection` (kept for resume); combat and stack targets in `ViewProjector`; Forge preferences on
 - [ ] Gateway tests: selection arrives in a game (vs AI: priority, attack, payment), combat in state, stack targets; `HiddenInfoTest` extended
 - [ ] Web: highlight selectable / actionable / auto-tap / chosen cards and players
@@ -38,3 +38,5 @@ Out of scope: card images, timers, more than two players, own rules hints (e.g. 
 
 ## Status log
 - 2026-12-18: Phase file created. Checked Forge 2.0.16: `Selection` record and `setSelection` in `IGuiGame`/`ProtocolMethod`; `InputPayMana.getActionable` reports mana sources and auto-tap preview; both Forge highlight preferences default to `false`; `CombatView` and `StackItemView` target getters available. No Forge patch needed.
+- 2026-12-18: WP "Protocol v4" done. TS: `EntityRef.kind` + `"stack"`, `StackItemState.targets`, `AttackerState`/`CombatState`, `GameState.combat`, server message `selection`; `PROTOCOL_VERSION = 4`; fixtures cover stack targets (card and stack item), combat (defender player and null), selection, and a state with `combat: null`. Java: records `AttackerState`, `CombatState`, `ServerMessage.Selection`, `EntityRef.stack()`, `ProtocolVersion.VALUE = 4`. `ViewProjector` sends `combat: null` and empty `targets` for now (TODOs, filled in the next WP). Web reducer has a no-op `case "selection"` until the highlight WP. Checks: `mvn -q clean test` 28/28, `npm run typecheck`, `npm test` (protocol 5, web 69) green.
+- Note for the next WP: `ServerMessage.Selection` has the same simple name as Forge's `forge.gamemodes.match.Selection`; in `JsonGuiRemote` import Forge's and write `ServerMessage.Selection` qualified.

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ServerMessage.State.class, name = "state"),
         @JsonSubTypes.Type(value = ServerMessage.Prompt.class, name = "prompt"),
         @JsonSubTypes.Type(value = ServerMessage.Buttons.class, name = "buttons"),
+        @JsonSubTypes.Type(value = ServerMessage.Selection.class, name = "selection"),
         @JsonSubTypes.Type(value = ServerMessage.Request.class, name = "request"),
         @JsonSubTypes.Type(value = ServerMessage.RequestCancelled.class, name = "requestCancelled"),
         @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
@@ -35,6 +36,14 @@ public sealed interface ServerMessage {
 
     record Buttons(String okLabel, String cancelLabel, boolean okEnabled, boolean cancelEnabled, boolean focusOk)
             implements ServerMessage {
+    }
+
+    /**
+     * What the current prompt accepts and marks (Forge setSelection). autoTapIds is the part of actionableIds
+     * the Auto button would tap (Forge lists those cards twice in actionable).
+     */
+    record Selection(List<Integer> cardIds, int min, int max, List<EntityRef> targets, List<EntityRef> chosen,
+            List<Integer> actionableIds, List<Integer> autoTapIds) implements ServerMessage {
     }
 
     record Request(int requestId, RequestPayload request) implements ServerMessage {

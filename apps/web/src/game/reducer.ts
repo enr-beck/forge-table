@@ -174,6 +174,9 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
           focusOk: message.focusOk,
         },
       };
+    case "selection":
+      // Phase 007: stored and shown in the work package "Web: highlight selectable / actionable cards".
+      return state;
     case "request":
       return {
         ...state,

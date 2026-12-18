@@ -8,9 +8,9 @@
 
 // ---------------------------------------------------------------- shared
 
-/** Reference to a card or player by Forge's trackable id. */
+/** Reference to a card, player or stack item by Forge's trackable id. */
 export interface EntityRef {
-  readonly kind: "card" | "player";
+  readonly kind: "card" | "player" | "stack";
   readonly id: number;
 }
 
@@ -70,6 +70,21 @@ export interface StackItemState {
   readonly text: string;
   readonly sourceCardId: number | null;
   readonly controllerId: number | null;
+  /** Cards, players and stack items this spell or ability targets (Forge's StackItemView). */
+  readonly targets: readonly EntityRef[];
+}
+
+/** One attacking creature, from Forge's CombatView. */
+export interface AttackerState {
+  readonly attackerId: number;
+  /** The player, planeswalker or battle it attacks; null if Forge reports none. */
+  readonly defender: EntityRef | null;
+  /** Creatures blocking it (empty = unblocked or not yet declared). */
+  readonly blockerIds: readonly number[];
+}
+
+export interface CombatState {
+  readonly attackers: readonly AttackerState[];
 }
 
 export interface GameState {
@@ -80,6 +95,8 @@ export interface GameState {
   readonly activePlayerId: number | null;
   readonly players: readonly PlayerState[];
   readonly stack: readonly StackItemState[];
+  /** Current combat; null outside combat. */
+  readonly combat: CombatState | null;
   readonly gameOver: boolean;
 }
 
@@ -189,6 +206,22 @@ export type ServerMessage =
       readonly cancelEnabled: boolean;
       readonly focusOk: boolean;
     }
+  /**
+   * What the current prompt accepts and marks, from Forge's setSelection. Replaces the previous selection.
+   * cardIds: cards a click is accepted on (pick between min and max). targets: players / stack items a click is
+   * accepted on. chosen: what is marked so far. actionableIds: cards with something to do now (while paying mana:
+   * usable mana sources). autoTapIds: subset of actionableIds the Auto button would tap.
+   */
+  | {
+      readonly type: "selection";
+      readonly cardIds: readonly number[];
+      readonly min: number;
+      readonly max: number;
+      readonly targets: readonly EntityRef[];
+      readonly chosen: readonly EntityRef[];
+      readonly actionableIds: readonly number[];
+      readonly autoTapIds: readonly number[];
+    }
   | { readonly type: "request"; readonly requestId: number; readonly request: RequestPayload }
   | { readonly type: "requestCancelled"; readonly requestId: number }
   | { readonly type: "notice"; readonly level: "info" | "warning" | "error"; readonly title: string | null; readonly text: string }
@@ -210,6 +243,7 @@ export const SERVER_MESSAGE_TYPES = [
   "state",
   "prompt",
   "buttons",
+  "selection",
   "request",
   "requestCancelled",
   "notice",

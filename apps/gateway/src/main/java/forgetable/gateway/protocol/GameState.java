@@ -9,5 +9,6 @@ public record GameState(
         Integer activePlayerId,
         List<PlayerState> players,
         List<StackItemState> stack,
+        CombatState combat,
         boolean gameOver) {
 }

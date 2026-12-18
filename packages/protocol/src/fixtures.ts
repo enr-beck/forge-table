@@ -105,7 +105,28 @@ const state: GameState = {
       manaPool: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 },
     },
   ],
-  stack: [{ id: 301, text: "Lightning Bolt - deals 3 damage to Grizzly Bears", sourceCardId: 101, controllerId: 1 }],
+  stack: [
+    {
+      id: 301,
+      text: "Lightning Bolt - deals 3 damage to Grizzly Bears",
+      sourceCardId: 101,
+      controllerId: 1,
+      targets: [{ kind: "card", id: 203 }],
+    },
+    {
+      id: 302,
+      text: "Counterspell - counter target spell",
+      sourceCardId: 204,
+      controllerId: 2,
+      targets: [{ kind: "stack", id: 301 }],
+    },
+  ],
+  combat: {
+    attackers: [
+      { attackerId: 120, defender: { kind: "player", id: 2 }, blockerIds: [203] },
+      { attackerId: 121, defender: null, blockerIds: [] },
+    ],
+  },
   gameOver: false,
 };
 
@@ -114,6 +135,20 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "state", state },
   { type: "prompt", text: "Play a spell or pass priority.", cardId: null },
   { type: "buttons", okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true },
+  {
+    type: "selection",
+    cardIds: [203],
+    min: 1,
+    max: 1,
+    targets: [
+      { kind: "player", id: 2 },
+      { kind: "stack", id: 302 },
+    ],
+    chosen: [{ kind: "card", id: 101 }],
+    actionableIds: [110, 111],
+    autoTapIds: [110],
+  },
+  { type: "state", state: { ...state, stack: [], combat: null } },
   {
     type: "request",
     requestId: 1,

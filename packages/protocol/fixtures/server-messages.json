@@ -130,9 +130,46 @@
           "id": 301,
           "text": "Lightning Bolt - deals 3 damage to Grizzly Bears",
           "sourceCardId": 101,
-          "controllerId": 1
+          "controllerId": 1,
+          "targets": [
+            {
+              "kind": "card",
+              "id": 203
+            }
+          ]
+        },
+        {
+          "id": 302,
+          "text": "Counterspell - counter target spell",
+          "sourceCardId": 204,
+          "controllerId": 2,
+          "targets": [
+            {
+              "kind": "stack",
+              "id": 301
+            }
+          ]
         }
       ],
+      "combat": {
+        "attackers": [
+          {
+            "attackerId": 120,
+            "defender": {
+              "kind": "player",
+              "id": 2
+            },
+            "blockerIds": [
+              203
+            ]
+          },
+          {
+            "attackerId": 121,
+            "defender": null,
+            "blockerIds": []
+          }
+        ]
+      },
       "gameOver": false
     }
   },
@@ -148,6 +185,164 @@
     "okEnabled": true,
     "cancelEnabled": true,
     "focusOk": true
+  },
+  {
+    "type": "selection",
+    "cardIds": [
+      203
+    ],
+    "min": 1,
+    "max": 1,
+    "targets": [
+      {
+        "kind": "player",
+        "id": 2
+      },
+      {
+        "kind": "stack",
+        "id": 302
+      }
+    ],
+    "chosen": [
+      {
+        "kind": "card",
+        "id": 101
+      }
+    ],
+    "actionableIds": [
+      110,
+      111
+    ],
+    "autoTapIds": [
+      110
+    ]
+  },
+  {
+    "type": "state",
+    "state": {
+      "youId": 1,
+      "turn": 3,
+      "phase": "MAIN1",
+      "activePlayerId": 1,
+      "players": [
+        {
+          "id": 1,
+          "name": "You",
+          "life": 20,
+          "poison": 0,
+          "handSize": 1,
+          "librarySize": 52,
+          "hand": [
+            {
+              "id": 101,
+              "hidden": false,
+              "zone": "hand",
+              "ownerId": 1,
+              "controllerId": 1,
+              "name": "Lightning Bolt",
+              "manaCost": "{R}",
+              "typeLine": "Instant",
+              "text": "Lightning Bolt deals 3 damage to any target.",
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": "M10",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {}
+            }
+          ],
+          "battlefield": [],
+          "graveyard": [],
+          "exile": [],
+          "command": [],
+          "manaPool": {
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 1,
+            "G": 0,
+            "C": 0
+          }
+        },
+        {
+          "id": 2,
+          "name": "AI",
+          "life": 18,
+          "poison": 0,
+          "handSize": 5,
+          "librarySize": 50,
+          "hand": [
+            {
+              "id": 202,
+              "hidden": true,
+              "zone": "hand",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": null,
+              "manaCost": null,
+              "typeLine": null,
+              "text": null,
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": null,
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {}
+            }
+          ],
+          "battlefield": [
+            {
+              "id": 203,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Grizzly Bears",
+              "manaCost": "{1}{G}",
+              "typeLine": "Creature - Bear",
+              "text": "",
+              "power": 2,
+              "toughness": 2,
+              "loyalty": null,
+              "setCode": "M10",
+              "tapped": true,
+              "faceDown": false,
+              "sick": true,
+              "token": false,
+              "damage": 1,
+              "attachedToId": null,
+              "counters": {
+                "P1P1": 1
+              }
+            }
+          ],
+          "graveyard": [],
+          "exile": [],
+          "command": [],
+          "manaPool": {
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 0,
+            "G": 0,
+            "C": 0
+          }
+        }
+      ],
+      "stack": [],
+      "combat": null,
+      "gameOver": false
+    }
   },
   {
     "type": "request",
