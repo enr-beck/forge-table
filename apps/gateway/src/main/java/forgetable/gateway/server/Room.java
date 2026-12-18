@@ -17,6 +17,7 @@ import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.GamePlayerUtil;
 import forgetable.gateway.deck.ForgeDecks;
+import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
 
@@ -42,14 +43,18 @@ final class Room {
     final String code;
     private final GatewaySettings settings;
     private final ScheduledExecutorService timers;
+    /** Card image ids for the states; null = images switched off. */
+    private final ImageRegistry images;
     private final Seat[] seats = new Seat[2];
     private Phase phase = Phase.LOBBY;
     private long lastActivityMillis = System.currentTimeMillis();
     private long finishedAtMillis;
 
-    Room(String code, String opponentKind, GatewaySettings settings, ScheduledExecutorService timers) {
+    Room(String code, String opponentKind, GatewaySettings settings, ScheduledExecutorService timers,
+            ImageRegistry images) {
         this.code = code;
         this.settings = settings;
+        this.images = images;
         this.timers = timers;
         seats[0] = new Seat(this, 0, Seat.HUMAN);
         seats[1] = new Seat(this, 1, opponentKind);
@@ -151,7 +156,7 @@ final class Room {
                 RegisteredPlayer rp = new RegisteredPlayer(s.deck);
                 if (s.isHuman()) {
                     rp.setPlayer(GamePlayerUtil.getGuiPlayer(s.name, 0, 0, false));
-                    guis.put(rp, s.createGui(Duration.ofSeconds(settings.replyTimeoutSeconds())));
+                    guis.put(rp, s.createGui(Duration.ofSeconds(settings.replyTimeoutSeconds()), images));
                 } else {
                     rp.setPlayer(GamePlayerUtil.createAiPlayer(s.name, 1));
                 }
