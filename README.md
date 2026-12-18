@@ -14,7 +14,7 @@ forge-table is meant for private groups of friends, not as a public service.
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
 | `decks/` | Sample decks as plain-text lists. |
-| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`), `host.sh` (host a game through a tunnel). |
+| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel). |
 | `planning/` | Plan, one file per phase, backlog, learnings (environment problems and workarounds). |
 
 ## Requirements
@@ -66,7 +66,14 @@ Deck lists use one card per line: `4 Lightning Bolt`, `4x Lightning Bolt` or `Li
 
 ## Play in the browser
 
-You need two processes in two terminals: the gateway (Java, runs Forge) and the web client (Vite dev server).
+Two programs have to run: the gateway (Java, runs Forge) and the web client (Vite dev server). One script starts both and stops them with Ctrl+C (first time: run `./scripts/build-forge.sh` and `npm install` before, see above):
+
+```bash
+cd forge-table
+./scripts/dev.sh
+```
+
+It finds JDK 17+ and Maven by itself in the usual places. Or start them by hand in two terminals:
 
 ```bash
 # Terminal 1: gateway on port 8080 (first time: run ./scripts/build-forge.sh before, see above)

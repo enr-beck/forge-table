@@ -16,7 +16,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 | `packages/protocol` | TypeScript types of all messages. Java counterpart: package `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as a git submodule, **unmodified**, pinned to a release tag (`forge.version` in `apps/gateway/pom.xml`). Updating: see learnings "Pinning Forge to a release tag". |
 | `apps/web/e2e` | The Playwright smoke test. |
-| `scripts/` | `build-forge.sh`, `host.sh`. |
+| `scripts/` | `build-forge.sh`, `dev.sh`, `host.sh`; `lib.sh` = functions shared by the last two. |
 | `.claude/skills/` | Project skills: `ci-watch`, `new-phase`. |
 | `planning/` | Plan, phase files, backlog, learnings. |
 | `decks/` | Sample decks as text lists. |
@@ -101,7 +101,10 @@ cd <repo> && npm run fixtures -w @forge-table/protocol
 # Host for friends: build, Cloudflare Quick Tunnel, gateway; prints the address (Ctrl+C stops all)
 cd <repo> && ./scripts/host.sh
 
-# Web client dev server (http://localhost:5173, needs the gateway running)
+# Gateway + web client on this machine, http://localhost:5173 (Ctrl+C stops both)
+cd <repo> && ./scripts/dev.sh
+
+# Web client dev server only (http://localhost:5173, needs the gateway running)
 cd <repo> && npm run dev -w @forge-table/web
 
 # Web + protocol
@@ -113,7 +116,7 @@ cd <repo>/apps/web && npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail
 
 ## Environment note (owner's Windows machine)
 Details and causes in `planning/learnings.md`; the short version:
-- Use the Bash tool (Git Bash) for the commands above. Before any Maven command: `export JAVA_HOME="/c/Program Files/BellSoft/LibericaJDK-17"; export PATH="$JAVA_HOME/bin:/c/Users/User/tools/apache-maven-3.9.16/bin:$PATH"` (Java 8 is first on `PATH` otherwise).
+- Use the Bash tool (Git Bash) for the commands above. Before any Maven command (`dev.sh` and `host.sh` do this themselves): `export JAVA_HOME="/c/Program Files/BellSoft/LibericaJDK-17"; export PATH="$JAVA_HOME/bin:/c/Users/User/tools/apache-maven-3.9.16/bin:$PATH"` (Java 8 is first on `PATH` otherwise).
 - No Python: scripted changes with `node -e` or a `.mjs` file in the scratchpad.
 - Stopping `mvn exec:exec@gateway` leaves `java.exe` on port 8080: PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen | % { Stop-Process -Id $_.OwningProcess }`.
 - After `npm install`, revert `package-lock.json` if only `"peer": true` lines were dropped.

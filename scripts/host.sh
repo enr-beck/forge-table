@@ -6,44 +6,34 @@
 #   4. prints the address to send to your friends.
 # Ctrl+C stops tunnel and gateway (including the gateway's Java process).
 #
-# Needs on PATH: npm, mvn + JDK 17, cloudflared. Run from Git Bash:
+# Needs npm, cloudflared, Maven and JDK 17+ (the last two are found in the usual places, see lib.sh).
+# Run from Git Bash:
 #   cd <repo> && ./scripts/host.sh
 # Any other FT_* setting (see .env.example) can be exported before; FT_ALLOWED_ORIGINS is set here.
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
+. "$repo/scripts/lib.sh"
 port="${FT_PORT:-8080}"
 logdir="$(mktemp -d)"
 tunnel_pid=""
 gateway_pid=""
 
-for tool in npm mvn java cloudflared curl; do
-    command -v "$tool" >/dev/null || { echo "error: '$tool' not found on PATH (see planning/learnings.md)" >&2; exit 1; }
-done
-if curl -s -o /dev/null "http://127.0.0.1:$port/"; then
-    echo "error: port $port is already in use. Stop the other gateway first." >&2
-    exit 1
-fi
+use_java_and_maven
+require_tools npm mvn java cloudflared curl
+require_free_port "$port"
 
-# Stops the processes this script started. On Windows, stopping Maven leaves the gateway's own java.exe
-# running (planning/learnings.md), so the process tree is ended with taskkill and the port is checked.
 stop_all() {
     trap - INT TERM EXIT
     echo
     echo "Stopping tunnel and gateway ..."
-    for pid in "$gateway_pid" "$tunnel_pid"; do
-        [ -n "$pid" ] || continue
-        if [ -r "/proc/$pid/winpid" ] && command -v taskkill >/dev/null; then
-            taskkill //F //T //PID "$(cat "/proc/$pid/winpid")" >/dev/null 2>&1 || true
-        fi
-        kill "$pid" 2>/dev/null || true
-    done
-    if [ -n "$gateway_pid" ] && command -v powershell >/dev/null; then
-        powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id \$_.OwningProcess -Force }" >/dev/null 2>&1 || true
-    fi
+    stop_tree "$gateway_pid"
+    stop_tree "$tunnel_pid"
+    if [ -n "$gateway_pid" ]; then stop_port "$port"; fi
     echo "Stopped. Logs: $logdir"
-    exit 0
+    exit "$1"
 }
-trap stop_all INT TERM EXIT
+trap 'stop_all 0' INT TERM
+trap 'stop_all $?' EXIT
 
 echo "[1/4] Building the web client ..."
 (cd "$repo" && npm run build -w @forge-table/web 2>&1 | tail -5)

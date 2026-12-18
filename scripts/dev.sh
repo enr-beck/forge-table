@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Starts gateway and web client for playing or developing on this machine, in one terminal:
+#   1. compiles and starts the gateway (port 8080),
+#   2. starts the Vite dev server (port 5173; changes in apps/web show at once).
+# Then open http://localhost:5173. Ctrl+C stops both. After changing Java code, start it again.
+#
+# Needs npm, Maven and JDK 17+ (found by itself in the usual places, see lib.sh). Run from Git Bash:
+#   cd <repo> && ./scripts/dev.sh
+# Any FT_* setting (see .env.example) can be exported before, except FT_PORT: the dev server expects 8080.
+set -euo pipefail
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+. "$repo/scripts/lib.sh"
+gateway_port=8080
+web_port=5173
+logdir="$(mktemp -d)"
+gateway_pid=""
+web_pid=""
+
+use_java_and_maven
+require_tools npm mvn java curl
+if [ ! -d "$repo/node_modules" ]; then
+    echo "error: npm packages are missing. Run once: cd $repo && npm install" >&2
+    exit 1
+fi
+require_free_port "$gateway_port"
+require_free_port "$web_port"
+
+stop_all() {
+    trap - INT TERM EXIT
+    echo
+    echo "Stopping ..."
+    stop_tree "$web_pid"
+    stop_tree "$gateway_pid"
+    if [ -n "$web_pid" ]; then stop_port "$web_port"; fi
+    if [ -n "$gateway_pid" ]; then stop_port "$gateway_port"; fi
+    echo "Stopped. Logs: $logdir"
+    exit "$1"
+}
+trap 'stop_all 0' INT TERM
+trap 'stop_all $?' EXIT
+
+# Ends the script with the last log lines if one of the two programs is no longer running.
+check_running() {
+    if ! kill -0 "$gateway_pid" 2>/dev/null; then
+        echo "error: the gateway stopped. Its output:" >&2
+        tail -20 "$logdir/gateway.log" >&2
+        exit 1
+    fi
+    if ! kill -0 "$web_pid" 2>/dev/null; then
+        echo "error: the web client stopped. Its output:" >&2
+        tail -20 "$logdir/web.log" >&2
+        exit 1
+    fi
+}
+
+echo "[1/2] Compiling the gateway ..."
+(cd "$repo/apps/gateway" && mvn -q compile 2>&1 | tail -20)
+
+echo "[2/2] Starting gateway and web client (Forge needs a few seconds to load) ..."
+(cd "$repo/apps/gateway" && FT_PORT="$gateway_port" mvn -q exec:exec@gateway >"$logdir/gateway.log" 2>&1) &
+gateway_pid=$!
+# strictPort: fail instead of moving to another port, whose origin the gateway would refuse.
+(cd "$repo" && npm run dev -w @forge-table/web -- --port "$web_port" --strictPort >"$logdir/web.log" 2>&1) &
+web_pid=$!
+ready=""
+for _ in $(seq 1 120); do
+    check_running
+    if curl -s -o /dev/null "http://127.0.0.1:$gateway_port/console/" && curl -s -o /dev/null "http://localhost:$web_port/"; then
+        ready=yes
+        break
+    fi
+    sleep 1
+done
+if [ -z "$ready" ]; then
+    echo "error: not ready after 2 minutes. Logs: $logdir" >&2
+    exit 1
+fi
+
+echo
+echo "  Play:  http://localhost:$web_port"
+echo "  Ctrl+C stops both. Logs: $logdir"
+echo
+while true; do
+    check_running
+    sleep 1
+done

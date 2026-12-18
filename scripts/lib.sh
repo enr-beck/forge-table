@@ -1,0 +1,72 @@
+# Shared functions for dev.sh and host.sh. Not a program of its own: used with ". lib.sh".
+
+# Major version of a java program, e.g. 17 (Java 8 reports "1.8" and gives 1); 0 if it does not run.
+java_major() {
+    local version
+    version="$("$1" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -1)" || true
+    echo "${version:-0}"
+}
+
+# Puts a JDK 17+ and Maven first on PATH (for this script only). Looks at JAVA_HOME, then the usual
+# Windows install folders, then PATH; Maven on PATH, then ~/tools/apache-maven-*.
+use_java_and_maven() {
+    local home dir found=""
+    for home in "${JAVA_HOME:-}" "/c/Program Files/BellSoft"/LibericaJDK-* \
+            "/c/Program Files/Eclipse Adoptium"/jdk-* "/c/Program Files/Java"/jdk-*; do
+        [ -n "$home" ] || continue
+        # Windows form (C:\...\) to Git Bash form (/c/...)
+        if command -v cygpath >/dev/null; then home="$(cygpath -u "$home")"; fi
+        home="${home%/}"
+        if [ -x "$home/bin/java" ] && [ "$(java_major "$home/bin/java")" -ge 17 ]; then
+            export JAVA_HOME="$home" PATH="$home/bin:$PATH"
+            found=yes
+            break
+        fi
+    done
+    if [ -z "$found" ]; then
+        if [ "$(java_major java)" -lt 17 ]; then
+            echo "error: no JDK 17 or newer found. Install one or set JAVA_HOME." >&2
+            exit 1
+        fi
+        unset JAVA_HOME # it points to nothing usable, and Maven would prefer it to the java on PATH
+    fi
+    if ! command -v mvn >/dev/null; then
+        for dir in "$HOME"/tools/apache-maven-*/bin; do
+            if [ -x "$dir/mvn" ]; then PATH="$dir:$PATH"; fi
+        done
+        export PATH
+    fi
+}
+
+# Stops with an error if one of the given programs is missing.
+require_tools() {
+    local tool
+    for tool in "$@"; do
+        command -v "$tool" >/dev/null || { echo "error: '$tool' not found on PATH (see planning/learnings.md)" >&2; exit 1; }
+    done
+}
+
+# Stops with an error if something already answers on the port.
+require_free_port() {
+    if curl -s -o /dev/null "http://localhost:$1/"; then
+        echo "error: port $1 is already in use. Stop the other program first (README, Troubleshooting)." >&2
+        exit 1
+    fi
+}
+
+# Stops a background process of the calling script, on Windows with everything it started.
+stop_tree() {
+    [ -n "$1" ] || return 0
+    if [ -r "/proc/$1/winpid" ] && command -v taskkill >/dev/null; then
+        taskkill //F //T //PID "$(cat "/proc/$1/winpid")" >/dev/null 2>&1 || true
+    fi
+    kill "$1" 2>/dev/null || true
+}
+
+# On Windows, stopping Maven leaves the gateway's own java.exe running (planning/learnings.md), so
+# whatever still listens on the port is stopped too. Only for a port this script itself has taken
+# (require_free_port before).
+stop_port() {
+    command -v powershell >/dev/null || return 0
+    powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort $1 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id \$_.OwningProcess -Force }" >/dev/null 2>&1 || true
+}
