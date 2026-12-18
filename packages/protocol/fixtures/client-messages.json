@@ -1,0 +1,101 @@
+[
+  {
+    "type": "startVsAi",
+    "playerName": "You",
+    "deck": "20 Mountain\n4 Lightning Bolt",
+    "aiDeck": null
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "selectCard",
+      "cardId": 101
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "selectPlayer",
+      "playerId": 2
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "ok"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "cancel"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "useMana",
+      "color": "R"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "undo"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "concede"
+    }
+  },
+  {
+    "type": "reply",
+    "requestId": 1,
+    "value": {
+      "kind": "confirm",
+      "yes": true
+    }
+  },
+  {
+    "type": "reply",
+    "requestId": 2,
+    "value": {
+      "kind": "indices",
+      "indices": [
+        0
+      ]
+    }
+  },
+  {
+    "type": "reply",
+    "requestId": 3,
+    "value": {
+      "kind": "text",
+      "text": "2"
+    }
+  },
+  {
+    "type": "reply",
+    "requestId": 5,
+    "value": {
+      "kind": "amounts",
+      "amounts": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "type": "reply",
+    "requestId": 6,
+    "value": {
+      "kind": "amounts",
+      "amounts": null
+    }
+  },
+  {
+    "type": "ping"
+  }
+]

@@ -1,0 +1,75 @@
+package forgetable.gateway;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Iterator;
+
+import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+/**
+ * Hidden information must never reach the client. Checked on every state message of a real game:
+ * no library contents, no opponent hand cards, no details of hidden cards, own hand complete.
+ */
+class HiddenInfoTest {
+
+    private static final String[] DETAIL_FIELDS = {"name", "manaCost", "typeLine", "text", "power", "toughness",
+            "loyalty", "setCode", "attachedToId"};
+
+    @Test
+    void everyStateIsFilteredForThePlayer() throws Exception {
+        GameHarness.Transcript t = GameHarness.play();
+        assertFalse(t.ofType("state").isEmpty(), "no state received");
+
+        for (JsonNode message : t.ofType("state")) {
+            JsonNode state = message.path("state");
+            int you = state.path("youId").asInt();
+            assertFalse(state.path("youId").isNull(), "youId missing");
+
+            for (JsonNode player : state.path("players")) {
+                JsonNode hand = player.path("hand");
+                if (player.path("id").asInt() == you) {
+                    assertEquals(player.path("handSize").asInt(), hand.size(), "own hand must be complete");
+                    for (JsonNode card : hand) {
+                        assertFalse(card.path("hidden").asBoolean(), "own hand card hidden: " + card);
+                    }
+                } else {
+                    // These decks have no effects that reveal a hand, so nothing may be sent.
+                    assertEquals(0, hand.size(), "opponent hand leaked: " + hand);
+                }
+                assertFalse(player.has("library"), "library contents must never be sent");
+            }
+            assertNoLibraryCards(state);
+            assertHiddenCardsHaveNoDetails(state);
+        }
+    }
+
+    private static void assertNoLibraryCards(JsonNode node) {
+        if (node.isObject()) {
+            if (node.has("zone") && node.has("hidden")) {
+                assertFalse("library".equals(node.path("zone").asText()), "library card sent: " + node);
+            }
+            node.elements().forEachRemaining(HiddenInfoTest::assertNoLibraryCards);
+        } else if (node.isArray()) {
+            node.forEach(HiddenInfoTest::assertNoLibraryCards);
+        }
+    }
+
+    private static void assertHiddenCardsHaveNoDetails(JsonNode node) {
+        if (node.isObject()) {
+            if (node.path("hidden").asBoolean(false)) {
+                for (String field : DETAIL_FIELDS) {
+                    assertTrue(node.path(field).isNull(), "hidden card exposes " + field + ": " + node);
+                }
+                assertTrue(node.path("counters").isEmpty(), "hidden card exposes counters: " + node);
+            }
+            Iterator<JsonNode> it = node.elements();
+            it.forEachRemaining(HiddenInfoTest::assertHiddenCardsHaveNoDetails);
+        } else if (node.isArray()) {
+            node.forEach(HiddenInfoTest::assertHiddenCardsHaveNoDetails);
+        }
+    }
+}

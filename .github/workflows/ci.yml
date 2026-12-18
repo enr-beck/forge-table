@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "phase-*"]
   pull_request:
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
         working-directory: apps/gateway
         env:
           FT_SIM_TIMEOUT_SECONDS: "300"
-        run: mvn -q -B compile exec:exec 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+        run: mvn -q -B compile exec:exec@sim 2>&1 | tail -40; exit ${PIPESTATUS[0]}
 
   web:
     runs-on: ubuntu-latest

@@ -25,8 +25,10 @@
              Forge modules are installed into ~/.m2 by scripts/build-forge.sh. -->
         <forge.version>2.0.17-SNAPSHOT</forge.version>
         <junit.version>5.11.4</junit.version>
+        <javalin.version>6.4.0</javalin.version>
+        <jackson.version>2.18.2</jackson.version>
 
-        <!-- Defaults for `mvn exec:exec` (phase 002 simulation). Override with -Dsim.deck1=... -->
+        <!-- Defaults for `mvn exec:exec@sim` (phase 002) and the heap size of both exec runs. -->
         <sim.deck1>../../decks/red-aggro.txt</sim.deck1>
         <sim.deck2>../../decks/green-stompy.txt</sim.deck2>
         <sim.xmx>2g</sim.xmx>
@@ -38,6 +40,28 @@
             <groupId>forge</groupId>
             <artifactId>forge-gui</artifactId>
             <version>${forge.version}</version>
+            <!-- forge-gui declares Jetty 9, but no Forge code we use needs it. Excluding it lets
+                 Javalin use the Jetty 11 it was built for (two Jetty versions cannot coexist). -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- Small web framework: HTTP + WebSocket on top of Jetty 11. -->
+        <dependency>
+            <groupId>io.javalin</groupId>
+            <artifactId>javalin</artifactId>
+            <version>${javalin.version}</version>
+        </dependency>
+
+        <!-- JSON reading/writing for the protocol records. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
 
         <dependency>
@@ -59,24 +83,46 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
+                <configuration>
+                    <!-- End-to-end tests load Forge (all card scripts) into memory. -->
+                    <argLine>-Xmx2g</argLine>
+                </configuration>
             </plugin>
-            <!-- Runs the AI-vs-AI simulation in a separate JVM with enough heap:
-                 mvn -q compile exec:exec -->
+            <!-- Starts a program in a separate JVM with enough heap. Two named "executions":
+                   mvn -q compile exec:exec@gateway   (the server)
+                   mvn -q compile exec:exec@sim       (phase 002: AI vs AI) -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
-                <configuration>
-                    <executable>java</executable>
-                    <arguments>
-                        <argument>-Xmx${sim.xmx}</argument>
-                        <argument>-classpath</argument>
-                        <classpath/>
-                        <argument>forgetable.gateway.sim.AiVsAiMain</argument>
-                        <argument>${sim.deck1}</argument>
-                        <argument>${sim.deck2}</argument>
-                    </arguments>
-                </configuration>
+                <executions>
+                    <execution>
+                        <id>gateway</id>
+                        <configuration>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-Xmx${sim.xmx}</argument>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>forgetable.gateway.GatewayMain</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>sim</id>
+                        <configuration>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-Xmx${sim.xmx}</argument>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>forgetable.gateway.sim.AiVsAiMain</argument>
+                                <argument>${sim.deck1}</argument>
+                                <argument>${sim.deck2}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

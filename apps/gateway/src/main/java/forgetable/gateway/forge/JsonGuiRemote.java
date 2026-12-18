@@ -1,0 +1,178 @@
+package forgetable.gateway.forge;
+
+import java.time.Duration;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import forge.game.GameView;
+import forge.game.card.CardView;
+import forge.gamemodes.net.IRemote;
+import forge.gamemodes.net.ProtocolGuiGame;
+import forge.gamemodes.net.ProtocolMethod;
+import forge.gamemodes.net.event.GuiGameEvent;
+import forge.gamemodes.net.event.IdentifiableNetEvent;
+import forge.gamemodes.net.event.NetEvent;
+import forgetable.gateway.protocol.ReplyValue;
+import forgetable.gateway.protocol.ServerMessage;
+
+/**
+ * Transport behind Forge's ProtocolGuiGame for one player. ProtocolGuiGame packs every IGuiGame
+ * call into a GuiGameEvent (method + plain Java arguments, same process) and hands it to us:
+ * <ul>
+ *   <li>{@link #send}: one-way calls (state changed, prompt text, buttons, messages)</li>
+ *   <li>{@link #sendAndWait}: questions; the calling game thread waits for the browser's reply</li>
+ * </ul>
+ */
+public final class JsonGuiRemote implements IRemote {
+
+    /** Where outgoing messages go (the WebSocket session). Must be thread-safe. */
+    public interface Outbox {
+        void send(ServerMessage message);
+    }
+
+    private record Pending(RequestMapper.Prepared prepared, CompletableFuture<Object> answer) {
+    }
+
+    private final Outbox out;
+    private final Duration replyTimeout;
+    private final AtomicInteger nextRequestId = new AtomicInteger(1);
+    private final Map<Integer, Pending> pending = new ConcurrentHashMap<>();
+    private final AtomicBoolean gameOverSent = new AtomicBoolean();
+    private volatile boolean closed;
+
+    private ProtocolGuiGame gui;
+    private ViewProjector projector;
+    private RequestMapper mapper;
+
+    public JsonGuiRemote(Outbox out, Duration replyTimeout) {
+        this.out = out;
+        this.replyTimeout = replyTimeout;
+    }
+
+    /** Must be called once, right after {@code new ProtocolGuiGame(remote)}. */
+    public void attach(ProtocolGuiGame gui) {
+        this.gui = gui;
+        this.projector = new ViewProjector(gui);
+        this.mapper = new RequestMapper(projector);
+    }
+
+    public ViewProjector projector() {
+        return projector;
+    }
+
+    // ------------------------------------------------------------------ Forge -> browser
+
+    @Override
+    public void send(NetEvent event) {
+        if (closed || !(event instanceof GuiGameEvent e)) {
+            return;
+        }
+        Object[] a = e.getObjects();
+        switch (e.getMethod()) {
+            case setGameView, applyDelta, openView, showCombat, showManaPool, hideManaPool -> sendState();
+            case showPromptMessage -> {
+                // (PlayerView player, String message, CardView card)
+                CardView card = (CardView) a[2];
+                out.send(new ServerMessage.Prompt(a[1] == null ? "" : a[1].toString(),
+                        card == null || !gui.mayView(card) ? null : card.getId()));
+            }
+            case updateButtons ->
+                // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
+                    out.send(new ServerMessage.Buttons((String) a[1], (String) a[2],
+                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5]));
+            case message -> out.send(new ServerMessage.Notice("info", (String) a[1], text(a[0])));
+            case showErrorDialog -> out.send(new ServerMessage.Notice("error", (String) a[1], text(a[0])));
+            case flashIncorrectAction -> out.send(new ServerMessage.Notice("warning", null, ""));
+            case finishGame, afterGameEnd -> sendGameOver();
+            default -> {
+                // Display-only calls without meaning for the protocol yet (overlays, highlights, ...).
+            }
+        }
+    }
+
+    @Override
+    public Object sendAndWait(IdentifiableNetEvent event) {
+        if (!(event instanceof GuiGameEvent e)) {
+            return null;
+        }
+        RequestMapper.Prepared prepared = mapper.prepare(e.getMethod(), e.getObjects());
+        if (prepared == null) {
+            return RequestMapper.immediateAnswer(e.getMethod());
+        }
+        if (closed) {
+            return prepared.fallback();
+        }
+        int id = nextRequestId.getAndIncrement();
+        Pending p = new Pending(prepared, new CompletableFuture<>());
+        pending.put(id, p);
+        sendState(); // the question may refer to cards that just changed
+        out.send(new ServerMessage.Request(id, prepared.payload()));
+        try {
+            return p.answer().get(replyTimeout.toSeconds(), TimeUnit.SECONDS);
+        } catch (TimeoutException ex) {
+            out.send(new ServerMessage.RequestCancelled(id));
+            return prepared.fallback();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return prepared.fallback();
+        } catch (ExecutionException ex) {
+            return prepared.fallback();
+        } finally {
+            pending.remove(id);
+        }
+    }
+
+    // ------------------------------------------------------------------ browser -> Forge
+
+    /**
+     * Delivers the browser's answer. Throws IllegalArgumentException (request stays open)
+     * if the request is unknown or the reply does not fit it.
+     */
+    public void onReply(int requestId, ReplyValue value) {
+        Pending p = pending.get(requestId);
+        if (p == null) {
+            throw new IllegalArgumentException("No open request with id " + requestId);
+        }
+        Object answer = p.prepared().convert().apply(value);
+        p.answer().complete(answer);
+    }
+
+    /** Disconnect: answer every open question with its fallback so the game thread continues. */
+    public void close() {
+        closed = true;
+        for (Pending p : pending.values()) {
+            p.answer().complete(p.prepared().fallback());
+        }
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /** Sends a fresh snapshot; the first time the game is over, also sends gameOver. */
+    private void sendState() {
+        GameView game = gui == null ? null : gui.getGameView();
+        if (closed || game == null) {
+            return;
+        }
+        out.send(new ServerMessage.State(projector.snapshot()));
+        if (game.isGameOver() && gameOverSent.compareAndSet(false, true)) {
+            out.send(new ServerMessage.GameOver(game.getWinningPlayerName()));
+        }
+    }
+
+    private void sendGameOver() {
+        GameView game = gui == null ? null : gui.getGameView();
+        if (game != null && game.isGameOver() && !gameOverSent.get()) {
+            sendState();
+        }
+    }
+
+    private static String text(Object o) {
+        return o == null ? "" : o.toString();
+    }
+}

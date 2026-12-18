@@ -1,87 +1,98 @@
 # CLAUDE.md – forge-table
 
-Browser-Client für die Forge-Engine, damit Freunde online gegeneinander spielen können. Nur Freundesrunden, kein öffentlicher Dienst.
-Der Projektinhaber kann TypeScript/React gut, Java kaum (zuletzt im Studium). Danach richtet sich, wie Java-Code aussieht und erklärt wird.
+Browser client for the Forge engine so a group of friends can play each other online. Private groups only, not a public service.
+The project owner knows TypeScript/React well and Java hardly at all (last used at university). That shapes how Java code is written and explained.
 
-**Zu Beginn jeder Sitzung:** `planning/learnings.md` lesen, dann die aktuelle Phasen-Datei in `planning/` (siehe Index in `planning/plan.md`).
+**Language:** everything in the project is English – code, comments, docs, planning, skills, commit messages. The only exception is the German UI translation `apps/web/src/i18n/de.json`. Chat with the owner may be in German.
 
-## Aufbau
+**At the start of every session:** read `planning/learnings.md`, then the current phase file in `planning/` (see the index in `planning/plan.md`).
 
-| Pfad | Inhalt |
+## Layout
+
+| Path | Contents |
 |---|---|
-| `apps/gateway` | Java 17, Maven. Bindet forge-game/forge-ai/forge-gui als Bibliotheken ein, übersetzt `IGuiGame` ↔ JSON (ab Phase 003: Javalin + WebSocket + Jackson). |
+| `apps/gateway` | Java 17, Maven. Embeds forge-game/forge-ai/forge-gui as libraries and translates `IGuiGame` ↔ JSON (Javalin + WebSocket + Jackson). |
 | `apps/web` | React + Vite + TypeScript. |
-| `packages/protocol` | TypeScript-Typen aller Nachrichten. Java-Gegenstück: Paket `forgetable.gateway.protocol`. |
-| `vendor/forge` | Forge als Git-Submodul, **unverändert**. |
-| `planning/` | Plan, Phasen-Dateien, Learnings (Deutsch). |
-| `decks/` | Beispieldecks als Textlisten. |
+| `packages/protocol` | TypeScript types of all messages. Java counterpart: package `forgetable.gateway.protocol`. |
+| `vendor/forge` | Forge as a git submodule, **unmodified**. |
+| `planning/` | Plan, phase files, learnings. |
+| `decks/` | Sample decks as text lists. |
 
-## 1. Strikte Grenzen
-- Nur Forge kennt Spielregeln.
-- Das Gateway **übersetzt nur**: keine Regel-Logik, keine Kartenlogik, keine eigene Prüfung von Spielzügen.
-- `apps/web` **zeigt nur an**: keine Regeln, keine Kartenlogik, keine Ableitung von „was ist legal“. Legal ist, was Forge anbietet.
-- Das Protokoll liegt **nur** in `packages/protocol` (TS) bzw. `forgetable.gateway.protocol` (Java). Ein Vertragstest prüft, dass beide übereinstimmen. Neue Nachricht = beide Seiten + Test.
-- Patches an `vendor/forge` nur, wenn es nicht anders geht – dann mit Begründung in der Phasen-Datei.
+## 1. Strict boundaries
+- Only Forge knows game rules.
+- The gateway **only translates**: no rules logic, no card logic, no own validation of moves.
+- `apps/web` **only displays**: no rules, no card logic, no deriving "what is legal". Legal is whatever Forge offers.
+- The protocol lives **only** in `packages/protocol` (TS) and `forgetable.gateway.protocol` (Java). A contract test checks both sides match. New message = both sides + test.
+- Patches to `vendor/forge` only if there is no other way – then with the reason in the phase file.
 
-## 2. Versteckte Informationen
-- Jeder Client bekommt nur seine gefilterte Sicht: keine fremden Handkarten, keine Bibliotheksreihenfolge, keine Morph-/verdeckten Karten anderer.
-- Gefiltert wird im Gateway anhand von Forges Sichtbarkeit (`IMayViewCards`, `CardView.canBeShownTo…`), nicht mit eigenen Regeln.
-- Dafür gibt es einen eigenen Test (`HiddenInfoTest`), der bei jeder Protokolländerung mitläuft.
+## 2. Hidden information
+- Each client receives only its own filtered view: no opponents' hand cards, no library order, no face-down/morph cards of others.
+- Filtering happens in the gateway using Forge's visibility (`IMayViewCards`, `CardView.canBeShownTo…`), not with own rules.
+- A dedicated test (`HiddenInfoTest`) covers this and runs on every protocol change.
 
-## 3. Sicherheit (schlank, Freundesrunde)
-- Räume mit Einladungscode, Origin-Prüfung, Limits für Nachrichtengröße und -rate, Heartbeat.
-- Wiederverbinden mit Sitzungstoken; Token nur gehasht speichern.
-- Betriebsgrenzen sind **Konfiguration über Umgebungsvariablen** (Präfix `FT_`), keine Konstanten im Code. Defaults stehen an genau einer Stelle (`Config`-Klasse) und in `.env.example`.
+## 3. Security (lean, friends only)
+- Rooms with invite codes, origin check, message size and rate limits, heartbeat.
+- Reconnect with session tokens; store tokens hashed only.
+- Operational limits are **configuration via environment variables** (prefix `FT_`), never constants in code. Defaults live in exactly one place (`Config` class) and in `.env.example`.
 
 ## 4. Code
-- TypeScript `strict`; kein `any` ohne Kommentar mit Begründung.
-- Farben nur über CSS-Variablen in `apps/web/src/theme.css` (`:root`).
-- Sichtbare UI-Texte nur über Sprachdateien `apps/web/src/i18n/de.json` und `en.json`. Kartentexte kommen aus Forge.
+- TypeScript `strict`; no `any` without a comment giving the reason.
+- Colours only via CSS variables in `apps/web/src/theme.css` (`:root`).
+- Visible UI texts only via language files `apps/web/src/i18n/de.json` and `en.json`. Card texts come from Forge.
 
-## 5. Java für Einsteiger
-- Java-Code klein und schlicht: keine Spring-Magie, keine Dependency-Injection-Frameworks, wenig Abstraktion, lieber eine Klasse mehr als eine clevere Hierarchie.
-- Neue Java- oder Maven-Konzepte beim ersten Auftreten in 1–2 Sätzen erklären (im Chat, bei Bedarf als Kommentar).
-- Befehle zum Bauen und Starten **immer vollständig** zeigen (mit `cd`, Umgebungsvariablen und allen Flags).
+## 5. Java for beginners
+- Keep Java code small and plain: no Spring magic, no dependency-injection frameworks, little abstraction – one more class rather than a clever hierarchy.
+- Explain new Java or Maven concepts in 1–2 sentences when they first appear (in chat, as a comment where useful).
+- Always show complete build and run commands (with `cd`, environment variables and all flags).
 
-## 6. Token sparen
-- In `vendor/forge` nie breit erkunden oder Verzeichnisse rekursiv listen. Erst `grep -rn … --include=*.java <modul>/src/main/java`, dann nur den Ausschnitt lesen (`sed -n a,bp`).
-- Nie lesen/durchsuchen: `vendor/forge/forge-gui/res/` (Kartenskripte, Editionen, Bilder), `node_modules/`, `target/`, `dist/`, `package-lock.json`, Logs.
-- Befehlsausgaben (Maven, Tests, Build) immer mit `2>&1 | tail -40`; Maven mit `-q`.
-- Während der Arbeit nur gezielte Checks (eine Testklasse: `mvn -q test -Dtest=Klasse`, eine Testdatei: `npx vitest run pfad`, Typecheck nur des betroffenen Workspaces). Voller Lauf am Ende der Phase.
-- Keine Subagents für einfache Suchen.
-- Wiederkehrende Abläufe: einen Skill unter `.claude/skills/` **vorschlagen** (mit erwarteter Ersparnis), nicht ungefragt anlegen.
-- Übergabe zwischen Sitzungen über die Phasen-Datei (Statuslog, offene Punkte), nicht über den alten Chat.
+## 6. Saving tokens
+- Never explore `vendor/forge` broadly or list directories recursively. First `grep -rn … --include=*.java <module>/src/main/java`, then read only the excerpt (`sed -n a,bp`).
+- Never read/search: `vendor/forge/forge-gui/res/` (card scripts, editions, images), `node_modules/`, `target/`, `dist/`, `package-lock.json`, logs.
+- Always pipe command output (Maven, tests, build) through `2>&1 | tail -40`; run Maven with `-q`.
+- While working, run only targeted checks (one test class: `mvn -q test -Dtest=Class`, one test file: `npx vitest run path`, typecheck of the affected workspace only). Full run at the end of a phase.
+- No subagents for simple searches.
+- Recurring procedures: **propose** a skill under `.claude/skills/` (with expected savings), don't create one unasked.
+- Hand-over between sessions via the phase file (status log, open items), not via the old chat.
 
-## 7. Phasen
-- `planning/plan.md`: Vision, Architektur, Phasen-Index.
-- Pro Phase `planning/phase-NNN-<kurzname>.md` (dreistellig) mit Scope, Entscheidungen, Arbeitspaketen, Statuslog.
-- Umgebungsprobleme mit Ursache und Umgehung in `planning/learnings.md`.
+## 7. Phases
+- `planning/plan.md`: vision, architecture, phase index.
+- One file per phase: `planning/phase-NNN-<shortname>.md` (three digits) with scope, decisions, work packages, status log.
+- Environment problems with cause and workaround go to `planning/learnings.md`.
 
 ## 8. Tests
-- Gateway: JUnit 5. Web/Protocol: Vitest. Ein einziger Playwright-Smoke-Test (zwei Browser-Clients spielen bis zum ersten Zug), ab Phase 005.
-- Neue Protokollnachricht = neuer Test.
+- Gateway: JUnit 5. Web/protocol: Vitest. A single Playwright smoke test (two browser clients play up to the first turn), from phase 005.
+- New protocol message = new test.
 
-## 9. Versionen und Dokumente
-- SemVer ab 0.1.0, `CHANGELOG.md` (Keep a Changelog).
-- README, CHANGELOG, Commit-Messages, Code-Kommentare: Englisch. Planung: Deutsch.
-- Git-Tags nur auf ausdrückliche Anweisung. Vor einem Push fragen.
+## 9. Versions and documents
+- SemVer from 0.1.0, `CHANGELOG.md` (Keep a Changelog).
+- Git tags only on explicit instruction.
+- Ask before pushing to `main`. Exception agreed for phase 003: pushes to the branch `phase-003` (for CI runs) need no confirmation.
 
-## 10. Lizenz und Name
-- GPL-3.0 (bindet Forge ein).
-- Kein „Magic: The Gathering“-Branding, keine Logos von Wizards of the Coast in Name, Texten und Assets. Hinweis auf die Fan Content Policy steht in der README.
+## 10. Licence and name
+- GPL-3.0 (embeds Forge).
+- No "Magic: The Gathering" branding, no Wizards of the Coast logos in name, texts or assets. The README carries the Fan Content Policy notice.
 
-## Befehle (Kurzreferenz)
+## Commands (quick reference)
 
 ```bash
-# Einmalig bzw. nach Submodul-Update: Forge-Module ins lokale Maven-Repo (~/.m2) installieren
+# Once, and after every submodule update: install Forge modules into the local Maven repo (~/.m2)
 cd <repo> && ./scripts/build-forge.sh 2>&1 | tail -40
 
-# Gateway: Tests
+# Gateway tests
 cd <repo>/apps/gateway && mvn -q test 2>&1 | tail -40
 
-# Phase 002: KI gegen KI
-cd <repo>/apps/gateway && mvn -q compile exec:exec -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=../../decks/green-stompy.txt 2>&1 | tail -40
+# Phase 002: AI vs AI
+cd <repo>/apps/gateway && mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=../../decks/green-stompy.txt 2>&1 | tail -40
 
-# Web + Protocol
+# Gateway server (test console at http://localhost:8080)
+cd <repo>/apps/gateway && mvn -q compile exec:exec@gateway
+
+# Protocol fixtures (after changing packages/protocol/src/fixtures.ts)
+cd <repo> && npm run fixtures -w @forge-table/protocol
+
+# Web + protocol
 cd <repo> && npm install && npm run typecheck && npm test 2>&1 | tail -40
 ```
+
+## Environment note (Claude cloud workspace)
+Maven Central is blocked there, so Java cannot be compiled in that workspace. Verify Java via CI (push to the phase branch, then run the `ci-watch` skill: `.claude/skills/ci-watch/ci-watch.sh`) and check Forge signatures with `grep`. See `planning/learnings.md`.

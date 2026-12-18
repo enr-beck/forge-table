@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>forge-table gateway – test console</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; }
+    #log { height: 80vh; overflow: auto; font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; border: 1px solid #999; padding: .5rem; }
+    .in { color: #05f; } .out { color: #070; } .err { color: #c00; }
+    button { margin: .1rem; }
+  </style>
+</head>
+<body>
+<div>
+  <h1>forge-table test console</h1>
+  <p>Developer tool: send raw protocol JSON (see <code>packages/protocol/src/messages.ts</code>).</p>
+  <p><button id="connect">Connect</button> <span id="status">disconnected</span></p>
+  <p>
+    <button data-msg='{"type":"startVsAi","playerName":"You","deck":"24 Mountain\n4 Goblin Guide\n4 Raging Goblin\n4 Goblin Piker\n4 Hill Giant\n4 Lightning Bolt\n4 Shock\n4 Lava Spike\n4 Volcanic Hammer\n4 Monastery Swiftspear","aiDeck":null}'>startVsAi</button>
+    <button data-msg='{"type":"action","action":{"kind":"ok"}}'>OK</button>
+    <button data-msg='{"type":"action","action":{"kind":"cancel"}}'>Cancel</button>
+    <button data-msg='{"type":"action","action":{"kind":"selectCard","cardId":0}}'>selectCard…</button>
+    <button data-msg='{"type":"reply","requestId":0,"value":{"kind":"confirm","yes":true}}'>reply confirm…</button>
+    <button data-msg='{"type":"reply","requestId":0,"value":{"kind":"indices","indices":[0]}}'>reply indices…</button>
+    <button data-msg='{"type":"action","action":{"kind":"concede"}}'>Concede</button>
+    <button data-msg='{"type":"ping"}'>ping</button>
+  </p>
+  <textarea id="input" rows="10"></textarea>
+  <p><button id="send">Send</button> <label><input type="checkbox" id="showState" checked> show full state messages</label></p>
+  <h2>Last state (summary)</h2>
+  <pre id="state"></pre>
+</div>
+<div><div id="log"></div></div>
+<script>
+  let ws = null;
+  const $ = (id) => document.getElementById(id);
+  function log(cls, text) {
+    const line = document.createElement("div");
+    line.className = cls;
+    line.textContent = text;
+    $("log").appendChild(line);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+  function summary(state) {
+    const lines = [`turn ${state.turn} ${state.phase ?? ""} active=${state.activePlayerId} you=${state.youId}`];
+    for (const p of state.players) {
+      lines.push(`${p.name} (#${p.id}) life ${p.life} hand ${p.handSize} library ${p.librarySize}`);
+      lines.push("  hand: " + p.hand.map((c) => `${c.name ?? "?"}#${c.id}`).join(", "));
+      lines.push("  battlefield: " + p.battlefield.map((c) => `${c.name ?? "?"}#${c.id}${c.tapped ? "(T)" : ""}`).join(", "));
+    }
+    lines.push("stack: " + state.stack.map((s) => s.text).join(" | "));
+    return lines.join("\n");
+  }
+  $("connect").onclick = () => {
+    ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    ws.onopen = () => ($("status").textContent = "connected");
+    ws.onclose = (e) => ($("status").textContent = `closed (${e.code} ${e.reason})`);
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.type === "state") {
+        $("state").textContent = summary(msg.state);
+        if (!$("showState").checked) return;
+      }
+      log(msg.type === "error" ? "err" : "in", "← " + e.data);
+    };
+  };
+  $("send").onclick = () => {
+    if (!ws) return;
+    ws.send($("input").value);
+    log("out", "→ " + $("input").value);
+  };
+  for (const b of document.querySelectorAll("button[data-msg]")) {
+    b.onclick = () => ($("input").value = b.dataset.msg);
+  }
+</script>
+</body>
+</html>

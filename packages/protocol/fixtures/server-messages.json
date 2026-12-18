@@ -1,0 +1,298 @@
+[
+  {
+    "type": "welcome",
+    "protocolVersion": 2
+  },
+  {
+    "type": "state",
+    "state": {
+      "youId": 1,
+      "turn": 3,
+      "phase": "MAIN1",
+      "activePlayerId": 1,
+      "players": [
+        {
+          "id": 1,
+          "name": "You",
+          "life": 20,
+          "poison": 0,
+          "handSize": 1,
+          "librarySize": 52,
+          "hand": [
+            {
+              "id": 101,
+              "hidden": false,
+              "zone": "hand",
+              "ownerId": 1,
+              "controllerId": 1,
+              "name": "Lightning Bolt",
+              "manaCost": "{R}",
+              "typeLine": "Instant",
+              "text": "Lightning Bolt deals 3 damage to any target.",
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": "M10",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {}
+            }
+          ],
+          "battlefield": [],
+          "graveyard": [],
+          "exile": [],
+          "command": [],
+          "manaPool": {
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 1,
+            "G": 0,
+            "C": 0
+          }
+        },
+        {
+          "id": 2,
+          "name": "AI",
+          "life": 18,
+          "poison": 0,
+          "handSize": 5,
+          "librarySize": 50,
+          "hand": [
+            {
+              "id": 202,
+              "hidden": true,
+              "zone": "hand",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": null,
+              "manaCost": null,
+              "typeLine": null,
+              "text": null,
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": null,
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {}
+            }
+          ],
+          "battlefield": [
+            {
+              "id": 203,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Grizzly Bears",
+              "manaCost": "{1}{G}",
+              "typeLine": "Creature - Bear",
+              "text": "",
+              "power": 2,
+              "toughness": 2,
+              "loyalty": null,
+              "setCode": "M10",
+              "tapped": true,
+              "faceDown": false,
+              "sick": true,
+              "token": false,
+              "damage": 1,
+              "attachedToId": null,
+              "counters": {
+                "P1P1": 1
+              }
+            }
+          ],
+          "graveyard": [],
+          "exile": [],
+          "command": [],
+          "manaPool": {
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 0,
+            "G": 0,
+            "C": 0
+          }
+        }
+      ],
+      "stack": [
+        {
+          "id": 301,
+          "text": "Lightning Bolt - deals 3 damage to Grizzly Bears",
+          "sourceCardId": 101,
+          "controllerId": 1
+        }
+      ],
+      "gameOver": false
+    }
+  },
+  {
+    "type": "prompt",
+    "text": "Play a spell or pass priority.",
+    "cardId": null
+  },
+  {
+    "type": "buttons",
+    "okLabel": "OK",
+    "cancelLabel": "End Turn",
+    "okEnabled": true,
+    "cancelEnabled": true,
+    "focusOk": true
+  },
+  {
+    "type": "request",
+    "requestId": 1,
+    "request": {
+      "kind": "confirm",
+      "title": "Mulligan",
+      "text": "Keep this hand?",
+      "cardIds": [
+        101
+      ],
+      "yesLabel": "Keep",
+      "noLabel": "Mulligan",
+      "defaultYes": true
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 2,
+    "request": {
+      "kind": "choose",
+      "title": null,
+      "text": "Choose a target",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "label": "Grizzly Bears",
+          "ref": {
+            "kind": "card",
+            "id": 203
+          }
+        },
+        {
+          "label": "AI",
+          "ref": {
+            "kind": "player",
+            "id": 2
+          }
+        },
+        {
+          "label": null,
+          "ref": {
+            "kind": "card",
+            "id": 202
+          }
+        },
+        {
+          "label": "Any color",
+          "ref": null
+        }
+      ]
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 3,
+    "request": {
+      "kind": "input",
+      "title": "X",
+      "text": "Choose a number",
+      "initial": "0",
+      "numeric": true,
+      "suggestions": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 4,
+    "request": {
+      "kind": "order",
+      "title": null,
+      "text": "Order the cards to put on top of your library",
+      "min": 2,
+      "max": 2,
+      "items": [
+        {
+          "label": "Mountain",
+          "ref": {
+            "kind": "card",
+            "id": 110
+          }
+        },
+        {
+          "label": "Shock",
+          "ref": {
+            "kind": "card",
+            "id": 111
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 5,
+    "request": {
+      "kind": "distribute",
+      "title": null,
+      "text": "Assign combat damage",
+      "sourceId": 120,
+      "total": 4,
+      "maySkip": false,
+      "targets": [
+        {
+          "label": "Grizzly Bears",
+          "ref": {
+            "kind": "card",
+            "id": 203
+          }
+        },
+        {
+          "label": "AI",
+          "ref": {
+            "kind": "player",
+            "id": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "requestCancelled",
+    "requestId": 5
+  },
+  {
+    "type": "notice",
+    "level": "error",
+    "title": "Error",
+    "text": "Something went wrong."
+  },
+  {
+    "type": "gameOver",
+    "winner": "AI"
+  },
+  {
+    "type": "error",
+    "code": "bad_message",
+    "text": "Unknown message type."
+  },
+  {
+    "type": "pong"
+  }
+]

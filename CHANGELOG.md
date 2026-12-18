@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Gateway (phase 003): WebSocket endpoint `/ws` speaking the JSON protocol (version 2); one human plays against the Forge AI. Reuses Forge's `ProtocolGuiGame` with an own JSON transport; game state is a per-player filtered snapshot of Forge's `GameView`.
+- Protocol types in `packages/protocol` with typed fixtures shared by the TypeScript and Java contract tests.
+- Test console page served by the gateway at `/`.
+- End-to-end test playing a full game through the gateway, and a hidden-information test.
+- `ci-watch` skill (`.claude/skills/ci-watch/`) that waits for the CI run of the current commit and prints a compact result.
+- Settings `FT_HOST`, `FT_PORT`, `FT_ALLOWED_ORIGINS`, `FT_MAX_MESSAGE_BYTES`, `FT_REPLY_TIMEOUT_SECONDS`, `FT_AI_DECK`.
+
+### Changed
+- Run the AI-vs-AI simulation with `mvn exec:exec@sim` (was `exec:exec`).
+- Project documentation and planning are English only.
+
 ## [0.1.0] - unreleased
 
 ### Added
