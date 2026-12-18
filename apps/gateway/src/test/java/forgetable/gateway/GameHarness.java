@@ -87,7 +87,8 @@ final class GameHarness {
             bot.msg("type", "setReady", "ready", true);
             if (active) {
                 // A click on a stack item that does not exist must be refused, not reach Forge.
-                bot.await("state", m -> true, Duration.ofSeconds(30));
+                // Sent while a prompt is open: without one the gateway drops every click silently.
+                bot.await("buttons", m -> m.path("okEnabled").asBoolean(), Duration.ofSeconds(30));
                 bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"selectStackItem\",\"stackId\":999999}}");
             }
             boolean finished;

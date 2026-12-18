@@ -16,9 +16,11 @@ import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
 import forge.gamemodes.match.YieldUpdate;
+import forge.gamemodes.match.input.Input;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gui.FThreads;
 import forge.interfaces.IGameController;
+import forge.player.PlayerControllerHuman;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.JsonGuiRemote;
 import forgetable.gateway.protocol.ClientAction;
@@ -183,21 +185,21 @@ final class Seat {
             concede();
             return;
         }
-        actions.submit(() -> runAction(action));
+        // Remember which prompt the click is for now, on arrival: by the time it runs, an earlier
+        // click may have answered that prompt already.
+        Input prompt = openPrompt();
+        actions.submit(() -> runAction(action, prompt));
     }
 
     /**
      * Concedes for this player (asked to, left the room, or did not come back in time). Forge decides
      * the outcome; afterwards every open question in the room is cancelled so the game thread can finish.
-     * Clicks still waiting for a prompt are dropped: the concede is queued behind them.
      */
     void concede() {
         if (actions == null) {
             return;
         }
-        inputGate.dropClicks();
         actions.submit(() -> {
-            inputGate.acceptClicks(); // everything queued before the concede is gone now
             IGameController controller = gui.getGameController();
             if (controller != null && gui.getGameView() != null && !gui.getGameView().isGameOver()) {
                 controller.concede();
@@ -228,11 +230,24 @@ final class Seat {
     // ------------------------------------------------------------------ actions (action thread)
 
     /**
-     * Clicks wait for Forge's prompt; yield settings run at once but may end an open prompt.
-     * Both go through the input gate so they never walk the game graph together with Forge's
+     * Forge's current input for this player, or null if Forge is not asking them anything.
+     * Forge creates a new Input object for every prompt, so the object identifies the prompt.
+     */
+    private Input openPrompt() {
+        if (gui.getGameView() == null || gui.getGameView().isGameOver()
+                || !(gui.getGameController() instanceof PlayerControllerHuman controller)) {
+            return null;
+        }
+        return controller.getInputQueue().getInput();
+    }
+
+    /**
+     * A click answers only the prompt that was open when it arrived. Cancel also means something
+     * without a prompt: Forge then ends auto-pass. Yield settings always run, but may end an open prompt.
+     * All go through the input gate so they never walk the game graph together with Forge's
      * game thread or GUI thread (see InputGate).
      */
-    private void runAction(ClientAction action) {
+    private void runAction(ClientAction action, Input prompt) {
         Runnable afterGuiThread = () -> {
             // Before parking, the game thread queued the prompt's display on the GUI thread
             // (InputProxy → invokeInEdtLater), and that display walks the game graph too.
@@ -241,10 +256,12 @@ final class Seat {
             dispatch(action);
         };
         try {
-            if (answersPrompt(action)) {
-                inputGate.runWhenAwaitingInput(afterGuiThread);
-            } else {
+            if (!answersPrompt(action)) {
                 inputGate.runWithoutWaiting(afterGuiThread);
+            } else if (prompt != null) {
+                inputGate.runWhenAwaitingInput(() -> openPrompt() == prompt, afterGuiThread);
+            } else if (action instanceof ClientAction.Cancel && openPrompt() == null) {
+                inputGate.runWithoutWaiting(() -> dispatch(action));
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt(); // room shut down while the action waited

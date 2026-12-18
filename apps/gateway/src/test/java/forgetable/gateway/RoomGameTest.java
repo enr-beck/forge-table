@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -111,18 +112,14 @@ class RoomGameTest {
         alexAgain.close();
     }
 
-    /** A click without an open prompt waits in the input gate; it must not hold up a concede behind it. */
+    /** A click without an open prompt is dropped; it must not hold up a concede behind it. */
     @Test
     void concedeIsNotHeldUpByALateClick() throws Exception {
         Object[] game = startTwoHumanGame();
         TestClient alex = (TestClient) game[0];
         TestClient sam = (TestClient) game[1];
         sam.holdAtPrompt = text -> text.contains("Priority: Sam");
-        long until = System.nanoTime() + GAME.toNanos();
-        while (sam.autoPlay && System.nanoTime() < until) {
-            Thread.sleep(20);
-        }
-        assertFalse(sam.autoPlay, "Sam never got priority");
+        awaitHeld(sam);
         alex.autoPlay = false;
 
         // Forge waits for Sam, so Alex has no prompt: this OK is late.
@@ -131,6 +128,79 @@ class RoomGameTest {
         assertEquals("Sam", sam.await("gameOver", m -> true, SHORT).path("winner").asText());
         alex.close();
         sam.close();
+    }
+
+    /** The second click of a double click belongs to the prompt that the first one answered. */
+    @Test
+    void doubleClickOnOkAnswersOnlyOnePrompt() throws Exception {
+        Object[] game = startTwoHumanGame();
+        TestClient alex = (TestClient) game[0];
+        TestClient sam = (TestClient) game[1];
+        alex.holdAtPrompt = text -> text.contains("Priority: Alex");
+        awaitHeld(alex);
+        int before = priorityPrompts(alex).size();
+
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
+        awaitMorePrompts(alex, before);
+        Thread.sleep(1500); // time for a wrong second answer to bring up yet another prompt
+        assertEquals(before + 1, priorityPrompts(alex).size(), "prompts: " + priorityPrompts(alex));
+        alex.close();
+        sam.close();
+    }
+
+    /** Cancel without an open prompt ends auto-pass at once (Forge's "cancel yield"). */
+    @Test
+    void cancelStopsAutoPassWhileTheOpponentHasPriority() throws Exception {
+        Object[] game = startTwoHumanGame();
+        TestClient alex = (TestClient) game[0];
+        TestClient sam = (TestClient) game[1];
+        alex.holdAtPrompt = text -> text.matches("(?s)Priority: Alex\\s+Turn: \\d+ \\(Alex\\)\\s+Phase: Main phase, precombat.*");
+        awaitHeld(alex);
+        List<String> prompts = priorityPrompts(alex);
+        String turn = prompts.get(prompts.size() - 1).split("\n")[1]; // "Turn: 3 (Alex)"
+
+        sam.holdAtPrompt = text -> text.contains("Priority: Sam");
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"passUntilEndOfTurn\"}}");
+        awaitHeld(sam);
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"cancel\"}}");
+        Thread.sleep(300); // let the cancel arrive before Sam passes on another connection
+        sam.autoPlay = true;
+        sam.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
+
+        awaitMorePrompts(alex, prompts.size());
+        String next = priorityPrompts(alex).get(prompts.size());
+        assertTrue(next.contains(turn), "Alex is asked again in the same turn (" + turn + "), but got: " + next);
+        alex.close();
+        sam.close();
+    }
+
+    private static void awaitHeld(TestClient c) throws InterruptedException {
+        long until = System.nanoTime() + GAME.toNanos();
+        while (c.autoPlay && System.nanoTime() < until) {
+            Thread.sleep(20);
+        }
+        assertFalse(c.autoPlay, "never reached the prompt to hold at");
+    }
+
+    private static void awaitMorePrompts(TestClient c, int count) throws InterruptedException {
+        long until = System.nanoTime() + SHORT.toNanos();
+        while (priorityPrompts(c).size() <= count && System.nanoTime() < until) {
+            Thread.sleep(20);
+        }
+        assertTrue(priorityPrompts(c).size() > count, "no further priority prompt; last: " + c.tail());
+    }
+
+    /** Priority prompts in order, without immediate repeats of the same text. */
+    private static List<String> priorityPrompts(TestClient c) {
+        List<String> out = new ArrayList<>();
+        for (JsonNode m : c.ofType("prompt")) {
+            String text = m.path("text").asText();
+            if (text.startsWith("Priority: ") && (out.isEmpty() || !out.get(out.size() - 1).equals(text))) {
+                out.add(text);
+            }
+        }
+        return out;
     }
 
     @Test

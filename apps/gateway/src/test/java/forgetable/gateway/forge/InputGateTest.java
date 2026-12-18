@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 
 /** The gate behind the PhaseStopsTest ConcurrentModificationException (phase 008): clicks and game thread never overlap. */
@@ -74,26 +75,30 @@ class InputGateTest {
     }
 
     @Test
-    void secondClickWaitsForTheNextInput() throws Exception {
+    void clickWhosePromptIsOverIsDropped() throws Exception {
         InputGate gate = new InputGate();
-        CountDownLatch first = new CountDownLatch(1);
-        Thread game = new Thread(() -> {
+        List<String> log = new CopyOnWriteArrayList<>();
+        gate.runWhenAwaitingInput(() -> false, () -> log.add("late click")); // returns, does not wait
+
+        // the prompt ends while the click waits for the game thread to park
+        AtomicBoolean open = new AtomicBoolean(true);
+        Thread click = new Thread(() -> {
             try {
-                gate.awaitInput(first);
+                gate.runWhenAwaitingInput(open::get, () -> log.add("overtaken click"));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
         });
-        game.start();
-        run(gate, first::countDown);
-
-        Thread second = new Thread(() -> run(gate, () -> { }));
-        second.start();
-        second.join(200);
-        assertTrue(second.isAlive(), "the first input is over: the second click waits for the next one");
-        second.interrupt();
-        second.join(2000);
-        game.join(2000);
+        click.start();
+        click.join(200);
+        assertTrue(click.isAlive(), "prompt set, game thread not parked yet: the click waits");
+        open.set(false);
+        CountDownLatch released = new CountDownLatch(1);
+        released.countDown();
+        gate.awaitInput(released);
+        click.join(2000);
+        assertFalse(click.isAlive());
+        assertEquals(List.of(), log);
     }
 
     @Test
@@ -122,43 +127,9 @@ class InputGateTest {
         assertEquals(List.of("no prompt open", "yield applied", "game resumed"), log);
     }
 
-    @Test
-    void dropClicksReleasesTheWaitingClickAndLaterOnesUntilAccepted() throws Exception {
-        InputGate gate = new InputGate();
-        List<String> log = new CopyOnWriteArrayList<>();
-        Thread clicks = new Thread(() -> {
-            run(gate, () -> log.add("waiting click"));
-            run(gate, () -> log.add("click queued behind it"));
-            gate.acceptClicks(); // what the concede does first
-            run(gate, () -> log.add("new click"));
-        });
-        clicks.start();
-        clicks.join(200);
-        assertTrue(clicks.isAlive(), "no input yet: the click must wait");
-
-        gate.dropClicks();
-        clicks.join(200);
-        assertTrue(clicks.isAlive(), "after acceptClicks a click waits again");
-        assertTrue(log.isEmpty());
-
-        CountDownLatch input = new CountDownLatch(1);
-        Thread game = new Thread(() -> {
-            try {
-                gate.awaitInput(input);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
-        game.start();
-        clicks.join(2000);
-        assertEquals(List.of("new click"), log);
-        input.countDown();
-        game.join(2000);
-    }
-
     private static void run(InputGate gate, Runnable action) {
         try {
-            gate.runWhenAwaitingInput(action);
+            gate.runWhenAwaitingInput(() -> true, action);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
