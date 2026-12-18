@@ -66,7 +66,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ## 9. Versions and documents
 - SemVer from 0.1.0, `CHANGELOG.md` (Keep a Changelog).
 - Git tags only on explicit instruction.
-- Ask before pushing to `main` (and before merging into it). Exception agreed for the current phase: pushes to the branch `phase-004` (for CI runs) need no confirmation.
+- Ask before pushing to `main` (and before merging into it). Exception agreed for the current phase: pushes to the branch `phase-005` (for CI runs) need no confirmation.
 
 ## 10. Licence and name
 - GPL-3.0 (embeds Forge).
