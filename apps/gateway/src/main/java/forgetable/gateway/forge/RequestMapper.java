@@ -1,0 +1,295 @@
+package forgetable.gateway.forge;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+
+import forge.game.GameEntityView;
+import forge.game.card.CardView;
+import forge.gamemodes.net.ProtocolMethod;
+import forge.gui.interfaces.IGuiGame;
+import forgetable.gateway.protocol.ChoiceOption;
+import forgetable.gateway.protocol.ReplyValue;
+import forgetable.gateway.protocol.RequestPayload;
+
+/**
+ * Translates Forge's blocking GUI calls (those that wait for an answer) into protocol
+ * requests, and the browser's reply back into exactly the Java object Forge expects.
+ *
+ * Replies refer to options by index; we map indices back to the very objects Forge offered.
+ * Only protocol checks happen here (index range, counts) – no game rules.
+ */
+final class RequestMapper {
+
+    /**
+     * A prepared request.
+     *
+     * @param payload  what the browser gets
+     * @param convert  reply -> Java object for Forge; throws IllegalArgumentException for an invalid reply
+     * @param fallback answer used when the player does not reply in time or disconnects
+     */
+    record Prepared(RequestPayload payload, Function<ReplyValue, Object> convert, Object fallback) {
+    }
+
+    private final ViewProjector projector;
+
+    RequestMapper(ViewProjector projector) {
+        this.projector = projector;
+    }
+
+    /**
+     * Returns the request for a blocking method, or null if the method needs no question
+     * (then use {@link #immediateAnswer}).
+     */
+    @SuppressWarnings("unchecked")
+    Prepared prepare(ProtocolMethod method, Object[] a) {
+        switch (method) {
+            case confirm: {
+                // (CardView card, String question, boolean defaultYes, List<String> options)
+                CardView card = (CardView) a[0];
+                List<String> labels = (List<String>) a[3];
+                boolean defaultYes = (Boolean) a[2];
+                return confirm(null, (String) a[1], card == null ? List.of() : List.of(card.getId()), labels, defaultYes);
+            }
+            case confirmWithCards: {
+                // (CardView card, List<CardView> cards, String question, boolean defaultYes, List<String> options)
+                List<Integer> ids = new ArrayList<>();
+                for (CardView c : (List<CardView>) a[1]) {
+                    ids.add(c.getId());
+                }
+                return confirm(null, (String) a[2], ids, (List<String>) a[4], (Boolean) a[3]);
+            }
+            case showConfirmDialog: {
+                // (String message, String title, String yes, String no, boolean defaultYes)
+                List<String> labels = new ArrayList<>();
+                labels.add((String) a[2]);
+                labels.add((String) a[3]);
+                return confirm((String) a[1], (String) a[0], List.of(), labels, (Boolean) a[4]);
+            }
+            case showOptionDialog: {
+                // (String message, String title, FSkinProp icon, List<String> options, int defaultOption)
+                List<String> options = (List<String>) a[3];
+                List<ChoiceOption> opts = new ArrayList<>();
+                for (String s : options) {
+                    opts.add(new ChoiceOption(s, null));
+                }
+                int def = (Integer) a[4];
+                return new Prepared(
+                        new RequestPayload.Choose((String) a[1], text(a[0]), 1, 1, opts),
+                        reply -> indices(reply, options.size(), 1, 1).get(0),
+                        def);
+            }
+            case showInputDialog: {
+                // (String message, String title, FSkinProp icon, String initial, List<String> options, boolean numeric)
+                List<String> suggestions = a[4] == null ? List.of() : List.copyOf((List<String>) a[4]);
+                return new Prepared(
+                        new RequestPayload.Input((String) a[1], text(a[0]), (String) a[3], (Boolean) a[5], suggestions),
+                        reply -> as(reply, ReplyValue.Text.class).text(),
+                        null);
+            }
+            case getChoices: {
+                // (String message, int min, int max, List<T> choices, List<T> selected, FSerializableFunction display)
+                List<Object> choices = (List<Object>) a[3];
+                Function<Object, String> display = (Function<Object, String>) a[5];
+                return choose(null, text(a[0]), (Integer) a[1], (Integer) a[2], choices, display,
+                        picked -> picked);
+            }
+            case chooseSingleEntityForEffect: {
+                // (String title, List<GameEntityView> options, DelayedReveal reveal, boolean optional)
+                List<Object> options = (List<Object>) a[1];
+                boolean optional = (Boolean) a[3];
+                return choose(null, text(a[0]), optional ? 0 : 1, 1, options, null,
+                        picked -> picked.isEmpty() ? null : picked.get(0));
+            }
+            case chooseEntitiesForEffect: {
+                // (String title, List<GameEntityView> options, int min, int max, DelayedReveal reveal)
+                return choose(null, text(a[0]), (Integer) a[2], (Integer) a[3], (List<Object>) a[1], null,
+                        picked -> picked);
+            }
+            case getAbilityToPlay: {
+                // (CardView hostCard, List<SpellAbilityView> abilities, ITriggerEvent event)
+                CardView host = (CardView) a[0];
+                String name = host == null ? "" : projector.option(host, null).label();
+                return choose(null, name == null ? "" : name, 0, 1, (List<Object>) a[1], null,
+                        picked -> picked.isEmpty() ? null : picked.get(0));
+            }
+            case order: {
+                // (String title, String top, int remainingMin, int remainingMax, List source, List dest,
+                //  CardView reference, boolean sideboarding, boolean ...)
+                List<Object> items = new ArrayList<>((List<Object>) a[4]);
+                if (a[5] != null) {
+                    items.addAll((List<Object>) a[5]);
+                }
+                int min = Math.max(0, items.size() - (Integer) a[3]);
+                int max = Math.max(min, items.size() - (Integer) a[2]);
+                return order((String) a[0], text(a[1]), min, max, items,
+                        ordered -> new IGuiGame.OrderResult<>(ordered, false));
+            }
+            case manipulateCardList: {
+                // (String title, Iterable<CardView> cards, Iterable<CardView> manipulable, ZoneType zone)
+                List<Object> items = new ArrayList<>();
+                for (Object o : (Iterable<Object>) a[1]) {
+                    items.add(o);
+                }
+                return order(null, text(a[0]), items.size(), items.size(), items, ordered -> ordered);
+            }
+            case assignCombatDamage: {
+                // (CardView attacker, List<CardView> blockers, int damage, GameEntityView defender,
+                //  boolean overrideOrder, boolean maySkip)
+                CardView attacker = (CardView) a[0];
+                List<Object> targets = new ArrayList<>((List<Object>) a[1]);
+                GameEntityView defender = (GameEntityView) a[3];
+                if (defender != null) {
+                    targets.add(defender);
+                }
+                int blockerCount = ((List<?>) a[1]).size();
+                int total = (Integer) a[2];
+                boolean maySkip = (Boolean) a[5];
+                return distribute(attacker, total, maySkip, targets, amounts -> {
+                    // HashMap allows the null key, which Forge uses for "the defender".
+                    Map<CardView, Integer> result = new HashMap<>();
+                    for (int i = 0; i < targets.size(); i++) {
+                        CardView key = i < blockerCount ? (CardView) targets.get(i) : null;
+                        result.put(key, amounts.get(i));
+                    }
+                    return result;
+                });
+            }
+            case assignGenericAmount: {
+                // (CardView source, Map<Object, Integer> targets, int amount, boolean atLeastOne, String label)
+                List<Object> targets = new ArrayList<>(((Map<Object, Integer>) a[1]).keySet());
+                return distribute((CardView) a[0], (Integer) a[2], false, targets, amounts -> {
+                    Map<Object, Integer> result = new LinkedHashMap<>();
+                    for (int i = 0; i < targets.size(); i++) {
+                        result.put(targets.get(i), amounts.get(i));
+                    }
+                    return result;
+                });
+            }
+            default:
+                return null;
+        }
+    }
+
+    /** Answer for blocking methods that need no question to the player. */
+    static Object immediateAnswer(ProtocolMethod method) {
+        if (method == ProtocolMethod.showPlanarDiceResult) {
+            return Boolean.TRUE; // only an acknowledgement of a displayed result
+        }
+        return null; // e.g. sideboard: not reachable with one game per match
+    }
+
+    // ------------------------------------------------------------------ builders
+
+    private Prepared confirm(String title, String text, List<Integer> cardIds, List<String> labels, boolean defaultYes) {
+        String yes = labels != null && labels.size() > 0 ? labels.get(0) : null;
+        String no = labels != null && labels.size() > 1 ? labels.get(1) : null;
+        return new Prepared(
+                new RequestPayload.Confirm(title, text == null ? "" : text, cardIds, yes, no, defaultYes),
+                reply -> as(reply, ReplyValue.Confirm.class).yes(),
+                defaultYes);
+    }
+
+    private Prepared choose(String title, String text, int min, int max, List<Object> choices,
+                            Function<Object, String> display, Function<List<Object>, Object> result) {
+        List<ChoiceOption> options = new ArrayList<>();
+        for (Object o : choices) {
+            options.add(projector.option(o, display == null ? null : display.apply(o)));
+        }
+        return new Prepared(
+                new RequestPayload.Choose(title, text, min, max, options),
+                reply -> {
+                    List<Object> picked = new ArrayList<>();
+                    for (int i : indices(reply, choices.size(), min, max)) {
+                        picked.add(choices.get(i));
+                    }
+                    return result.apply(picked);
+                },
+                null);
+    }
+
+    private Prepared order(String title, String text, int min, int max, List<Object> items,
+                           Function<List<Object>, Object> result) {
+        List<ChoiceOption> options = new ArrayList<>();
+        for (Object o : items) {
+            options.add(projector.option(o, null));
+        }
+        return new Prepared(
+                new RequestPayload.Order(title, text, min, max, options),
+                reply -> {
+                    List<Object> ordered = new ArrayList<>();
+                    for (int i : indices(reply, items.size(), min, max)) {
+                        ordered.add(items.get(i));
+                    }
+                    return result.apply(ordered);
+                },
+                null);
+    }
+
+    private Prepared distribute(CardView source, int total, boolean maySkip, List<Object> targets,
+                                Function<List<Integer>, Object> result) {
+        List<ChoiceOption> options = new ArrayList<>();
+        for (Object o : targets) {
+            options.add(projector.option(o, null));
+        }
+        return new Prepared(
+                new RequestPayload.Distribute(null, "", source == null ? null : source.getId(), total, maySkip, options),
+                reply -> {
+                    List<Integer> amounts = as(reply, ReplyValue.Amounts.class).amounts();
+                    if (amounts == null) {
+                        if (!maySkip) {
+                            throw new IllegalArgumentException("This request cannot be skipped");
+                        }
+                        return null;
+                    }
+                    if (amounts.size() != targets.size()) {
+                        throw new IllegalArgumentException("Expected " + targets.size() + " amounts, got " + amounts.size());
+                    }
+                    int sum = 0;
+                    for (Integer n : amounts) {
+                        if (n == null || n < 0) {
+                            throw new IllegalArgumentException("Amounts must be numbers >= 0");
+                        }
+                        sum += n;
+                    }
+                    if (sum != total) {
+                        throw new IllegalArgumentException("Amounts must add up to " + total + ", got " + sum);
+                    }
+                    return result.apply(amounts);
+                },
+                null);
+    }
+
+    // ------------------------------------------------------------------ reply checks
+
+    private static List<Integer> indices(ReplyValue reply, int size, int min, int max) {
+        List<Integer> list = as(reply, ReplyValue.Indices.class).indices();
+        if (list == null || list.size() < min || list.size() > max) {
+            throw new IllegalArgumentException("Choose between " + min + " and " + max + " options");
+        }
+        Set<Integer> seen = new HashSet<>();
+        for (Integer i : list) {
+            if (i == null || i < 0 || i >= size || !seen.add(i)) {
+                throw new IllegalArgumentException("Invalid or duplicate index: " + i);
+            }
+        }
+        return list;
+    }
+
+    private static <T extends ReplyValue> T as(ReplyValue reply, Class<T> type) {
+        if (!type.isInstance(reply)) {
+            throw new IllegalArgumentException("Expected reply kind " + type.getSimpleName().toLowerCase()
+                    + ", got " + (reply == null ? "null" : reply.getClass().getSimpleName().toLowerCase()));
+        }
+        return type.cast(reply);
+    }
+
+    private static String text(Object o) {
+        return o == null ? "" : o.toString();
+    }
+}

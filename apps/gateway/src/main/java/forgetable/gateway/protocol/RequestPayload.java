@@ -1,0 +1,36 @@
+package forgetable.gateway.protocol;
+
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+/** A question the game asks the player. The JSON field "kind" selects the variant. */
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = RequestPayload.Confirm.class, name = "confirm"),
+        @JsonSubTypes.Type(value = RequestPayload.Choose.class, name = "choose"),
+        @JsonSubTypes.Type(value = RequestPayload.Input.class, name = "input"),
+        @JsonSubTypes.Type(value = RequestPayload.Order.class, name = "order"),
+        @JsonSubTypes.Type(value = RequestPayload.Distribute.class, name = "distribute"),
+})
+public sealed interface RequestPayload {
+
+    record Confirm(String title, String text, List<Integer> cardIds, String yesLabel, String noLabel,
+                   boolean defaultYes) implements RequestPayload {
+    }
+
+    record Choose(String title, String text, int min, int max, List<ChoiceOption> options) implements RequestPayload {
+    }
+
+    record Input(String title, String text, String initial, boolean numeric, List<String> suggestions)
+            implements RequestPayload {
+    }
+
+    record Order(String title, String text, int min, int max, List<ChoiceOption> items) implements RequestPayload {
+    }
+
+    record Distribute(String title, String text, Integer sourceId, int total, boolean maySkip,
+                      List<ChoiceOption> targets) implements RequestPayload {
+    }
+}

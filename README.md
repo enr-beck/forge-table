@@ -3,13 +3,13 @@
 Play card games with your friends in the browser, using the open-source [Forge](https://github.com/Card-Forge/forge) rules engine.
 forge-table is meant for private groups of friends, not as a public service.
 
-> **Status:** early scaffold (0.1.0). The engine runs headless (AI vs AI). The browser table is not playable yet – see `planning/plan.md`.
+> **Status:** early (0.1.0, phase 003). You can play against the AI through the gateway's JSON test console. The real browser table comes in phase 004 – see `planning/plan.md`.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `apps/gateway` | Java 17 / Maven. Embeds Forge and (from phase 003) translates its GUI interface to JSON over WebSocket. |
+| `apps/gateway` | Java 17 / Maven. Embeds Forge and translates its GUI interface to JSON over WebSocket (`/ws`); serves a test console at `/`. |
 | `apps/web` | React + Vite + TypeScript client. |
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule. |
@@ -35,17 +35,24 @@ cd apps/gateway
 mvn -q test
 
 # 3. AI vs AI: one headless game with the two sample decks
-mvn -q compile exec:exec
+mvn -q compile exec:exec@sim
 # other decks:
-mvn -q compile exec:exec -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
+mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
 
-# 4. Web client (scaffold)
+# 4. Gateway: then open http://localhost:8080 (test console), press Connect, then send startVsAi
+mvn -q compile exec:exec@gateway
+
+# 5. Web client (scaffold)
 cd ../..
 npm install
 npm run dev -w @forge-table/web
 ```
 
 Deck lists use one card per line: `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard.
+
+## Configuration
+
+The gateway reads environment variables with the prefix `FT_`; see `.env.example` for all settings and defaults.
 
 ## Licence
 

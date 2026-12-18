@@ -82,7 +82,13 @@ cd <repo> && ./scripts/build-forge.sh 2>&1 | tail -40
 cd <repo>/apps/gateway && mvn -q test 2>&1 | tail -40
 
 # Phase 002: AI vs AI
-cd <repo>/apps/gateway && mvn -q compile exec:exec -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=../../decks/green-stompy.txt 2>&1 | tail -40
+cd <repo>/apps/gateway && mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=../../decks/green-stompy.txt 2>&1 | tail -40
+
+# Gateway server (test console at http://localhost:8080)
+cd <repo>/apps/gateway && mvn -q compile exec:exec@gateway
+
+# Protocol fixtures (after changing packages/protocol/src/fixtures.ts)
+cd <repo> && npm run fixtures -w @forge-table/protocol
 
 # Web + protocol
 cd <repo> && npm install && npm run typecheck && npm test 2>&1 | tail -40

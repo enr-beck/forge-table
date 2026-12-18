@@ -1,0 +1,222 @@
+/**
+ * Wire protocol between the gateway (Java) and browser clients.
+ * Java counterpart: package forgetable.gateway.protocol. Keep both in sync;
+ * ProtocolContractTest (Java) and fixtures.test.ts check it.
+ *
+ * Conventions: every field is present; "no value" is `null` (never omitted).
+ */
+
+// ---------------------------------------------------------------- shared
+
+/** Reference to a card or player by Forge's trackable id. */
+export interface EntityRef {
+  readonly kind: "card" | "player";
+  readonly id: number;
+}
+
+export const ZONES = ["battlefield", "hand", "graveyard", "exile", "command", "library", "stack", "other"] as const;
+export type Zone = (typeof ZONES)[number];
+
+export const MANA_COLORS = ["W", "U", "B", "R", "G", "C"] as const;
+export type ManaColor = (typeof MANA_COLORS)[number];
+
+// ---------------------------------------------------------------- game state
+
+/**
+ * One card as this player may see it. If `hidden` is true, only id, zone, owner,
+ * controller, tapped and faceDown are filled; all other fields are null.
+ */
+export interface CardState {
+  readonly id: number;
+  readonly hidden: boolean;
+  readonly zone: Zone;
+  readonly ownerId: number | null;
+  readonly controllerId: number | null;
+  readonly name: string | null;
+  readonly manaCost: string | null;
+  readonly typeLine: string | null;
+  readonly text: string | null;
+  readonly power: number | null;
+  readonly toughness: number | null;
+  readonly loyalty: string | null;
+  readonly setCode: string | null;
+  readonly tapped: boolean;
+  readonly faceDown: boolean;
+  readonly sick: boolean;
+  readonly token: boolean;
+  readonly damage: number;
+  readonly attachedToId: number | null;
+  readonly counters: Readonly<Record<string, number>>;
+}
+
+export interface PlayerState {
+  readonly id: number;
+  readonly name: string;
+  readonly life: number;
+  readonly poison: number;
+  readonly handSize: number;
+  readonly librarySize: number;
+  /** Own hand: all cards. Others: only cards Forge lets this player see. */
+  readonly hand: readonly CardState[];
+  readonly battlefield: readonly CardState[];
+  readonly graveyard: readonly CardState[];
+  readonly exile: readonly CardState[];
+  readonly command: readonly CardState[];
+  readonly manaPool: Readonly<Record<ManaColor, number>>;
+}
+
+export interface StackItemState {
+  readonly id: number;
+  readonly text: string;
+  readonly sourceCardId: number | null;
+  readonly controllerId: number | null;
+}
+
+export interface GameState {
+  readonly youId: number | null;
+  readonly turn: number;
+  /** Forge's PhaseType name, e.g. "MAIN1", "COMBAT_DECLARE_ATTACKERS". */
+  readonly phase: string | null;
+  readonly activePlayerId: number | null;
+  readonly players: readonly PlayerState[];
+  readonly stack: readonly StackItemState[];
+  readonly gameOver: boolean;
+}
+
+// ---------------------------------------------------------------- requests (server asks, client replies)
+
+export interface ChoiceOption {
+  /** Display text; null for a card this player may not see. */
+  readonly label: string | null;
+  readonly ref: EntityRef | null;
+}
+
+/** Yes/no question. Reply: `{ kind: "confirm" }`. */
+export interface ConfirmRequest {
+  readonly kind: "confirm";
+  readonly title: string | null;
+  readonly text: string;
+  readonly cardIds: readonly number[];
+  readonly yesLabel: string | null;
+  readonly noLabel: string | null;
+  readonly defaultYes: boolean;
+}
+
+/** Pick between `min` and `max` options. Reply: `{ kind: "indices" }`. */
+export interface ChooseRequest {
+  readonly kind: "choose";
+  readonly title: string | null;
+  readonly text: string;
+  readonly min: number;
+  readonly max: number;
+  readonly options: readonly ChoiceOption[];
+}
+
+/** Free text or number. Reply: `{ kind: "text" }` (null = cancel). */
+export interface InputRequest {
+  readonly kind: "input";
+  readonly title: string | null;
+  readonly text: string;
+  readonly initial: string | null;
+  readonly numeric: boolean;
+  readonly suggestions: readonly string[];
+}
+
+/** Put items in order (first = top). Reply: `{ kind: "indices" }` with the chosen order. */
+export interface OrderRequest {
+  readonly kind: "order";
+  readonly title: string | null;
+  readonly text: string;
+  readonly min: number;
+  readonly max: number;
+  readonly items: readonly ChoiceOption[];
+}
+
+/** Split `total` among targets (e.g. combat damage). Reply: `{ kind: "amounts" }`, one number per target. */
+export interface DistributeRequest {
+  readonly kind: "distribute";
+  readonly title: string | null;
+  readonly text: string;
+  readonly sourceId: number | null;
+  readonly total: number;
+  readonly maySkip: boolean;
+  readonly targets: readonly ChoiceOption[];
+}
+
+export type RequestPayload = ConfirmRequest | ChooseRequest | InputRequest | OrderRequest | DistributeRequest;
+export const REQUEST_KINDS = ["confirm", "choose", "input", "order", "distribute"] as const;
+
+export type ReplyValue =
+  | { readonly kind: "confirm"; readonly yes: boolean }
+  | { readonly kind: "indices"; readonly indices: readonly number[] }
+  | { readonly kind: "text"; readonly text: string | null }
+  /** `amounts: null` = skip (only if the request allows it). */
+  | { readonly kind: "amounts"; readonly amounts: readonly number[] | null };
+export const REPLY_KINDS = ["confirm", "indices", "text", "amounts"] as const;
+
+// ---------------------------------------------------------------- server -> client
+
+export type ServerMessage =
+  | { readonly type: "welcome"; readonly protocolVersion: number }
+  | { readonly type: "state"; readonly state: GameState }
+  | { readonly type: "prompt"; readonly text: string; readonly cardId: number | null }
+  | {
+      readonly type: "buttons";
+      readonly okLabel: string | null;
+      readonly cancelLabel: string | null;
+      readonly okEnabled: boolean;
+      readonly cancelEnabled: boolean;
+      readonly focusOk: boolean;
+    }
+  | { readonly type: "request"; readonly requestId: number; readonly request: RequestPayload }
+  | { readonly type: "requestCancelled"; readonly requestId: number }
+  | { readonly type: "notice"; readonly level: "info" | "warning" | "error"; readonly title: string | null; readonly text: string }
+  | { readonly type: "gameOver"; readonly winner: string | null }
+  | { readonly type: "error"; readonly code: string; readonly text: string }
+  | { readonly type: "pong" };
+
+export const SERVER_MESSAGE_TYPES = [
+  "welcome",
+  "state",
+  "prompt",
+  "buttons",
+  "request",
+  "requestCancelled",
+  "notice",
+  "gameOver",
+  "error",
+  "pong",
+] as const;
+
+// ---------------------------------------------------------------- client -> server
+
+export type ClientAction =
+  | { readonly kind: "selectCard"; readonly cardId: number }
+  | { readonly kind: "selectPlayer"; readonly playerId: number }
+  | { readonly kind: "ok" }
+  | { readonly kind: "cancel" }
+  | { readonly kind: "useMana"; readonly color: ManaColor }
+  | { readonly kind: "undo" }
+  | { readonly kind: "concede" };
+export const ACTION_KINDS = ["selectCard", "selectPlayer", "ok", "cancel", "useMana", "undo", "concede"] as const;
+
+export type ClientMessage =
+  /** Decks are plain text lists ("4 Lightning Bolt"). `aiDeck: null` = gateway default. */
+  | { readonly type: "startVsAi"; readonly playerName: string; readonly deck: string; readonly aiDeck: string | null }
+  | { readonly type: "action"; readonly action: ClientAction }
+  | { readonly type: "reply"; readonly requestId: number; readonly value: ReplyValue }
+  | { readonly type: "ping" };
+
+export const CLIENT_MESSAGE_TYPES = ["startVsAi", "action", "reply", "ping"] as const;
+
+// ---------------------------------------------------------------- compile-time checks: lists == unions
+
+type Equals<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+type Assert<T extends true> = T;
+export type ProtocolListsMatch = [
+  Assert<Equals<ServerMessage["type"], (typeof SERVER_MESSAGE_TYPES)[number]>>,
+  Assert<Equals<ClientMessage["type"], (typeof CLIENT_MESSAGE_TYPES)[number]>>,
+  Assert<Equals<RequestPayload["kind"], (typeof REQUEST_KINDS)[number]>>,
+  Assert<Equals<ReplyValue["kind"], (typeof REPLY_KINDS)[number]>>,
+  Assert<Equals<ClientAction["kind"], (typeof ACTION_KINDS)[number]>>,
+];

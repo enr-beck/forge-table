@@ -1,0 +1,40 @@
+package forgetable.gateway.protocol;
+
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+/** A click or button press, forwarded to Forge's IGameController. */
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = ClientAction.SelectCard.class, name = "selectCard"),
+        @JsonSubTypes.Type(value = ClientAction.SelectPlayer.class, name = "selectPlayer"),
+        @JsonSubTypes.Type(value = ClientAction.Ok.class, name = "ok"),
+        @JsonSubTypes.Type(value = ClientAction.Cancel.class, name = "cancel"),
+        @JsonSubTypes.Type(value = ClientAction.UseMana.class, name = "useMana"),
+        @JsonSubTypes.Type(value = ClientAction.Undo.class, name = "undo"),
+        @JsonSubTypes.Type(value = ClientAction.Concede.class, name = "concede"),
+})
+public sealed interface ClientAction {
+
+    record SelectCard(int cardId) implements ClientAction {
+    }
+
+    record SelectPlayer(int playerId) implements ClientAction {
+    }
+
+    record Ok() implements ClientAction {
+    }
+
+    record Cancel() implements ClientAction {
+    }
+
+    /** color is one of W, U, B, R, G, C. */
+    record UseMana(String color) implements ClientAction {
+    }
+
+    record Undo() implements ClientAction {
+    }
+
+    record Concede() implements ClientAction {
+    }
+}
