@@ -4,6 +4,9 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 import org.jupnp.UpnpServiceConfiguration;
@@ -26,11 +29,22 @@ import forge.util.ImageFetcher;
  * in vendor/forge/forge-gui/tools/java/ForgeMatrixWriter.java (GPL-3.0).
  *
  * Everything visual returns null/no-op; dialogs return their default answer.
- * Per-player game interaction goes through IGuiGame (phase 003), not through this class.
+ * Per-player game interaction goes through IGuiGame, not through this class.
+ *
+ * Forge expects a separate "GUI thread" (Swing's event dispatch thread on desktop): for example,
+ * the game thread asserts it is NOT the GUI thread before it waits for a human's input. So we run
+ * one dedicated daemon thread as GUI thread, with the same semantics as forge.GuiDesktop.
  */
 public final class HeadlessGuiBase implements IGuiBase {
 
     private final String assetsDir;
+    private volatile Thread guiThread;
+    private final ExecutorService gui = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "forge-headless-gui");
+        t.setDaemon(true);
+        guiThread = t;
+        return t;
+    });
 
     public HeadlessGuiBase(File forgeGuiDir) {
         this.assetsDir = forgeGuiDir.getAbsolutePath() + File.separator;
@@ -40,11 +54,25 @@ public final class HeadlessGuiBase implements IGuiBase {
     @Override public boolean isLibgdxPort() { return false; }
     @Override public String getCurrentVersion() { return "forge-table"; }
     @Override public String getUserAgent() { return "forge-table-gateway"; }
+    /** Like desktop: run right here, on the calling thread. */
     @Override public void invokeInEdtNow(Runnable runnable) { runnable.run(); }
-    @Override public void invokeInEdtLater(Runnable runnable) { runnable.run(); }
-    @Override public void invokeInEdtAndWait(Runnable proc) { proc.run(); }
+    @Override public void invokeInEdtLater(Runnable runnable) { gui.execute(runnable); }
+    @Override public void invokeInEdtAndWait(Runnable proc) {
+        if (isGuiThread()) {
+            proc.run();
+            return;
+        }
+        try {
+            gui.submit(proc).get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        } catch (ExecutionException e) {
+            throw new IllegalStateException(e.getCause());
+        }
+    }
     @Override public void runBackgroundTask(String message, Runnable task) { task.run(); }
-    @Override public boolean isGuiThread() { return true; }
+    @Override public boolean isGuiThread() { return Thread.currentThread() == guiThread; }
     @Override public String getAssetsDir() { return assetsDir; }
     @Override public ImageFetcher getImageFetcher() { return null; }
     @Override public ISkinImage getSkinIcon(FSkinProp skinProp) { return null; }
