@@ -71,6 +71,7 @@ final class TestClient implements WebSocket.Listener {
     private final StringBuilder partial = new StringBuilder();
     private volatile JsonNode lastState;
     private WebSocket ws;
+    private final Object sendLock = new Object();
 
     static TestClient connect(int port) throws Exception {
         TestClient client = new TestClient();
@@ -89,8 +90,12 @@ final class TestClient implements WebSocket.Listener {
         ObjectNode note = JSON.createObjectNode();
         note.put("type", "_sent");
         note.put("json", json);
-        received.add(note);
-        ws.sendText(json, true).join();
+        // The bot (message thread) and the test itself both send; Java's WebSocket allows only one send
+        // at a time and otherwise fails with "Send pending".
+        synchronized (sendLock) {
+            received.add(note);
+            ws.sendText(json, true).join();
+        }
     }
 
     void send(JsonNode message) {
