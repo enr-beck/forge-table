@@ -25,7 +25,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 002 | [phase-002-feasibility.md](phase-002-feasibility.md) | Headless AI vs AI with decks from text lists | done |
 | 003 | [phase-003-gateway.md](phase-003-gateway.md) | Gateway: `IGuiGame` over WebSocket; one human vs AI, driven only via JSON (test console) | done |
 | 004 | [phase-004-web-client.md](phase-004-web-client.md) | Minimal React client: hand, battlefield, stack, life, prompt with OK/Cancel, choice dialogs | done |
-| 005 | [phase-005-rooms.md](phase-005-rooms.md) | Human vs human: lobby with room code, deck import as text list, reconnect, Playwright smoke test | done (on branch `phase-005`) |
+| 005 | [phase-005-rooms.md](phase-005-rooms.md) | Human vs human: lobby with room code, deck import as text list, reconnect, Playwright smoke test | done |
 | 006 | – | Hosting: friends play remotely (see *Hosting* below) | open |
 | 007+ | – | Polish: target arrows, combat damage UI, mana payment, timers, Commander with more players | open |
 

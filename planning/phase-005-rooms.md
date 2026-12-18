@@ -58,6 +58,7 @@ Fixed in `packages/protocol/src/messages.ts` and `forgetable.gateway.protocol`, 
 - 2026-12-18: Rooms implemented (gateway + web). Local: gateway 26 tests green (`RoomGameTest` 3 games in ~15 s), Vitest 5 + 67 green. The grace-period test exposed the `IOException` from `WsContext.send` killing the game thread; fixed. CI #50345855008 green.
 - 2026-12-18: Playwright smoke test: first version only checked the game table (turn 0 – Forge waits for "who goes first"); extended so both browsers answer with the first offered answer up to turn ≥ 1. Green locally 3× in a row (~20 s incl. gateway start) and in CI (job `e2e`, #50346917358 for the first version).
 - 2026-12-18: Final CI #50347852671 green (gateway, web, e2e; smoke test 13 s). **Phase 005 done** on branch `phase-005`, waiting for the merge into `main`.
+- 2026-12-18: Merged into `main` (c82a966), CI #50348936361 green (gateway, web, e2e). **Phase 005 closed.**
 - 2026-12-18: Another session (hosting planning) added phase 006 *Hosting* to `plan.md` and moved the hosting open item there; committed together with the phase-005 docs.
 
 ## Open items
