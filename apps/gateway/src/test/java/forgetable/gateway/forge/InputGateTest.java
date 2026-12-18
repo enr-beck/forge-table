@@ -122,6 +122,40 @@ class InputGateTest {
         assertEquals(List.of("no prompt open", "yield applied", "game resumed"), log);
     }
 
+    @Test
+    void dropClicksReleasesTheWaitingClickAndLaterOnesUntilAccepted() throws Exception {
+        InputGate gate = new InputGate();
+        List<String> log = new CopyOnWriteArrayList<>();
+        Thread clicks = new Thread(() -> {
+            run(gate, () -> log.add("waiting click"));
+            run(gate, () -> log.add("click queued behind it"));
+            gate.acceptClicks(); // what the concede does first
+            run(gate, () -> log.add("new click"));
+        });
+        clicks.start();
+        clicks.join(200);
+        assertTrue(clicks.isAlive(), "no input yet: the click must wait");
+
+        gate.dropClicks();
+        clicks.join(200);
+        assertTrue(clicks.isAlive(), "after acceptClicks a click waits again");
+        assertTrue(log.isEmpty());
+
+        CountDownLatch input = new CountDownLatch(1);
+        Thread game = new Thread(() -> {
+            try {
+                gate.awaitInput(input);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        game.start();
+        clicks.join(2000);
+        assertEquals(List.of("new click"), log);
+        input.countDown();
+        game.join(2000);
+    }
+
     private static void run(InputGate gate, Runnable action) {
         try {
             gate.runWhenAwaitingInput(action);

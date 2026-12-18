@@ -31,7 +31,17 @@ jobs:
         run: ./scripts/build-forge.sh 2>&1 | tail -40
       - name: Gateway tests
         working-directory: apps/gateway
-        run: mvn -q -B test 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+        # full output into a file, uploaded below: the log itself shows only the end, and nothing if cancelled
+        run: mkdir -p target; mvn -q -B test 2>&1 | tee target/gateway-tests.log | tail -40; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: gateway-tests
+          path: |
+            apps/gateway/target/gateway-tests.log
+            apps/gateway/target/*.jsonl
+            apps/gateway/target/surefire-reports
+          retention-days: 7
       - name: AI vs AI simulation (phase 002)
         working-directory: apps/gateway
         env:

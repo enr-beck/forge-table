@@ -179,18 +179,25 @@ final class Seat {
             send(new ServerMessage.ProtocolError("no_game", "No game is running."));
             return;
         }
+        if (action instanceof ClientAction.Concede) {
+            concede();
+            return;
+        }
         actions.submit(() -> runAction(action));
     }
 
     /**
-     * Concedes for this player (left the room, or did not come back in time). Forge decides the
-     * outcome; afterwards every open question in the room is cancelled so the game thread can finish.
+     * Concedes for this player (asked to, left the room, or did not come back in time). Forge decides
+     * the outcome; afterwards every open question in the room is cancelled so the game thread can finish.
+     * Clicks still waiting for a prompt are dropped: the concede is queued behind them.
      */
     void concede() {
         if (actions == null) {
             return;
         }
+        inputGate.dropClicks();
         actions.submit(() -> {
+            inputGate.acceptClicks(); // everything queued before the concede is gone now
             IGameController controller = gui.getGameController();
             if (controller != null && gui.getGameView() != null && !gui.getGameView().isGameOver()) {
                 controller.concede();
@@ -233,17 +240,14 @@ final class Seat {
             FThreads.invokeInEdtAndWait(() -> { });
             dispatch(action);
         };
-        if (answersPrompt(action)) {
-            try {
+        try {
+            if (answersPrompt(action)) {
                 inputGate.runWhenAwaitingInput(afterGuiThread);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt(); // room shut down while the click waited
+            } else {
+                inputGate.runWithoutWaiting(afterGuiThread);
             }
-        } else if (action instanceof ClientAction.SetPhaseStops
-                || action instanceof ClientAction.PassUntilEndOfTurn) {
-            inputGate.runWithoutWaiting(afterGuiThread);
-        } else {
-            dispatch(action);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt(); // room shut down while the action waited
         }
     }
 
@@ -299,8 +303,6 @@ final class Seat {
                 controller.useMana(color);
             } else if (action instanceof ClientAction.Undo) {
                 controller.undoLastAction();
-            } else if (action instanceof ClientAction.Concede) {
-                concede();
             } else if (action instanceof ClientAction.SetPhaseStops a) {
                 setPhaseStops(controller, a);
             } else if (action instanceof ClientAction.PassUntilEndOfTurn) {
