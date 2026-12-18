@@ -66,7 +66,7 @@ jobs:
       - name: Install Chromium for Playwright
         working-directory: apps/web
         run: npx playwright install --with-deps chromium 2>&1 | tail -5
-      - name: Smoke test (two players reach the game table)
+      - name: Smoke test (two players reach the first turn)
         working-directory: apps/web
         run: npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail -40; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
