@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Protocol types in `packages/protocol` with typed fixtures shared by the TypeScript and Java contract tests.
 - Test console page served by the gateway at `/`.
 - End-to-end test playing a full game through the gateway, and a hidden-information test.
+- `ci-watch` skill (`.claude/skills/ci-watch/`) that waits for the CI run of the current commit and prints a compact result.
 - Settings `FT_HOST`, `FT_PORT`, `FT_ALLOWED_ORIGINS`, `FT_MAX_MESSAGE_BYTES`, `FT_REPLY_TIMEOUT_SECONDS`, `FT_AI_DECK`.
 
 ### Changed

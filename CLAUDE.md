@@ -95,4 +95,4 @@ cd <repo> && npm install && npm run typecheck && npm test 2>&1 | tail -40
 ```
 
 ## Environment note (Claude cloud workspace)
-Maven Central is blocked there, so Java cannot be compiled in that workspace. Verify Java via CI (push to the phase branch) and check Forge signatures with `grep`. See `planning/learnings.md`.
+Maven Central is blocked there, so Java cannot be compiled in that workspace. Verify Java via CI (push to the phase branch, then run the `ci-watch` skill: `.claude/skills/ci-watch/ci-watch.sh`) and check Forge signatures with `grep`. See `planning/learnings.md`.
