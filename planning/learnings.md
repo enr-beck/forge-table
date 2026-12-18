@@ -29,7 +29,7 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Cause:** winget has no Apache Maven package. An old Java 8 sits before JDK 17 on `PATH` (`JAVA_HOME` already points to Liberica JDK 17).
 - **Workaround:** Maven 3.9.16 unpacked from the official Apache binary zip (SHA-512 checked) to `C:\Users\User\tools\apache-maven-3.9.16`. In Git Bash before any Maven command:
   `export JAVA_HOME="/c/Program Files/BellSoft/LibericaJDK-17"; export PATH="$JAVA_HOME/bin:/c/Users/User/tools/apache-maven-3.9.16/bin:$PATH"`
-  With that, `./scripts/build-forge.sh` installs Forge 2.0.17-SNAPSHOT into `~/.m2` without problems.
+  With that, `./scripts/build-forge.sh` installs the Forge modules into `~/.m2` without problems.
 
 ## 2026-12-18 · Windows: stopping `mvn exec:exec@gateway` leaves Java running
 - **Problem:** after stopping the Maven process, port 8080 is still taken.
@@ -49,3 +49,8 @@ Read at the start of every session. Format: problem – cause – workaround.
 ## 2026-12-18 · Playwright on Windows
 - `npx playwright install chromium` once (~140 MB to `%LOCALAPPDATA%\ms-playwright`). The `webServer` entries start the gateway through Maven, so the shell needs Maven and JDK 17 on `PATH` (see the Windows entry above).
 - Unlike stopping `mvn exec:exec` by hand, Playwright kills the whole process tree: no Java process is left on port 8080 afterwards.
+
+## 2026-12-18 · Pinning Forge to a release tag
+- **Update the submodule:** `cd vendor/forge && git fetch --depth 1 origin tag forge-X.Y.Z && git checkout forge-X.Y.Z`, then set `forge.version` in `apps/gateway/pom.xml` to `X.Y.Z` and run `./scripts/build-forge.sh`. List tags without a full fetch: `git ls-remote --tags --refs https://github.com/Card-Forge/forge.git | sort -t/ -k3 -V | tail -3`. Do not run `git fetch --tags` in the shallow submodule: it pulls history and hangs for minutes.
+- **Version:** a release tag has the literal version (`2.0.16`) in all POMs, not `${revision}`; `build-forge.sh` handles both.
+- **Behaviour difference 2.0.16 vs. master (Dec 2026):** `ProtocolGuiGame.setGameView` sends the view immediately, and `HostedMatch` calls it before `setOriginalGameController`. So the GUI has no current player yet; the gateway skips that push (`JsonGuiRemote`: no `state` while `projector.you()` is null).

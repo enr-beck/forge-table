@@ -162,7 +162,9 @@ public final class JsonGuiRemote implements IRemote {
      */
     public void resync() {
         GameView game = gui == null ? null : gui.getGameView();
-        if (closed || game == null) {
+        // Forge (2.0.16) pushes the game view once before HostedMatch assigns this GUI its player.
+        // Without a player there is no seat to filter for, so wait for the next push.
+        if (closed || game == null || projector.you() == null) {
             return;
         }
         out.send(new ServerMessage.State(projector.snapshot()));
@@ -188,7 +190,9 @@ public final class JsonGuiRemote implements IRemote {
     /** Sends a fresh snapshot; the first time the game is over, also sends gameOver. */
     private void sendState() {
         GameView game = gui == null ? null : gui.getGameView();
-        if (closed || game == null) {
+        // Forge (2.0.16) pushes the game view once before HostedMatch assigns this GUI its player.
+        // Without a player there is no seat to filter for, so wait for the next push.
+        if (closed || game == null || projector.you() == null) {
             return;
         }
         out.send(new ServerMessage.State(projector.snapshot()));

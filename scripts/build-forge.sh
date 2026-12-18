@@ -5,7 +5,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/../vendor/forge"
 
-version="$(grep -m1 '<versionCode>' pom.xml | sed 's/.*<versionCode>\(.*\)<\/versionCode>.*/\1/')-SNAPSHOT"
+# The submodule is pinned to a release tag, whose POMs carry the literal version (e.g. 2.0.16).
+# On a development commit the version is the placeholder ${revision} = <versionCode>-SNAPSHOT.
+version="$(grep -m1 '<version>' pom.xml | sed 's/.*<version>\(.*\)<\/version>.*/\1/')"
+if [ "$version" = '${revision}' ]; then
+    version="$(grep -m1 '<versionCode>' pom.xml | sed 's/.*<versionCode>\(.*\)<\/versionCode>.*/\1/')-SNAPSHOT"
+fi
 
 mvn -q -B -pl forge-gui -am install -DskipTests -Dcheckstyle.skip
 

@@ -23,7 +23,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- Must match <versionCode><snapshotName> in vendor/forge/pom.xml.
              Forge modules are installed into ~/.m2 by scripts/build-forge.sh. -->
-        <forge.version>2.0.17-SNAPSHOT</forge.version>
+        <forge.version>2.0.16</forge.version>
         <junit.version>5.11.4</junit.version>
         <javalin.version>6.4.0</javalin.version>
         <jackson.version>2.18.2</jackson.version>
