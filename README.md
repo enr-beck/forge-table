@@ -39,10 +39,16 @@ mvn -q compile exec:exec@sim
 # other decks:
 mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
 
-# 4. Gateway: then open http://localhost:8080 (test console), press Connect, then send startVsAi
+# 4. Gateway: then open http://localhost:8080 (test console), press Connect,
+#    then send createRoom (AI), setDeck (red), setReady
 mvn -q compile exec:exec@gateway
 
 # 5. Web client: see "Play in the browser" below
+
+# 6. Smoke test: two browsers play up to the first turn (starts gateway and web client itself;
+#    once: npx playwright install chromium)
+cd ../web
+npm run e2e
 ```
 
 Deck lists use one card per line: `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard.
@@ -62,7 +68,16 @@ npm install
 npm run dev -w @forge-table/web
 ```
 
-Then open **http://localhost:5173** (use `localhost`, not `127.0.0.1`: the gateway only accepts the origins in `FT_ALLOWED_ORIGINS`). The badge at the top right must say "Connected". Enter your name, keep or change the deck list (prefilled with `decks/red-aggro.txt`), optionally give the AI a deck of its own, and press **Play vs AI**.
+Then open **http://localhost:5173** (use `localhost`, not `127.0.0.1`: the gateway only accepts the origins in `FT_ALLOWED_ORIGINS`). The badge at the top right must say "Connected". Enter your name and keep or change the deck list (prefilled with `decks/red-aggro.txt`; the browser remembers your last deck). Then:
+
+- **Play vs AI:** optionally give the AI a deck of its own, press **Play vs AI**. The game starts as soon as the gateway has accepted your deck.
+- **Play with a friend:** press **Create room**. The lobby shows a six-character invite code; send it to your friend. Your friend enters it under **Invite code** and presses **Join**. Each of you checks the deck (**Use this deck**, the gateway reports unknown card names) and presses **Ready**; the game starts when both are ready.
+
+To try it alone, open the second player in a second browser window or tab: each tab keeps its own seat.
+
+Friends on other computers need to reach your gateway and web client; hosting is planned for phase 006 (see `planning/plan.md`). In a LAN, start the gateway with `FT_HOST=0.0.0.0`, start the web client with `npm run dev -w @forge-table/web -- --host`, add the web client's address (e.g. `http://192.168.1.20:5173`) to `FT_ALLOWED_ORIGINS`, and point `VITE_GATEWAY_URL` at your machine (see below).
+
+**Lost connection:** the client reconnects by itself and takes its seat back (state, prompt and open questions come back). During a game the seat is kept for `FT_RECONNECT_GRACE_SECONDS` (default 120 s); if the player is not back by then, Forge concedes for them. Reloading the page also keeps the seat.
 
 How to play:
 - The bar at the bottom shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
@@ -70,7 +85,7 @@ How to play:
 - Click a mana symbol in your mana pool to spend floating mana.
 - Questions (mulligan, choices, numbers, ordering, damage split) open as dialogs.
 - *Undo* takes back what Forge allows to undo (e.g. tapping a land); *Concede* asks first.
-- After the game, *New game* opens a fresh connection and returns to the start page.
+- After the game, *New game* leaves the room and returns to the start page.
 
 The web client reads `VITE_GATEWAY_URL` (default `ws://localhost:8080/ws`) and `VITE_PING_INTERVAL_MS` (default 15000); see `apps/web/.env.example`. To use a different gateway, e.g.:
 

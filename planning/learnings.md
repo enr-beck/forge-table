@@ -35,3 +35,17 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Problem:** after stopping the Maven process, port 8080 is still taken.
 - **Cause:** `exec:exec` starts the gateway as a separate `java.exe` child process; on Windows killing Maven does not kill that child.
 - **Workaround:** find and stop the process on the port: PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen | % { Stop-Process -Id $_.OwningProcess }`.
+
+## 2026-12-18 · Local Windows machine: no Python, use Node for helper scripts
+- **Problem:** `python - <<'EOF' …` fails; Windows only offers the Microsoft Store alias ("Python wurde nicht gefunden").
+- **Cause:** Python is not installed on the owner's machine. Node (v24) is, because of the npm workspaces.
+- **Workaround:** small file changes with the Edit tool; for scripted changes across several files use `node -e` or a `.mjs` file in the scratchpad, not Python.
+
+## 2026-12-18 · npm on Windows drops `"peer": true` lines from package-lock.json
+- **Problem:** after `npm install` on the owner's machine, `package-lock.json` shows ~29 removed `"peer": true` lines.
+- **Cause:** a different npm version writes the lockfile slightly differently; no packages are added or removed.
+- **Workaround:** harmless, `npm ci` in CI accepts it. Check with `git diff package-lock.json | grep '^-'` that only such lines go; revert the lockfile if nothing else changed.
+
+## 2026-12-18 · Playwright on Windows
+- `npx playwright install chromium` once (~140 MB to `%LOCALAPPDATA%\ms-playwright`). The `webServer` entries start the gateway through Maven, so the shell needs Maven and JDK 17 on `PATH` (see the Windows entry above).
+- Unlike stopping `mvn exec:exec` by hand, Playwright kills the whole process tree: no Java process is left on port 8080 afterwards.

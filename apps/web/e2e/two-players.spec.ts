@@ -2,10 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Smoke test: two friends in two separate browsers. Alex creates a room, Sam joins with the code,
- * both get ready with the prefilled sample deck, and both reach the game table while Forge asks
- * at least one of them the first question of the game (who goes first / keep hand).
+ * both get ready with the prefilled sample deck and answer Forge's opening questions with the first
+ * offered answer until both are in the first turn.
  */
-test("two players create and join a room and reach the game table", async ({ browser }) => {
+test("two players create and join a room and reach the first turn", async ({ browser }) => {
   // Separate contexts = separate storage, like two different computers.
   const alexContext = await browser.newContext();
   const samContext = await browser.newContext();
@@ -31,29 +31,45 @@ test("two players create and join a room and reach the game table", async ({ bro
   await alex.getByRole("button", { name: "Ready" }).click();
   await sam.getByRole("button", { name: "Ready" }).click();
 
-  // Both see the game table. It still shows turn 0: before the first turn Forge asks a player
-  // (who goes first, keep or mulligan) and nobody answers in this test.
+  // Both see the game table (turn 0: Forge first asks who goes first and whether to keep the hand).
   for (const page of [alex, sam]) {
     await expect(page.getByText(/^Turn \d+$/)).toBeVisible();
   }
-  // That question must have reached a browser: someone has enabled Forge buttons or a dialog.
+  // Answer whatever Forge asks with the first offered answer until both are in turn 1 or later.
   await expect
-    .poll(async () => (await promptButtons(alex)) + (await promptButtons(sam)), { timeout: 60_000 })
-    .toBeGreaterThan(0);
+    .poll(
+      async () => {
+        await answerFirst(alex);
+        await answerFirst(sam);
+        return (await inFirstTurn(alex)) && (await inFirstTurn(sam));
+      },
+      { timeout: 90_000, intervals: [250] },
+    )
+    .toBe(true);
 
   await alexContext.close();
   await samContext.close();
 });
 
+async function inFirstTurn(page: Page): Promise<boolean> {
+  return (await page.getByText(/^Turn [1-9]\d*$/).count()) > 0;
+}
+
+/** Clicks the first enabled button of an open dialog, else Forge's first enabled prompt button. */
+async function answerFirst(page: Page): Promise<void> {
+  const dialogButton = page.getByRole("dialog").locator("button:enabled").first();
+  if ((await dialogButton.count()) > 0) {
+    await dialogButton.click({ timeout: 2_000 }).catch(() => undefined); // dialog may close meanwhile
+    return;
+  }
+  const promptButton = page.locator(".prompt-bar__buttons button:enabled").first();
+  if ((await promptButton.count()) > 0) {
+    await promptButton.click({ timeout: 2_000 }).catch(() => undefined);
+  }
+}
+
 async function openStart(page: Page, name: string) {
   await page.goto("/");
   await expect(page.getByRole("status").filter({ hasText: "Connected" })).toBeVisible();
   await page.getByLabel("Your name").fill(name);
-}
-
-/** Enabled Forge buttons (OK/Cancel with Forge's labels) in the prompt bar, or buttons of an open dialog. */
-async function promptButtons(page: Page): Promise<number> {
-  const inBar = page.locator(".prompt-bar__buttons button:enabled");
-  const inDialog = page.getByRole("dialog").getByRole("button");
-  return (await inBar.count()) + (await inDialog.count());
 }

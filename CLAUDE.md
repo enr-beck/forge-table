@@ -95,6 +95,9 @@ cd <repo> && npm run dev -w @forge-table/web
 
 # Web + protocol
 cd <repo> && npm install && npm run typecheck && npm test 2>&1 | tail -40
+
+# Playwright smoke test (starts gateway + Vite itself; once: npx playwright install chromium)
+cd <repo>/apps/web && npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail -40
 ```
 
 ## Environment note (Claude cloud workspace)

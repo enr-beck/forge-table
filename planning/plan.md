@@ -25,7 +25,17 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 002 | [phase-002-feasibility.md](phase-002-feasibility.md) | Headless AI vs AI with decks from text lists | done |
 | 003 | [phase-003-gateway.md](phase-003-gateway.md) | Gateway: `IGuiGame` over WebSocket; one human vs AI, driven only via JSON (test console) | done |
 | 004 | [phase-004-web-client.md](phase-004-web-client.md) | Minimal React client: hand, battlefield, stack, life, prompt with OK/Cancel, choice dialogs | done |
-| 005 | [phase-005-rooms.md](phase-005-rooms.md) | Human vs human: lobby with room code, deck import as text list, reconnect, Playwright smoke test | in progress (branch `phase-005`) |
-| 006+ | – | Polish: target arrows, combat damage UI, mana payment, timers, Commander with more players | open |
+| 005 | [phase-005-rooms.md](phase-005-rooms.md) | Human vs human: lobby with room code, deck import as text list, reconnect, Playwright smoke test | done (on branch `phase-005`) |
+| 006 | – | Hosting: friends play remotely (see *Hosting* below) | open |
+| 007+ | – | Polish: target arrows, combat damage UI, mana payment, timers, Commander with more players | open |
 
 Phase files from 005 on are created when the phase starts.
+
+## Hosting (input for phase 006)
+Memory need: the gateway JVM loads all Forge card scripts at start-up and runs with `-Xmx2g` so far; plan about 1.5–2.5 GB RAM for the JVM plus some per running game. The web client is static files behind the reverse proxy. Needed in any case: TLS reverse proxy with WebSocket forwarding, `FT_*` settings including the real origin.
+
+- **Ruled out (2026-12-18):** the owner's existing Hetzner server (used for another project) has 1 vCPU / 1 GB RAM – too small for Forge, even with swap or a smaller heap.
+- **Option A – owner's own machine + tunnel** (Tailscale or Cloudflare Tunnel): no cost, fits "friends only"; the machine must be running while playing. Proposed as the start.
+- **Option B – separate small cloud server with ≥ 4 GB RAM** (e.g. Hetzner): proposed for permanent use once the group plays regularly; keeps forge-table apart from other projects.
+- **Option C – rescale the existing server to ≥ 4 GB** ("CPU and RAM only" keeps the disk, so it can be scaled back): possible, but both projects then share resources and the other project has a short downtime.
+- **Open:** the owner picks A/B/C at the start of phase 006. Not measured yet: the smallest heap that still works (try lower `-Xmx` before choosing a server size).
