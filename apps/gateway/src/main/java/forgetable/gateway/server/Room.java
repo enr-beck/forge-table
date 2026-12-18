@@ -64,10 +64,22 @@ final class Room {
 
     /** Fills seat 1 with the AI and its deck (vs AI rooms only). */
     synchronized void seatAi(Deck aiDeck) {
+        seatAi(aiDeck, "AI");
+    }
+
+    /** Same with a name, e.g. the AI drafter "AI 3" of a draft (phase 010). */
+    synchronized void seatAi(Deck aiDeck, String name) {
         Seat ai = seats[1];
-        ai.name = "AI";
+        ai.name = name;
         ai.deck = aiDeck;
         ai.ready = true;
+    }
+
+    /** Draft matches (phase 010): the deck was built in the draft and counts as confirmed. */
+    synchronized void presetDeck(Seat seat, Deck deck) {
+        requireLobby();
+        seat.deck = deck;
+        seat.ready = true;
     }
 
     /** Takes the first free human seat. Names are made unique within the room (Forge tells players apart by name). */

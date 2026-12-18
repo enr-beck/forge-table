@@ -8,6 +8,13 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Workaround:** don't retry. Java is built in GitHub Actions (CI) and locally by the owner. In the cloud workspace only: compile dependency-free Java classes with plain `javac`, check Forge signatures with `grep` against `vendor/forge`, build and test TypeScript normally. For phase 003 the owner agreed to free pushes to the `phase-003` branch for CI runs.
 - **Permanent fix (option):** allow `repo.maven.apache.org` in claude.ai settings (Capabilities → allowed domains).
 
+## 2026-12-18 · Maven in the cloud workspace through repo1.maven.org (phase 010)
+- **Problem:** `repo.maven.apache.org` is not reachable from the cloud workspace (see above), so Java could only be checked in CI.
+- **Cause:** the network allowlist contains `repo1.maven.org` (the same Maven Central content) but not `repo.maven.apache.org`.
+- **Workaround:** a mirror in `~/.m2/settings.xml` (outside the repo, per session):
+  `<settings><mirrors><mirror><id>central1</id><mirrorOf>central</mirrorOf><url>https://repo1.maven.org/maven2</url></mirror></mirrors></settings>`
+  Then `git submodule update --init --depth 1 vendor/forge`, `./scripts/build-forge.sh` (~70 s) and all Maven commands work, including gateway tests and `exec:exec@gateway`. Still verify via CI before merging.
+
 ## 2026-12-18 · Clone the Forge submodule shallow
 - `git submodule add --depth 1 …` takes ~15 s. A full clone with history is much larger and unnecessary.
 

@@ -25,6 +25,8 @@ interface CardProps {
   readonly drag?: { readonly onStart: (card: CardState) => void; readonly onEnd: () => void } | undefined;
   /** Set = a dragged hand card may be dropped on this card (as its target). */
   readonly onDropHere?: (() => void) | undefined;
+  /** A printed card outside a game (draft pack or pool): no badges for current P/T or loyalty. */
+  readonly printed?: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ export function Card({
   combatRole = null,
   drag,
   onDropHere,
+  printed = false,
 }: CardProps) {
   const t = useT();
   const drop = useDropZone(onDropHere);
@@ -77,8 +80,9 @@ export function Card({
     combatRole !== null || card.tapped || card.sick || card.damage > 0 || counters.length > 0 || faceDownBack;
   // On an image or a card back the text face is gone, so current P/T and loyalty get their own badge
   // (they may differ from the printed values). Values come from Forge as they are.
-  const pt = imageReady || faceDownBack ? powerToughness(card) : null;
-  const loyalty = imageReady || faceDownBack ? loyaltyText(card.loyalty) : null;
+  const statBadges = !printed && (imageReady || faceDownBack);
+  const pt = statBadges ? powerToughness(card) : null;
+  const loyalty = statBadges ? loyaltyText(card.loyalty) : null;
 
   // Large preview: on hover/focus, and on click for cards without an action of their own.
   const previewTarget = card.hidden ? null : { url: tryImage ? url : null, card };

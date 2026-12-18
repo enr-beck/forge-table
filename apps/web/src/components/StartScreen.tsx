@@ -52,10 +52,24 @@ export interface StartRequest {
  * Name and deck, then one of three ways in: play the AI, open a room for a friend, or join a
  * friend's room with the invite code. The gateway checks decks and codes.
  */
-export function StartScreen({ connected, onStart }: { connected: boolean; onStart: (request: StartRequest) => void }) {
+export function StartScreen({
+  connected,
+  onStart,
+  onDraft,
+}: {
+  connected: boolean;
+  onStart: (request: StartRequest) => void;
+  /** createDraft / joinDraft (phase 010). */
+  onDraft: (message: Extract<ClientMessage, { type: "createDraft" | "joinDraft" }>) => void;
+}) {
   const t = useT();
   const id = useId();
   const [name, setName] = useState(() => readStored("local", NAME_KEY) ?? "");
+  const [draftCode, setDraftCode] = useState("");
+  const draft = (message: Extract<ClientMessage, { type: "createDraft" | "joinDraft" }>) => {
+    writeStored("local", NAME_KEY, name);
+    onDraft(message);
+  };
   const [deck, setDeck] = useState(storedDeck);
   const [useAiDeck, setUseAiDeck] = useState(false);
   const [aiDeck, setAiDeck] = useState("");
@@ -158,6 +172,39 @@ export function StartScreen({ connected, onStart }: { connected: boolean; onStar
         >
           {t("start.play")}
         </button>
+      </section>
+      <section className="start__option">
+        <h3>{t("start.draft")}</h3>
+        <p className="muted">{t("start.draftHint")}</p>
+        <button
+          type="button"
+          className="button button--primary"
+          disabled={!connected}
+          onClick={() => draft({ type: "createDraft", playerName: name, setCode: null, seed: null, seats: null })}
+        >
+          {t("start.createDraft")}
+        </button>
+        <div className="start__join">
+          <label className="field field--inline">
+            <span className="field__label">{t("start.draftCode")}</span>
+            <input
+              className="input start__code"
+              value={draftCode}
+              maxLength={6}
+              autoCapitalize="characters"
+              spellCheck={false}
+              onChange={(e) => setDraftCode(e.target.value.toUpperCase())}
+            />
+          </label>
+          <button
+            type="button"
+            className="button"
+            disabled={!connected || draftCode.trim().length !== 6}
+            onClick={() => draft({ type: "joinDraft", code: draftCode.trim(), playerName: name })}
+          >
+            {t("start.joinDraft")}
+          </button>
+        </div>
       </section>
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
     </div>

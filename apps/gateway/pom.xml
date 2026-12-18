@@ -34,6 +34,8 @@
         <sim.xmx>2g</sim.xmx>
         <!-- Empty = a random seed, printed by the simulator. -->
         <sim.seed></sim.seed>
+        <!-- Pick log for exec:exec@draft-replay (phase 010); set with -Ddraft.log=... -->
+        <draft.log></draft.log>
     </properties>
 
     <dependencies>
@@ -104,7 +106,8 @@
             </plugin>
             <!-- Starts a program in a separate JVM with enough heap. Two named "executions":
                    mvn -q compile exec:exec@gateway   (the server)
-                   mvn -q compile exec:exec@sim       (phase 002: AI vs AI) -->
+                   mvn -q compile exec:exec@sim       (phase 002: AI vs AI)
+                   mvn -q compile exec:exec@draft-replay -Ddraft.log=FILE  (phase 010: replay a pick log) -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
@@ -134,6 +137,19 @@
                                 <argument>forgetable.gateway.sim.AiVsAiMain</argument>
                                 <argument>${sim.deck1}</argument>
                                 <argument>${sim.deck2}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>draft-replay</id>
+                        <configuration>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-Xmx${sim.xmx}</argument>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>forgetable.gateway.draft.DraftReplayMain</argument>
+                                <argument>${draft.log}</argument>
                             </arguments>
                         </configuration>
                     </execution>

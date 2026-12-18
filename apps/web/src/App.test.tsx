@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ClientMessage, SeatState, ServerMessage } from "@forge-table/protocol";
 import { App } from "./App.tsx";
 import type { SocketLike } from "./net/useGateway.ts";
-import { TOKEN_KEY } from "./net/storage.ts";
+import { DRAFT_TOKEN_KEY, TOKEN_KEY } from "./net/storage.ts";
 import { fixture, requestFixture } from "./test/fixtures.ts";
 
 afterEach(() => {
@@ -79,6 +79,18 @@ function startVsAi(socket: FakeSocket) {
     code: "P4HN8R",
     phase: "playing",
     seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "AI", { kind: "ai", ready: true, deckOk: true })],
+  });
+  socket.receive(fixture("state"));
+}
+
+/** The gateway starts a drafted match: joined, room (playing), state. */
+function startMatch(socket: FakeSocket) {
+  socket.receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
+  socket.receive({
+    type: "room",
+    code: "P4HN8R",
+    phase: "playing",
+    seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "AI 1", { kind: "ai", ready: true, deckOk: true })],
   });
   socket.receive(fixture("state"));
 }
@@ -255,6 +267,50 @@ describe("App", () => {
     setup();
     fireEvent.change(screen.getByLabelText("Sprache"), { target: { value: "en" } });
     expect(screen.getByRole("button", { name: "Play vs AI" })).toBeDefined();
+  });
+
+  it("draft: open a draft, keep its token, play a drafted match and come back to the draft", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Enrico" } });
+    fireEvent.click(screen.getByRole("button", { name: "Draft eröffnen" }));
+    expect(current().last("createDraft")).toEqual({
+      type: "createDraft",
+      playerName: "Enrico",
+      setCode: null,
+      seed: null,
+      seats: null,
+    });
+    expect(screen.getByText("Draft wird geöffnet …")).toBeDefined();
+    current().receive({ type: "draftJoined", code: "D3KQ7P", seat: 0, token: "draft-tok" });
+    expect(sessionStorage.getItem(DRAFT_TOKEN_KEY)).toBe("draft-tok");
+    const lobby = { ...fixture("draft"), phase: "lobby" as const };
+    current().receive(lobby);
+    expect(screen.getByText("Draft-Lobby")).toBeDefined();
+    expect(current().last("getDraftSets")).toEqual({ type: "getDraftSets" });
+
+    // A drafted match: the usual room messages; afterwards back to the draft.
+    startMatch(current());
+    expect(screen.queryByText("Draft-Lobby")).toBeNull();
+    current().receive({ type: "gameOver", winner: "Enrico" });
+    fireEvent.click(screen.getByRole("button", { name: "Zurück zum Draft" }));
+    expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
+    expect(screen.getByText("Draft-Lobby")).toBeDefined();
+    expect(sessionStorage.getItem(DRAFT_TOKEN_KEY)).toBe("draft-tok");
+
+  });
+
+  it("a stored draft token is resumed after loading the page; leaving forgets it", () => {
+    sessionStorage.setItem(DRAFT_TOKEN_KEY, "draft-tok");
+    const { current } = setup();
+    current().open();
+    expect(current().last("resumeDraft")).toEqual({ type: "resumeDraft", token: "draft-tok" });
+    current().receive({ type: "draftJoined", code: "D3KQ7P", seat: 0, token: "draft-tok" });
+    current().receive({ ...fixture("draft"), phase: "lobby" as const });
+    fireEvent.click(screen.getByRole("button", { name: "Draft verlassen" }));
+    expect(current().last("leaveDraft")).toEqual({ type: "leaveDraft" });
+    expect(sessionStorage.getItem(DRAFT_TOKEN_KEY)).toBeNull();
+    expect(screen.getByRole("button", { name: "Draft eröffnen" })).toBeDefined();
   });
 
   it("pings every 15 s and retries after a drop", () => {
