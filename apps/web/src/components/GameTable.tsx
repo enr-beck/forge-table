@@ -40,15 +40,21 @@ export function GameTable({
   const arrows = useMemo(() => tableArrows(game, selection, promptCardId), [game, selection, promptCardId]);
   const { me, opponent } = seats(game);
   const highlight = prompt?.cardId ?? null;
-  const selectCard = (card: CardState) => onAction({ kind: "selectCard", cardId: card.id });
-  const selectPlayer = (playerId: number) => onAction({ kind: "selectPlayer", playerId });
+  const pendingTarget = useRef<PendingTarget | null>(null);
+  // Everything the player does goes through here: the next action ends the wait for a dropped target,
+  // otherwise the next spell would take it (the dropped one may not have had a target at all).
+  const act = (action: ClientAction) => {
+    pendingTarget.current = null;
+    onAction(action);
+  };
+  const selectCard = (card: CardState) => act({ kind: "selectCard", cardId: card.id });
+  const selectPlayer = (playerId: number) => act({ kind: "selectPlayer", playerId });
   const playerName = (id: number | null) => game.players.find((p) => p.id === id)?.name ?? null;
   const active = playerName(game.activePlayerId);
   const phase = game.phase === null ? null : t.optional(`phase.${game.phase}`, game.phase);
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
   const [dragged, setDragged] = useState<CardState | null>(null);
-  const pendingTarget = useRef<PendingTarget | null>(null);
   const drag: DragPlay = {
     dragged,
     start: setDragged,
@@ -59,8 +65,8 @@ export function GameTable({
     },
     dropOnTarget: (target) => {
       if (dragged !== null) {
+        selectCard(dragged); // first: it forgets an older target
         pendingTarget.current = { spellId: dragged.id, target, until: Date.now() + PENDING_TARGET_MS };
-        selectCard(dragged);
       }
       setDragged(null);
     },
@@ -117,8 +123,8 @@ export function GameTable({
           stack={game.stack}
           playerName={playerName}
           marks={marks}
-          onSelectCard={(cardId) => onAction({ kind: "selectCard", cardId })}
-          onSelectStackItem={(stackId) => onAction({ kind: "selectStackItem", stackId })}
+          onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}
+          onSelectStackItem={(stackId) => act({ kind: "selectStackItem", stackId })}
         />
       </aside>
       {me && (
@@ -131,12 +137,12 @@ export function GameTable({
           onSelectPlayer={selectPlayer}
           marks={marks}
           combatRoles={roles}
-          onUseMana={(color) => onAction({ kind: "useMana", color })}
+          onUseMana={(color) => act({ kind: "useMana", color })}
           drag={drag}
         />
       )}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={game} />
-      <PromptBar prompt={prompt} buttons={buttons} onAction={onAction} onConcede={onConcede} />
+      <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
     </div>
   );
 }
