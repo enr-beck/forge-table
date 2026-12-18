@@ -42,3 +42,36 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Playwright smoke test: two browsers play against each other through the real gateway (phase 005).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install Forge modules into ~/.m2
+        run: ./scripts/build-forge.sh 2>&1 | tail -40
+      - run: npm ci
+      - name: Install Chromium for Playwright
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium 2>&1 | tail -5
+      - name: Smoke test (two players reach the game table)
+        working-directory: apps/web
+        run: npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail -40; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
