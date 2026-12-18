@@ -27,6 +27,29 @@ describe("reducer: server messages", () => {
     expect(server(initialState, fixture("state")).game).toBe(fixtureState);
   });
 
+  it("selection is stored as sent and replaces the previous one", () => {
+    const first = server(initialState, fixture("selection"));
+    expect(first.selection).toEqual({
+      cardIds: [203],
+      min: 1,
+      max: 1,
+      targets: [
+        { kind: "player", id: 2 },
+        { kind: "stack", id: 302 },
+      ],
+      chosen: [{ kind: "card", id: 101 }],
+      actionableIds: [110, 111],
+      autoTapIds: [110],
+    });
+    const none = { type: "selection", cardIds: [], min: 0, max: 0, targets: [], chosen: [], actionableIds: [], autoTapIds: [] } as const;
+    expect(server(first, none).selection?.cardIds).toEqual([]);
+  });
+
+  it("gameOver clears the selection", () => {
+    const s = server(server(initialState, fixture("selection")), fixture("gameOver"));
+    expect(s.selection).toBeNull();
+  });
+
   it("prompt and buttons are stored as sent", () => {
     const s = server(server(initialState, fixture("prompt")), fixture("buttons"));
     expect(s.prompt).toEqual({ text: "Play a spell or pass priority.", cardId: null });

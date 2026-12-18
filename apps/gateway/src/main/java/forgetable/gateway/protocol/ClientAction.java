@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = ClientAction.SelectCard.class, name = "selectCard"),
         @JsonSubTypes.Type(value = ClientAction.SelectPlayer.class, name = "selectPlayer"),
+        @JsonSubTypes.Type(value = ClientAction.SelectStackItem.class, name = "selectStackItem"),
         @JsonSubTypes.Type(value = ClientAction.Ok.class, name = "ok"),
         @JsonSubTypes.Type(value = ClientAction.Cancel.class, name = "cancel"),
         @JsonSubTypes.Type(value = ClientAction.UseMana.class, name = "useMana"),
@@ -20,6 +21,10 @@ public sealed interface ClientAction {
     }
 
     record SelectPlayer(int playerId) implements ClientAction {
+    }
+
+    /** A stack item Forge offers as a target (IGameController.selectStackItem). */
+    record SelectStackItem(int stackId) implements ClientAction {
     }
 
     record Ok() implements ClientAction {

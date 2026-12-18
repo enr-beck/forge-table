@@ -28,6 +28,20 @@
   --color-badge-tapped: #555b66;
   --color-badge-text: #ffffff;
 
+  /* Highlights from Forge's selection (game/marks.ts) */
+  --color-mark-actionable: #4caf6a;
+  --color-mark-autotap: #9be39f;
+  --color-mark-selectable: #5aa9e6;
+  --color-mark-chosen: #e56bd0;
+
+  /* Arrows (game/arrows.ts) and combat badges */
+  --color-arrow-target: #e0a030;
+  --color-arrow-targeting: #e56bd0;
+  --color-arrow-attack: #e0574f;
+  --color-arrow-block: #5aa9e6;
+  --color-badge-attacking: #b3261e;
+  --color-badge-blocking: #2f5d8a;
+
   /* Mana symbols */
   --color-mana-w: #f5f0d8;
   --color-mana-u: #3d7fc4;

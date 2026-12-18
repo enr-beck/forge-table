@@ -48,6 +48,13 @@
   {
     "type": "action",
     "action": {
+      "kind": "selectStackItem",
+      "stackId": 302
+    }
+  },
+  {
+    "type": "action",
+    "action": {
       "kind": "ok"
     }
   },

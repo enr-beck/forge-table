@@ -85,6 +85,11 @@ final class GameHarness {
             bot.autoPlay = true;
             bot.playCards = active;
             bot.msg("type", "setReady", "ready", true);
+            if (active) {
+                // A click on a stack item that does not exist must be refused, not reach Forge.
+                bot.await("state", m -> true, Duration.ofSeconds(30));
+                bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"selectStackItem\",\"stackId\":999999}}");
+            }
             boolean finished;
             try {
                 bot.await("gameOver", m -> true, timeout());

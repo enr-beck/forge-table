@@ -2,6 +2,7 @@ import type { CardState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { ManaCost } from "./ManaCost.tsx";
+import type { CardMark, CombatRole } from "../game/marks.ts";
 
 /**
  * Image URL for a card, or null to draw a text card.
@@ -21,10 +22,22 @@ interface CardProps {
   /** Attached to the previous card in the row (aura, equipment). */
   readonly attached?: boolean;
   readonly compact?: boolean;
+  /** Highlight from Forge's selection (see game/marks.ts). */
+  readonly mark?: CardMark | null;
+  /** Attacking or blocking, from Forge's combat view. */
+  readonly combatRole?: CombatRole | null;
 }
 
 /** One card: frame, tapped rotation, overlays and click handling. The face is a text or (later) image face. */
-export function Card({ card, onClick, highlighted = false, attached = false, compact = false }: CardProps) {
+export function Card({
+  card,
+  onClick,
+  highlighted = false,
+  attached = false,
+  compact = false,
+  mark = null,
+  combatRole = null,
+}: CardProps) {
   const t = useT();
   const classes = [
     "card",
@@ -34,6 +47,8 @@ export function Card({ card, onClick, highlighted = false, attached = false, com
     attached ? "card--attached" : "",
     compact ? "card--compact" : "",
     onClick ? "card--clickable" : "",
+    mark ? `card--mark-${mark}` : "",
+    combatRole ? `card--${combatRole}` : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -45,6 +60,7 @@ export function Card({ card, onClick, highlighted = false, attached = false, com
     <>
       {card.hidden ? <CardBack /> : imageUrl ? <ImageCardFace url={imageUrl} card={card} /> : <TextCardFace card={card} />}
       <div className="card__overlays">
+        {combatRole && <span className={`badge badge--${combatRole}`}>{t(`card.${combatRole}`)}</span>}
         {card.tapped && <span className="badge badge--tapped">{t("card.tapped")}</span>}
         {card.sick && <span className="badge badge--sick" title={t("card.sick")}>{t("card.sick")}</span>}
         {card.damage > 0 && <span className="badge badge--damage">{t("card.damage", { n: card.damage })}</span>}
@@ -59,13 +75,21 @@ export function Card({ card, onClick, highlighted = false, attached = false, com
 
   if (onClick) {
     return (
-      <button type="button" className={classes} aria-label={label} data-card-id={card.id} onClick={() => onClick(card)}>
+      <button
+        type="button"
+        className={classes}
+        aria-label={label}
+        data-card-id={card.id}
+        data-ref={`card:${card.id}`}
+        data-mark={mark ?? undefined}
+        onClick={() => onClick(card)}
+      >
         {content}
       </button>
     );
   }
   return (
-    <div className={classes} aria-label={label} data-card-id={card.id}>
+    <div className={classes} aria-label={label} data-card-id={card.id} data-ref={`card:${card.id}`} data-mark={mark ?? undefined}>
       {content}
     </div>
   );

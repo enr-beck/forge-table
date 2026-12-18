@@ -137,3 +137,31 @@ it("shows the invalid_reply hint inside the dialog", () => {
   open(requestId, request, "Index 9 out of range");
   expect(screen.getByRole("alert").textContent).toContain("Index 9 out of range");
 });
+
+describe("reveal (choose with max 0)", () => {
+  it("lists the cards without selection; OK answers with no pick", () => {
+    const onSend = open(9, {
+      kind: "choose",
+      title: null,
+      text: "Looking at cards in AI's library",
+      min: 0,
+      max: 0,
+      options: [{ label: "Forest", ref: { kind: "card", id: 999 } }],
+    });
+    expect(screen.getByText("Forest")).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Forest/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId: 9, value: { kind: "indices", indices: [] } });
+  });
+});
+
+describe("distribute shows its source card", () => {
+  it("the card dealing the damage is shown above the targets", () => {
+    const { requestId, request } = requestFixture("distribute");
+    if (request.kind !== "distribute") throw new Error("fixture");
+    open(requestId, { ...request, sourceId: 203 });
+    expect(screen.getByText("Source")).toBeDefined();
+    expect(document.querySelector(".distribute-source [data-card-id=\"203\"]")).not.toBeNull();
+  });
+});
+

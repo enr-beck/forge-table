@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { DistributeRequest } from "@forge-table/protocol";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { OptionLabel, OptionPreview, type DialogProps } from "./RequestDialog.tsx";
+import { Card } from "../Card.tsx";
 
 /**
  * Split `total` among targets with number fields. The sum is shown; whether a split is legal
@@ -11,6 +12,8 @@ export function DistributeDialog({ request, cards, onReply }: DialogProps<Distri
   const t = useT();
   const [amounts, setAmounts] = useState<number[]>(request.targets.map(() => 0));
   const sum = amounts.reduce((a, b) => a + b, 0);
+  // The card dealing the damage (e.g. the attacker), with its current power, toughness and damage.
+  const source = request.sourceId === null ? undefined : cards.get(request.sourceId);
 
   const setAmount = (index: number, raw: string) => {
     const n = Math.max(0, Math.floor(Number(raw) || 0));
@@ -19,6 +22,12 @@ export function DistributeDialog({ request, cards, onReply }: DialogProps<Distri
 
   return (
     <>
+      {source && !source.hidden && (
+        <div className="distribute-source">
+          <span className="muted">{t("dialog.distribute.source")}</span>
+          <Card card={source} compact />
+        </div>
+      )}
       <ul className="options">
         {request.targets.map((target, index) => (
           <li key={index} className="distribute-row">

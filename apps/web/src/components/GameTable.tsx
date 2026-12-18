@@ -1,26 +1,40 @@
+import { useMemo, useState } from "react";
 import type { CardState, ClientAction, GameState } from "@forge-table/protocol";
-import type { ButtonsState, PromptState } from "../game/reducer.ts";
+import type { ButtonsState, PromptState, SelectionState } from "../game/reducer.ts";
+import { combatRoles, selectionMarks } from "../game/marks.ts";
+import { tableArrows } from "../game/arrows.ts";
+import { ArrowLayer } from "./ArrowLayer.tsx";
 import { seats } from "../game/display.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PlayerArea } from "./PlayerArea.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
 
-/** The whole table: opponent on top, stack and turn info in the middle, you at the bottom, prompt bar below. */
+/**
+ * The whole table: opponent on top, stack and turn info at the side, you at the bottom, prompt bar below.
+ * Highlights and arrows show Forge's selection, combat and stack targets (game/marks.ts, game/arrows.ts).
+ */
 export function GameTable({
   game,
   prompt,
   buttons,
+  selection = null,
   onAction,
   onConcede,
 }: {
   game: GameState;
   prompt: PromptState | null;
   buttons: ButtonsState | null;
+  selection?: SelectionState | null;
   onAction: (action: ClientAction) => void;
   onConcede: () => void;
 }) {
   const t = useT();
+  const [tableElement, setTableElement] = useState<HTMLDivElement | null>(null);
+  const marks = useMemo(() => selectionMarks(selection), [selection]);
+  const roles = useMemo(() => combatRoles(game.combat), [game.combat]);
+  const promptCardId = prompt?.cardId ?? null;
+  const arrows = useMemo(() => tableArrows(game, selection, promptCardId), [game, selection, promptCardId]);
   const { me, opponent } = seats(game);
   const highlight = prompt?.cardId ?? null;
   const selectCard = (card: CardState) => onAction({ kind: "selectCard", cardId: card.id });
@@ -30,7 +44,7 @@ export function GameTable({
   const phase = game.phase === null ? null : t.optional(`phase.${game.phase}`, game.phase);
 
   return (
-    <div className="table">
+    <div className="table" ref={setTableElement}>
       {opponent && (
         <PlayerArea
           player={opponent}
@@ -39,6 +53,8 @@ export function GameTable({
           highlightCardId={highlight}
           onSelectCard={selectCard}
           onSelectPlayer={selectPlayer}
+          marks={marks}
+          combatRoles={roles}
         />
       )}
       <aside className="table__side">
@@ -51,7 +67,13 @@ export function GameTable({
             </span>
           )}
         </div>
-        <StackView stack={game.stack} playerName={playerName} onSelectCard={(cardId) => onAction({ kind: "selectCard", cardId })} />
+        <StackView
+          stack={game.stack}
+          playerName={playerName}
+          marks={marks}
+          onSelectCard={(cardId) => onAction({ kind: "selectCard", cardId })}
+          onSelectStackItem={(stackId) => onAction({ kind: "selectStackItem", stackId })}
+        />
       </aside>
       {me && (
         <PlayerArea
@@ -61,9 +83,12 @@ export function GameTable({
           highlightCardId={highlight}
           onSelectCard={selectCard}
           onSelectPlayer={selectPlayer}
+          marks={marks}
+          combatRoles={roles}
           onUseMana={(color) => onAction({ kind: "useMana", color })}
         />
       )}
+      <ArrowLayer arrows={arrows} container={tableElement} layoutKey={game} />
       <PromptBar prompt={prompt} buttons={buttons} onAction={onAction} onConcede={onConcede} />
     </div>
   );

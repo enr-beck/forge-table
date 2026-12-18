@@ -4,6 +4,7 @@ import { useT } from "../i18n/I18nContext.tsx";
 import type { MessageKey } from "../i18n/index.ts";
 import { withAttachments } from "../game/display.ts";
 import { Card } from "./Card.tsx";
+import { NO_MARKS, type CombatRole, type Marks } from "../game/marks.ts";
 
 interface PlayerAreaProps {
   readonly player: PlayerState;
@@ -14,18 +15,28 @@ interface PlayerAreaProps {
   readonly onSelectCard: (card: CardState) => void;
   readonly onSelectPlayer: (playerId: number) => void;
   readonly onUseMana?: (color: ManaColor) => void;
+  /** Highlights from Forge's selection; default none. */
+  readonly marks?: Marks;
+  readonly combatRoles?: ReadonlyMap<number, CombatRole>;
 }
+
+const NO_ROLES: ReadonlyMap<number, CombatRole> = new Map();
 
 /** One player's half of the table. Every battlefield card is clickable; Forge decides what a click means. */
 export function PlayerArea(props: PlayerAreaProps) {
   const { player, isYou, isActive, highlightCardId, onSelectCard, onSelectPlayer, onUseMana } = props;
+  const marks = props.marks ?? NO_MARKS;
+  const roles = props.combatRoles ?? NO_ROLES;
   const t = useT();
+  const playerMark = marks.player(player.id);
   return (
     <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
       <header className="player-area__header">
         <button
           type="button"
-          className={`avatar ${isActive ? "avatar--active" : ""}`}
+          className={`avatar ${isActive ? "avatar--active" : ""} ${playerMark ? `avatar--${playerMark}` : ""}`}
+          data-ref={`player:${player.id}`}
+          data-mark={playerMark ?? undefined}
           aria-label={t("player.select", { name: player.name })}
           onClick={() => onSelectPlayer(player.id)}
         >
@@ -37,17 +48,17 @@ export function PlayerArea(props: PlayerAreaProps) {
         <Stat label={t("player.poison")} value={player.poison} />
         <Stat label={t("player.hand")} value={player.handSize} />
         <Stat label={t("player.library")} value={player.librarySize} />
-        <ZoneCounter labelKey="player.graveyard" cards={player.graveyard} onSelectCard={onSelectCard} />
-        <ZoneCounter labelKey="player.exile" cards={player.exile} onSelectCard={onSelectCard} />
+        <ZoneCounter labelKey="player.graveyard" cards={player.graveyard} onSelectCard={onSelectCard} marks={marks} />
+        <ZoneCounter labelKey="player.exile" cards={player.exile} onSelectCard={onSelectCard} marks={marks} />
         {player.command.length > 0 && (
-          <ZoneCounter labelKey="player.command" cards={player.command} onSelectCard={onSelectCard} />
+          <ZoneCounter labelKey="player.command" cards={player.command} onSelectCard={onSelectCard} marks={marks} />
         )}
         <ManaPool pool={player.manaPool} onUseMana={onUseMana} />
         {!isYou && player.hand.length > 0 && (
           // Others' hand cards (backs, or revealed ones) are not clickable: the gateway cannot resolve them.
           <span className="hand hand--others" aria-label={t("player.hand")}>
             {player.hand.map((card) => (
-              <Card key={card.id} card={card} highlighted={card.id === highlightCardId} />
+              <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />
             ))}
           </span>
         )}
@@ -60,6 +71,8 @@ export function PlayerArea(props: PlayerAreaProps) {
             card={card}
             attached={attached}
             highlighted={card.id === highlightCardId}
+            mark={marks.card(card.id)}
+            combatRole={roles.get(card.id) ?? null}
             onClick={onSelectCard}
           />
         ))}
@@ -68,7 +81,13 @@ export function PlayerArea(props: PlayerAreaProps) {
       {isYou && (
         <div className="hand" aria-label={t("player.hand")}>
           {player.hand.map((card) => (
-            <Card key={card.id} card={card} highlighted={card.id === highlightCardId} onClick={onSelectCard} />
+            <Card
+              key={card.id}
+              card={card}
+              highlighted={card.id === highlightCardId}
+              mark={marks.card(card.id)}
+              onClick={onSelectCard}
+            />
           ))}
         </div>
       )}
@@ -89,16 +108,25 @@ export function ZoneCounter({
   labelKey,
   cards,
   onSelectCard,
+  marks = NO_MARKS,
 }: {
   labelKey: MessageKey;
   cards: readonly CardState[];
   onSelectCard: (card: CardState) => void;
+  marks?: Marks;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  // A closed zone still shows that Forge offers one of its cards (e.g. a target in a graveyard).
+  const marked = cards.some((c) => marks.card(c.id) !== null);
   return (
     <span className="zone-counter">
-      <button type="button" className="zone-counter__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className={`zone-counter__toggle ${marked ? "zone-counter__toggle--marked" : ""}`}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
         {t(labelKey)} {cards.length} {open ? "▴" : "▾"}
       </button>
       {open && (
@@ -106,7 +134,7 @@ export function ZoneCounter({
           {cards.length === 0 ? (
             <span className="muted">{t("player.empty")}</span>
           ) : (
-            cards.map((c) => <Card key={c.id} card={c} compact onClick={onSelectCard} />)
+            cards.map((c) => <Card key={c.id} card={c} compact mark={marks.card(c.id)} onClick={onSelectCard} />)
           )}
         </div>
       )}

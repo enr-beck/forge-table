@@ -166,3 +166,35 @@ button.mana-symbol { cursor: pointer; }
 .distribute-row__label { display: flex; gap: 0.6rem; align-items: center; flex: 1; }
 .distribute-sum { margin: 0; font-weight: 600; }
 .distribute-sum--off { color: var(--color-warning); }
+
+/* Highlights from Forge's selection (game/marks.ts); after .card--highlighted so they win */
+.card--mark-actionable { box-shadow: 0 0 0 2px var(--color-mark-actionable); }
+.card--mark-autoTap { box-shadow: 0 0 0 4px var(--color-mark-autotap); }
+.card--mark-selectable { box-shadow: 0 0 0 3px var(--color-mark-selectable); }
+.card--mark-chosen { box-shadow: 0 0 0 4px var(--color-mark-chosen); }
+.card--attacking { border-color: var(--color-arrow-attack); }
+.card--blocking { border-color: var(--color-arrow-block); }
+.badge--attacking { background: var(--color-badge-attacking); }
+.badge--blocking { background: var(--color-badge-blocking); }
+.avatar--selectable { box-shadow: 0 0 0 3px var(--color-mark-selectable); }
+.avatar--chosen { box-shadow: 0 0 0 4px var(--color-mark-chosen); }
+.stack__item--selectable { border: 2px solid var(--color-mark-selectable); }
+.stack__item--chosen { border: 2px solid var(--color-mark-chosen); }
+.zone-counter__toggle--marked { border-color: var(--color-mark-selectable); box-shadow: 0 0 0 2px var(--color-mark-selectable); }
+
+/* Arrow layer over the table (components/ArrowLayer.tsx); below popups, dialogs and the prompt bar */
+.table { position: relative; }
+.arrow-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 5; }
+.arrow { fill: none; stroke-width: 3; stroke-linecap: round; opacity: 0.9; }
+.arrow--target { stroke: var(--color-arrow-target); }
+.arrow--targeting { stroke: var(--color-arrow-targeting); stroke-dasharray: 7 5; }
+.arrow--attack { stroke: var(--color-arrow-attack); }
+.arrow--block { stroke: var(--color-arrow-block); }
+.arrowhead--target path { fill: var(--color-arrow-target); }
+.arrowhead--targeting path { fill: var(--color-arrow-targeting); }
+.arrowhead--attack path { fill: var(--color-arrow-attack); }
+.arrowhead--block path { fill: var(--color-arrow-block); }
+
+/* Dialogs: cards only shown (reveal) and the source of a damage split */
+.option--static { cursor: default; }
+.distribute-source { display: flex; gap: 0.6rem; align-items: center; }

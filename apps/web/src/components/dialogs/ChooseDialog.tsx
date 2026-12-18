@@ -13,6 +13,10 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
   const single = request.max === 1 && request.min === 1;
   const countOk = selected.length >= request.min && selected.length <= request.max;
 
+  if (request.max === 0) {
+    return <RevealList request={request} cards={cards} onReply={onReply} />;
+  }
+
   const toggle = (index: number) => {
     if (single) {
       onReply({ kind: "indices", indices: [index] });
@@ -59,6 +63,33 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
           </button>
         </div>
       )}
+    </>
+  );
+}
+
+/**
+ * Nothing to choose (max 0): Forge only shows cards, e.g. a revealed library card ("reveal").
+ * The options are listed without selection; OK answers with no pick.
+ */
+function RevealList({ request, cards, onReply }: DialogProps<ChooseRequest>) {
+  const t = useT();
+  return (
+    <>
+      <ul className="options">
+        {request.options.map((option, index) => (
+          <li key={index} className="option option--static">
+            <OptionPreview option={option} cards={cards} />
+            <span className="option__label">
+              <OptionLabel option={option} cards={cards} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="modal__buttons">
+        <button type="button" className="button button--primary" onClick={() => onReply({ kind: "indices", indices: [] })}>
+          {t("dialog.reveal.ok")}
+        </button>
+      </div>
     </>
   );
 }

@@ -253,6 +253,7 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "leaveRoom" },
   { type: "action", action: { kind: "selectCard", cardId: 101 } },
   { type: "action", action: { kind: "selectPlayer", playerId: 2 } },
+  { type: "action", action: { kind: "selectStackItem", stackId: 302 } },
   { type: "action", action: { kind: "ok" } },
   { type: "action", action: { kind: "cancel" } },
   { type: "action", action: { kind: "useMana", color: "R" } },

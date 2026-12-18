@@ -76,6 +76,13 @@ class SelectionCombatTest {
                 "no declare-attackers selection (actionable attackers, defender chosen)");
     }
 
+    @Test
+    void unknownStackItemIsRefused() throws Exception {
+        GameHarness.Transcript t = GameHarness.playVsAiActive();
+        assertTrue(t.ofType("error").stream().anyMatch(e -> "unknown_stack_item".equals(e.path("code").asText())),
+                "selectStackItem with an unknown id was not refused");
+    }
+
     /**
      * Hidden information: every id in a selection must be part of the receiver's state just before
      * or just after it; every id in combat and stack targets must be part of the same state.

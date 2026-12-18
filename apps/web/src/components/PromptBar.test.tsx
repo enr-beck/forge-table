@@ -54,3 +54,16 @@ describe("PromptBar", () => {
     expect(onAction).not.toHaveBeenCalledWith({ kind: "concede" });
   });
 });
+
+describe("PromptBar mana symbols", () => {
+  it("draws {…} in Forge's prompt as mana symbols", () => {
+    renderIn(
+      <PromptBar prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7 }} buttons={null} onAction={() => {}} onConcede={() => {}} />,
+    );
+    expect(screen.getByText(/Pay Mana Cost:/)).toBeDefined();
+    const generic = screen.getByLabelText("{1}");
+    expect(generic.classList.contains("mana-symbol--generic")).toBe(true);
+    expect(screen.getByLabelText("{R}").classList.contains("mana-symbol--r")).toBe(true);
+  });
+});
+

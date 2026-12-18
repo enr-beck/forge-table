@@ -1,4 +1,4 @@
-import type { GameState, RequestPayload, RoomPhase, SeatState, ServerMessage } from "@forge-table/protocol";
+import type { EntityRef, GameState, RequestPayload, RoomPhase, SeatState, ServerMessage } from "@forge-table/protocol";
 import { PROTOCOL_VERSION } from "@forge-table/protocol";
 
 /**
@@ -19,6 +19,20 @@ export interface ButtonsState {
   readonly okEnabled: boolean;
   readonly cancelEnabled: boolean;
   readonly focusOk: boolean;
+}
+
+/**
+ * What Forge's current prompt accepts and marks (server message `selection`), stored as sent.
+ * The client only displays it; see game/marks.ts.
+ */
+export interface SelectionState {
+  readonly cardIds: readonly number[];
+  readonly min: number;
+  readonly max: number;
+  readonly targets: readonly EntityRef[];
+  readonly chosen: readonly EntityRef[];
+  readonly actionableIds: readonly number[];
+  readonly autoTapIds: readonly number[];
 }
 
 /** An open question from Forge. `submitted` = reply sent, waiting to see whether it was accepted. */
@@ -78,6 +92,7 @@ export interface ClientState {
   readonly game: GameState | null;
   readonly prompt: PromptState | null;
   readonly buttons: ButtonsState | null;
+  readonly selection: SelectionState | null;
   readonly request: OpenRequest | null;
   readonly notices: readonly Notice[];
   readonly nextNoticeId: number;
@@ -110,6 +125,7 @@ export const initialState: ClientState = {
   game: null,
   prompt: null,
   buttons: null,
+  selection: null,
   request: null,
   notices: [],
   nextNoticeId: 1,
@@ -175,8 +191,18 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
         },
       };
     case "selection":
-      // Phase 007: stored and shown in the work package "Web: highlight selectable / actionable cards".
-      return state;
+      return {
+        ...state,
+        selection: {
+          cardIds: message.cardIds,
+          min: message.min,
+          max: message.max,
+          targets: message.targets,
+          chosen: message.chosen,
+          actionableIds: message.actionableIds,
+          autoTapIds: message.autoTapIds,
+        },
+      };
     case "request":
       return {
         ...state,
@@ -193,7 +219,7 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
         code: null,
       });
     case "gameOver":
-      return { ...state, gameOver: { winner: message.winner }, request: null, prompt: null, buttons: null };
+      return { ...state, gameOver: { winner: message.winner }, request: null, prompt: null, buttons: null, selection: null };
     case "error": {
       if (message.code === "invalid_reply" && state.request?.submitted) {
         return { ...state, request: { ...state.request, submitted: false, error: message.text } };

@@ -115,6 +115,7 @@ function Shell({
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
+          selection={state.selection}
           onAction={act}
           onConcede={() => setConfirmConcede(true)}
         />

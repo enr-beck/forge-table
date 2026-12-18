@@ -1,15 +1,23 @@
 import type { StackItemState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
+import { NO_MARKS, type Marks } from "../game/marks.ts";
 
-/** The stack, top item first (Forge's order). Items with a source card send selectCard for that card. */
+/**
+ * The stack, top item first (Forge's order). An item Forge offers as a target sends selectStackItem;
+ * other items with a source card send selectCard for that card.
+ */
 export function StackView({
   stack,
   playerName,
   onSelectCard,
+  onSelectStackItem = () => {},
+  marks = NO_MARKS,
 }: {
   stack: readonly StackItemState[];
   playerName: (id: number | null) => string | null;
   onSelectCard: (cardId: number) => void;
+  onSelectStackItem?: (stackId: number) => void;
+  marks?: Marks;
 }) {
   const t = useT();
   return (
@@ -28,14 +36,21 @@ export function StackView({
               </>
             );
             const sourceId = item.sourceCardId;
+            const mark = marks.stack(item.id);
+            const className = `stack__item ${mark ? `stack__item--${mark}` : ""}`;
+            const common = { className, "data-ref": `stack:${item.id}`, "data-mark": mark ?? undefined };
             return (
               <li key={item.id}>
-                {sourceId !== null ? (
-                  <button type="button" className="stack__item" onClick={() => onSelectCard(sourceId)}>
+                {mark !== null ? (
+                  <button type="button" {...common} onClick={() => onSelectStackItem(item.id)}>
+                    {body}
+                  </button>
+                ) : sourceId !== null ? (
+                  <button type="button" {...common} onClick={() => onSelectCard(sourceId)}>
                     {body}
                   </button>
                 ) : (
-                  <div className="stack__item">{body}</div>
+                  <div {...common}>{body}</div>
                 )}
               </li>
             );

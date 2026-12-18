@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ClientAction } from "@forge-table/protocol";
 import type { ButtonsState, PromptState } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import { ManaText } from "./ManaCost.tsx";
 
 /** Forge's prompt text with its two buttons (labels, enabled and focus from Forge), plus undo/concede. */
 export function PromptBar({
@@ -28,7 +29,7 @@ export function PromptBar({
   return (
     <div className="prompt-bar" role="region" aria-label="prompt">
       <p className="prompt-bar__text" aria-live="polite">
-        {prompt && prompt.text !== "" ? prompt.text : t("prompt.waiting")}
+        {prompt && prompt.text !== "" ? <ManaText text={prompt.text} /> : t("prompt.waiting")}
       </p>
       <div className="prompt-bar__buttons">
         {buttons && (

@@ -1,0 +1,67 @@
+import type { CombatState, EntityRef } from "@forge-table/protocol";
+import type { SelectionState } from "./reducer.ts";
+
+/**
+ * Highlights from Forge's selection and combat view. Display only: what is marked is exactly what
+ * Forge reported, nothing is derived from rules.
+ *
+ * Card marks, strongest first:
+ * - chosen: already picked in the current prompt (targets so far, attackers' defender, cards to discard …)
+ * - autoTap: the Auto button would tap this mana source
+ * - selectable: the current prompt accepts a click on it (selection.cardIds)
+ * - actionable: something can be done with it now (playable card; while paying: usable mana source;
+ *   while declaring attackers: possible attacker)
+ */
+export type CardMark = "chosen" | "autoTap" | "selectable" | "actionable";
+
+/** Players and stack items: offered as a target, or already chosen. */
+export type TargetMark = "chosen" | "selectable";
+
+export interface Marks {
+  card(id: number): CardMark | null;
+  player(id: number): TargetMark | null;
+  stack(id: number): TargetMark | null;
+}
+
+export const NO_MARKS: Marks = { card: () => null, player: () => null, stack: () => null };
+
+export function selectionMarks(selection: SelectionState | null): Marks {
+  if (selection === null) return NO_MARKS;
+  const ids = (kind: EntityRef["kind"], refs: readonly EntityRef[]) =>
+    new Set(refs.filter((r) => r.kind === kind).map((r) => r.id));
+  const chosenCards = ids("card", selection.chosen);
+  const autoTap = new Set(selection.autoTapIds);
+  const selectable = new Set(selection.cardIds);
+  const actionable = new Set(selection.actionableIds);
+  const targetMark = (kind: "player" | "stack") => {
+    const chosen = ids(kind, selection.chosen);
+    const offered = ids(kind, selection.targets);
+    return (id: number): TargetMark | null => (chosen.has(id) ? "chosen" : offered.has(id) ? "selectable" : null);
+  };
+  return {
+    card: (id) =>
+      chosenCards.has(id)
+        ? "chosen"
+        : autoTap.has(id)
+          ? "autoTap"
+          : selectable.has(id)
+            ? "selectable"
+            : actionable.has(id)
+              ? "actionable"
+              : null,
+    player: targetMark("player"),
+    stack: targetMark("stack"),
+  };
+}
+
+export type CombatRole = "attacking" | "blocking";
+
+/** Which cards attack or block, from Forge's combat view. */
+export function combatRoles(combat: CombatState | null): ReadonlyMap<number, CombatRole> {
+  const roles = new Map<number, CombatRole>();
+  for (const a of combat?.attackers ?? []) {
+    roles.set(a.attackerId, "attacking");
+    for (const b of a.blockerIds) roles.set(b, "blocking");
+  }
+  return roles;
+}

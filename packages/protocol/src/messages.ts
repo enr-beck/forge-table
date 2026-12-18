@@ -257,12 +257,14 @@ export const SERVER_MESSAGE_TYPES = [
 export type ClientAction =
   | { readonly kind: "selectCard"; readonly cardId: number }
   | { readonly kind: "selectPlayer"; readonly playerId: number }
+  /** Click on a stack item Forge offers as a target (selection.targets with kind "stack"). */
+  | { readonly kind: "selectStackItem"; readonly stackId: number }
   | { readonly kind: "ok" }
   | { readonly kind: "cancel" }
   | { readonly kind: "useMana"; readonly color: ManaColor }
   | { readonly kind: "undo" }
   | { readonly kind: "concede" };
-export const ACTION_KINDS = ["selectCard", "selectPlayer", "ok", "cancel", "useMana", "undo", "concede"] as const;
+export const ACTION_KINDS = ["selectCard", "selectPlayer", "selectStackItem", "ok", "cancel", "useMana", "undo", "concede"] as const;
 
 export type ClientMessage =
   /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default). */

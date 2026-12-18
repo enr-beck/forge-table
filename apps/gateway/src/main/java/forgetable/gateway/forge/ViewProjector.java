@@ -354,6 +354,20 @@ public final class ViewProjector {
         return null;
     }
 
+    /** The stack item with this id, or null. Stack items are public, no visibility check needed. */
+    public StackItemView findStackItem(int stackId) {
+        GameView game = gui.getGameView();
+        if (game == null || game.getStack() == null) {
+            return null;
+        }
+        for (StackItemView item : game.getStack()) {
+            if (item.getId() == stackId) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     public PlayerView findPlayer(int playerId) {
         GameView game = gui.getGameView();
         if (game == null) {

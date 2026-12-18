@@ -9,6 +9,7 @@ import forge.card.MagicColor;
 import forge.deck.Deck;
 import forge.game.card.CardView;
 import forge.game.player.PlayerView;
+import forge.game.spellability.StackItemView;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.interfaces.IGameController;
 import forgetable.gateway.forge.JsonGuiRemote;
@@ -224,6 +225,13 @@ final class Seat {
                     return;
                 }
                 controller.selectPlayer(player, null);
+            } else if (action instanceof ClientAction.SelectStackItem a) {
+                StackItemView item = remote.projector().findStackItem(a.stackId());
+                if (item == null) {
+                    send(new ServerMessage.ProtocolError("unknown_stack_item", "No stack item with id " + a.stackId()));
+                    return;
+                }
+                controller.selectStackItem(item);
             } else if (action instanceof ClientAction.Ok) {
                 controller.selectButtonOk();
             } else if (action instanceof ClientAction.Cancel) {

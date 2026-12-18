@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
-import { fixtureState } from "../test/fixtures.ts";
+import { fixture, fixtureState } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 
 afterEach(cleanup);
@@ -65,5 +65,63 @@ describe("GameTable from the state fixture", () => {
     expect(toggles).toHaveLength(2);
     fireEvent.click(toggles[0]!);
     expect(screen.getByText("empty")).toBeDefined();
+  });
+});
+
+describe("GameTable with Forge's selection and combat", () => {
+  const { type: _type, ...selection } = fixture("selection");
+
+  function setupWithSelection() {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const view = renderIn(
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} onConcede={() => {}} />,
+    );
+    return { onAction, view };
+  }
+
+  it("marks the cards, players and stack items Forge reported", () => {
+    const { view } = setupWithSelection();
+    const mark = (ref: string) => view.container.querySelector(`[data-ref="${ref}"]`)?.getAttribute("data-mark") ?? null;
+    expect(mark("card:203")).toBe("selectable");
+    expect(mark("card:101")).toBe("chosen");
+    expect(mark("player:2")).toBe("selectable");
+    expect(mark("player:1")).toBeNull();
+    expect(mark("stack:302")).toBe("selectable");
+    expect(mark("stack:301")).toBeNull();
+    expect(screen.getByRole("button", { name: "Grizzly Bears" }).classList.contains("card--mark-selectable")).toBe(true);
+  });
+
+  it("a stack item offered as a target sends selectStackItem, others select their source card", () => {
+    const { onAction } = setupWithSelection();
+    fireEvent.click(screen.getByText("Counterspell - counter target spell"));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "selectStackItem", stackId: 302 });
+    fireEvent.click(screen.getByText("Lightning Bolt - deals 3 damage to Grizzly Bears"));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "selectCard", cardId: 101 });
+  });
+
+  it("shows the blocker from the combat view", () => {
+    setupWithSelection();
+    const bears = screen.getByRole("button", { name: "Grizzly Bears" });
+    expect(bears.classList.contains("card--blocking")).toBe(true);
+    expect(within(bears).getByText("Blocking")).toBeDefined();
+  });
+
+  it("draws an arrow for every pair of elements on screen", () => {
+    // jsdom has no layout: give every element with data-ref its own spot.
+    const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const ref = this.getAttribute("data-ref");
+      const n = ref === null ? 0 : [...ref].reduce((a, c) => a + c.charCodeAt(0), 0);
+      return { left: n, top: n * 2, width: 40, height: 60, right: n + 40, bottom: n * 2 + 60, x: n, y: n * 2, toJSON: () => ({}) };
+    });
+    try {
+      const { view } = setupWithSelection();
+      const paths = (kind: string) => view.container.querySelectorAll(`path.arrow--${kind}`).length;
+      // stack 301 -> card 203 and stack 302 -> stack 301; card 120 is not on the table, so no combat arrows
+      expect(paths("target")).toBe(2);
+      expect(paths("attack")).toBe(0);
+      expect(paths("block")).toBe(0);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
