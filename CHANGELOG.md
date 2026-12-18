@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Protocol version 3 (phase 005): room messages `createRoom`, `joinRoom`, `resume`, `setDeck`, `setReady`, `leaveRoom` and `joined`, `room`, `deckResult`. The gateway does not handle them yet.
+- Settings `FT_RECONNECT_GRACE_SECONDS`, `FT_RATE_LIMIT_PER_SECOND`, `FT_RATE_LIMIT_BURST`, `FT_HEARTBEAT_TIMEOUT_SECONDS`, `FT_MAX_ROOMS`, `FT_ROOM_IDLE_TIMEOUT_SECONDS`, `FT_ROOM_FINISHED_TTL_SECONDS` (not used yet), and a test that keeps `Config` and `.env.example` in sync.
 - Web client (phase 004): play a whole game against the Forge AI in the browser. Start page with name and deck lists, game table (players, battlefield, hand, graveyard/exile, stack, turn and phase, mana pool), text cards with card backs for hidden cards, prompt bar with Forge's buttons, dialogs for every request kind, game-over screen, undo and concede, German/English language switch.
 - Web client settings `VITE_GATEWAY_URL` and `VITE_PING_INTERVAL_MS` (`apps/web/.env.example`).
 - Gateway (phase 003): WebSocket endpoint `/ws` speaking the JSON protocol (version 2); one human plays against the Forge AI. Reuses Forge's `ProtocolGuiGame` with an own JSON transport; game state is a per-player filtered snapshot of Forge's `GameView`.

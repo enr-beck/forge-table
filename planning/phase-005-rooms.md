@@ -35,7 +35,7 @@ Fixed in `packages/protocol/src/messages.ts` and `forgetable.gateway.protocol`, 
 ## Work packages
 - [x] Phase file, plan.md, CLAUDE.md push exception for `phase-005`
 - [x] Protocol v3: TS types, fixtures, Java records, contract test
-- [ ] `Config`: new `FT_` settings + `.env.example`
+- [x] `Config`: new `FT_` settings + `.env.example`
 - [ ] Gateway: `RoomRegistry`, `Room`, `Seat`; `Session` attaches to a seat; swappable outbox in `JsonGuiRemote`
 - [ ] Gateway: two humans in one `HostedMatch`; vs AI through rooms; remove `startVsAi`
 - [ ] Gateway: resume with token (snapshot of state/prompt/buttons/request), grace period → concede
@@ -50,6 +50,7 @@ Fixed in `packages/protocol/src/messages.ts` and `forgetable.gateway.protocol`, 
 ## Status log
 - 2026-12-18: Phase started on branch `phase-005` (from `main` 75afd3c). Checked `HostedMatch`: several `ProtocolGuiGame` humans are supported, no Forge patch needed. Owner decisions: grace period then concede; vs AI through rooms (`startVsAi` removed); free pushes to `phase-005`.
 - 2026-12-18: Protocol v3 done: room messages on both sides, `PROTOCOL_VERSION` 3, fixtures regenerated. Typecheck, Vitest (5 + 56) and `ProtocolContractTest` (5) green locally.
+- 2026-12-18: Settings added to `Config` and `.env.example`: `FT_RECONNECT_GRACE_SECONDS` 120, `FT_RATE_LIMIT_PER_SECOND` 20, `FT_RATE_LIMIT_BURST` 40, `FT_HEARTBEAT_TIMEOUT_SECONDS` 45, `FT_MAX_ROOMS` 20, `FT_ROOM_IDLE_TIMEOUT_SECONDS` 1800, `FT_ROOM_FINISHED_TTL_SECONDS` 300. New limits must be ≥ 1 (`positiveIntEnv`). New `ConfigTest` checks that `Config.java` and `.env.example` list the same settings with the same defaults.
 
 ## Open items
 - Phase 004 open items still apply (opponent's face-down cards possibly not clickable, counter names, tapped text cards, reply lifecycle).

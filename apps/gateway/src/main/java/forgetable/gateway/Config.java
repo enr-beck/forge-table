@@ -58,6 +58,45 @@ public final class Config {
         return Path.of(env("FT_AI_DECK", "../../decks/green-stompy.txt")).toAbsolutePath().normalize();
     }
 
+    // ------------------------------------------------------------------ rooms (phase 005)
+
+    /** How long a disconnected player's seat is kept during a game before Forge concedes for them. */
+    public static int reconnectGraceSeconds() {
+        return positiveIntEnv("FT_RECONNECT_GRACE_SECONDS", 120);
+    }
+
+    /** Messages per second one connection may send on average (token bucket refill rate). */
+    public static int rateLimitPerSecond() {
+        return positiveIntEnv("FT_RATE_LIMIT_PER_SECOND", 20);
+    }
+
+    /** Messages one connection may send in a short burst (token bucket size). */
+    public static int rateLimitBurst() {
+        return positiveIntEnv("FT_RATE_LIMIT_BURST", 40);
+    }
+
+    /** A connection that sends nothing (not even a ping) for this long is closed. */
+    public static int heartbeatTimeoutSeconds() {
+        return positiveIntEnv("FT_HEARTBEAT_TIMEOUT_SECONDS", 45);
+    }
+
+    /** Most rooms that may exist at the same time (lobby, playing or finished). */
+    public static int maxRooms() {
+        return positiveIntEnv("FT_MAX_ROOMS", 20);
+    }
+
+    /** A room still in the lobby without any message for this long is removed. */
+    public static int roomIdleTimeoutSeconds() {
+        return positiveIntEnv("FT_ROOM_IDLE_TIMEOUT_SECONDS", 1800);
+    }
+
+    /** A finished room is removed this long after the game ended. */
+    public static int roomFinishedTtlSeconds() {
+        return positiveIntEnv("FT_ROOM_FINISHED_TTL_SECONDS", 300);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
     static String env(String name, String fallback) {
         String value = System.getenv(name);
         return (value == null || value.isBlank()) ? fallback : value.trim();
@@ -73,5 +112,14 @@ public final class Config {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Environment variable " + name + " must be an integer, got: " + value, e);
         }
+    }
+
+    /** Like intEnv, but 0 or less is rejected: such a limit would block every player at once. */
+    static int positiveIntEnv(String name, int fallback) {
+        int value = intEnv(name, fallback);
+        if (value < 1) {
+            throw new IllegalArgumentException("Environment variable " + name + " must be at least 1, got: " + value);
+        }
+        return value;
     }
 }
