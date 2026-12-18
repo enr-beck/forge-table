@@ -138,6 +138,36 @@ public final class Config {
         return positiveIntEnv("FT_IMAGE_RETRY_SECONDS", 600);
     }
 
+    // ------------------------------------------------------------------ booster draft (phase 010)
+
+    /** Set code a new draft starts with (the host can pick another one). */
+    public static String draftDefaultSet() {
+        return env("FT_DRAFT_DEFAULT_SET", "FDN");
+    }
+
+    /** Seats a new draft starts with, 2 to 8 (the host can change it). Seats nobody takes are AI drafters. */
+    public static int draftDefaultSeats() {
+        int value = intEnv("FT_DRAFT_DEFAULT_SEATS", 8);
+        if (value < 2 || value > 8) {
+            throw new IllegalArgumentException("Environment variable FT_DRAFT_DEFAULT_SEATS must be 2 to 8, got: " + value);
+        }
+        return value;
+    }
+
+    /** Seconds per pick before Forge's AI picks for a person; 0 = no pick timer. */
+    public static int draftPickTimerSeconds() {
+        int value = intEnv("FT_DRAFT_PICK_TIMER_SECONDS", 0);
+        if (value < 0) {
+            throw new IllegalArgumentException("Environment variable FT_DRAFT_PICK_TIMER_SECONDS must be 0 or more, got: " + value);
+        }
+        return value;
+    }
+
+    /** Most drafts at the same time (each holds up to 24 packs and up to 7 AI drafters in memory). */
+    public static int maxDrafts() {
+        return positiveIntEnv("FT_MAX_DRAFTS", 4);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static String env(String name, String fallback) {

@@ -11,7 +11,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Timers / chess clock** (plan, phase 007 out of scope): optional time limit per player.
 - [ ] **Spectators** (plan): join a room read-only; needs its own hidden-info view (no hand of either player).
 - [ ] **Deck management** (plan): save and pick decks instead of pasting a text list each time. Partly covered → Phase 008: the start page offers the `decks/*.txt` files in a dropdown (player and AI); still open: saving own decks.
-- [ ] **Booster draft** (owner): friends draft together in a room (open packs, pick, pass), build a deck from their picks and then play each other. Forge already has the draft logic (`forge.gamemodes.limited.BoosterDraft`, including AI drafters for empty seats); the gateway only translates. Open questions: which sets, how many seats, pick timer, deck building UI (basic lands), and whether sealed (`SealedCardPoolGenerator`) comes along as an easier first step.
 - [ ] **Commander with more than two players** (plan, phase 007 out of scope): rooms with 3–4 seats, Commander format.
 
 **B. Gateway & protocol**
@@ -31,6 +30,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Tests for heartbeat close and rate-limit close** (phase 005): checked by reading the code only. Add if they ever misbehave.
 
 ## Done and discarded
+- **Booster draft** (owner) → Phase 010: draft with friends and AI drafters, seed + pick log for replays, deck building, play the drafted decks.
 - **Card images** (plan, phase 004) → Phase 009: Scryfall images through the gateway with a disk cache, text fallback, large preview.
 - **Combat badge covers card text** (phase 007) → Phase 007: badges moved into their own strip at the card bottom.
 - **Two *Undo* buttons** (phase 007) → Phase 007: own button removed; Forge's second button reads *Undo* exactly when undo is possible.
