@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Start page: a *sample deck* dropdown above your deck list and above the AI deck list offers every `decks/*.txt` file. Picking one replaces the list, which stays editable; the browser still remembers your last deck.
 - Combat, targets and mana payment at the table (phase 007): the web client marks the cards and players Forge accepts a click on, the cards playable now, and during payment the usable mana sources and what *Auto* would tap. Arrows show stack targets, targets being picked, attackers and blockers; attacking/blocking cards get a badge. The cost being paid is shown with mana symbols; the damage split dialog shows its source card; reveals (nothing to choose) show the cards with only OK.
 - Protocol version 4: server message `selection` (Forge's `setSelection`, resent on resume), `GameState.combat`, `StackItemState.targets`, `EntityRef` kind `"stack"`, client action `selectStackItem`. The gateway switches on Forge's highlight preferences (actionable cards, auto-tap preview) in memory.
 - Gateway test game with an active bot that plays cards, targets, pays and attacks; tests fail after 5 s without a server message and print Forge's thread stacks.

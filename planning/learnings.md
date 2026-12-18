@@ -78,3 +78,7 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Forge race with instant clicks:** Forge shows inputs on the GUI thread, while remote clicks run on another thread (the gateway's seat thread; Forge's own `GameServerHandler` also uses a background thread). A click within microseconds of the buttons can hit a half-shown input: an instant *Auto* paid the mana but left `InputPayMana` waiting forever. People never click that fast; the active test bot therefore waits 50 ms of quiet before acting (`TestClient.QUIET`).
 - Run long Maven test runs with output to a file in the background, not piped through `grep` in the foreground (the pipe shows nothing until the end).
 
+## 2026-12-18 · CI did not run on Claude session branches
+- **Problem:** `ci-watch` found no run for a commit pushed to `claude/project-thread-…`.
+- **Cause:** `.github/workflows/ci.yml` only listed `main` and `phase-*` under `push.branches`.
+- **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push starts two runs (push and `pull_request`); both are fine, `ci-watch` reports the one for the commit.

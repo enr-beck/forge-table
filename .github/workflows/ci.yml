@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "phase-*"]
+    branches: [main, "phase-*", "claude/**"]
   pull_request:
 
 # A newer push to the same branch or PR cancels the older, still running run.

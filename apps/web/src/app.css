@@ -26,6 +26,8 @@
 .input { font: inherit; width: 100%; padding: 0.4rem; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 0.3rem; }
 .input--number { width: 5rem; }
 .deck-input { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.deck-select { max-width: 20rem; }
+.start__ai-deck { align-self: stretch; }
 
 /* Start page */
 .start { max-width: 44rem; display: flex; flex-direction: column; gap: 0.9rem; background: var(--color-surface); padding: 1.5rem; border-radius: 0.5rem; }

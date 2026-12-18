@@ -14,6 +14,8 @@
   "start.name": "Your name",
   "start.deck": "Your deck (text list)",
   "start.deckHint": "One card per line, e.g. “4 Lightning Bolt”.",
+  "start.sampleDeck": "Sample deck",
+  "start.sampleDeckChoose": "Choose a sample deck…",
   "start.aiDeckToggle": "Use my own deck for the AI",
   "start.aiDeck": "AI deck (text list)",
   "start.aiDeckDefault": "Without a deck of your own, the gateway uses its default AI deck.",

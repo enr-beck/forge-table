@@ -11,7 +11,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Readable counter names** (phase 004): Forge sends `P1P1 ×1`; show `+1/+1` etc. via UI translations, no rules logic.
 - [ ] **Timers / chess clock** (plan, phase 007 out of scope): optional time limit per player.
 - [ ] **Spectators** (plan): join a room read-only; needs its own hidden-info view (no hand of either player).
-- [ ] **Deck management** (plan): save and pick decks instead of pasting a text list each time.
+- [ ] **Deck management** (plan): save and pick decks instead of pasting a text list each time. Partly covered → Phase 008: the start page offers the `decks/*.txt` files in a dropdown (player and AI); still open: saving own decks.
 - [ ] **Booster draft** (owner): friends draft together in a room (open packs, pick, pass), build a deck from their picks and then play each other. Forge already has the draft logic (`forge.gamemodes.limited.BoosterDraft`, including AI drafters for empty seats); the gateway only translates. Open questions: which sets, how many seats, pick timer, deck building UI (basic lands), and whether sealed (`SealedCardPoolGenerator`) comes along as an easier first step.
 - [ ] **Commander with more than two players** (plan, phase 007 out of scope): rooms with 3–4 seats, Commander format.
 
