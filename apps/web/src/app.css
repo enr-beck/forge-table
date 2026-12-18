@@ -245,3 +245,26 @@ button.mana-symbol { cursor: pointer; }
 /* Dialogs: cards only shown (reveal) and the source of a damage split */
 .option--static { cursor: default; }
 .distribute-source { display: flex; gap: 0.6rem; align-items: center; }
+
+/* booster draft (phase 010) */
+.draft { display: flex; flex-direction: column; gap: 0.9rem; background: var(--color-surface); padding: 1.2rem 1.5rem; border-radius: 0.5rem; }
+.draft h2, .draft h3 { margin: 0; }
+.draft-lobby { max-width: 44rem; }
+.draft-lobby__settings { display: flex; flex-direction: column; gap: 0.7rem; }
+.draft-lobby__seed { font-family: ui-monospace, monospace; letter-spacing: 0.08em; }
+.draft__header { display: flex; align-items: center; gap: 0.8rem 1.2rem; flex-wrap: wrap; }
+.copy-value { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.copy-value__value { font-family: ui-monospace, monospace; font-size: 1.2rem; letter-spacing: 0.1em; color: var(--color-accent); }
+.draft__timer { font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 0.3rem; background: var(--color-surface-raised); }
+.draft__timer--low { color: var(--color-danger); }
+.draft__seats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.draft__seat { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.4rem 0.7rem; background: var(--color-surface-raised); border-radius: 0.3rem; border: 1px solid var(--color-border); font-size: 0.85rem; }
+.draft__seat--picking { border-color: var(--color-accent); }
+.draft__seat-name { font-weight: 600; }
+.draft__cards { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.draft__cards .card { width: 9rem; height: 12.6rem; font-size: 0.75rem; }
+.draft__cards--small .card { width: 6rem; height: 8.4rem; font-size: 0.62rem; }
+.draft__waiting { padding: 1rem; background: var(--color-surface-raised); border-radius: 0.3rem; }
+.deck-builder__lands { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; margin-top: 0.6rem; }
+.deck-builder__land { width: 4rem; }
+.button--small { font-size: 0.8rem; padding: 0.2rem 0.5rem; }

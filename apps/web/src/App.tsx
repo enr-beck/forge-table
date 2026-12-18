@@ -4,7 +4,7 @@ import { config } from "./config.ts";
 import { disconnectedOpponents, initialState, reducer, type ConnectionStatus } from "./game/reducer.ts";
 import { cardIndex, seats } from "./game/display.ts";
 import { useGateway, type SocketFactory } from "./net/useGateway.ts";
-import { readStored, TOKEN_KEY, writeStored } from "./net/storage.ts";
+import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, writeStored } from "./net/storage.ts";
 import { LOCALES, type Locale } from "./i18n/index.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
 import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
@@ -13,10 +13,13 @@ import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
 import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
 import { CardImagesProvider, CardImagesToggle } from "./components/CardImages.tsx";
+import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
 
 /** Gateway errors after which this tab's seat is gone, so its token is useless. */
 const SESSION_ERROR_CODES = new Set(["invalid_token", "replaced", "room_closed"]);
+/** Gateway errors after which this tab's draft seat is gone. */
+const DRAFT_ERROR_CODES = new Set(["invalid_draft_token", "draft_replaced", "draft_closed"]);
 
 export function App({ initialLocale, createSocket }: { initialLocale: Locale; createSocket?: SocketFactory }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -65,6 +68,8 @@ function Shell({
   const onMessage = useCallback((message: ServerMessage) => {
     if (message.type === "joined") writeStored("session", TOKEN_KEY, message.token);
     if (message.type === "error" && SESSION_ERROR_CODES.has(message.code)) writeStored("session", TOKEN_KEY, null);
+    if (message.type === "draftJoined") writeStored("session", DRAFT_TOKEN_KEY, message.token);
+    if (message.type === "error" && DRAFT_ERROR_CODES.has(message.code)) writeStored("session", DRAFT_TOKEN_KEY, null);
     dispatch({ type: "server", message });
 
     const p = pending.current;
@@ -83,6 +88,8 @@ function Shell({
     dispatch({ type: "connection", status });
     if (status === "open") {
       // After a reload or a dropped connection: take our seat back.
+      const draftToken = readStored("session", DRAFT_TOKEN_KEY);
+      if (draftToken && sendRef.current({ type: "resumeDraft", token: draftToken })) dispatch({ type: "draftEntering" });
       const token = readStored("session", TOKEN_KEY);
       if (token && sendRef.current({ type: "resume", token })) dispatch({ type: "entering" });
     }
@@ -97,10 +104,14 @@ function Shell({
   });
   sendRef.current = gateway.send;
 
-  const send = (message: ClientMessage) => {
-    if (!gateway.send(message)) return;
-    if (message.type === "reply") dispatch({ type: "replySent", requestId: message.requestId });
-  };
+  const send = useCallback(
+    (message: ClientMessage) => {
+      if (!gateway.send(message)) return;
+      if (message.type === "reply") dispatch({ type: "replySent", requestId: message.requestId });
+      if (message.type === "createDraft" || message.type === "joinDraft") dispatch({ type: "draftEntering" });
+    },
+    [gateway],
+  );
   const act = (action: ClientAction) => send({ type: "action", action });
   const enter = (request: StartRequest) => {
     pending.current = request;
@@ -108,13 +119,25 @@ function Shell({
     if (gateway.send(request.message)) dispatch({ type: "entering" });
     else pending.current = null;
   };
-  /** Leaves the room (concedes a running game on the gateway) and goes back to the start page. */
+  /**
+   * Leaves the room (concedes a running game on the gateway) and goes back to the start page –
+   * or, for a drafted match, back to the draft, which stays.
+   */
   const backToStart = () => {
     setConfirmConcede(false);
     if (state.seat !== null) gateway.send({ type: "leaveRoom" });
     writeStored("session", TOKEN_KEY, null);
     pending.current = null;
-    dispatch({ type: "reset" });
+    if (state.draft !== null && state.sessionLost === null) dispatch({ type: "leaveMatch" });
+    else {
+      writeStored("session", DRAFT_TOKEN_KEY, null);
+      dispatch({ type: "reset" });
+    }
+  };
+  const leaveDraft = () => {
+    gateway.send({ type: "leaveDraft" });
+    writeStored("session", DRAFT_TOKEN_KEY, null);
+    dispatch({ type: "leaveDraft" });
   };
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
@@ -154,11 +177,23 @@ function Shell({
     );
   } else if (state.entering || state.seat !== null) {
     main = <p className="muted">{t("table.waiting")}</p>;
+  } else if (state.draft !== null) {
+    main = (
+      <DraftScreen
+        draft={state.draft}
+        sets={state.draftSets}
+        deckResult={state.deckResult}
+        onSend={send}
+        onLeave={leaveDraft}
+      />
+    );
+  } else if (state.draftEntering) {
+    main = <p className="muted">{t("draft.loading")}</p>;
   } else {
     main = (
       <>
         <p className="muted">{t("app.tagline")}</p>
-        <StartScreen connected={state.connection === "open"} onStart={enter} />
+        <StartScreen connected={state.connection === "open"} onStart={enter} onDraft={send} />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </>
     );
@@ -169,6 +204,9 @@ function Shell({
       <header className="app-header">
         <h1 className="app-header__title">{t("app.title")}</h1>
         {state.room && <span className="app-header__room">{t("lobby.codeShort", { code: state.room.code })}</span>}
+        {!state.room && state.draft?.info && (
+          <span className="app-header__room">{t("draft.codeShort", { code: state.draft.info.code })}</span>
+        )}
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
@@ -201,7 +239,14 @@ function Shell({
           onBack={() => setConfirmConcede(false)}
         />
       )}
-      {state.gameOver && <GameOverDialog winner={state.gameOver.winner} youName={youName} onNewGame={backToStart} />}
+      {state.gameOver && (
+        <GameOverDialog
+          winner={state.gameOver.winner}
+          youName={youName}
+          onNewGame={backToStart}
+          backToDraft={state.draft !== null}
+        />
+      )}
       {state.sessionLost && <SessionLostDialog reason={state.sessionLost} onBack={backToStart} />}
     </div>
   );

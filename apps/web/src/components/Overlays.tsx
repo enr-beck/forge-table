@@ -7,10 +7,13 @@ export function GameOverDialog({
   winner,
   youName,
   onNewGame,
+  backToDraft = false,
 }: {
   winner: string | null;
   youName: string | null;
   onNewGame: () => void;
+  /** A drafted match: the button leads back to the draft. */
+  backToDraft?: boolean;
 }) {
   const t = useT();
   const text =
@@ -24,7 +27,7 @@ export function GameOverDialog({
         <p className="modal__text">{text}</p>
         <div className="modal__buttons">
           <button type="button" className="button button--primary" autoFocus onClick={onNewGame}>
-            {t("gameOver.newGame")}
+            {backToDraft ? t("gameOver.backToDraft") : t("gameOver.newGame")}
           </button>
         </div>
       </div>

@@ -30,6 +30,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 007 | [phase-007-combat-targets-mana.md](phase-007-combat-targets-mana.md) | Combat display, target arrows, selectable/playable highlights, mana payment | done |
 | 008 | [phase-008-ux-drag-drop.md](phase-008-ux-drag-drop.md) | UX: drag & drop to play and target, choice menu at the card, Forge auto-pass/stops and auto-pay | in progress |
 | 009 | [phase-009-card-images.md](phase-009-card-images.md) | Card images from Scryfall through a caching gateway proxy, text fallback, large preview | done |
+| 010 | [phase-010-draft.md](phase-010-draft.md) | Reproducible booster draft with friends and AI drafters (seed + pick log), deck building from the pool, play the drafted decks | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

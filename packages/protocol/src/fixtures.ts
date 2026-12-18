@@ -3,7 +3,7 @@
  * scripts/write-fixtures.ts; the Java ProtocolContractTest reads those JSON files.
  * Every message type, request kind, reply kind and action kind must appear at least once.
  */
-import type { CardState, ClientMessage, GameState, ServerMessage } from "./messages.ts";
+import type { CardState, ClientMessage, DraftCard, GameState, ServerMessage } from "./messages.ts";
 
 const bolt: CardState = {
   id: 101,
@@ -27,6 +27,34 @@ const bolt: CardState = {
   damage: 0,
   attachedToId: null,
   counters: {},
+};
+
+const draftBear: DraftCard = {
+  name: "Grizzly Bears",
+  manaCost: "{1}{G}",
+  typeLine: "Creature - Bear",
+  text: "",
+  power: "2",
+  toughness: "2",
+  loyalty: null,
+  rarity: "C",
+  colors: "G",
+  setCode: "FDN",
+  imageKey: "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+};
+
+const draftWalker: DraftCard = {
+  name: "Liliana, Dreadhorde General",
+  manaCost: "{4}{B}{B}",
+  typeLine: "Legendary Planeswalker - Liliana",
+  text: "Whenever a creature you control dies, draw a card.",
+  power: null,
+  toughness: null,
+  loyalty: "6",
+  rarity: "M",
+  colors: "B",
+  setCode: "FDN",
+  imageKey: null,
 };
 
 const hiddenCard: CardState = {
@@ -263,6 +291,64 @@ export const serverMessages: readonly ServerMessage[] = [
   },
   { type: "deckResult", ok: true, cardCount: 60, text: null },
   { type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards in deck 'player': Lightnig Bolt" },
+  { type: "draftSets", sets: [{ code: "FDN", name: "Foundations" }, { code: "M21", name: "Core Set 2021" }], defaultSet: "FDN" },
+  { type: "draftJoined", code: "D3KQ7P", seat: 2, token: "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE" },
+  {
+    type: "draft",
+    code: "D3KQ7P",
+    phase: "drafting",
+    host: 0,
+    setCode: "FDN",
+    setName: "Foundations",
+    seed: "3F2A09C1D4E5B677",
+    seats: [
+      { seat: 0, kind: "human", name: "Alex", connected: true, auto: false, picks: 3, picking: false, deckOk: false, opponent: null },
+      { seat: 1, kind: "ai", name: "AI 2", connected: true, auto: false, picks: 3, picking: false, deckOk: false, opponent: null },
+      { seat: 2, kind: "human", name: "Sam", connected: false, auto: true, picks: 2, picking: true, deckOk: false, opponent: null },
+    ],
+    round: 1,
+    pick: 4,
+    rounds: 3,
+    timerSeconds: 0,
+  },
+  {
+    type: "draft",
+    code: "D3KQ7P",
+    phase: "building",
+    host: 0,
+    setCode: "FDN",
+    setName: "Foundations",
+    seed: "3F2A09C1D4E5B677",
+    seats: [
+      { seat: 0, kind: "human", name: "Alex", connected: true, auto: false, picks: 42, picking: false, deckOk: true, opponent: 2 },
+      { seat: 1, kind: "ai", name: "AI 2", connected: true, auto: false, picks: 42, picking: false, deckOk: true, opponent: null },
+      { seat: 2, kind: "human", name: "Sam", connected: true, auto: false, picks: 42, picking: false, deckOk: false, opponent: null },
+    ],
+    round: 3,
+    pick: 14,
+    rounds: 3,
+    timerSeconds: 60,
+  },
+  { type: "draftPack", step: 4, round: 1, pick: 4, cards: [draftBear, draftWalker], secondsLeft: 45 },
+  { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null },
+  { type: "draftPool", cards: [draftWalker, draftBear] },
+  {
+    type: "draftLog",
+    log: {
+      format: 1,
+      setCode: "FDN",
+      seed: "3F2A09C1D4E5B677",
+      seats: [
+        { seat: 0, kind: "human", name: "Alex" },
+        { seat: 1, kind: "ai", name: "AI 2" },
+      ],
+      picks: [
+        { step: 1, seat: 0, index: 3, card: "Grizzly Bears", auto: false },
+        { step: 1, seat: 1, index: 0, card: "Liliana, Dreadhorde General", auto: false },
+        { step: 2, seat: 0, index: 7, card: "Llanowar Elves", auto: true },
+      ],
+    },
+  },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
@@ -289,4 +375,17 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "reply", requestId: 5, value: { kind: "amounts", amounts: [2, 2] } },
   { type: "reply", requestId: 6, value: { kind: "amounts", amounts: null } },
   { type: "ping" },
+  { type: "getDraftSets" },
+  { type: "createDraft", playerName: "Alex", setCode: null, seed: null, seats: null },
+  { type: "createDraft", playerName: "Alex", setCode: "FDN", seed: "3f2a09c1d4e5b677", seats: 6 },
+  { type: "configureDraft", setCode: "M21", seed: null, seats: 4 },
+  { type: "joinDraft", code: "d3kq7p", playerName: "Sam" },
+  { type: "resumeDraft", token: "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE" },
+  { type: "leaveDraft" },
+  { type: "startDraft" },
+  { type: "draftPick", step: 4, index: 1 },
+  { type: "handToAi", seat: 2 },
+  { type: "submitDraftDeck", main: [0, 1, 5, 8], lands: [0, 0, 8, 0, 9] },
+  { type: "chooseOpponent", seat: 1 },
+  { type: "chooseOpponent", seat: null },
 ];

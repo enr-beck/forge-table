@@ -1,5 +1,6 @@
 package forgetable.gateway.server;
 
+import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ServerMessage;
 
@@ -33,6 +34,9 @@ public final class Session {
 
     private volatile Room room;
     private volatile Seat seat;
+    /** Draft seat (phase 010); independent of the room: a drafter keeps it while playing a match. */
+    private volatile DraftPod draftPod;
+    private volatile DraftSeat draftSeat;
 
     public Session(Transport transport, RoomRegistry registry, GatewaySettings settings) {
         this.transport = transport;
@@ -82,6 +86,13 @@ public final class Session {
         }
         room = null;
         seat = null;
+        DraftPod p = draftPod;
+        DraftSeat ds = draftSeat;
+        if (p != null && ds != null) {
+            p.detach(ds, this);
+        }
+        draftPod = null;
+        draftSeat = null;
     }
 
     public void send(ServerMessage message) {
@@ -104,6 +115,32 @@ public final class Session {
     void leftRoom() {
         room = null;
         seat = null;
+    }
+
+    /** Another connection resumed this draft seat: this one is told and closed. */
+    void draftReplaced() {
+        draftPod = null;
+        draftSeat = null;
+        send(new ServerMessage.ProtocolError("draft_replaced", "This draft seat was opened in another window."));
+        transport.close(1000, "Replaced by another connection");
+    }
+
+    /** The draft was removed; the connection stays open. */
+    void leftDraft() {
+        draftPod = null;
+        draftSeat = null;
+    }
+
+    /** A drafted match starts (phase 010): a previous match of this connection is left (conceded) first. */
+    void enterMatch(RoomRegistry.Membership m) {
+        Room r = room;
+        Seat s = seat;
+        if (r != null && s != null) {
+            room = null;
+            seat = null;
+            registry.leave(r, s);
+        }
+        enter(m);
     }
 
     // ------------------------------------------------------------------ dispatch
@@ -147,7 +184,80 @@ public final class Session {
             requireSeat().act(m.action());
         } else if (message instanceof ClientMessage.Reply m) {
             requireSeat().onReply(m.requestId(), m.value());
+        } else {
+            dispatchDraft(message);
         }
+    }
+
+    private void dispatchDraft(ClientMessage message) {
+        if (message instanceof ClientMessage.GetDraftSets) {
+            send(new ServerMessage.DraftSets(DraftSets.cached(), registry.draftSettings().defaultSet()));
+        } else if (message instanceof ClientMessage.CreateDraft m) {
+            requireNoDraft();
+            enterDraft(registry.createDraft(m.playerName(), m.setCode(), m.seed(), m.seats()));
+        } else if (message instanceof ClientMessage.JoinDraft m) {
+            requireNoDraft();
+            try {
+                enterDraft(registry.joinDraft(m.code(), m.playerName()));
+            } catch (RoomException e) {
+                limiter.penalize(WRONG_CODE_PENALTY);
+                throw e;
+            }
+        } else if (message instanceof ClientMessage.ResumeDraft m) {
+            requireNoDraft();
+            try {
+                enterDraft(registry.resumeDraft(m.token()));
+            } catch (RoomException e) {
+                limiter.penalize(WRONG_CODE_PENALTY);
+                throw e;
+            }
+        } else if (message instanceof ClientMessage.ConfigureDraft m) {
+            requireDraft().configure(requireDraftSeat(), m.setCode(), m.seed(), m.seats());
+        } else if (message instanceof ClientMessage.StartDraft) {
+            requireDraft().start(requireDraftSeat());
+        } else if (message instanceof ClientMessage.DraftPickMessage m) {
+            requireDraft().pick(requireDraftSeat(), m.step(), m.index());
+        } else if (message instanceof ClientMessage.HandToAi m) {
+            requireDraft().handToAi(requireDraftSeat(), m.seat());
+        } else if (message instanceof ClientMessage.SubmitDraftDeck m) {
+            send(requireDraft().submitDeck(requireDraftSeat(), m.main(), m.lands()));
+        } else if (message instanceof ClientMessage.ChooseOpponent m) {
+            requireDraft().chooseOpponent(requireDraftSeat(), m.seat());
+        } else if (message instanceof ClientMessage.LeaveDraft) {
+            DraftPod p = requireDraft();
+            DraftSeat s = requireDraftSeat();
+            draftPod = null;
+            draftSeat = null;
+            registry.leaveDraft(p, s);
+        }
+    }
+
+    private void enterDraft(RoomRegistry.DraftMembership m) {
+        draftPod = m.pod();
+        draftSeat = m.seat();
+        m.pod().attach(m.seat(), this, m.token());
+    }
+
+    private void requireNoDraft() {
+        if (draftSeat != null) {
+            throw new RoomException("already_in_draft", "This connection already has a draft seat. Send leaveDraft first.");
+        }
+    }
+
+    private DraftPod requireDraft() {
+        DraftPod p = draftPod;
+        if (p == null) {
+            throw new RoomException("no_draft", "Create or join a draft first.");
+        }
+        return p;
+    }
+
+    private DraftSeat requireDraftSeat() {
+        DraftSeat s = draftSeat;
+        if (s == null) {
+            throw new RoomException("no_draft", "Create or join a draft first.");
+        }
+        return s;
     }
 
     private void enter(RoomRegistry.Membership m) {

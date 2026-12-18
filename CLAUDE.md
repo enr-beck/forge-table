@@ -122,4 +122,4 @@ Details and causes in `planning/learnings.md`; the short version:
 - After `npm install`, revert `package-lock.json` if only `"peer": true` lines were dropped.
 
 ## Environment note (Claude cloud workspace)
-Maven Central is blocked there, so Java cannot be compiled in that workspace. Verify Java via CI (push to the phase branch or the `claude/*` session branch – CI runs on `main`, `phase-*` and `claude/**` – then run the `ci-watch` skill: `.claude/skills/ci-watch/ci-watch.sh`) and check Forge signatures with `grep`. See `planning/learnings.md`.
+`repo.maven.apache.org` is blocked there; with a mirror to `repo1.maven.org` in `~/.m2/settings.xml` Maven works (learnings, phase 010). Still verify Java via CI (push to the phase branch or the `claude/*` session branch – CI runs on `main`, `phase-*` and `claude/**` – then run the `ci-watch` skill: `.claude/skills/ci-watch/ci-watch.sh`) and check Forge signatures with `grep`. See `planning/learnings.md`.

@@ -1,0 +1,376 @@
+package forgetable.gateway.server;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import forge.item.PaperCard;
+import forgetable.gateway.Config;
+import forgetable.gateway.draft.DraftEngine;
+import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.forge.ForgeBootstrap;
+import forgetable.gateway.protocol.ClientMessage;
+import forgetable.gateway.protocol.DraftCard;
+import forgetable.gateway.protocol.DraftSeatState;
+import forgetable.gateway.protocol.ProtocolJson;
+import forgetable.gateway.protocol.ServerMessage;
+
+/**
+ * Draft pods driven through Sessions with a fake transport (no WebSocket): lobby, hidden information,
+ * reconnect, handing a seat to the AI, pick timer, deck building, pairing. The picking itself is
+ * covered by DraftEngineTest.
+ */
+class DraftPodTest {
+
+    /** Records what the gateway sends to one browser. */
+    static final class FakeBrowser implements Session.Transport {
+        final List<ServerMessage> got = new CopyOnWriteArrayList<>();
+        volatile boolean closed;
+
+        @Override
+        public void send(ServerMessage message) {
+            got.add(message);
+        }
+
+        @Override
+        public void close(int statusCode, String reason) {
+            closed = true;
+        }
+
+        <T extends ServerMessage> T last(Class<T> type) {
+            for (int i = got.size() - 1; i >= 0; i--) {
+                if (type.isInstance(got.get(i))) {
+                    return type.cast(got.get(i));
+                }
+            }
+            return null;
+        }
+
+        <T extends ServerMessage> List<T> all(Class<T> type) {
+            List<T> out = new ArrayList<>();
+            for (ServerMessage m : got) {
+                if (type.isInstance(m)) {
+                    out.add(type.cast(m));
+                }
+            }
+            return out;
+        }
+
+        String lastErrorCode() {
+            ServerMessage.ProtocolError e = last(ServerMessage.ProtocolError.class);
+            return e == null ? null : e.code();
+        }
+    }
+
+    record Player(Session session, FakeBrowser browser) {
+        void send(ClientMessage m) {
+            session.onMessage(m);
+        }
+    }
+
+    private RoomRegistry registry;
+    private GatewaySettings settings;
+
+    @BeforeAll
+    static void forge() {
+        ForgeBootstrap.init(Config.forgeAssetsDir());
+    }
+
+    private RoomRegistry registry(int pickTimerSeconds) {
+        settings = new GatewaySettings(List.of(), 65536, 1000, 1000, 45, 900, 120, 20, 1800, 300,
+                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(), Path.of("no-web-dir"));
+        registry = new RoomRegistry(settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4));
+        return registry;
+    }
+
+    @AfterEach
+    void shutdown() {
+        if (registry != null) {
+            registry.shutdown();
+        }
+    }
+
+    private Player connect() {
+        FakeBrowser b = new FakeBrowser();
+        return new Player(new Session(b, registry, settings), b);
+    }
+
+    private static List<String> names(List<DraftCard> cards) {
+        return cards.stream().map(DraftCard::name).toList();
+    }
+
+    private static List<String> names(DraftEngine e, int seat, boolean pack) {
+        return (pack ? e.pack(seat) : e.pool(seat)).stream().map(PaperCard::getName).toList();
+    }
+
+    private DraftPod pod(Player p) {
+        ServerMessage.DraftJoined j = p.browser.last(ServerMessage.DraftJoined.class);
+        return registry.draft(j.code());
+    }
+
+    /** Alex hosts a 4-seat draft with seed 2A, Sam joins. */
+    private Player[] lobby() {
+        registry(0);
+        Player alex = connect();
+        Player sam = connect();
+        alex.send(new ClientMessage.CreateDraft("Alex", null, "2a", 4));
+        String code = alex.browser.last(ServerMessage.DraftJoined.class).code();
+        sam.send(new ClientMessage.JoinDraft(code.toLowerCase(), "Sam"));
+        return new Player[] {alex, sam};
+    }
+
+    @Test
+    void lobbyHostSettingsAndStart() {
+        Player[] p = lobby();
+        Player alex = p[0];
+        Player sam = p[1];
+        assertEquals(1, sam.browser.last(ServerMessage.DraftJoined.class).seat());
+        ServerMessage.Draft d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("lobby", d.phase());
+        assertEquals("000000000000002A", d.seed());
+        assertEquals(0, d.host());
+        assertEquals(4, d.seats().size());
+
+        sam.send(new ClientMessage.StartDraft());
+        assertEquals("not_host", sam.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft("M21", "zz", 4));
+        assertEquals("bad_seed", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft("M21", "BEEF", 1));
+        assertEquals("bad_seats", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft("M21", "BEEF", 3));
+        d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("M21", d.setCode());
+        assertEquals("000000000000BEEF", d.seed());
+        assertEquals(3, d.seats().size());
+
+        alex.send(new ClientMessage.StartDraft());
+        d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("drafting", d.phase());
+        assertEquals("ai", d.seats().get(2).kind());
+        assertEquals("AI 1", d.seats().get(2).name());
+        assertFalse(d.seats().get(2).picking(), "AI picked at once");
+        assertTrue(d.seats().get(0).picking());
+        ServerMessage.DraftPack pack = alex.browser.last(ServerMessage.DraftPack.class);
+        assertEquals(1, pack.step());
+        assertNull(pack.secondsLeft(), "no pick timer");
+        assertFalse(pack.cards().isEmpty());
+
+        Player late = connect();
+        late.send(new ClientMessage.JoinDraft(d.code(), "Kim"));
+        assertEquals("draft_not_found", late.browser.lastErrorCode());
+    }
+
+    /** CLAUDE.md section 2: a seat sees its own pack and pool, others only counts. */
+    @Test
+    void eachPlayerSeesOnlyTheirOwnPackAndPool() {
+        Player[] p = lobby();
+        Player alex = p[0];
+        Player sam = p[1];
+        alex.send(new ClientMessage.StartDraft());
+        DraftPod pod = pod(alex);
+        DraftEngine engine = pod.engine();
+        for (int i = 0; i < 5; i++) {
+            assertEquals(names(engine, 0, true), names(alex.browser.last(ServerMessage.DraftPack.class).cards()));
+            assertEquals(names(engine, 1, true), names(sam.browser.last(ServerMessage.DraftPack.class).cards()));
+            int step = engine.step();
+            alex.send(new ClientMessage.DraftPickMessage(step, 0));
+            assertTrue(alex.browser.last(ServerMessage.DraftPack.class).cards().isEmpty(), "waiting for Sam");
+            sam.send(new ClientMessage.DraftPickMessage(step, 1));
+        }
+        assertEquals(names(engine, 0, false), names(alex.browser.last(ServerMessage.DraftPool.class).cards()));
+        assertEquals(names(engine, 1, false), names(sam.browser.last(ServerMessage.DraftPool.class).cards()));
+        // Nothing Sam ever received names a card that only Alex has seen.
+        Set<String> samSaw = new HashSet<>();
+        for (ServerMessage.DraftPack m : sam.browser.all(ServerMessage.DraftPack.class)) {
+            samSaw.addAll(names(m.cards()));
+        }
+        Set<String> alexOnly = new HashSet<>();
+        for (ServerMessage.DraftPack m : alex.browser.all(ServerMessage.DraftPack.class)) {
+            alexOnly.addAll(names(m.cards()));
+        }
+        alexOnly.removeAll(samSaw);
+        assertFalse(alexOnly.isEmpty());
+        for (ServerMessage m : sam.browser.got) {
+            String json = ProtocolJson.write(m);
+            for (String card : alexOnly) {
+                assertFalse(json.contains("\"" + card + "\""), card + " leaked to Sam in " + json);
+            }
+        }
+        for (DraftSeatState s : sam.browser.last(ServerMessage.Draft.class).seats()) {
+            // AI seats have already made their pick from the sixth pack.
+            assertEquals(s.kind().equals("ai") ? 6 : 5, s.picks());
+        }
+    }
+
+    @Test
+    void stalePicksAndPicksFromOtherCardsAreRefused() {
+        Player[] p = lobby();
+        Player alex = p[0];
+        alex.send(new ClientMessage.StartDraft());
+        int size = alex.browser.last(ServerMessage.DraftPack.class).cards().size();
+        alex.send(new ClientMessage.DraftPickMessage(1, size));
+        assertEquals("bad_pick", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.DraftPickMessage(2, 0));
+        assertEquals("stale_pick", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.DraftPickMessage(1, 0));
+        alex.send(new ClientMessage.DraftPickMessage(1, 0));
+        assertEquals("already_picked", alex.browser.lastErrorCode());
+        assertEquals(1, alex.browser.last(ServerMessage.DraftPool.class).cards().size());
+    }
+
+    @Test
+    void reconnectMidDraftKeepsSeatAndPoolHandToAiAndBack() {
+        Player[] p = lobby();
+        Player alex = p[0];
+        Player sam = p[1];
+        String samToken = sam.browser.last(ServerMessage.DraftJoined.class).token();
+        alex.send(new ClientMessage.StartDraft());
+        DraftEngine engine = pod(alex).engine();
+        for (int i = 0; i < 3; i++) {
+            int step = engine.step();
+            alex.send(new ClientMessage.DraftPickMessage(step, 0));
+            sam.send(new ClientMessage.DraftPickMessage(step, 0));
+        }
+        List<String> samPool = names(engine, 1, false);
+        sam.session.onClose();
+        assertFalse(alex.browser.last(ServerMessage.Draft.class).seats().get(1).connected());
+        int step = engine.step();
+        alex.send(new ClientMessage.DraftPickMessage(step, 0));
+        assertEquals(step, engine.step(), "Sam's seat waits");
+
+        // Sam comes back in a new tab: same seat, same pool, the pack that was waiting.
+        Player sam2 = connect();
+        sam2.send(new ClientMessage.ResumeDraft(samToken));
+        assertEquals(1, sam2.browser.last(ServerMessage.DraftJoined.class).seat());
+        assertEquals(samPool, names(sam2.browser.last(ServerMessage.DraftPool.class).cards()));
+        assertEquals(step, sam2.browser.last(ServerMessage.DraftPack.class).step());
+        sam2.send(new ClientMessage.DraftPickMessage(step, 0));
+        assertEquals(step + 1, engine.step());
+
+        // Away again: the host hands the seat to the AI, which picks for it until Sam is back.
+        sam2.session.onClose();
+        Player kim = connect();
+        kim.send(new ClientMessage.ResumeDraft("not-a-token"));
+        assertEquals("invalid_draft_token", kim.browser.lastErrorCode());
+        alex.send(new ClientMessage.HandToAi(1));
+        assertTrue(alex.browser.last(ServerMessage.Draft.class).seats().get(1).auto());
+        step = engine.step();
+        alex.send(new ClientMessage.DraftPickMessage(step, 0));
+        assertEquals(step + 1, engine.step(), "the AI picked for Sam");
+        assertTrue(engine.picks().stream().anyMatch(pk -> pk.seat() == 1 && pk.auto()));
+        Player sam3 = connect();
+        sam3.send(new ClientMessage.ResumeDraft(samToken));
+        assertFalse(sam3.browser.last(ServerMessage.Draft.class).seats().get(1).auto(), "Sam is back in control");
+        // The AI already picked for Sam in this step; from the next pack on Sam picks again.
+        step = engine.step();
+        alex.send(new ClientMessage.DraftPickMessage(step, 0));
+        assertEquals(step + 1, sam3.browser.last(ServerMessage.DraftPack.class).step());
+        assertFalse(sam3.browser.last(ServerMessage.DraftPack.class).cards().isEmpty());
+        assertTrue(sam3.browser.last(ServerMessage.Draft.class).seats().get(1).picking());
+    }
+
+    @Test
+    void pickTimerLetsTheAiPick() throws InterruptedException {
+        registry(1);
+        Player alex = connect();
+        alex.send(new ClientMessage.CreateDraft("Alex", null, "7", 2));
+        alex.send(new ClientMessage.StartDraft());
+        ServerMessage.DraftPack pack = alex.browser.last(ServerMessage.DraftPack.class);
+        assertEquals(1, pack.secondsLeft());
+        DraftEngine engine = pod(alex).engine();
+        long until = System.currentTimeMillis() + 10_000;
+        while (engine.step() == 1 && System.currentTimeMillis() < until) {
+            Thread.sleep(50);
+        }
+        assertEquals(2, alex.browser.last(ServerMessage.DraftPack.class).step());
+        assertTrue(engine.picks().get(0).auto());
+    }
+
+    @Test
+    void fullDraftThenDeckAndMatchAgainstAnAiDrafter() {
+        Player[] p = lobby();
+        Player alex = p[0];
+        Player sam = p[1];
+        alex.send(new ClientMessage.StartDraft());
+        DraftPod pod = pod(alex);
+        DraftEngine engine = pod.engine();
+        while (!engine.isFinished()) {
+            int step = engine.step();
+            sam.send(new ClientMessage.DraftPickMessage(step, 0));
+            alex.send(new ClientMessage.DraftPickMessage(step, 0));
+        }
+        ServerMessage.Draft d = alex.browser.last(ServerMessage.Draft.class);
+        assertEquals("building", d.phase());
+        assertTrue(d.seats().get(2).deckOk(), "AI seats have Forge's deck");
+
+        // The pick log replays to the same pools.
+        ServerMessage.DraftLogMessage log = sam.browser.last(ServerMessage.DraftLogMessage.class);
+        assertNotNull(log);
+        DraftEngine replayed = DraftEngine.replay(DraftSets.find(log.log().setCode()), log.log());
+        for (int seat = 0; seat < 4; seat++) {
+            assertEquals(names(engine, seat, false), names(replayed, seat, false));
+        }
+
+        alex.send(new ClientMessage.ChooseOpponent(2));
+        assertEquals("no_deck", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.SubmitDraftDeck(List.of(0, 1, 2), List.of(0, 0, 0, 0, 5)));
+        ServerMessage.DeckResult small = alex.browser.last(ServerMessage.DeckResult.class);
+        assertFalse(small.ok());
+        assertEquals(8, small.cardCount());
+        alex.send(new ClientMessage.SubmitDraftDeck(List.of(0, 0), List.of(0, 0, 0, 0, 40)));
+        assertEquals("bad_deck", alex.browser.lastErrorCode());
+
+        List<Integer> main = new ArrayList<>();
+        for (int i = 0; i < 23; i++) {
+            main.add(i);
+        }
+        alex.send(new ClientMessage.SubmitDraftDeck(main, List.of(3, 3, 3, 4, 4)));
+        ServerMessage.DeckResult ok = alex.browser.last(ServerMessage.DeckResult.class);
+        assertTrue(ok.ok(), ok.text());
+        assertEquals(40, ok.cardCount());
+
+        // Two people: the match starts only when both chose each other.
+        sam.send(new ClientMessage.SubmitDraftDeck(main, List.of(3, 3, 3, 4, 4)));
+        alex.send(new ClientMessage.ChooseOpponent(1));
+        assertEquals(1, alex.browser.last(ServerMessage.Draft.class).seats().get(0).opponent());
+        assertNull(alex.browser.last(ServerMessage.Joined.class));
+        alex.send(new ClientMessage.ChooseOpponent(null));
+        assertNull(alex.browser.last(ServerMessage.Draft.class).seats().get(0).opponent());
+
+        // Against an AI drafter: at once, in a normal room with the drafted decks.
+        alex.send(new ClientMessage.ChooseOpponent(2));
+        ServerMessage.Joined joined = alex.browser.last(ServerMessage.Joined.class);
+        assertNotNull(joined, "Alex got a match room");
+        ServerMessage.Room room = alex.browser.last(ServerMessage.Room.class);
+        assertEquals("playing", room.phase());
+        assertEquals("AI 1", room.seats().get(1).name());
+        assertEquals("building", pod.phase().json, "the draft stays for further matches");
+    }
+
+    @Test
+    void sameSeedSameSettingsSameFirstPack() {
+        registry(0);
+        Player a = connect();
+        Player b = connect();
+        a.send(new ClientMessage.CreateDraft("A", null, "C0FFEE", 3));
+        b.send(new ClientMessage.CreateDraft("B", null, "c0ffee", 3));
+        a.send(new ClientMessage.StartDraft());
+        b.send(new ClientMessage.StartDraft());
+        assertEquals(names(a.browser.last(ServerMessage.DraftPack.class).cards()),
+                names(b.browser.last(ServerMessage.DraftPack.class).cards()));
+        assertEquals(2, registry.draftCount());
+    }
+}

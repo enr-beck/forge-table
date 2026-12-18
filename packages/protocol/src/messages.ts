@@ -265,13 +265,138 @@ export type ServerMessage =
   /** Room overview; sent to everyone in the room whenever a seat or the phase changes. */
   | { readonly type: "room"; readonly code: string; readonly phase: RoomPhase; readonly seats: readonly SeatState[] }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
-  | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null };
+  | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null }
+  /** Answer to getDraftSets: the sets a draft can use, newest first, and the gateway's default. */
+  | { readonly type: "draftSets"; readonly sets: readonly DraftSet[]; readonly defaultSet: string }
+  /** Sent once after createDraft/joinDraft (and after resumeDraft). Keep `token` for resumeDraft. */
+  | { readonly type: "draftJoined"; readonly code: string; readonly seat: number; readonly token: string }
+  /**
+   * Draft overview; sent to everyone in the draft on every change. host = seat that chooses the settings.
+   * round/pick = current pack (1-based) and pick within it; timerSeconds = pick timer, 0 = off.
+   */
+  | {
+      readonly type: "draft";
+      readonly code: string;
+      readonly phase: DraftPhase;
+      readonly host: number;
+      readonly setCode: string;
+      readonly setName: string;
+      readonly seed: string;
+      readonly seats: readonly DraftSeatState[];
+      readonly round: number;
+      readonly pick: number;
+      readonly rounds: number;
+      readonly timerSeconds: number;
+    }
+  /**
+   * Your current pack (only ever sent to its seat). `cards` is empty while you wait for the others.
+   * Send draftPick with this `step`. secondsLeft = pick timer, null = no timer.
+   */
+  | {
+      readonly type: "draftPack";
+      readonly step: number;
+      readonly round: number;
+      readonly pick: number;
+      readonly cards: readonly DraftCard[];
+      readonly secondsLeft: number | null;
+    }
+  /** Your picks so far, in pick order (only ever sent to their seat). Deck building refers to these indices. */
+  | { readonly type: "draftPool"; readonly cards: readonly DraftCard[] }
+  /** The pick log, sent to everyone when the draft is over. */
+  | { readonly type: "draftLog"; readonly log: DraftLog };
+
+// ---------------------------------------------------------------- booster draft (phase 010)
+
+/** A set a draft can use (Forge edition code and name). */
+export interface DraftSet {
+  readonly code: string;
+  readonly name: string;
+}
+
+/** lobby = seats and settings, drafting = picking, building = draft over: build decks and play. */
+export type DraftPhase = "lobby" | "drafting" | "building";
+
+/** One card in a pack or pool, as Forge describes the printing. Texts come from Forge (English). */
+export interface DraftCard {
+  readonly name: string;
+  readonly manaCost: string | null;
+  readonly typeLine: string;
+  readonly text: string;
+  /** Printed power/toughness/loyalty as Forge has them (may be "*"); null if the card has none. */
+  readonly power: string | null;
+  readonly toughness: string | null;
+  readonly loyalty: string | null;
+  /** Forge's short rarity: L (basic land), C, U, R, M (mythic), S (special), T, ?. */
+  readonly rarity: string;
+  /** Forge's colours of the card as letters in WUBRG order, "" = colourless. For grouping only. */
+  readonly colors: string;
+  readonly setCode: string;
+  /** Image id for /img/<imageKey>, as CardState.imageKey; null = show text. */
+  readonly imageKey: string | null;
+}
+
+/** One seat of a draft as everyone sees it: never the seat's cards, only counts. */
+export interface DraftSeatState {
+  readonly seat: number;
+  /** "ai" = Forge AI drafter. A human seat with name null is still free (becomes AI at start). */
+  readonly kind: SeatKind;
+  readonly name: string | null;
+  readonly connected: boolean;
+  /** Human seat currently picked by the AI (handed over while its player was away). */
+  readonly auto: boolean;
+  /** Cards picked so far. */
+  readonly picks: number;
+  /** Still has to pick from the current pack (drafting only). */
+  readonly picking: boolean;
+  /** Has a deck to play with (building only; AI seats always). */
+  readonly deckOk: boolean;
+  /** Seat this player wants to play against (building only); a match starts when two humans choose each other. */
+  readonly opponent: number | null;
+}
+
+/** One seat of a pick log. */
+export interface DraftLogSeat {
+  readonly seat: number;
+  readonly kind: SeatKind;
+  readonly name: string | null;
+}
+
+/**
+ * One pick. step = global pick number (1 = first pick of pack 1), index = position of the card in the
+ * pack the seat saw. auto = a human seat's pick that Forge's AI made (pick timer, seat handed to the AI).
+ */
+export interface DraftPick {
+  readonly step: number;
+  readonly seat: number;
+  readonly index: number;
+  readonly card: string;
+  readonly auto: boolean;
+}
+
+/**
+ * Everything needed to replay a draft exactly: seed + set + seats give the packs and every AI pick,
+ * the human picks are listed. Within a step the picks are sorted by seat. format = layout version (1).
+ */
+export interface DraftLog {
+  readonly format: number;
+  readonly setCode: string;
+  /** 16 hex digits. */
+  readonly seed: string;
+  readonly seats: readonly DraftLogSeat[];
+  readonly picks: readonly DraftPick[];
+}
 
 export const SERVER_MESSAGE_TYPES = [
   "welcome",
   "joined",
   "room",
   "deckResult",
+  "draftSets",
+  "draftJoined",
+  "draft",
+  "draftPack",
+  "draftPool",
+  "draftLog",
   "state",
   "prompt",
   "buttons",
@@ -322,7 +447,41 @@ export type ClientMessage =
   | { readonly type: "leaveRoom" }
   | { readonly type: "action"; readonly action: ClientAction }
   | { readonly type: "reply"; readonly requestId: number; readonly value: ReplyValue }
-  | { readonly type: "ping" };
+  | { readonly type: "ping" }
+  /** Asks for the sets a draft can use (answer: draftSets). */
+  | { readonly type: "getDraftSets" }
+  /**
+   * Opens a draft and takes seat 0 as host. setCode null = gateway default, seed null = random
+   * (1-16 hex digits otherwise), seats null = gateway default (2-8).
+   */
+  | {
+      readonly type: "createDraft";
+      readonly playerName: string;
+      readonly setCode: string | null;
+      readonly seed: string | null;
+      readonly seats: number | null;
+    }
+  /** Host only, in the lobby: change set, seed (null = new random seed) and number of seats. */
+  | { readonly type: "configureDraft"; readonly setCode: string; readonly seed: string | null; readonly seats: number }
+  /** Takes a free seat of a draft lobby. The code is case-insensitive. */
+  | { readonly type: "joinDraft"; readonly code: string; readonly playerName: string }
+  /** Re-attaches this connection to the draft seat the token was issued for. */
+  | { readonly type: "resumeDraft"; readonly token: string }
+  /** Gives up the draft seat (during the draft it is handed to the AI). */
+  | { readonly type: "leaveDraft" }
+  /** Host only: starts the draft; free seats become AI drafters. */
+  | { readonly type: "startDraft" }
+  /** Picks card `index` of the pack sent with `step`. */
+  | { readonly type: "draftPick"; readonly step: number; readonly index: number }
+  /** Host (or anyone while the host is away): an absent player's seat is picked by the AI until they return. */
+  | { readonly type: "handToAi"; readonly seat: number }
+  /**
+   * Deck from the draft pool: `main` = indices into draftPool, `lands` = basic lands to add in WUBRG
+   * order (Plains, Island, Swamp, Mountain, Forest). The rest of the pool is the sideboard. Answer: deckResult.
+   */
+  | { readonly type: "submitDraftDeck"; readonly main: readonly number[]; readonly lands: readonly number[] }
+  /** Building only: the seat to play against (null = none). AI seats start a match at once. */
+  | { readonly type: "chooseOpponent"; readonly seat: number | null };
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
@@ -334,6 +493,17 @@ export const CLIENT_MESSAGE_TYPES = [
   "action",
   "reply",
   "ping",
+  "getDraftSets",
+  "createDraft",
+  "configureDraft",
+  "joinDraft",
+  "resumeDraft",
+  "leaveDraft",
+  "startDraft",
+  "draftPick",
+  "handToAi",
+  "submitDraftDeck",
+  "chooseOpponent",
 ] as const;
 
 // ---------------------------------------------------------------- compile-time checks: lists == unions
