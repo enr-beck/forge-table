@@ -24,8 +24,10 @@ import forgetable.gateway.server.GatewayServer;
 
 /**
  * Plays ONE complete game (human vs AI) through the real gateway and records every message
- * the browser side receives. The "human" is a bot that never plays a card: it presses OK
- * whenever OK is enabled and answers every question with its default. The AI wins eventually.
+ * the browser side receives. The "human" is a bot that never casts anything on purpose:
+ * it presses OK when OK is enabled, otherwise Cancel, otherwise it clicks its first hand card
+ * (e.g. to discard down to hand size), and answers every question with its default.
+ * The AI wins eventually.
  *
  * The recording is shared by all test classes in the same JVM, so Forge loads and plays once.
  */
@@ -87,6 +89,7 @@ final class GameHarness {
         private final List<JsonNode> received;
         private final CountDownLatch gameOver;
         private final StringBuilder partial = new StringBuilder();
+        private JsonNode lastState;
 
         Bot(String deck, List<JsonNode> received, CountDownLatch gameOver) {
             this.deck = deck;
@@ -121,9 +124,17 @@ final class GameHarness {
                     start.putNull("aiDeck");
                     send(ws, start);
                 }
+                case "state" -> lastState = msg.path("state");
                 case "buttons" -> {
                     if (msg.path("okEnabled").asBoolean()) {
                         send(ws, JSON.readTree("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}"));
+                    } else if (msg.path("cancelEnabled").asBoolean()) {
+                        send(ws, JSON.readTree("{\"type\":\"action\",\"action\":{\"kind\":\"cancel\"}}"));
+                    } else {
+                        Integer card = firstOwnHandCard();
+                        if (card != null) {
+                            send(ws, JSON.readTree("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + card + "}}"));
+                        }
                     }
                 }
                 case "request" -> send(ws, defaultReply(msg.path("requestId").asInt(), msg.path("request")));
@@ -131,6 +142,19 @@ final class GameHarness {
                 default -> {
                 }
             }
+        }
+
+        private Integer firstOwnHandCard() {
+            if (lastState == null) {
+                return null;
+            }
+            int you = lastState.path("youId").asInt();
+            for (JsonNode p : lastState.path("players")) {
+                if (p.path("id").asInt() == you && p.path("hand").size() > 0) {
+                    return p.path("hand").get(0).path("id").asInt();
+                }
+            }
+            return null;
         }
 
         private static JsonNode defaultReply(int requestId, JsonNode request) {
