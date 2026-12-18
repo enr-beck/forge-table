@@ -32,6 +32,7 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 
 ## Status log
 - 2026-12-18: Phase created. Forge hooks found by grep: `AbstractGuiGame.applyYieldUpdate(YieldUpdate)` (`ClearMarker`, `StackYield`, `SetAutoPassUntilEndOfTurn`, `SetMarker`), `IGuiGame.isUiSetToSkipPhase`.
+- 2026-12-18: Side task (web only, no protocol change): sample deck dropdown on the start page for the player and the AI deck, fed by `import.meta.glob` over `decks/*.txt` (`apps/web/src/decks/sampleDecks.ts` + Vitest test). Backlog item *Deck management* stays open (saving own decks).
 
 ## Open items
 - How does Forge ask for the ability choice today (which `IGuiGame` call), and does the request carry the source card?

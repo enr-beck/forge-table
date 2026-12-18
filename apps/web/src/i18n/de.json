@@ -14,6 +14,8 @@
   "start.name": "Dein Name",
   "start.deck": "Dein Deck (Textliste)",
   "start.deckHint": "Eine Karte pro Zeile, z. B. „4 Lightning Bolt“.",
+  "start.sampleDeck": "Beispieldeck",
+  "start.sampleDeckChoose": "Beispieldeck wählen…",
   "start.aiDeckToggle": "Eigenes Deck für die KI verwenden",
   "start.aiDeck": "KI-Deck (Textliste)",
   "start.aiDeckDefault": "Ohne eigenes Deck nimmt das Gateway sein Standard-KI-Deck.",

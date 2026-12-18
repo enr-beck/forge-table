@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/red-aggro.txt?raw";
+import { sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";
 
@@ -10,6 +11,33 @@ const DECK_KEY = "forge-table.deck";
 /** The deck used last time in this browser, or the red aggro sample deck. */
 export function storedDeck(): string {
   return readStored("local", DECK_KEY) ?? defaultDeck;
+}
+
+/**
+ * Picks one of the sample decks from `decks/`: choosing one replaces the deck text, which stays
+ * editable. Shows the matching deck while the text is unchanged, otherwise the neutral first entry.
+ */
+function SampleDeckSelect({ deck, onPick }: { deck: string; onPick: (text: string) => void }) {
+  const t = useT();
+  const current = sampleDecks.find((d) => d.text === deck)?.id ?? "";
+  return (
+    <select
+      className="input deck-select"
+      aria-label={t("start.sampleDeck")}
+      value={current}
+      onChange={(e) => {
+        const picked = sampleDecks.find((d) => d.id === e.target.value);
+        if (picked) onPick(picked.text);
+      }}
+    >
+      <option value="">{t("start.sampleDeckChoose")}</option>
+      {sampleDecks.map((d) => (
+        <option key={d.id} value={d.id}>
+          {d.name}
+        </option>
+      ))}
+    </select>
+  );
 }
 
 /** What the start page asks for: the room message plus the deck to send once the seat is ours. */
@@ -50,6 +78,7 @@ export function StartScreen({ connected, onStart }: { connected: boolean; onStar
         <label className="field__label" htmlFor={`${id}-deck`}>
           {t("start.deck")}
         </label>
+        <SampleDeckSelect deck={deck} onPick={setDeck} />
         <textarea
           id={`${id}-deck`}
           className="input deck-input"
@@ -103,10 +132,19 @@ export function StartScreen({ connected, onStart }: { connected: boolean; onStar
           <span>{t("start.aiDeckToggle")}</span>
         </label>
         {useAiDeck ? (
-          <label className="field">
-            <span className="field__label">{t("start.aiDeck")}</span>
-            <textarea className="input deck-input" rows={8} value={aiDeck} onChange={(e) => setAiDeck(e.target.value)} />
-          </label>
+          <div className="field start__ai-deck">
+            <label className="field__label" htmlFor={`${id}-ai-deck`}>
+              {t("start.aiDeck")}
+            </label>
+            <SampleDeckSelect deck={aiDeck} onPick={setAiDeck} />
+            <textarea
+              id={`${id}-ai-deck`}
+              className="input deck-input"
+              rows={8}
+              value={aiDeck}
+              onChange={(e) => setAiDeck(e.target.value)}
+            />
+          </div>
         ) : (
           <p className="muted">{t("start.aiDeckDefault")}</p>
         )}
