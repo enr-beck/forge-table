@@ -1,4 +1,2 @@
-# Shell scripts must keep LF line endings, also in Windows checkouts.
-*.sh text eol=lf
-# Generated protocol fixtures are compared byte for byte with the generator output (LF).
-packages/protocol/fixtures/*.json text eol=lf
+# LF everywhere, also in Windows checkouts (overrides core.autocrlf). Git detects binary files itself.
+* text=auto eol=lf

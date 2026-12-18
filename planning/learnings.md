@@ -65,3 +65,8 @@ Read at the start of every session. Format: problem – cause – workaround.
 
 ## 2026-12-18 · Background Bash ignores SIGINT
 - `kill -INT` to a script started with `&` does nothing: non-interactive bash ignores SIGINT for background jobs. To test the cleanup of `scripts/host.sh`, send `kill -TERM`; Ctrl+C in a real terminal works.
+
+## 2026-12-18 · Windows: "LF will be replaced by CRLF" warnings
+- **Problem:** almost every `git add` printed `warning: in the working copy of '…', LF will be replaced by CRLF`; a protocol fixture test failed locally because the fixtures were checked out with CRLF.
+- **Cause:** `core.autocrlf=true` on the owner's machine: the repo stores LF, the checkout used CRLF, and files written by tools with LF did not match.
+- **Fix:** `.gitattributes` with `* text=auto eol=lf` – LF in the repo and in every checkout, whatever `core.autocrlf` says. Existing CRLF files were checked out again once (delete, `git checkout -- <file>`). Check with `git ls-files --eol | awk '{print $2}' | sort | uniq -c` (only `w/lf` expected).
