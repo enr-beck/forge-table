@@ -1,0 +1,66 @@
+import type { CardState, ChoiceOption, ClientMessage, ReplyValue } from "@forge-table/protocol";
+import type { OpenRequest } from "../../game/reducer.ts";
+import { useT } from "../../i18n/I18nContext.tsx";
+import { Card } from "../Card.tsx";
+import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { ChooseDialog } from "./ChooseDialog.tsx";
+import { InputDialog } from "./InputDialog.tsx";
+import { OrderDialog } from "./OrderDialog.tsx";
+import { DistributeDialog } from "./DistributeDialog.tsx";
+
+export interface DialogProps<R> {
+  readonly request: R;
+  readonly cards: ReadonlyMap<number, CardState>;
+  readonly onReply: (value: ReplyValue) => void;
+}
+
+/** Modal for an open Forge request. The reply is sent as-is; Forge/the gateway decide whether it is valid. */
+export function RequestDialog({
+  open,
+  cards,
+  onSend,
+}: {
+  open: OpenRequest;
+  cards: ReadonlyMap<number, CardState>;
+  onSend: (message: ClientMessage) => void;
+}) {
+  const t = useT();
+  const { request, requestId } = open;
+  const onReply = (value: ReplyValue) => onSend({ type: "reply", requestId, value });
+  const common = { cards, onReply };
+  return (
+    <div className="modal-backdrop">
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby={`request-${requestId}-title`}>
+        <h2 id={`request-${requestId}-title`} className="modal__title">
+          {request.title ?? t("dialog.defaultTitle")}
+        </h2>
+        {request.text !== "" && <p className="modal__text">{request.text}</p>}
+        {open.error !== null && (
+          <p className="modal__error" role="alert">
+            {t("dialog.invalid", { text: open.error })}
+          </p>
+        )}
+        {/* key: a new request starts with fresh inputs */}
+        {request.kind === "confirm" && <ConfirmDialog key={requestId} request={request} {...common} />}
+        {request.kind === "choose" && <ChooseDialog key={requestId} request={request} {...common} />}
+        {request.kind === "input" && <InputDialog key={requestId} request={request} {...common} />}
+        {request.kind === "order" && <OrderDialog key={requestId} request={request} {...common} />}
+        {request.kind === "distribute" && <DistributeDialog key={requestId} request={request} {...common} />}
+      </div>
+    </div>
+  );
+}
+
+/** Label of an option: Forge's text, the card's name, or "hidden card". */
+export function OptionLabel({ option, cards }: { option: ChoiceOption; cards: ReadonlyMap<number, CardState> }) {
+  const t = useT();
+  if (option.label !== null) return <>{option.label}</>;
+  const card = option.ref?.kind === "card" ? cards.get(option.ref.id) : undefined;
+  return <>{card?.name ?? t("dialog.hiddenOption")}</>;
+}
+
+/** Small card preview for an option that refers to a card in the current state. */
+export function OptionPreview({ option, cards }: { option: ChoiceOption; cards: ReadonlyMap<number, CardState> }) {
+  const card = option.ref?.kind === "card" ? cards.get(option.ref.id) : undefined;
+  return card && !card.hidden ? <Card card={card} compact /> : null;
+}

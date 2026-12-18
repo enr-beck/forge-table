@@ -1,0 +1,56 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import type { ClientAction } from "@forge-table/protocol";
+import { PromptBar } from "./PromptBar.tsx";
+import { renderIn } from "../test/render.tsx";
+import type { ButtonsState } from "../game/reducer.ts";
+
+afterEach(cleanup);
+
+const buttons: ButtonsState = { okLabel: "Attack", cancelLabel: "No attack", okEnabled: true, cancelEnabled: false, focusOk: true };
+
+function setup(b: ButtonsState | null = buttons) {
+  const onAction = vi.fn<(a: ClientAction) => void>();
+  const onConcede = vi.fn();
+  renderIn(<PromptBar prompt={{ text: "Declare attackers.", cardId: null }} buttons={b} onAction={onAction} onConcede={onConcede} />);
+  return { onAction, onConcede };
+}
+
+describe("PromptBar", () => {
+  it("shows Forge's prompt and button labels", () => {
+    setup();
+    expect(screen.getByText("Declare attackers.")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Attack" })).toBeDefined();
+  });
+
+  it("ok/cancel send actions; disabled buttons cannot be clicked", () => {
+    const { onAction } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Attack" }));
+    expect(onAction).toHaveBeenCalledWith({ kind: "ok" });
+    const cancel = screen.getByRole("button", { name: "No attack" }) as HTMLButtonElement;
+    expect(cancel.disabled).toBe(true);
+  });
+
+  it("focuses the button Forge asks for", () => {
+    setup();
+    expect(document.activeElement?.textContent).toBe("Attack");
+    cleanup();
+    setup({ ...buttons, cancelEnabled: true, focusOk: false });
+    expect(document.activeElement?.textContent).toBe("No attack");
+  });
+
+  it("falls back to translated labels", () => {
+    setup({ ...buttons, okLabel: null, cancelLabel: null });
+    expect(screen.getByRole("button", { name: "OK" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDefined();
+  });
+
+  it("undo sends an action, concede asks first", () => {
+    const { onAction, onConcede } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(onAction).toHaveBeenCalledWith({ kind: "undo" });
+    fireEvent.click(screen.getByRole("button", { name: "Concede" }));
+    expect(onConcede).toHaveBeenCalled();
+    expect(onAction).not.toHaveBeenCalledWith({ kind: "concede" });
+  });
+});

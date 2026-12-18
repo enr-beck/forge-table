@@ -1,0 +1,139 @@
+import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach } from "vitest";
+import type { ClientMessage, RequestPayload } from "@forge-table/protocol";
+import { RequestDialog } from "./RequestDialog.tsx";
+import { cardIndex } from "../../game/display.ts";
+import { fixtureState, requestFixture } from "../../test/fixtures.ts";
+import { renderIn } from "../../test/render.tsx";
+
+afterEach(cleanup);
+
+const cards = cardIndex(fixtureState);
+
+function open(requestId: number, request: RequestPayload, error: string | null = null) {
+  const onSend = vi.fn<(m: ClientMessage) => void>();
+  renderIn(<RequestDialog open={{ requestId, request, submitted: false, error }} cards={cards} onSend={onSend} />);
+  return onSend;
+}
+
+describe("confirm", () => {
+  it("sends yes/no with Forge's labels", () => {
+    const { requestId, request } = requestFixture("confirm");
+    const onSend = open(requestId, request);
+    expect(screen.getByRole("heading", { name: "Mulligan" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Mulligan" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId, value: { kind: "confirm", yes: false } });
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId, value: { kind: "confirm", yes: true } });
+  });
+
+  it("previews the referenced cards", () => {
+    const { requestId, request } = requestFixture("confirm");
+    open(requestId, request);
+    expect(screen.getByText("Lightning Bolt")).toBeDefined();
+  });
+});
+
+describe("choose", () => {
+  it("single choice answers on click", () => {
+    const { requestId, request } = requestFixture("choose");
+    const onSend = open(requestId, request);
+    fireEvent.click(screen.getByRole("button", { name: /^AI$/ }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "indices", indices: [1] } });
+  });
+
+  it("an option for a hidden card shows no name", () => {
+    const { requestId, request } = requestFixture("choose");
+    open(requestId, request);
+    expect(screen.getAllByText("Hidden card").length).toBeGreaterThan(0);
+  });
+
+  it("multi choice respects min/max and sends sorted indices", () => {
+    const { requestId, request } = requestFixture("choose");
+    const onSend = open(requestId, { ...request, min: 1, max: 2 });
+    const submit = screen.getByRole("button", { name: "Confirm" }) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Any color/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^AI$/ }));
+    expect(submit.disabled).toBe(false);
+    fireEvent.click(submit);
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "indices", indices: [1, 3] } });
+  });
+
+  it("min 0 allows an empty answer", () => {
+    const { requestId, request } = requestFixture("choose");
+    const onSend = open(requestId, { ...request, min: 0, max: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "indices", indices: [] } });
+  });
+});
+
+describe("input", () => {
+  it("sends typed text", () => {
+    const { requestId, request } = requestFixture("input");
+    const onSend = open(requestId, request);
+    const field = screen.getByRole("spinbutton") as HTMLInputElement;
+    expect(field.value).toBe("0");
+    fireEvent.change(field, { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "text", text: "3" } });
+  });
+
+  it("a suggestion answers directly; cancel sends null", () => {
+    const { requestId, request } = requestFixture("input");
+    const onSend = open(requestId, request);
+    fireEvent.click(within(screen.getByRole("group", { name: "Suggestions" })).getByRole("button", { name: "2" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId, value: { kind: "text", text: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId, value: { kind: "text", text: null } });
+  });
+});
+
+describe("order", () => {
+  it("moves items and sends the new order", () => {
+    const { requestId, request } = requestFixture("order");
+    const onSend = open(requestId, request);
+    const downButtons = screen.getAllByRole("button", { name: "Move down" });
+    fireEvent.click(downButtons[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "indices", indices: [1, 0] } });
+  });
+
+  it("with min below the item count, items can be removed", () => {
+    const { requestId, request } = requestFixture("order");
+    const onSend = open(requestId, { ...request, min: 1, max: 2 });
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "indices", indices: [1] } });
+  });
+});
+
+describe("distribute", () => {
+  it("shows the sum and sends one amount per target", () => {
+    const { requestId, request } = requestFixture("distribute");
+    const onSend = open(requestId, request);
+    const fields = screen.getAllByRole("spinbutton");
+    fireEvent.change(fields[0]!, { target: { value: "3" } });
+    fireEvent.change(fields[1]!, { target: { value: "1" } });
+    expect(screen.getByText("Assigned: 4 of 4")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "amounts", amounts: [3, 1] } });
+  });
+
+  it("skip only when allowed, sends null", () => {
+    const { requestId, request } = requestFixture("distribute");
+    open(requestId, request);
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    cleanup();
+    const onSend = open(requestId, { ...request, maySkip: true });
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "amounts", amounts: null } });
+  });
+});
+
+it("shows the invalid_reply hint inside the dialog", () => {
+  const { requestId, request } = requestFixture("choose");
+  open(requestId, request, "Index 9 out of range");
+  expect(screen.getByRole("alert").textContent).toContain("Index 9 out of range");
+});

@@ -66,7 +66,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ## 9. Versions and documents
 - SemVer from 0.1.0, `CHANGELOG.md` (Keep a Changelog).
 - Git tags only on explicit instruction.
-- Ask before pushing to `main`. Exception agreed for phase 003: pushes to the branch `phase-003` (for CI runs) need no confirmation.
+- Ask before pushing to `main` (and before merging into it). Exception agreed for the current phase: pushes to the branch `phase-004` (for CI runs) need no confirmation.
 
 ## 10. Licence and name
 - GPL-3.0 (embeds Forge).
@@ -89,6 +89,9 @@ cd <repo>/apps/gateway && mvn -q compile exec:exec@gateway
 
 # Protocol fixtures (after changing packages/protocol/src/fixtures.ts)
 cd <repo> && npm run fixtures -w @forge-table/protocol
+
+# Web client dev server (http://localhost:5173, needs the gateway running)
+cd <repo> && npm run dev -w @forge-table/web
 
 # Web + protocol
 cd <repo> && npm install && npm run typecheck && npm test 2>&1 | tail -40

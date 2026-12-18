@@ -3,7 +3,7 @@
 Play card games with your friends in the browser, using the open-source [Forge](https://github.com/Card-Forge/forge) rules engine.
 forge-table is meant for private groups of friends, not as a public service.
 
-> **Status:** early (0.1.0, phase 003). You can play against the AI through the gateway's JSON test console. The real browser table comes in phase 004 – see `planning/plan.md`.
+> **Status:** early (0.1.0, phase 004). You can play a whole game against the Forge AI in the browser. Human vs human (rooms, invite codes) comes in phase 005 – see `planning/plan.md`.
 
 ## Layout
 
@@ -42,17 +42,48 @@ mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/
 # 4. Gateway: then open http://localhost:8080 (test console), press Connect, then send startVsAi
 mvn -q compile exec:exec@gateway
 
-# 5. Web client (scaffold)
-cd ../..
-npm install
-npm run dev -w @forge-table/web
+# 5. Web client: see "Play in the browser" below
 ```
 
 Deck lists use one card per line: `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard.
 
+## Play in the browser
+
+You need two processes in two terminals: the gateway (Java, runs Forge) and the web client (Vite dev server).
+
+```bash
+# Terminal 1: gateway on port 8080 (first time: run ./scripts/build-forge.sh before, see above)
+cd forge-table/apps/gateway
+mvn -q compile exec:exec@gateway
+
+# Terminal 2: web client on port 5173
+cd forge-table
+npm install
+npm run dev -w @forge-table/web
+```
+
+Then open **http://localhost:5173** (use `localhost`, not `127.0.0.1`: the gateway only accepts the origins in `FT_ALLOWED_ORIGINS`). The badge at the top right must say "Connected". Enter your name, keep or change the deck list (prefilled with `decks/red-aggro.txt`), optionally give the AI a deck of its own, and press **Play vs AI**.
+
+How to play:
+- The bar at the bottom shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
+- Click cards to play them, attack, block, pick targets or discard; click a player's name badge to target that player. The client sends every click to Forge, which decides what it means.
+- Click a mana symbol in your mana pool to spend floating mana.
+- Questions (mulligan, choices, numbers, ordering, damage split) open as dialogs.
+- *Undo* takes back what Forge allows to undo (e.g. tapping a land); *Concede* asks first.
+- After the game, *New game* opens a fresh connection and returns to the start page.
+
+The web client reads `VITE_GATEWAY_URL` (default `ws://localhost:8080/ws`) and `VITE_PING_INTERVAL_MS` (default 15000); see `apps/web/.env.example`. To use a different gateway, e.g.:
+
+```bash
+cd forge-table
+VITE_GATEWAY_URL=ws://192.168.1.20:8080/ws npm run dev -w @forge-table/web
+```
+
+(and add the client's origin to the gateway's `FT_ALLOWED_ORIGINS`).
+
 ## Configuration
 
-The gateway reads environment variables with the prefix `FT_`; see `.env.example` for all settings and defaults.
+The gateway reads environment variables with the prefix `FT_`; see `.env.example` for all settings and defaults. The web client reads `VITE_*` variables; see `apps/web/.env.example`.
 
 ## Licence
 
