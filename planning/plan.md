@@ -29,8 +29,9 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 006 | [phase-006-hosting.md](phase-006-hosting.md) | Hosting: friends play remotely through a Cloudflare Quick Tunnel on the owner's machine | done |
 | 007 | [phase-007-combat-targets-mana.md](phase-007-combat-targets-mana.md) | Combat display, target arrows, selectable/playable highlights, mana payment | done |
 | 008 | [phase-008-ux-drag-drop.md](phase-008-ux-drag-drop.md) | UX: drag & drop to play and target, choice menu at the card, Forge auto-pass/stops and auto-pay | in progress |
+| 009 | [phase-009-card-images.md](phase-009-card-images.md) | Card images from Scryfall through a caching gateway proxy, text fallback, large preview | in progress |
 
-Phase files from 005 on are created when the phase starts. Ideas without a start date (card images, timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
+Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
 ## Hosting (input for phase 006)
 Memory need: the gateway JVM loads all Forge card scripts at start-up and runs with `-Xmx2g` so far; plan about 1.5–2.5 GB RAM for the JVM plus some per running game. The web client is static files behind the reverse proxy. Needed in any case: TLS reverse proxy with WebSocket forwarding, `FT_*` settings including the real origin.

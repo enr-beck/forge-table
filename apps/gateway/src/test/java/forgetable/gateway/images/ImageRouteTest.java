@@ -63,11 +63,14 @@ class ImageRouteTest {
     }
 
     @Test
-    void unknownOrMaliciousIdsAre404() throws Exception {
+    void unknownOrMaliciousIdsAreRefused() throws Exception {
         for (String path : new String[] {"/img/" + ImageRegistry.idOf("c:Other|M10|1"), "/img/nothex",
-                "/img/..%2F..%2Fpom.xml", "/img/https:%2F%2Fexample.org%2Fx.jpg"}) {
+                "/img/https:%2F%2Fexample.org%2Fx.jpg"}) {
             assertEquals(404, get(path).statusCode(), path);
         }
+        // Encoded slashes: Jetty already refuses these as ambiguous (400) before our handler runs.
+        int traversal = get("/img/..%2F..%2Fpom.xml").statusCode();
+        assertTrue(traversal == 400 || traversal == 404, "path traversal answered " + traversal);
         assertTrue(fake.urls.isEmpty(), "nothing may be fetched: " + fake.urls);
     }
 }
