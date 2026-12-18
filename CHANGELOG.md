@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Hosting (phase 006): `scripts/host.sh` lets friends play from home through a Cloudflare Quick Tunnel to the owner's machine. It builds everything, opens the tunnel, starts the gateway with the tunnel address as allowed origin, prints the address and reports when it is reachable; Ctrl+C stops tunnel and gateway.
+- The gateway serves the built web client at `/` (setting `FT_WEB_DIR`, default `../web/dist`), so page and WebSocket share one port and origin.
 - Rooms (phase 005): play a friend in the browser. Create a room, share the six-character invite code, the friend joins; both check their deck in the lobby and get ready. The game against the AI runs through a room too.
 - Reconnect: each seat has a session token (kept per browser tab, stored only as SHA-256 on the gateway). After a lost connection or a page reload the client resumes its seat and gets state, prompt, buttons and open questions again; the opponent sees "disconnected". A player who does not come back within `FT_RECONNECT_GRACE_SECONDS` concedes.
 - Protocol version 3: `createRoom`, `joinRoom`, `resume`, `setDeck`, `setReady`, `leaveRoom` and `joined`, `room`, `deckResult`.
@@ -22,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Settings `FT_HOST`, `FT_PORT`, `FT_ALLOWED_ORIGINS`, `FT_MAX_MESSAGE_BYTES`, `FT_REPLY_TIMEOUT_SECONDS`, `FT_AI_DECK`.
 
 ### Changed
+- The test console moved from `/` to `/console/`.
+- The web client connects to `/ws` on its own host by default (`wss://` on https); the Vite dev server forwards `/ws` to the gateway. `VITE_GATEWAY_URL` is only an override now.
 - Forge is pinned to its latest release tag `forge-2.0.16` instead of a `master` commit (`forge.version` 2.0.16). `scripts/build-forge.sh` reads the version from the tagged POM. The gateway sends no `state` before Forge has assigned the seat its player (Forge 2.0.16 pushes the game view once earlier). Requests that only exist after 2.0.16 (`confirmWithCards`, planar dice result) are no longer mapped.
 - `PROTOCOL_VERSION` is 3. `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
 - *New game* in the web client leaves the room instead of opening a new connection; a dropped connection no longer ends the game.

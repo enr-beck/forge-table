@@ -23,7 +23,7 @@ export default defineConfig({
     {
       command: "mvn -q -B compile exec:exec@gateway",
       cwd: "../gateway",
-      url: "http://127.0.0.1:8080/",
+      url: "http://127.0.0.1:8080/console/",
       // Forge loads its card database at start-up; on a cold machine that takes a while.
       timeout: 240_000,
       reuseExistingServer: !process.env.CI,

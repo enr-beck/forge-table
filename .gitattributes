@@ -1,0 +1,4 @@
+# Shell scripts must keep LF line endings, also in Windows checkouts.
+*.sh text eol=lf
+# Generated protocol fixtures are compared byte for byte with the generator output (LF).
+packages/protocol/fixtures/*.json text eol=lf

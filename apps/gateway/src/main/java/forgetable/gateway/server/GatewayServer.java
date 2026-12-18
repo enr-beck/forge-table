@@ -1,6 +1,7 @@
 package forgetable.gateway.server;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -18,7 +19,8 @@ import io.javalin.http.staticfiles.Location;
 import io.javalin.websocket.WsContext;
 
 /**
- * HTTP + WebSocket server. Serves the test console at / and the game protocol at /ws.
+ * HTTP + WebSocket server. Serves the built web client at /, the test console at /console/
+ * and the game protocol at /ws.
  * Checks here: allowed Origin, rate limit, message size, valid JSON, heartbeat timeout.
  * Everything else is passed to the connection's Session.
  */
@@ -38,7 +40,18 @@ public final class GatewayServer {
 
     /** Starts the server and returns the actual port (useful with port 0 = any free port). */
     public int start(String host, int port) {
-        app = Javalin.create(config -> config.staticFiles.add("/public", Location.CLASSPATH));
+        app = Javalin.create(config -> {
+            // Test console, packed into the jar (src/main/resources/public/console/).
+            config.staticFiles.add("/public", Location.CLASSPATH);
+            // Built web client from a folder on disk (EXTERNAL = file system, not the jar). One port for
+            // page and WebSocket means one origin and one tunnel when friends play from outside.
+            if (Files.isDirectory(settings.webDir())) {
+                config.staticFiles.add(settings.webDir().toString(), Location.EXTERNAL);
+            } else {
+                System.out.printf("No web client at %s (FT_WEB_DIR); only the test console is served."
+                        + " Build it with: npm run build -w @forge-table/web%n", settings.webDir());
+            }
+        });
         app.ws("/ws", ws -> {
             ws.onConnect(ctx -> {
                 String origin = ctx.header("Origin");

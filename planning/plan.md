@@ -26,7 +26,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 003 | [phase-003-gateway.md](phase-003-gateway.md) | Gateway: `IGuiGame` over WebSocket; one human vs AI, driven only via JSON (test console) | done |
 | 004 | [phase-004-web-client.md](phase-004-web-client.md) | Minimal React client: hand, battlefield, stack, life, prompt with OK/Cancel, choice dialogs | done |
 | 005 | [phase-005-rooms.md](phase-005-rooms.md) | Human vs human: lobby with room code, deck import as text list, reconnect, Playwright smoke test | done |
-| 006 | – | Hosting: friends play remotely (see *Hosting* below) | open |
+| 006 | [phase-006-hosting.md](phase-006-hosting.md) | Hosting: friends play remotely through a Cloudflare Quick Tunnel on the owner's machine | in progress |
 | 007+ | – | Polish: target arrows, combat damage UI, mana payment, timers, Commander with more players | open |
 
 Phase files from 005 on are created when the phase starts.

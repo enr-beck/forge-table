@@ -9,7 +9,7 @@ forge-table is meant for private groups of friends, not as a public service.
 
 | Path | What |
 |---|---|
-| `apps/gateway` | Java 17 / Maven. Embeds Forge and translates its GUI interface to JSON over WebSocket (`/ws`); serves a test console at `/`. |
+| `apps/gateway` | Java 17 / Maven. Embeds Forge and translates its GUI interface to JSON over WebSocket (`/ws`); serves the built web client at `/` and a test console at `/console/`. |
 | `apps/web` | React + Vite + TypeScript client. |
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule. |
@@ -39,7 +39,7 @@ mvn -q compile exec:exec@sim
 # other decks:
 mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
 
-# 4. Gateway: then open http://localhost:8080 (test console), press Connect,
+# 4. Gateway: then open http://localhost:8080/console/ (test console), press Connect,
 #    then send createRoom (AI), setDeck (red), setReady
 mvn -q compile exec:exec@gateway
 
@@ -75,7 +75,7 @@ Then open **http://localhost:5173** (use `localhost`, not `127.0.0.1`: the gatew
 
 To try it alone, open the second player in a second browser window or tab: each tab keeps its own seat.
 
-Friends on other computers need to reach your gateway and web client; hosting is planned for phase 006 (see `planning/plan.md`). In a LAN, start the gateway with `FT_HOST=0.0.0.0`, start the web client with `npm run dev -w @forge-table/web -- --host`, add the web client's address (e.g. `http://192.168.1.20:5173`) to `FT_ALLOWED_ORIGINS`, and point `VITE_GATEWAY_URL` at your machine (see below).
+Friends on other computers: see **Host a game for friends** below.
 
 **Lost connection:** the client reconnects by itself and takes its seat back (state, prompt and open questions come back). During a game the seat is kept for `FT_RECONNECT_GRACE_SECONDS` (default 120 s); if the player is not back by then, Forge concedes for them. Reloading the page also keeps the seat.
 
@@ -87,7 +87,7 @@ How to play:
 - *Undo* takes back what Forge allows to undo (e.g. tapping a land); *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 
-The web client reads `VITE_GATEWAY_URL` (default `ws://localhost:8080/ws`) and `VITE_PING_INTERVAL_MS` (default 15000); see `apps/web/.env.example`. To use a different gateway, e.g.:
+The web client connects to `/ws` on the host it was loaded from (`wss://` on https). The Vite dev server forwards `/ws` to the gateway on `127.0.0.1:8080`. `VITE_GATEWAY_URL` overrides this, `VITE_PING_INTERVAL_MS` sets the ping interval (default 15000); see `apps/web/.env.example`. To use a different gateway, e.g.:
 
 ```bash
 cd forge-table
@@ -95,6 +95,24 @@ VITE_GATEWAY_URL=ws://192.168.1.20:8080/ws npm run dev -w @forge-table/web
 ```
 
 (and add the client's origin to the gateway's `FT_ALLOWED_ORIGINS`).
+
+## Host a game for friends
+
+Your friends play in their browser from home; your computer runs Forge. A free [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-tunnel/) makes it reachable: no account, no router settings, your machine is not opened to the network (the gateway keeps listening on `127.0.0.1`).
+
+Once: install [`cloudflared`](https://developers.cloudflare.com/cloudflare-tunnel/downloads/), and run `./scripts/build-forge.sh` (see above). Then, in Git Bash with `npm`, `mvn`, JDK 17 and `cloudflared` on `PATH`:
+
+```bash
+cd forge-table
+./scripts/host.sh
+```
+
+The script builds the web client and the gateway, opens the tunnel, starts the gateway (it now also serves the web client, page and WebSocket on port 8080) and prints an address like `https://some-random-words.trycloudflare.com`. Send it to your friends; you play at the same address or at http://localhost:8080. Create a room and send the invite code as well.
+
+- The address is new on **every** start.
+- Your computer must stay on and the script running while you play. **Ctrl+C** stops tunnel and gateway.
+- Anyone with the address reaches the start page, but only someone with the invite code gets into your room.
+- A new address needs a few minutes (so far 2 to 7) before it works. The script prints it at once and then reports **"reachable now"**; until then the browser shows "not found".
 
 ## Configuration
 

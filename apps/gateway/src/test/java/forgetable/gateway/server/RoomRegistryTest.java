@@ -33,7 +33,7 @@ class RoomRegistryTest {
 
     private RoomRegistry registry(int maxRooms) {
         registry = new RoomRegistry(new GatewaySettings(List.of(), 65536, 20, 40, 45, 900, 120, maxRooms, 1800, 300,
-                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize()));
+                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(), Path.of("no-web-dir")));
         return registry;
     }
 

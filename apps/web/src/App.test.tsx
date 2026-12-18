@@ -86,7 +86,8 @@ function startVsAi(socket: FakeSocket) {
 describe("App", () => {
   it("connects to the default gateway URL and shows the status", () => {
     const { current } = setup();
-    expect(current().url).toBe("ws://localhost:8080/ws");
+    // Default: /ws on the page's own host (jsdom serves the page from http://localhost:3000).
+    expect(current().url).toBe(`ws://${window.location.host}/ws`);
     expect(screen.getByRole("status").textContent).toBe("Verbinde mit dem Gateway …");
     current().open();
     expect(screen.getByRole("status").textContent).toBe("Verbunden");

@@ -34,7 +34,8 @@ final class GameHarness {
     /** Settings for tests: same as production defaults, but with the given reconnect grace period. */
     static GatewaySettings settings(int graceSeconds) {
         return new GatewaySettings(List.of(TestClient.ORIGIN), 65536, 200, 400, 45, 900, graceSeconds,
-                20, 1800, 300, Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize());
+                20, 1800, 300, Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                Path.of("no-web-dir"));
     }
 
     static GatewayServer startServer(GatewaySettings settings) {

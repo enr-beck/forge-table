@@ -17,7 +17,7 @@ public final class GatewayMain {
 
         GatewayServer server = new GatewayServer(GatewaySettings.fromConfig());
         int port = server.start(Config.host(), Config.port());
-        System.out.printf("forge-table gateway listening on http://%s:%d (test console: /, WebSocket: /ws)%n",
+        System.out.printf("forge-table gateway listening on http://%s:%d (web client: /, test console: /console/, WebSocket: /ws)%n",
                 Config.host(), port);
     }
 }

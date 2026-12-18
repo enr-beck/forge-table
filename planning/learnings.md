@@ -56,3 +56,12 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Behaviour difference 2.0.16 vs. master (Dec 2026):** `ProtocolGuiGame.setGameView` sends the view immediately, and `HostedMatch` calls it before `setOriginalGameController`. So the GUI has no current player yet; the gateway skips that push (`JsonGuiRemote`: no `state` while `projector.you()` is null).
 - **Always `mvn -q clean test` after changing `forge.version`.** Without `clean`, Maven reused classes compiled against the old Forge, so local tests passed while CI failed to compile (`ProtocolMethod.confirmWithCards`/`showPlanarDiceResult` exist only after 2.0.16).
 - **Check `ProtocolMethod` signatures, not only names:** the gateway reads arguments from `Object[]`, so a changed parameter list compiles but breaks at run time. Compare with `diff <(git -C vendor/forge show OLD:forge-gui/src/main/java/forge/gamemodes/net/ProtocolMethod.java | grep -E "^\s+[a-zA-Z]+\s*\(Mode") <(grep -E "^\s+[a-zA-Z]+\s*\(Mode" vendor/forge/forge-gui/src/main/java/forge/gamemodes/net/ProtocolMethod.java)`.
+
+## 2026-12-18 · Cloudflare Quick Tunnel: new address is "not found" at first
+- **Problem:** right after `cloudflared` prints `https://….trycloudflare.com`, `curl` reports `Could not resolve host`, although the tunnel is registered.
+- **Cause:** the new name appears in public DNS only after a while: between 2–3 and about 7 minutes in three tries (Google, Cloudflare and Quad9 resolvers all answered NXDOMAIN before), possibly slower after several tunnels in a row. Negative answers for `trycloudflare.com` are cached only 60 s (SOA), so an early lookup does no lasting harm.
+- **Workaround:** `scripts/host.sh` prints the address at once and then checks for up to 10 minutes (DNS-over-HTTPS, `curl --doh-url https://cloudflare-dns.com/dns-query`, independent of local caches) and reports "reachable now". To test a tunnel before local DNS knows it: `curl --resolve <host>:443:<ip>` with an IP from `nslookup <host> 8.8.8.8`.
+- `cloudflared` logs `ERR Failed to initialize DNS local resolver … i/o timeout` on this machine; harmless, the tunnel works.
+
+## 2026-12-18 · Background Bash ignores SIGINT
+- `kill -INT` to a script started with `&` does nothing: non-interactive bash ignores SIGINT for background jobs. To test the cleanup of `scripts/host.sh`, send `kill -TERM`; Ctrl+C in a real terminal works.

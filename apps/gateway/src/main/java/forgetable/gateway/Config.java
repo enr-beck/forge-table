@@ -58,6 +58,14 @@ public final class Config {
         return Path.of(env("FT_AI_DECK", "../../decks/green-stompy.txt")).toAbsolutePath().normalize();
     }
 
+    /**
+     * Built web client (output of npm run build -w @forge-table/web), served at /.
+     * Relative paths resolve against the working directory (apps/gateway).
+     */
+    public static Path webDir() {
+        return Path.of(env("FT_WEB_DIR", "../web/dist")).toAbsolutePath().normalize();
+    }
+
     // ------------------------------------------------------------------ rooms (phase 005)
 
     /** How long a disconnected player's seat is kept during a game before Forge concedes for them. */
