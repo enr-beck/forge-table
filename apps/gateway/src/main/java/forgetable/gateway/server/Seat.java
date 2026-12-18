@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledFuture;
@@ -16,7 +17,9 @@ import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
 import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.net.ProtocolGuiGame;
+import forge.gui.FThreads;
 import forge.interfaces.IGameController;
+import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.JsonGuiRemote;
 import forgetable.gateway.protocol.ClientAction;
 import forgetable.gateway.protocol.ReplyValue;
@@ -59,6 +62,7 @@ final class Seat {
     private JsonGuiRemote remote;
     private ProtocolGuiGame gui;
     private ExecutorService actions;
+    private final InputGate inputGate = new InputGate();
 
     Seat(Room room, int index, String kind) {
         this.room = room;
@@ -96,7 +100,14 @@ final class Seat {
      */
     ProtocolGuiGame createGui(Duration replyTimeout) {
         remote = new JsonGuiRemote(this::deliver, replyTimeout);
-        gui = new ProtocolGuiGame(remote);
+        // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with one method replaced.
+        // Forge's game thread parks in awaitInput; the gate keeps clicks out until it is parked.
+        gui = new ProtocolGuiGame(remote) {
+            @Override
+            public void awaitInput(CountDownLatch done) throws InterruptedException {
+                inputGate.awaitInput(done);
+            }
+        };
         remote.attach(gui);
         actions = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "seat-actions-" + room.code + "-" + index);
@@ -209,7 +220,45 @@ final class Seat {
 
     // ------------------------------------------------------------------ actions (action thread)
 
+    /**
+     * Clicks wait for Forge's prompt; yield settings run at once but may end an open prompt.
+     * Both go through the input gate so they never walk the game graph together with Forge's
+     * game thread or GUI thread (see InputGate).
+     */
     private void runAction(ClientAction action) {
+        Runnable afterGuiThread = () -> {
+            // Before parking, the game thread queued the prompt's display on the GUI thread
+            // (InputProxy → invokeInEdtLater), and that display walks the game graph too.
+            // An empty task on the GUI thread returns once everything queued before it is done.
+            FThreads.invokeInEdtAndWait(() -> { });
+            dispatch(action);
+        };
+        if (answersPrompt(action)) {
+            try {
+                inputGate.runWhenAwaitingInput(afterGuiThread);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt(); // room shut down while the click waited
+            }
+        } else if (action instanceof ClientAction.SetPhaseStops
+                || action instanceof ClientAction.PassUntilEndOfTurn) {
+            inputGate.runWithoutWaiting(afterGuiThread);
+        } else {
+            dispatch(action);
+        }
+    }
+
+    /** Clicks that answer Forge's current input; they go through the input gate. */
+    private static boolean answersPrompt(ClientAction action) {
+        return action instanceof ClientAction.SelectCard
+                || action instanceof ClientAction.SelectPlayer
+                || action instanceof ClientAction.SelectStackItem
+                || action instanceof ClientAction.Ok
+                || action instanceof ClientAction.Cancel
+                || action instanceof ClientAction.UseMana
+                || action instanceof ClientAction.Undo;
+    }
+
+    private void dispatch(ClientAction action) {
         IGameController controller = gui.getGameController();
         if (controller == null) {
             send(new ServerMessage.ProtocolError("no_game", "No game is running."));
@@ -261,6 +310,9 @@ final class Seat {
                 }
             }
         } catch (RuntimeException e) {
+            // The client only gets the short text; the full stack trace goes to the server log.
+            System.err.println("action " + action + " failed:");
+            e.printStackTrace();
             send(new ServerMessage.ProtocolError("action_failed", e.toString()));
         }
     }

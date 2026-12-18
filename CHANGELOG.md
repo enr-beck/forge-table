@@ -43,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The web client's own *Undo* button. It duplicated Forge's second button, which reads *Undo (n)* exactly when Forge can undo (priority, undoable last action); at any other time the own button did nothing. The protocol action `undo` stays.
 
 ### Fixed
+- A click that came right after a prompt appeared could fail with `ConcurrentModificationException` and leave the game waiting: Forge's game thread, its GUI thread and the gateway's click thread could prepare the state for the browser at the same time. Clicks now wait until the prompt is fully shown, and Forge continues only after the click is handled. On `action_failed` the gateway now prints the stack trace to its log.
 - Forge stopped in every phase of every turn and waited for *OK* (up to 13 clicks per turn): the gateway never told Forge which phases to skip. Now the phase stops above apply.
 - Badges on cards (attacking, blocking, tapped, summoning sick, damage, counters) covered a line of card text; they now sit in their own strip at the bottom edge of the card, shown only when there is a badge.
 - Each land needed one and each spell two needless "choose ability" dialogs: a single ability is now chosen at once, like Forge's desktop client.
