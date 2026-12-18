@@ -33,6 +33,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `PROTOCOL_VERSION` is 4 (was 3 in phase 005). `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
 - *New game* in the web client leaves the room instead of opening a new connection; a dropped connection no longer ends the game.
 
+### Removed
+- The web client's own *Undo* button. It duplicated Forge's second button, which reads *Undo (n)* exactly when Forge can undo (priority, undoable last action); at any other time the own button did nothing. The protocol action `undo` stays.
+
 ### Fixed
 - Each land needed one and each spell two needless "choose ability" dialogs: a single ability is now chosen at once, like Forge's desktop client.
 - A reveal (Forge's `getChoices` with min/max -1) was sent as an unanswerable choice and hung the game until the reply timeout; it is now sent as min 0 / max 0.

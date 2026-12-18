@@ -4,7 +4,7 @@ import type { ButtonsState, PromptState } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { ManaText } from "./ManaCost.tsx";
 
-/** Forge's prompt text with its two buttons (labels, enabled and focus from Forge), plus undo/concede. */
+/** Forge's prompt text with its two buttons (labels, enabled and focus from Forge), plus concede. Undo is Forge's own second button ("Undo (n)") while it can undo. */
 export function PromptBar({
   prompt,
   buttons,
@@ -56,9 +56,6 @@ export function PromptBar({
         )}
       </div>
       <div className="prompt-bar__extra">
-        <button type="button" className="button" onClick={() => onAction({ kind: "undo" })}>
-          {t("actions.undo")}
-        </button>
         <button type="button" className="button button--danger" onClick={onConcede}>
           {t("actions.concede")}
         </button>

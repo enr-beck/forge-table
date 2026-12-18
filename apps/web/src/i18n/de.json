@@ -69,7 +69,6 @@
   "prompt.waiting": "Warten …",
   "prompt.ok": "OK",
   "prompt.cancel": "Abbrechen",
-  "actions.undo": "Rückgängig",
   "actions.concede": "Aufgeben",
   "concede.title": "Partie aufgeben?",
   "concede.text": "Dein Gegner gewinnt sofort.",

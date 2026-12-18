@@ -69,7 +69,6 @@
   "prompt.waiting": "Waiting …",
   "prompt.ok": "OK",
   "prompt.cancel": "Cancel",
-  "actions.undo": "Undo",
   "actions.concede": "Concede",
   "concede.title": "Concede the game?",
   "concede.text": "Your opponent wins immediately.",

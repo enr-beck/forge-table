@@ -84,7 +84,7 @@ How to play:
 - Click cards to play them, attack, block, pick targets or discard; click a player's name badge to target that player. The client sends every click to Forge, which decides what it means.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Questions (mulligan, choices, numbers, ordering, damage split) open as dialogs.
-- *Undo* takes back what Forge allows to undo (e.g. tapping a land); *Concede* asks first.
+- When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 
 What the colours mean (all of it comes from Forge; the client only shows it):

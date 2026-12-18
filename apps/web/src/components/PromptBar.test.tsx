@@ -45,10 +45,13 @@ describe("PromptBar", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDefined();
   });
 
-  it("undo sends an action, concede asks first", () => {
+  it("has no own undo button (Forge labels its second button Undo when it can undo)", () => {
+    setup({ ...buttons, cancelLabel: "Undo (1)", cancelEnabled: true });
+    expect(screen.getAllByRole("button", { name: /undo/i })).toHaveLength(1);
+  });
+
+  it("concede asks first", () => {
     const { onAction, onConcede } = setup();
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(onAction).toHaveBeenCalledWith({ kind: "undo" });
     fireEvent.click(screen.getByRole("button", { name: "Concede" }));
     expect(onConcede).toHaveBeenCalled();
     expect(onAction).not.toHaveBeenCalledWith({ kind: "concede" });
