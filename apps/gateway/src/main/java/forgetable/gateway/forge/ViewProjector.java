@@ -138,6 +138,8 @@ public final class ViewProjector {
         }
         CardStateView s = c.getCurrentState();
         boolean creature = s.getType() != null && s.getType().isCreature();
+        // Forge fills Loyalty with "0" for every permanent on the battlefield; only planeswalkers have one.
+        boolean planeswalker = s.getType() != null && s.getType().isPlaneswalker();
         return new CardState(
                 c.getId(),
                 false,
@@ -150,7 +152,7 @@ public final class ViewProjector {
                 s.getOracleText(),
                 creature ? s.getPower() : null,
                 creature ? s.getToughness() : null,
-                s.getLoyalty(),
+                planeswalker ? s.getLoyalty() : null,
                 s.getSetCode(),
                 c.isTapped(),
                 c.isFaceDown(),

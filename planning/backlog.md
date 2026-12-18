@@ -8,6 +8,8 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 **A. At the table (web client)**
 - [ ] **Card images** (plan, phase 004): images from the Scryfall API, cached, following its usage guidelines (rate limit, user agent). Also solves the awkward rotated text of tapped cards (phase 004).
+- [ ] **Two *Undo* buttons** (phase 007): with a spell on the stack Forge labels its second button *Undo*, next to our own *Undo*. Option: hide ours while Forge offers one – but only if that does not need guessing from the label text.
+- [ ] **Combat badge covers card text** (phase 007): the *Attacking*/*Blocking* badge sits over a line of oracle text; move it to the card edge.
 - [ ] **Readable counter names** (phase 004): Forge sends `P1P1 ×1`; show `+1/+1` etc. via UI translations, no rules logic.
 - [ ] **Timers / chess clock** (plan, phase 007 out of scope): optional time limit per player.
 - [ ] **Spectators** (plan): join a room read-only; needs its own hidden-info view (no hand of either player).

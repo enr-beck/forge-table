@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Combat, targets and mana payment at the table (phase 007): the web client marks the cards and players Forge accepts a click on, the cards playable now, and during payment the usable mana sources and what *Auto* would tap. Arrows show stack targets, targets being picked, attackers and blockers; attacking/blocking cards get a badge. The cost being paid is shown with mana symbols; the damage split dialog shows its source card; reveals (nothing to choose) show the cards with only OK.
+- Protocol version 4: server message `selection` (Forge's `setSelection`, resent on resume), `GameState.combat`, `StackItemState.targets`, `EntityRef` kind `"stack"`, client action `selectStackItem`. The gateway switches on Forge's highlight preferences (actionable cards, auto-tap preview) in memory.
+- Gateway test game with an active bot that plays cards, targets, pays and attacks; tests fail after 5 s without a server message and print Forge's thread stacks.
 - Hosting (phase 006): `scripts/host.sh` lets friends play from home through a Cloudflare Quick Tunnel to the owner's machine. It builds everything, opens the tunnel, starts the gateway with the tunnel address as allowed origin, prints the address and reports when it is reachable; Ctrl+C stops tunnel and gateway.
 - The gateway serves the built web client at `/` (setting `FT_WEB_DIR`, default `../web/dist`), so page and WebSocket share one port and origin.
 - Rooms (phase 005): play a friend in the browser. Create a room, share the six-character invite code, the friend joins; both check their deck in the lobby and get ready. The game against the AI runs through a room too.
@@ -27,10 +30,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The test console moved from `/` to `/console/`.
 - The web client connects to `/ws` on its own host by default (`wss://` on https); the Vite dev server forwards `/ws` to the gateway. `VITE_GATEWAY_URL` is only an override now.
 - Forge is pinned to its latest release tag `forge-2.0.16` instead of a `master` commit (`forge.version` 2.0.16). `scripts/build-forge.sh` reads the version from the tagged POM. The gateway sends no `state` before Forge has assigned the seat its player (Forge 2.0.16 pushes the game view once earlier). Requests that only exist after 2.0.16 (`confirmWithCards`, planar dice result) are no longer mapped.
-- `PROTOCOL_VERSION` is 3. `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
+- `PROTOCOL_VERSION` is 4 (was 3 in phase 005). `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
 - *New game* in the web client leaves the room instead of opening a new connection; a dropped connection no longer ends the game.
 
 ### Fixed
+- Each land needed one and each spell two needless "choose ability" dialogs: a single ability is now chosen at once, like Forge's desktop client.
+- A reveal (Forge's `getChoices` with min/max -1) was sent as an unanswerable choice and hung the game until the reply timeout; it is now sent as min 0 / max 0.
+- Every permanent showed "Loyalty 0": Forge fills loyalty for all cards on the battlefield; the gateway now sends it only for planeswalkers.
 - A message sent to a WebSocket that had just dropped could throw a checked `IOException` (from Javalin) into Forge's game thread and end the game.
 - Run the AI-vs-AI simulation with `mvn exec:exec@sim` (was `exec:exec`).
 - Project documentation and planning are English only.

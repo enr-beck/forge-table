@@ -87,6 +87,13 @@ How to play:
 - *Undo* takes back what Forge allows to undo (e.g. tapping a land); *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 
+What the colours mean (all of it comes from Forge; the client only shows it):
+- **Green frame:** a card you can play or use right now. While paying mana: the mana sources you can tap; **light green** = what *Auto* would tap.
+- **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
+- **Pink frame:** chosen so far (targets picked, the player being attacked).
+- **Arrows:** orange = a spell or ability on the stack and its targets; pink = targets picked while casting; red = attacker → defender; blue = blocker → attacker. Attacking and blocking cards carry a badge.
+- While paying, the bottom bar shows the cost with mana symbols.
+
 The web client connects to `/ws` on the host it was loaded from (`wss://` on https). The Vite dev server forwards `/ws` to the gateway on `127.0.0.1:8080`. `VITE_GATEWAY_URL` overrides this, `VITE_PING_INTERVAL_MS` sets the ping interval (default 15000); see `apps/web/.env.example`. To use a different gateway, e.g.:
 
 ```bash

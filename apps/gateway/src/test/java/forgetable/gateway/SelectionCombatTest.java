@@ -97,6 +97,26 @@ class SelectionCombatTest {
         }
     }
 
+    /** Forge fills Loyalty with "0" for every permanent; the gateway sends it only for planeswalkers. */
+    @Test
+    void loyaltyOnlyForPlaneswalkers() throws Exception {
+        GameHarness.Transcript t = GameHarness.playVsAiActive();
+        for (JsonNode m : t.ofType("state")) {
+            assertLoyaltyOnlyForPlaneswalkers(m.path("state"));
+        }
+    }
+
+    private static void assertLoyaltyOnlyForPlaneswalkers(JsonNode node) {
+        if (node.isObject()) {
+            if (node.has("zone") && node.has("loyalty") && !node.path("loyalty").isNull()) {
+                assertTrue(node.path("type").asText().contains("Planeswalker"), "loyalty on a non-planeswalker: " + node);
+            }
+            node.elements().forEachRemaining(SelectionCombatTest::assertLoyaltyOnlyForPlaneswalkers);
+        } else if (node.isArray()) {
+            node.elements().forEachRemaining(SelectionCombatTest::assertLoyaltyOnlyForPlaneswalkers);
+        }
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private static void assertRefsKnown(GameHarness.Transcript t) {
