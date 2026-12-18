@@ -30,9 +30,9 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 - [x] Web: phase stop panel in the side bar, *Pass until end of turn* button
 - [ ] Web: auto-pay while paying mana – Forge already offers an *Auto* prompt button (see learnings, "Forge race with instant clicks"); only make it more prominent if needed
 - [x] Web: drag spell onto target card/player; tests
-- [ ] Texts in `i18n/de.json` and `en.json`, colours via `theme.css`
+- [x] Texts in `i18n/de.json` and `en.json`, colours via `theme.css`
 - [ ] Playwright smoke test still green
-- [ ] Version, `CHANGELOG.md`, README (how to play: drag & drop, auto-pass)
+- [x] Version (stays 0.1.0, unreleased), `CHANGELOG.md`, README (how to play: drag & drop, menu at the card, stops, pass until end of turn)
 
 ## Status log
 - 2026-12-18: Phase created. Forge hooks found by grep: `AbstractGuiGame.applyYieldUpdate(YieldUpdate)` (`ClearMarker`, `StackYield`, `SetAutoPassUntilEndOfTurn`, `SetMarker`), `IGuiGame.isUiSetToSkipPhase`.
@@ -41,6 +41,7 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 - 2026-12-18: **Phase stops and pass until end of turn.** Found: the gateway never set Forge's skip-phase state, so Forge stopped in every phase (up to 13 OK clicks per turn). Protocol 5 → 6 (`setPhaseStops`, `passUntilEndOfTurn`, `PHASES`). Gateway: `Seat` → `IGameController.sendYieldUpdate` (`SkipPhase` per phase and player, `SetAutoPassUntilEndOfTurn`); unknown phase → `invalid_phase`. Web: `game/phaseStops.ts` (default, storage, toggle), `PhaseStopsPanel` (side bar, current phase and whose turn highlighted), pass button in `PromptBar`. New `PhaseStopsTest` (vs AI, transcripts `target/phase-stops-*-transcript.jsonl`): with stops in own main phases, from turn 3 Forge stopped only in own *Main phase* with empty stack and in the AI's turn only with something on the stack; after `passUntilEndOfTurn` no further stop in that turn. `TestClient.holdAtPrompt` added (switches autoPlay off at a matching prompt, so a test can act there before the bot clicks OK). Gateway: `PhaseStopsTest`, `ProtocolContractTest`, `HiddenInfoTest` green; web 104/104, typecheck clean; Playwright smoke test green.
 - 2026-12-18: **Drag to target.** Drag state moved from `PlayerArea` to `GameTable` (`DragPlay` in `game/dragPlay.ts`), so cards and avatars on both halves are drop targets; new hook `components/useDropZone.ts` (innermost target wins, hover class `card--drop-hover` / `avatar--drop-hover`). Dropping on a card/player sends `selectCard` for the spell and keeps a `PendingTarget`; `resolvePendingTarget` (pure, unit-tested) decides on each new Forge selection. Tests: `dragPlay.test.ts` (waits on priority/payment, sends card/player, forgets otherwise or after 10 s), GameTable (bolt on bears → `selectCard 101` then `selectCard 203`; bolt on AI avatar → `selectPlayer 2`). Web 109/109, typecheck clean. No protocol change. Not yet tried in a real browser against Forge.
 - 2026-12-18: Side task (web only, no protocol change): sample deck dropdown on the start page for the player and the AI deck, fed by `import.meta.glob` over `decks/*.txt` (`apps/web/src/decks/sampleDecks.ts` + Vitest test). Backlog item *Deck management* stays open (saving own decks).
+- 2026-12-18: **Docs.** CHANGELOG (Added: drag & drop, menu at the card, stops, pass button, protocol 6, new gateway tests; Fixed: Forge stopped in every phase), README *How to play*. Version stays 0.1.0 (nothing released yet).
 
 ## Open items
 - Browser check of the menu: while it is open there is no backdrop, so the table stays clickable – check that a click elsewhere while Forge waits for the choice does no harm (Forge blocks in `getAbilityToPlay`).

@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Start page: a *sample deck* dropdown above your deck list and above the AI deck list offers every `decks/*.txt` file. Picking one replaces the list, which stays editable; the browser still remembers your last deck.
+- Fewer clicks at the table (phase 008): drag a playable hand card onto your battlefield to play it, or onto a card or a player to play it with that target (sent only if Forge then offers exactly that target, otherwise Forge's normal target prompt stays). Clicking still works everywhere.
+- When Forge asks which ability of a card to play (land or cycling, MDFC side, adventure …), the options open as a small menu right at the card instead of a dialog.
+- Phase stops: a panel in the side bar sets where Forge stops for you with an empty stack, per phase for your turn and the opponent's. Default: your own main phases only; stored in the browser. Forge still stops whenever you must decide something or the stack is not empty. New button *Pass until end of turn*.
+- Protocol version 6: `ChooseRequest.sourceId` (the card an ability choice is about), client actions `setPhaseStops` and `passUntilEndOfTurn`, list `PHASES`. The gateway forwards stops and passing to Forge's yield system (`YieldUpdate.SkipPhase`, `SetAutoPassUntilEndOfTurn`).
+- Gateway tests `AbilityChoiceTest` and `PhaseStopsTest` (games against the AI, transcripts in `apps/gateway/target/`).
 - Combat, targets and mana payment at the table (phase 007): the web client marks the cards and players Forge accepts a click on, the cards playable now, and during payment the usable mana sources and what *Auto* would tap. Arrows show stack targets, targets being picked, attackers and blockers; attacking/blocking cards get a badge. The cost being paid is shown with mana symbols; the damage split dialog shows its source card; reveals (nothing to choose) show the cards with only OK.
 - Protocol version 4: server message `selection` (Forge's `setSelection`, resent on resume), `GameState.combat`, `StackItemState.targets`, `EntityRef` kind `"stack"`, client action `selectStackItem`. The gateway switches on Forge's highlight preferences (actionable cards, auto-tap preview) in memory.
 - Gateway test game with an active bot that plays cards, targets, pays and attacks; tests fail after 5 s without a server message and print Forge's thread stacks.
@@ -31,13 +36,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The test console moved from `/` to `/console/`.
 - The web client connects to `/ws` on its own host by default (`wss://` on https); the Vite dev server forwards `/ws` to the gateway. `VITE_GATEWAY_URL` is only an override now.
 - Forge is pinned to its latest release tag `forge-2.0.16` instead of a `master` commit (`forge.version` 2.0.16). `scripts/build-forge.sh` reads the version from the tagged POM. The gateway sends no `state` before Forge has assigned the seat its player (Forge 2.0.16 pushes the game view once earlier). Requests that only exist after 2.0.16 (`confirmWithCards`, planar dice result) are no longer mapped.
-- `PROTOCOL_VERSION` is 4 (was 3 in phase 005). `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
+- `PROTOCOL_VERSION` is 6 (was 3 in phase 005, 4 in phase 007). `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
 - *New game* in the web client leaves the room instead of opening a new connection; a dropped connection no longer ends the game.
 
 ### Removed
 - The web client's own *Undo* button. It duplicated Forge's second button, which reads *Undo (n)* exactly when Forge can undo (priority, undoable last action); at any other time the own button did nothing. The protocol action `undo` stays.
 
 ### Fixed
+- Forge stopped in every phase of every turn and waited for *OK* (up to 13 clicks per turn): the gateway never told Forge which phases to skip. Now the phase stops above apply.
 - Badges on cards (attacking, blocking, tapped, summoning sick, damage, counters) covered a line of card text; they now sit in their own strip at the bottom edge of the card, shown only when there is a badge.
 - Each land needed one and each spell two needless "choose ability" dialogs: a single ability is now chosen at once, like Forge's desktop client.
 - A reveal (Forge's `getChoices` with min/max -1) was sent as an unanswerable choice and hung the game until the reply timeout; it is now sent as min 0 / max 0.
