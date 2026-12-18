@@ -26,6 +26,8 @@ interface CardProps {
   readonly mark?: CardMark | null;
   /** Attacking or blocking, from Forge's combat view. */
   readonly combatRole?: CombatRole | null;
+  /** Set = the card can be dragged (native HTML drag & drop); called when a drag starts and ends. */
+  readonly drag?: { readonly onStart: (card: CardState) => void; readonly onEnd: () => void } | undefined;
 }
 
 /** One card: frame, tapped rotation, overlays and click handling. The face is a text or (later) image face. */
@@ -37,6 +39,7 @@ export function Card({
   compact = false,
   mark = null,
   combatRole = null,
+  drag,
 }: CardProps) {
   const t = useT();
   const classes = [
@@ -49,6 +52,7 @@ export function Card({
     onClick ? "card--clickable" : "",
     mark ? `card--mark-${mark}` : "",
     combatRole ? `card--${combatRole}` : "",
+    drag ? "card--draggable" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -87,6 +91,17 @@ export function Card({
         data-ref={`card:${card.id}`}
         data-mark={mark ?? undefined}
         onClick={() => onClick(card)}
+        draggable={drag ? true : undefined}
+        onDragStart={
+          drag &&
+          ((e) => {
+            // Firefox starts a drag only with data set; the id itself is kept by the caller.
+            e.dataTransfer.setData("text/plain", String(card.id));
+            e.dataTransfer.effectAllowed = "move";
+            drag.onStart(card);
+          })
+        }
+        onDragEnd={drag && (() => drag.onEnd())}
       >
         {content}
       </button>

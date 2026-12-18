@@ -139,3 +139,50 @@ describe("GameTable with Forge's selection and combat", () => {
     }
   });
 });
+
+describe("GameTable drag & drop", () => {
+  const playable = { cardIds: [], min: 0, max: 0, targets: [], chosen: [], actionableIds: [101], autoTapIds: [] };
+
+  function setupDrag(selection: typeof playable | null) {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const view = renderIn(
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} onConcede={() => {}} />,
+    );
+    const battlefields = view.container.querySelectorAll(".player-area--you .battlefield");
+    const bolt = view.container.querySelector('.player-area--you .hand [data-card-id="101"]');
+    return { onAction, view, bolt: bolt!, battlefield: battlefields[0]! };
+  }
+
+  // jsdom has no DataTransfer: a minimal stand-in.
+  const dataTransfer = () => ({ setData: () => {}, getData: () => "", dropEffect: "none", effectAllowed: "all" });
+
+  it("an actionable hand card dropped on your battlefield sends selectCard", () => {
+    const { onAction, bolt, battlefield } = setupDrag(playable);
+    expect(bolt.getAttribute("draggable")).toBe("true");
+    const dt = dataTransfer();
+    fireEvent.dragStart(bolt, { dataTransfer: dt });
+    expect(battlefield.classList.contains("battlefield--drop-target")).toBe(true);
+    fireEvent.dragOver(battlefield, { dataTransfer: dt });
+    expect(battlefield.classList.contains("battlefield--drop-hover")).toBe(true);
+    fireEvent.drop(battlefield, { dataTransfer: dt });
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "selectCard", cardId: 101 });
+    expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
+  });
+
+  it("a drag that ends elsewhere sends nothing", () => {
+    const { onAction, bolt, battlefield } = setupDrag(playable);
+    fireEvent.dragStart(bolt, { dataTransfer: dataTransfer() });
+    fireEvent.dragEnd(bolt);
+    expect(onAction).not.toHaveBeenCalled();
+    expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
+  });
+
+  it("cards Forge does not mark actionable are not draggable, the opponent's battlefield is no drop zone", () => {
+    const { onAction, view, bolt } = setupDrag(null);
+    expect(bolt.hasAttribute("draggable")).toBe(false);
+    expect(view.container.querySelectorAll('[draggable="true"]')).toHaveLength(0);
+    const opponentField = view.container.querySelector(".player-area--opponent .battlefield")!;
+    fireEvent.drop(opponentField, { dataTransfer: dataTransfer() });
+    expect(onAction).not.toHaveBeenCalled();
+  });
+});

@@ -29,6 +29,40 @@ export function PlayerArea(props: PlayerAreaProps) {
   const roles = props.combatRoles ?? NO_ROLES;
   const t = useT();
   const playerMark = marks.player(player.id);
+  // Hand card being dragged. Dropping it on your battlefield = the same selectCard as a click;
+  // only cards Forge marks "actionable" can be dragged, Forge decides what happens.
+  const [dragged, setDragged] = useState<CardState | null>(null);
+  const [dropHover, setDropHover] = useState(false);
+  const endDrag = () => {
+    setDragged(null);
+    setDropHover(false);
+  };
+  const dragHandlers = { onStart: setDragged, onEnd: endDrag };
+  const dropZone =
+    isYou && dragged !== null
+      ? {
+          onDragOver: (e: React.DragEvent) => {
+            e.preventDefault(); // allows the drop
+            e.dataTransfer.dropEffect = "move";
+            setDropHover(true);
+          },
+          onDragLeave: (e: React.DragEvent) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropHover(false);
+          },
+          onDrop: (e: React.DragEvent) => {
+            e.preventDefault();
+            onSelectCard(dragged);
+            endDrag();
+          },
+        }
+      : {};
+  const battlefieldClass = [
+    "battlefield",
+    isYou && dragged !== null ? "battlefield--drop-target" : "",
+    dropHover ? "battlefield--drop-hover" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
       <header className="player-area__header">
@@ -64,7 +98,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         )}
       </header>
 
-      <div className="battlefield" aria-label={t("player.battlefield")}>
+      <div className={battlefieldClass} aria-label={t("player.battlefield")} {...dropZone}>
         {withAttachments(player.battlefield).map(({ card, attached }) => (
           <Card
             key={card.id}
@@ -87,6 +121,7 @@ export function PlayerArea(props: PlayerAreaProps) {
               highlighted={card.id === highlightCardId}
               mark={marks.card(card.id)}
               onClick={onSelectCard}
+              drag={marks.card(card.id) === "actionable" ? dragHandlers : undefined}
             />
           ))}
         </div>

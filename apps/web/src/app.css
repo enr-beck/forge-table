@@ -86,6 +86,11 @@
 
 .battlefield, .hand { display: flex; flex-wrap: wrap; gap: 0.5rem; min-height: 7rem; align-items: center; }
 .hand { border-top: 1px dashed var(--color-border); padding-top: 0.5rem; min-height: 0; }
+/* Drag & drop: actionable hand cards onto your battlefield (PlayerArea) */
+.card--draggable { cursor: grab; }
+.battlefield { border: 2px dashed transparent; border-radius: 0.4rem; transition: border-color 0.1s, background-color 0.1s; }
+.battlefield--drop-target { border-color: var(--color-mark-actionable); }
+.battlefield--drop-hover { background-color: var(--color-drop-hover); }
 
 /* Stack */
 .stack { background: var(--color-surface); border-radius: 0.4rem; padding: 0.6rem; }
