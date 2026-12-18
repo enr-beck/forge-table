@@ -14,7 +14,10 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 | `apps/gateway` | Java 17, Maven. Embeds forge-game/forge-ai/forge-gui as libraries and translates `IGuiGame` ↔ JSON (Javalin + WebSocket + Jackson). |
 | `apps/web` | React + Vite + TypeScript. |
 | `packages/protocol` | TypeScript types of all messages. Java counterpart: package `forgetable.gateway.protocol`. |
-| `vendor/forge` | Forge as a git submodule, **unmodified**. |
+| `vendor/forge` | Forge as a git submodule, **unmodified**, pinned to a release tag (`forge.version` in `apps/gateway/pom.xml`). Updating: see learnings "Pinning Forge to a release tag". |
+| `apps/web/e2e` | The Playwright smoke test. |
+| `scripts/` | `build-forge.sh`, `host.sh`. |
+| `.claude/skills/` | Project skills: `ci-watch`, `new-phase`. |
 | `planning/` | Plan, phase files, backlog, learnings. |
 | `decks/` | Sample decks as text lists. |
 
@@ -22,7 +25,8 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - Only Forge knows game rules.
 - The gateway **only translates**: no rules logic, no card logic, no own validation of moves.
 - `apps/web` **only displays**: no rules, no card logic, no deriving "what is legal". Legal is whatever Forge offers.
-- The protocol lives **only** in `packages/protocol` (TS) and `forgetable.gateway.protocol` (Java). A contract test checks both sides match. New message = both sides + test.
+- The protocol lives **only** in `packages/protocol` (TS) and `forgetable.gateway.protocol` (Java). A contract test checks both sides match. New message = both sides + fixture + test.
+- A phase that changes the protocol raises the version once on both sides (`packages/protocol/src/version.ts`, `ProtocolVersion.VALUE`); further changes within that unpushed version stay additive.
 - Patches to `vendor/forge` only if there is no other way – then with the reason in the phase file.
 
 ## 2. Hidden information
@@ -61,13 +65,16 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - Ideas without a concrete start go unnumbered into `planning/backlog.md` (open items only, grouped by topic, origin in parentheses). When a phase picks one up, move it to *Done and discarded* there with "→ Phase NNN". Read only the needed section (`grep -n`), not the whole file.
 
 ## 8. Tests
-- Gateway: JUnit 5. Web/protocol: Vitest. A single Playwright smoke test (two browser clients play up to the first turn), from phase 005.
+- Gateway: JUnit 5. Web/protocol: Vitest. A single Playwright smoke test (`apps/web/e2e/two-players.spec.ts`: two browser clients play up to the first turn).
 - New protocol message = new test.
+- Gateway game tests (`GatewayGameTest`, `RoomGameTest`, `SelectionCombatTest`) play real games with `TestClient` bots; on a stall they print Forge's thread stacks and write transcripts to `apps/gateway/target/*.jsonl`. Read those with a small `node -e` script before guessing. Run long Maven test runs in the background with output to a file.
+- Visual checks in a real browser: a temporary `apps/web/e2e/tmp-*.spec.ts` with screenshots to the scratchpad; delete it afterwards, never commit it.
 
 ## 9. Versions and documents
-- SemVer from 0.1.0, `CHANGELOG.md` (Keep a Changelog).
+- SemVer from 0.1.0, `CHANGELOG.md` (Keep a Changelog): every user-visible change, new setting or protocol version goes under `[Unreleased]` in the same commit series.
+- README: keep "Play in the browser" (how to play, colours), the commands and the troubleshooting table in step with behaviour changes.
 - Git tags only on explicit instruction.
-- Ask before pushing to `main` (and before merging into it). Phase 006 works directly on `main`, so every push needs confirmation.
+- Ask before pushing to `main` (and before merging into it). Since phase 006 work happens directly on `main`, so every push needs confirmation; after a push run `ci-watch`.
 
 ## 10. Licence and name
 - GPL-3.0 (embeds Forge).
@@ -79,7 +86,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 # Once, and after every submodule update: install Forge modules into the local Maven repo (~/.m2)
 cd <repo> && ./scripts/build-forge.sh 2>&1 | tail -40
 
-# Gateway tests
+# Gateway tests (one class: -Dtest=HiddenInfoTest; after changing forge.version always `mvn -q clean test`)
 cd <repo>/apps/gateway && mvn -q test 2>&1 | tail -40
 
 # Phase 002: AI vs AI
@@ -103,6 +110,13 @@ cd <repo> && npm install && npm run typecheck && npm test 2>&1 | tail -40
 # Playwright smoke test (starts gateway + Vite itself; once: npx playwright install chromium)
 cd <repo>/apps/web && npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail -40
 ```
+
+## Environment note (owner's Windows machine)
+Details and causes in `planning/learnings.md`; the short version:
+- Use the Bash tool (Git Bash) for the commands above. Before any Maven command: `export JAVA_HOME="/c/Program Files/BellSoft/LibericaJDK-17"; export PATH="$JAVA_HOME/bin:/c/Users/User/tools/apache-maven-3.9.16/bin:$PATH"` (Java 8 is first on `PATH` otherwise).
+- No Python: scripted changes with `node -e` or a `.mjs` file in the scratchpad.
+- Stopping `mvn exec:exec@gateway` leaves `java.exe` on port 8080: PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen | % { Stop-Process -Id $_.OwningProcess }`.
+- After `npm install`, revert `package-lock.json` if only `"peer": true` lines were dropped.
 
 ## Environment note (Claude cloud workspace)
 Maven Central is blocked there, so Java cannot be compiled in that workspace. Verify Java via CI (push to the phase branch, then run the `ci-watch` skill: `.claude/skills/ci-watch/ci-watch.sh`) and check Forge signatures with `grep`. See `planning/learnings.md`.

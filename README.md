@@ -3,7 +3,7 @@
 Play card games with your friends in the browser, using the open-source [Forge](https://github.com/Card-Forge/forge) rules engine.
 forge-table is meant for private groups of friends, not as a public service.
 
-> **Status:** early (0.1.0, phase 004). You can play a whole game against the Forge AI in the browser. Human vs human (rooms, invite codes) comes in phase 005 – see `planning/plan.md`.
+> **Status:** early (0.1.0, unreleased). You can play a whole game in the browser against the Forge AI or against a friend (rooms with invite codes, reconnect), also from other computers through a Cloudflare tunnel. Cards are shown as text, without images. Roadmap: `planning/plan.md`, ideas: `planning/backlog.md`.
 
 ## Layout
 
@@ -12,14 +12,18 @@ forge-table is meant for private groups of friends, not as a public service.
 | `apps/gateway` | Java 17 / Maven. Embeds Forge and translates its GUI interface to JSON over WebSocket (`/ws`); serves the built web client at `/` and a test console at `/console/`. |
 | `apps/web` | React + Vite + TypeScript client. |
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
-| `vendor/forge` | Forge as an unmodified git submodule. |
+| `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
 | `decks/` | Sample decks as plain-text lists. |
+| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`), `host.sh` (host a game through a tunnel). |
+| `planning/` | Plan, one file per phase, backlog, learnings (environment problems and workarounds). |
 
 ## Requirements
 
 - JDK 17 or newer (Forge targets Java 17), Maven 3.9+
 - Node.js 22+
 - Network access to Maven Central and the npm registry
+- About 3 GB free RAM while playing: the gateway loads all of Forge's card data and runs with `-Xmx2g`.
+- On Windows: run the `scripts/*.sh` and the commands below in **Git Bash**, with JDK 17 first on `PATH` (an older Java before it breaks the build; see `planning/learnings.md`).
 
 ## Getting started
 
@@ -43,11 +47,16 @@ mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/
 #    then send createRoom (AI), setDeck (red), setReady
 mvn -q compile exec:exec@gateway
 
-# 5. Web client: see "Play in the browser" below
+# 5. Web client and protocol: install, typecheck, unit tests
+cd ../..
+npm install
+npm run typecheck
+npm test
+#    to play: see "Play in the browser" below
 
 # 6. Smoke test: two browsers play up to the first turn (starts gateway and web client itself;
 #    once: npx playwright install chromium)
-cd ../web
+cd apps/web
 npm run e2e
 ```
 
@@ -125,6 +134,25 @@ The script builds the web client and the gateway, opens the tunnel, starts the g
 
 The gateway reads environment variables with the prefix `FT_`; see `.env.example` for all settings and defaults. The web client reads `VITE_*` variables; see `apps/web/.env.example`.
 
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Could not find artifact forge:forge:pom:${revision}` or other missing `forge:*` artifacts | Run `./scripts/build-forge.sh` (again after every submodule update). |
+| Compile errors in the gateway after a Forge update | `mvn -q clean test`: without `clean`, Maven keeps classes built against the old Forge. |
+| The badge never says "Connected" | Open `http://localhost:5173`, not `127.0.0.1`, or add your origin to `FT_ALLOWED_ORIGINS`. Is the gateway running? |
+| Port 8080 still in use after stopping the gateway (Windows) | Stopping Maven leaves the gateway's `java.exe` running. PowerShell: `Get-NetTCPConnection -LocalPort 8080 -State Listen \| % { Stop-Process -Id $_.OwningProcess }` |
+| The tunnel address shows "not found" | A new address needs a few minutes; wait for "reachable now". |
+
+More environment problems with cause and workaround: `planning/learnings.md`.
+
+## Development
+
+- **Boundaries:** only Forge knows the rules. The gateway translates between Forge's GUI interface and JSON; the web client only displays what Forge offers. Each player gets a filtered view (no hidden cards of others), checked by `HiddenInfoTest`.
+- **Protocol:** messages are defined in `packages/protocol` (TypeScript) and `forgetable.gateway.protocol` (Java). Shared fixtures (`packages/protocol/src/fixtures.ts`, regenerate with `npm run fixtures -w @forge-table/protocol`) keep both sides in step via contract tests.
+- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
+- **Planning:** work happens in phases (`planning/phase-NNN-*.md`, index in `planning/plan.md`); changes are listed in `CHANGELOG.md`.
+
 ## Licence
 
 GPL-3.0-or-later, because forge-table embeds Forge (GPL-3.0). See `LICENSE`.
@@ -132,4 +160,4 @@ GPL-3.0-or-later, because forge-table embeds Forge (GPL-3.0). See `LICENSE`.
 ## Fan content notice
 
 forge-table is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. It is not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
-Card images are loaded from the Scryfall API in accordance with its usage guidelines; forge-table ships no card images.
+forge-table ships no card images; cards are shown as text from Forge's card data.
