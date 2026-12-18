@@ -46,6 +46,8 @@ public final class JsonGuiRemote implements IRemote {
     private final Duration replyTimeout;
     private final AtomicInteger nextRequestId = new AtomicInteger(1);
     private final Map<Integer, Pending> pending = new ConcurrentHashMap<>();
+    /** Questions that are over: answered, cancelled or timed out. */
+    private final AtomicInteger finishedRequests = new AtomicInteger();
     private final AtomicBoolean gameOverSent = new AtomicBoolean();
     private volatile boolean closed;
 
@@ -138,7 +140,13 @@ public final class JsonGuiRemote implements IRemote {
             return prepared.fallback();
         } finally {
             pending.remove(id);
+            finishedRequests.incrementAndGet();
         }
+    }
+
+    /** How many questions are over; if it grew since a click arrived, the click was made before or beside one of them. */
+    public int finishedRequests() {
+        return finishedRequests.get();
     }
 
     // ------------------------------------------------------------------ browser -> Forge

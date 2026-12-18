@@ -31,7 +31,7 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 - [ ] Web: auto-pay while paying mana – Forge already offers an *Auto* prompt button (see learnings, "Forge race with instant clicks"); only make it more prominent if needed
 - [x] Web: drag spell onto target card/player; tests
 - [x] Texts in `i18n/de.json` and `en.json`, colours via `theme.css`
-- [ ] Playwright smoke test still green
+- [x] Playwright smoke test still green
 - [x] Version (stays 0.1.0, unreleased), `CHANGELOG.md`, README (how to play: drag & drop, menu at the card, stops, pass until end of turn)
 
 ## Status log
@@ -46,11 +46,11 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 - 2026-12-18: **Late click held up concede.** With the input gate a click without an open prompt blocked the seat's action thread, so a concede (button, leave, grace period) did not arrive while the opponent was on turn. Fixed with `InputGate.dropClicks`/`acceptClicks`; the gate no longer holds its lock while an action runs. New test failed before (no `gameOver` within 10 s), passes now; gateway 44/44 locally. CI uploads the full gateway test output, transcripts and surefire reports on failure or cancel.
 - 2026-12-18: **Clicks belong to one prompt.** The input gate made late clicks wait for the next prompt: a double click on *OK* confirmed two prompts, *Cancel* during auto-pass did nothing until then (both shown by new `RoomGameTest` cases that failed before). A click is now tied to the Forge `Input` that was current on arrival and dropped once that is over; *Cancel* without a prompt goes to Forge at once. `dropClicks`/`acceptClicks` from the entry above became unnecessary and were removed. `GameHarness` sends its unknown stack item while a prompt is open.
 - 2026-12-18: **Double click on OK.** The gateway cannot tell a second click from an answer when the next prompt is already open, so `PromptBar` ignores OK clicks for 300 ms after one was sent (`OK_LOCK_MS`; ignored instead of disabled, so the button keeps the keyboard focus). *Cancel*/*Undo* stay unlocked.
+- 2026-12-18: **Browser checks** (temporary Playwright spec, real gateway, vs AI). Fine: Shock dropped on a creature and on a player; Arc Trail (two target prompts) and Forked Bolt (one prompt, up to two targets) take the dropped target and ask for the second; Shock dropped on a land keeps the normal target prompt and can be cancelled; a creature spell dropped on a card is just cast; ability menu on click and on drag, play and cancel. Two bugs found, fixed below.
+- 2026-12-18: **Two fixes from the browser checks.** (1) A dropped target stuck to the next spell within 10 s (Raging Goblin dropped on a creature, then Shock by click hit it without asking): `GameTable` now forgets it with the player's next action. (2) Clicks made beside the open ability menu queued up in the gateway and ran after *Cancel* (*OK* passed priority, another card opened its menu): `Seat.act` remembers `JsonGuiRemote.finishedRequests()` on arrival and drops the click if a question ended in between (phase stops are kept). Tests failed before: `GameTable.test.tsx`, `AbilityChoiceTest.clicksWhileTheMenuIsOpenAreDropped`; replayed in the browser.
 
 ## Open items
 - Gateway tests hung once in CI (run 50390860769, PR #2, cancelled after 5 min, no test output): cause unknown; if it happens again, read the `gateway-tests` artifact.
-- Browser check of the menu: while it is open there is no backdrop, so the table stays clickable – check that a click elsewhere while Forge waits for the choice does no harm (Forge blocks in `getAbilityToPlay`).
 - *Pass until the stack is empty* (`YieldUpdate.StackYield`) and per-card auto-yield: not built; add only if missed in play.
 - First upkeep of the game can still stop: the stops arrive with the first state, Forge may already sit in that phase.
-- Browser check of drag to target with real spells (Shock on a creature, on a player; a spell with two targets; a spell without targets dropped on a card = just cast).
 - After this phase: manual game through the tunnel with friends (moved from phase 007).
