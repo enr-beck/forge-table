@@ -69,6 +69,9 @@ public final class Session {
             } catch (IllegalArgumentException e) {
                 error("invalid_reply", e.getMessage());
             }
+        } else {
+            // Room messages (protocol 3) are wired up in the next phase 005 work packages.
+            error("not_supported", "Message type not supported yet: " + message.getClass().getSimpleName());
         }
     }
 

@@ -25,18 +25,19 @@ Out of scope: more than two players, spectators, card images, timers, persistent
 - **Limits:** `FT_MAX_ROOMS` (default 20), `FT_ROOM_IDLE_TIMEOUT_SECONDS` (lobby without activity, default 1800), finished rooms are removed after `FT_ROOM_FINISHED_TTL_SECONDS` (default 300). Defaults only in `Config` and `.env.example`.
 - **Playwright:** one test in `apps/web/e2e/`, two browser contexts, against a gateway started by the test setup (`mvn -q compile exec:exec@gateway`) and the Vite dev server. New CI job `e2e` (Java + Node). Bots don't play a whole game; the test stops when both see turn 1 and one of them has a prompt.
 
-## Protocol (version 3, draft)
-Client → server, new: `createRoom {playerName, opponent: "human" | "ai", aiDeck: string | null}`, `joinRoom {code, playerName}`, `setDeck {deck}`, `setReady {ready}`, `resume {token}`, `leaveRoom`. Removed: `startVsAi`.
-Server → client, new: `joined {roomCode, seat, token}`, `room {code, seats: [{seat, name, ready, connected, deckOk}], phase: "lobby" | "playing" | "finished"}`, `deckResult {ok, text}`.
-Unchanged: game messages (`state`, `prompt`, `buttons`, `request`, …), `action`, `reply`, `ping`/`pong`.
-Final shapes are fixed in the first work package (both sides + fixtures + contract test).
+## Protocol (version 3)
+Fixed in `packages/protocol/src/messages.ts` and `forgetable.gateway.protocol`, covered by fixtures and the contract test.
+- Client → server, new: `createRoom {playerName, opponent: "human" | "ai", aiDeck}`, `joinRoom {code, playerName}`, `resume {token}`, `setDeck {deck}`, `setReady {ready}`, `leaveRoom`.
+- Server → client, new: `joined {roomCode, seat, token}`, `room {code, phase: "lobby" | "playing" | "finished", seats}` with `SeatState {seat, kind: "human" | "ai", name | null, ready, connected, deckOk}`, `deckResult {ok, cardCount, text | null}`.
+- Unchanged: game messages (`state`, `prompt`, `buttons`, `request`, …), `action`, `reply`, `ping`/`pong`.
+- `startVsAi` stays in the protocol (marked deprecated) so the gateway, `GameHarness` and the web client keep working; it is removed in the work package that runs vs AI through rooms. Until rooms exist, the gateway answers the new client messages with `error` `not_supported` and the web reducer ignores the new server messages.
 
 ## Work packages
-- [ ] Phase file, plan.md, CLAUDE.md push exception for `phase-005`
-- [ ] Protocol v3: TS types, fixtures, Java records, contract test
+- [x] Phase file, plan.md, CLAUDE.md push exception for `phase-005`
+- [x] Protocol v3: TS types, fixtures, Java records, contract test
 - [ ] `Config`: new `FT_` settings + `.env.example`
 - [ ] Gateway: `RoomRegistry`, `Room`, `Seat`; `Session` attaches to a seat; swappable outbox in `JsonGuiRemote`
-- [ ] Gateway: two humans in one `HostedMatch`; vs AI through rooms
+- [ ] Gateway: two humans in one `HostedMatch`; vs AI through rooms; remove `startVsAi`
 - [ ] Gateway: resume with token (snapshot of state/prompt/buttons/request), grace period → concede
 - [ ] Gateway: rate limit, heartbeat timeout, room limits and cleanup
 - [ ] Gateway tests: two-human game via `GameHarness`, `HiddenInfoTest` for both seats, resume test, room/code/token tests
@@ -48,6 +49,7 @@ Final shapes are fixed in the first work package (both sides + fixtures + contra
 
 ## Status log
 - 2026-12-18: Phase started on branch `phase-005` (from `main` 75afd3c). Checked `HostedMatch`: several `ProtocolGuiGame` humans are supported, no Forge patch needed. Owner decisions: grace period then concede; vs AI through rooms (`startVsAi` removed); free pushes to `phase-005`.
+- 2026-12-18: Protocol v3 done: room messages on both sides, `PROTOCOL_VERSION` 3, fixtures regenerated. Typecheck, Vitest (5 + 56) and `ProtocolContractTest` (5) green locally.
 
 ## Open items
 - Phase 004 open items still apply (opponent's face-down cards possibly not clickable, counter names, tapped text cards, reply lifecycle).

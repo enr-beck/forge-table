@@ -6,6 +6,38 @@
     "aiDeck": null
   },
   {
+    "type": "createRoom",
+    "playerName": "Alex",
+    "opponent": "human",
+    "aiDeck": null
+  },
+  {
+    "type": "createRoom",
+    "playerName": "Alex",
+    "opponent": "ai",
+    "aiDeck": "20 Forest\n4 Grizzly Bears"
+  },
+  {
+    "type": "joinRoom",
+    "code": "k7qx2m",
+    "playerName": "Sam"
+  },
+  {
+    "type": "resume",
+    "token": "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM"
+  },
+  {
+    "type": "setDeck",
+    "deck": "20 Mountain\n4 Lightning Bolt"
+  },
+  {
+    "type": "setReady",
+    "ready": true
+  },
+  {
+    "type": "leaveRoom"
+  },
+  {
     "type": "action",
     "action": {
       "kind": "selectCard",

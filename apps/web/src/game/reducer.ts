@@ -173,6 +173,11 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
       });
     case "pong":
       return state;
+    // Room messages (protocol 3): handled once the lobby is built (phase 005 web work package).
+    case "joined":
+    case "room":
+    case "deckResult":
+      return state;
   }
 }
 
