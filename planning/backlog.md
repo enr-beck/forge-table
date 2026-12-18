@@ -27,6 +27,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Access password on top of invite codes** (phase 006 out of scope).
 
 **D. Tests & quality**
+- [ ] **Games with a seed** (owner): reproducible games, e.g. to replay bugs. Forge draws (almost) all randomness from `forge.util.MyRandom`; `MyRandom.setRandom(new Random(seed))` works, Forge's own `SimulateMatch -s <seed>` does that. Limits: the field is static (one generator per JVM, shared by all rooms), the AI swaps it temporarily during simulations (`FlatMonteCarloPicker`, `SpellAbilityPicker`), and with humans the same seed only gives the same game if their moves are replayed too. Easy first step: `-Dsim.seed=…` for the AI-vs-AI simulator and single-game tests. Per-room seeds in the gateway would need a Forge patch (per-game random) – only if really needed.
 - [ ] **Tests for heartbeat close and rate-limit close** (phase 005): checked by reading the code only. Add if they ever misbehave.
 
 ## Done and discarded
