@@ -43,6 +43,7 @@ Out of scope: card images (Scryfall), mobile layout, Playwright (phase 005), roo
 
 - 2026-12-18: Client implemented (reducer, hook, table, dialogs, i18n). 56 Vitest tests green, typecheck and build green. Layout checked with a mocked WebSocket at 1280×800 (Playwright screenshot, not committed): table fits without scrolling.
 - 2026-12-18: CI #50299864098 fully green (gateway tests 21 s, web job 8 s). **Phase 004 done** on branch `phase-004`, waiting for the owner's first local game and the merge into `main`.
+- 2026-12-18: Owner's local Windows machine set up (Maven 3.9.16, JDK 17, Forge build, see learnings); gateway tests green locally, gateway and web client started for a first game. Merged into `main` (690154d), CI #50322904456 green. **Phase 004 closed.** Feedback from the first real game goes to the open items below.
 
 ## Open items
 - Not yet played against the real gateway from this workspace (Maven Central blocked, gateway cannot run here). First real game by the owner locally; expect small follow-ups (e.g. Forge prompt texts, button labels).
