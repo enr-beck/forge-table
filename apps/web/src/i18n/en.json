@@ -79,6 +79,7 @@
   "dialog.defaultTitle": "Decision",
   "dialog.submit": "Confirm",
   "dialog.cancel": "Cancel",
+  "dialog.cardMenu": "Choose for {name}",
   "dialog.yes": "Yes",
   "dialog.no": "No",
   "dialog.invalid": "Forge did not accept this answer: {text}",
@@ -131,5 +132,13 @@
   "lobby.checkDeck": "Use this deck",
   "lobby.ready": "Ready",
   "lobby.notReady": "Not ready",
-  "lobby.leave": "Leave room"
+  "lobby.leave": "Leave room",
+  "actions.passTurn": "Pass until end of turn",
+  "actions.passTurnHint": "Forge passes priority for you until the turn ends; Forge's Cancel button stops it.",
+  "stops.title": "Stops",
+  "stops.own": "You",
+  "stops.opponent": "Opp.",
+  "stops.toggleOwn": "Stop in your turn: {phase}",
+  "stops.toggleOpponent": "Stop in the opponent's turn: {phase}",
+  "stops.hint": "Forge still stops when you must decide something or the stack is not empty."
 }

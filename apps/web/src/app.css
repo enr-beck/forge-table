@@ -72,6 +72,18 @@
 .turn-info { display: flex; flex-direction: column; font-size: 0.9rem; gap: 0.2rem; background: var(--color-surface); padding: 0.6rem; border-radius: 0.4rem; }
 .turn-info__turn { font-weight: 700; }
 .turn-info__phase { color: var(--color-accent); }
+/* Phase stops (PhaseStopsPanel): two toggles per phase, current phase highlighted */
+.phase-stops { background: var(--color-surface); padding: 0.5rem 0.6rem; border-radius: 0.4rem; font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.1rem; }
+.phase-stops__head, .phase-stops__row { display: grid; grid-template-columns: 1fr 2.6rem 2.6rem; align-items: center; gap: 0.2rem; }
+.phase-stops__title { font-weight: 700; }
+.phase-stops__col { text-align: center; color: var(--color-text-muted); }
+.phase-stops__col--active { color: var(--color-accent); font-weight: 700; }
+.phase-stops__row { border-radius: 0.25rem; padding: 0 0.2rem; }
+.phase-stops__row--current { background: var(--color-surface-raised); color: var(--color-accent); }
+.phase-stops__toggle { justify-self: center; width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 2px solid var(--color-border); background: transparent; cursor: pointer; padding: 0; }
+.phase-stops__toggle--on { background: var(--color-accent); border-color: var(--color-accent); }
+.phase-stops__toggle:focus-visible { outline: 2px solid var(--color-highlight); outline-offset: 1px; }
+.phase-stops__hint { margin: 0.3rem 0 0; font-size: 0.72rem; }
 
 .player-area { background: var(--color-surface); border-radius: 0.5rem; padding: 0.4rem 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .player-area__header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
@@ -88,6 +100,12 @@
 
 .battlefield, .hand { display: flex; flex-wrap: wrap; gap: 0.5rem; min-height: 7rem; align-items: center; }
 .hand { border-top: 1px dashed var(--color-border); padding-top: 0.5rem; min-height: 0; }
+/* Drag & drop: actionable hand cards onto your battlefield (PlayerArea) */
+.card--draggable { cursor: grab; }
+.battlefield { border: 2px dashed transparent; border-radius: 0.4rem; transition: border-color 0.1s, background-color 0.1s; }
+.battlefield--drop-target { border-color: var(--color-mark-actionable); }
+.battlefield--drop-hover { background-color: var(--color-drop-hover); }
+.card--drop-hover, .avatar--drop-hover { outline: 3px dashed var(--color-mark-actionable); outline-offset: 2px; }
 
 /* Stack */
 .stack { background: var(--color-surface); border-radius: 0.4rem; padding: 0.6rem; }
@@ -157,6 +175,12 @@ button.mana-symbol { cursor: pointer; }
 .modal__error { margin: 0; color: var(--color-danger); }
 .modal__cards { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .modal__buttons { display: flex; gap: 0.6rem; justify-content: flex-end; align-items: center; }
+/* Choice menu at a card (CardChoiceMenu): Forge asks which ability of that card to play */
+.card-menu { position: fixed; z-index: 45; display: flex; flex-direction: column; gap: 0.2rem; min-width: 12rem; max-width: 24rem; padding: 0.3rem; background: var(--color-surface-raised); border: 1px solid var(--color-mark-actionable); border-radius: 0.4rem; box-shadow: 0 4px 16px var(--color-backdrop); }
+.card-menu__item { text-align: left; font: inherit; color: var(--color-text); background: transparent; border: 0; border-radius: 0.3rem; padding: 0.35rem 0.6rem; cursor: pointer; }
+.card-menu__item:hover, .card-menu__item:focus-visible { background: var(--color-surface); outline: 1px solid var(--color-highlight); }
+.card-menu__item--cancel { color: var(--color-text-muted); border-top: 1px solid var(--color-border); border-radius: 0; }
+.card-menu__error { margin: 0; padding: 0.3rem 0.6rem; color: var(--color-danger); }
 .options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
 .option { display: flex; gap: 0.6rem; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--color-text); background: var(--color-surface-raised); border: 2px solid var(--color-border); border-radius: 0.35rem; padding: 0.35rem 0.6rem; cursor: pointer; }
 .option--selected { border-color: var(--color-accent); }

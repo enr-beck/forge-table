@@ -4,8 +4,13 @@ import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
 import { fixture, fixtureState } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
+import { LocaleProvider } from "../i18n/I18nContext.tsx";
+import type { SelectionState } from "../game/reducer.ts";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 function setup() {
   const onAction = vi.fn<(a: ClientAction) => void>();
@@ -30,7 +35,7 @@ describe("GameTable from the state fixture", () => {
   it("shows players, turn, phase, stack and card details", () => {
     setup();
     expect(screen.getByText("Turn 3")).toBeDefined();
-    expect(screen.getByText("Main phase 1")).toBeDefined();
+    expect(within(screen.getByLabelText("turn")).getByText("Main phase 1")).toBeDefined();
     expect(screen.getByText("Lightning Bolt - deals 3 damage to Grizzly Bears")).toBeDefined();
     const bears = screen.getByRole("button", { name: "Grizzly Bears" });
     expect(bears.classList.contains("card--tapped")).toBe(true);
@@ -137,5 +142,150 @@ describe("GameTable with Forge's selection and combat", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe("GameTable drag & drop", () => {
+  const playable = { cardIds: [], min: 0, max: 0, targets: [], chosen: [], actionableIds: [101], autoTapIds: [] };
+
+  function setupDrag(selection: typeof playable | null) {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const view = renderIn(
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} onConcede={() => {}} />,
+    );
+    onAction.mockClear(); // the table sends the phase stops when it opens
+    const battlefields = view.container.querySelectorAll(".player-area--you .battlefield");
+    const bolt = view.container.querySelector('.player-area--you .hand [data-card-id="101"]');
+    return { onAction, view, bolt: bolt!, battlefield: battlefields[0]! };
+  }
+
+  // jsdom has no DataTransfer: a minimal stand-in.
+  const dataTransfer = () => ({ setData: () => {}, getData: () => "", dropEffect: "none", effectAllowed: "all" });
+
+  it("an actionable hand card dropped on your battlefield sends selectCard", () => {
+    const { onAction, bolt, battlefield } = setupDrag(playable);
+    expect(bolt.getAttribute("draggable")).toBe("true");
+    const dt = dataTransfer();
+    fireEvent.dragStart(bolt, { dataTransfer: dt });
+    expect(battlefield.classList.contains("battlefield--drop-target")).toBe(true);
+    fireEvent.dragOver(battlefield, { dataTransfer: dt });
+    expect(battlefield.classList.contains("battlefield--drop-hover")).toBe(true);
+    fireEvent.drop(battlefield, { dataTransfer: dt });
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "selectCard", cardId: 101 });
+    expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
+  });
+
+  it("a drag that ends elsewhere sends nothing", () => {
+    const { onAction, bolt, battlefield } = setupDrag(playable);
+    fireEvent.dragStart(bolt, { dataTransfer: dataTransfer() });
+    fireEvent.dragEnd(bolt);
+    expect(onAction).not.toHaveBeenCalled();
+    expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
+  });
+
+  it("cards Forge does not mark actionable are not draggable, the opponent's battlefield is no drop zone", () => {
+    const { onAction, view, bolt } = setupDrag(null);
+    expect(bolt.hasAttribute("draggable")).toBe(false);
+    expect(view.container.querySelectorAll('[draggable="true"]')).toHaveLength(0);
+    const opponentField = view.container.querySelector(".player-area--opponent .battlefield")!;
+    fireEvent.drop(opponentField, { dataTransfer: dataTransfer() });
+    expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("GameTable phase stops and pass turn", () => {
+  function setupStops() {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(<GameTable game={fixtureState} prompt={null} buttons={null} onAction={onAction} onConcede={() => {}} />);
+    return onAction;
+  }
+
+  it("sends the default stops (own main phases) when the table opens", () => {
+    const onAction = setupStops();
+    expect(onAction).toHaveBeenCalledWith({ kind: "setPhaseStops", ownTurn: ["MAIN1", "MAIN2"], opponentTurn: [] });
+  });
+
+  it("a toggle sends the new stops in turn order and remembers them in this browser", () => {
+    const onAction = setupStops();
+    const toggle = screen.getByRole("button", { name: "Stop in the opponent's turn: Declare blockers" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Stop in the opponent's turn: End step" }));
+    expect(onAction).toHaveBeenLastCalledWith({
+      kind: "setPhaseStops",
+      ownTurn: ["MAIN1", "MAIN2"],
+      opponentTurn: ["COMBAT_DECLARE_BLOCKERS", "END_OF_TURN"],
+    });
+    cleanup();
+    const again = setupStops();
+    expect(again).toHaveBeenCalledWith({
+      kind: "setPhaseStops",
+      ownTurn: ["MAIN1", "MAIN2"],
+      opponentTurn: ["COMBAT_DECLARE_BLOCKERS", "END_OF_TURN"],
+    });
+  });
+
+  it("switching a stop off sends it without that phase", () => {
+    const onAction = setupStops();
+    fireEvent.click(screen.getByRole("button", { name: "Stop in your turn: Main phase 2" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "setPhaseStops", ownTurn: ["MAIN1"], opponentTurn: [] });
+  });
+
+  it("the pass button sends passUntilEndOfTurn", () => {
+    const onAction = setupStops();
+    fireEvent.click(screen.getByRole("button", { name: "Pass until end of turn" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "passUntilEndOfTurn" });
+  });
+});
+
+describe("GameTable drag to target", () => {
+  const priority: SelectionState = { cardIds: [], min: 0, max: 0, targets: [], chosen: [], actionableIds: [101], autoTapIds: [] };
+  const dataTransfer = () => ({ setData: () => {}, getData: () => "", dropEffect: "none", effectAllowed: "all" });
+
+  it("dropping a spell on a card plays it, then picks that card when Forge offers it as target", () => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const table = (selection: SelectionState) => (
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} onConcede={() => {}} />
+    );
+    const view = renderIn(table(priority));
+    onAction.mockClear();
+    const bolt = view.container.querySelector('.player-area--you .hand [data-card-id="101"]')!;
+    const bears = view.container.querySelector('[data-card-id="203"]')!;
+    const dt = dataTransfer();
+    fireEvent.dragStart(bolt, { dataTransfer: dt });
+    fireEvent.dragOver(bears, { dataTransfer: dt });
+    expect(bears.classList.contains("card--drop-hover")).toBe(true);
+    fireEvent.drop(bears, { dataTransfer: dt });
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "selectCard", cardId: 101 });
+
+    // Forge asks for a target and offers the bears and the AI: the client picks the bears once.
+    view.rerender(
+      <LocaleProvider value="en">
+        {table({ ...priority, actionableIds: [], cardIds: [203], min: 1, max: 1, targets: [{ kind: "player", id: 2 }] })}
+      </LocaleProvider>,
+    );
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "selectCard", cardId: 203 });
+    expect(onAction).toHaveBeenCalledTimes(2);
+  });
+
+  it("dropping on a player avatar picks that player if Forge offers it", () => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const table = (selection: SelectionState) => (
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} onConcede={() => {}} />
+    );
+    const view = renderIn(table(priority));
+    onAction.mockClear();
+    const dt = dataTransfer();
+    fireEvent.dragStart(view.container.querySelector('.player-area--you .hand [data-card-id="101"]')!, { dataTransfer: dt });
+    const ai = screen.getByRole("button", { name: "Select player AI" });
+    fireEvent.dragOver(ai, { dataTransfer: dt });
+    fireEvent.drop(ai, { dataTransfer: dt });
+    view.rerender(
+      <LocaleProvider value="en">{table({ ...priority, cardIds: [203], min: 1, max: 1, targets: [{ kind: "player", id: 2 }] })}</LocaleProvider>,
+    );
+    expect(onAction.mock.calls.map(([a]) => a)).toEqual([
+      { kind: "selectCard", cardId: 101 },
+      { kind: "selectPlayer", playerId: 2 },
+    ]);
   });
 });

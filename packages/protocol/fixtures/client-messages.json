@@ -84,6 +84,23 @@
     }
   },
   {
+    "type": "action",
+    "action": {
+      "kind": "setPhaseStops",
+      "ownTurn": [
+        "MAIN1",
+        "MAIN2"
+      ],
+      "opponentTurn": []
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "passUntilEndOfTurn"
+    }
+  },
+  {
     "type": "reply",
     "requestId": 1,
     "value": {

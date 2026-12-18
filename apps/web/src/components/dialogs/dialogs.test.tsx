@@ -147,6 +147,7 @@ describe("reveal (choose with max 0)", () => {
       min: 0,
       max: 0,
       options: [{ label: "Forest", ref: { kind: "card", id: 999 } }],
+      sourceId: null,
     });
     expect(screen.getByText("Forest")).toBeDefined();
     expect(screen.queryByRole("button", { name: /Forest/ })).toBeNull();
@@ -165,3 +166,58 @@ describe("distribute shows its source card", () => {
   });
 });
 
+
+describe("ability choice at the card (choose with sourceId)", () => {
+  const abilityRequest = (min: number): RequestPayload => ({
+    kind: "choose",
+    title: null,
+    text: "Forgotten Cave",
+    min,
+    max: 1,
+    options: [
+      { label: "Play land", ref: { kind: "card", id: 101 } },
+      { label: "Cycling {R}", ref: { kind: "card", id: 101 } },
+    ],
+    sourceId: 101,
+  });
+
+  function openAtCard(request: RequestPayload, withCard = true) {
+    const onSend = vi.fn<(m: ClientMessage) => void>();
+    renderIn(
+      <>
+        {withCard && <div data-ref="card:101">card on the table</div>}
+        <RequestDialog open={{ requestId: 7, request, submitted: false, error: null }} cards={cards} onSend={onSend} />
+      </>,
+    );
+    return onSend;
+  }
+
+  it("shows Forge's options as a menu at the card, not as a modal; a click answers", () => {
+    const onSend = openAtCard(abilityRequest(0));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const menu = screen.getByRole("menu", { name: "Choose for Forgotten Cave" });
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Cycling {R}" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId: 7, value: { kind: "indices", indices: [1] } });
+  });
+
+  it("with min 0, Cancel and Escape answer with no pick", () => {
+    const onSend = openAtCard(abilityRequest(0));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Cancel" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId: 7, value: { kind: "indices", indices: [] } });
+    onSend.mockClear();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onSend).toHaveBeenCalledExactlyOnceWith({ type: "reply", requestId: 7, value: { kind: "indices", indices: [] } });
+  });
+
+  it("with min 1 there is no cancel entry", () => {
+    openAtCard(abilityRequest(1));
+    expect(screen.queryByRole("menuitem", { name: "Cancel" })).toBeNull();
+    expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+  });
+
+  it("falls back to the modal when the card is not on screen", () => {
+    openAtCard(abilityRequest(0), false);
+    expect(screen.getByRole("dialog")).toBeDefined();
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+});

@@ -17,6 +17,24 @@ export interface EntityRef {
 export const ZONES = ["battlefield", "hand", "graveyard", "exile", "command", "library", "stack", "other"] as const;
 export type Zone = (typeof ZONES)[number];
 
+/** Forge's turn steps (PhaseType names), in turn order. GameState.phase is one of these. */
+export const PHASES = [
+  "UNTAP",
+  "UPKEEP",
+  "DRAW",
+  "MAIN1",
+  "COMBAT_BEGIN",
+  "COMBAT_DECLARE_ATTACKERS",
+  "COMBAT_DECLARE_BLOCKERS",
+  "COMBAT_FIRST_STRIKE_DAMAGE",
+  "COMBAT_DAMAGE",
+  "COMBAT_END",
+  "MAIN2",
+  "END_OF_TURN",
+  "CLEANUP",
+] as const;
+export type Phase = (typeof PHASES)[number];
+
 export const MANA_COLORS = ["W", "U", "B", "R", "G", "C"] as const;
 export type ManaColor = (typeof MANA_COLORS)[number];
 
@@ -127,6 +145,12 @@ export interface ChooseRequest {
   readonly min: number;
   readonly max: number;
   readonly options: readonly ChoiceOption[];
+  /**
+   * The card this choice is about, when Forge asks which of its abilities to play (MDFC side, adventure,
+   * cycling, …); the client may show the options next to that card. Null for every other choice and
+   * whenever the player may not see the card.
+   */
+  readonly sourceId: number | null;
 }
 
 /** Free text or number. Reply: `{ kind: "text" }` (null = cancel). */
@@ -262,9 +286,18 @@ export type ClientAction =
   | { readonly kind: "ok" }
   | { readonly kind: "cancel" }
   | { readonly kind: "useMana"; readonly color: ManaColor }
+  /**
+   * Where Forge stops to give you priority with an empty stack: phases in your own turn and in the
+   * opponents' turns. Every other phase is skipped (Forge's YieldUpdate.SkipPhase). Forge still asks
+   * whenever it needs a decision (attackers, blockers, targets) or something is on the stack.
+   * Sent at game start (also after a reconnect) and on every change.
+   */
+  | { readonly kind: "setPhaseStops"; readonly ownTurn: readonly Phase[]; readonly opponentTurn: readonly Phase[] }
+  /** Pass priority until the end of the turn (Forge's auto-pass; Forge's Cancel button disarms it). */
+  | { readonly kind: "passUntilEndOfTurn" }
   | { readonly kind: "undo" }
   | { readonly kind: "concede" };
-export const ACTION_KINDS = ["selectCard", "selectPlayer", "selectStackItem", "ok", "cancel", "useMana", "undo", "concede"] as const;
+export const ACTION_KINDS = ["selectCard", "selectPlayer", "selectStackItem", "ok", "cancel", "useMana", "undo", "concede", "setPhaseStops", "passUntilEndOfTurn"] as const;
 
 export type ClientMessage =
   /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default). */

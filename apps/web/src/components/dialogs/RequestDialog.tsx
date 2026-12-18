@@ -1,4 +1,5 @@
 import type { CardState, ChoiceOption, ClientMessage, ReplyValue } from "@forge-table/protocol";
+import { useLayoutEffect, useState } from "react";
 import type { OpenRequest } from "../../game/reducer.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
@@ -7,6 +8,7 @@ import { ChooseDialog } from "./ChooseDialog.tsx";
 import { InputDialog } from "./InputDialog.tsx";
 import { OrderDialog } from "./OrderDialog.tsx";
 import { DistributeDialog } from "./DistributeDialog.tsx";
+import { CardChoiceMenu, cardElement } from "./CardChoiceMenu.tsx";
 
 export interface DialogProps<R> {
   readonly request: R;
@@ -28,6 +30,18 @@ export function RequestDialog({
   const { request, requestId } = open;
   const onReply = (value: ReplyValue) => onSend({ type: "reply", requestId, value });
   const common = { cards, onReply };
+  // "Which ability of this card?" → menu at the card, if the card is on screen; otherwise the modal.
+  // The card is looked up after React has written the table to the DOM (layout effect, before paint);
+  // until then (undefined) nothing is drawn, so the modal never flashes up.
+  const sourceId = request.kind === "choose" && request.max === 1 ? request.sourceId : null;
+  const [anchor, setAnchor] = useState<{ requestId: number; element: Element | null } | undefined>(undefined);
+  useLayoutEffect(() => {
+    setAnchor({ requestId, element: sourceId === null ? null : cardElement(sourceId) });
+  }, [requestId, sourceId]);
+  if (sourceId !== null && anchor?.requestId !== requestId) return null;
+  if (request.kind === "choose" && anchor?.element) {
+    return <CardChoiceMenu key={requestId} request={request} anchor={anchor.element} error={open.error} {...common} />;
+  }
   return (
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby={`request-${requestId}-title`}>

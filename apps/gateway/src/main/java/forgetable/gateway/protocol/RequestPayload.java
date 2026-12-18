@@ -20,7 +20,9 @@ public sealed interface RequestPayload {
                    boolean defaultYes) implements RequestPayload {
     }
 
-    record Choose(String title, String text, int min, int max, List<ChoiceOption> options) implements RequestPayload {
+    /** sourceId: the card the choice is about (only for "which ability of this card?"), else null. */
+    record Choose(String title, String text, int min, int max, List<ChoiceOption> options, Integer sourceId)
+            implements RequestPayload {
     }
 
     record Input(String title, String text, String initial, boolean numeric, List<String> suggestions)

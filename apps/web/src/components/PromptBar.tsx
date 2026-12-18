@@ -56,6 +56,14 @@ export function PromptBar({
         )}
       </div>
       <div className="prompt-bar__extra">
+        <button
+          type="button"
+          className="button"
+          title={t("actions.passTurnHint")}
+          onClick={() => onAction({ kind: "passUntilEndOfTurn" })}
+        >
+          {t("actions.passTurn")}
+        </button>
         <button type="button" className="button button--danger" onClick={onConcede}>
           {t("actions.concede")}
         </button>

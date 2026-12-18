@@ -5,6 +5,12 @@ on:
     branches: [main, "phase-*", "claude/**"]
   pull_request:
 
+# A newer push to the same branch or PR cancels the older, still running run.
+# On main every commit keeps its own run, so each one stays verified.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   gateway:
     runs-on: ubuntu-latest

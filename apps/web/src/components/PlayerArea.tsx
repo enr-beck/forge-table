@@ -5,6 +5,8 @@ import type { MessageKey } from "../i18n/index.ts";
 import { withAttachments } from "../game/display.ts";
 import { Card } from "./Card.tsx";
 import { NO_MARKS, type CombatRole, type Marks } from "../game/marks.ts";
+import type { DragPlay } from "../game/dragPlay.ts";
+import { useDropZone } from "./useDropZone.ts";
 
 interface PlayerAreaProps {
   readonly player: PlayerState;
@@ -18,6 +20,8 @@ interface PlayerAreaProps {
   /** Highlights from Forge's selection; default none. */
   readonly marks?: Marks;
   readonly combatRoles?: ReadonlyMap<number, CombatRole>;
+  /** Drag & drop of your hand cards (GameTable); omitted = no dragging. */
+  readonly drag?: DragPlay | undefined;
 }
 
 const NO_ROLES: ReadonlyMap<number, CombatRole> = new Map();
@@ -29,16 +33,36 @@ export function PlayerArea(props: PlayerAreaProps) {
   const roles = props.combatRoles ?? NO_ROLES;
   const t = useT();
   const playerMark = marks.player(player.id);
+  // Drag & drop (state in GameTable): only cards Forge marks "actionable" can be dragged. Dropped on
+  // your battlefield = play it (same selectCard as a click); dropped on a card or player = play it with
+  // that target, if Forge offers it (game/dragPlay.ts). Forge decides what happens.
+  const dragged = props.drag?.dragged ?? null;
+  const drag = props.drag;
+  const dragHandlers = drag ? { onStart: drag.start, onEnd: drag.end } : undefined;
+  const dropOn = (target: { kind: "card" | "player"; id: number }) =>
+    drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id)
+      ? () => drag.dropOnTarget(target)
+      : undefined;
+  const battlefieldDrop = useDropZone(isYou && drag && dragged !== null ? drag.dropOnBattlefield : undefined);
+  const avatarDrop = useDropZone(dropOn({ kind: "player", id: player.id }));
+  const battlefieldClass = [
+    "battlefield",
+    isYou && dragged !== null ? "battlefield--drop-target" : "",
+    battlefieldDrop.hover ? "battlefield--drop-hover" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
       <header className="player-area__header">
         <button
           type="button"
-          className={`avatar ${isActive ? "avatar--active" : ""} ${playerMark ? `avatar--${playerMark}` : ""}`}
+          className={`avatar ${isActive ? "avatar--active" : ""} ${playerMark ? `avatar--${playerMark}` : ""} ${avatarDrop.hover ? "avatar--drop-hover" : ""}`}
           data-ref={`player:${player.id}`}
           data-mark={playerMark ?? undefined}
           aria-label={t("player.select", { name: player.name })}
           onClick={() => onSelectPlayer(player.id)}
+          {...avatarDrop.props}
         >
           <span className="avatar__name">{player.name}</span>
           <span className="avatar__life" title={t("player.life")}>
@@ -64,7 +88,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         )}
       </header>
 
-      <div className="battlefield" aria-label={t("player.battlefield")}>
+      <div className={battlefieldClass} aria-label={t("player.battlefield")} {...battlefieldDrop.props}>
         {withAttachments(player.battlefield).map(({ card, attached }) => (
           <Card
             key={card.id}
@@ -74,6 +98,7 @@ export function PlayerArea(props: PlayerAreaProps) {
             mark={marks.card(card.id)}
             combatRole={roles.get(card.id) ?? null}
             onClick={onSelectCard}
+            onDropHere={dropOn({ kind: "card", id: card.id })}
           />
         ))}
       </div>
@@ -87,6 +112,7 @@ export function PlayerArea(props: PlayerAreaProps) {
               highlighted={card.id === highlightCardId}
               mark={marks.card(card.id)}
               onClick={onSelectCard}
+              drag={marks.card(card.id) === "actionable" ? dragHandlers : undefined}
             />
           ))}
         </div>

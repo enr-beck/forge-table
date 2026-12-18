@@ -42,6 +42,11 @@ final class TestClient implements WebSocket.Listener {
      * attacks with every creature Forge offers. Decisions use only what Forge sent (selection).
      */
     volatile boolean playCards;
+    /**
+     * Set = the first prompt whose text matches switches autoPlay off (and clears this), so a test can
+     * act at exactly that prompt before the bot answers it; the test switches autoPlay on again.
+     */
+    volatile java.util.function.Predicate<String> holdAtPrompt;
     private volatile JsonNode lastSelection;
     private volatile JsonNode lastButtons;
     /** Set after a click, cleared by the next buttons; see nudgeIfIgnored. */
@@ -253,6 +258,11 @@ final class TestClient implements WebSocket.Listener {
             lastState = msg.path("state");
         } else if ("selection".equals(type)) {
             lastSelection = msg;
+        }
+        java.util.function.Predicate<String> hold = holdAtPrompt;
+        if ("prompt".equals(type) && hold != null && hold.test(msg.path("text").asText())) {
+            holdAtPrompt = null;
+            autoPlay = false;
         }
         if (!autoPlay) {
             return;
