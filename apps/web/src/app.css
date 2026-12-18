@@ -103,6 +103,7 @@
 .battlefield { border: 2px dashed transparent; border-radius: 0.4rem; transition: border-color 0.1s, background-color 0.1s; }
 .battlefield--drop-target { border-color: var(--color-mark-actionable); }
 .battlefield--drop-hover { background-color: var(--color-drop-hover); }
+.card--drop-hover, .avatar--drop-hover { outline: 3px dashed var(--color-mark-actionable); outline-offset: 2px; }
 
 /* Stack */
 .stack { background: var(--color-surface); border-radius: 0.4rem; padding: 0.6rem; }

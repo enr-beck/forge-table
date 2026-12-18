@@ -11,6 +11,7 @@ import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
 import { PhaseStopsPanel } from "./PhaseStopsPanel.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
+import { PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
 
 /**
  * The whole table: opponent on top, stack and turn info at the side, you at the bottom, prompt bar below.
@@ -45,6 +46,33 @@ export function GameTable({
   const active = playerName(game.activePlayerId);
   const phase = game.phase === null ? null : t.optional(`phase.${game.phase}`, game.phase);
 
+  // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
+  const [dragged, setDragged] = useState<CardState | null>(null);
+  const pendingTarget = useRef<PendingTarget | null>(null);
+  const drag: DragPlay = {
+    dragged,
+    start: setDragged,
+    end: () => setDragged(null),
+    dropOnBattlefield: () => {
+      if (dragged !== null) selectCard(dragged);
+      setDragged(null);
+    },
+    dropOnTarget: (target) => {
+      if (dragged !== null) {
+        pendingTarget.current = { spellId: dragged.id, target, until: Date.now() + PENDING_TARGET_MS };
+        selectCard(dragged);
+      }
+      setDragged(null);
+    },
+  };
+  useEffect(() => {
+    const pending = pendingTarget.current;
+    if (pending === null) return;
+    const { send, done } = resolvePendingTarget(pending, selection, Date.now());
+    if (done) pendingTarget.current = null;
+    if (send !== null) sendAction.current(send);
+  }, [selection]);
+
   // Phase stops: saved in this browser, sent to Forge when the table opens and on every change.
   const [stops, setStops] = useState(loadPhaseStops);
   const sendAction = useRef(onAction);
@@ -66,6 +94,7 @@ export function GameTable({
           onSelectPlayer={selectPlayer}
           marks={marks}
           combatRoles={roles}
+          drag={drag}
         />
       )}
       <aside className="table__side">
@@ -103,6 +132,7 @@ export function GameTable({
           marks={marks}
           combatRoles={roles}
           onUseMana={(color) => onAction({ kind: "useMana", color })}
+          drag={drag}
         />
       )}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={game} />

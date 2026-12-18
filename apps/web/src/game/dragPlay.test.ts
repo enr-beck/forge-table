@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { resolvePendingTarget, type PendingTarget } from "./dragPlay.ts";
+import type { SelectionState } from "./reducer.ts";
+
+const sel = (over: Partial<SelectionState>): SelectionState => ({
+  cardIds: [],
+  min: 0,
+  max: 0,
+  targets: [],
+  chosen: [],
+  actionableIds: [],
+  autoTapIds: [],
+  ...over,
+});
+const onBears: PendingTarget = { spellId: 101, target: { kind: "card", id: 203 }, until: 1000 };
+const onAi: PendingTarget = { spellId: 101, target: { kind: "player", id: 2 }, until: 1000 };
+
+describe("dropped target waits for Forge's target prompt", () => {
+  it("keeps waiting while Forge offers nothing to pick (priority, mana payment)", () => {
+    expect(resolvePendingTarget(onBears, null, 0)).toEqual({ send: null, done: false });
+    expect(resolvePendingTarget(onBears, sel({ actionableIds: [5], autoTapIds: [5] }), 0)).toEqual({ send: null, done: false });
+  });
+
+  it("sends the target when Forge offers it: card → selectCard, player → selectPlayer", () => {
+    expect(resolvePendingTarget(onBears, sel({ cardIds: [203, 204], min: 1, max: 1 }), 0)).toEqual({
+      send: { kind: "selectCard", cardId: 203 },
+      done: true,
+    });
+    expect(resolvePendingTarget(onAi, sel({ cardIds: [203], targets: [{ kind: "player", id: 2 }] }), 0)).toEqual({
+      send: { kind: "selectPlayer", playerId: 2 },
+      done: true,
+    });
+  });
+
+  it("forgets the target when Forge offers other things, it is already chosen, or time ran out", () => {
+    expect(resolvePendingTarget(onBears, sel({ cardIds: [204] }), 0)).toEqual({ send: null, done: true });
+    expect(resolvePendingTarget(onAi, sel({ cardIds: [203] }), 0)).toEqual({ send: null, done: true });
+    expect(
+      resolvePendingTarget(onBears, sel({ cardIds: [203], chosen: [{ kind: "card", id: 203 }] }), 0),
+    ).toEqual({ send: null, done: true });
+    expect(resolvePendingTarget(onBears, sel({ cardIds: [203] }), 1001)).toEqual({ send: null, done: true });
+  });
+});

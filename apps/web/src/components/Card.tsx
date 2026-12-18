@@ -3,6 +3,7 @@ import { useT } from "../i18n/I18nContext.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { ManaCost } from "./ManaCost.tsx";
 import type { CardMark, CombatRole } from "../game/marks.ts";
+import { useDropZone } from "./useDropZone.ts";
 
 /**
  * Image URL for a card, or null to draw a text card.
@@ -28,6 +29,8 @@ interface CardProps {
   readonly combatRole?: CombatRole | null;
   /** Set = the card can be dragged (native HTML drag & drop); called when a drag starts and ends. */
   readonly drag?: { readonly onStart: (card: CardState) => void; readonly onEnd: () => void } | undefined;
+  /** Set = a dragged hand card may be dropped on this card (as its target). */
+  readonly onDropHere?: (() => void) | undefined;
 }
 
 /** One card: frame, tapped rotation, overlays and click handling. The face is a text or (later) image face. */
@@ -40,8 +43,10 @@ export function Card({
   mark = null,
   combatRole = null,
   drag,
+  onDropHere,
 }: CardProps) {
   const t = useT();
+  const drop = useDropZone(onDropHere);
   const classes = [
     "card",
     card.hidden ? "card--back" : "",
@@ -53,6 +58,7 @@ export function Card({
     mark ? `card--mark-${mark}` : "",
     combatRole ? `card--${combatRole}` : "",
     drag ? "card--draggable" : "",
+    drop.hover ? "card--drop-hover" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -102,13 +108,21 @@ export function Card({
           })
         }
         onDragEnd={drag && (() => drag.onEnd())}
+        {...drop.props}
       >
         {content}
       </button>
     );
   }
   return (
-    <div className={classes} aria-label={label} data-card-id={card.id} data-ref={`card:${card.id}`} data-mark={mark ?? undefined}>
+    <div
+      className={classes}
+      aria-label={label}
+      data-card-id={card.id}
+      data-ref={`card:${card.id}`}
+      data-mark={mark ?? undefined}
+      {...drop.props}
+    >
       {content}
     </div>
   );
