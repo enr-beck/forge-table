@@ -5,7 +5,7 @@ Monorepo structure, Forge as submodule, Maven build of the required Forge module
 
 ## Decisions
 - **Forge modules:** the gateway needs `forge-gui` (brings `forge-core`, `forge-game`, `forge-ai` transitively). Install: `mvn -q -pl forge-gui -am install -DskipTests -Dcheckstyle.skip` in `vendor/forge` (`-pl` = only this module, `-am` = "also make": every module it depends on, including the parent POM). Desktop, mobile and Android modules are not built.
-- **Forge version:** `2.0.17-SNAPSHOT` (submodule at `1e5864529e`, 2026-12-18). Kept as `forge.version` in `apps/gateway/pom.xml`; update it together with the submodule.
+- **Forge version:** release tags only, no `master` commits. Currently `forge-2.0.16` (submodule at `583714b8`, tag of 2026-11-11; switched from `master` `1e5864529e` / 2.0.17-SNAPSHOT on 2026-12-18). Kept as `forge.version` in `apps/gateway/pom.xml`; update it together with the submodule.
 - **JDK:** Java 17 (`<release>17</release>` like Forge). CI uses Temurin 17.
 - **The gateway is a standalone Maven project**, not a module of Forge's reactor – so `vendor/forge` stays unmodified.
 - **No parent POM / multi-module structure** for us: one project, one `pom.xml`, easy to read.
