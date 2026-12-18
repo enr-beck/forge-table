@@ -20,7 +20,7 @@ test("two players create and join a room and reach the first turn", async ({ bro
 
   await openStart(sam, "Sam");
   await sam.getByLabel("Invite code").fill(code.toLowerCase());
-  await sam.getByRole("button", { name: "Join" }).click();
+  await sam.getByRole("button", { name: "Join", exact: true }).click();
 
   // The client sends the deck from the start page right after joining.
   for (const page of [alex, sam]) {

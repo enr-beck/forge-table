@@ -121,6 +121,26 @@ VITE_GATEWAY_URL=ws://192.168.1.20:8080/ws npm run dev -w @forge-table/web
 
 (and add the client's origin to the gateway's `FT_ALLOWED_ORIGINS`).
 
+## Play a draft
+
+A booster draft for up to 8 seats: people and Forge AI drafters open packs of one set, pick a card, pass the rest, and play the decks they built.
+
+1. One player presses **Open a draft** on the start page and becomes the **host**. The lobby shows the draft's six-character code; friends enter it under **Draft code** and press **Join draft**.
+2. The host picks the **set**, the number of **seats** (2–8) and the **seed** (or **New random seed**), then **Start draft**. Seats nobody took become AI drafters.
+3. Pick by clicking a card. The packs move on when *everyone* has picked (the bar above the pack shows who is still picking); after each pack the direction changes (left, right, left), as in Forge. AI drafters pick at once.
+4. After the last pick: **Build your deck**. Click cards to move them between deck and sideboard, add basic lands, **Use this deck** (Forge checks it: at least 40 cards). Then choose an opponent: an AI drafter starts a match at once with its Forge-built deck; with a friend the match starts when you both chose each other (**Play** / **Accept**). After the match, **Back to the draft** for the next one.
+
+**Lost connection:** the draft keeps your seat and picks; the page takes it back by itself (also after a reload). Until you are back, the draft waits for your pick – or the host presses **Let the AI pick**, and Forge's AI picks for you until you return. **Leave draft** hands your seat to the AI for good. An optional pick timer (`FT_DRAFT_PICK_TIMER_SECONDS`, off by default) lets the AI pick for anybody who takes too long.
+
+**Replay a draft:** the seed is shown during the whole draft (**Copy**). The same seed with the same set and number of seats gives the same packs and the same AI picks – also on another computer with the same Forge version. What people picked is not random, so after the draft **Download pick log** saves a JSON file with seed, set, seats and every pick. Replay it with:
+
+```bash
+cd forge-table/apps/gateway
+mvn -q compile exec:exec@draft-replay -Ddraft.log=/path/to/draft-FDN-3F2A09C1D4E5B677.json 2>&1 | tail -60
+```
+
+It rebuilds the draft from the seed, applies the human picks, checks that every pick (the AI's too) comes out the same ("Replay: identical") and prints each seat's pool.
+
 ## Host a game for friends
 
 Your friends play in their browser from home; your computer runs Forge. A free [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) makes it reachable: no account, no router settings, your machine is not opened to the network (the gateway keeps listening on `127.0.0.1`).
@@ -154,6 +174,15 @@ Card images (phase 009):
 | `FT_IMAGE_MAX_BYTES` | `2000000` | Largest image accepted from Scryfall. |
 | `FT_IMAGE_RETRY_SECONDS` | `600` | An image that failed to download is not tried again before this. |
 
+Booster draft (phase 010):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_DRAFT_DEFAULT_SET` | `FDN` | Set a new draft starts with (Forge edition code); the host can choose another. |
+| `FT_DRAFT_DEFAULT_SEATS` | `8` | Seats a new draft starts with (2–8); seats nobody takes become AI drafters. |
+| `FT_DRAFT_PICK_TIMER_SECONDS` | `0` | Seconds per pick before Forge's AI picks for a player; `0` = no timer. |
+| `FT_MAX_DRAFTS` | `4` | Most drafts at the same time. |
+
 Each image is downloaded once and then served from the cache to every player. The gateway only fetches images of cards it has itself sent in a game state (no open proxy).
 
 ## Troubleshooting
@@ -165,6 +194,8 @@ Each image is downloaded once and then served from the cache to every player. Th
 | The badge never says "Connected" | Open `http://localhost:5173`, not `127.0.0.1`, or add your origin to `FT_ALLOWED_ORIGINS`. Is the gateway running? |
 | Port 8080 still in use after stopping the gateway (Windows) | Stopping Maven leaves the gateway's `java.exe` running. PowerShell: `Get-NetTCPConnection -LocalPort 8080 -State Listen \| % { Stop-Process -Id $_.OwningProcess }` |
 | The tunnel address shows "not found" | A new address needs a few minutes; wait for "reachable now". |
+| Draft: "No free seat in a draft with this code" | The code is wrong, or the draft has already started (nobody can join a running draft). |
+| Draft replay says "DIFFERENT" | The log was made with another Forge version (packs and AI picks come from Forge's data and code). Replay with the Forge version of the draft. |
 | Card images missing (text cards only) | Is **Card images** in the header switched on, and `FT_IMAGES_ENABLED` not `false`? Can the gateway's machine reach `api.scryfall.com` (proxy, firewall)? Is `FT_IMAGE_CACHE_DIR` writable? The gateway log says "Card image … not available" with the reason; a failed image is retried after `FT_IMAGE_RETRY_SECONDS`. |
 
 More environment problems with cause and workaround: `planning/learnings.md`.
