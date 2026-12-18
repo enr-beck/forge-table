@@ -14,12 +14,14 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Forge's "which ability of this card?" question (IGuiGame.getAbilityToPlay) reaches the client as a
  * choose request with sourceId = the card, so the web client can show the options next to it.
  * A cycling land (play it or cycle it) makes Forge ask that question as soon as the bot clicks one.
  */
+@ExtendWith(TestSeed.class)
 class AbilityChoiceTest {
 
     // Only cycling lands: from the second own turn on, an untapped Cave pays for cycling while the land

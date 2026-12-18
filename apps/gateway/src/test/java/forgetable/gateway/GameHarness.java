@@ -8,7 +8,9 @@ import java.util.List;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import forge.util.MyRandom;
 import forgetable.gateway.forge.ForgeBootstrap;
+import forgetable.gateway.forge.GameSeed;
 import forgetable.gateway.images.CardImages;
 import forgetable.gateway.images.ImageCache;
 import forgetable.gateway.images.ImageDownloader;
@@ -55,12 +57,41 @@ final class GameHarness {
 
     static GatewayServer startServer(GatewaySettings settings) {
         ForgeBootstrap.init(Config.forgeAssetsDir());
+        awaitOldGamesQuiet();
+        GameSeed.apply(TestSeed.VALUE);
         ImageDownloader offline = url -> {
             throw new IOException("no network in tests: " + url);
         };
         ImageCache cache = new ImageCache(Path.of("target", "test-image-cache"), IMAGES, new MinIntervalLimiter(0),
                 offline, 60_000);
         return new GatewayServer(settings, new CardImages(IMAGES, cache));
+    }
+
+    /**
+     * A test may end in the middle of a game; its AI then plays on until it needs the bot again, and would
+     * take random numbers away from the next game (one generator per JVM). Waits until no number has been
+     * drawn for 300 ms, at most 5 s.
+     */
+    private static void awaitOldGamesQuiet() {
+        long start = MyRandom.callCount();
+        long last = start;
+        long quietSince = System.nanoTime();
+        long giveUp = quietSince + Duration.ofSeconds(5).toNanos();
+        while (start > 0 && System.nanoTime() - quietSince < 300_000_000L && System.nanoTime() < giveUp) {
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+            if (MyRandom.callCount() != last) {
+                last = MyRandom.callCount();
+                quietSince = System.nanoTime();
+            }
+        }
+        if (last != start) {
+            System.err.println("OLD GAME drew " + (last - start) + " random numbers after its test had ended");
+        }
     }
 
     static String deck(String file) throws Exception {

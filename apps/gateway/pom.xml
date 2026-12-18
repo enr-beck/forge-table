@@ -32,6 +32,8 @@
         <sim.deck1>../../decks/red-aggro.txt</sim.deck1>
         <sim.deck2>../../decks/green-stompy.txt</sim.deck2>
         <sim.xmx>2g</sim.xmx>
+        <!-- Empty = a random seed, printed by the simulator. -->
+        <sim.seed></sim.seed>
     </properties>
 
     <dependencies>
@@ -128,6 +130,7 @@
                                 <argument>-Xmx${sim.xmx}</argument>
                                 <argument>-classpath</argument>
                                 <classpath/>
+                                <argument>-Dsim.seed=${sim.seed}</argument>
                                 <argument>forgetable.gateway.sim.AiVsAiMain</argument>
                                 <argument>${sim.deck1}</argument>
                                 <argument>${sim.deck2}</argument>

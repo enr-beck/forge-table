@@ -42,6 +42,8 @@ mvn -q test
 mvn -q compile exec:exec@sim
 # other decks:
 mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
+# the same game again: use the seed the simulator printed (without it every game is random)
+mvn -q compile exec:exec@sim -Dsim.seed=12345
 
 # 4. Gateway: then open http://localhost:8080/console/ (test console), press Connect,
 #    then send createRoom (AI), setDeck (red), setReady
@@ -173,7 +175,7 @@ More environment problems with cause and workaround: `planning/learnings.md`.
 
 - **Boundaries:** only Forge knows the rules. The gateway translates between Forge's GUI interface and JSON; the web client only displays what Forge offers. Each player gets a filtered view (no hidden cards of others), checked by `HiddenInfoTest`.
 - **Protocol:** messages are defined in `packages/protocol` (TypeScript) and `forgetable.gateway.protocol` (Java). Shared fixtures (`packages/protocol/src/fixtures.ts`, regenerate with `npm run fixtures -w @forge-table/protocol`) keep both sides in step via contract tests.
-- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
+- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`; a failed game test prints the command that repeats it with the same shuffles, `-Dtest.seed=…`), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
 - **Planning:** work happens in phases (`planning/phase-NNN-*.md`, index in `planning/plan.md`); changes are listed in `CHANGELOG.md`.
 
 ## Licence
