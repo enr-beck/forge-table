@@ -21,8 +21,8 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 
 | Nr. | Datei | Ziel | Status |
 |---|---|---|---|
-| 001 | [phase-001-geruest.md](phase-001-geruest.md) | Monorepo, Submodul, Maven-Build der Forge-Module, JDK aus Forge, CI | Code fertig, Java-Build in CI zu verifizieren |
-| 002 | [phase-002-machbarkeit.md](phase-002-machbarkeit.md) | Headless KI gegen KI mit Decks aus Textlisten | Code fertig, Lauf in CI/lokal zu verifizieren |
+| 001 | [phase-001-geruest.md](phase-001-geruest.md) | Monorepo, Submodul, Maven-Build der Forge-Module, JDK aus Forge, CI | abgeschlossen |
+| 002 | [phase-002-machbarkeit.md](phase-002-machbarkeit.md) | Headless KI gegen KI mit Decks aus Textlisten | abgeschlossen |
 | 003 | – | Gateway: `IGuiGame` über WebSocket; ein Mensch gegen KI, nur über JSON (Testkonsole) | offen |
 | 004 | – | Minimaler React-Client: Hand, Spielfeld, Stack, Leben, Hinweistext mit OK/Abbrechen, Auswahldialoge | offen |
 | 005 | – | Mensch gegen Mensch: Lobby mit Raumcode, Deck-Import als Textliste, Wiederverbinden, Playwright-Smoke-Test | offen |

@@ -18,12 +18,16 @@ Ein Java-Programm ohne GUI startet eine Partie KI gegen KI mit zwei Decks aus Te
 - [x] `AiVsAiMain`
 - [x] Beispieldecks `decks/red-aggro.txt`, `decks/green-stompy.txt` (je 60 Karten; alle Namen in `cardsfolder` vorhanden)
 - [x] CI-Schritt „AI vs AI simulation“
-- [ ] Erster erfolgreicher Lauf (CI oder lokal): Ausgabe `RESULT: … won on turn …`, Laufzeit und Speicherbedarf hier notieren
+- [x] Erster erfolgreicher Lauf in CI
 
 ## Statuslog
 - 2026-12-18: Code geschrieben. Forge-Signaturen (`Match`, `GameRules.setAppliedVariants`, `RegisteredPlayer.setPlayer`, `GameLog.getLogEntries`, `Game.setGameOver`, `GameOutcome`, `CardPool.add`, `CardDb.getCard`, alle `IGuiBase`-Methoden) per `grep` gegen den Submodul-Stand abgeglichen. Kompilieren und Ausführen in der Cloud-Umgebung nicht möglich (Maven Central gesperrt). Parser mit `javac` geprüft: beide Decks ergeben 60 Karten.
 
+- 2026-12-18: CI-Lauf #50288723955: `Forge initialised in 7486 ms`, danach `AI 2 (green-stompy) won on turn 26 (AllOpponentsLost) after 3284 ms`. Läuft mit `-Xmx2g`, ohne Forge-Patch, ohne Probleme mit `~/.forge`. **Phase 002 abgeschlossen.**
+
+## Erkenntnisse für Phase 003
+- `FModel.initialize` dauert ~7,5 s → einmal beim Start des Gateway-Prozesses, nicht pro Partie.
+- Eine KI-Partie dauert nur Sekunden; das Spiel blockiert seinen Thread bis zum Ende → pro Partie ein eigener Thread.
+
 ## Offene Punkte
-- Lauf verifizieren (CI oder lokal).
-- Falls `FModel.initialize` im Headless-Modus an Einstellungen/Dateien im Benutzerverzeichnis (`~/.forge`) scheitert: Ursache in `learnings.md`, ggf. `adjustPrefs`-Funktion nutzen statt Forge zu patchen.
-- Prüfen, ob `-Xmx2g` reicht; Startzeit von `FModel.initialize` notieren (relevant für Phase 003: einmal pro Gateway-Prozess, nicht pro Partie).
+- Keine.
