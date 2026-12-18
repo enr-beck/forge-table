@@ -24,20 +24,25 @@ Client → server: `startVsAi`, `action` (`selectCard`, `selectPlayer`, `ok`, `c
 Details: `packages/protocol/src/messages.ts`.
 
 ## Work packages
-- [ ] Protocol types (TS) + fixtures + Vitest
-- [ ] Protocol records (Java) + `ProtocolJson` + `ProtocolContractTest`
-- [ ] `Config` extended (host, port, origins, message size, reply timeout, default AI deck)
-- [ ] `ViewProjector` (snapshot, labels, id resolution)
-- [ ] `JsonGuiRemote` + `RequestMapper` (non-blocking events, blocking requests, reply conversion)
-- [ ] `Session`, `GatewayServer`, `GatewayMain`
-- [ ] Test console
-- [ ] `GameHarness`, `GatewayGameTest`, `HiddenInfoTest`
-- [ ] CI green on `phase-003`
-- [ ] Docs: README run instructions, CHANGELOG, this file
+- [x] Protocol types (TS) + fixtures + Vitest
+- [x] Protocol records (Java) + `ProtocolJson` + `ProtocolContractTest`
+- [x] `Config` extended (host, port, origins, message size, reply timeout, default AI deck)
+- [x] `ViewProjector` (snapshot, labels, id resolution)
+- [x] `JsonGuiRemote` + `RequestMapper` (non-blocking events, blocking requests, reply conversion)
+- [x] `Session`, `GatewayServer`, `GatewayMain`
+- [x] Test console
+- [x] `GameHarness`, `GatewayGameTest`, `HiddenInfoTest`
+- [x] CI green on `phase-003`
+- [x] Docs: README run instructions, CHANGELOG, this file
 
 ## Status log
 - 2026-12-18: Forge research done (see decisions). Started implementation on branch `phase-003`.
+- 2026-12-18: CI #50291795512: everything compiles; 9/10 tests green; the game froze at the first question. Cause: headless GUI claimed every thread was the GUI thread (see learnings.md). Fixed with a dedicated GUI thread.
+- 2026-12-18: CI #50292906817: game ran to turn 3, then waited for a discard (card selection with OK disabled) – limitation of the test bot, not the gateway. Bot now cancels or clicks its first hand card when OK is disabled.
+- 2026-12-18: CI #50294082350 fully green: contract tests, `HiddenInfoTest` and `GatewayGameTest` (a whole game human-bot vs AI through the WebSocket) in 28 s including Forge start. **Phase 003 done**, waiting for merge into `main`.
 
 ## Open items
+- Discarding, attacking, blocking and targeting are card/player clicks on an Input (prompt + buttons), not requests. The web client (phase 004) must offer clicking cards and players whenever a prompt is shown.
+- Lands show `manaCost: "no cost"` and non-planeswalkers `loyalty: ""` (Forge's own strings); phase 004 decides how to display them.
 - `distribute` replies are passed to Forge unvalidated except for count/length; check how Forge reacts to an illegal combat damage split (phase 006 builds the real UI).
 - `SoundSystem.instance` is subscribed by `HostedMatch`; our headless GUI returns `null` audio clips – watch for errors in CI.
