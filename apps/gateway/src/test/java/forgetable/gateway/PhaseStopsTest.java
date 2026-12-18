@@ -1,0 +1,107 @@
+package forgetable.gateway;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import forgetable.gateway.server.GatewayServer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+/**
+ * setPhaseStops and passUntilEndOfTurn are forwarded to Forge's yield system (YieldUpdate.SkipPhase,
+ * SetAutoPassUntilEndOfTurn). Checked from Forge's own priority prompts ("Priority: Bot / Turn: 3 (AI) /
+ * Phase: … / Stack: Empty"): with stops only in the own main phases, Forge must not stop anywhere else
+ * while the stack is empty.
+ */
+class PhaseStopsTest {
+
+    private static final Pattern PRIORITY = Pattern.compile(
+            "Priority: Bot\\s+Turn: (\\d+) \\((\\w+)\\)\\s+Phase: ([^\\n]+)\\s+Stack: Empty");
+
+    /** One priority prompt with an empty stack: turn number, whose turn, phase text. */
+    private record Stop(int turn, String turnOwner, String phase) {
+    }
+
+    @Test
+    void forgeStopsOnlyInTheChosenPhases() throws Exception {
+        List<Stop> stops = play(false);
+        List<Stop> checked = stops.stream().filter(s -> s.turn() >= 3).toList();
+        assertTrue(checked.stream().anyMatch(s -> s.turnOwner().equals("Bot")), "bot had its own turns: " + stops);
+        for (Stop s : checked) {
+            assertEquals("Bot", s.turnOwner(), "no stop in the AI's turn with an empty stack: " + s);
+            assertTrue(s.phase().startsWith("Main phase"), "own turn stops only in main phases: " + s);
+        }
+    }
+
+    @Test
+    void passUntilEndOfTurnSkipsTheRestOfTheTurn() throws Exception {
+        List<Stop> stops = play(true);
+        // The bot asks for "end of turn" at its first main phase stop from turn 3 on: no later stop in that turn.
+        Stop first = stops.stream().filter(s -> s.turn() >= 3 && s.turnOwner().equals("Bot")).findFirst().orElseThrow();
+        long laterInSameTurn = stops.stream().filter(s -> s.turn() == first.turn()).count();
+        assertEquals(1, laterInSameTurn, "only the stop where the bot passed until end of turn: " + stops);
+    }
+
+    /** Plays vs the AI (passive bot: OK on every prompt) until turn 8, returns the empty-stack priority stops. */
+    private static List<Stop> play(boolean passTurn) throws Exception {
+        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
+        int port = server.start("127.0.0.1", 0);
+        TestClient bot = TestClient.connect(port);
+        try {
+            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
+            bot.await("joined", m -> true, Duration.ofSeconds(10));
+            bot.msg("type", "setDeck", "deck", GameHarness.deck("red-aggro.txt"));
+            bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
+            bot.autoPlay = true;
+            if (passTurn) {
+                // hold at the first own main phase stop from turn 3 on, then pass until end of turn
+                bot.holdAtPrompt = text -> {
+                    Matcher p = PRIORITY.matcher(text);
+                    return p.find() && Integer.parseInt(p.group(1)) >= 3 && p.group(2).equals("Bot");
+                };
+            }
+            bot.msg("type", "setReady", "ready", true);
+            bot.await("state", m -> true, Duration.ofSeconds(30));
+            bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"setPhaseStops\","
+                    + "\"ownTurn\":[\"MAIN1\",\"MAIN2\"],\"opponentTurn\":[]}}");
+            if (passTurn) {
+                long until = System.nanoTime() + GameHarness.timeout().toNanos();
+                while (bot.autoPlay && System.nanoTime() < until) {
+                    Thread.sleep(20);
+                }
+                assertTrue(!bot.autoPlay, "never reached an own main phase stop from turn 3 on");
+                bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"passUntilEndOfTurn\"}}");
+                bot.autoPlay = true;
+            }
+            bot.await("state", m -> m.path("state").path("turn").asInt() >= 8 || m.path("state").path("gameOver").asBoolean(),
+                    GameHarness.timeout());
+        } finally {
+            bot.close();
+            server.stop();
+            synchronized (bot.received) {
+                Files.writeString(Path.of("target", "phase-stops-" + (passTurn ? "pass" : "stops") + "-transcript.jsonl"),
+                        bot.received.stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
+            }
+        }
+        List<Stop> stops = new ArrayList<>();
+        synchronized (bot.received) {
+            for (JsonNode m : bot.received) {
+                if ("prompt".equals(m.path("type").asText())) {
+                    Matcher p = PRIORITY.matcher(m.path("text").asText());
+                    if (p.find()) {
+                        stops.add(new Stop(Integer.parseInt(p.group(1)), p.group(2), p.group(3).trim()));
+                    }
+                }
+            }
+        }
+        return stops;
+    }
+}

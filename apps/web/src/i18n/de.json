@@ -130,5 +130,13 @@
   "lobby.checkDeck": "Dieses Deck verwenden",
   "lobby.ready": "Bereit",
   "lobby.notReady": "Nicht bereit",
-  "lobby.leave": "Raum verlassen"
+  "lobby.leave": "Raum verlassen",
+  "actions.passTurn": "Bis Zugende passen",
+  "actions.passTurnHint": "Forge passt für dich bis zum Ende des Zuges; Forges Abbrechen-Knopf beendet das.",
+  "stops.title": "Stopps",
+  "stops.own": "Du",
+  "stops.opponent": "Gegn.",
+  "stops.toggleOwn": "Stopp in deinem Zug: {phase}",
+  "stops.toggleOpponent": "Stopp im Zug des Gegners: {phase}",
+  "stops.hint": "Forge hält trotzdem an, wenn du etwas entscheiden musst oder etwas auf dem Stapel liegt."
 }

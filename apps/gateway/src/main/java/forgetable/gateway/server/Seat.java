@@ -1,6 +1,9 @@
 package forgetable.gateway.server;
 
 import java.time.Duration;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledFuture;
@@ -8,8 +11,10 @@ import java.util.concurrent.ScheduledFuture;
 import forge.card.MagicColor;
 import forge.deck.Deck;
 import forge.game.card.CardView;
+import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
+import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.interfaces.IGameController;
 import forgetable.gateway.forge.JsonGuiRemote;
@@ -247,10 +252,51 @@ final class Seat {
                 controller.undoLastAction();
             } else if (action instanceof ClientAction.Concede) {
                 concede();
+            } else if (action instanceof ClientAction.SetPhaseStops a) {
+                setPhaseStops(controller, a);
+            } else if (action instanceof ClientAction.PassUntilEndOfTurn) {
+                PlayerView you = remote.projector().you();
+                if (you != null) {
+                    controller.sendYieldUpdate(new YieldUpdate.SetAutoPassUntilEndOfTurn(you, true));
+                }
             }
         } catch (RuntimeException e) {
             send(new ServerMessage.ProtocolError("action_failed", e.toString()));
         }
+    }
+
+    /**
+     * Phase stops → one Forge SkipPhase per phase and player: skip = the client wants no stop there.
+     * "Own turn" are the turns of this seat's player, "opponent turn" those of every other player.
+     * Forge itself decides what a skipped phase means (it still asks for attackers, blockers, targets).
+     */
+    private void setPhaseStops(IGameController controller, ClientAction.SetPhaseStops stops) {
+        Set<PhaseType> own = phases(stops.ownTurn());
+        Set<PhaseType> opponent = phases(stops.opponentTurn());
+        PlayerView you = remote.projector().you();
+        if (own == null || opponent == null || you == null || gui.getGameView() == null) {
+            send(new ServerMessage.ProtocolError("invalid_phase", "Unknown phase or no game view: " + stops));
+            return;
+        }
+        for (PlayerView player : gui.getGameView().getPlayers()) {
+            Set<PhaseType> stopsInTurn = player.equals(you) ? own : opponent;
+            for (PhaseType phase : PhaseType.values()) {
+                controller.sendYieldUpdate(new YieldUpdate.SkipPhase(player, phase, !stopsInTurn.contains(phase)));
+            }
+        }
+    }
+
+    /** Phase names → PhaseType values, or null if one is unknown. */
+    private static Set<PhaseType> phases(List<String> names) {
+        Set<PhaseType> result = EnumSet.noneOf(PhaseType.class);
+        for (String name : names == null ? List.<String>of() : names) {
+            try {
+                result.add(PhaseType.valueOf(name));
+            } catch (IllegalArgumentException | NullPointerException e) {
+                return null;
+            }
+        }
+        return result;
     }
 
     private static Byte manaColor(String c) {

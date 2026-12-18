@@ -276,6 +276,8 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "action", action: { kind: "useMana", color: "R" } },
   { type: "action", action: { kind: "undo" } },
   { type: "action", action: { kind: "concede" } },
+  { type: "action", action: { kind: "setPhaseStops", ownTurn: ["MAIN1", "MAIN2"], opponentTurn: [] } },
+  { type: "action", action: { kind: "passUntilEndOfTurn" } },
   { type: "reply", requestId: 1, value: { kind: "confirm", yes: true } },
   { type: "reply", requestId: 2, value: { kind: "indices", indices: [0] } },
   { type: "reply", requestId: 3, value: { kind: "text", text: "2" } },

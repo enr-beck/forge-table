@@ -2,6 +2,7 @@ package forgetable.gateway.protocol;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.List;
 
 /** A click or button press, forwarded to Forge's IGameController. */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
@@ -14,6 +15,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ClientAction.UseMana.class, name = "useMana"),
         @JsonSubTypes.Type(value = ClientAction.Undo.class, name = "undo"),
         @JsonSubTypes.Type(value = ClientAction.Concede.class, name = "concede"),
+        @JsonSubTypes.Type(value = ClientAction.SetPhaseStops.class, name = "setPhaseStops"),
+        @JsonSubTypes.Type(value = ClientAction.PassUntilEndOfTurn.class, name = "passUntilEndOfTurn"),
 })
 public sealed interface ClientAction {
 
@@ -41,5 +44,12 @@ public sealed interface ClientAction {
     }
 
     record Concede() implements ClientAction {
+    }
+
+    /** Phases (Forge PhaseType names) where Forge stops with an empty stack; all others are skipped. */
+    record SetPhaseStops(List<String> ownTurn, List<String> opponentTurn) implements ClientAction {
+    }
+
+    record PassUntilEndOfTurn() implements ClientAction {
     }
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CardState, ClientAction, GameState } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, SelectionState } from "../game/reducer.ts";
 import { combatRoles, selectionMarks } from "../game/marks.ts";
@@ -9,6 +9,8 @@ import { useT } from "../i18n/I18nContext.tsx";
 import { PlayerArea } from "./PlayerArea.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
+import { PhaseStopsPanel } from "./PhaseStopsPanel.tsx";
+import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 
 /**
  * The whole table: opponent on top, stack and turn info at the side, you at the bottom, prompt bar below.
@@ -43,6 +45,15 @@ export function GameTable({
   const active = playerName(game.activePlayerId);
   const phase = game.phase === null ? null : t.optional(`phase.${game.phase}`, game.phase);
 
+  // Phase stops: saved in this browser, sent to Forge when the table opens and on every change.
+  const [stops, setStops] = useState(loadPhaseStops);
+  const sendAction = useRef(onAction);
+  sendAction.current = onAction;
+  useEffect(() => {
+    savePhaseStops(stops);
+    sendAction.current({ kind: "setPhaseStops", ownTurn: stops.ownTurn, opponentTurn: stops.opponentTurn });
+  }, [stops]);
+
   return (
     <div className="table" ref={setTableElement}>
       {opponent && (
@@ -67,6 +78,12 @@ export function GameTable({
             </span>
           )}
         </div>
+        <PhaseStopsPanel
+          stops={stops}
+          currentPhase={game.phase}
+          yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
+          onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
+        />
         <StackView
           stack={game.stack}
           playerName={playerName}

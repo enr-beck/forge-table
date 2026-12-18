@@ -5,7 +5,10 @@ import { GameTable } from "./GameTable.tsx";
 import { fixture, fixtureState } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 function setup() {
   const onAction = vi.fn<(a: ClientAction) => void>();
@@ -30,7 +33,7 @@ describe("GameTable from the state fixture", () => {
   it("shows players, turn, phase, stack and card details", () => {
     setup();
     expect(screen.getByText("Turn 3")).toBeDefined();
-    expect(screen.getByText("Main phase 1")).toBeDefined();
+    expect(within(screen.getByLabelText("turn")).getByText("Main phase 1")).toBeDefined();
     expect(screen.getByText("Lightning Bolt - deals 3 damage to Grizzly Bears")).toBeDefined();
     const bears = screen.getByRole("button", { name: "Grizzly Bears" });
     expect(bears.classList.contains("card--tapped")).toBe(true);
@@ -148,6 +151,7 @@ describe("GameTable drag & drop", () => {
     const view = renderIn(
       <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} onConcede={() => {}} />,
     );
+    onAction.mockClear(); // the table sends the phase stops when it opens
     const battlefields = view.container.querySelectorAll(".player-area--you .battlefield");
     const bolt = view.container.querySelector('.player-area--you .hand [data-card-id="101"]');
     return { onAction, view, bolt: bolt!, battlefield: battlefields[0]! };
@@ -184,5 +188,50 @@ describe("GameTable drag & drop", () => {
     const opponentField = view.container.querySelector(".player-area--opponent .battlefield")!;
     fireEvent.drop(opponentField, { dataTransfer: dataTransfer() });
     expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("GameTable phase stops and pass turn", () => {
+  function setupStops() {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(<GameTable game={fixtureState} prompt={null} buttons={null} onAction={onAction} onConcede={() => {}} />);
+    return onAction;
+  }
+
+  it("sends the default stops (own main phases) when the table opens", () => {
+    const onAction = setupStops();
+    expect(onAction).toHaveBeenCalledWith({ kind: "setPhaseStops", ownTurn: ["MAIN1", "MAIN2"], opponentTurn: [] });
+  });
+
+  it("a toggle sends the new stops in turn order and remembers them in this browser", () => {
+    const onAction = setupStops();
+    const toggle = screen.getByRole("button", { name: "Stop in the opponent's turn: Declare blockers" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Stop in the opponent's turn: End step" }));
+    expect(onAction).toHaveBeenLastCalledWith({
+      kind: "setPhaseStops",
+      ownTurn: ["MAIN1", "MAIN2"],
+      opponentTurn: ["COMBAT_DECLARE_BLOCKERS", "END_OF_TURN"],
+    });
+    cleanup();
+    const again = setupStops();
+    expect(again).toHaveBeenCalledWith({
+      kind: "setPhaseStops",
+      ownTurn: ["MAIN1", "MAIN2"],
+      opponentTurn: ["COMBAT_DECLARE_BLOCKERS", "END_OF_TURN"],
+    });
+  });
+
+  it("switching a stop off sends it without that phase", () => {
+    const onAction = setupStops();
+    fireEvent.click(screen.getByRole("button", { name: "Stop in your turn: Main phase 2" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "setPhaseStops", ownTurn: ["MAIN1"], opponentTurn: [] });
+  });
+
+  it("the pass button sends passUntilEndOfTurn", () => {
+    const onAction = setupStops();
+    fireEvent.click(screen.getByRole("button", { name: "Pass until end of turn" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "passUntilEndOfTurn" });
   });
 });
