@@ -32,6 +32,7 @@ Out of scope: art-crop or other image sizes, other languages than the edition's 
 - 2026-12-18: Gateway and protocol done; first CI run: all gateway tests green except a path-traversal assertion (Jetty answers 400 for `%2F` before our route; test accepts 400/404 now). `HiddenInfoTest` confirms visible cards of the sample decks get Scryfall image ids through Forge's keys.
 - 2026-12-18: Web done; Vitest 125/125 green. Visual check with a fake image (Playwright, temporary page, not committed): images, level badges on tapped cards, card back with ring, preview on hover, text mode unchanged.
 - 2026-12-18: CI green on `phase-009-card-images` (run 50389886342): gateway tests 45 s, AI vs AI 12 s, web 7 s, Playwright smoke test 12 s. PR against `main` opened, not merged.
+- 2026-12-18: `main` (phase 008 input gate) merged into the branch, conflict in `Seat.createGui` resolved keeping both; CI green. Phase done; merged into `main` at the owner's request.
 
 ## Open items
 - Try it once against the real Scryfall on the owner's machine (the cloud workspace cannot reach Scryfall): first game fills the cache, check the log for "Card image … not available".

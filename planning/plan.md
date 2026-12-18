@@ -29,7 +29,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 006 | [phase-006-hosting.md](phase-006-hosting.md) | Hosting: friends play remotely through a Cloudflare Quick Tunnel on the owner's machine | done |
 | 007 | [phase-007-combat-targets-mana.md](phase-007-combat-targets-mana.md) | Combat display, target arrows, selectable/playable highlights, mana payment | done |
 | 008 | [phase-008-ux-drag-drop.md](phase-008-ux-drag-drop.md) | UX: drag & drop to play and target, choice menu at the card, Forge auto-pass/stops and auto-pay | in progress |
-| 009 | [phase-009-card-images.md](phase-009-card-images.md) | Card images from Scryfall through a caching gateway proxy, text fallback, large preview | in progress |
+| 009 | [phase-009-card-images.md](phase-009-card-images.md) | Card images from Scryfall through a caching gateway proxy, text fallback, large preview | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
