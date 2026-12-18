@@ -92,6 +92,7 @@ final class GameHarness {
             } catch (AssertionError e) {
                 finished = false;
             }
+            System.err.println("MAXGAP " + (active ? "active" : "passive") + " " + bot.maxGapNanos / 1_000_000 + " ms");
             try {
                 bot.close();
             } catch (Exception e) {

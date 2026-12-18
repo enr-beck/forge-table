@@ -31,8 +31,12 @@ final class TestClient implements WebSocket.Listener {
 
     final List<JsonNode> received = Collections.synchronizedList(new ArrayList<>());
     volatile boolean autoPlay;
-    /** During a game the gateway sends something at least every few seconds; this long silence means it hangs. */
-    static final Duration STALL = Duration.ofSeconds(20);
+    /**
+     * Silence that means a hang. Measured 2026-12-18: longest gap between two messages in a vs-AI game
+     * at most ~1.5 s (the bot's own wait after an ignored click included); 5 s leaves room for slower
+     * CI runners. GameHarness prints the measured maximum as "MAXGAP" to stderr.
+     */
+    static final Duration STALL = Duration.ofSeconds(5);
     /**
      * With autoPlay: also play. Plays a hand card Forge marks as actionable, pays with Auto (OK),
      * attacks with every creature Forge offers. Decisions use only what Forge sent (selection).
@@ -40,9 +44,21 @@ final class TestClient implements WebSocket.Listener {
     volatile boolean playCards;
     private volatile JsonNode lastSelection;
     private volatile JsonNode lastButtons;
-    /** Set after a play click, cleared by the next buttons/request; see nudgeIfIgnored. */
+    /** Set after a click, cleared by the next buttons; see nudgeIfIgnored. */
     private volatile boolean awaitingResponse;
+    /** Active bot: buttons or selection changed, decide once the gateway has been quiet for QUIET. */
+    private volatile boolean decisionDue;
+    private volatile long lastActionNanos = System.nanoTime();
+    /**
+     * Active bot waits this long after the last message before it acts, like a person would. Acting
+     * within microseconds can race Forge: inputs are shown on the GUI thread while clicks run on another
+     * thread (Forge's own network server does the same); an instant Auto click once left a paid
+     * InputPayMana waiting forever. Also lets a selection that follows the buttons arrive first.
+     */
+    static final Duration QUIET = Duration.ofMillis(50);
     private volatile long lastMessageNanos = System.nanoTime();
+    /** Longest silence between two server messages while autoPlay was on (for choosing STALL). */
+    volatile long maxGapNanos;
     private final java.util.Set<Integer> tried = new java.util.HashSet<>();
     private final java.util.Set<Integer> attackClicks = new java.util.HashSet<>();
     private int turnSeen = -1;
@@ -117,7 +133,8 @@ final class TestClient implements WebSocket.Listener {
                     }
                 }
             }
-            Thread.sleep(20);
+            Thread.sleep(10);
+            actWhenQuiet();
             nudgeIfIgnored();
             if (autoPlay && System.nanoTime() - lastMessageNanos > STALL.toNanos()) {
                 System.err.println(gameThreadDump());
@@ -186,19 +203,45 @@ final class TestClient implements WebSocket.Listener {
      * Then nobody would move: decide again from the last buttons (the tried card is not clicked twice).
      */
     private void nudgeIfIgnored() {
-        JsonNode b = lastButtons;
-        if (awaitingResponse && b != null && System.nanoTime() - lastMessageNanos > 1_500_000_000L) {
+        long quietSince = Math.max(lastMessageNanos, lastActionNanos);
+        if (awaitingResponse && lastButtons != null && System.nanoTime() - quietSince > 1_500_000_000L) {
             synchronized (this) {
                 awaitingResponse = false;
-                lastMessageNanos = System.nanoTime();
-                onButtons(b, true);
+                decisionDue = true;
+                lastActionNanos = System.nanoTime();
+            }
+        }
+    }
+
+    /** Active bot: one decision from the latest selection and buttons, once nothing arrived for QUIET. */
+    private void actWhenQuiet() {
+        if (!autoPlay || !playCards || !decisionDue || System.nanoTime() - lastMessageNanos < QUIET.toNanos()) {
+            return;
+        }
+        synchronized (this) {
+            decisionDue = false;
+            lastActionNanos = System.nanoTime();
+            Integer target = opponentTarget();
+            Integer attacker = target == null ? nextAttacker() : null;
+            if (target != null) {
+                awaitingResponse = true;
+                send("{\"type\":\"action\",\"action\":{\"kind\":\"selectPlayer\",\"playerId\":" + target + "}}");
+            } else if (attacker != null) {
+                awaitingResponse = true;
+                send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + attacker + "}}");
+            } else if (lastButtons != null) {
+                onButtons(lastButtons);
             }
         }
     }
 
     private synchronized void handle(JsonNode msg) throws Exception {
         received.add(msg);
-        lastMessageNanos = System.nanoTime();
+        long now = System.nanoTime();
+        if (autoPlay) {
+            maxGapNanos = Math.max(maxGapNanos, now - lastMessageNanos);
+        }
+        lastMessageNanos = now;
         String type = msg.path("type").asText();
         if ("buttons".equals(type)) {
             // A request after a play click (e.g. "Play land?") does not end the wait: Forge may
@@ -215,10 +258,11 @@ final class TestClient implements WebSocket.Listener {
             return;
         }
         switch (type) {
-            case "buttons" -> onButtons(msg, false);
-            case "selection" -> {
+            case "buttons", "selection" -> {
                 if (playCards) {
-                    onSelection();
+                    decisionDue = true; // see actWhenQuiet
+                } else if ("buttons".equals(type)) {
+                    onButtons(msg);
                 }
             }
             case "request" -> send(defaultReply(msg.path("requestId").asInt(), msg.path("request"), playCards));
@@ -227,31 +271,7 @@ final class TestClient implements WebSocket.Listener {
         }
     }
 
-    /**
-     * Active bot, driven by Forge's selection (for targeting and declaring attackers it arrives after
-     * the buttons): target the opponent, attack with every creature Forge offers.
-     */
-    private void onSelection() {
-        Integer target = opponentTarget();
-        if (target != null) {
-            awaitingResponse = true;
-            send("{\"type\":\"action\",\"action\":{\"kind\":\"selectPlayer\",\"playerId\":" + target + "}}");
-            return;
-        }
-        Integer attacker = nextAttacker();
-        if (attacker != null) {
-            awaitingResponse = true;
-            send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + attacker + "}}");
-        }
-    }
-
-    /** nudged = called again because nothing happened; then a disabled OK means: give up with Cancel. */
-    private void onButtons(JsonNode msg, boolean nudged) {
-        if (playCards && !nudged && (!msg.path("okEnabled").asBoolean() && msg.path("cancelEnabled").asBoolean()
-                || declaringAttackers())) {
-            awaitingResponse = true; // targeting, payment, attacks: wait for the selection (or the nudge)
-            return;
-        }
+    private void onButtons(JsonNode msg) {
         Integer play = playCards ? nextPlay() : null;
         if (play != null) {
             awaitingResponse = true;
