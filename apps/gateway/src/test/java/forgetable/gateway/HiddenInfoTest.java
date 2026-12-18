@@ -21,30 +21,34 @@ class HiddenInfoTest {
 
     @Test
     void everyStateIsFilteredForThePlayer() throws Exception {
-        GameHarness.Transcript t = GameHarness.play();
+        GameHarness.Transcript t = GameHarness.playVsAi();
         assertFalse(t.ofType("state").isEmpty(), "no state received");
 
         for (JsonNode message : t.ofType("state")) {
-            JsonNode state = message.path("state");
-            int you = state.path("youId").asInt();
-            assertFalse(state.path("youId").isNull(), "youId missing");
-
-            for (JsonNode player : state.path("players")) {
-                JsonNode hand = player.path("hand");
-                if (player.path("id").asInt() == you) {
-                    assertEquals(player.path("handSize").asInt(), hand.size(), "own hand must be complete");
-                    for (JsonNode card : hand) {
-                        assertFalse(card.path("hidden").asBoolean(), "own hand card hidden: " + card);
-                    }
-                } else {
-                    // These decks have no effects that reveal a hand, so nothing may be sent.
-                    assertEquals(0, hand.size(), "opponent hand leaked: " + hand);
-                }
-                assertFalse(player.has("library"), "library contents must never be sent");
-            }
-            assertNoLibraryCards(state);
-            assertHiddenCardsHaveNoDetails(state);
+            assertFilteredFor(message.path("state"));
         }
+    }
+
+    /** Checks one state message from the point of view of its receiver (youId). Also used by RoomGameTest. */
+    static void assertFilteredFor(JsonNode state) {
+        int you = state.path("youId").asInt();
+        assertFalse(state.path("youId").isNull(), "youId missing");
+
+        for (JsonNode player : state.path("players")) {
+            JsonNode hand = player.path("hand");
+            if (player.path("id").asInt() == you) {
+                assertEquals(player.path("handSize").asInt(), hand.size(), "own hand must be complete");
+                for (JsonNode card : hand) {
+                    assertFalse(card.path("hidden").asBoolean(), "own hand card hidden: " + card);
+                }
+            } else {
+                // These decks have no effects that reveal a hand, so nothing may be sent.
+                assertEquals(0, hand.size(), "opponent hand leaked: " + hand);
+            }
+            assertFalse(player.has("library"), "library contents must never be sent");
+        }
+        assertNoLibraryCards(state);
+        assertHiddenCardsHaveNoDetails(state);
     }
 
     private static void assertNoLibraryCards(JsonNode node) {

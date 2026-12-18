@@ -1,0 +1,255 @@
+package forgetable.gateway.server;
+
+import java.time.Duration;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledFuture;
+
+import forge.card.MagicColor;
+import forge.deck.Deck;
+import forge.game.card.CardView;
+import forge.game.player.PlayerView;
+import forge.gamemodes.net.ProtocolGuiGame;
+import forge.interfaces.IGameController;
+import forgetable.gateway.forge.JsonGuiRemote;
+import forgetable.gateway.protocol.ClientAction;
+import forgetable.gateway.protocol.ReplyValue;
+import forgetable.gateway.protocol.SeatState;
+import forgetable.gateway.protocol.ServerMessage;
+
+/**
+ * One place at a room's table: a human (with a browser connection that may come and go) or the AI.
+ *
+ * The seat owns everything that must survive a lost connection: the Forge GUI (ProtocolGuiGame +
+ * JsonGuiRemote), the action thread, and the last prompt/buttons so a reconnecting browser can be
+ * brought up to date. Messages from Forge go through {@link #deliver}, which forwards them to the
+ * current connection or drops them while there is none.
+ *
+ * Fields are changed only while holding the room's lock (see Room); the connection field is
+ * "volatile" so the game thread always sees the latest value without taking that lock.
+ */
+final class Seat {
+
+    static final String HUMAN = "human";
+    static final String AI = "ai";
+
+    final int index;
+    final String kind;
+    private final Room room;
+
+    String name;
+    Deck deck;
+    boolean ready;
+    /** SHA-256 of the session token, hex; null for the AI and for a free seat. */
+    String tokenHash;
+    /** Pending "concede if not back in time" timer while disconnected during a game. */
+    ScheduledFuture<?> graceTimer;
+
+    private volatile Session connection;
+    private volatile ServerMessage.Prompt lastPrompt;
+    private volatile ServerMessage.Buttons lastButtons;
+
+    private JsonGuiRemote remote;
+    private ProtocolGuiGame gui;
+    private ExecutorService actions;
+
+    Seat(Room room, int index, String kind) {
+        this.room = room;
+        this.index = index;
+        this.kind = kind;
+    }
+
+    boolean isHuman() {
+        return HUMAN.equals(kind);
+    }
+
+    boolean isTaken() {
+        return name != null;
+    }
+
+    Session connection() {
+        return connection;
+    }
+
+    void setConnection(Session session) {
+        this.connection = session;
+    }
+
+    SeatState view() {
+        boolean connected = !isHuman() || connection != null;
+        return new SeatState(index, kind, name, ready, connected, deck != null);
+    }
+
+    // ------------------------------------------------------------------ Forge wiring
+
+    /**
+     * Creates this human's Forge GUI right before the match starts. Threads: messages from the
+     * browser arrive on the WebSocket thread; clicks run on this seat's own action thread, because
+     * Forge may ask a follow-up question while handling a click (see phase 003).
+     */
+    ProtocolGuiGame createGui(Duration replyTimeout) {
+        remote = new JsonGuiRemote(this::deliver, replyTimeout);
+        gui = new ProtocolGuiGame(remote);
+        remote.attach(gui);
+        actions = Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "seat-actions-" + room.code + "-" + index);
+            t.setDaemon(true); // a daemon thread does not keep the JVM alive
+            return t;
+        });
+        return gui;
+    }
+
+    boolean hasGame() {
+        return gui != null;
+    }
+
+    /** Everything Forge sends for this player passes here (game thread or action thread). */
+    private void deliver(ServerMessage message) {
+        if (message instanceof ServerMessage.Prompt p) {
+            lastPrompt = p;
+        } else if (message instanceof ServerMessage.Buttons b) {
+            lastButtons = b;
+        } else if (message instanceof ServerMessage.GameOver) {
+            room.onGameOver();
+        }
+        send(message);
+    }
+
+    /** Sends to the current browser connection, if any. */
+    void send(ServerMessage message) {
+        Session s = connection;
+        if (s != null) {
+            s.send(message);
+        }
+    }
+
+    /** After a reconnect: state, prompt, buttons and open questions again. */
+    void resync() {
+        if (remote == null) {
+            return;
+        }
+        remote.resync();
+        ServerMessage.Prompt p = lastPrompt;
+        ServerMessage.Buttons b = lastButtons;
+        if (p != null) {
+            send(p);
+        }
+        if (b != null) {
+            send(b);
+        }
+    }
+
+    void onReply(int requestId, ReplyValue value) {
+        if (remote == null) {
+            throw new RoomException("no_game", "No game is running.");
+        }
+        try {
+            remote.onReply(requestId, value);
+        } catch (IllegalArgumentException e) {
+            throw new RoomException("invalid_reply", e.getMessage());
+        }
+    }
+
+    void act(ClientAction action) {
+        if (actions == null) {
+            send(new ServerMessage.ProtocolError("no_game", "No game is running."));
+            return;
+        }
+        actions.submit(() -> runAction(action));
+    }
+
+    /**
+     * Concedes for this player (left the room, or did not come back in time). Forge decides the
+     * outcome; afterwards every open question in the room is cancelled so the game thread can finish.
+     */
+    void concede() {
+        if (actions == null) {
+            return;
+        }
+        actions.submit(() -> {
+            IGameController controller = gui.getGameController();
+            if (controller != null && gui.getGameView() != null && !gui.getGameView().isGameOver()) {
+                controller.concede();
+            }
+            room.cancelOpenRequests();
+        });
+    }
+
+    void cancelOpenRequests() {
+        if (remote != null) {
+            remote.cancelOpenRequests();
+        }
+    }
+
+    /** Room removed: release a waiting game thread and stop the action thread. */
+    void shutdown() {
+        if (remote != null) {
+            remote.close();
+        }
+        if (actions != null) {
+            actions.shutdownNow();
+        }
+        if (graceTimer != null) {
+            graceTimer.cancel(false);
+        }
+    }
+
+    // ------------------------------------------------------------------ actions (action thread)
+
+    private void runAction(ClientAction action) {
+        IGameController controller = gui.getGameController();
+        if (controller == null) {
+            send(new ServerMessage.ProtocolError("no_game", "No game is running."));
+            return;
+        }
+        try {
+            if (action instanceof ClientAction.SelectCard a) {
+                CardView card = remote.projector().findVisibleCard(a.cardId());
+                if (card == null) {
+                    send(new ServerMessage.ProtocolError("unknown_card", "No visible card with id " + a.cardId()));
+                    return;
+                }
+                controller.selectCard(card, null, null);
+            } else if (action instanceof ClientAction.SelectPlayer a) {
+                PlayerView player = remote.projector().findPlayer(a.playerId());
+                if (player == null) {
+                    send(new ServerMessage.ProtocolError("unknown_player", "No player with id " + a.playerId()));
+                    return;
+                }
+                controller.selectPlayer(player, null);
+            } else if (action instanceof ClientAction.Ok) {
+                controller.selectButtonOk();
+            } else if (action instanceof ClientAction.Cancel) {
+                controller.selectButtonCancel();
+            } else if (action instanceof ClientAction.UseMana a) {
+                Byte color = manaColor(a.color());
+                if (color == null) {
+                    send(new ServerMessage.ProtocolError("invalid_color", "Unknown mana color: " + a.color()));
+                    return;
+                }
+                controller.useMana(color);
+            } else if (action instanceof ClientAction.Undo) {
+                controller.undoLastAction();
+            } else if (action instanceof ClientAction.Concede) {
+                concede();
+            }
+        } catch (RuntimeException e) {
+            send(new ServerMessage.ProtocolError("action_failed", e.toString()));
+        }
+    }
+
+    private static Byte manaColor(String c) {
+        if (c == null) {
+            return null;
+        }
+        return switch (c) {
+            case "W" -> MagicColor.WHITE;
+            case "U" -> MagicColor.BLUE;
+            case "B" -> MagicColor.BLACK;
+            case "R" -> MagicColor.RED;
+            case "G" -> MagicColor.GREEN;
+            case "C" -> MagicColor.COLORLESS;
+            default -> null;
+        };
+    }
+}

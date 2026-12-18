@@ -1,4 +1,4 @@
-import type { GameState, RequestPayload, ServerMessage } from "@forge-table/protocol";
+import type { GameState, RequestPayload, RoomPhase, SeatState, ServerMessage } from "@forge-table/protocol";
 import { PROTOCOL_VERSION } from "@forge-table/protocol";
 
 /**
@@ -42,12 +42,39 @@ export interface Notice {
   readonly code: string | null;
 }
 
+export interface RoomInfo {
+  readonly code: string;
+  readonly phase: RoomPhase;
+  readonly seats: readonly SeatState[];
+}
+
+export interface DeckCheck {
+  readonly ok: boolean;
+  readonly cardCount: number;
+  readonly text: string | null;
+}
+
+/** Why the seat is gone: token no longer valid, opened in another window, or room removed. */
+export type SessionLost = "invalid" | "replaced" | "closed";
+
+/** Gateway error codes that end this browser's seat. */
+const SESSION_ERRORS: Readonly<Record<string, SessionLost>> = {
+  invalid_token: "invalid",
+  replaced: "replaced",
+  room_closed: "closed",
+};
+
 export interface ClientState {
   readonly connection: ConnectionStatus;
   /** Version the gateway announced in `welcome`, null before. */
   readonly serverProtocolVersion: number | null;
-  /** True after `startVsAi` was sent, until reset. */
-  readonly gameRequested: boolean;
+  /** createRoom/joinRoom sent, waiting for `joined` (or an error). */
+  readonly entering: boolean;
+  /** Our seat in the room after `joined`; null = not in a room. */
+  readonly seat: number | null;
+  readonly room: RoomInfo | null;
+  /** Answer to the last `setDeck`. */
+  readonly deckResult: DeckCheck | null;
   readonly game: GameState | null;
   readonly prompt: PromptState | null;
   readonly buttons: ButtonsState | null;
@@ -56,14 +83,15 @@ export interface ClientState {
   readonly nextNoticeId: number;
   /** Set by `gameOver`; `winner` null = draw / unknown. */
   readonly gameOver: { readonly winner: string | null } | null;
-  /** The connection closed while a game was running: that game is gone (no reconnect before phase 005). */
-  readonly connectionLost: boolean;
+  /** The seat could not be kept (see SessionLost); shown as a dialog until reset. */
+  readonly sessionLost: SessionLost | null;
 }
 
 export type ClientEvent =
   | { readonly type: "server"; readonly message: ServerMessage }
   | { readonly type: "connection"; readonly status: ConnectionStatus }
-  | { readonly type: "gameRequested" }
+  /** createRoom or joinRoom was sent. */
+  | { readonly type: "entering" }
   | { readonly type: "replySent"; readonly requestId: number }
   | { readonly type: "dismissNotice"; readonly id: number }
   /** Back to the start page (new game). */
@@ -75,7 +103,10 @@ export const MAX_NOTICES = 5;
 export const initialState: ClientState = {
   connection: "connecting",
   serverProtocolVersion: null,
-  gameRequested: false,
+  entering: false,
+  seat: null,
+  room: null,
+  deckResult: null,
   game: null,
   prompt: null,
   buttons: null,
@@ -83,24 +114,24 @@ export const initialState: ClientState = {
   notices: [],
   nextNoticeId: 1,
   gameOver: null,
-  connectionLost: false,
+  sessionLost: null,
 };
 
 export function reducer(state: ClientState, event: ClientEvent): ClientState {
   switch (event.type) {
     case "server":
       return onServerMessage(state, event.message);
-    case "connection": {
-      const lost = event.status === "closed" && state.gameRequested && state.gameOver === null;
+    case "connection":
+      // A closed connection does not end the game: the client resumes its seat after reconnecting,
+      // and the gateway sends state, prompt, buttons and any open request again.
       return {
         ...state,
         connection: event.status,
-        connectionLost: state.connectionLost || lost,
+        entering: event.status === "closed" ? false : state.entering,
         request: event.status === "closed" ? null : state.request,
       };
-    }
-    case "gameRequested":
-      return { ...state, gameRequested: true, connectionLost: false };
+    case "entering":
+      return { ...state, entering: true, sessionLost: null };
     case "replySent":
       if (state.request?.requestId !== event.requestId) {
         return state;
@@ -160,20 +191,46 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
       });
     case "gameOver":
       return { ...state, gameOver: { winner: message.winner }, request: null, prompt: null, buttons: null };
-    case "error":
+    case "error": {
       if (message.code === "invalid_reply" && state.request?.submitted) {
         return { ...state, request: { ...state.request, submitted: false, error: message.text } };
       }
-      return addNotice(state, {
+      const lost = SESSION_ERRORS[message.code];
+      if (lost !== undefined) {
+        // Without a seat (e.g. a stale token after reloading the page) there is nothing to report.
+        const wasInRoom = state.seat !== null;
+        return {
+          ...initialState,
+          connection: state.connection,
+          serverProtocolVersion: state.serverProtocolVersion,
+          notices: state.notices,
+          nextNoticeId: state.nextNoticeId,
+          sessionLost: wasInRoom ? lost : null,
+        };
+      }
+      return addNotice({ ...state, entering: false }, {
         level: "error",
         source: "gateway",
         title: null,
         text: message.text,
         code: message.code,
       });
+    }
     case "pong":
       return state;
+    case "joined":
+      return { ...state, entering: false, seat: message.seat, sessionLost: null };
+    case "room":
+      return { ...state, room: { code: message.code, phase: message.phase, seats: message.seats } };
+    case "deckResult":
+      return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
   }
+}
+
+/** Seats of other humans whose browser is currently disconnected (during a game). */
+export function disconnectedOpponents(state: ClientState): readonly SeatState[] {
+  if (state.room?.phase !== "playing") return [];
+  return state.room.seats.filter((s) => s.seat !== state.seat && s.kind === "human" && s.name !== null && !s.connected);
 }
 
 function addNotice(state: ClientState, notice: Omit<Notice, "id">): ClientState {

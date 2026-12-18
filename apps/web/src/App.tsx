@@ -1,15 +1,20 @@
-import { useCallback, useMemo, useReducer, useState } from "react";
+import { useCallback, useMemo, useReducer, useRef, useState } from "react";
 import { PROTOCOL_VERSION, type ClientAction, type ClientMessage, type ServerMessage } from "@forge-table/protocol";
 import { config } from "./config.ts";
-import { initialState, reducer, type ConnectionStatus } from "./game/reducer.ts";
+import { disconnectedOpponents, initialState, reducer, type ConnectionStatus } from "./game/reducer.ts";
 import { cardIndex, seats } from "./game/display.ts";
 import { useGateway, type SocketFactory } from "./net/useGateway.ts";
+import { readStored, TOKEN_KEY, writeStored } from "./net/storage.ts";
 import { LOCALES, type Locale } from "./i18n/index.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
-import { StartScreen } from "./components/StartScreen.tsx";
+import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
+import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
-import { ConcedeDialog, ConnectionLostDialog, GameOverDialog, Notices } from "./components/Overlays.tsx";
+import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
+
+/** Gateway errors after which this tab's seat is gone, so its token is useless. */
+const SESSION_ERROR_CODES = new Set(["invalid_token", "replaced", "room_closed"]);
 
 export function App({ initialLocale, createSocket }: { initialLocale: Locale; createSocket?: SocketFactory }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -32,9 +37,38 @@ function Shell({
   const t = useT();
   const [state, dispatch] = useReducer(reducer, initialState);
   const [confirmConcede, setConfirmConcede] = useState(false);
+  // The start page's choice, kept until the seat is ours and the deck has been sent.
+  const pending = useRef<StartRequest | null>(null);
+  const [lobbyDeck, setLobbyDeck] = useState(() => storedDeck());
+  // Lets the message/status callbacks send without being re-created when the gateway changes.
+  const sendRef = useRef<(message: ClientMessage) => boolean>(() => false);
 
-  const onMessage = useCallback((message: ServerMessage) => dispatch({ type: "server", message }), []);
-  const onStatus = useCallback((status: ConnectionStatus) => dispatch({ type: "connection", status }), []);
+  const onMessage = useCallback((message: ServerMessage) => {
+    if (message.type === "joined") writeStored("session", TOKEN_KEY, message.token);
+    if (message.type === "error" && SESSION_ERROR_CODES.has(message.code)) writeStored("session", TOKEN_KEY, null);
+    dispatch({ type: "server", message });
+
+    const p = pending.current;
+    if (!p) return;
+    if (message.type === "joined") {
+      sendRef.current({ type: "setDeck", deck: p.deck });
+    } else if (message.type === "deckResult") {
+      if (message.ok && p.autoReady) sendRef.current({ type: "setReady", ready: true });
+      pending.current = null;
+    } else if (message.type === "error") {
+      pending.current = null; // e.g. room_not_found: back to the start page
+    }
+  }, []);
+
+  const onStatus = useCallback((status: ConnectionStatus) => {
+    dispatch({ type: "connection", status });
+    if (status === "open") {
+      // After a reload or a dropped connection: take our seat back.
+      const token = readStored("session", TOKEN_KEY);
+      if (token && sendRef.current({ type: "resume", token })) dispatch({ type: "entering" });
+    }
+  }, []);
+
   const gateway = useGateway({
     url: config.gatewayUrl,
     pingIntervalMs: config.pingIntervalMs,
@@ -42,26 +76,79 @@ function Shell({
     onStatus,
     ...(createSocket ? { createSocket } : {}),
   });
+  sendRef.current = gateway.send;
 
   const send = (message: ClientMessage) => {
     if (!gateway.send(message)) return;
-    if (message.type === "startVsAi") dispatch({ type: "gameRequested" });
     if (message.type === "reply") dispatch({ type: "replySent", requestId: message.requestId });
   };
   const act = (action: ClientAction) => send({ type: "action", action });
-  const newGame = () => {
+  const enter = (request: StartRequest) => {
+    pending.current = request;
+    setLobbyDeck(request.deck);
+    if (gateway.send(request.message)) dispatch({ type: "entering" });
+    else pending.current = null;
+  };
+  /** Leaves the room (concedes a running game on the gateway) and goes back to the start page. */
+  const backToStart = () => {
     setConfirmConcede(false);
+    if (state.seat !== null) gateway.send({ type: "leaveRoom" });
+    writeStored("session", TOKEN_KEY, null);
+    pending.current = null;
     dispatch({ type: "reset" });
-    gateway.reconnect(); // one game per connection on the gateway
   };
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  const away = disconnectedOpponents(state);
+
+  let main;
+  if (state.game) {
+    main = (
+      <>
+        {away.map((s) => (
+          <p key={s.seat} className="banner" role="status">
+            {t("table.opponentAway", { name: s.name ?? "" })}
+          </p>
+        ))}
+        <GameTable
+          game={state.game}
+          prompt={state.prompt}
+          buttons={state.buttons}
+          onAction={act}
+          onConcede={() => setConfirmConcede(true)}
+        />
+      </>
+    );
+  } else if (state.room?.phase === "lobby" && state.seat !== null) {
+    main = (
+      <Lobby
+        room={state.room}
+        seat={state.seat}
+        deckResult={state.deckResult}
+        initialDeck={lobbyDeck}
+        onSetDeck={(deck) => send({ type: "setDeck", deck })}
+        onReady={(ready) => send({ type: "setReady", ready })}
+        onLeave={backToStart}
+      />
+    );
+  } else if (state.entering || state.seat !== null) {
+    main = <p className="muted">{t("table.waiting")}</p>;
+  } else {
+    main = (
+      <>
+        <p className="muted">{t("app.tagline")}</p>
+        <StartScreen connected={state.connection === "open"} onStart={enter} />
+        <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
+      </>
+    );
+  }
 
   return (
     <div className="app">
       <header className="app-header">
         <h1 className="app-header__title">{t("app.title")}</h1>
+        {state.room && <span className="app-header__room">{t("lobby.codeShort", { code: state.room.code })}</span>}
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
@@ -79,25 +166,7 @@ function Shell({
 
       <Notices notices={state.notices} onDismiss={(id) => dispatch({ type: "dismissNotice", id })} />
 
-      <main className="app-main">
-        {!state.gameRequested ? (
-          <>
-            <p className="muted">{t("app.tagline")}</p>
-            <StartScreen connected={state.connection === "open"} onStart={send} />
-            <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
-          </>
-        ) : state.game ? (
-          <GameTable
-            game={state.game}
-            prompt={state.prompt}
-            buttons={state.buttons}
-            onAction={act}
-            onConcede={() => setConfirmConcede(true)}
-          />
-        ) : (
-          <p className="muted">{t("table.waiting")}</p>
-        )}
-      </main>
+      <main className="app-main">{main}</main>
 
       {state.request && !state.request.submitted && !state.gameOver && (
         <RequestDialog open={state.request} cards={cards} onSend={send} />
@@ -111,8 +180,8 @@ function Shell({
           onBack={() => setConfirmConcede(false)}
         />
       )}
-      {state.gameOver && <GameOverDialog winner={state.gameOver.winner} youName={youName} onNewGame={newGame} />}
-      {state.connectionLost && !state.gameOver && <ConnectionLostDialog onBack={newGame} />}
+      {state.gameOver && <GameOverDialog winner={state.gameOver.winner} youName={youName} onNewGame={backToStart} />}
+      {state.sessionLost && <SessionLostDialog reason={state.sessionLost} onBack={backToStart} />}
     </div>
   );
 }

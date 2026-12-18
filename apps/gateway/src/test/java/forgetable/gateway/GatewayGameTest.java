@@ -12,12 +12,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import forgetable.gateway.protocol.ProtocolVersion;
 
-/** One human (a passive bot) vs the AI, driven only through the JSON protocol. */
+/** One human (a passive bot) vs the AI in a room, driven only through the JSON protocol. */
 class GatewayGameTest {
 
     @Test
     void wholeGameRunsThroughTheProtocol() throws Exception {
-        GameHarness.Transcript t = GameHarness.play();
+        GameHarness.Transcript t = GameHarness.playVsAi();
 
         assertTrue(t.finished(), "game did not end within " + GameHarness.timeout()
                 + "; last messages: " + tail(t.received()));

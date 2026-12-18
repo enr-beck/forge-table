@@ -17,7 +17,13 @@
   <p>Developer tool: send raw protocol JSON (see <code>packages/protocol/src/messages.ts</code>).</p>
   <p><button id="connect">Connect</button> <span id="status">disconnected</span></p>
   <p>
-    <button data-msg='{"type":"startVsAi","playerName":"You","deck":"24 Mountain\n4 Goblin Guide\n4 Raging Goblin\n4 Goblin Piker\n4 Hill Giant\n4 Lightning Bolt\n4 Shock\n4 Lava Spike\n4 Volcanic Hammer\n4 Monastery Swiftspear","aiDeck":null}'>startVsAi</button>
+    <button data-msg='{"type":"createRoom","playerName":"You","opponent":"ai","aiDeck":null}'>createRoom (AI)</button>
+    <button data-msg='{"type":"createRoom","playerName":"You","opponent":"human","aiDeck":null}'>createRoom (human)</button>
+    <button data-msg='{"type":"joinRoom","code":"","playerName":"Friend"}'>joinRoom…</button>
+    <button data-msg='{"type":"resume","token":""}'>resume…</button>
+    <button data-msg='{"type":"setDeck","deck":"24 Mountain\n4 Goblin Guide\n4 Raging Goblin\n4 Goblin Piker\n4 Hill Giant\n4 Lightning Bolt\n4 Shock\n4 Lava Spike\n4 Volcanic Hammer\n4 Monastery Swiftspear"}'>setDeck (red)</button>
+    <button data-msg='{"type":"setReady","ready":true}'>setReady</button>
+    <button data-msg='{"type":"leaveRoom"}'>leaveRoom</button>
     <button data-msg='{"type":"action","action":{"kind":"ok"}}'>OK</button>
     <button data-msg='{"type":"action","action":{"kind":"cancel"}}'>Cancel</button>
     <button data-msg='{"type":"action","action":{"kind":"selectCard","cardId":0}}'>selectCard…</button>

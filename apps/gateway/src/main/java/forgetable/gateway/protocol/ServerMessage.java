@@ -1,5 +1,7 @@
 package forgetable.gateway.protocol;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
@@ -16,6 +18,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
         @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
         @JsonSubTypes.Type(value = ServerMessage.Pong.class, name = "pong"),
+        @JsonSubTypes.Type(value = ServerMessage.Joined.class, name = "joined"),
+        @JsonSubTypes.Type(value = ServerMessage.Room.class, name = "room"),
+        @JsonSubTypes.Type(value = ServerMessage.DeckResult.class, name = "deckResult"),
 })
 public sealed interface ServerMessage {
 
@@ -50,5 +55,17 @@ public sealed interface ServerMessage {
     }
 
     record Pong() implements ServerMessage {
+    }
+
+    /** Sent once after createRoom/joinRoom. The token lets the client resume its seat later. */
+    record Joined(String roomCode, int seat, String token) implements ServerMessage {
+    }
+
+    /** phase is "lobby", "playing" or "finished". */
+    record Room(String code, String phase, List<SeatState> seats) implements ServerMessage {
+    }
+
+    /** Answer to setDeck; text = reason when not ok. */
+    record DeckResult(boolean ok, int cardCount, String text) implements ServerMessage {
     }
 }

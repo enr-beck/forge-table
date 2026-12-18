@@ -1,9 +1,11 @@
 package forgetable.gateway.server;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
@@ -17,21 +19,21 @@ import io.javalin.websocket.WsContext;
 
 /**
  * HTTP + WebSocket server. Serves the test console at / and the game protocol at /ws.
- * Checks: allowed Origin, message size, valid JSON. Everything else is passed to the Session.
+ * Checks here: allowed Origin, rate limit, message size, valid JSON, heartbeat timeout.
+ * Everything else is passed to the connection's Session.
  */
 public final class GatewayServer {
 
-    /** WebSocket close code 1008 = "policy violation". */
-    private static final int POLICY_VIOLATION = 1008;
-
-    private final List<String> allowedOrigins;
-    private final int maxMessageBytes;
+    private final GatewaySettings settings;
+    private final RoomRegistry registry;
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
+    private final Map<String, WsContext> contexts = new ConcurrentHashMap<>();
+    private ScheduledExecutorService heartbeat;
     private Javalin app;
 
-    public GatewayServer(List<String> allowedOrigins, int maxMessageBytes) {
-        this.allowedOrigins = allowedOrigins;
-        this.maxMessageBytes = maxMessageBytes;
+    public GatewayServer(GatewaySettings settings) {
+        this.settings = settings;
+        this.registry = new RoomRegistry(settings);
     }
 
     /** Starts the server and returns the actual port (useful with port 0 = any free port). */
@@ -40,23 +42,25 @@ public final class GatewayServer {
         app.ws("/ws", ws -> {
             ws.onConnect(ctx -> {
                 String origin = ctx.header("Origin");
-                if (origin == null || !allowedOrigins.contains(origin)) {
-                    ctx.closeSession(POLICY_VIOLATION, "Origin not allowed");
+                if (origin == null || !settings.allowedOrigins().contains(origin)) {
+                    ctx.closeSession(Session.POLICY_VIOLATION, "Origin not allowed");
                     return;
                 }
                 ctx.enableAutomaticPings();
-                Session session = new Session(message -> send(ctx, message), ctx.sessionId());
+                Session session = new Session(transport(ctx), registry, settings);
                 sessions.put(ctx.sessionId(), session);
+                contexts.put(ctx.sessionId(), ctx);
                 send(ctx, new ServerMessage.Welcome(ProtocolVersion.VALUE));
             });
             ws.onMessage(ctx -> {
                 Session session = sessions.get(ctx.sessionId());
-                if (session == null) {
+                if (session == null || !session.allowMessage()) {
                     return;
                 }
                 String text = ctx.message();
-                if (text.getBytes(StandardCharsets.UTF_8).length > maxMessageBytes) {
-                    send(ctx, new ServerMessage.ProtocolError("too_large", "Message exceeds " + maxMessageBytes + " bytes."));
+                if (text.getBytes(StandardCharsets.UTF_8).length > settings.maxMessageBytes()) {
+                    send(ctx, new ServerMessage.ProtocolError("too_large",
+                            "Message exceeds " + settings.maxMessageBytes() + " bytes."));
                     return;
                 }
                 ClientMessage message;
@@ -69,6 +73,7 @@ public final class GatewayServer {
                 session.onMessage(message);
             });
             ws.onClose(ctx -> {
+                contexts.remove(ctx.sessionId());
                 Session session = sessions.remove(ctx.sessionId());
                 if (session != null) {
                     session.onClose();
@@ -76,22 +81,79 @@ public final class GatewayServer {
             });
         });
         app.start(host, port);
+        startHeartbeatCheck();
         return app.port();
     }
 
     public void stop() {
+        if (heartbeat != null) {
+            heartbeat.shutdownNow();
+        }
         if (app != null) {
             app.stop();
         }
+        registry.shutdown();
     }
 
-    /** One WebSocket must not be written from two threads at once, hence synchronized on the context. */
+    /** For tests: the room registry behind this server. */
+    RoomRegistry registry() {
+        return registry;
+    }
+
+    /**
+     * Closes connections that sent nothing (not even a ping) for FT_HEARTBEAT_TIMEOUT_SECONDS.
+     * The browser then reconnects and resumes its seat.
+     */
+    private void startHeartbeatCheck() {
+        heartbeat = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "heartbeat-check");
+            t.setDaemon(true);
+            return t;
+        });
+        long timeoutMillis = settings.heartbeatTimeoutSeconds() * 1000L;
+        long every = Math.max(1, settings.heartbeatTimeoutSeconds() / 3);
+        heartbeat.scheduleWithFixedDelay(() -> {
+            long now = System.currentTimeMillis();
+            for (Map.Entry<String, Session> e : sessions.entrySet()) {
+                if (now - e.getValue().lastMessageMillis() > timeoutMillis) {
+                    WsContext ctx = contexts.get(e.getKey());
+                    if (ctx != null) {
+                        ctx.closeSession(1001, "Heartbeat timeout");
+                    }
+                }
+            }
+        }, every, every, TimeUnit.SECONDS);
+    }
+
+    private static Session.Transport transport(WsContext ctx) {
+        return new Session.Transport() {
+            @Override
+            public void send(ServerMessage message) {
+                GatewayServer.send(ctx, message);
+            }
+
+            @Override
+            public void close(int statusCode, String reason) {
+                try {
+                    ctx.closeSession(statusCode, reason);
+                } catch (RuntimeException e) {
+                    // already closed
+                }
+            }
+        };
+    }
+
+    /**
+     * One WebSocket must not be written from two threads at once, hence synchronized on the context.
+     * Catches every exception: Javalin (written in Kotlin) can throw a checked IOException here without
+     * declaring it when the connection just dropped, and it must never reach Forge's game thread.
+     */
     private static void send(WsContext ctx, ServerMessage message) {
         String json = ProtocolJson.write(message);
         synchronized (ctx) {
             try {
                 ctx.send(json);
-            } catch (RuntimeException e) {
+            } catch (Exception e) {
                 // Connection already closed: nothing to deliver to.
             }
         }

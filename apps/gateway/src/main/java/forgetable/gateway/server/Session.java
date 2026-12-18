@@ -1,206 +1,180 @@
 package forgetable.gateway.server;
 
-import java.io.IOException;
-import java.time.Duration;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
-import forge.card.MagicColor;
-import forge.deck.Deck;
-import forge.game.GameRules;
-import forge.game.GameType;
-import forge.game.card.CardView;
-import forge.game.player.PlayerView;
-import forge.game.player.RegisteredPlayer;
-import forge.gamemodes.match.HostedMatch;
-import forge.gamemodes.net.ProtocolGuiGame;
-import forge.gui.interfaces.IGuiGame;
-import forge.interfaces.IGameController;
-import forge.player.GamePlayerUtil;
-import forgetable.gateway.Config;
-import forgetable.gateway.deck.ForgeDecks;
-import forgetable.gateway.forge.JsonGuiRemote;
-import forgetable.gateway.protocol.ClientAction;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ServerMessage;
 
 /**
- * One browser connection = one human player in one game against the AI (phase 003).
+ * One browser connection. It may be attached to a seat of a room (after createRoom, joinRoom or
+ * resume); the seat, not the connection, is the player – so a player survives a reconnect.
  *
- * Threads: messages arrive on the WebSocket thread. Replies are handed straight to the waiting
- * game thread. Clicks/buttons run on this session's own action thread, because Forge may ask a
- * follow-up question while handling a click, and that question must not block the WebSocket thread.
+ * Threads: onMessage and onClose run on the WebSocket thread. Game clicks are handed to the seat's
+ * action thread; replies go straight to the waiting game thread.
  */
 public final class Session {
 
-    private final JsonGuiRemote.Outbox out;
-    private final ExecutorService actions;
-    private JsonGuiRemote remote;
-    private ProtocolGuiGame gui;
-    private boolean started;
+    /** How the session talks to its WebSocket. Implemented by GatewayServer. */
+    public interface Transport {
+        void send(ServerMessage message);
 
-    public Session(JsonGuiRemote.Outbox out, String name) {
-        this.out = out;
-        this.actions = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "session-actions-" + name);
-            t.setDaemon(true); // a daemon thread does not keep the JVM alive
-            return t;
-        });
+        void close(int statusCode, String reason);
+    }
+
+    /** WebSocket close code 1008 = "policy violation". */
+    static final int POLICY_VIOLATION = 1008;
+    /** Extra tokens a wrong room code costs, so guessing codes is slow. */
+    private static final int WRONG_CODE_PENALTY = 1;
+
+    private final Transport transport;
+    private final RoomRegistry registry;
+    private final RateLimiter limiter;
+    private final int maxViolations;
+    private volatile long lastMessageMillis = System.currentTimeMillis();
+    private int violations;
+
+    private volatile Room room;
+    private volatile Seat seat;
+
+    public Session(Transport transport, RoomRegistry registry, GatewaySettings settings) {
+        this.transport = transport;
+        this.registry = registry;
+        this.limiter = new RateLimiter(settings.rateLimitPerSecond(), settings.rateLimitBurst());
+        // After as many rejected messages as the burst size, the client is clearly misbehaving.
+        this.maxViolations = settings.rateLimitBurst();
+    }
+
+    /**
+     * Called for every incoming frame before it is parsed. Returns false if it must be dropped
+     * (rate limit); closes the connection after too many dropped messages.
+     */
+    public boolean allowMessage() {
+        lastMessageMillis = System.currentTimeMillis();
+        if (limiter.tryTake()) {
+            return true;
+        }
+        violations++;
+        if (violations == 1 || violations % 10 == 0) {
+            send(new ServerMessage.ProtocolError("rate_limited", "Too many messages; slow down."));
+        }
+        if (violations >= maxViolations) {
+            transport.close(POLICY_VIOLATION, "Rate limit exceeded");
+        }
+        return false;
+    }
+
+    public long lastMessageMillis() {
+        return lastMessageMillis;
     }
 
     public void onMessage(ClientMessage message) {
-        if (message instanceof ClientMessage.Ping) {
-            out.send(new ServerMessage.Pong());
-        } else if (message instanceof ClientMessage.StartVsAi start) {
-            actions.submit(() -> startVsAi(start));
-        } else if (message instanceof ClientMessage.Action action) {
-            actions.submit(() -> act(action.action()));
-        } else if (message instanceof ClientMessage.Reply reply) {
-            if (remote == null) {
-                error("no_game", "No game is running.");
-                return;
-            }
-            try {
-                remote.onReply(reply.requestId(), reply.value());
-            } catch (IllegalArgumentException e) {
-                error("invalid_reply", e.getMessage());
-            }
+        try {
+            dispatch(message);
+        } catch (RoomException e) {
+            send(new ServerMessage.ProtocolError(e.code(), e.getMessage() == null ? "" : e.getMessage()));
         }
     }
 
-    /** Connection closed: unblock open questions, concede a running game, stop the action thread. */
+    /** Connection closed: the seat stays (a game waits for a resume, see Room.detach). */
     public void onClose() {
-        if (remote != null) {
-            remote.close();
-            actions.submit(() -> {
-                IGameController controller = gui.getGameController();
-                if (controller != null && gui.getGameView() != null && !gui.getGameView().isGameOver()) {
-                    controller.concede();
-                }
-            });
+        Room r = room;
+        Seat s = seat;
+        if (r != null && s != null) {
+            r.detach(s, this);
         }
-        actions.shutdown();
+        room = null;
+        seat = null;
     }
 
-    // ------------------------------------------------------------------ actions (run on the action thread)
-
-    private void startVsAi(ClientMessage.StartVsAi start) {
-        if (started) {
-            error("already_started", "This connection already has a game.");
-            return;
-        }
-        Deck humanDeck;
-        Deck aiDeck;
-        try {
-            humanDeck = ForgeDecks.fromText("player", nullToEmpty(start.deck()));
-            aiDeck = start.aiDeck() == null
-                    ? ForgeDecks.fromFile(Config.aiDeckPath())
-                    : ForgeDecks.fromText("ai", start.aiDeck());
-        } catch (IllegalArgumentException | IOException e) {
-            error("invalid_deck", e.getMessage());
-            return;
-        }
-        if (humanDeck.getMain().countAll() == 0 || aiDeck.getMain().countAll() == 0) {
-            error("invalid_deck", "A deck is empty.");
-            return;
-        }
-        started = true;
-
-        String name = cleanName(start.playerName());
-        RegisteredPlayer human = new RegisteredPlayer(humanDeck);
-        human.setPlayer(GamePlayerUtil.getGuiPlayer(name, 0, 0, false));
-        RegisteredPlayer ai = new RegisteredPlayer(aiDeck);
-        ai.setPlayer(GamePlayerUtil.createAiPlayer("AI", 1));
-
-        remote = new JsonGuiRemote(out, Duration.ofSeconds(Config.replyTimeoutSeconds()));
-        gui = new ProtocolGuiGame(remote);
-        remote.attach(gui);
-
-        GameRules rules = new GameRules(GameType.Constructed);
-        rules.setAppliedVariants(EnumSet.of(GameType.Constructed));
-        rules.setGamesPerMatch(1);
-        Map<RegisteredPlayer, IGuiGame> guis = new HashMap<>();
-        guis.put(human, gui);
-        // HostedMatch wires our GUI to the human's PlayerControllerHuman and runs the game on its own thread.
-        new HostedMatch().startMatch(rules, EnumSet.of(GameType.Constructed), List.of(human, ai), guis, null);
+    public void send(ServerMessage message) {
+        transport.send(message);
     }
 
-    private void act(ClientAction action) {
-        IGameController controller = gui == null ? null : gui.getGameController();
-        if (controller == null) {
-            error("no_game", "No game is running.");
-            return;
-        }
-        try {
-            if (action instanceof ClientAction.SelectCard a) {
-                CardView card = remote.projector().findVisibleCard(a.cardId());
-                if (card == null) {
-                    error("unknown_card", "No visible card with id " + a.cardId());
-                    return;
-                }
-                controller.selectCard(card, null, null);
-            } else if (action instanceof ClientAction.SelectPlayer a) {
-                PlayerView player = remote.projector().findPlayer(a.playerId());
-                if (player == null) {
-                    error("unknown_player", "No player with id " + a.playerId());
-                    return;
-                }
-                controller.selectPlayer(player, null);
-            } else if (action instanceof ClientAction.Ok) {
-                controller.selectButtonOk();
-            } else if (action instanceof ClientAction.Cancel) {
-                controller.selectButtonCancel();
-            } else if (action instanceof ClientAction.UseMana a) {
-                Byte color = manaColor(a.color());
-                if (color == null) {
-                    error("invalid_color", "Unknown mana color: " + a.color());
-                    return;
-                }
-                controller.useMana(color);
-            } else if (action instanceof ClientAction.Undo) {
-                controller.undoLastAction();
-            } else if (action instanceof ClientAction.Concede) {
-                controller.concede();
+    void close(int statusCode, String reason) {
+        transport.close(statusCode, reason);
+    }
+
+    /** Another connection resumed this seat (e.g. a second tab): this one is told and closed. */
+    void replaced() {
+        room = null;
+        seat = null;
+        send(new ServerMessage.ProtocolError("replaced", "This seat was opened in another window."));
+        transport.close(1000, "Replaced by another connection");
+    }
+
+    /** The room was removed; the connection stays open but has no seat anymore. */
+    void leftRoom() {
+        room = null;
+        seat = null;
+    }
+
+    // ------------------------------------------------------------------ dispatch
+
+    private void dispatch(ClientMessage message) {
+        if (message instanceof ClientMessage.Ping) {
+            send(new ServerMessage.Pong());
+        } else if (message instanceof ClientMessage.CreateRoom m) {
+            requireNoSeat();
+            enter(registry.create(m.playerName(), m.opponent(), m.aiDeck()));
+        } else if (message instanceof ClientMessage.JoinRoom m) {
+            requireNoSeat();
+            try {
+                enter(registry.join(m.code(), m.playerName()));
+            } catch (RoomException e) {
+                limiter.penalize(WRONG_CODE_PENALTY);
+                throw e;
             }
-        } catch (RuntimeException e) {
-            error("action_failed", e.toString());
+        } else if (message instanceof ClientMessage.Resume m) {
+            requireNoSeat();
+            try {
+                enter(registry.resume(m.token()));
+            } catch (RoomException e) {
+                limiter.penalize(WRONG_CODE_PENALTY);
+                throw e;
+            }
+        } else if (message instanceof ClientMessage.SetDeck m) {
+            send(requireRoom().setDeck(requireSeat(), m.deck()));
+        } else if (message instanceof ClientMessage.SetReady m) {
+            Room r = requireRoom();
+            if (r.setReady(requireSeat(), m.ready())) {
+                r.startGameInBackground();
+            }
+        } else if (message instanceof ClientMessage.LeaveRoom) {
+            Room r = requireRoom();
+            Seat s = requireSeat();
+            room = null;
+            seat = null;
+            registry.leave(r, s);
+        } else if (message instanceof ClientMessage.Action m) {
+            requireSeat().act(m.action());
+        } else if (message instanceof ClientMessage.Reply m) {
+            requireSeat().onReply(m.requestId(), m.value());
         }
     }
 
-    // ------------------------------------------------------------------ helpers
-
-    private void error(String code, String text) {
-        out.send(new ServerMessage.ProtocolError(code, text == null ? "" : text));
+    private void enter(RoomRegistry.Membership m) {
+        room = m.room();
+        seat = m.seat();
+        m.room().attach(m.seat(), this, m.token());
     }
 
-    private static Byte manaColor(String c) {
-        if (c == null) {
-            return null;
+    private void requireNoSeat() {
+        if (seat != null) {
+            throw new RoomException("already_in_room", "This connection already has a seat. Send leaveRoom first.");
         }
-        return switch (c) {
-            case "W" -> MagicColor.WHITE;
-            case "U" -> MagicColor.BLUE;
-            case "B" -> MagicColor.BLACK;
-            case "R" -> MagicColor.RED;
-            case "G" -> MagicColor.GREEN;
-            case "C" -> MagicColor.COLORLESS;
-            default -> null;
-        };
     }
 
-    private static String cleanName(String name) {
-        String n = name == null ? "" : name.strip();
-        if (n.isEmpty()) {
-            return "Player";
+    private Room requireRoom() {
+        Room r = room;
+        if (r == null) {
+            throw new RoomException("no_room", "Create or join a room first.");
         }
-        return n.length() > 30 ? n.substring(0, 30) : n;
+        return r;
     }
 
-    private static String nullToEmpty(String s) {
-        return s == null ? "" : s;
+    private Seat requireSeat() {
+        Seat s = seat;
+        if (s == null) {
+            throw new RoomException("no_room", "Create or join a room first.");
+        }
+        return s;
     }
 }

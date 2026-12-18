@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Notice } from "../game/reducer.ts";
+import type { Notice, SessionLost } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 
 /** Result screen; `youName` decides between "you won" and "<name> won". */
@@ -54,7 +54,8 @@ export function ConcedeDialog({ onConfirm, onBack }: { onConfirm: () => void; on
   );
 }
 
-export function ConnectionLostDialog({ onBack }: { onBack: () => void }) {
+/** The seat could not be kept: token expired, opened in another window, or the room was closed. */
+export function SessionLostDialog({ reason, onBack }: { reason: SessionLost; onBack: () => void }) {
   const t = useT();
   return (
     <div className="modal-backdrop">
@@ -62,7 +63,7 @@ export function ConnectionLostDialog({ onBack }: { onBack: () => void }) {
         <h2 id="conn-lost-title" className="modal__title">
           {t("conn.lost.title")}
         </h2>
-        <p className="modal__text">{t("conn.lost.text")}</p>
+        <p className="modal__text">{t(`conn.lost.${reason}`)}</p>
         <div className="modal__buttons">
           <button type="button" className="button button--primary" onClick={onBack}>
             {t("conn.lost.back")}

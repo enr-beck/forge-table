@@ -2,6 +2,7 @@ package forgetable.gateway.forge;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
@@ -31,7 +32,7 @@ import forgetable.gateway.protocol.ServerMessage;
  */
 public final class JsonGuiRemote implements IRemote {
 
-    /** Where outgoing messages go (the WebSocket session). Must be thread-safe. */
+    /** Where outgoing messages go (the player's seat, which forwards to its current connection). Must be thread-safe. */
     public interface Outbox {
         void send(ServerMessage message);
     }
@@ -143,7 +144,38 @@ public final class JsonGuiRemote implements IRemote {
         p.answer().complete(answer);
     }
 
-    /** Disconnect: answer every open question with its fallback so the game thread continues. */
+    /**
+     * Game ended by a concede: answer every open question with its fallback so the game thread
+     * can finish, and tell the browser the dialogs are gone. The remote keeps working.
+     */
+    public void cancelOpenRequests() {
+        for (Map.Entry<Integer, Pending> e : pending.entrySet()) {
+            if (e.getValue().answer().complete(e.getValue().prepared().fallback())) {
+                out.send(new ServerMessage.RequestCancelled(e.getKey()));
+            }
+        }
+    }
+
+    /**
+     * After a reconnect: sends the current state, gameOver if the game has ended, and every
+     * question that is still open (same requestId, so a late answer still fits).
+     */
+    public void resync() {
+        GameView game = gui == null ? null : gui.getGameView();
+        if (closed || game == null) {
+            return;
+        }
+        out.send(new ServerMessage.State(projector.snapshot()));
+        if (game.isGameOver()) {
+            gameOverSent.set(true);
+            out.send(new ServerMessage.GameOver(game.getWinningPlayerName()));
+        }
+        for (Map.Entry<Integer, Pending> e : new TreeMap<>(pending).entrySet()) {
+            out.send(new ServerMessage.Request(e.getKey(), e.getValue().prepared().payload()));
+        }
+    }
+
+    /** Room removed: answer every open question with its fallback and stop sending. */
     public void close() {
         closed = true;
         for (Pending p : pending.values()) {

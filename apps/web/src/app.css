@@ -30,6 +30,26 @@
 /* Start page */
 .start { max-width: 44rem; display: flex; flex-direction: column; gap: 0.9rem; background: var(--color-surface); padding: 1.5rem; border-radius: 0.5rem; }
 .start h2 { margin: 0; }
+.start__option { display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start; border-top: 1px solid var(--color-border); padding-top: 0.9rem; }
+.start__option h3 { margin: 0; font-size: 1rem; }
+.start__join { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.start__code { width: 7rem; font-family: ui-monospace, monospace; letter-spacing: 0.15em; text-transform: uppercase; }
+.app-header__room { font-family: ui-monospace, monospace; color: var(--color-text-muted); }
+
+/* lobby */
+.lobby { max-width: 44rem; display: flex; flex-direction: column; gap: 0.9rem; background: var(--color-surface); padding: 1.5rem; border-radius: 0.5rem; }
+.lobby h2 { margin: 0; }
+.lobby__code { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.lobby__code-value { font-family: ui-monospace, monospace; font-size: 1.8rem; letter-spacing: 0.2em; color: var(--color-accent); }
+.lobby__seats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.lobby__seat { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.8rem; background: var(--color-surface-raised); border-radius: 0.3rem; }
+.lobby__seat--free { color: var(--color-text-muted); font-style: italic; }
+.lobby__seat-name { font-weight: 600; }
+.lobby__deck-error { color: var(--color-danger); }
+.lobby__buttons { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+/* opponent disconnected during a game */
+.banner { margin: 0 0 0.5rem; padding: 0.4rem 0.8rem; border-left: 4px solid var(--color-warning); background: var(--color-surface-raised); }
 .field { display: flex; flex-direction: column; gap: 0.3rem; }
 .field--inline { flex-direction: row; align-items: center; gap: 0.5rem; }
 .field__label { font-weight: 600; }

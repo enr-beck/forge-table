@@ -185,10 +185,37 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "gameOver", winner: "AI" },
   { type: "error", code: "bad_message", text: "Unknown message type." },
   { type: "pong" },
+  { type: "joined", roomCode: "K7QX2M", seat: 1, token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
+  {
+    type: "room",
+    code: "K7QX2M",
+    phase: "lobby",
+    seats: [
+      { seat: 0, kind: "human", name: "Alex", ready: true, connected: true, deckOk: true },
+      { seat: 1, kind: "human", name: null, ready: false, connected: false, deckOk: false },
+    ],
+  },
+  {
+    type: "room",
+    code: "P4HN8R",
+    phase: "playing",
+    seats: [
+      { seat: 0, kind: "human", name: "Alex", ready: true, connected: false, deckOk: true },
+      { seat: 1, kind: "ai", name: "AI", ready: true, connected: true, deckOk: true },
+    ],
+  },
+  { type: "deckResult", ok: true, cardCount: 60, text: null },
+  { type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards in deck 'player': Lightnig Bolt" },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
-  { type: "startVsAi", playerName: "You", deck: "20 Mountain\n4 Lightning Bolt", aiDeck: null },
+  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null },
+  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: "20 Forest\n4 Grizzly Bears" },
+  { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
+  { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
+  { type: "setDeck", deck: "20 Mountain\n4 Lightning Bolt" },
+  { type: "setReady", ready: true },
+  { type: "leaveRoom" },
   { type: "action", action: { kind: "selectCard", cardId: 101 } },
   { type: "action", action: { kind: "selectPlayer", playerId: 2 } },
   { type: "action", action: { kind: "ok" } },

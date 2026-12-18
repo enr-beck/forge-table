@@ -2,27 +2,45 @@ import { useId, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/red-aggro.txt?raw";
 import { useT } from "../i18n/I18nContext.tsx";
+import { readStored, writeStored } from "../net/storage.ts";
 
 const NAME_KEY = "forge-table.playerName";
+const DECK_KEY = "forge-table.deck";
 
-/** Name, deck lists and the "play vs AI" button. Sends startVsAi; the gateway checks the decks. */
-export function StartScreen({ connected, onStart }: { connected: boolean; onStart: (message: ClientMessage) => void }) {
+/** The deck used last time in this browser, or the red aggro sample deck. */
+export function storedDeck(): string {
+  return readStored("local", DECK_KEY) ?? defaultDeck;
+}
+
+/** What the start page asks for: the room message plus the deck to send once the seat is ours. */
+export interface StartRequest {
+  readonly message: Extract<ClientMessage, { type: "createRoom" | "joinRoom" }>;
+  readonly deck: string;
+  /** vs AI: mark ready as soon as the deck is accepted, so the game starts right away. */
+  readonly autoReady: boolean;
+}
+
+/**
+ * Name and deck, then one of three ways in: play the AI, open a room for a friend, or join a
+ * friend's room with the invite code. The gateway checks decks and codes.
+ */
+export function StartScreen({ connected, onStart }: { connected: boolean; onStart: (request: StartRequest) => void }) {
   const t = useT();
   const id = useId();
-  const [name, setName] = useState(() => readName());
-  const [deck, setDeck] = useState(defaultDeck);
+  const [name, setName] = useState(() => readStored("local", NAME_KEY) ?? "");
+  const [deck, setDeck] = useState(storedDeck);
   const [useAiDeck, setUseAiDeck] = useState(false);
   const [aiDeck, setAiDeck] = useState("");
+  const [code, setCode] = useState("");
+
+  const start = (message: StartRequest["message"], autoReady: boolean) => {
+    writeStored("local", NAME_KEY, name);
+    writeStored("local", DECK_KEY, deck);
+    onStart({ message, deck, autoReady });
+  };
 
   return (
-    <form
-      className="start"
-      onSubmit={(e) => {
-        e.preventDefault();
-        saveName(name);
-        onStart({ type: "startVsAi", playerName: name, deck, aiDeck: useAiDeck ? aiDeck : null });
-      }}
-    >
+    <div className="start">
       <h2>{t("start.heading")}</h2>
       <label className="field">
         <span className="field__label">{t("start.name")}</span>
@@ -44,38 +62,66 @@ export function StartScreen({ connected, onStart }: { connected: boolean; onStar
           {t("start.deckHint")}
         </span>
       </div>
-      <label className="field field--inline">
-        <input type="checkbox" checked={useAiDeck} onChange={(e) => setUseAiDeck(e.target.checked)} />
-        <span>{t("start.aiDeckToggle")}</span>
-      </label>
-      {useAiDeck ? (
-        <label className="field">
-          <span className="field__label">{t("start.aiDeck")}</span>
-          <textarea className="input deck-input" rows={8} value={aiDeck} onChange={(e) => setAiDeck(e.target.value)} />
+
+      <section className="start__option">
+        <h3>{t("start.friends")}</h3>
+        <button
+          type="button"
+          className="button button--primary"
+          disabled={!connected}
+          onClick={() => start({ type: "createRoom", playerName: name, opponent: "human", aiDeck: null }, false)}
+        >
+          {t("start.createRoom")}
+        </button>
+        <div className="start__join">
+          <label className="field field--inline">
+            <span className="field__label">{t("start.code")}</span>
+            <input
+              className="input start__code"
+              value={code}
+              maxLength={6}
+              autoCapitalize="characters"
+              spellCheck={false}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </label>
+          <button
+            type="button"
+            className="button"
+            disabled={!connected || code.trim().length !== 6}
+            onClick={() => start({ type: "joinRoom", code: code.trim(), playerName: name }, false)}
+          >
+            {t("start.join")}
+          </button>
+        </div>
+      </section>
+
+      <section className="start__option">
+        <h3>{t("start.ai")}</h3>
+        <label className="field field--inline">
+          <input type="checkbox" checked={useAiDeck} onChange={(e) => setUseAiDeck(e.target.checked)} />
+          <span>{t("start.aiDeckToggle")}</span>
         </label>
-      ) : (
-        <p className="muted">{t("start.aiDeckDefault")}</p>
-      )}
-      <button type="submit" className="button button--primary button--large" disabled={!connected}>
-        {t("start.play")}
-      </button>
+        {useAiDeck ? (
+          <label className="field">
+            <span className="field__label">{t("start.aiDeck")}</span>
+            <textarea className="input deck-input" rows={8} value={aiDeck} onChange={(e) => setAiDeck(e.target.value)} />
+          </label>
+        ) : (
+          <p className="muted">{t("start.aiDeckDefault")}</p>
+        )}
+        <button
+          type="button"
+          className="button button--primary button--large"
+          disabled={!connected}
+          onClick={() =>
+            start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: useAiDeck ? aiDeck : null }, true)
+          }
+        >
+          {t("start.play")}
+        </button>
+      </section>
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
-    </form>
+    </div>
   );
-}
-
-function readName(): string {
-  try {
-    return localStorage.getItem(NAME_KEY) ?? "";
-  } catch {
-    return ""; // storage blocked: start empty
-  }
-}
-
-function saveName(name: string): void {
-  try {
-    localStorage.setItem(NAME_KEY, name);
-  } catch {
-    // storage blocked: nothing to remember
-  }
 }

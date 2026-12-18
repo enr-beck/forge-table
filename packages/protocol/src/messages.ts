@@ -154,6 +154,27 @@ export type ReplyValue =
   | { readonly kind: "amounts"; readonly amounts: readonly number[] | null };
 export const REPLY_KINDS = ["confirm", "indices", "text", "amounts"] as const;
 
+// ---------------------------------------------------------------- rooms
+
+/** Who sits on a seat: a browser player or the Forge AI. */
+export type SeatKind = "human" | "ai";
+
+/** lobby = waiting for decks/ready, playing = Forge runs the game, finished = game over. */
+export type RoomPhase = "lobby" | "playing" | "finished";
+
+export interface SeatState {
+  /** 0 = room creator, 1 = second player. */
+  readonly seat: number;
+  readonly kind: SeatKind;
+  /** null = seat still free. */
+  readonly name: string | null;
+  readonly ready: boolean;
+  /** false while the player's browser is disconnected (always true for the AI). */
+  readonly connected: boolean;
+  /** true once a deck was accepted for this seat. */
+  readonly deckOk: boolean;
+}
+
 // ---------------------------------------------------------------- server -> client
 
 export type ServerMessage =
@@ -173,10 +194,19 @@ export type ServerMessage =
   | { readonly type: "notice"; readonly level: "info" | "warning" | "error"; readonly title: string | null; readonly text: string }
   | { readonly type: "gameOver"; readonly winner: string | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
-  | { readonly type: "pong" };
+  | { readonly type: "pong" }
+  /** Sent once after createRoom/joinRoom. Keep `token` to resume the seat after a lost connection. */
+  | { readonly type: "joined"; readonly roomCode: string; readonly seat: number; readonly token: string }
+  /** Room overview; sent to everyone in the room whenever a seat or the phase changes. */
+  | { readonly type: "room"; readonly code: string; readonly phase: RoomPhase; readonly seats: readonly SeatState[] }
+  /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
+  | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null };
 
 export const SERVER_MESSAGE_TYPES = [
   "welcome",
+  "joined",
+  "room",
+  "deckResult",
   "state",
   "prompt",
   "buttons",
@@ -201,13 +231,33 @@ export type ClientAction =
 export const ACTION_KINDS = ["selectCard", "selectPlayer", "ok", "cancel", "useMana", "undo", "concede"] as const;
 
 export type ClientMessage =
-  /** Decks are plain text lists ("4 Lightning Bolt"). `aiDeck: null` = gateway default. */
-  | { readonly type: "startVsAi"; readonly playerName: string; readonly deck: string; readonly aiDeck: string | null }
+  /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default). */
+  | { readonly type: "createRoom"; readonly playerName: string; readonly opponent: SeatKind; readonly aiDeck: string | null }
+  /** Takes the free seat of a room. The code is case-insensitive. */
+  | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
+  /** Re-attaches this connection to the seat the token was issued for. */
+  | { readonly type: "resume"; readonly token: string }
+  /** Deck as plain text list; only in the lobby. Answered with deckResult. */
+  | { readonly type: "setDeck"; readonly deck: string }
+  /** The game starts when every seat is ready. Only in the lobby. */
+  | { readonly type: "setReady"; readonly ready: boolean }
+  /** Gives up the seat (concedes a running game). */
+  | { readonly type: "leaveRoom" }
   | { readonly type: "action"; readonly action: ClientAction }
   | { readonly type: "reply"; readonly requestId: number; readonly value: ReplyValue }
   | { readonly type: "ping" };
 
-export const CLIENT_MESSAGE_TYPES = ["startVsAi", "action", "reply", "ping"] as const;
+export const CLIENT_MESSAGE_TYPES = [
+  "createRoom",
+  "joinRoom",
+  "resume",
+  "setDeck",
+  "setReady",
+  "leaveRoom",
+  "action",
+  "reply",
+  "ping",
+] as const;
 
 // ---------------------------------------------------------------- compile-time checks: lists == unions
 

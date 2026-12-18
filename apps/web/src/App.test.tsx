@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ClientMessage, ServerMessage } from "@forge-table/protocol";
+import type { ClientMessage, SeatState, ServerMessage } from "@forge-table/protocol";
 import { App } from "./App.tsx";
 import type { SocketLike } from "./net/useGateway.ts";
+import { TOKEN_KEY } from "./net/storage.ts";
 import { fixture, requestFixture } from "./test/fixtures.ts";
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  sessionStorage.clear();
+  localStorage.clear();
 });
 
 class FakeSocket implements SocketLike {
@@ -43,6 +46,9 @@ class FakeSocket implements SocketLike {
       this.onclose?.(new CloseEvent("close"));
     });
   }
+  last<T extends ClientMessage["type"]>(type: T): Extract<ClientMessage, { type: T }> | undefined {
+    return this.sent.filter((m) => m.type === type).at(-1) as Extract<ClientMessage, { type: T }> | undefined;
+  }
 }
 
 function setup() {
@@ -57,6 +63,26 @@ function setup() {
   return { sockets, current };
 }
 
+const TOKEN = "tok-123";
+
+function seat(seat: number, name: string | null, extra: Partial<SeatState> = {}): SeatState {
+  return { seat, kind: "human", name, ready: false, connected: name !== null, deckOk: false, ...extra };
+}
+
+/** Clicks "play vs AI" and answers like the gateway until the game state arrives. */
+function startVsAi(socket: FakeSocket) {
+  fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+  socket.receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
+  socket.receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
+  socket.receive({
+    type: "room",
+    code: "P4HN8R",
+    phase: "playing",
+    seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "AI", { kind: "ai", ready: true, deckOk: true })],
+  });
+  socket.receive(fixture("state"));
+}
+
 describe("App", () => {
   it("connects to the default gateway URL and shows the status", () => {
     const { current } = setup();
@@ -66,7 +92,7 @@ describe("App", () => {
     expect(screen.getByRole("status").textContent).toBe("Verbunden");
   });
 
-  it("start page prefills the red aggro deck and sends startVsAi", () => {
+  it("vs AI: createRoom, then the deck, then ready – and the token is kept for this tab", () => {
     const { current } = setup();
     const play = screen.getByRole("button", { name: "Gegen KI spielen" }) as HTMLButtonElement;
     expect(play.disabled).toBe(true);
@@ -74,16 +100,21 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Enrico" } });
     expect((screen.getByLabelText("Dein Deck (Textliste)") as HTMLTextAreaElement).value).toContain("4 Goblin Guide");
     fireEvent.click(play);
-    const start = current().sent.find((m) => m.type === "startVsAi");
-    expect(start).toMatchObject({ type: "startVsAi", playerName: "Enrico", aiDeck: null });
+    expect(current().last("createRoom")).toEqual({ type: "createRoom", playerName: "Enrico", opponent: "ai", aiDeck: null });
     expect(screen.getByText("Partie wird gestartet …")).toBeDefined();
+
+    current().receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe(TOKEN);
+    expect(current().last("setDeck")?.deck).toContain("4 Goblin Guide");
+    current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
+    expect(current().last("setReady")).toEqual({ type: "setReady", ready: true });
+    expect(localStorage.getItem("forge-table.deck")).toContain("4 Goblin Guide");
   });
 
-  it("plays through: state → request → reply → gameOver → new game reconnects", () => {
+  it("plays through: state → request → reply → gameOver → new game leaves the room", () => {
     const { current, sockets } = setup();
     current().open();
-    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
-    current().receive(fixture("state"));
+    startVsAi(current());
     expect(screen.getByText("Zug 3")).toBeDefined();
 
     const { requestId, request } = requestFixture("confirm");
@@ -102,16 +133,110 @@ describe("App", () => {
     current().receive(fixture("gameOver"));
     expect(screen.getByText("AI hat gewonnen.")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Neue Partie" }));
-    expect(sockets).toHaveLength(2);
-    expect(sockets[0]!.closed).toBe(true);
+    expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(sockets).toHaveLength(1); // same connection, new room next time
     expect(screen.getByRole("button", { name: "Gegen KI spielen" })).toBeDefined();
+  });
+
+  it("friends: the lobby shows the code, waits for a friend, and sends ready once the deck is accepted", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.click(screen.getByRole("button", { name: "Raum erstellen" }));
+    expect(current().last("createRoom")?.opponent).toBe("human");
+    current().receive({ type: "joined", roomCode: "K7QX2M", seat: 0, token: TOKEN });
+    current().receive({ type: "room", code: "K7QX2M", phase: "lobby", seats: [seat(0, "Alex"), seat(1, null)] });
+
+    expect(screen.getByLabelText("Einladungscode").textContent).toBe("K7QX2M");
+    expect(screen.getByText("Freier Platz – wartet auf einen Freund …")).toBeDefined();
+    const ready = screen.getByRole("button", { name: "Bereit" }) as HTMLButtonElement;
+    expect(ready.disabled).toBe(true);
+    expect(current().last("setReady")).toBeUndefined(); // no auto-ready with friends
+
+    current().receive({ type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards: Lightnig Bolt" });
+    expect(screen.getByRole("alert").textContent).toContain("Lightnig Bolt");
+
+    current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
+    current().receive({
+      type: "room",
+      code: "K7QX2M",
+      phase: "lobby",
+      seats: [seat(0, "Alex", { deckOk: true }), seat(1, "Sam")],
+    });
+    expect(screen.getByText("Deck angenommen (60 Karten).")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Bereit" }));
+    expect(current().last("setReady")).toEqual({ type: "setReady", ready: true });
+  });
+
+  it("join with a code: upper case, six characters", () => {
+    const { current } = setup();
+    current().open();
+    const join = screen.getByRole("button", { name: "Beitreten" }) as HTMLButtonElement;
+    expect(join.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Einladungscode"), { target: { value: "k7qx2m" } });
+    fireEvent.click(join);
+    expect(current().last("joinRoom")).toMatchObject({ type: "joinRoom", code: "K7QX2M" });
+  });
+
+  it("a wrong code returns to the start page with a notice", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.change(screen.getByLabelText("Einladungscode"), { target: { value: "ZZZZZZ" } });
+    fireEvent.click(screen.getByRole("button", { name: "Beitreten" }));
+    current().receive({ type: "error", code: "room_not_found", text: "No free seat in a room with this code." });
+    expect(screen.getByRole("alert").textContent).toContain("No free seat");
+    expect(screen.getByRole("button", { name: "Beitreten" })).toBeDefined();
+  });
+
+  it("a dropped connection resumes the seat with the token; the game stays on screen", () => {
+    vi.useFakeTimers();
+    const { current, sockets } = setup();
+    current().open();
+    startVsAi(current());
+    current().drop();
+    expect(screen.getByText("Zug 3")).toBeDefined();
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
+    expect(sockets).toHaveLength(2);
+    current().open();
+    expect(current().sent[0]).toEqual({ type: "resume", token: TOKEN });
+    expect(screen.queryByText("Verbindung verloren")).toBeNull();
+  });
+
+  it("a stored token is resumed right after loading the page", () => {
+    sessionStorage.setItem(TOKEN_KEY, TOKEN);
+    const { current } = setup();
+    current().open();
+    expect(current().sent[0]).toEqual({ type: "resume", token: TOKEN });
+  });
+
+  it("seat opened in another window: dialog, token forgotten", () => {
+    const { current } = setup();
+    current().open();
+    startVsAi(current());
+    current().receive({ type: "error", code: "replaced", text: "" });
+    expect(screen.getByText("Dieser Platz wurde in einem anderen Fenster geöffnet. Spiel dort weiter.")).toBeDefined();
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull();
+  });
+
+  it("shows when the opponent lost the connection", () => {
+    const { current } = setup();
+    current().open();
+    startVsAi(current());
+    current().receive({
+      type: "room",
+      code: "P4HN8R",
+      phase: "playing",
+      seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "Sam", { ready: true, deckOk: true, connected: false })],
+    });
+    expect(screen.getByText("Sam hat die Verbindung verloren. Die Partie wartet kurz auf die Rückkehr.")).toBeDefined();
   });
 
   it("concede asks for confirmation first", () => {
     const { current } = setup();
     current().open();
-    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
-    current().receive(fixture("state"));
+    startVsAi(current());
     fireEvent.click(screen.getByRole("button", { name: "Aufgeben" }));
     expect(current().sent.some((m) => m.type === "action" && m.action.kind === "concede")).toBe(false);
     fireEvent.click(screen.getAllByRole("button", { name: "Aufgeben" }).at(-1)!);
@@ -123,14 +248,6 @@ describe("App", () => {
     current().open();
     current().receive(fixture("error"));
     expect(screen.getByRole("alert").textContent).toContain("Unknown message type.");
-  });
-
-  it("a dropped connection during a game is reported", () => {
-    const { current } = setup();
-    current().open();
-    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
-    current().drop();
-    expect(screen.getByText("Verbindung verloren")).toBeDefined();
   });
 
   it("language switch changes the texts", () => {
