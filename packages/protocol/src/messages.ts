@@ -127,6 +127,12 @@ export interface ChooseRequest {
   readonly min: number;
   readonly max: number;
   readonly options: readonly ChoiceOption[];
+  /**
+   * The card this choice is about, when Forge asks which of its abilities to play (MDFC side, adventure,
+   * cycling, …); the client may show the options next to that card. Null for every other choice and
+   * whenever the player may not see the card.
+   */
+  readonly sourceId: number | null;
 }
 
 /** Free text or number. Reply: `{ kind: "text" }` (null = cancel). */

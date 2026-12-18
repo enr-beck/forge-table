@@ -77,6 +77,7 @@
   "dialog.defaultTitle": "Entscheidung",
   "dialog.submit": "Bestätigen",
   "dialog.cancel": "Abbrechen",
+  "dialog.cardMenu": "Auswahl für {name}",
   "dialog.yes": "Ja",
   "dialog.no": "Nein",
   "dialog.invalid": "Forge hat diese Antwort nicht angenommen: {text}",

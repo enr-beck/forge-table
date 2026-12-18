@@ -77,6 +77,7 @@
   "dialog.defaultTitle": "Decision",
   "dialog.submit": "Confirm",
   "dialog.cancel": "Cancel",
+  "dialog.cardMenu": "Choose for {name}",
   "dialog.yes": "Yes",
   "dialog.no": "No",
   "dialog.invalid": "Forge did not accept this answer: {text}",

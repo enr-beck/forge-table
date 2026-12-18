@@ -160,6 +160,12 @@ button.mana-symbol { cursor: pointer; }
 .modal__error { margin: 0; color: var(--color-danger); }
 .modal__cards { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .modal__buttons { display: flex; gap: 0.6rem; justify-content: flex-end; align-items: center; }
+/* Choice menu at a card (CardChoiceMenu): Forge asks which ability of that card to play */
+.card-menu { position: fixed; z-index: 45; display: flex; flex-direction: column; gap: 0.2rem; min-width: 12rem; max-width: 24rem; padding: 0.3rem; background: var(--color-surface-raised); border: 1px solid var(--color-mark-actionable); border-radius: 0.4rem; box-shadow: 0 4px 16px var(--color-backdrop); }
+.card-menu__item { text-align: left; font: inherit; color: var(--color-text); background: transparent; border: 0; border-radius: 0.3rem; padding: 0.35rem 0.6rem; cursor: pointer; }
+.card-menu__item:hover, .card-menu__item:focus-visible { background: var(--color-surface); outline: 1px solid var(--color-highlight); }
+.card-menu__item--cancel { color: var(--color-text-muted); border-top: 1px solid var(--color-border); border-radius: 0; }
+.card-menu__error { margin: 0; padding: 0.3rem 0.6rem; color: var(--color-danger); }
 .options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
 .option { display: flex; gap: 0.6rem; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--color-text); background: var(--color-surface-raised); border: 2px solid var(--color-border); border-radius: 0.35rem; padding: 0.35rem 0.6rem; cursor: pointer; }
 .option--selected { border-color: var(--color-accent); }

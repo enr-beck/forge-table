@@ -322,6 +322,11 @@ public final class ViewProjector {
         return new ChoiceOption(displayOverride != null ? displayOverride : String.valueOf(o), null);
     }
 
+    /** The card's id if this player may see it (Forge's mayView), else null. */
+    public Integer visibleCardId(CardView c) {
+        return c != null && gui.mayView(c) ? c.getId() : null;
+    }
+
     // ------------------------------------------------------------------ id -> view (only visible objects)
 
     /** Finds a card by id among the cards this player may see, or null. */
