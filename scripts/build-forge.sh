@@ -4,5 +4,22 @@
 # updating the vendor/forge submodule.
 set -euo pipefail
 cd "$(dirname "$0")/../vendor/forge"
+
+version="$(grep -m1 '<versionCode>' pom.xml | sed 's/.*<versionCode>\(.*\)<\/versionCode>.*/\1/')-SNAPSHOT"
+
 mvn -q -B -pl forge-gui -am install -DskipTests -Dcheckstyle.skip
-echo "Forge modules installed: $(grep -m1 '<versionCode>' pom.xml | sed 's/.*<versionCode>\(.*\)<\/versionCode>.*/\1/')-SNAPSHOT"
+
+# Forge uses Maven's "CI-friendly" version placeholder ${revision}. The installed POMs keep
+# it literally, so a project outside Forge's build cannot resolve forge-gui's parent.
+# Replace the placeholder in the installed copies only (vendor/forge stays untouched).
+repo="${FT_MAVEN_LOCAL_REPO:-$HOME/.m2/repository}"
+for artifact in forge forge-core forge-game forge-ai forge-gui; do
+    pom="$repo/forge/$artifact/$version/$artifact-$version.pom"
+    if [ -f "$pom" ]; then
+        sed -i.bak "s/\${revision}/$version/g" "$pom" && rm -f "$pom.bak"
+    else
+        echo "warning: $pom not found" >&2
+    fi
+done
+
+echo "Forge modules installed: $version"

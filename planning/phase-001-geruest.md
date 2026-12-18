@@ -23,11 +23,13 @@ Monorepo-Struktur, Forge als Submodul, Maven-Build der benötigten Forge-Module,
 - [x] Vertragstest Protokollversion
 - [x] GitHub-Actions-CI (Gateway + Web)
 - [x] README (EN, Fan-Content-Hinweis), CHANGELOG, LICENSE (GPL-3.0), `.env.example`
-- [ ] GitHub-Repo `enr-beck/forge-table` anlegen und pushen (wartet auf Freigabe)
+- [x] GitHub-Repo `enr-beck/forge-table` angelegt, erster Push
 - [ ] Erster grüner CI-Lauf inkl. Forge-Build
 
 ## Statuslog
 - 2026-12-18: Gerüst angelegt. TS: Typecheck, 4 Vitest-Tests und Vite-Build grün. Java: Maven-Build in der Cloud-Umgebung nicht möglich (Maven Central gesperrt, siehe learnings.md); `DeckText`/`Config`/`ProtocolVersion` mit `javac` kompiliert und Parser manuell geprüft. Forge-abhängiger Code gegen Forge-Quellen per `grep` abgeglichen, aber noch nicht kompiliert.
+
+- 2026-12-18: Erster CI-Lauf (#50288233844): Web-Job grün, Forge-Build in CI grün, Gateway-Tests rot wegen `${revision}` in den installierten Forge-POMs (siehe learnings.md). Fix in `build-forge.sh`; CI-Actions auf v5 gehoben (Node-20-Deprecation).
 
 ## Offene Punkte
 - Erster CI-Lauf muss zeigen, dass `build-forge.sh` und `mvn test` durchlaufen (Dauer des Forge-Builds notieren).
