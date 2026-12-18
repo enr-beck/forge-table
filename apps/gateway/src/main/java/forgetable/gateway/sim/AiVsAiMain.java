@@ -25,12 +25,13 @@ import forge.player.GamePlayerUtil;
 import forgetable.gateway.Config;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.forge.ForgeBootstrap;
+import forgetable.gateway.forge.GameSeed;
 
 /**
  * Phase 002 feasibility check: one constructed game, AI vs AI, no GUI.
  * Modelled on forge.view.SimulateMatch (forge-gui-desktop).
  *
- * Usage: AiVsAiMain <deck1.txt> <deck2.txt>
+ * Usage: AiVsAiMain <deck1.txt> <deck2.txt>, optionally with -Dsim.seed=<number>
  * Exit codes: 0 = game finished, 2 = timeout (draw), 64 = bad arguments, 1 = error.
  */
 public final class AiVsAiMain {
@@ -46,6 +47,10 @@ public final class AiVsAiMain {
         long t0 = System.currentTimeMillis();
         ForgeBootstrap.init(Config.forgeAssetsDir());
         System.out.printf("Forge initialised in %d ms%n", System.currentTimeMillis() - t0);
+
+        long seed = GameSeed.fromProperty("sim.seed");
+        GameSeed.apply(seed);
+        System.out.printf("SEED %d (same seed again: -Dsim.seed=%d)%n", seed, seed);
 
         Deck deck1 = ForgeDecks.fromFile(Path.of(args[0]));
         Deck deck2 = ForgeDecks.fromFile(Path.of(args[1]));

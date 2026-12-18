@@ -4,6 +4,12 @@ import type { ButtonsState, PromptState } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { ManaText } from "./ManaCost.tsx";
 
+/**
+ * After a click on OK, further OK clicks are ignored for this long. Forge often shows the next prompt
+ * within a few milliseconds, so the second click of a double click would answer a prompt nobody has read.
+ */
+export const OK_LOCK_MS = 300;
+
 /** Forge's prompt text with its two buttons (labels, enabled and focus from Forge), plus concede. Undo is Forge's own second button ("Undo (n)") while it can undo. */
 export function PromptBar({
   prompt,
@@ -19,6 +25,15 @@ export function PromptBar({
   const t = useT();
   const okRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const lastOk = useRef(-Infinity);
+
+  // Ignored, not disabled: a disabled button would lose the keyboard focus.
+  const clickOk = () => {
+    const now = performance.now();
+    if (now - lastOk.current < OK_LOCK_MS) return;
+    lastOk.current = now;
+    onAction({ kind: "ok" });
+  };
 
   useEffect(() => {
     if (!buttons) return;
@@ -39,7 +54,7 @@ export function PromptBar({
               type="button"
               className="button button--primary"
               disabled={!buttons.okEnabled}
-              onClick={() => onAction({ kind: "ok" })}
+              onClick={clickOk}
             >
               {buttons.okLabel ?? t("prompt.ok")}
             </button>

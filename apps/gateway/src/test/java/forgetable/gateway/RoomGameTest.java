@@ -12,6 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -22,6 +23,7 @@ import forgetable.gateway.server.GatewayServer;
  * a few turns with hidden information checked for both, reconnect with the session token,
  * and concede – by the player and after the reconnect grace period.
  */
+@ExtendWith(TestSeed.class)
 class RoomGameTest {
 
     private static final Duration SHORT = Duration.ofSeconds(10);

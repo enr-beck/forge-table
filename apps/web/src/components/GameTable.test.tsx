@@ -268,6 +268,23 @@ describe("GameTable drag to target", () => {
     expect(onAction).toHaveBeenCalledTimes(2);
   });
 
+  it("forgets the dropped target as soon as you do something else", () => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const buttons = { okLabel: "Auto", cancelLabel: "Cancel", okEnabled: true, cancelEnabled: true, focusOk: true };
+    const table = (selection: SelectionState) => (
+      <GameTable game={fixtureState} prompt={null} buttons={buttons} selection={selection} onAction={onAction} onConcede={() => {}} />
+    );
+    const view = renderIn(table(priority));
+    onAction.mockClear();
+    const dt = dataTransfer();
+    fireEvent.dragStart(view.container.querySelector('.player-area--you .hand [data-card-id="101"]')!, { dataTransfer: dt });
+    fireEvent.drop(view.container.querySelector('[data-card-id="203"]')!, { dataTransfer: dt });
+    // The spell has no target: it is paid, and the target prompt belongs to the next spell.
+    fireEvent.click(screen.getByRole("button", { name: "Auto" }));
+    view.rerender(<LocaleProvider value="en">{table({ ...priority, cardIds: [203], min: 1, max: 1 })}</LocaleProvider>);
+    expect(onAction.mock.calls.map(([a]) => a)).toEqual([{ kind: "selectCard", cardId: 101 }, { kind: "ok" }]);
+  });
+
   it("dropping on a player avatar picks that player if Forge offers it", () => {
     const onAction = vi.fn<(a: ClientAction) => void>();
     const table = (selection: SelectionState) => (

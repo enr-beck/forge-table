@@ -189,7 +189,15 @@ final class Seat {
         // Remember which prompt the click is for now, on arrival: by the time it runs, an earlier
         // click may have answered that prompt already.
         Input prompt = openPrompt();
-        actions.submit(() -> runAction(action, prompt));
+        int finishedRequests = remote.finishedRequests();
+        actions.submit(() -> {
+            // A click can make Forge ask back (ability menu), which blocks this thread. Clicks made beside
+            // the open menu pile up here; they must not be carried out once the menu is answered.
+            boolean besideQuestion = remote.finishedRequests() != finishedRequests;
+            if (!besideQuestion || action instanceof ClientAction.SetPhaseStops) {
+                runAction(action, prompt);
+            }
+        });
     }
 
     /**

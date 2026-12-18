@@ -7,12 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
 import forgetable.gateway.protocol.ProtocolVersion;
 
 /** One human (a passive bot) vs the AI in a room, driven only through the JSON protocol. */
+@ExtendWith(TestSeed.class)
 class GatewayGameTest {
 
     @Test

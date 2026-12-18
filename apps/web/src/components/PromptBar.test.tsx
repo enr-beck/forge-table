@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
-import { PromptBar } from "./PromptBar.tsx";
+import { OK_LOCK_MS, PromptBar } from "./PromptBar.tsx";
 import { renderIn } from "../test/render.tsx";
 import type { ButtonsState } from "../game/reducer.ts";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const buttons: ButtonsState = { okLabel: "Attack", cancelLabel: "No attack", okEnabled: true, cancelEnabled: false, focusOk: true };
 
@@ -29,6 +32,24 @@ describe("PromptBar", () => {
     expect(onAction).toHaveBeenCalledWith({ kind: "ok" });
     const cancel = screen.getByRole("button", { name: "No attack" }) as HTMLButtonElement;
     expect(cancel.disabled).toBe(true);
+  });
+
+  it("ignores the second click of a double click on OK, also when the next prompt is already there", () => {
+    vi.useFakeTimers();
+    const { onAction } = setup({ ...buttons, cancelEnabled: true });
+    const ok = screen.getByRole("button", { name: "Attack" });
+    fireEvent.click(ok);
+    vi.advanceTimersByTime(OK_LOCK_MS - 1);
+    fireEvent.click(ok);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    // only OK is locked
+    fireEvent.click(screen.getByRole("button", { name: "No attack" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "cancel" });
+
+    vi.advanceTimersByTime(1);
+    fireEvent.click(ok);
+    expect(onAction).toHaveBeenCalledTimes(3);
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "ok" });
   });
 
   it("focuses the button Forge asks for", () => {

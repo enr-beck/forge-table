@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -19,6 +20,7 @@ import com.fasterxml.jackson.databind.JsonNode;
  * the bot only has priority and the AI attacks it; in the active game the bot plays cards, pays
  * mana with Auto and attacks.
  */
+@ExtendWith(TestSeed.class)
 class SelectionCombatTest {
 
     @Test

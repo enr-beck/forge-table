@@ -10,6 +10,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -17,6 +18,7 @@ import com.fasterxml.jackson.databind.JsonNode;
  * Hidden information must never reach the client. Checked on every state message of a real game:
  * no library contents, no opponent hand cards, no details of hidden cards, own hand complete.
  */
+@ExtendWith(TestSeed.class)
 class HiddenInfoTest {
 
     private static final String[] DETAIL_FIELDS = {"name", "manaCost", "typeLine", "text", "power", "toughness",

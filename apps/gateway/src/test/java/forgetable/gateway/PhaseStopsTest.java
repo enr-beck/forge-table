@@ -14,6 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * setPhaseStops and passUntilEndOfTurn are forwarded to Forge's yield system (YieldUpdate.SkipPhase,
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
  * Phase: … / Stack: Empty"): with stops only in the own main phases, Forge must not stop anywhere else
  * while the stack is empty.
  */
+@ExtendWith(TestSeed.class)
 class PhaseStopsTest {
 
     private static final Pattern PRIORITY = Pattern.compile(
