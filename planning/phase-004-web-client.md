@@ -35,13 +35,14 @@ Out of scope: card images (Scryfall), mobile layout, Playwright (phase 005), roo
 - [x] Dialogs (confirm, choose, input, order, distribute) + tests
 - [x] Game over, undo, concede
 - [x] Fixture table test (hidden opponent card shows no name), i18n completeness
-- [ ] Full runs + CI
+- [x] Full runs + CI
 - [x] README "Play in the browser", CHANGELOG
 
 ## Status log
 - 2026-12-18: Phase started on branch `phase-004`. Read phase 003 decisions/open items; no protocol change needed.
 
 - 2026-12-18: Client implemented (reducer, hook, table, dialogs, i18n). 56 Vitest tests green, typecheck and build green. Layout checked with a mocked WebSocket at 1280×800 (Playwright screenshot, not committed): table fits without scrolling.
+- 2026-12-18: CI #50299864098 fully green (gateway tests 21 s, web job 8 s). **Phase 004 done** on branch `phase-004`, waiting for the owner's first local game and the merge into `main`.
 
 ## Open items
 - Not yet played against the real gateway from this workspace (Maven Central blocked, gateway cannot run here). First real game by the owner locally; expect small follow-ups (e.g. Forge prompt texts, button labels).
