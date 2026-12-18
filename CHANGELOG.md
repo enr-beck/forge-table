@@ -37,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The web client's own *Undo* button. It duplicated Forge's second button, which reads *Undo (n)* exactly when Forge can undo (priority, undoable last action); at any other time the own button did nothing. The protocol action `undo` stays.
 
 ### Fixed
+- Badges on cards (attacking, blocking, tapped, summoning sick, damage, counters) covered a line of card text; they now sit in their own strip at the bottom edge of the card, shown only when there is a badge.
 - Each land needed one and each spell two needless "choose ability" dialogs: a single ability is now chosen at once, like Forge's desktop client.
 - A reveal (Forge's `getChoices` with min/max -1) was sent as an unanswerable choice and hung the game until the reply timeout; it is now sent as min 0 / max 0.
 - Every permanent showed "Loyalty 0": Forge fills loyalty for all cards on the battlefield; the gateway now sends it only for planeswalkers.

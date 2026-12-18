@@ -8,7 +8,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 **A. At the table (web client)**
 - [ ] **Card images** (plan, phase 004): images from the Scryfall API, cached, following its usage guidelines (rate limit, user agent). Also solves the awkward rotated text of tapped cards (phase 004).
-- [ ] **Combat badge covers card text** (phase 007): the *Attacking*/*Blocking* badge sits over a line of oracle text; move it to the card edge.
 - [ ] **Readable counter names** (phase 004): Forge sends `P1P1 ×1`; show `+1/+1` etc. via UI translations, no rules logic.
 - [ ] **Timers / chess clock** (plan, phase 007 out of scope): optional time limit per player.
 - [ ] **Spectators** (plan): join a room read-only; needs its own hidden-info view (no hand of either player).
@@ -29,8 +28,10 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 **D. Tests & quality**
 - [ ] **Games with a seed** (owner): reproducible games, e.g. to replay bugs. Forge draws (almost) all randomness from `forge.util.MyRandom`; `MyRandom.setRandom(new Random(seed))` works, Forge's own `SimulateMatch -s <seed>` does that. Limits: the field is static (one generator per JVM, shared by all rooms), the AI swaps it temporarily during simulations (`FlatMonteCarloPicker`, `SpellAbilityPicker`), and with humans the same seed only gives the same game if their moves are replayed too. Easy first step: `-Dsim.seed=…` for the AI-vs-AI simulator and single-game tests. Per-room seeds in the gateway would need a Forge patch (per-game random) – only if really needed.
+- [ ] **Formatter and linter** (owner, phase 007): nothing in place yet – no Prettier, ESLint or `.editorconfig`, no Java formatter (e.g. Spotless with google-java-format) or Checkstyle. Add them, reformat the code base once in its own commit, and check them in CI (`npm run lint`, `npm run format:check`, Maven). Open: which rules (Prettier line width – the code uses ~120), how strict ESLint gets (`typescript-eslint` strict, `react-hooks`), whether Java gets a formatter at all or only `.editorconfig`.
 - [ ] **Tests for heartbeat close and rate-limit close** (phase 005): checked by reading the code only. Add if they ever misbehave.
 
 ## Done and discarded
+- **Combat badge covers card text** (phase 007) → Phase 007: badges moved into their own strip at the card bottom.
 - **Two *Undo* buttons** (phase 007) → Phase 007: own button removed; Forge's second button reads *Undo* exactly when undo is possible.
 - (none yet)

@@ -41,6 +41,20 @@ describe("GameTable from the state fixture", () => {
     expect(within(bears).getByText("2/2")).toBeDefined();
   });
 
+  it("badges sit in their own strip after the card face, only when there are any", () => {
+    const { view } = setup();
+    const bears = screen.getByRole("button", { name: "Grizzly Bears" });
+    const strip = bears.querySelector(".card__overlays");
+    expect(strip).not.toBeNull();
+    expect(bears.querySelector(".card__face")?.contains(strip)).toBe(false);
+    expect(bears.lastElementChild).toBe(strip);
+    const plain = [...view.container.querySelectorAll(".card")].find(
+      (c) => !c.classList.contains("card--tapped") && c.querySelector(".badge") === null,
+    );
+    expect(plain).toBeDefined();
+    expect(plain?.querySelector(".card__overlays")).toBeNull();
+  });
+
   it("clicks on battlefield, hand, stack and players send selections", () => {
     const { onAction } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Grizzly Bears" }));

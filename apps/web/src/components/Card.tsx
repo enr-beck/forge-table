@@ -55,21 +55,25 @@ export function Card({
   const label = card.hidden ? t("card.hidden") : (card.name ?? "");
   const imageUrl = card.hidden ? null : cardImageUrl(card);
   const counters = Object.entries(card.counters).filter(([, n]) => n !== 0);
+  const hasBadges = combatRole !== null || card.tapped || card.sick || card.damage > 0 || counters.length > 0;
 
   const content = (
     <>
       {card.hidden ? <CardBack /> : imageUrl ? <ImageCardFace url={imageUrl} card={card} /> : <TextCardFace card={card} />}
-      <div className="card__overlays">
-        {combatRole && <span className={`badge badge--${combatRole}`}>{t(`card.${combatRole}`)}</span>}
-        {card.tapped && <span className="badge badge--tapped">{t("card.tapped")}</span>}
-        {card.sick && <span className="badge badge--sick" title={t("card.sick")}>{t("card.sick")}</span>}
-        {card.damage > 0 && <span className="badge badge--damage">{t("card.damage", { n: card.damage })}</span>}
-        {counters.map(([name, n]) => (
-          <span key={name} className="badge badge--counter">
-            {name} ×{n}
-          </span>
-        ))}
-      </div>
+      {/* Own strip at the bottom edge (not over the text); only when there is something to show. */}
+      {hasBadges && (
+        <div className="card__overlays">
+          {combatRole && <span className={`badge badge--${combatRole}`}>{t(`card.${combatRole}`)}</span>}
+          {card.tapped && <span className="badge badge--tapped">{t("card.tapped")}</span>}
+          {card.sick && <span className="badge badge--sick" title={t("card.sick")}>{t("card.sick")}</span>}
+          {card.damage > 0 && <span className="badge badge--damage">{t("card.damage", { n: card.damage })}</span>}
+          {counters.map(([name, n]) => (
+            <span key={name} className="badge badge--counter">
+              {name} ×{n}
+            </span>
+          ))}
+        </div>
+      )}
     </>
   );
 
