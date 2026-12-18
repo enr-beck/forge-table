@@ -1,5 +1,6 @@
 package forgetable.gateway.images;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -30,8 +31,8 @@ class MinIntervalLimiterTest {
         for (int i = 0; i < 5; i++) {
             Thread t = new Thread(() -> {
                 try {
-                    limiter.await();
-                    times.add(System.nanoTime());
+                    // The limiter's own time: a clock read here could run late when the machine is busy.
+                    times.add(limiter.await());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -42,12 +43,12 @@ class MinIntervalLimiterTest {
         for (Thread t : threads) {
             t.join();
         }
+        assertEquals(5, times.size());
         List<Long> sorted = new ArrayList<>(times);
         Collections.sort(sorted);
         for (int i = 1; i < sorted.size(); i++) {
-            long gapMs = (sorted.get(i) - sorted.get(i - 1)) / 1_000_000;
-            // Sleeping can wake a little early relative to the recorded time; allow 5 ms.
-            assertTrue(gapMs >= 25, "gap " + i + " was " + gapMs + " ms: " + sorted);
+            long gapNanos = sorted.get(i) - sorted.get(i - 1);
+            assertTrue(gapNanos >= 30_000_000L, "gap " + i + " was " + gapNanos + " ns: " + sorted);
         }
     }
 
