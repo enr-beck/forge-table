@@ -15,7 +15,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 | `apps/web` | React + Vite + TypeScript. |
 | `packages/protocol` | TypeScript types of all messages. Java counterpart: package `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as a git submodule, **unmodified**. |
-| `planning/` | Plan, phase files, learnings. |
+| `planning/` | Plan, phase files, backlog, learnings. |
 | `decks/` | Sample decks as text lists. |
 
 ## 1. Strict boundaries
@@ -58,6 +58,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - `planning/plan.md`: vision, architecture, phase index.
 - One file per phase: `planning/phase-NNN-<shortname>.md` (three digits) with scope, decisions, work packages, status log.
 - Environment problems with cause and workaround go to `planning/learnings.md`.
+- Ideas without a concrete start go unnumbered into `planning/backlog.md` (open items only, grouped by topic, origin in parentheses). When a phase picks one up, move it to *Done and discarded* there with "→ Phase NNN". Read only the needed section (`grep -n`), not the whole file.
 
 ## 8. Tests
 - Gateway: JUnit 5. Web/protocol: Vitest. A single Playwright smoke test (two browser clients play up to the first turn), from phase 005.

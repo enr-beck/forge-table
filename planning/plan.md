@@ -28,9 +28,8 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 005 | [phase-005-rooms.md](phase-005-rooms.md) | Human vs human: lobby with room code, deck import as text list, reconnect, Playwright smoke test | done |
 | 006 | [phase-006-hosting.md](phase-006-hosting.md) | Hosting: friends play remotely through a Cloudflare Quick Tunnel on the owner's machine | done |
 | 007 | [phase-007-combat-targets-mana.md](phase-007-combat-targets-mana.md) | Combat display, target arrows, selectable/playable highlights, mana payment | in progress |
-| 008+ | – | Polish: card images, timers, spectators, fixed tunnel address, deck management, Commander with more players | open |
 
-Phase files from 005 on are created when the phase starts.
+Phase files from 005 on are created when the phase starts. Ideas without a start date (card images, timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
 ## Hosting (input for phase 006)
 Memory need: the gateway JVM loads all Forge card scripts at start-up and runs with `-Xmx2g` so far; plan about 1.5–2.5 GB RAM for the JVM plus some per running game. The web client is static files behind the reverse proxy. Needed in any case: TLS reverse proxy with WebSocket forwarding, `FT_*` settings including the real origin.
