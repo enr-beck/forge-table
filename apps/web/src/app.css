@@ -111,8 +111,10 @@
 .stack { background: var(--color-surface); border-radius: 0.4rem; padding: 0.6rem; }
 .stack__heading { margin: 0 0 0.4rem; font-size: 1rem; }
 .stack__list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
-.stack__item { display: flex; flex-direction: column; gap: 0.1rem; width: 100%; text-align: left; font: inherit; color: var(--color-text); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 0.3rem; padding: 0.3rem 0.5rem; }
+.stack__item { display: flex; flex-direction: row; align-items: flex-start; gap: 0.45rem; width: 100%; text-align: left; font: inherit; color: var(--color-text); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 0.3rem; padding: 0.3rem 0.5rem; }
 button.stack__item { cursor: pointer; }
+.stack__body { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.stack__thumb { width: 2.6rem; aspect-ratio: 63 / 88; object-fit: contain; border-radius: 0.15rem; flex: none; background: var(--color-card-image-bg); }
 .stack__owner { color: var(--color-accent); font-weight: 600; }
 
 /* Mana */
@@ -142,7 +144,8 @@ button.mana-symbol { cursor: pointer; }
 .card--highlighted { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent); }
 .card--attached { margin-left: -2.5rem; }
 .card--back { background: var(--color-card-back); }
-.card__back { position: absolute; inset: 0.35rem; border-radius: 0.3rem; background: repeating-linear-gradient(45deg, var(--color-card-back), var(--color-card-back) 6px, var(--color-card-back-pattern) 6px, var(--color-card-back-pattern) 12px); }
+/* Our own neutral card back (hidden and face-down cards): diagonal stripes with a ring in the middle. */
+.card__back { position: absolute; inset: 0.35rem; border-radius: 0.3rem; background: radial-gradient(ellipse 34% 26% at 50% 50%, transparent 72%, var(--color-card-back-emblem) 74%, var(--color-card-back-emblem) 86%, transparent 88%), repeating-linear-gradient(45deg, var(--color-card-back), var(--color-card-back) 6px, var(--color-card-back-pattern) 6px, var(--color-card-back-pattern) 12px); }
 .card__face { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-height: 0; padding: 0.3rem; }
 .card__title { display: flex; justify-content: space-between; gap: 0.2rem; align-items: flex-start; }
 .card__name { font-weight: 700; line-height: 1.15; }
@@ -152,7 +155,25 @@ button.mana-symbol { cursor: pointer; }
 .card__footer { display: flex; justify-content: flex-end; gap: 0.3rem; align-items: center; }
 .card__pt, .card__loyalty { font-weight: 700; border: 1px solid var(--color-card-border); border-radius: 0.25rem; padding: 0 0.25rem; }
 .card__token { font-size: 0.6rem; text-transform: uppercase; margin-right: auto; }
-.card__image { width: 100%; flex: 1; min-height: 0; object-fit: cover; }
+/* Card images (phase 009): the full image, never cropped or altered ("contain", not "cover"). Invisible on top of
+   the text face until it has loaded; then the text face goes and the image fills the card. */
+.card__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; }
+.card__image--ready { opacity: 1; }
+.card--image { background: var(--color-card-image-bg); }
+/* On an image, badges sit over the art box, so the artist and copyright line at the bottom stay visible. */
+.card--image .card__overlays { position: absolute; left: 0; right: 0; top: 14%; margin: 0; border-top: none; }
+/* Tapped image: the card turns like a real card, but its badges stay level and readable. */
+.card--tapped.card--image .card__overlays { top: 50%; left: 50%; right: auto; width: 9rem; justify-content: center; transform: translate(-50%, -50%) rotate(-90deg); }
+.card--compact.card--tapped.card--image .card__overlays { width: 8rem; }
+.card__stats { position: absolute; right: 0.2rem; bottom: 8%; display: flex; gap: 0.2rem; pointer-events: none; }
+.card__stats .card__pt, .card__stats .card__loyalty { background: var(--color-card); color: var(--color-card-text); }
+.setting { display: flex; gap: 0.35rem; align-items: center; font-size: 0.85rem; cursor: pointer; }
+/* Large preview on hover (CardImages.tsx) */
+.card-preview { position: fixed; z-index: 60; top: 50%; transform: translateY(-50%); width: min(20rem, 40vw); aspect-ratio: 63 / 88; pointer-events: none; border-radius: 0.9rem; overflow: hidden; box-shadow: 0 6px 24px var(--color-backdrop); background: var(--color-card-image-bg); }
+.card-preview--right { right: 1rem; }
+.card-preview--left { left: 1rem; }
+.card-preview__image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.card.card-preview__text { width: 100%; height: 100%; font-size: 1rem; }
 .card__overlays { position: relative; flex: none; margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.15rem; padding: 0.15rem 0.2rem; border-top: 1px solid var(--color-card-border); pointer-events: none; }
 .badge { font-size: 0.58rem; padding: 0.05rem 0.25rem; border-radius: 0.2rem; color: var(--color-badge-text); }
 .badge--damage { background: var(--color-badge-damage); }

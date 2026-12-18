@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Card images (phase 009): cards on the table, in hand, in dialogs and on the stack (small picture of the source card) show the real card image. The gateway fetches images from Scryfall, keeps them in a disk cache shared by all players and serves them at `/img/<id>` on its own origin, so the browser never talks to Scryfall. Text cards remain the fallback (images off, no image known, still loading, download failed). Hidden and face-down cards show forge-table's own card back. Badges (damage, counters, combat, tapped, summoning sick) sit over the art box and stay level on tapped cards; current power/toughness and loyalty get a badge of their own.
+- Large card preview: hovering or focusing a card (or clicking a card that has no action) shows it large next to the table – the full image, or the text card when there is no image.
+- Setting *Card images* in the header (on by default, remembered by the browser) switches back to text cards.
+- Gateway settings `FT_IMAGES_ENABLED`, `FT_IMAGE_CACHE_DIR` (default `~/.forge-table/image-cache`), `FT_SCRYFALL_MIN_INTERVAL_MS`, `FT_IMAGE_TIMEOUT_SECONDS`, `FT_IMAGE_MAX_BYTES`, `FT_IMAGE_RETRY_SECONDS`.
+- Protocol version 7: `CardState.imageKey` and `StackItemState.imageKey` (opaque image id, null when hidden, face down or images are off).
 - Start page: a *sample deck* dropdown above your deck list and above the AI deck list offers every `decks/*.txt` file. Picking one replaces the list, which stays editable; the browser still remembers your last deck.
 - Fewer clicks at the table (phase 008): drag a playable hand card onto your battlefield to play it, or onto a card or a player to play it with that target (sent only if Forge then offers exactly that target, otherwise Forge's normal target prompt stays). Clicking still works everywhere.
 - When Forge asks which ability of a card to play (land or cycling, MDFC side, adventure …), the options open as a small menu right at the card instead of a dialog.

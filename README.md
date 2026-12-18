@@ -100,6 +100,11 @@ How to play:
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 
+Card images:
+- Cards show their real image (from Scryfall, fetched and cached by the gateway); until an image has loaded, or when there is none, the card is shown as text. Hidden and face-down cards show forge-table's own card back.
+- Hover over a card (or focus it with the keyboard) to see it large; cards without an action of their own (e.g. in a dialog) also open the preview on click.
+- **Card images** in the header switches images off and back on; the browser remembers the choice. The gateway can switch them off for everybody with `FT_IMAGES_ENABLED=false`.
+
 What the colours mean (all of it comes from Forge; the client only shows it):
 - **Green frame:** a card you can play or use right now. While paying mana: the mana sources you can tap; **light green** = what *Auto* would tap.
 - **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
@@ -138,6 +143,19 @@ The script builds the web client and the gateway, opens the tunnel, starts the g
 
 The gateway reads environment variables with the prefix `FT_`; see `.env.example` for all settings and defaults. The web client reads `VITE_*` variables; see `apps/web/.env.example`.
 
+Card images (phase 009):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_IMAGES_ENABLED` | `true` | `false` = no images for anybody; the clients show text cards. |
+| `FT_IMAGE_CACHE_DIR` | `~/.forge-table/image-cache` | Where downloaded images are kept (`~` = your home directory). Safe to delete. |
+| `FT_SCRYFALL_MIN_INTERVAL_MS` | `100` | Least time between two requests to Scryfall (Scryfall asks for 50–100 ms). |
+| `FT_IMAGE_TIMEOUT_SECONDS` | `15` | Timeout for connecting to Scryfall and per image. |
+| `FT_IMAGE_MAX_BYTES` | `2000000` | Largest image accepted from Scryfall. |
+| `FT_IMAGE_RETRY_SECONDS` | `600` | An image that failed to download is not tried again before this. |
+
+Each image is downloaded once and then served from the cache to every player. The gateway only fetches images of cards it has itself sent in a game state (no open proxy).
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -147,6 +165,7 @@ The gateway reads environment variables with the prefix `FT_`; see `.env.example
 | The badge never says "Connected" | Open `http://localhost:5173`, not `127.0.0.1`, or add your origin to `FT_ALLOWED_ORIGINS`. Is the gateway running? |
 | Port 8080 still in use after stopping the gateway (Windows) | Stopping Maven leaves the gateway's `java.exe` running. PowerShell: `Get-NetTCPConnection -LocalPort 8080 -State Listen \| % { Stop-Process -Id $_.OwningProcess }` |
 | The tunnel address shows "not found" | A new address needs a few minutes; wait for "reachable now". |
+| Card images missing (text cards only) | Is **Card images** in the header switched on, and `FT_IMAGES_ENABLED` not `false`? Can the gateway's machine reach `api.scryfall.com` (proxy, firewall)? Is `FT_IMAGE_CACHE_DIR` writable? The gateway log says "Card image … not available" with the reason; a failed image is retried after `FT_IMAGE_RETRY_SECONDS`. |
 
 More environment problems with cause and workaround: `planning/learnings.md`.
 
@@ -164,4 +183,4 @@ GPL-3.0-or-later, because forge-table embeds Forge (GPL-3.0). See `LICENSE`.
 ## Fan content notice
 
 forge-table is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. It is not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
-forge-table ships no card images; cards are shown as text from Forge's card data.
+forge-table ships no card images. The gateway fetches card images from [Scryfall](https://scryfall.com) at run time and caches them locally on the hosting machine; cards are shown as text from Forge's card data when images are off or unavailable. Card images are shown whole, not cropped or altered: the artist name and copyright line stay visible (Scryfall's image guidelines). Card images and data courtesy of Scryfall; forge-table is not produced by or endorsed by Scryfall.
