@@ -1,0 +1,63 @@
+package forgetable.gateway.deck;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Parses a plain-text deck list into card names and counts. Knows nothing about cards:
+ * whether a name exists is decided by Forge (see ForgeDecks).
+ *
+ * Accepted lines: "4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt" (= 1),
+ * an optional trailing "(SET) 123" is ignored. Empty lines and lines starting with
+ * '#' or '//' are skipped. A line "Sideboard" (or "Sideboard:") switches to the sideboard;
+ * "Deck"/"Main"/"Mainboard" switches back.
+ */
+public final class DeckText {
+
+    /** One parsed line. A Java "record" is a small immutable data class with generated getters. */
+    public record Entry(int count, String name) {
+    }
+
+    public record Parsed(List<Entry> main, List<Entry> sideboard) {
+    }
+
+    private static final Pattern LINE = Pattern.compile("^(?:(\\d+)\\s*[xX]?\\s+)?(.+?)(?:\\s+\\([A-Za-z0-9]{2,6}\\)(?:\\s+\\S+)?)?$");
+
+    private DeckText() {
+    }
+
+    public static Parsed parse(String text) {
+        List<Entry> main = new ArrayList<>();
+        List<Entry> side = new ArrayList<>();
+        List<Entry> current = main;
+        int lineNo = 0;
+        for (String raw : text.split("\\R")) {
+            lineNo++;
+            String line = raw.strip();
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("//")) {
+                continue;
+            }
+            String header = line.endsWith(":") ? line.substring(0, line.length() - 1).strip() : line;
+            if (header.equalsIgnoreCase("sideboard")) {
+                current = side;
+                continue;
+            }
+            if (header.equalsIgnoreCase("deck") || header.equalsIgnoreCase("main") || header.equalsIgnoreCase("mainboard")) {
+                current = main;
+                continue;
+            }
+            Matcher m = LINE.matcher(line);
+            if (!m.matches()) {
+                throw new IllegalArgumentException("Line " + lineNo + " is not a deck entry: " + raw);
+            }
+            int count = m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
+            if (count <= 0) {
+                throw new IllegalArgumentException("Line " + lineNo + " has count 0: " + raw);
+            }
+            current.add(new Entry(count, m.group(2).strip()));
+        }
+        return new Parsed(List.copyOf(main), List.copyOf(side));
+    }
+}

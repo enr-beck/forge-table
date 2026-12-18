@@ -1,0 +1,6 @@
+{
+  "app.title": "forge-table",
+  "app.tagline": "Play card games with friends in the browser, powered by the Forge engine.",
+  "app.protocol": "Protocol version {version}",
+  "app.status.scaffold": "Scaffold – the game table arrives in phase 004."
+}

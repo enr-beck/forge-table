@@ -1,0 +1,16 @@
+.app {
+  max-width: 48rem;
+  margin: 4rem auto;
+  padding: 2rem;
+  background: var(--color-surface);
+  border-radius: 0.5rem;
+}
+
+.app h1 {
+  color: var(--color-accent);
+  margin-top: 0;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

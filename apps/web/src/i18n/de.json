@@ -1,0 +1,6 @@
+{
+  "app.title": "forge-table",
+  "app.tagline": "Kartenspiele mit Freunden im Browser, angetrieben von der Forge-Engine.",
+  "app.protocol": "Protokollversion {version}",
+  "app.status.scaffold": "Gerüst – der Spieltisch kommt in Phase 004."
+}

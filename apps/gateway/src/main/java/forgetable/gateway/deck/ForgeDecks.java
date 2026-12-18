@@ -1,0 +1,49 @@
+package forgetable.gateway.deck;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import forge.StaticData;
+import forge.deck.CardPool;
+import forge.deck.Deck;
+import forge.deck.DeckSection;
+
+/** Turns a parsed text list into a Forge Deck. Requires ForgeBootstrap.init() first. */
+public final class ForgeDecks {
+
+    private ForgeDecks() {
+    }
+
+    public static Deck fromFile(Path file) throws IOException {
+        String name = file.getFileName().toString().replaceFirst("\\.[^.]+$", "");
+        return fromText(name, Files.readString(file, StandardCharsets.UTF_8));
+    }
+
+    public static Deck fromText(String deckName, String text) {
+        DeckText.Parsed parsed = DeckText.parse(text);
+        List<String> unknown = new ArrayList<>();
+        Deck deck = new Deck(deckName);
+        addAll(deck.getMain(), parsed.main(), unknown);
+        if (!parsed.sideboard().isEmpty()) {
+            addAll(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
+        }
+        if (!unknown.isEmpty()) {
+            throw new IllegalArgumentException("Unknown cards in deck '" + deckName + "': " + String.join(", ", unknown));
+        }
+        return deck;
+    }
+
+    private static void addAll(CardPool pool, List<DeckText.Entry> entries, List<String> unknown) {
+        for (DeckText.Entry e : entries) {
+            if (StaticData.instance().getCommonCards().getCard(e.name()) == null) {
+                unknown.add(e.name());
+                continue;
+            }
+            pool.add(e.name(), e.count());
+        }
+    }
+}

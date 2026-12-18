@@ -1,0 +1,11 @@
+# Simple green creature deck for simulations (60 cards)
+4 Llanowar Elves
+4 Grizzly Bears
+4 Kalonian Tusker
+4 Centaur Courser
+4 Garruk's Companion
+4 Craw Wurm
+4 Giant Growth
+4 Rancor
+4 Elvish Warrior
+24 Forest

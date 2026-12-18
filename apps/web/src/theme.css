@@ -1,0 +1,17 @@
+/* All colours live here. Components use only these variables. */
+:root {
+  --color-bg: #14161a;
+  --color-surface: #1e2127;
+  --color-text: #e8e6e3;
+  --color-text-muted: #9a9ea6;
+  --color-accent: #c9a227;
+  --color-danger: #d0504a;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
