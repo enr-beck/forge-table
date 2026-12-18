@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import forge.game.GameView;
 import forge.game.card.CardView;
+import forge.gamemodes.match.Selection;
 import forge.gamemodes.net.IRemote;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gamemodes.net.ProtocolMethod;
@@ -87,6 +88,9 @@ public final class JsonGuiRemote implements IRemote {
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
                     out.send(new ServerMessage.Buttons((String) a[1], (String) a[2],
                             (Boolean) a[3], (Boolean) a[4], (Boolean) a[5]));
+            case setSelection ->
+                // (Selection selection) – what the current prompt accepts and marks
+                    out.send(projector.selection((Selection) a[0]));
             case message -> out.send(new ServerMessage.Notice("info", (String) a[1], text(a[0])));
             case showErrorDialog -> out.send(new ServerMessage.Notice("error", (String) a[1], text(a[0])));
             case flashIncorrectAction -> out.send(new ServerMessage.Notice("warning", null, ""));
@@ -104,7 +108,7 @@ public final class JsonGuiRemote implements IRemote {
         }
         RequestMapper.Prepared prepared = mapper.prepare(e.getMethod(), e.getObjects());
         if (prepared == null) {
-            return RequestMapper.immediateAnswer(e.getMethod());
+            return RequestMapper.immediateAnswer(e.getMethod(), e.getObjects());
         }
         if (closed) {
             return prepared.fallback();

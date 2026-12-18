@@ -88,8 +88,14 @@ final class RequestMapper {
                 // (String message, int min, int max, List<T> choices, List<T> selected, FSerializableFunction display)
                 List<Object> choices = (List<Object>) a[3];
                 Function<Object, String> display = (Function<Object, String>) a[5];
-                return choose(null, text(a[0]), (Integer) a[1], (Integer) a[2], choices, display,
-                        picked -> picked);
+                int min = (Integer) a[1];
+                int max = (Integer) a[2];
+                if (min < 0) {
+                    // Forge's reveal(): getChoices(message, -1, -1, items) = nothing to choose, only show.
+                    min = 0;
+                    max = 0;
+                }
+                return choose(null, text(a[0]), min, max, choices, display, picked -> picked);
             }
             case chooseSingleEntityForEffect: {
                 // (String title, List<GameEntityView> options, DelayedReveal reveal, boolean optional)
@@ -105,6 +111,9 @@ final class RequestMapper {
             }
             case getAbilityToPlay: {
                 // (CardView hostCard, List<SpellAbilityView> abilities, ITriggerEvent event)
+                if (((List<Object>) a[1]).size() <= 1) {
+                    return null; // nothing to choose, see immediateAnswer
+                }
                 CardView host = (CardView) a[0];
                 String name = host == null ? "" : projector.option(host, null).label();
                 return choose(null, name == null ? "" : name, 0, 1, (List<Object>) a[1], null,
@@ -170,7 +179,18 @@ final class RequestMapper {
     }
 
     /** Answer for blocking methods that need no question to the player. */
-    static Object immediateAnswer(ProtocolMethod method) {
+    /**
+     * Answer for a blocking call that needs no question. getAbilityToPlay with a single ability
+     * returns it, as Forge's desktop GUI does (CMatchUI.getAbilityToPlay without a mouse event):
+     * Forge asks this for every click and again for every spell cast (alternative costs), so asking
+     * would mean two needless dialogs per spell.
+     */
+    @SuppressWarnings("unchecked")
+    static Object immediateAnswer(ProtocolMethod method, Object[] a) {
+        if (method == ProtocolMethod.getAbilityToPlay) {
+            List<Object> abilities = (List<Object>) a[1];
+            return abilities.isEmpty() ? null : abilities.get(0);
+        }
         return null; // e.g. sideboard: not reachable with one game per match
     }
 

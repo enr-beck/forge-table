@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
@@ -30,6 +31,21 @@ final class TestClient implements WebSocket.Listener {
 
     final List<JsonNode> received = Collections.synchronizedList(new ArrayList<>());
     volatile boolean autoPlay;
+    /** During a game the gateway sends something at least every few seconds; this long silence means it hangs. */
+    static final Duration STALL = Duration.ofSeconds(20);
+    /**
+     * With autoPlay: also play. Plays a hand card Forge marks as actionable, pays with Auto (OK),
+     * attacks with every creature Forge offers. Decisions use only what Forge sent (selection).
+     */
+    volatile boolean playCards;
+    private volatile JsonNode lastSelection;
+    private volatile JsonNode lastButtons;
+    /** Set after a play click, cleared by the next buttons/request; see nudgeIfIgnored. */
+    private volatile boolean awaitingResponse;
+    private volatile long lastMessageNanos = System.nanoTime();
+    private final java.util.Set<Integer> tried = new java.util.HashSet<>();
+    private final java.util.Set<Integer> attackClicks = new java.util.HashSet<>();
+    private int turnSeen = -1;
 
     private final StringBuilder partial = new StringBuilder();
     private volatile JsonNode lastState;
@@ -48,6 +64,11 @@ final class TestClient implements WebSocket.Listener {
     // ------------------------------------------------------------------ sending
 
     void send(String json) {
+        // Recorded as {"type":"_sent",...} so a transcript shows what the bot did between server messages.
+        ObjectNode note = JSON.createObjectNode();
+        note.put("type", "_sent");
+        note.put("json", json);
+        received.add(note);
         ws.sendText(json, true).join();
     }
 
@@ -97,8 +118,30 @@ final class TestClient implements WebSocket.Listener {
                 }
             }
             Thread.sleep(20);
+            nudgeIfIgnored();
+            if (autoPlay && System.nanoTime() - lastMessageNanos > STALL.toNanos()) {
+                System.err.println(gameThreadDump());
+                throw new AssertionError("stalled: no message from the gateway for " + STALL
+                        + " while waiting for '" + type + "' (game threads dumped to stderr); last: " + tail());
+            }
         }
         throw new AssertionError("no '" + type + "' message within " + timeout + "; last: " + tail());
+    }
+
+    /** Stacks of Forge's game threads and the seat action threads (same JVM), to see where a game hangs. */
+    static String gameThreadDump() {
+        StringBuilder out = new StringBuilder("--- game threads ---\n");
+        for (Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
+            String name = e.getKey().getName();
+            if (name.startsWith("Game-") || name.startsWith("seat-actions")) {
+                out.append(name).append(" (").append(e.getKey().getState()).append(")\n");
+                StackTraceElement[] frames = e.getValue();
+                for (int i = 0; i < Math.min(frames.length, 25); i++) {
+                    out.append("    at ").append(frames[i]).append("\n");
+                }
+            }
+        }
+        return out.toString();
     }
 
     List<JsonNode> ofType(String type) {
@@ -138,31 +181,169 @@ final class TestClient implements WebSocket.Listener {
         return CompletableFuture.completedFuture(null);
     }
 
-    private void handle(JsonNode msg) throws Exception {
+    /**
+     * Forge may ignore a play click without sending anything (e.g. a card it cannot pay for after all).
+     * Then nobody would move: decide again from the last buttons (the tried card is not clicked twice).
+     */
+    private void nudgeIfIgnored() {
+        JsonNode b = lastButtons;
+        if (awaitingResponse && b != null && System.nanoTime() - lastMessageNanos > 1_500_000_000L) {
+            synchronized (this) {
+                awaitingResponse = false;
+                lastMessageNanos = System.nanoTime();
+                onButtons(b, true);
+            }
+        }
+    }
+
+    private synchronized void handle(JsonNode msg) throws Exception {
         received.add(msg);
+        lastMessageNanos = System.nanoTime();
         String type = msg.path("type").asText();
+        if ("buttons".equals(type)) {
+            // A request after a play click (e.g. "Play land?") does not end the wait: Forge may
+            // drop the play after it without sending new buttons.
+            awaitingResponse = false;
+            lastButtons = msg;
+        }
         if ("state".equals(type)) {
             lastState = msg.path("state");
+        } else if ("selection".equals(type)) {
+            lastSelection = msg;
         }
         if (!autoPlay) {
             return;
         }
         switch (type) {
-            case "buttons" -> {
-                if (msg.path("okEnabled").asBoolean()) {
-                    send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
-                } else if (msg.path("cancelEnabled").asBoolean()) {
-                    send("{\"type\":\"action\",\"action\":{\"kind\":\"cancel\"}}");
-                } else {
-                    Integer card = firstOwnHandCard();
-                    if (card != null) {
-                        send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + card + "}}");
-                    }
+            case "buttons" -> onButtons(msg, false);
+            case "selection" -> {
+                if (playCards) {
+                    onSelection();
                 }
             }
-            case "request" -> send(defaultReply(msg.path("requestId").asInt(), msg.path("request")));
+            case "request" -> send(defaultReply(msg.path("requestId").asInt(), msg.path("request"), playCards));
             default -> {
             }
+        }
+    }
+
+    /**
+     * Active bot, driven by Forge's selection (for targeting and declaring attackers it arrives after
+     * the buttons): target the opponent, attack with every creature Forge offers.
+     */
+    private void onSelection() {
+        Integer target = opponentTarget();
+        if (target != null) {
+            awaitingResponse = true;
+            send("{\"type\":\"action\",\"action\":{\"kind\":\"selectPlayer\",\"playerId\":" + target + "}}");
+            return;
+        }
+        Integer attacker = nextAttacker();
+        if (attacker != null) {
+            awaitingResponse = true;
+            send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + attacker + "}}");
+        }
+    }
+
+    /** nudged = called again because nothing happened; then a disabled OK means: give up with Cancel. */
+    private void onButtons(JsonNode msg, boolean nudged) {
+        if (playCards && !nudged && (!msg.path("okEnabled").asBoolean() && msg.path("cancelEnabled").asBoolean()
+                || declaringAttackers())) {
+            awaitingResponse = true; // targeting, payment, attacks: wait for the selection (or the nudge)
+            return;
+        }
+        Integer play = playCards ? nextPlay() : null;
+        if (play != null) {
+            awaitingResponse = true;
+            send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + play + "}}");
+        } else if (msg.path("okEnabled").asBoolean()) {
+            send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
+        } else if (msg.path("cancelEnabled").asBoolean()) {
+            send("{\"type\":\"action\",\"action\":{\"kind\":\"cancel\"}}");
+        } else {
+            Integer card = firstOwnHandCard();
+            if (card != null) {
+                send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + card + "}}");
+            }
+        }
+    }
+
+    /** Active bot while targeting: the opponent, if Forge offers it as a target and nothing is chosen yet. */
+    private Integer opponentTarget() {
+        JsonNode state = lastState;
+        JsonNode sel = lastSelection;
+        if (state == null || sel == null || sel.path("chosen").size() > 0) {
+            return null;
+        }
+        int you = state.path("youId").asInt();
+        for (JsonNode t : sel.path("targets")) {
+            if ("player".equals(t.path("kind").asText()) && t.path("id").asInt() != you) {
+                return t.path("id").asInt();
+            }
+        }
+        return null;
+    }
+
+    /** Active bot: an actionable own hand card not tried yet this turn. */
+    private Integer nextPlay() {
+        JsonNode state = lastState;
+        JsonNode sel = lastSelection;
+        if (state == null || sel == null) {
+            return null;
+        }
+        resetOnNewTurn(state);
+        java.util.Set<Integer> hand = new java.util.HashSet<>();
+        int you = state.path("youId").asInt();
+        for (JsonNode p : state.path("players")) {
+            if (p.path("id").asInt() == you) {
+                p.path("hand").forEach(c -> hand.add(c.path("id").asInt()));
+            }
+        }
+        for (JsonNode id : sel.path("actionableIds")) {
+            if (hand.contains(id.asInt()) && tried.add(id.asInt())) {
+                return id.asInt();
+            }
+        }
+        return null;
+    }
+
+    private boolean declaringAttackers() {
+        JsonNode state = lastState;
+        return state != null && state.path("activePlayerId").asInt() == state.path("youId").asInt()
+                && "COMBAT_DECLARE_ATTACKERS".equals(state.path("phase").asText());
+    }
+
+    /**
+     * Own declare-attackers step: Forge (InputAttack) lists the creatures that may attack as actionable.
+     * Returns one of them that was not clicked yet.
+     */
+    private Integer nextAttacker() {
+        JsonNode state = lastState;
+        JsonNode sel = lastSelection;
+        if (sel == null || !declaringAttackers()) {
+            return null;
+        }
+        resetOnNewTurn(state);
+        java.util.Set<Integer> mine = new java.util.HashSet<>();
+        for (JsonNode p : state.path("players")) {
+            if (p.path("id").asInt() == state.path("youId").asInt()) {
+                p.path("battlefield").forEach(c -> mine.add(c.path("id").asInt()));
+            }
+        }
+        for (JsonNode id : sel.path("actionableIds")) {
+            if (mine.contains(id.asInt()) && attackClicks.add(id.asInt())) {
+                return id.asInt();
+            }
+        }
+        return null;
+    }
+
+    private void resetOnNewTurn(JsonNode state) {
+        int turn = state.path("turn").asInt();
+        if (turn != turnSeen) {
+            turnSeen = turn;
+            tried.clear();
+            attackClicks.clear();
         }
     }
 
@@ -180,7 +361,8 @@ final class TestClient implements WebSocket.Listener {
         return null;
     }
 
-    private static JsonNode defaultReply(int requestId, JsonNode request) {
+    /** playing = active bot: an optional choice (min 0) takes the first option, so e.g. "Play land" goes ahead. */
+    private static JsonNode defaultReply(int requestId, JsonNode request, boolean playing) {
         ObjectNode reply = JSON.createObjectNode();
         reply.put("type", "reply");
         reply.put("requestId", requestId);
@@ -193,7 +375,11 @@ final class TestClient implements WebSocket.Listener {
             case "choose" -> {
                 value.put("kind", "indices");
                 ArrayNode idx = value.putArray("indices");
-                for (int i = 0; i < request.path("min").asInt(); i++) {
+                int picks = request.path("min").asInt();
+                if (playing && picks == 0 && request.path("max").asInt() > 0) {
+                    picks = 1;
+                }
+                for (int i = 0; i < picks; i++) {
                     idx.add(i);
                 }
             }

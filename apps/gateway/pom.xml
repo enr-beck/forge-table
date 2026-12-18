@@ -86,6 +86,8 @@
                 <configuration>
                     <!-- End-to-end tests load Forge (all card scripts) into memory. -->
                     <argLine>-Xmx2g</argLine>
+                    <!-- Safety net: kill a hung test JVM after 15 minutes (a full run takes ~1-2). -->
+                    <forkedProcessTimeoutInSeconds>900</forkedProcessTimeoutInSeconds>
                 </configuration>
             </plugin>
             <!-- Starts a program in a separate JVM with enough heap. Two named "executions":

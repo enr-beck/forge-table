@@ -19,6 +19,7 @@ import forgetable.gateway.server.GatewaySettings;
 final class GameHarness {
 
     private static Transcript transcript;
+    private static Transcript activeTranscript;
 
     /** What the client received, in order, plus whether the game ended in time. */
     record Transcript(List<JsonNode> received, boolean finished) {
@@ -53,12 +54,26 @@ final class GameHarness {
 
     static synchronized Transcript playVsAi() throws Exception {
         if (transcript == null) {
-            transcript = playVsAiOnce();
+            transcript = playVsAiOnce(false);
         }
         return transcript;
     }
 
-    private static Transcript playVsAiOnce() throws Exception {
+    /** Like playVsAi, but the bot plays lands and spells, pays with Auto and attacks (TestClient.playCards). */
+    static synchronized Transcript playVsAiActive() throws Exception {
+        if (activeTranscript == null) {
+            try {
+                activeTranscript = playVsAiOnce(true);
+            } catch (Exception e) {
+                // Record the failure once instead of replaying a long game in every test that asks.
+                e.printStackTrace();
+                activeTranscript = new Transcript(List.of(), false);
+            }
+        }
+        return activeTranscript;
+    }
+
+    private static Transcript playVsAiOnce(boolean active) throws Exception {
         GatewayServer server = startServer(settings(120));
         int port = server.start("127.0.0.1", 0);
         try {
@@ -68,6 +83,7 @@ final class GameHarness {
             bot.msg("type", "setDeck", "deck", deck("red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
             bot.autoPlay = true;
+            bot.playCards = active;
             bot.msg("type", "setReady", "ready", true);
             boolean finished;
             try {
@@ -76,7 +92,11 @@ final class GameHarness {
             } catch (AssertionError e) {
                 finished = false;
             }
-            bot.close();
+            try {
+                bot.close();
+            } catch (Exception e) {
+                System.err.println("closing the test client failed: " + e);
+            }
             synchronized (bot.received) {
                 return new Transcript(List.copyOf(bot.received), finished);
             }

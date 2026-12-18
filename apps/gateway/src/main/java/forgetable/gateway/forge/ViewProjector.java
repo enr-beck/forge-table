@@ -15,16 +15,22 @@ import forge.game.card.CardView;
 import forge.game.card.CardView.CardStateView;
 import forge.game.card.CounterEnumType;
 import forge.game.card.CounterType;
+import forge.game.combat.CombatView;
 import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbilityView;
 import forge.game.spellability.StackItemView;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.match.AbstractGuiGame;
+import forge.gamemodes.match.Selection;
+import forge.trackable.TrackableObject;
+import forgetable.gateway.protocol.AttackerState;
 import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ChoiceOption;
+import forgetable.gateway.protocol.CombatState;
 import forgetable.gateway.protocol.EntityRef;
 import forgetable.gateway.protocol.GameState;
 import forgetable.gateway.protocol.PlayerState;
+import forgetable.gateway.protocol.ServerMessage;
 import forgetable.gateway.protocol.StackItemState;
 
 /**
@@ -70,7 +76,7 @@ public final class ViewProjector {
                 id(game.getPlayerTurn()),
                 players,
                 stack,
-                null, // TODO phase 007: combat from GameView.getCombat()
+                combat(game.getCombat()),
                 game.isGameOver());
     }
 
@@ -159,7 +165,127 @@ public final class ViewProjector {
         return new StackItemState(item.getId(), item.getText(),
                 item.getSourceCard() == null ? null : item.getSourceCard().getId(),
                 id(item.getActivatingPlayer()),
-                List.of()); // TODO phase 007: targets from StackItemView
+                stackTargets(item));
+    }
+
+    /** Targets as Forge's StackItemView reports them (cards, players, other stack items). */
+    private List<EntityRef> stackTargets(StackItemView item) {
+        List<EntityRef> out = new ArrayList<>();
+        addRefs(out, item.getTargetCards());
+        addRefs(out, item.getTargetPlayers());
+        addRefs(out, item.getTargetStackItems());
+        return out;
+    }
+
+    /** Attackers, their defender and blockers from Forge's CombatView; null outside combat. */
+    private CombatState combat(CombatView combat) {
+        if (combat == null || combat.getNumAttackers() == 0) {
+            return null;
+        }
+        List<AttackerState> attackers = new ArrayList<>();
+        for (CardView attacker : combat.getAttackers()) {
+            if (!listed(attacker)) {
+                continue;
+            }
+            List<Integer> blockers = new ArrayList<>();
+            Iterable<CardView> blockedBy = combat.getBlockers(attacker); // null = not blocked
+            if (blockedBy != null) {
+                for (CardView b : blockedBy) {
+                    if (listed(b)) {
+                        blockers.add(b.getId());
+                    }
+                }
+            }
+            attackers.add(new AttackerState(attacker.getId(), ref(combat.getDefender(attacker)), blockers));
+        }
+        return new CombatState(attackers);
+    }
+
+    /**
+     * Forge's setSelection for this player. Forge lists a card twice in {@code actionable} when the
+     * Auto button would tap it; we send it once in actionableIds and once more in autoTapIds.
+     */
+    public ServerMessage.Selection selection(Selection s) {
+        List<Integer> cards = cardIds(s.cards());
+        List<EntityRef> targets = new ArrayList<>();
+        addRefs(targets, s.targets());
+        List<EntityRef> chosen = new ArrayList<>();
+        addRefs(chosen, s.chosen());
+        List<Integer> actionable = new ArrayList<>();
+        List<Integer> autoTap = new ArrayList<>();
+        for (Integer id : cardIds(s.actionable())) {
+            if (!actionable.contains(id)) {
+                actionable.add(id);
+            } else if (!autoTap.contains(id)) {
+                autoTap.add(id);
+            }
+        }
+        return new ServerMessage.Selection(dedupe(cards), s.min(), s.max(), targets, chosen, actionable, autoTap);
+    }
+
+    private List<Integer> cardIds(Iterable<CardView> cards) {
+        List<Integer> out = new ArrayList<>();
+        if (cards != null) {
+            for (CardView c : cards) {
+                if (c != null && listed(c)) {
+                    out.add(c.getId());
+                }
+            }
+        }
+        return out;
+    }
+
+    private void addRefs(List<EntityRef> out, Iterable<? extends TrackableObject> objects) {
+        if (objects == null) {
+            return;
+        }
+        for (TrackableObject o : objects) {
+            EntityRef r = ref(o);
+            if (r != null && !out.contains(r)) {
+                out.add(r);
+            }
+        }
+    }
+
+    /** Card, player or stack item as a reference; null for anything else and for cards not in this player's state. */
+    private EntityRef ref(Object o) {
+        if (o instanceof CardView c) {
+            return listed(c) ? EntityRef.card(c.getId()) : null;
+        }
+        if (o instanceof PlayerView p) {
+            return EntityRef.player(p.getId());
+        }
+        if (o instanceof StackItemView si) {
+            return EntityRef.stack(si.getId());
+        }
+        return null;
+    }
+
+    /**
+     * Whether this card's id is part of this player's state (see snapshot): public zones and the
+     * stack always, hand cards only if Forge lets this player see them, library and others never.
+     * Keeps selection, targets and combat from revealing ids of cards the player cannot know about.
+     */
+    private boolean listed(CardView c) {
+        ZoneType z = c.getZone();
+        if (z == null) {
+            return false;
+        }
+        return switch (z) {
+            case Battlefield, Graveyard, Exile, Command, Stack -> true;
+            case Hand -> gui.mayView(c);
+            default -> false;
+        };
+    }
+
+    private static List<Integer> dedupe(List<Integer> ids) {
+        List<Integer> out = new ArrayList<>();
+        for (Integer id : ids) {
+            if (!out.contains(id)) {
+                out.add(id);
+            }
+        }
+        return out;
     }
 
     private static Map<String, Integer> counters(Multiset<CounterType> counters) {

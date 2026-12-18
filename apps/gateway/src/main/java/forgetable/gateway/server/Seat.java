@@ -48,6 +48,7 @@ final class Seat {
     private volatile Session connection;
     private volatile ServerMessage.Prompt lastPrompt;
     private volatile ServerMessage.Buttons lastButtons;
+    private volatile ServerMessage.Selection lastSelection;
 
     private JsonGuiRemote remote;
     private ProtocolGuiGame gui;
@@ -109,6 +110,8 @@ final class Seat {
             lastPrompt = p;
         } else if (message instanceof ServerMessage.Buttons b) {
             lastButtons = b;
+        } else if (message instanceof ServerMessage.Selection s) {
+            lastSelection = s;
         } else if (message instanceof ServerMessage.GameOver) {
             room.onGameOver();
         }
@@ -123,7 +126,7 @@ final class Seat {
         }
     }
 
-    /** After a reconnect: state, prompt, buttons and open questions again. */
+    /** After a reconnect: state, open questions, prompt, buttons and selection again. */
     void resync() {
         if (remote == null) {
             return;
@@ -136,6 +139,10 @@ final class Seat {
         }
         if (b != null) {
             send(b);
+        }
+        ServerMessage.Selection s = lastSelection;
+        if (s != null) {
+            send(s);
         }
     }
 

@@ -70,3 +70,10 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Problem:** almost every `git add` printed `warning: in the working copy of '…', LF will be replaced by CRLF`; a protocol fixture test failed locally because the fixtures were checked out with CRLF.
 - **Cause:** `core.autocrlf=true` on the owner's machine: the repo stores LF, the checkout used CRLF, and files written by tools with LF did not match.
 - **Fix:** `.gitattributes` with `* text=auto eol=lf` – LF in the repo and in every checkout, whatever `core.autocrlf` says. Existing CRLF files were checked out again once (delete, `git checkout -- <file>`). Check with `git ls-files --eol | awk '{print $2}' | sort | uniq -c` (only `w/lf` expected).
+
+## 2026-12-18 · Hanging gateway tests
+- **Problem:** a vs-AI test hung for many minutes (game thread waiting for input, test bot waiting for a message that never came); `mvn test` only ended when the JVM was killed by hand.
+- **Cause:** the test bot reacted only to `buttons`; when Forge dropped a click without new buttons, or a request could not be answered, nobody moved. Only the 240 s game timeout would end it, per test.
+- **Tools now in place:** `TestClient` fails after 20 s without any server message during a game (`STALL`) and prints the stacks of Forge's `Game-*` and the `seat-actions-*` threads to stderr; surefire kills a test JVM after 15 min (`forkedProcessTimeoutInSeconds`). The vs-AI games are written to `apps/gateway/target/vs-ai-transcript.jsonl` and `vs-ai-active-transcript.jsonl`, one message per line, the bot's own messages as `{"type":"_sent",…}` – read them with a small `node -e` script instead of guessing.
+- Run long Maven test runs with output to a file in the background, not piped through `grep` in the foreground (the pipe shows nothing until the end).
+
