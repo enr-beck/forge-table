@@ -29,6 +29,18 @@ const bolt: CardState = {
   counters: {},
 };
 
+/** A card Forge shows only for a choice: not part of the state. */
+const libraryCard: CardState = {
+  ...bolt,
+  id: 130,
+  zone: "library",
+  name: "Opt",
+  manaCost: "{U}",
+  text: "Scry 1. Draw a card.",
+  setCode: "DOM",
+  imageKey: null,
+};
+
 const draftBear: DraftCard = {
   name: "Grizzly Bears",
   manaCost: "{1}{G}",
@@ -214,6 +226,21 @@ export const serverMessages: readonly ServerMessage[] = [
     chosen: [{ kind: "card", id: 101 }],
     actionableIds: [110, 111],
     autoTapIds: [110],
+    shownCards: [],
+  },
+  {
+    type: "selection",
+    cardIds: [130, 131],
+    min: 1,
+    max: 2,
+    targets: [],
+    chosen: [{ kind: "card", id: 131 }],
+    actionableIds: [],
+    autoTapIds: [],
+    shownCards: [
+      libraryCard,
+      { ...libraryCard, id: 131, name: "Island", manaCost: null, typeLine: "Basic Land - Island", text: "" },
+    ],
   },
   { type: "state", state: { ...state, stack: [], combat: null } },
   {

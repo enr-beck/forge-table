@@ -1,4 +1,5 @@
 import type {
+  CardState,
   DraftCard,
   DraftLog,
   DraftPhase,
@@ -63,6 +64,7 @@ export interface SelectionState {
   readonly chosen: readonly EntityRef[];
   readonly actionableIds: readonly number[];
   readonly autoTapIds: readonly number[];
+  readonly shownCards: readonly CardState[];
 }
 
 /** An open question from Forge. `submitted` = reply sent, waiting to see whether it was accepted. */
@@ -398,6 +400,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           chosen: message.chosen,
           actionableIds: message.actionableIds,
           autoTapIds: message.autoTapIds,
+          shownCards: message.shownCards,
         },
       };
     case "request":

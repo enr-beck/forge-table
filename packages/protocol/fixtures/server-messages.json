@@ -233,6 +233,73 @@
     ],
     "autoTapIds": [
       110
+    ],
+    "shownCards": []
+  },
+  {
+    "type": "selection",
+    "cardIds": [
+      130,
+      131
+    ],
+    "min": 1,
+    "max": 2,
+    "targets": [],
+    "chosen": [
+      {
+        "kind": "card",
+        "id": 131
+      }
+    ],
+    "actionableIds": [],
+    "autoTapIds": [],
+    "shownCards": [
+      {
+        "id": 130,
+        "hidden": false,
+        "zone": "library",
+        "ownerId": 1,
+        "controllerId": 1,
+        "name": "Opt",
+        "manaCost": "{U}",
+        "typeLine": "Instant",
+        "text": "Scry 1. Draw a card.",
+        "power": null,
+        "toughness": null,
+        "loyalty": null,
+        "setCode": "DOM",
+        "imageKey": null,
+        "tapped": false,
+        "faceDown": false,
+        "sick": false,
+        "token": false,
+        "damage": 0,
+        "attachedToId": null,
+        "counters": {}
+      },
+      {
+        "id": 131,
+        "hidden": false,
+        "zone": "library",
+        "ownerId": 1,
+        "controllerId": 1,
+        "name": "Island",
+        "manaCost": null,
+        "typeLine": "Basic Land - Island",
+        "text": "",
+        "power": null,
+        "toughness": null,
+        "loyalty": null,
+        "setCode": "DOM",
+        "imageKey": null,
+        "tapped": false,
+        "faceDown": false,
+        "sick": false,
+        "token": false,
+        "damage": 0,
+        "attachedToId": null,
+        "counters": {}
+      }
     ]
   },
   {

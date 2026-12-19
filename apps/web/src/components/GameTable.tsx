@@ -11,6 +11,7 @@ import type { BackgroundStyle } from "../game/backgrounds.ts";
 import { TableBackground } from "./TableBackground.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
+import { ShownCards } from "./ShownCards.tsx";
 import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
@@ -191,6 +192,7 @@ export function GameTable({
         onPassUntilEmpty={() => act({ kind: "passUntilStackEmpty" })}
         onStartAutoYield={(stackId) => act({ kind: "startAutoYield", stackId })}
       />
+      <ShownCards cards={selection?.shownCards ?? []} marks={marks} onSelectCard={selectCard} />
       <PromptBar
         prompt={prompt}
         buttons={buttons}

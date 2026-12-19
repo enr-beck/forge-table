@@ -40,6 +40,7 @@ describe("reducer: server messages", () => {
       chosen: [{ kind: "card", id: 101 }],
       actionableIds: [110, 111],
       autoTapIds: [110],
+      shownCards: [],
     });
     const none = {
       type: "selection",
@@ -50,6 +51,7 @@ describe("reducer: server messages", () => {
       chosen: [],
       actionableIds: [],
       autoTapIds: [],
+      shownCards: [],
     } as const;
     expect(server(first, none).selection?.cardIds).toEqual([]);
   });

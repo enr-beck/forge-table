@@ -25,6 +25,9 @@ describe("tableArrows", () => {
   });
 
   it("while a prompt points at a card: from that card to what is chosen so far", () => {
+    const inPanel = { ...fixtureState.players[0]!.hand[0]!, id: 101 };
+    const onlyShown: SelectionState = { ...selection, shownCards: [inPanel] };
+    expect(keys(tableArrows(fixtureState, onlyShown, 203)).some((k) => k.startsWith("targeting"))).toBe(false);
     const withChosen: SelectionState = {
       ...selection,
       chosen: [

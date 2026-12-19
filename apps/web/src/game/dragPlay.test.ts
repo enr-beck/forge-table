@@ -11,6 +11,7 @@ const sel = (over: Partial<SelectionState>): SelectionState => ({
   chosen: [],
   actionableIds: [],
   autoTapIds: [],
+  shownCards: [],
   ...over,
 });
 const onBears: PendingTarget = { spellId: 101, target: { kind: "card", id: 203 }, until: 1000 };

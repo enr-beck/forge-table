@@ -308,6 +308,8 @@ export type ServerMessage =
    * cardIds: cards a click is accepted on (pick between min and max). targets: players / stack items a click is
    * accepted on. chosen: what is marked so far. actionableIds: cards with something to do now (while paying mana:
    * usable mana sources). autoTapIds: subset of actionableIds the Auto button would tap.
+   * shownCards: the cards of cardIds that are not in the state, because Forge shows them to this player only for
+   * this choice (e.g. the top cards of the library). Usually empty.
    */
   | {
       readonly type: "selection";
@@ -318,6 +320,7 @@ export type ServerMessage =
       readonly chosen: readonly EntityRef[];
       readonly actionableIds: readonly number[];
       readonly autoTapIds: readonly number[];
+      readonly shownCards: readonly CardState[];
     }
   | { readonly type: "request"; readonly requestId: number; readonly request: RequestPayload }
   | { readonly type: "requestCancelled"; readonly requestId: number }

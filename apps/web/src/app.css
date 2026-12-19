@@ -874,6 +874,35 @@
 .prompt-question__buttons .button {
   min-width: 7rem;
 }
+/* Cards to choose from that lie nowhere on the table (ShownCards.tsx), in the middle between stack and prompt box.
+   Above the arrows; many cards (a whole library) scroll. */
+.shown-cards {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--box-room) - 1rem);
+  height: fit-content;
+  max-height: 60%;
+  overflow: auto;
+  padding: 0.8rem 1rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 24px var(--color-backdrop);
+}
+.shown-cards__heading {
+  margin: 0 0 0.7rem;
+  font-size: 1rem;
+  text-align: center;
+}
+.shown-cards__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
 /* Table backgrounds (TableBackground): behind everything in the table, same grid cells as the player areas.
    "isolation" keeps their negative z-index inside the table. */
 .table {

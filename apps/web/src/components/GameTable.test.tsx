@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, createEvent, fireEvent, screen, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
-import { blockState, fixture, fixtureState } from "../test/fixtures.ts";
+import { blockState, fixture, fixtureState, serverMessages } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import type { SelectionState } from "../game/reducer.ts";
@@ -203,7 +203,16 @@ describe("GameTable with Forge's selection and combat", () => {
 });
 
 describe("GameTable drag & drop", () => {
-  const playable = { cardIds: [], min: 0, max: 0, targets: [], chosen: [], actionableIds: [101], autoTapIds: [] };
+  const playable = {
+    cardIds: [],
+    min: 0,
+    max: 0,
+    targets: [],
+    chosen: [],
+    actionableIds: [101],
+    autoTapIds: [],
+    shownCards: [],
+  };
 
   function setupDrag(selection: typeof playable | null) {
     const onAction = vi.fn<(a: ClientAction) => void>();
@@ -341,6 +350,36 @@ describe("GameTable phase stops and pass turn", () => {
   });
 });
 
+describe("GameTable with cards to choose that are not on the table", () => {
+  const { type: _type, ...selection } = serverMessages
+    .filter((m) => m.type === "selection")
+    .find((s) => s.shownCards.length > 0)!;
+  const table = (sel: SelectionState, onAction: (a: ClientAction) => void) => (
+    <GameTable
+      game={fixtureState}
+      prompt={{ text: "Choose", cardId: 203, priority: false }}
+      buttons={null}
+      selection={sel}
+      onAction={onAction}
+    />
+  );
+
+  it("shows them, marks the chosen one, and a click sends selectCard", () => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(table(selection, onAction));
+    const panel = within(screen.getByRole("region", { name: "Choose from these cards" }));
+    expect(panel.getByRole("button", { name: "Opt" }).dataset["mark"]).toBe("selectable");
+    expect(panel.getByRole("button", { name: "Island" }).dataset["mark"]).toBe("chosen");
+    fireEvent.click(panel.getByRole("button", { name: "Opt" }));
+    expect(onAction).toHaveBeenCalledWith({ kind: "selectCard", cardId: 130 });
+  });
+
+  it("no such cards: no panel", () => {
+    renderIn(table({ ...selection, shownCards: [] }, () => {}));
+    expect(screen.queryByRole("region", { name: "Choose from these cards" })).toBeNull();
+  });
+});
+
 describe("GameTable drag to target", () => {
   const priority: SelectionState = {
     cardIds: [],
@@ -350,6 +389,7 @@ describe("GameTable drag to target", () => {
     chosen: [],
     actionableIds: [101],
     autoTapIds: [],
+    shownCards: [],
   };
   const dataTransfer = () => ({
     setData: () => {},
@@ -459,6 +499,7 @@ describe("GameTable drag a blocker onto an attacker", () => {
       chosen: [{ kind: "card", id: 203 }],
       actionableIds: [mine],
       autoTapIds: [],
+      shownCards: [],
     };
     const view = renderIn(
       <GameTable game={blockState} prompt={null} buttons={null} selection={selection} onAction={onAction} />,

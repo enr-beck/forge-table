@@ -66,7 +66,8 @@ public sealed interface ServerMessage {
 
     /**
      * What the current prompt accepts and marks (Forge setSelection). autoTapIds is the part of actionableIds
-     * the Auto button would tap (Forge lists those cards twice in actionable).
+     * the Auto button would tap (Forge lists those cards twice in actionable). shownCards are the cards of
+     * cardIds that are not part of the state, e.g. the top cards of the library during a search.
      */
     record Selection(
             List<Integer> cardIds,
@@ -75,7 +76,8 @@ public sealed interface ServerMessage {
             List<EntityRef> targets,
             List<EntityRef> chosen,
             List<Integer> actionableIds,
-            List<Integer> autoTapIds)
+            List<Integer> autoTapIds,
+            List<CardState> shownCards)
             implements ServerMessage {}
 
     record Request(int requestId, RequestPayload request) implements ServerMessage {}

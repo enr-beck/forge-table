@@ -34,8 +34,9 @@ export function tableArrows(game: GameState, selection: SelectionState | null, p
     for (const b of a.blockerIds) arrows.push({ from: { kind: "card", id: b }, to: attacker, kind: "block" });
   }
   if (promptCardId !== null && selection !== null) {
+    const shown = new Set(selection.shownCards.map((c) => c.id)); // picked in the panel, not targeted on the table
     for (const to of selection.chosen) {
-      if (to.kind === "card" && to.id === promptCardId) continue;
+      if (to.kind === "card" && (to.id === promptCardId || shown.has(to.id))) continue;
       arrows.push({ from: { kind: "card", id: promptCardId }, to, kind: "targeting" });
     }
   }

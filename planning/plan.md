@@ -42,6 +42,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 019 | [phase-019-pass-stack.md](phase-019-pass-stack.md) | Pass until the stack is empty | done |
 | 020 | [phase-020-ai-tips.md](phase-020-ai-tips.md) | Tips: Forge's AI shows what it would play in your place | done |
 | 021 | [phase-021-table-without-side-bar.md](phase-021-table-without-side-bar.md) | Table without the side bar: phases in the middle, prompt at the bottom right, stack only when needed, priority mark | done |
+| 022 | [phase-022-library-choices.md](phase-022-library-choices.md) | Cards chosen from the library are shown and can be clicked | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

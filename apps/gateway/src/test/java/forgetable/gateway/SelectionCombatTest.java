@@ -180,6 +180,8 @@ class SelectionCombatTest {
 
     private static void assertSelectionKnown(JsonNode selection, JsonNode before, JsonNode after) {
         Known known = Known.of(before).plus(Known.of(after));
+        // Cards chosen from the library are not in the state; the selection brings them along.
+        selection.path("shownCards").forEach(c -> known.cards.add(c.path("id").asInt()));
         for (String field : List.of("cardIds", "actionableIds", "autoTapIds")) {
             for (JsonNode id : selection.path(field)) {
                 assertTrue(known.cards.contains(id.asInt()), field + " id " + id + " not in state: " + selection);
