@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { OK_LOCK_MS, PromptBar } from "./PromptBar.tsx";
 import { renderIn } from "../test/render.tsx";
-import type { ButtonsState } from "../game/reducer.ts";
+import type { ButtonsState, TipState } from "../game/reducer.ts";
 
 afterEach(() => {
   cleanup();
@@ -35,6 +35,57 @@ function setup(b: ButtonsState | null = buttons) {
   );
   return { onAction, onConcede };
 }
+
+describe("PromptBar tip", () => {
+  const spell: TipState = { kind: "spell", cardId: 101, cardName: "Shock", ability: null };
+  const bar = (canTip: boolean, tip: TipState | null = null, phase = "MAIN2") => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(
+      <PromptBar
+        prompt={null}
+        buttons={buttons}
+        tip={tip}
+        canTip={canTip}
+        phase={phase}
+        onAction={onAction}
+        onConcede={() => {}}
+      />,
+    );
+    return { onAction, button: screen.getByRole<HTMLButtonElement>("button", { name: "Tip" }) };
+  };
+
+  it("asks only when the gateway offers it", () => {
+    const { onAction, button } = bar(true);
+    fireEvent.click(button);
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "askTip" });
+  });
+
+  it("is off otherwise, and while a tip is shown", () => {
+    expect(bar(false).button.disabled).toBe(true);
+    cleanup();
+    expect(bar(true, spell).button.disabled).toBe(true);
+  });
+
+  it.each([
+    [spell, "MAIN1", "Tip: cast Shock."],
+    [{ ...spell, kind: "land", cardName: "Mountain" } as const, "MAIN1", "Tip: play Mountain as your land."],
+    [
+      { kind: "pass", cardId: null, cardName: null, ability: null } as const,
+      "MAIN2",
+      "Tip: play nothing more and pass.",
+    ],
+    [{ kind: "pass", cardId: null, cardName: null, ability: null } as const, "MAIN1", /ask again in main phase 2/],
+    [{ kind: "none", cardId: null, cardName: null, ability: null } as const, "MAIN1", /no answer/],
+    [
+      { ...spell, kind: "ability", ability: "Draw a card. " } as const,
+      "MAIN2",
+      "Tip: use an ability of Shock: Draw a card.",
+    ],
+  ] satisfies [TipState, string, string | RegExp][])("says what %o means", (tip, phase, text) => {
+    bar(true, tip, phase);
+    expect(screen.getByText(text)).toBeDefined();
+  });
+});
 
 describe("PromptBar", () => {
   it("shows Forge's prompt and button labels", () => {

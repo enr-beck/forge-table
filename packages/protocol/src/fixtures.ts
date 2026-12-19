@@ -198,6 +198,7 @@ export const serverMessages: readonly ServerMessage[] = [
     autoPass: false,
     autoEndMain: false,
     question: false,
+    tip: true,
   },
   {
     type: "selection",
@@ -337,6 +338,15 @@ export const serverMessages: readonly ServerMessage[] = [
   },
   { type: "requestCancelled", requestId: 5 },
   { type: "notice", level: "error", title: "Error", text: "Something went wrong." },
+  {
+    type: "tip",
+    kind: "spell",
+    cardId: 101,
+    cardName: "Lightning Bolt",
+    ability: "Lightning Bolt deals 3 damage to any target.",
+  },
+  { type: "tip", kind: "pass", cardId: null, cardName: null, ability: null },
+  { type: "tipTaken", playerName: "Sam" },
   { type: "gameOver", winner: "AI", match: null },
   {
     type: "gameOver",
@@ -654,6 +664,7 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "action", action: { kind: "passUntilStackEmpty" } },
   { type: "action", action: { kind: "startAutoYield", stackId: 303 } },
   { type: "action", action: { kind: "stopAutoYield", id: 1 } },
+  { type: "action", action: { kind: "askTip" } },
   { type: "reply", requestId: 1, value: { kind: "confirm", yes: true } },
   { type: "reply", requestId: 2, value: { kind: "indices", indices: [0] } },
   { type: "reply", requestId: 3, value: { kind: "text", text: "2" } },

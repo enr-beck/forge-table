@@ -26,6 +26,8 @@ import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.
 
 /** Gateway errors after which this tab's seat is gone, so its token is useless. */
 const SESSION_ERROR_CODES = new Set(["invalid_token", "replaced", "room_closed"]);
+/** Actions that answer Forge's prompt. */
+const ANSWERS_PROMPT: ReadonlySet<ClientAction["kind"]> = new Set(["ok", "cancel", "passUntilEndOfTurn"]);
 /** Gateway errors after which this tab's draft seat is gone. */
 const DRAFT_ERROR_CODES = new Set(["invalid_draft_token", "draft_replaced", "draft_closed"]);
 
@@ -153,7 +155,10 @@ function Shell({
     },
     [gateway],
   );
-  const act = (action: ClientAction) => send({ type: "action", action });
+  const act = (action: ClientAction) => {
+    send({ type: "action", action });
+    if (ANSWERS_PROMPT.has(action.kind)) dispatch({ type: "promptAnswered" });
+  };
   const enter = (request: StartRequest) => {
     pending.current = request;
     setLobbyDeck(request.deck);
@@ -203,6 +208,8 @@ function Shell({
           prompt={state.prompt}
           buttons={state.buttons}
           selection={state.selection}
+          tip={state.tip}
+          canTip={state.canTip}
           onAction={act}
           onConcede={() => setConfirmConcede(true)}
         />

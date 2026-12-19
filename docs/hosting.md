@@ -35,6 +35,12 @@ Card images (phase 009):
 | `FT_IMAGE_MAX_BYTES` | `2000000` | Largest image accepted from Scryfall. |
 | `FT_IMAGE_RETRY_SECONDS` | `600` | An image that failed to download is not tried again before this. |
 
+Tips (phase 020):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_TIP_TIMEOUT_MS` | `2000` | Milliseconds Forge's AI may think about a tip; the game waits meanwhile (normally well under 100 ms). |
+
 Booster draft (phase 010):
 
 | Setting | Default | Meaning |

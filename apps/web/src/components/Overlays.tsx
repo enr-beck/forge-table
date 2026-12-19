@@ -160,6 +160,8 @@ function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: num
   if (notice.code === "protocol_mismatch") {
     title = null;
     text = t("notice.protocolMismatch", { text: notice.text });
+  } else if (notice.code === "tip_taken") {
+    text = t("tip.taken", { name: notice.text });
   } else if (notice.code !== null) {
     title = t("notice.errorCode", { code: notice.code });
   } else if (text === "" && notice.level === "warning") {

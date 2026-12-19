@@ -338,7 +338,10 @@ final class TestClient implements WebSocket.Listener {
         } else if (msg.path("cancelEnabled").asBoolean()) {
             send("{\"type\":\"action\",\"action\":{\"kind\":\"cancel\"}}");
         } else {
-            Integer card = firstOwnHandCard();
+            Integer card = playCards ? offeredCard() : null;
+            if (card == null) {
+                card = firstOwnHandCard();
+            }
             if (card != null) {
                 send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + card + "}}");
             }
@@ -427,6 +430,14 @@ final class TestClient implements WebSocket.Listener {
             tried.clear();
             attackClicks.clear();
         }
+    }
+
+    /** Active bot: a card Forge offers for a choice, e.g. one from the opponent's hand for Duress. */
+    private Integer offeredCard() {
+        JsonNode sel = lastSelection;
+        return sel == null || sel.path("cardIds").isEmpty()
+                ? null
+                : Integer.valueOf(sel.path("cardIds").get(0).asInt());
     }
 
     private Integer firstOwnHandCard() {

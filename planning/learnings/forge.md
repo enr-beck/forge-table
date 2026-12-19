@@ -1,0 +1,26 @@
+# Learnings: Forge: build, version, threads
+
+Index: [learnings.md](../learnings.md). Format: problem – cause – workaround.
+
+## 2026-12-18 · Clone the Forge submodule shallow
+- `git submodule add --depth 1 …` takes ~15 s. A full clone with history is much larger and unnecessary.
+
+## 2026-12-18 · JDK version
+- Forge compiles with `<release>17</release>` (root `pom.xml`). The gateway uses the same. A newer JDK (e.g. 21) works locally too.
+
+## 2026-12-18 · Forge POMs with `${revision}` unusable as a dependency
+- **Problem:** `mvn test` in the gateway: `Could not find artifact forge:forge:pom:${revision}`.
+- **Cause:** Forge uses Maven "CI-friendly versions" (`<version>${revision}</version>`) without `flatten-maven-plugin`. The POMs installed into `~/.m2` keep the placeholder literally; Forge's own build doesn't notice, other projects do.
+- **Workaround:** `scripts/build-forge.sh` replaces `${revision}` in the installed POMs after `install` (only in `~/.m2`, `vendor/forge` stays unmodified). Path to the local Maven repo can be changed with `FT_MAVEN_LOCAL_REPO`.
+
+## 2026-12-18 · Headless GUI needs a real "GUI thread"
+- **Problem:** human vs AI over the gateway froze at the first question (play or draw); OK clicks had no effect. AI vs AI (phase 002) worked.
+- **Cause:** `InputSyncronizedBase.awaitLatchRelease()` calls `FThreads.assertExecutedByEdt(false)`: the game thread must not be the GUI thread. Our first `HeadlessGuiBase.isGuiThread()` returned `true` for every thread, so the game thread threw `IllegalStateException` silently as soon as it waited for human input.
+- **Workaround:** `HeadlessGuiBase` runs one dedicated daemon thread as GUI thread, with the same semantics as `forge.GuiDesktop` (`invokeInEdtNow` = run here, `invokeInEdtLater` = queue, `invokeInEdtAndWait` = queue and wait, `isGuiThread` = "am I that thread").
+
+## 2026-12-18 · Pinning Forge to a release tag
+- **Update the submodule:** `cd vendor/forge && git fetch --depth 1 origin tag forge-X.Y.Z && git checkout forge-X.Y.Z`, then set `forge.version` in `apps/gateway/pom.xml` to `X.Y.Z` and run `./scripts/build-forge.sh`. List tags without a full fetch: `git ls-remote --tags --refs https://github.com/Card-Forge/forge.git | sort -t/ -k3 -V | tail -3`. Do not run `git fetch --tags` in the shallow submodule: it pulls history and hangs for minutes.
+- **Version:** a release tag has the literal version (`2.0.16`) in all POMs, not `${revision}`; `build-forge.sh` handles both.
+- **Behaviour difference 2.0.16 vs. master (Dec 2026):** `ProtocolGuiGame.setGameView` sends the view immediately, and `HostedMatch` calls it before `setOriginalGameController`. So the GUI has no current player yet; the gateway skips that push (`JsonGuiRemote`: no `state` while `projector.you()` is null).
+- **Always `mvn -q clean test` after changing `forge.version`.** Without `clean`, Maven reused classes compiled against the old Forge, so local tests passed while CI failed to compile (`ProtocolMethod.confirmWithCards`/`showPlanarDiceResult` exist only after 2.0.16).
+- **Check `ProtocolMethod` signatures, not only names:** the gateway reads arguments from `Object[]`, so a changed parameter list compiles but breaks at run time. Compare with `diff <(git -C vendor/forge show OLD:forge-gui/src/main/java/forge/gamemodes/net/ProtocolMethod.java | grep -E "^\s+[a-zA-Z]+\s*\(Mode") <(grep -E "^\s+[a-zA-Z]+\s*\(Mode" vendor/forge/forge-gui/src/main/java/forge/gamemodes/net/ProtocolMethod.java)`.

@@ -6,13 +6,14 @@ import type { SelectionState } from "./reducer.ts";
  * Forge reported, nothing is derived from rules.
  *
  * Card marks, strongest first:
+ * - tip: the card of the tip the player asked for (not from the selection, see withTip)
  * - chosen: already picked in the current prompt (targets so far, attackers' defender, cards to discard …)
  * - autoTap: the Auto button would tap this mana source
  * - selectable: the current prompt accepts a click on it (selection.cardIds)
  * - actionable: something can be done with it now (playable card; while paying: usable mana source;
  *   while declaring attackers: possible attacker)
  */
-export type CardMark = "chosen" | "autoTap" | "selectable" | "actionable";
+export type CardMark = "tip" | "chosen" | "autoTap" | "selectable" | "actionable";
 
 /** Players and stack items: offered as a target, or already chosen. */
 export type TargetMark = "chosen" | "selectable";
@@ -52,6 +53,11 @@ export function selectionMarks(selection: SelectionState | null): Marks {
     player: targetMark("player"),
     stack: targetMark("stack"),
   };
+}
+
+/** The same marks, with the card of a tip on top. */
+export function withTip(marks: Marks, cardId: number | null): Marks {
+  return cardId === null ? marks : { ...marks, card: (id) => (id === cardId ? "tip" : marks.card(id)) };
 }
 
 export type CombatRole = "attacking" | "blocking";

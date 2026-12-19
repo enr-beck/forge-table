@@ -14,6 +14,7 @@ import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gui.FThreads;
 import forge.interfaces.IGameController;
 import forge.player.PlayerControllerHuman;
+import forgetable.gateway.forge.AiTips;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.JsonGuiRemote;
@@ -68,6 +69,10 @@ final class Seat {
     private ProtocolGuiGame gui;
     private ExecutorService actions;
     private final InputGate inputGate = new InputGate();
+    /** Longest time for a tip (FT_TIP_TIMEOUT_MS). */
+    private Duration tipLimit;
+    /** The prompt for which the others were told about a tip, so that asking again does not tell them twice. */
+    private Input tippedPrompt;
 
     Seat(Room room, int index, String kind) {
         this.room = room;
@@ -103,7 +108,8 @@ final class Seat {
      * browser arrive on the WebSocket thread; clicks run on this seat's own action thread, because
      * Forge may ask a follow-up question while handling a click (see phase 003).
      */
-    ProtocolGuiGame createGui(Duration replyTimeout, ImageRegistry images) {
+    ProtocolGuiGame createGui(Duration replyTimeout, Duration tipLimit, ImageRegistry images) {
+        this.tipLimit = tipLimit;
         remote = new JsonGuiRemote(this::deliver, replyTimeout, images);
         // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with one method replaced.
         // Forge's game thread parks in awaitInput; the gate keeps clicks out until it is parked.
@@ -289,12 +295,19 @@ final class Seat {
      * Forge creates a new Input object for every prompt, so the object identifies the prompt.
      */
     private Input openPrompt() {
-        if (gui.getGameView() == null
-                || gui.getGameView().isGameOver()
-                || !(gui.getGameController() instanceof PlayerControllerHuman controller)) {
-            return null;
+        PlayerControllerHuman controller = runningGame();
+        return controller == null ? null : controller.getInputQueue().getInput();
+    }
+
+    /** Forge's controller of this human while a game is running, otherwise null. */
+    PlayerControllerHuman runningGame() {
+        if (gui != null
+                && gui.getGameView() != null
+                && !gui.getGameView().isGameOver()
+                && gui.getGameController() instanceof PlayerControllerHuman controller) {
+            return controller;
         }
-        return controller.getInputQueue().getInput();
+        return null;
     }
 
     /**
@@ -332,6 +345,7 @@ final class Seat {
                 || action instanceof ClientAction.Ok
                 || action instanceof ClientAction.Cancel
                 || action instanceof ClientAction.UseMana
+                || action instanceof ClientAction.AskTip // does not answer it, but needs the game to stand still
                 || action instanceof ClientAction.Undo;
     }
 
@@ -376,6 +390,8 @@ final class Seat {
                 controller.useMana(color);
             } else if (action instanceof ClientAction.Undo) {
                 controller.undoLastAction();
+            } else if (action instanceof ClientAction.AskTip) {
+                askTip();
             } else if (action instanceof ClientAction.SetPhaseStops a) {
                 setPhaseStops(controller, a);
             } else if (action instanceof ClientAction.PassUntilEndOfTurn) {
@@ -407,6 +423,20 @@ final class Seat {
             System.err.println("action " + action + " failed:");
             e.printStackTrace();
             send(new ServerMessage.ProtocolError("action_failed", e.toString()));
+        }
+    }
+
+    /** A tip for this player only; the others learn that there was one. */
+    private void askTip() {
+        PlayerControllerHuman human = runningGame();
+        if (human == null || !AiTips.mayAsk(human)) {
+            return;
+        }
+        boolean answered = remote.sendTip(human, tipLimit);
+        Input prompt = openPrompt();
+        if (answered && prompt != tippedPrompt) {
+            tippedPrompt = prompt;
+            room.tellOthers(this, new ServerMessage.TipTaken(name));
         }
     }
 

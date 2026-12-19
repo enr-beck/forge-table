@@ -9,7 +9,7 @@ import { Card, CardBack } from "./Card.tsx";
 import { useCardImages } from "./CardImages.tsx";
 import { LifeChanges } from "./LifeChanges.tsx";
 import { Hand, OpponentHand } from "./Hand.tsx";
-import { NO_MARKS, type CombatRole, type Marks } from "../game/marks.ts";
+import { NO_MARKS, type CardMark, type CombatRole, type Marks } from "../game/marks.ts";
 import type { DragPlay } from "../game/dragPlay.ts";
 import { useDropZone } from "./useDropZone.ts";
 
@@ -30,6 +30,9 @@ interface PlayerAreaProps {
   /** Setting "Enlarge hand cards" in percent (your half only). */
   readonly handZoom?: number;
 }
+
+/** Hand cards with these marks can be dragged: playable ones, also while a tip points at them. */
+const DRAGGABLE: ReadonlySet<CardMark | null> = new Set<CardMark | null>(["actionable", "tip"]);
 
 const NO_ROLES: ReadonlyMap<number, CombatRole> = new Map();
 
@@ -142,7 +145,7 @@ export function PlayerArea(props: PlayerAreaProps) {
             highlighted={card.id === highlightCardId}
             mark={marks.card(card.id)}
             onClick={onSelectCard}
-            drag={marks.card(card.id) === "actionable" ? dragHandlers : undefined}
+            drag={DRAGGABLE.has(marks.card(card.id)) ? dragHandlers : undefined}
           />
         )}
       </Hand>

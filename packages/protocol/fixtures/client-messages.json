@@ -127,6 +127,12 @@
     }
   },
   {
+    "type": "action",
+    "action": {
+      "kind": "askTip"
+    }
+  },
+  {
     "type": "reply",
     "requestId": 1,
     "value": {

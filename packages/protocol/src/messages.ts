@@ -292,6 +292,8 @@ export type ServerMessage =
        * OK = yes. The client shows it in the middle of the table. The question is the next `prompt`.
        */
       readonly question: boolean;
+      /** The player may ask for a tip now (action askTip): own main phase, empty stack, Forge waits for a play. */
+      readonly tip: boolean;
     }
   /**
    * What the current prompt accepts and marks, from Forge's setSelection. Replaces the previous selection.
@@ -317,6 +319,19 @@ export type ServerMessage =
       readonly title: string | null;
       readonly text: string;
     }
+  /**
+   * Answer to askTip, only to the player who asked: what Forge's AI would do next in their place. cardId/cardName
+   * are null for "pass" and "none" (no answer in time); ability = the rules text of what it would play.
+   */
+  | {
+      readonly type: "tip";
+      readonly kind: TipKind;
+      readonly cardId: number | null;
+      readonly cardName: string | null;
+      readonly ability: string | null;
+    }
+  /** Another player has taken a tip (not which one). */
+  | { readonly type: "tipTaken"; readonly playerName: string }
   /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */
   | { readonly type: "gameOver"; readonly winner: string | null; readonly match: MatchInfo | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
@@ -560,6 +575,9 @@ export interface DraftReplay {
   readonly firstDifference: number | null;
 }
 
+/** A tip: play a land, cast a spell, activate an ability, play nothing, or no answer in time. */
+export type TipKind = "land" | "spell" | "ability" | "pass" | "none";
+
 export const SERVER_MESSAGE_TYPES = [
   "welcome",
   "joined",
@@ -583,6 +601,8 @@ export const SERVER_MESSAGE_TYPES = [
   "request",
   "requestCancelled",
   "notice",
+  "tip",
+  "tipTaken",
   "gameOver",
   "error",
   "pong",
@@ -614,6 +634,8 @@ export type ClientAction =
   | { readonly kind: "passUntilStackEmpty" }
   /** Pass for this ability of this card whenever it is on top of the stack, until the game ends (Forge's auto-yield). */
   | { readonly kind: "startAutoYield"; readonly stackId: number }
+  /** Ask what Forge's AI would play (answer: tip). Only while buttons.tip is true, otherwise ignored. */
+  | { readonly kind: "askTip" }
   /** Ask again; id from GameState.autoYields. */
   | { readonly kind: "stopAutoYield"; readonly id: number }
   | { readonly kind: "undo" }
@@ -635,6 +657,7 @@ export const ACTION_KINDS = [
   "passUntilStackEmpty",
   "startAutoYield",
   "stopAutoYield",
+  "askTip",
   "nextGame",
 ] as const;
 

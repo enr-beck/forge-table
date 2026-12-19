@@ -107,6 +107,13 @@ public final class Config {
         return positiveIntEnv("FT_ROOM_FINISHED_TTL_SECONDS", 300);
     }
 
+    // ------------------------------------------------------------------ tips (phase 020)
+
+    /** How long Forge's AI may think about a tip, in milliseconds. The game waits meanwhile. */
+    public static int tipTimeoutMs() {
+        return positiveIntEnv("FT_TIP_TIMEOUT_MS", 2000);
+    }
+
     // ------------------------------------------------------------------ card images (phase 009)
 
     /** Card images from Scryfall through the gateway. false = clients get imageKey null and show text. */

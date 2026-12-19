@@ -21,6 +21,7 @@ public record GatewaySettings(
         int maxRooms,
         int roomIdleTimeoutSeconds,
         int roomFinishedTtlSeconds,
+        int tipTimeoutMs,
         Path aiDeckPath,
         Path webDir) {
 
@@ -36,6 +37,7 @@ public record GatewaySettings(
                 Config.maxRooms(),
                 Config.roomIdleTimeoutSeconds(),
                 Config.roomFinishedTtlSeconds(),
+                Config.tipTimeoutMs(),
                 Config.aiDeckPath(),
                 Config.webDir());
     }

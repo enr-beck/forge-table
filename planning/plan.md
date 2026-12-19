@@ -40,6 +40,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 017 | [phase-017-lethal-damage.md](phase-017-lethal-damage.md) | Damage split dialog: show the lethal damage per creature and start with Forge's automatic split | done |
 | 018 | [phase-018-auto-yield.md](phase-018-auto-yield.md) | Auto-yield: Forge passes by itself for a chosen ability of a card | done |
 | 019 | [phase-019-pass-stack.md](phase-019-pass-stack.md) | Pass until the stack is empty | done |
+| 020 | [phase-020-ai-tips.md](phase-020-ai-tips.md) | Tips: Forge's AI shows what it would play in your place | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

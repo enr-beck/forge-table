@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import forgetable.gateway.server.GatewayServer;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -77,6 +79,67 @@ class HiddenInfoTest {
             }
         }
         assertEquals("G", last, "colours shown by the AI's cards");
+    }
+
+    /**
+     * Phase 020: a tip goes only to the player who asked, and names a card that player can see. The opponent
+     * learns that there was a tip, once per prompt and without any detail. Asking at the wrong time does nothing.
+     */
+    @Test
+    void aTipGoesOnlyToThePlayerWhoAsked() throws Exception {
+        String askTip = "{\"type\":\"action\",\"action\":{\"kind\":\"askTip\"}}";
+        Duration wait = Duration.ofSeconds(60);
+        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
+        int port = server.start("127.0.0.1", 0);
+        TestClient alex = TestClient.connect(port);
+        TestClient sam = TestClient.connect(port);
+        try {
+            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null);
+            String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
+            sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
+            sam.await("joined", m -> true, wait);
+            for (TestClient c : List.of(alex, sam)) {
+                c.msg("type", "setDeck", "deck", GameHarness.deck("backup/red-aggro.txt"));
+                c.await("deckResult", m -> m.path("ok").asBoolean(), wait);
+                c.autoPlay = true;
+            }
+            alex.holdAtPrompt = text -> text.matches("(?s)Priority: Alex.*Turn: \\d+ \\(Alex\\).*Phase: Main.*");
+            alex.msg("type", "setReady", "ready", true);
+            sam.msg("type", "setReady", "ready", true);
+            alex.await("buttons", m -> m.path("tip").asBoolean(), wait);
+
+            sam.send(askTip); // Sam is not asked for anything now
+            alex.send(askTip);
+            JsonNode tip = alex.await("tip", m -> true, wait);
+            alex.send(askTip); // the same prompt again
+            alex.await("tip", m -> m != tip, wait);
+            assertEquals(
+                    "Alex",
+                    sam.await("tipTaken", m -> true, wait).path("playerName").asText());
+            Thread.sleep(300); // time for a message that must not come
+
+            assertEquals("land", tip.path("kind").asText(), "a first turn with lands in hand: " + tip);
+            List<JsonNode> states = alex.ofType("state");
+            JsonNode state = states.get(states.size() - 1).path("state");
+            boolean inHand = false;
+            for (JsonNode player : state.path("players")) {
+                for (JsonNode card : player.path("hand")) {
+                    inHand |= card.path("id").asInt() == tip.path("cardId").asInt()
+                            && card.path("name")
+                                    .asText()
+                                    .equals(tip.path("cardName").asText());
+                }
+            }
+            assertTrue(inHand, "the tip names a card of the own hand: " + tip);
+            assertEquals(List.of(), sam.ofType("tip"), "the opponent must not see the tip");
+            assertEquals(1, sam.ofType("tipTaken").size(), "told once per prompt");
+            assertEquals(2, sam.ofType("tipTaken").get(0).size(), "only type and name");
+            assertEquals(List.of(), alex.ofType("tipTaken"));
+        } finally {
+            alex.close();
+            sam.close();
+            server.stop();
+        }
     }
 
     private static boolean showsCardOf(JsonNode state, int playerId) {

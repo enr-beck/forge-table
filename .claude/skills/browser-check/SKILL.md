@@ -1,0 +1,42 @@
+---
+name: browser-check
+description: Look at the web client in a real browser - play a short scene against the real gateway (vs AI or two players) and take screenshots. Use for visual checks after client changes, to reproduce a bug in the browser, and to renew the README screenshots in docs/images. Replaces hand-written tmp-*.spec.ts setups.
+---
+
+# browser-check
+
+`browser-check.sh` builds the current client and gateway in a temporary copy, starts them on a free port, plays the scene and cleans up. The owner's running servers are not touched, and no temporary file stays in the repo.
+
+## Steps
+
+1. Write only the scene, into the scratchpad. The helpers come from `apps/web/e2e/table.ts` (read its signatures with `grep -A4 '^export' apps/web/e2e/table.ts`):
+
+   ```ts
+   import { expect, test } from "@playwright/test";
+   import { deck, playUntil, shot, startVsAi, turn } from "./table";
+
+   test("scene", async ({ page }) => {
+     await startVsAi(page, { own: deck("izzet"), ai: deck("mono-green") });
+     await playUntil([page], async () => (await turn(page)) >= 4);
+     await shot(page, "turn-4");
+   });
+   ```
+
+   Two players: `const { alex, sam } = await startTwoPlayers(browser);` and `playUntil([alex, sam], …)`.
+2. Run it (tool timeout 600000 ms):
+
+   ```bash
+   cd <repo> && .claude/skills/browser-check/browser-check.sh <scratchpad>/scene.ts <scratchpad>/shots
+   ```
+   Several `test(…)` in one file run at the same time: put independent scenes into one file instead of several runs.
+3. Look at the screenshots with the Read tool, only those that matter. Check facts (counts, texts, classes) with `expect` or `console.log` instead: cheaper than an image.
+
+- `playUntil` gives up after 45 s (`{ timeout }` for longer games), prints each page's prompt and saves `stuck-N.png`.
+- On failure the end of the Playwright output is printed; `gateway.log` and `playwright.log` are in the output directory.
+- A missing helper that a second scene would need too belongs in `table.ts`.
+- The smoke test itself: copy `apps/web/e2e/two-players.spec.ts` as the scene.
+- Shuffles are random (the server has no seed, see the backlog entry "Generate the README screenshots"): wait for a condition, not for a certain card, and use a deck that makes it likely.
+
+## README screenshots
+- `--images` as the first argument switches card images on (loads from Scryfall, cached in `~/.forge-table`). Only for these.
+- When to renew and what to report: `CLAUDE.md` section 9. Keep file name, scene and size: the images are JPGs, so check the size of the old one (Read) and save with `page.screenshot({ path, type: "jpeg", quality: 85 })`.

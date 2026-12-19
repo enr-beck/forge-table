@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { MatchInfo } from "@forge-table/protocol";
-import { GameOverDialog } from "./Overlays.tsx";
+import { GameOverDialog, Notices } from "./Overlays.tsx";
 import { renderIn } from "../test/render.tsx";
 
 afterEach(cleanup);
@@ -16,6 +16,18 @@ const running: MatchInfo = {
   over: false,
   winner: null,
 };
+
+describe("Notices", () => {
+  it("tells you that another player took a tip", () => {
+    renderIn(
+      <Notices
+        notices={[{ id: 1, level: "info", source: "client", title: null, text: "Sam", code: "tip_taken" }]}
+        onDismiss={() => {}}
+      />,
+    );
+    expect(screen.getByText("Sam took a tip.")).toBeDefined();
+  });
+});
 
 describe("GameOverDialog in a match of three games (phase 012)", () => {
   it("shows the score and offers the next game or leaving the match", () => {

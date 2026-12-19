@@ -5,7 +5,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 
 **Language:** everything in the project is English – code, comments, docs, planning, skills, commit messages. The only exception is the German UI translation `apps/web/src/i18n/de.json`. Chat with the owner may be in German.
 
-**At the start of every session:** read `planning/learnings.md`, then the current phase file in `planning/` (see the index in `planning/plan.md`).
+**At the start of every session:** read `planning/learnings.md` (index; its topic files only when needed), then the current phase file in `planning/` (see the index in `planning/plan.md`).
 
 ## Layout
 
@@ -14,12 +14,12 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 | `apps/gateway` | Java 17, Maven. Embeds forge-game/forge-ai/forge-gui as libraries and translates `IGuiGame` ↔ JSON (Javalin + WebSocket + Jackson). |
 | `apps/web` | React + Vite + TypeScript. |
 | `packages/protocol` | TypeScript types of all messages. Java counterpart: package `forgetable.gateway.protocol`. |
-| `vendor/forge` | Forge as a git submodule, **unmodified**, pinned to a release tag (`forge.version` in `apps/gateway/pom.xml`). Updating: see learnings "Pinning Forge to a release tag". |
-| `apps/web/e2e` | The Playwright smoke test. |
-| `scripts/` | `build-forge.sh`, `dev.sh`, `host.sh`; `lib.sh` = functions shared by the last two. |
-| `.claude/skills/` | Project skills: `ci-watch`, `new-phase`. |
+| `vendor/forge` | Forge as a git submodule, **unmodified**, pinned to a release tag (`forge.version` in `apps/gateway/pom.xml`). Updating: see `planning/learnings/forge.md`, "Pinning Forge to a release tag". |
+| `apps/web/e2e` | The Playwright smoke test; `table.ts` and `scene.config.ts` = helpers for `browser-check`. |
+| `scripts/` | `build-forge.sh`, `dev.sh`, `host.sh`; `lib.sh` = functions shared by the last two and the skills. |
+| `.claude/skills/` | Project skills: `browser-check`, `check`, `ci-watch`, `new-phase`, `protocol-change`. |
 | `docs/` | User docs the README links to; `docs/images/` = its screenshots. |
-| `planning/` | Plan, phase files, backlog, learnings. |
+| `planning/` | Plan, phase files, backlog, learnings (index + `learnings/<topic>.md`). |
 | `decks/` | Sample decks as text lists; `decks/backup/` is not offered in the client (tests and simulator use it). |
 
 ## 1. Strict boundaries
@@ -53,8 +53,9 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ## 6. Saving tokens
 - Never explore `vendor/forge` broadly or list directories recursively. First `grep -rn … --include=*.java <module>/src/main/java`, then read only the excerpt (`sed -n a,bp`).
 - Never read/search: `vendor/forge/forge-gui/res/` (card scripts, editions, images), `node_modules/`, `target/`, `dist/`, `package-lock.json`, logs.
-- Always pipe command output (Maven, tests, build) through `2>&1 | tail -40`; run Maven with `-q`.
-- While working, run only targeted checks (one test class: `mvn -q test -Dtest=Class`, one test file: `npx vitest run path`, typecheck of the affected workspace only). Full run at the end of a phase.
+- Tests, typecheck, lint, formatting: skill `check`; protocol changes: skill `protocol-change`.
+- Always pipe other command output (Maven, build) through `2>&1 | tail -40`; run Maven with `-q`.
+- While working, run only targeted checks (`check.sh java <Class>`, `check.sh web <file>`). Full run (`check.sh full`) at the end of a phase.
 - No subagents for simple searches.
 - Recurring procedures: **propose** a skill under `.claude/skills/` (with expected savings), don't create one unasked.
 - Hand-over between sessions via the phase file (status log, open items), not via the old chat.
@@ -62,7 +63,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ## 7. Phases
 - `planning/plan.md`: vision, architecture, phase index.
 - One file per phase: `planning/phase-NNN-<shortname>.md` (three digits) with scope, decisions, work packages, status log.
-- Environment problems with cause and workaround go to `planning/learnings.md`.
+- Environment problems with cause and workaround go to the matching `planning/learnings/<topic>.md`, plus one line in the index `planning/learnings.md`.
 - Ideas without a concrete start go unnumbered into `planning/backlog.md` (open items only, grouped by topic, origin in parentheses). When a phase picks one up, move it to *Done and discarded* there with "→ Phase NNN". Read only the needed section (`grep -n`), not the whole file.
 
 ## 8. Tests
@@ -70,11 +71,16 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - New protocol message = new test.
 - Tests never load card images from Scryfall: CI sets `FT_IMAGES_ENABLED=false`, image tests use a fake `ImageDownloader`. Switch images on only for a test that cannot work without them, with the reason in a comment.
 - Gateway game tests (`GatewayGameTest`, `RoomGameTest`, `SelectionCombatTest`) play real games with `TestClient` bots; they always use the same shuffles (`TestSeed`; another seed with `-Dtest.seed=…`, or `random` – then a bot may lose before it draws the cards its test needs); on a stall they print Forge's thread stacks and write transcripts to `apps/gateway/target/*.jsonl`. Read those with a small `node -e` script before guessing. Run long Maven test runs in the background with output to a file.
-- Visual checks in a real browser: a temporary `apps/web/e2e/tmp-*.spec.ts` with screenshots to the scratchpad; delete it afterwards, never commit it.
+- Visual checks in a real browser: skill `browser-check` (scene and screenshots in the scratchpad, nothing temporary in the repo).
 
 ## 9. Versions and documents
 - SemVer from 0.1.0, `CHANGELOG.md` (Keep a Changelog): every user-visible change, new setting or protocol version goes under `[Unreleased]` in the same commit series.
 - Docs in step with behaviour changes: README (features, quick start, screenshots), `docs/playing.md` (how to play, colours, settings, draft), `docs/hosting.md` (settings, troubleshooting), `docs/development.md` (commands). Keep the README short.
+- **README screenshots (`docs/images/`) – check at the end of every phase or fix that changes the web client, and again before every tag:**
+  1. What changed since they were taken: `git diff --stat $(git log -1 --format=%h -- docs/images) -- apps/web/src` (includes uncommitted work). No output → they are current.
+  2. Otherwise look at the images whose view is affected and compare them with the client. Renew an image if it shows something that now looks different or is gone, or if a new feature belongs in the picture; invisible changes are no reason.
+  3. Renew with the skill `browser-check` (`--images`), same file name, scene and size; look at the result before committing and adjust caption and alt text in the README.
+  4. Report the result in the closing message and the phase's status log: "screenshots current" or which ones were renewed. If renewing has to wait, put it under the phase's open items.
 - Git tags only on explicit instruction.
 - Ask before pushing to `main` (and before merging into it). Since phase 006 work happens directly on `main`, so every push needs confirmation; after a push run `ci-watch`.
 
@@ -120,11 +126,11 @@ cd <repo>/apps/web && npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail
 ```
 
 ## Environment note (owner's Windows machine)
-Details and causes in `planning/learnings.md`; the short version:
-- Use the Bash tool (Git Bash) for the commands above. Before any Maven command (`dev.sh` and `host.sh` do this themselves): `export JAVA_HOME="/c/Program Files/BellSoft/LibericaJDK-17"; export PATH="$JAVA_HOME/bin:/c/Users/User/tools/apache-maven-3.9.16/bin:$PATH"` (Java 8 is first on `PATH` otherwise).
+Details and causes in `planning/learnings/windows.md`; the short version:
+- Use the Bash tool (Git Bash) for the commands above. Before any direct Maven command (`dev.sh`, `host.sh` and the skills do this themselves): `export JAVA_HOME="/c/Program Files/BellSoft/LibericaJDK-17"; export PATH="$JAVA_HOME/bin:/c/Users/User/tools/apache-maven-3.9.16/bin:$PATH"` (Java 8 is first on `PATH` otherwise).
 - No Python: scripted changes with `node -e` or a `.mjs` file in the scratchpad.
 - Stopping `mvn exec:exec@gateway` leaves `java.exe` on port 8080: PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen | % { Stop-Process -Id $_.OwningProcess }`.
 - After `npm install`, revert `package-lock.json` if only `"peer": true` lines were dropped.
 
 ## Environment note (Claude cloud workspace)
-`repo.maven.apache.org` is blocked there; with a mirror to `repo1.maven.org` in `~/.m2/settings.xml` Maven works (learnings, phase 010). Still verify Java via CI (push to the phase branch or the `claude/*` session branch – CI runs on `main`, `phase-*` and `claude/**` – then run the `ci-watch` skill: `.claude/skills/ci-watch/ci-watch.sh`) and check Forge signatures with `grep`. See `planning/learnings.md`.
+`repo.maven.apache.org` is blocked there; with a mirror to `repo1.maven.org` in `~/.m2/settings.xml` Maven works (`planning/learnings/cloud-workspace.md`). Still verify Java via CI (push to the phase branch or the `claude/*` session branch – CI runs on `main`, `phase-*` and `claude/**` – then run the `ci-watch` skill: `.claude/skills/ci-watch/ci-watch.sh`) and check Forge signatures with `grep`.

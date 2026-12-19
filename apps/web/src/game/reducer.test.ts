@@ -59,6 +59,35 @@ describe("reducer: server messages", () => {
     expect(s.selection).toBeNull();
   });
 
+  it("a tip stays until the state, the prompt or anything Forge asks changes", () => {
+    const tipped = server(initialState, fixture("tip"));
+    expect(tipped.tip).toEqual({
+      kind: "spell",
+      cardId: 101,
+      cardName: "Lightning Bolt",
+      ability: "Lightning Bolt deals 3 damage to any target.",
+    });
+    for (const type of ["notice", "pong", "room"] as const) expect(server(tipped, fixture(type)).tip).not.toBeNull();
+    for (const type of ["state", "prompt", "buttons", "selection", "request", "gameOver"] as const) {
+      expect(server(tipped, fixture(type)).tip).toBeNull();
+    }
+  });
+
+  it("a tip can be asked for until the prompt is answered; the buttons stay the same object", () => {
+    const asked = server(initialState, fixture("buttons"));
+    expect(asked.canTip).toBe(true);
+    const answered = reducer(asked, { type: "promptAnswered" });
+    expect(answered.canTip).toBe(false);
+    expect(answered.buttons).toBe(asked.buttons); // a new object would make auto-pass act again
+    expect(server(answered, fixture("buttons")).canTip).toBe(true);
+  });
+
+  it("another player's tip becomes a notice", () => {
+    const s = server(initialState, fixture("tipTaken"));
+    expect(s.notices).toMatchObject([{ level: "info", code: "tip_taken", text: "Sam" }]);
+    expect(s.tip).toBeNull();
+  });
+
   it("prompt and buttons are stored as sent", () => {
     const s = server(server(initialState, fixture("prompt")), fixture("buttons"));
     expect(s.prompt).toEqual({ text: "Play a spell or pass priority.", cardId: null });

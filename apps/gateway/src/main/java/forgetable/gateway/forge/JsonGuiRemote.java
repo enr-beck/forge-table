@@ -120,7 +120,8 @@ public final class JsonGuiRemote implements IRemote {
                         isOwnManaCost(),
                         nothingToRespond(),
                         nothingToPlayInMain(),
-                        isQuestion()));
+                        isQuestion(),
+                        AiTips.mayAsk(gui.getGameController())));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
                 out.send(projector.selection((Selection) a[0]));
@@ -132,6 +133,33 @@ public final class JsonGuiRemote implements IRemote {
                 // Display-only calls without meaning for the protocol yet (overlays, highlights, ...).
             }
         }
+    }
+
+    /**
+     * Forge's AI is asked what it would play for this player, and the player gets the answer. Returns whether
+     * there was one. The caller makes sure the game stands still meanwhile (InputGate).
+     */
+    public boolean sendTip(PlayerControllerHuman controller, Duration limit) {
+        AiTips.Tip tip = AiTips.ask(controller.getPlayer(), limit);
+        Integer cardId = projector.visibleCardId(tip.card());
+        boolean answered = tip.kind() != AiTips.Kind.NO_ANSWER;
+        if (tip.card() != null && cardId == null) {
+            answered = false; // a card this player may not see: say nothing about it
+        }
+        String kind = !answered
+                ? "none"
+                : switch (tip.kind()) {
+                    case LAND -> "land";
+                    case SPELL -> "spell";
+                    case ABILITY -> "ability";
+                    default -> "pass";
+                };
+        out.send(
+                cardId == null
+                        ? new ServerMessage.Tip(kind, null, null, null)
+                        : new ServerMessage.Tip(
+                                kind, cardId, tip.card().getCurrentState().getName(), tip.ability()));
+        return answered;
     }
 
     /** Whether Forge's current prompt is a question with two answers (InputConfirm: yes/no, or keep/mulligan). */

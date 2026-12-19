@@ -37,6 +37,7 @@
   --color-mark-autotap: #9be39f;
   --color-mark-selectable: #5aa9e6;
   --color-mark-chosen: #e56bd0;
+  --color-mark-tip: #f2d43d;
   --color-drop-hover: rgb(76 175 106 / 12%);
 
   /* Arrows (game/arrows.ts) and combat badges */

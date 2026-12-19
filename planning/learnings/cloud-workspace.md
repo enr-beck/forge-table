@@ -1,0 +1,21 @@
+# Learnings: Claude cloud workspace
+
+Index: [learnings.md](../learnings.md). Format: problem – cause – workaround.
+
+## 2026-12-18 · Maven Central blocked in the Claude cloud workspace
+- **Problem:** `mvn … install` fails immediately: `Unresolveable build extension: wagon-ftp:3.5.3` / `repo.maven.apache.org: Name or service not known`.
+- **Cause:** the cloud workspace's network policy does not allow `repo.maven.apache.org` (proxy answers 403). The npm registry and GitHub are reachable.
+- **Workaround:** don't retry. Java is built in GitHub Actions (CI) and locally by the owner. In the cloud workspace only: compile dependency-free Java classes with plain `javac`, check Forge signatures with `grep` against `vendor/forge`, build and test TypeScript normally. For phase 003 the owner agreed to free pushes to the `phase-003` branch for CI runs.
+- **Permanent fix (option):** allow `repo.maven.apache.org` in claude.ai settings (Capabilities → allowed domains).
+
+## 2026-12-18 · Maven in the cloud workspace through repo1.maven.org (phase 010)
+- **Problem:** `repo.maven.apache.org` is not reachable from the cloud workspace (see above), so Java could only be checked in CI.
+- **Cause:** the network allowlist contains `repo1.maven.org` (the same Maven Central content) but not `repo.maven.apache.org`.
+- **Workaround:** a mirror in `~/.m2/settings.xml` (outside the repo, per session):
+  `<settings><mirrors><mirror><id>central1</id><mirrorOf>central</mirrorOf><url>https://repo1.maven.org/maven2</url></mirror></mirrors></settings>`
+  Then `git submodule update --init --depth 1 vendor/forge`, `./scripts/build-forge.sh` (~70 s) and all Maven commands work, including gateway tests and `exec:exec@gateway`. Still verify via CI before merging.
+
+## 2026-12-19 · Playwright browser version in the Claude cloud workspace
+- **Problem:** `npx playwright test` fails with `Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1260/…`.
+- **Cause:** the repo pins a newer Playwright than the Chromium pre-installed in the cloud workspace (build 1243).
+- **Workaround:** a temporary config next to `playwright.config.ts` that sets `use.launchOptions.executablePath: "/opt/pw-browsers/chromium"` (`import base from "./playwright.config.ts"; export default { ...base, use: { ...base.use, launchOptions: { executablePath: "/opt/pw-browsers/chromium" } } };`), run with `-c`, delete afterwards. Do not run `playwright install`.
