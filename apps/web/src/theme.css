@@ -113,6 +113,67 @@
   --color-scene-shade: rgb(20 22 26 / 35%);
   --color-scene-shade-strong: rgb(20 22 26 / 70%);
 
+  /* Drawn backgrounds (components/art): per mana colour the sky top and low, three depths, light */
+  --color-art-w-top: #5f5a45;
+  --color-art-w-low: #d0ad5c;
+  --color-art-w-far: #b3924a;
+  --color-art-w-mid: #8d7436;
+  --color-art-w-near: #5e4d25;
+  --color-art-w-light: #fbe6a0;
+  --color-art-u-top: #12305a;
+  --color-art-u-low: #3f86bd;
+  --color-art-u-far: #34688f;
+  --color-art-u-mid: #1f5485;
+  --color-art-u-near: #123a61;
+  --color-art-u-light: #c4e6f8;
+  --color-art-b-top: #241b30;
+  --color-art-b-low: #6b5580;
+  --color-art-b-far: #514362;
+  --color-art-b-mid: #372c42;
+  --color-art-b-near: #17121d;
+  --color-art-b-light: #cbb7dc;
+  --color-art-r-top: #43161c;
+  --color-art-r-low: #b94f30;
+  --color-art-r-far: #83382f;
+  --color-art-r-mid: #5b2523;
+  --color-art-r-near: #301415;
+  --color-art-r-light: #ff9b45;
+  --color-art-g-top: #16382c;
+  --color-art-g-low: #5a9a6c;
+  --color-art-g-far: #3a7650;
+  --color-art-g-mid: #23573b;
+  --color-art-g-near: #113423;
+  --color-art-g-light: #dcf0ac;
+  --color-art-c-top: #23272f;
+  --color-art-c-low: #656c79;
+  --color-art-c-far: #4b515e;
+  --color-art-c-mid: #5d636f;
+  --color-art-c-near: #2c313a;
+  --color-art-c-light: #d3d7df;
+  --color-art-ink: #121016;
+  --color-art-paper: #efe2c6;
+  --color-art-white: #ffffff;
+  --color-art-black: #000000;
+  --color-art-wood: #5e412b;
+  --color-art-red-sun: #d0503a;
+
+  /* Background "Old map": one ground colour per mana colour, then the signs */
+  --color-map-ink: #23170c;
+  --color-map-ground: #b3945e;
+  --color-map-w: #d2b463;
+  --color-map-u: #6f9fae;
+  --color-map-b: #76667f;
+  --color-map-r: #b4603d;
+  --color-map-g: #7c9250;
+  --color-map-c: #a39a86;
+  --color-map-sea: #5f93a5;
+  --color-map-field: #d9bd72;
+  --color-map-peak: #c98a5c;
+  --color-map-tree: #6f8a45;
+  --color-map-fir: #58753b;
+  --color-map-stone: #b5ac98;
+  --color-map-route: #8c2a1c;
+
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 

@@ -21,7 +21,13 @@ import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
-import { loadBackgroundsSetting, saveBackgroundsSetting, type BackgroundStyle } from "./game/backgrounds.ts";
+import {
+  loadBackgroundsSetting,
+  loadBrightness,
+  saveBackgroundsSetting,
+  saveBrightness,
+  type BackgroundStyle,
+} from "./game/backgrounds.ts";
 import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
 
 /** Gateway errors after which this tab's seat is gone, so its token is useless. */
@@ -72,6 +78,11 @@ function Shell({
   const changeBackgrounds = (style: BackgroundStyle) => {
     saveBackgroundsSetting(style);
     setBackgrounds(style);
+  };
+  const [brightness, setBrightness] = useState(loadBrightness);
+  const changeBrightness = (percent: number) => {
+    saveBrightness(percent);
+    setBrightness(percent);
   };
   const [auto, setAuto] = useState(loadAutoSettings);
   const changeAuto = (name: keyof AutoSettings, on: boolean) => {
@@ -204,6 +215,7 @@ function Shell({
         ))}
         <GameTable
           backgrounds={backgrounds}
+          brightness={brightness}
           auto={activeAuto}
           stackSide={stackSide}
           handZoom={handZoom}
@@ -357,7 +369,9 @@ function Shell({
           cardImages={cardImages}
           onCardImages={onCardImages}
           backgrounds={backgrounds}
+          brightness={brightness}
           onBackgrounds={changeBackgrounds}
+          onBrightness={changeBrightness}
           stackSide={stackSide}
           onStackSide={changeStackSide}
           autoYields={state.gameOver ? [] : (state.game?.autoYields ?? [])}

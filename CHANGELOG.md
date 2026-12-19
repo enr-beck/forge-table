@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Setting `FT_CARD_SEARCH_LIMIT` (default 60): most cards one card search returns.
 - **My decks:** each deck shows the formats Forge finds it legal in, and the list can be filtered by format (phase 024).
 - Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
+- Four more background styles: *Woodblock print*, *Pixel art*, *Old map* and *Stained glass* (phase 027)
+- Setting *Background brightness*
 - Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
 - Auto-yield: *Always pass* on an ability on the stack lets Forge pass for it from then on; the list in the settings takes it back
 - *Pass until the stack is empty* below the stack; it stops if an opponent casts a spell or attacks you

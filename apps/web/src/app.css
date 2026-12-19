@@ -972,16 +972,41 @@
 .table-bg--you {
   grid-area: you;
 }
-/* Darker towards the outer edge, where names, zones and hands are. */
+/* Darker towards the outer edge, where names, zones and hands are. The setting "Background brightness" takes this
+   shade away (--bg-shade) or puts an even one below it (--bg-dim), see brightnessShades. */
+.table-bg[data-colors]::before,
 .table-bg[data-colors]::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
+}
+.table-bg[data-colors]::before {
+  background: var(--color-bg);
+  opacity: var(--bg-dim);
+}
+.table-bg[data-colors]::after {
+  opacity: var(--bg-shade);
   background: linear-gradient(to bottom, var(--color-scene-shade), var(--color-scene-shade-strong));
 }
 .table-bg--opponent[data-colors]::after {
   background: linear-gradient(to top, var(--color-scene-shade), var(--color-scene-shade-strong));
 }
+/* Small texts that lie on the picture itself: a dark edge keeps them readable on a bright one. */
+.player-area__stats,
+.zone-counter__label {
+  text-shadow:
+    0 0 2px var(--color-bg),
+    0 0 2px var(--color-bg),
+    0 0 4px var(--color-bg),
+    0 0 4px var(--color-bg),
+    0 0 6px var(--color-bg);
+}
+/* A layer of its own: the detailed drawings are not painted again when a card in front of them changes. */
+.art {
+  will-change: transform;
+}
+.art,
 .scene,
 .combined {
   position: absolute;
@@ -993,6 +1018,7 @@
 .sky {
   background: linear-gradient(to bottom, var(--scene-sky-top), var(--scene-sky-low) 75%);
 }
+.art,
 .scene,
 .sky,
 .layer,
@@ -1036,6 +1062,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .art,
   .scene,
   .sky,
   .layer,

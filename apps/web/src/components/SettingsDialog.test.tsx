@@ -4,6 +4,7 @@ import type { ServerMessage } from "@forge-table/protocol";
 import { App } from "../App.tsx";
 import type { SocketLike } from "../net/useGateway.ts";
 import { AUTO_KEYS, loadAutoSettings } from "../game/autoSettings.ts";
+import { loadBrightness } from "../game/backgrounds.ts";
 import { HAND_ZOOM_DEFAULT, loadHandZoom } from "../game/handZoom.ts";
 import { loadStackSide } from "../game/stackSide.ts";
 import { fixture } from "../test/fixtures.ts";
@@ -116,6 +117,20 @@ describe("settings popup", () => {
     fireEvent.change(screen.getByRole("slider", { name: /Enlarge hand cards/ }), { target: { value: "80" } });
     expect(zoom()).toBe("0.8");
     expect(loadHandZoom()).toBe(80);
+  });
+
+  it("background brightness: counts at once, is remembered, and has no use without backgrounds", () => {
+    const { receive } = setup();
+    receive(fixture("state"));
+    const shade = () => document.querySelector<HTMLElement>(".table-bg--you")!.style.getPropertyValue("--bg-shade");
+    expect(shade()).toBe("1");
+    open();
+    const slider = screen.getByRole<HTMLInputElement>("slider", { name: /Background brightness/ });
+    fireEvent.change(slider, { target: { value: "75" } });
+    expect(shade()).toBe("0.5");
+    expect(loadBrightness()).toBe(75);
+    fireEvent.change(screen.getByRole("combobox", { name: "Backgrounds" }), { target: { value: "off" } });
+    expect(slider.disabled).toBe(true);
   });
 
   it("nothing is passed while it is open; closing it starts the wait again", () => {

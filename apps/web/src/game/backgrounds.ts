@@ -6,7 +6,16 @@ import { readStored, writeStored } from "../net/storage.ts";
  * here they are only laid out.
  */
 
-export const BACKGROUND_STYLES = ["landscapes", "symbols", "pattern", "off"] as const;
+export const BACKGROUND_STYLES = [
+  "landscapes",
+  "woodblock",
+  "pixels",
+  "map",
+  "glass",
+  "symbols",
+  "pattern",
+  "off",
+] as const;
 export type BackgroundStyle = (typeof BACKGROUND_STYLES)[number];
 
 /** localStorage key of the "Backgrounds" setting. Missing, or "on" from 0.1.0 = landscapes. */
@@ -22,6 +31,29 @@ export function loadBackgroundsSetting(): BackgroundStyle {
 
 export function saveBackgroundsSetting(style: BackgroundStyle): void {
   writeStored("local", BACKGROUNDS_KEY, style);
+}
+
+/** Setting "Background brightness" in percent: in the middle the normal shade lies over the picture, at 100 none. */
+export const BRIGHTNESS_KEY = "forge-table.backgroundBrightness";
+export const BRIGHTNESS_DEFAULT = 50;
+export const BRIGHTNESS_MAX = 100;
+export const BRIGHTNESS_STEP = 5;
+
+/** The saved percentage, or the default if there is none (or it is unusable). */
+export function loadBrightness(): number {
+  const raw = readStored("local", BRIGHTNESS_KEY);
+  const percent = raw === null || raw.trim() === "" ? NaN : Number(raw);
+  return percent >= 0 && percent <= BRIGHTNESS_MAX ? percent : BRIGHTNESS_DEFAULT;
+}
+
+export function saveBrightness(percent: number): void {
+  writeStored("local", BRIGHTNESS_KEY, String(percent));
+}
+
+/** Opacity of the normal shade, and of the extra one for pictures darker than normal (app.css, .table-bg). */
+export function brightnessShades(percent: number): { shade: number; dim: number } {
+  const step = (percent - BRIGHTNESS_DEFAULT) / BRIGHTNESS_DEFAULT;
+  return step >= 0 ? { shade: 1 - step, dim: 0 } : { shade: 1, dim: -0.8 * step };
 }
 
 export interface ColorSlot {

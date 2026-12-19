@@ -29,7 +29,7 @@ forge-table is meant for private groups of friends, not as a public service.
 - Not sure what to play? Ask Forge's AI for a tip
 - Fewer clicks: automatic mana payment, auto-pass, stops per phase
 - Card images with a large preview, or text cards
-- Backgrounds in the colours of both decks, English and German
+- Backgrounds in the colours of both decks, in several styles; English and German
 
 **Hosting**
 - One script makes your computer reachable for your friends, without an account or router settings

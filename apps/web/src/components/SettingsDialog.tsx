@@ -1,7 +1,13 @@
 import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import type { AutoYieldState } from "@forge-table/protocol";
 import type { AutoSettings } from "../game/autoSettings.ts";
-import { BACKGROUND_STYLES, parseBackgroundStyle, type BackgroundStyle } from "../game/backgrounds.ts";
+import {
+  BACKGROUND_STYLES,
+  BRIGHTNESS_MAX,
+  BRIGHTNESS_STEP,
+  parseBackgroundStyle,
+  type BackgroundStyle,
+} from "../game/backgrounds.ts";
 import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
 import type { StackSide } from "../game/stackSide.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
@@ -47,6 +53,8 @@ export function SettingsDialog({
   onCardImages,
   backgrounds,
   onBackgrounds,
+  brightness,
+  onBrightness,
   stackSide,
   onStackSide,
   autoYields,
@@ -63,6 +71,8 @@ export function SettingsDialog({
   onCardImages: (on: boolean) => void;
   backgrounds: BackgroundStyle;
   onBackgrounds: (style: BackgroundStyle) => void;
+  brightness: number;
+  onBrightness: (percent: number) => void;
   stackSide: StackSide;
   onStackSide: (side: StackSide) => void;
   /** Abilities Forge passes for in the running game (phase 018); chosen on the stack, taken back here. */
@@ -141,6 +151,25 @@ export function SettingsDialog({
               </select>
             </label>
             <p className="settings__hint">{t("settings.backgroundsHint")}</p>
+          </div>
+          <div className="settings__item">
+            <label className="setting">
+              <span>{t("settings.brightness")}</span>
+              <input
+                type="range"
+                min={0}
+                max={BRIGHTNESS_MAX}
+                step={BRIGHTNESS_STEP}
+                value={brightness}
+                disabled={backgrounds === "off"}
+                aria-valuetext={t("settings.brightnessValue", { percent: brightness })}
+                onChange={(e) => onBrightness(Number(e.target.value))}
+              />
+              <span className="settings__value" aria-hidden="true">
+                {t("settings.brightnessValue", { percent: brightness })}
+              </span>
+            </label>
+            <p className="settings__hint">{t("settings.brightnessHint")}</p>
           </div>
           <div className="settings__item">
             <label className="setting">

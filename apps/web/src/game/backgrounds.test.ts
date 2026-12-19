@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   BACKGROUNDS_KEY,
+  BRIGHTNESS_DEFAULT,
+  BRIGHTNESS_KEY,
+  brightnessShades,
   colorSlots,
   loadBackgroundsSetting,
+  loadBrightness,
   patternTile,
   saveBackgroundsSetting,
+  saveBrightness,
 } from "./backgrounds.ts";
 
 afterEach(() => localStorage.clear());
@@ -20,6 +25,25 @@ describe("colorSlots", () => {
 
   it("no colours = the neutral one", () => {
     expect(colorSlots("").map((s) => s.color)).toEqual(["C"]);
+  });
+});
+
+describe("background brightness", () => {
+  it("is remembered; unusable values count as the default", () => {
+    expect(loadBrightness()).toBe(BRIGHTNESS_DEFAULT);
+    saveBrightness(0);
+    expect(loadBrightness()).toBe(0);
+    for (const bad of ["", "bright", "-5", "101"]) {
+      localStorage.setItem(BRIGHTNESS_KEY, bad);
+      expect(loadBrightness()).toBe(BRIGHTNESS_DEFAULT);
+    }
+  });
+
+  it("takes the normal shade away above the middle and adds one below it", () => {
+    expect(brightnessShades(50)).toEqual({ shade: 1, dim: 0 });
+    expect(brightnessShades(75)).toEqual({ shade: 0.5, dim: 0 });
+    expect(brightnessShades(100)).toEqual({ shade: 0, dim: 0 });
+    expect(brightnessShades(0)).toEqual({ shade: 1, dim: 0.8 });
   });
 });
 
