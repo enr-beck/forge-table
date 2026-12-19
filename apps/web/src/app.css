@@ -2378,8 +2378,18 @@ button.mana-symbol {
   flex-direction: column;
   gap: 0.15rem;
 }
-.decks__filter {
+.decks__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
   margin-bottom: 0.6rem;
+}
+.color-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
 }
 .decks__filter select {
   width: auto;

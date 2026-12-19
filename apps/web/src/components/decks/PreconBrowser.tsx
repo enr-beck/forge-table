@@ -2,12 +2,14 @@ import { useMemo, useState } from "react";
 import type { Precon } from "@forge-table/protocol";
 import { colorSymbols, searchPrecons, SHOWN_PRECONS } from "../../decks/precons.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
+import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { ManaCost } from "../ManaCost.tsx";
+import { ColorFilter } from "./ColorFilter.tsx";
 import { LegalFormats } from "./DeckManager.tsx";
 
 /**
  * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
- * Forge finds the deck legal in, pick one. Each row shows name, set and year, colours and formats; the picked row
+ * Forge finds the deck legal in and by colours (phase 035), pick one. Each row shows name, set and year, colours and formats; the picked row
  * also Forge's description and the action button. Everything shown comes from the gateway's list.
  */
 export function PreconBrowser({
@@ -30,8 +32,12 @@ export function PreconBrowser({
   const t = useT();
   const [query, setQuery] = useState("");
   const [format, setFormat] = useState("");
+  const [colors, setColors] = useState(NO_COLOR_FILTER);
   const [picked, setPicked] = useState<string | null>(null);
-  const matches = useMemo(() => searchPrecons(precons ?? [], query, format), [precons, query, format]);
+  const matches = useMemo(
+    () => searchPrecons(precons ?? [], query, format).filter((p) => matchesColors(p.colors, colors)),
+    [precons, query, format, colors],
+  );
   const shown = matches.slice(0, SHOWN_PRECONS);
 
   return (
@@ -64,6 +70,7 @@ export function PreconBrowser({
               </option>
             ))}
           </select>
+          <ColorFilter value={colors} onChange={setColors} />
         </div>
         {precons === null ? (
           <p className="muted">{t("precons.loading")}</p>

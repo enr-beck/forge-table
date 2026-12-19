@@ -192,8 +192,11 @@ public sealed interface ServerMessage {
 
     // ------------------------------------------------------------------ deck list format filter (phase 024)
 
-    /** formats = names from DeckFormats in which Forge finds no problem with the deck, in Forge's order. */
-    record LegalFormats(String id, List<String> formats) {}
+    /**
+     * formats = names from DeckFormats in which Forge finds no problem with the deck, in Forge's order; colors =
+     * letters of WUBRG of the deck as Forge's deck lists show them, "" = colourless (phase 035).
+     */
+    record LegalFormats(String id, List<String> formats, String colors) {}
 
     /** Answer to CheckDeckFormats, one entry per deck in the order asked. */
     record DeckLegality(List<LegalFormats> decks) implements ServerMessage {}

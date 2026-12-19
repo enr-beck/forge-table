@@ -14,7 +14,7 @@ Out of scope: choosing the log's detail level in the client, saving or exporting
 - **When filtered:** once per entry and player, when the entry is first sent (just after Forge wrote it). The filtered list is kept per seat, so a reconnect gets the same lines again and not a log re-filtered against later visibility.
 - **Transport:** new server message `gameLog` with `reset` and `entries`: entries since the last `gameLog`; `reset` = drop the log first (new game of a match, reconnect, Forge's undo shortened the log). Sent with every state push, so no thread of its own.
 - **Display:** Forge's lines as they are, except card ids in parentheses ("Grizzly Bears (57)"), which the client leaves out; hovering an entry with a card shows the card preview.
-- **Protocol:** version 30 (29 is taken by phase 035 on another branch): new message `gameLog` (both sides + fixture + contract test, `HiddenInfoTest`).
+- **Protocol:** version 30: new message `gameLog` (both sides + fixture + contract test, `HiddenInfoTest`).
 
 ## Work packages
 - [x] Gateway: `GameLogFeed` (Forge's log → filtered entries per seat), sent from `JsonGuiRemote` + JUnit test

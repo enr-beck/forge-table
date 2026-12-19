@@ -1686,11 +1686,13 @@
           "Modern",
           "Legacy",
           "Vintage"
-        ]
+        ],
+        "colors": "R"
       },
       {
         "id": "deck-2",
-        "formats": []
+        "formats": [],
+        "colors": ""
       }
     ]
   },

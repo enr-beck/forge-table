@@ -469,7 +469,8 @@ export type ServerMessage =
     }
   /**
    * Answer to checkDeckFormats, one entry per deck in the order asked. formats = names from deckFormats
-   * in which Forge finds no problem with the deck (empty: legal nowhere, e.g. unknown cards).
+   * in which Forge finds no problem with the deck (empty: legal nowhere, e.g. unknown cards); colors = the deck's
+   * colours (phase 035).
    */
   | { readonly type: "deckLegality"; readonly decks: readonly LegalFormats[] }
   /** Answer to getPrecons (phase 033): all of Forge's preconstructed decks, sorted by name. */
@@ -498,10 +499,14 @@ export interface Precon {
   readonly cards: number;
 }
 
-/** Formats one saved deck is legal in (phase 023). id = the client's deck id from checkDeckFormats. */
+/**
+ * Formats one saved deck is legal in (phase 023). id = the client's deck id from checkDeckFormats. colors = Forge's
+ * colours of the main deck's cards as letters of WUBRG, as for Precon ("" = colourless or unreadable; phase 035).
+ */
 export interface LegalFormats {
   readonly id: string;
   readonly formats: readonly string[];
+  readonly colors: string;
 }
 
 /** A saved deck to check (phase 023): the client's own id, sent back unchanged, and the text list. */

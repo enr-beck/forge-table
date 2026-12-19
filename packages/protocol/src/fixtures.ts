@@ -729,8 +729,8 @@ export const serverMessages: readonly ServerMessage[] = [
   {
     type: "deckLegality",
     decks: [
-      { id: "deck-1", formats: ["Modern", "Legacy", "Vintage"] },
-      { id: "deck-2", formats: [] },
+      { id: "deck-1", formats: ["Modern", "Legacy", "Vintage"], colors: "R" },
+      { id: "deck-2", formats: [], colors: "" },
     ],
   },
   {
