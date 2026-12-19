@@ -33,7 +33,8 @@ class GatewayGameTest {
 
         List<JsonNode> over = t.ofType("gameOver");
         assertEquals(1, over.size(), "expected exactly one gameOver");
-        assertEquals("AI", over.get(0).path("winner").asText(), "a bot that never plays should lose");
+        String aiName = t.ofType("room").get(0).path("seats").path(1).path("name").asText();
+        assertEquals(aiName, over.get(0).path("winner").asText(), "a bot that never plays should lose");
 
         List<JsonNode> states = t.ofType("state");
         JsonNode last = states.get(states.size() - 1).path("state");

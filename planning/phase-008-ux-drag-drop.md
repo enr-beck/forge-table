@@ -66,5 +66,5 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 
 ## Open items
 None here any more:
-- `SelectionCombatTest.activeBotAttacks` failing with seed 617537993 and the gateway tests that hung once in CI (run 50390860769) → phase 012.
+- `SelectionCombatTest.activeBotAttacks` failing with seed 617537993, `AutoPayTest` with seed 631278847 and the gateway tests that hung once in CI (run 50390860769) → phase 012.
 - *Pass until the stack is empty* and per-card auto-yield, the first upkeep that can still stop, the manual game through the tunnel → [backlog.md](backlog.md).

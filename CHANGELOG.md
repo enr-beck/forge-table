@@ -12,6 +12,7 @@ First release.
 ### Added
 - `npm run lint` (ESLint) and `npm run format:check` (Prettier) for web client and protocol, both checked in CI; `npm run format` formats. `.editorconfig` for all files.
 - Common counter names are translated (German: *Betäubung*, *Ladung* …); all others show as Forge names them.
+- The AI opponent has a name that fits its deck: a random legendary creature or planeswalker in the deck's colours (e.g. *Krenko (AI)* for red) instead of *AI*. AI drafters keep *AI 1*, *AI 2* ….
 - Cards in your hand get larger when you point at them, and their neighbours move aside. Setting *Enlarge hand cards*: 0 to 100 % (default 50 %, remembered by the browser).
 - Phase stops are icons instead of dots: coloured by kind of phase when the stop is on, grey when off. Both main phases share the sun; each combat step has its own symbol.
 - While you declare blockers, drag a creature onto an attacker to block it. Clicking still works.

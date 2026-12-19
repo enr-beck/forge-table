@@ -105,7 +105,7 @@ public final class RoomRegistry {
         }
         Room room = newRoom(opponent);
         if (aiDeck != null) {
-            room.seatAi(aiDeck);
+            room.seatAi(aiDeck, AiNames.forDeck(aiDeck, random));
         }
         return takeSeat(room, playerName);
     }

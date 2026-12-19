@@ -48,6 +48,7 @@ Out of scope: new features, larger backlog items.
 - 2026-12-19: **Backlog B.** `FaceDownTest` (morph as a target; foretold card in exile, failed before with `unknown_card`), `CounterNamesTest`, `DistributeTest` ("at least one each" was dropped by the gateway); web tests for both clicks and the counter names.
 - 2026-12-19: **Release prep.** Changelog in one section `[0.1.0]`, README, test that all version numbers match (`release-version.test.ts`; the User-Agent takes its version from `pom.xml`).
 - 2026-12-19: **CI green** (run 50425637739): gateway tests 1:57, lint 11 s, format check 1 s, smoke test 26 s. Phase done; PR open, not merged.
+- 2026-12-19: `main` merged in (names for the AI opponent); two text conflicts in the docs.
 
 ## Open items
 - Owner: merge the PR, set the release date in `CHANGELOG.md`, tag (commands in the PR).

@@ -26,6 +26,7 @@ Out of scope: painted pictures, choosing a background by hand, card artwork as b
 
 ## Status log
 - 2026-12-19: Phase created and implemented on branch `phase-011-backgrounds`, in a separate Git worktree because `main` had uncommitted work (auto-pass). Gateway tests, web tests, typecheck and smoke test green. Checked in a real browser against the AI (1440×860) with two-, three- and five-colour decks: the AI's half is neutral at the start and turns into a forest with its first land.
+- 2026-12-19: **AI names by deck colour** (owner; gateway only, no protocol change): `AiNames` gives the AI opponent the name of a random legendary creature or planeswalker in its deck's colours, followed by "(AI)" (the lobby therefore no longer adds its own AI label). Exception to the decision above: the name hints at the AI deck's colours from the start; the background still waits for cards seen. AI drafters keep "AI n", because they are named before they have a deck. `AiNamesTest` checks spelling, type and colours against Forge's card database.
 
 ## Open items
 - Forge reports the mana a land makes right now: an effect that changes land types could show a colour that is not in the deck.

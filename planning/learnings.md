@@ -96,7 +96,7 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push started two runs (push and `pull_request`); the `pull_request` trigger was therefore removed – the push run shows on the PR. Docs-only commits (`**.md`, `planning/**`) start no run at all (`paths-ignore`).
 
 ## 2026-12-19 · Gateway game tests failed with some shuffles
-- **Problem:** `SelectionCombatTest.activeBotAttacks` failed with seed 617537993 ("the bot's attack never showed up as combat"), `BlockTest` with seed 202 ("stalled … waiting for 'prompt'"). Every run had a random seed, so CI could fail at any time.
+- **Problem:** `SelectionCombatTest.activeBotAttacks` failed with seed 617537993 ("the bot's attack never showed up as combat"), `BlockTest` with seed 202 ("stalled … waiting for 'prompt'"), `AutoPayTest` with seed 631278847 (loses before the echo cost is due). Every run had a random seed, so CI could fail at any time.
 - **Cause:** the draw, not a race. With 617537993 the bot draws only lands and burn, no creature, and dies in turn 10 without ever attacking; with 202 the defender draws no land and dies in turn 12 before it can block. The end of the game then looks like a stall. Found by printing turn, hand and battlefield per state from the transcript.
 - **Fix:** the tests use one fixed seed (`TestSeed`, 101). `-Dtest.seed=random` still tries other shuffles; before blaming the gateway for a failure there, check what the bot drew. A Forge update can change the shuffles: if a game test then fails for lack of cards, choose another default.
 
