@@ -612,3 +612,42 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     expect(onAction.mock.calls.map(([a]) => a)).toEqual([{ kind: "selectCard", cardId: 101 }, { kind: "ok" }]);
   });
 });
+
+describe("game log (phase 036)", () => {
+  const entries = [
+    { kind: "turn" as const, text: "Turn 3 (Sam)", cardId: null },
+    { kind: "stackAdd" as const, text: "Sam cast Grizzly Bears (57)", cardId: 57 },
+  ];
+
+  it("is hidden until opened", () => {
+    renderIn(<GameTable game={fixtureState} prompt={null} buttons={null} gameLog={entries} onAction={() => {}} />);
+    expect(screen.queryByRole("region", { name: "Game log" })).toBeNull();
+  });
+
+  it("shows Forge's lines without card ids and closes with its button", () => {
+    const onCloseLog = vi.fn();
+    renderIn(
+      <GameTable
+        game={fixtureState}
+        prompt={null}
+        buttons={null}
+        gameLog={entries}
+        logOpen
+        onCloseLog={onCloseLog}
+        onAction={() => {}}
+      />,
+    );
+    const log = screen.getByRole("region", { name: "Game log" });
+    expect([...log.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
+      "Turn 3 (Sam)",
+      "Sam cast Grizzly Bears",
+    ]);
+    fireEvent.click(within(log).getByRole("button", { name: "Close the game log" }));
+    expect(onCloseLog).toHaveBeenCalledOnce();
+  });
+
+  it("says so while nothing has happened", () => {
+    renderIn(<GameTable game={fixtureState} prompt={null} buttons={null} logOpen onAction={() => {}} />);
+    expect(screen.getByText("Nothing has happened yet.")).not.toBeNull();
+  });
+});

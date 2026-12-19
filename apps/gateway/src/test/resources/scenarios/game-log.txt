@@ -1,0 +1,12 @@
+# Game log (phase 036): Lightning Bolt against a face-down creature; the AI holds a card the bot may not see.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Lightning Bolt
+humanbattlefield=Mountain
+aihand=Llanowar Elves
+aibattlefield=Grizzly Bears|FaceDown
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

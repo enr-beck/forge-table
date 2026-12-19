@@ -419,6 +419,20 @@ export const serverMessages: readonly ServerMessage[] = [
   },
   { type: "tip", kind: "pass", cardId: null, cardName: null, ability: null },
   { type: "tipTaken", playerName: "Sam" },
+  {
+    type: "gameLog",
+    reset: true,
+    entries: [
+      { kind: "turn", text: "Turn 3 (Sam)", cardId: null },
+      { kind: "stackAdd", text: "Sam cast Grizzly Bears (57)", cardId: 57 },
+      { kind: "combat", text: "Alex assigned Face-down card (H2) to attack Sam", cardId: null },
+    ],
+  },
+  {
+    type: "gameLog",
+    reset: false,
+    entries: [{ kind: "damage", text: "Lightning Bolt (12) deals 3 damage to Sam.", cardId: 12 }],
+  },
   { type: "gameOver", winner: "AI", match: null },
   {
     type: "gameOver",
