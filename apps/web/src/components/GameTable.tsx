@@ -191,6 +191,9 @@ export function GameTable({
           marks={marks}
           onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}
           onSelectStackItem={(stackId) => act({ kind: "selectStackItem", stackId })}
+          autoYields={game.autoYields}
+          onStartAutoYield={(stackId) => act({ kind: "startAutoYield", stackId })}
+          onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
         />
         <PhaseStopsPanel
           stops={stops}

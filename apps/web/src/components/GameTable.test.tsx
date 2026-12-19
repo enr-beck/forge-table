@@ -305,6 +305,22 @@ describe("GameTable phase stops and pass turn", () => {
     expect(onAction).toHaveBeenLastCalledWith({ kind: "setPhaseStops", ownTurn: ["MAIN1"], opponentTurn: [] });
   });
 
+  it("an ability on the stack offers auto-yield, a spell does not", () => {
+    const { view } = setup();
+    expect(screen.queryByRole("button", { name: "Always pass" })).toBeNull(); // the fixture's stack: two spells
+    view.unmount();
+    const ability = { ...fixtureState.stack[0]!, id: 303, text: "You gain 1 life.", autoYield: false };
+    const { onAction } = setup({ stack: [ability, { ...ability, id: 304, autoYield: true }] });
+    fireEvent.click(screen.getByRole("button", { name: "Always pass" })); // only one: 304 has it already
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "startAutoYield", stackId: 303 });
+  });
+
+  it("lists the auto-yields, even with an empty stack, and takes one back", () => {
+    const { onAction } = setup({ stack: [], autoYields: [{ id: 7, text: "You gain 1 life." }] });
+    fireEvent.click(screen.getByRole("button", { name: "Ask again: You gain 1 life." }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "stopAutoYield", id: 7 });
+  });
+
   it("the pass button sends passUntilEndOfTurn", () => {
     const onAction = setupStops();
     fireEvent.click(screen.getByRole("button", { name: "Pass until end of turn" }));
