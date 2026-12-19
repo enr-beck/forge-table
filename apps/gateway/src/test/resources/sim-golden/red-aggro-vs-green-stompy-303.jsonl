@@ -1,0 +1,393 @@
+{"kind":"game","seed":303,"deck1":"red-aggro","deck2":"green-stompy"}
+{"kind":"log","type":"MULLIGAN","message":"AI 2 (green-stompy) has kept a hand of 7 cards"}
+{"kind":"log","type":"MULLIGAN","message":"AI 1 (red-aggro) has kept a hand of 7 cards"}
+{"kind":"log","type":"TURN","message":"Turn 1 (AI 2 (green-stompy))"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 2 (green-stompy) played Forest (97)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Attackers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Blockers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Combat Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, postcombat"}
+{"kind":"log","type":"MANA","message":"Forest (97) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Llanowar Elves"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Llanowar Elves - Creature 1 / 1"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 2 (AI 1 (red-aggro))"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 1 (red-aggro) played Mountain (27)"}
+{"kind":"log","type":"MANA","message":"Mountain (27) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Monastery Swiftspear"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Monastery Swiftspear - Creature 1 / 2"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) assigned Monastery Swiftspear (4) to attack AI 2 (green-stompy)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) didn't block Monastery Swiftspear (4)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (4) deals 1 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 2 (green-stompy) 20 > 19"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, postcombat"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 3 (AI 2 (green-stompy))"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 2 (green-stompy) played Forest (98)"}
+{"kind":"log","type":"MANA","message":"Forest (97) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Rancor targeting [Llanowar Elves (78)]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Rancor (96) -  Attach to Llanowar Elves (78)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) assigned Llanowar Elves (78) to attack AI 1 (red-aggro)."}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) didn't block Llanowar Elves (78)."}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Llanowar Elves (78) deals 3 combat damage to AI 1 (red-aggro)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 1 (red-aggro) 20 > 17"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, postcombat"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 4 (AI 1 (red-aggro))"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 1 (red-aggro) played Mountain (32)"}
+{"kind":"log","type":"MANA","message":"Mountain (27) - {T}: Add {R}."}
+{"kind":"log","type":"MANA","message":"Mountain (32) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Volcanic Hammer targeting [Llanowar Elves (78)]"}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) triggered Monastery Swiftspear"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.) [Card: Volcanic Hammer (53), Activator: AI 1 (red-aggro), SpellAbility: Volcanic Hammer deals 3 damage to any target.]"}
+{"kind":"log","type":"DAMAGE","message":"Volcanic Hammer (53) deals 3 damage to Llanowar Elves (78)."}
+{"kind":"log","type":"STACK_RESOLVE","message":"Volcanic Hammer (53) - Volcanic Hammer (53) deals 3 damage to Llanowar Elves (78)."}
+{"kind":"log","type":"ZONE_CHANGE","message":"Llanowar Elves (78) was put into Graveyard from Battlefield."}
+{"kind":"log","type":"ZONE_CHANGE","message":"Rancor (96) was put into Graveyard from Battlefield."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) triggered Rancor"}
+{"kind":"log","type":"STACK_RESOLVE","message":"When Rancor is put into a graveyard from the battlefield, return Rancor to its owner's hand. [Zone Changer: Rancor (96)]"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) assigned Monastery Swiftspear (4) to attack AI 2 (green-stompy)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) didn't block Monastery Swiftspear (4)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (4) deals 2 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 2 (green-stompy) 19 > 17"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, postcombat"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 5 (AI 2 (green-stompy))"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 2 (green-stompy) played Forest (114)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Attackers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Blockers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Combat Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, postcombat"}
+{"kind":"log","type":"MANA","message":"Forest (97) - {T}: Add {G}."}
+{"kind":"log","type":"MANA","message":"Forest (98) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Kalonian Tusker"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Kalonian Tusker - Creature 3 / 3"}
+{"kind":"log","type":"MANA","message":"Forest (114) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Rancor targeting [Kalonian Tusker (69)]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Rancor (93) -  Attach to Kalonian Tusker (69)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 6 (AI 1 (red-aggro))"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 1 (red-aggro) played Mountain (41)"}
+{"kind":"log","type":"MANA","message":"Mountain (27) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Monastery Swiftspear"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Monastery Swiftspear - Creature 1 / 2"}
+{"kind":"log","type":"MANA","message":"Mountain (32) - {T}: Add {R}."}
+{"kind":"log","type":"MANA","message":"Mountain (41) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Volcanic Hammer targeting [Kalonian Tusker (69)]"}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) triggered Monastery Swiftspear"}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) triggered Monastery Swiftspear"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.) [Card: Volcanic Hammer (55), Activator: AI 1 (red-aggro), SpellAbility: Volcanic Hammer deals 3 damage to any target.]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.) [Card: Volcanic Hammer (55), Activator: AI 1 (red-aggro), SpellAbility: Volcanic Hammer deals 3 damage to any target.]"}
+{"kind":"log","type":"DAMAGE","message":"Volcanic Hammer (55) deals 3 damage to Kalonian Tusker (69)."}
+{"kind":"log","type":"STACK_RESOLVE","message":"Volcanic Hammer (55) - Volcanic Hammer (55) deals 3 damage to Kalonian Tusker (69)."}
+{"kind":"log","type":"ZONE_CHANGE","message":"Kalonian Tusker (69) was put into Graveyard from Battlefield."}
+{"kind":"log","type":"ZONE_CHANGE","message":"Rancor (93) was put into Graveyard from Battlefield."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) triggered Rancor"}
+{"kind":"log","type":"STACK_RESOLVE","message":"When Rancor is put into a graveyard from the battlefield, return Rancor to its owner's hand. [Zone Changer: Rancor (93)]"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) assigned Monastery Swiftspear (4) and Monastery Swiftspear (3) to attack AI 2 (green-stompy)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) didn't block Monastery Swiftspear (4).\nAI 2 (green-stompy) didn't block Monastery Swiftspear (3)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (4) deals 2 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (3) deals 2 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 2 (green-stompy) 17 > 13"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, postcombat"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 7 (AI 2 (green-stompy))"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 2 (green-stompy) played Forest (115)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Attackers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Blockers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Combat Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, postcombat"}
+{"kind":"log","type":"MANA","message":"Forest (97) - {T}: Add {G}."}
+{"kind":"log","type":"MANA","message":"Forest (98) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Grizzly Bears"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Grizzly Bears - Creature 2 / 2"}
+{"kind":"log","type":"MANA","message":"Forest (114) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Rancor targeting [Grizzly Bears (61)]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Rancor (96) -  Attach to Grizzly Bears (61)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 8 (AI 1 (red-aggro))"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 1 (red-aggro) played Mountain (30)"}
+{"kind":"log","type":"MANA","message":"Mountain (27) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Raging Goblin"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Raging Goblin - Creature 1 / 1"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Attackers Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Blockers Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Combat Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, postcombat"}
+{"kind":"log","type":"MANA","message":"Mountain (32) - {T}: Add {R}."}
+{"kind":"log","type":"MANA","message":"Mountain (41) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Goblin Piker"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Goblin Piker - Creature 2 / 1"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 9 (AI 2 (green-stompy))"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, precombat"}
+{"kind":"log","type":"LAND","message":"AI 2 (green-stompy) played Forest (116)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Attackers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Blockers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Combat Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, postcombat"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 10 (AI 1 (red-aggro))"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, precombat"}
+{"kind":"log","type":"MANA","message":"Mountain (27) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Monastery Swiftspear"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Monastery Swiftspear - Creature 1 / 2"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) assigned Goblin Piker (19) to attack AI 2 (green-stompy)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) didn't block Goblin Piker (19)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Goblin Piker (19) deals 2 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 2 (green-stompy) 13 > 11"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, postcombat"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 11 (AI 2 (green-stompy))"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, precombat"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) assigned Grizzly Bears (61) to attack AI 1 (red-aggro)."}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) didn't block Grizzly Bears (61)."}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Grizzly Bears (61) deals 4 combat damage to AI 1 (red-aggro)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 1 (red-aggro) 17 > 13"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, postcombat"}
+{"kind":"log","type":"MANA","message":"Forest (97) - {T}: Add {G}."}
+{"kind":"log","type":"MANA","message":"Forest (98) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Elvish Warrior"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Elvish Warrior - Creature 2 / 3"}
+{"kind":"log","type":"MANA","message":"Forest (114) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Rancor targeting [Elvish Warrior (67)]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Rancor (93) -  Attach to Elvish Warrior (67)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 12 (AI 1 (red-aggro))"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, precombat"}
+{"kind":"log","type":"MANA","message":"Mountain (27) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Goblin Guide"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Goblin Guide - Creature 2 / 2"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Attackers Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Blockers Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Combat Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, postcombat"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 13 (AI 2 (green-stompy))"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, precombat"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) assigned Grizzly Bears (61) and Elvish Warrior (67) to attack AI 1 (red-aggro)."}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) assigned Goblin Piker (19) to block Grizzly Bears (61).\nAI 1 (red-aggro) didn't block Elvish Warrior (67)."}
+{"kind":"log","type":"MANA","message":"Forest (97) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Giant Growth targeting [Elvish Warrior (67)]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Giant Growth (73) - Elvish Warrior (67) gets +3/+3  until end of turn."}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Grizzly Bears (61) deals 3 combat damage to AI 1 (red-aggro)."}
+{"kind":"log","type":"DAMAGE","message":"Grizzly Bears (61) deals 1 damage to Goblin Piker (19)."}
+{"kind":"log","type":"DAMAGE","message":"Elvish Warrior (67) deals 7 combat damage to AI 1 (red-aggro)."}
+{"kind":"log","type":"DAMAGE","message":"Goblin Piker (19) deals 2 damage to Grizzly Bears (61)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 1 (red-aggro) 13 > 3"}
+{"kind":"log","type":"ZONE_CHANGE","message":"Grizzly Bears (61) was put into Graveyard from Battlefield."}
+{"kind":"log","type":"ZONE_CHANGE","message":"Goblin Piker (19) was put into Graveyard from Battlefield."}
+{"kind":"log","type":"ZONE_CHANGE","message":"Rancor (96) was put into Graveyard from Battlefield."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) triggered Rancor"}
+{"kind":"log","type":"STACK_RESOLVE","message":"When Rancor is put into a graveyard from the battlefield, return Rancor to its owner's hand. [Zone Changer: Rancor (96)]"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, postcombat"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 14 (AI 1 (red-aggro))"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, precombat"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) assigned Goblin Guide (9), Monastery Swiftspear (4), Monastery Swiftspear (3) and Raging Goblin (57) to attack AI 2 (green-stompy)."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) triggered Goblin Guide"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Whenever Goblin Guide attacks, defending player reveals the top card of their library. If it's a land card, that player puts it into their hand. [Attacker: Goblin Guide (9)]"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) didn't block Goblin Guide (9).\nAI 2 (green-stompy) didn't block Monastery Swiftspear (4).\nAI 2 (green-stompy) didn't block Monastery Swiftspear (3).\nAI 2 (green-stompy) didn't block Raging Goblin (57)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Goblin Guide (9) deals 2 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (4) deals 1 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (3) deals 1 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"DAMAGE","message":"Raging Goblin (57) deals 1 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 2 (green-stompy) 11 > 6"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, postcombat"}
+{"kind":"log","type":"MANA","message":"Mountain (27) - {T}: Add {R}."}
+{"kind":"log","type":"MANA","message":"Mountain (32) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Goblin Piker"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Goblin Piker - Creature 2 / 1"}
+{"kind":"log","type":"MANA","message":"Mountain (41) - {T}: Add {R}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) cast Lava Spike targeting [AI 2 (green-stompy)]"}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) triggered Monastery Swiftspear"}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) triggered Monastery Swiftspear"}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) triggered Monastery Swiftspear"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.) [Card: Lava Spike (14), Activator: AI 1 (red-aggro), SpellAbility: Lava Spike deals 3 damage to target player or planeswalker.]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.) [Card: Lava Spike (14), Activator: AI 1 (red-aggro), SpellAbility: Lava Spike deals 3 damage to target player or planeswalker.]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.) [Card: Lava Spike (14), Activator: AI 1 (red-aggro), SpellAbility: Lava Spike deals 3 damage to target player or planeswalker.]"}
+{"kind":"log","type":"DAMAGE","message":"Lava Spike (14) deals 3 non-combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 2 (green-stompy) 6 > 3"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Lava Spike (14) - Lava Spike (14) deals 3 damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 15 (AI 2 (green-stompy))"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, precombat"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Attackers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Declare Blockers Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Combat Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Main phase, postcombat"}
+{"kind":"log","type":"MANA","message":"Forest (97) - {T}: Add {G}."}
+{"kind":"log","type":"MANA","message":"Forest (98) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Grizzly Bears"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Grizzly Bears - Creature 2 / 2"}
+{"kind":"log","type":"MANA","message":"Forest (114) - {T}: Add {G}."}
+{"kind":"log","type":"STACK_ADD","message":"AI 2 (green-stompy) cast Rancor targeting [Grizzly Bears (63)]"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Rancor (96) -  Attach to Grizzly Bears (63)"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s End step"}
+{"kind":"log","type":"PHASE","message":"AI 2 (green-stompy)'s Cleanup step"}
+{"kind":"log","type":"TURN","message":"Turn 16 (AI 1 (red-aggro))"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Untap step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Upkeep step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Draw step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Main phase, precombat"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Beginning of Combat Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Attackers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 1 (red-aggro) assigned Goblin Guide (9), Goblin Piker (17), Monastery Swiftspear (4), Monastery Swiftspear (3), Raging Goblin (57) and Monastery Swiftspear (2) to attack AI 2 (green-stompy)."}
+{"kind":"log","type":"STACK_ADD","message":"AI 1 (red-aggro) triggered Goblin Guide"}
+{"kind":"log","type":"STACK_RESOLVE","message":"Whenever Goblin Guide attacks, defending player reveals the top card of their library. If it's a land card, that player puts it into their hand. [Attacker: Goblin Guide (9)]"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Declare Blockers Step"}
+{"kind":"log","type":"COMBAT","message":"AI 2 (green-stompy) assigned Grizzly Bears (63) to block Goblin Guide (9).\nAI 2 (green-stompy) assigned Elvish Warrior (67) to block Goblin Piker (17).\nAI 2 (green-stompy) didn't block Monastery Swiftspear (4).\nAI 2 (green-stompy) didn't block Monastery Swiftspear (3).\nAI 2 (green-stompy) didn't block Raging Goblin (57).\nAI 2 (green-stompy) didn't block Monastery Swiftspear (2)."}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s First Strike Damage Step"}
+{"kind":"log","type":"PHASE","message":"AI 1 (red-aggro)'s Combat Damage Step"}
+{"kind":"log","type":"DAMAGE","message":"Goblin Guide (9) deals 2 damage to Grizzly Bears (63)."}
+{"kind":"log","type":"DAMAGE","message":"Goblin Piker (17) deals 2 damage to Elvish Warrior (67)."}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (4) deals 1 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (3) deals 1 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"DAMAGE","message":"Raging Goblin (57) deals 1 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"DAMAGE","message":"Monastery Swiftspear (2) deals 1 combat damage to AI 2 (green-stompy)."}
+{"kind":"log","type":"DAMAGE","message":"Grizzly Bears (63) deals 4 damage to Goblin Guide (9)."}
+{"kind":"log","type":"DAMAGE","message":"Elvish Warrior (67) deals 4 damage to Goblin Piker (17)."}
+{"kind":"log","type":"LIFE","message":"Life: AI 2 (green-stompy) 3 > -1"}
+{"kind":"log","type":"PLAYER_CONTROL","message":"AI 1 (red-aggro) has restored control over themself"}
+{"kind":"log","type":"PLAYER_CONTROL","message":"AI 2 (green-stompy) has restored control over themself"}
+{"kind":"log","type":"GAME_OUTCOME","message":"Turn 8"}
+{"kind":"log","type":"GAME_OUTCOME","message":"AI 1 (red-aggro) has won because all opponents have lost"}
+{"kind":"log","type":"GAME_OUTCOME","message":"AI 2 (green-stompy) has lost because life total reached 0"}
+{"kind":"log","type":"MATCH_RESULTS","message":"AI 1 (red-aggro): 1 AI 2 (green-stompy): 0 "}
+{"kind":"result","winner":"AI 1 (red-aggro)","turn":16,"winCondition":"AllOpponentsLost","timedOut":false}
