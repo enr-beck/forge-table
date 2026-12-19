@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/red-aggro.txt?raw";
-import { sampleDecks } from "../decks/sampleDecks.ts";
+import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";
 
@@ -40,6 +40,9 @@ function SampleDeckSelect({ deck, onPick }: { deck: string; onPick: (text: strin
   );
 }
 
+/** Where the AI's deck comes from: the gateway's default, a random sample deck, or the player's text. */
+type AiDeckSource = "default" | "random" | "own";
+
 /** What the start page asks for: the room message plus the deck to send once the seat is ours. */
 export interface StartRequest {
   readonly message: Extract<ClientMessage, { type: "createRoom" | "joinRoom" }>;
@@ -71,7 +74,7 @@ export function StartScreen({
     onDraft(message);
   };
   const [deck, setDeck] = useState(storedDeck);
-  const [useAiDeck, setUseAiDeck] = useState(false);
+  const [aiDeckSource, setAiDeckSource] = useState<AiDeckSource>("default");
   const [aiDeck, setAiDeck] = useState("");
   const [code, setCode] = useState("");
 
@@ -79,6 +82,12 @@ export function StartScreen({
     writeStored("local", NAME_KEY, name);
     writeStored("local", DECK_KEY, deck);
     onStart({ message, deck, autoReady });
+  };
+
+  /** The random deck is drawn per game and not shown: the AI's deck stays a surprise. */
+  const chosenAiDeck = (): string | null => {
+    if (aiDeckSource === "random") return randomSampleDeck()?.text ?? null;
+    return aiDeckSource === "own" ? aiDeck : null;
   };
 
   return (
@@ -142,10 +151,18 @@ export function StartScreen({
       <section className="start__option">
         <h3>{t("start.ai")}</h3>
         <label className="field field--inline">
-          <input type="checkbox" checked={useAiDeck} onChange={(e) => setUseAiDeck(e.target.checked)} />
-          <span>{t("start.aiDeckToggle")}</span>
+          <span className="field__label">{t("start.aiDeckSource")}</span>
+          <select
+            className="input"
+            value={aiDeckSource}
+            onChange={(e) => setAiDeckSource(e.target.value as AiDeckSource)}
+          >
+            <option value="default">{t("start.aiDeckSource.default")}</option>
+            <option value="random">{t("start.aiDeckSource.random")}</option>
+            <option value="own">{t("start.aiDeckSource.own")}</option>
+          </select>
         </label>
-        {useAiDeck ? (
+        {aiDeckSource === "own" ? (
           <div className="field start__ai-deck">
             <label className="field__label" htmlFor={`${id}-ai-deck`}>
               {t("start.aiDeck")}
@@ -160,15 +177,13 @@ export function StartScreen({
             />
           </div>
         ) : (
-          <p className="muted">{t("start.aiDeckDefault")}</p>
+          <p className="muted">{t(aiDeckSource === "random" ? "start.aiDeckRandom" : "start.aiDeckDefault")}</p>
         )}
         <button
           type="button"
           className="button button--primary button--large"
           disabled={!connected}
-          onClick={() =>
-            start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: useAiDeck ? aiDeck : null }, true)
-          }
+          onClick={() => start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: chosenAiDeck() }, true)}
         >
           {t("start.play")}
         </button>

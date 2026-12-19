@@ -255,6 +255,9 @@
 .field__label {
   font-weight: 600;
 }
+.field--inline .field__label {
+  white-space: nowrap;
+}
 
 /* Notices */
 .notices {

@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Play vs AI: the AI can play a random sample deck, a new one every game
+
 ## [0.1.0] - 2026-12-19
 
 First release: play card games with your friends in the browser, using the Forge rules engine.

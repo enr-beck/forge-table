@@ -40,3 +40,11 @@ export function toSampleDecks(files: Readonly<Record<string, string>>): SampleDe
 export const sampleDecks: readonly SampleDeck[] = toSampleDecks(
   import.meta.glob<string>("../../../../decks/*.txt", { query: "?raw", import: "default", eager: true }),
 );
+
+/** One of the sample decks at random; undefined without any. Tests pass their own `random` (0 ≤ n < 1). */
+export function randomSampleDeck(
+  decks: readonly SampleDeck[] = sampleDecks,
+  random: () => number = Math.random,
+): SampleDeck | undefined {
+  return decks[Math.floor(random() * decks.length)];
+}

@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ClientMessage, SeatState, ServerMessage } from "@forge-table/protocol";
 import { App } from "./App.tsx";
 import type { SocketLike } from "./net/useGateway.ts";
+import { sampleDecks } from "./decks/sampleDecks.ts";
 import { DRAFT_TOKEN_KEY, TOKEN_KEY } from "./net/storage.ts";
 import { fixture, requestFixture } from "./test/fixtures.ts";
 
@@ -130,6 +131,25 @@ describe("App", () => {
     current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
     expect(current().last("setReady")).toEqual({ type: "setReady", ready: true });
     expect(localStorage.getItem("forge-table.deck")).toContain("4 Goblin Guide");
+  });
+
+  it("vs AI with a random deck: sends one of the sample decks without naming it", () => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const { current } = setup();
+    current().open();
+    fireEvent.change(screen.getByLabelText("Die KI spielt"), { target: { value: "random" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    random.mockRestore();
+    expect(current().last("createRoom")?.aiDeck).toBe(sampleDecks.at(-1)?.text);
+  });
+
+  it("vs AI with a chosen deck: sends the text from the AI deck field", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.change(screen.getByLabelText("Die KI spielt"), { target: { value: "own" } });
+    fireEvent.change(screen.getByLabelText("KI-Deck (Textliste)"), { target: { value: "60 Island" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    expect(current().last("createRoom")?.aiDeck).toBe("60 Island");
   });
 
   it("plays through: state → request → reply → gameOver → new game leaves the room", () => {
