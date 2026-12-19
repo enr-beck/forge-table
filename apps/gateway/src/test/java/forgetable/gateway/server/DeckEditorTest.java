@@ -134,6 +134,24 @@ class DeckEditorTest {
     }
 
     @Test
+    void legalFormatsAgreeWithTheEditorCheck() {
+        String bolts = "4 Lightning Bolt\n56 Mountain\nSideboard\n2 Pyroblast";
+        List<String> legal = DeckCheck.legalFormats(bolts);
+        // Pyroblast is not in Modern's sets: the sideboard counts as well.
+        assertTrue(legal.containsAll(List.of("Pauper", "Legacy", "Vintage")), legal.toString());
+        assertFalse(legal.contains("Modern"), legal.toString());
+        assertTrue(DeckCheck.legalFormats("4 Lightning Bolt\n56 Mountain").contains("Modern"));
+        for (String format : DeckFormats.names()) {
+            assertEquals(DeckCheck.check(1, bolts, format).legal(), legal.contains(format), format + " " + legal);
+        }
+        assertTrue(DeckCheck.legalFormats("1 Black Lotus\n59 Mountain").contains("Vintage"));
+        assertFalse(DeckCheck.legalFormats("1 Black Lotus\n59 Mountain").contains("Legacy"));
+        assertEquals(List.of(), DeckCheck.legalFormats("4 Lightning Bolt\n20 Mountain"));
+        assertEquals(List.of(), DeckCheck.legalFormats("4 Lightnig Bolt\n56 Mountain"));
+        assertEquals(List.of(), DeckCheck.legalFormats("4 Lightning Bolt\n0 Mountain"));
+    }
+
+    @Test
     void sessionAnswersWithoutARoom() {
         GatewaySettings settings = new GatewaySettings(
                 List.of(),
@@ -165,6 +183,17 @@ class DeckEditorTest {
         assertEquals(
                 List.of("Lightnig Bolt"),
                 browser.last(ServerMessage.DeckCheck.class).unknownCards());
+
+        session.onMessage(new ClientMessage.CheckDeckFormats(List.of(
+                new ClientMessage.DeckToCheck("a", "4 Lightning Bolt\n56 Mountain"),
+                new ClientMessage.DeckToCheck("b", "1 Lightnig Bolt"))));
+        List<ServerMessage.LegalFormats> legality =
+                browser.last(ServerMessage.DeckLegality.class).decks();
+        assertEquals(
+                List.of("a", "b"),
+                legality.stream().map(ServerMessage.LegalFormats::id).toList());
+        assertTrue(legality.get(0).formats().contains("Modern"), legality.toString());
+        assertEquals(List.of(), legality.get(1).formats());
 
         session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format"));
         assertEquals("unknown_format", browser.lastErrorCode());

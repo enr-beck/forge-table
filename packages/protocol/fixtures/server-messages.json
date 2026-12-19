@@ -1568,5 +1568,22 @@
       "Lightnig Bolt"
     ],
     "problems": []
+  },
+  {
+    "type": "deckLegality",
+    "decks": [
+      {
+        "id": "deck-1",
+        "formats": [
+          "Modern",
+          "Legacy",
+          "Vintage"
+        ]
+      },
+      {
+        "id": "deck-2",
+        "formats": []
+      }
+    ]
   }
 ]

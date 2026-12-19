@@ -682,6 +682,13 @@ export const serverMessages: readonly ServerMessage[] = [
     unknownCards: ["Lightnig Bolt"],
     problems: [],
   },
+  {
+    type: "deckLegality",
+    decks: [
+      { id: "deck-1", formats: ["Modern", "Legacy", "Vintage"] },
+      { id: "deck-2", formats: [] },
+    ],
+  },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
@@ -741,4 +748,11 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "getDeckFormats" },
   { type: "checkDeck", checkId: 3, deck: "4 Lightning Bolt\n20 Mountain", format: "Modern" },
   { type: "checkDeck", checkId: 4, deck: "1 Lightnig Bolt", format: null },
+  {
+    type: "checkDeckFormats",
+    decks: [
+      { id: "deck-1", deck: "4 Lightning Bolt\n56 Mountain" },
+      { id: "deck-2", deck: "1 Lightnig Bolt" },
+    ],
+  },
 ];

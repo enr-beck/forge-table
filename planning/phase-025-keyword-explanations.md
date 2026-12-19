@@ -15,7 +15,7 @@ Out of scope: draft, deck building and draft replay (their cards are not game ca
 - **Layout** (owner, 2026-12-19): a column beside the image on the side towards the middle of the screen, top-aligned with the preview.
 - **Which keywords:** all of Forge's current keywords of the shown face except those without a title (Forge's internal `UNDEFINED` keywords); the same title and text are listed once. Keywords without a reminder text show only the title.
 - **Piles:** two otherwise identical permanents with different keywords (one granted flying) are no longer drawn as one pile.
-- **Protocol:** version 24: new `KeywordState { title, reminder }`, new field `CardState.keywords` (empty when hidden). `HiddenInfoTest` checks that hidden cards carry none.
+- **Protocol:** version 25: new `KeywordState { title, reminder }`, new field `CardState.keywords` (empty when hidden). `HiddenInfoTest` checks that hidden cards carry none.
 
 ## Work packages
 - [x] Gateway: `ViewProjector.keywords` (translation only) + JUnit test
@@ -32,7 +32,7 @@ Out of scope: draft, deck building and draft replay (their cards are not game ca
 - 2026-12-19: CI green (run 50449322365; the gateway job passed on rerun after one unrelated `RoomGameTest` failure, now in the backlog).
 
 - 2026-12-19: Merged main; renumbered from phase 023 to 025 (023 = choice search on main, 024 = deck format filter in PR 11). Protocol stays 24 until merge.
+- 2026-12-19: Merged main again after PR 11 (phase 024, protocol 24); protocol now 25.
 
 ## Open items
-- Protocol number may need renumbering before merge (parallel phases).
 - Optional: renew `stack-and-preview.jpg` with a card that has keywords, so the README shows the list (needs Scryfall images, owner's machine).

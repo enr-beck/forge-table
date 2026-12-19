@@ -32,6 +32,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.SearchCards.class, name = "searchCards"),
     @JsonSubTypes.Type(value = ClientMessage.GetDeckFormats.class, name = "getDeckFormats"),
     @JsonSubTypes.Type(value = ClientMessage.CheckDeck.class, name = "checkDeck"),
+    @JsonSubTypes.Type(value = ClientMessage.CheckDeckFormats.class, name = "checkDeckFormats"),
 })
 public sealed interface ClientMessage {
 
@@ -103,4 +104,12 @@ public sealed interface ClientMessage {
 
     /** deck = plain text list as in SetDeck; format null = only check the card names. Answered with DeckCheck. */
     record CheckDeck(int checkId, String deck, String format) implements ClientMessage {}
+
+    // ------------------------------------------------------------------ deck list format filter (phase 024)
+
+    /** id = the client's own deck id, sent back unchanged; deck = plain text list as in SetDeck. */
+    record DeckToCheck(String id, String deck) {}
+
+    /** Asks in which formats each deck is legal. Answered with DeckLegality. */
+    record CheckDeckFormats(List<DeckToCheck> decks) implements ClientMessage {}
 }
