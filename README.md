@@ -1,5 +1,7 @@
 # forge-table
 
+[![CI](https://github.com/enr-beck/forge-table/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/enr-beck/forge-table/actions/workflows/ci.yml)
+
 Play card games with your friends in the browser, using the open-source [Forge](https://github.com/Card-Forge/forge) rules engine. One of you runs it, the others just open a link.
 
 forge-table is meant for private groups of friends, not as a public service.
