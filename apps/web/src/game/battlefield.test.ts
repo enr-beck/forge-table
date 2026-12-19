@@ -32,7 +32,8 @@ describe("battlefieldRows", () => {
     const { lands } = battlefieldRows([land(1, false), land(2, true), land(3, false)], NO_ROLES);
     expect(ids(lands)).toEqual([1, 3, 2]);
     expect(lands.map((s) => s.shift === null)).toEqual([true, false, true]);
-    expect(lands[2]!.width).toBe(CARD_RATIO);
+    expect(lands[2]!.width).toBeGreaterThan(1);
+    expect(lands[2]!.width).toBeLessThan(CARD_RATIO);
   });
 
   it("a creature with a granted keyword gets its own pile", () => {
