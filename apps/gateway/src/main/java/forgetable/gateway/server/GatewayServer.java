@@ -63,7 +63,7 @@ public final class GatewayServer {
             }
         });
         if (images != null) {
-            app.get("/img/{id}", ctx -> serveImage(ctx, images.cache(), ctx.pathParam("id")));
+            app.get("/img/{id}", ctx -> serveImage(ctx, images, ctx.pathParam("id"), ctx.queryParam("art")));
         }
         app.ws("/ws", ws -> {
             ws.onConnect(ctx -> {
@@ -117,16 +117,25 @@ public final class GatewayServer {
      * GET /img/{id}: a card image from the gateway's cache (downloaded from Scryfall on a miss).
      * Only ids the gateway handed out in a game state, or already has on disk, are served; anything
      * else is a 404. An id always means the same image, so browsers may keep it for a year.
+     * With ?art=standard it is the image of a regular printing of the same card (client setting
+     * "Standard card art"); see {@link forgetable.gateway.images.StandardArt}.
      */
-    static void serveImage(Context ctx, ImageCache cache, String id) throws InterruptedException {
-        ImageCache.Image image = cache.get(id);
+    static void serveImage(Context ctx, CardImages images, String id, String art) throws InterruptedException {
+        boolean sure = true;
+        if ("standard".equals(art)) {
+            String standardId = images.registry().standardIdFor(id);
+            // Unknown since a restart: the card itself for now, but not cached as if it were the standard art.
+            sure = standardId != null;
+            id = sure ? standardId : id;
+        }
+        ImageCache.Image image = images.cache().get(id);
         if (image == null) {
             ctx.status(404);
             ctx.header("Cache-Control", "no-store"); // may work later (network back, retry time passed)
             ctx.result("No image");
             return;
         }
-        ctx.header("Cache-Control", "public, max-age=31536000, immutable");
+        ctx.header("Cache-Control", sure ? "public, max-age=31536000, immutable" : "no-store");
         ctx.contentType(image.contentType());
         ctx.result(image.bytes());
     }

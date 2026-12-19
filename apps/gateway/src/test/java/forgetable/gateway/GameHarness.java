@@ -10,6 +10,7 @@ import forgetable.gateway.images.ImageDownloader;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.images.MinIntervalLimiter;
 import forgetable.gateway.images.ScryfallUrls;
+import forgetable.gateway.images.StandardArt;
 import forgetable.gateway.server.GatewayServer;
 import forgetable.gateway.server.GatewaySettings;
 import java.io.IOException;
@@ -75,7 +76,7 @@ final class GameHarness {
      * touches the network: tests and CI must not depend on Scryfall. Shared so tests can look up
      * which URL an imageKey in a transcript stands for.
      */
-    static final ImageRegistry IMAGES = new ImageRegistry(ScryfallUrls::forForgeKey);
+    static final ImageRegistry IMAGES = new ImageRegistry(ScryfallUrls::forForgeKey, StandardArt::keyFor);
 
     static GatewayServer startServer(GatewaySettings settings) {
         ForgeBootstrap.init(Config.forgeAssetsDir());

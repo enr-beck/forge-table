@@ -14,7 +14,7 @@ public record CardImages(ImageRegistry registry, ImageCache cache) {
         if (!Config.imagesEnabled()) {
             return null;
         }
-        ImageRegistry registry = new ImageRegistry(ScryfallUrls::forForgeKey);
+        ImageRegistry registry = new ImageRegistry(ScryfallUrls::forForgeKey, StandardArt::keyFor);
         ImageCache cache = new ImageCache(
                 Config.imageCacheDir(),
                 registry,

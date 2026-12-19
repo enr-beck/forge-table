@@ -21,6 +21,9 @@ import org.junit.jupiter.api.io.TempDir;
 class ImageRouteTest {
 
     private static final String KEY = "c:Grizzly Bears|M10|1";
+    private static final String PROMO = "c:Grizzly Bears|PRM|1";
+    private static final String KEY_URL = "https://api.scryfall.com/cards/m10/189/en";
+    private static final String PROMO_URL = "https://api.scryfall.com/cards/prm/1/en";
 
     @TempDir
     Path dir;
@@ -28,8 +31,8 @@ class ImageRouteTest {
     private GatewayServer server;
     private int port;
     private final ImageCacheTest.FakeDownloader fake = new ImageCacheTest.FakeDownloader();
-    private final ImageRegistry registry =
-            new ImageRegistry(k -> k.equals(KEY) ? "https://api.scryfall.com/cards/m10/189/en" : null);
+    private final ImageRegistry registry = new ImageRegistry(
+            k -> k.equals(KEY) ? KEY_URL : k.equals(PROMO) ? PROMO_URL : null, k -> k.equals(PROMO) ? KEY : k);
 
     @BeforeEach
     void start() {
@@ -77,9 +80,25 @@ class ImageRouteTest {
     }
 
     @Test
+    void standardArtServesTheRegularPrinting() throws Exception {
+        String promo = registry.idFor(PROMO);
+        HttpResponse<byte[]> res = get("/img/" + promo + "?art=standard");
+        assertEquals(200, res.statusCode());
+        assertTrue(res.headers().firstValue("Cache-Control").orElse("").contains("immutable"));
+        assertEquals(List.of(KEY_URL), fake.urls, "the regular printing is fetched, not the promo");
+
+        assertEquals(200, get("/img/" + promo).statusCode());
+        assertEquals(List.of(KEY_URL, PROMO_URL), fake.urls, "without ?art the promo itself");
+    }
+
+    @Test
     void unknownOrMaliciousIdsAreRefused() throws Exception {
         for (String path : new String[] {
-            "/img/" + ImageRegistry.idOf("c:Other|M10|1"), "/img/nothex", "/img/https:%2F%2Fexample.org%2Fx.jpg"
+            "/img/" + ImageRegistry.idOf("c:Other|M10|1"),
+            "/img/" + ImageRegistry.idOf("c:Other|M10|1") + "?art=standard",
+            "/img/nothex",
+            "/img/nothex?art=standard",
+            "/img/https:%2F%2Fexample.org%2Fx.jpg"
         }) {
             assertEquals(404, get(path).statusCode(), path);
         }

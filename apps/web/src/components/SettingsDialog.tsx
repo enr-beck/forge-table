@@ -46,6 +46,8 @@ export function SettingsDialog({
   onAuto,
   cardImages,
   onCardImages,
+  standardArt,
+  onStandardArt,
   backgrounds,
   previewColors,
   onBackgrounds,
@@ -65,6 +67,8 @@ export function SettingsDialog({
   onAuto: (name: keyof AutoSettings, on: boolean) => void;
   cardImages: boolean;
   onCardImages: (on: boolean) => void;
+  standardArt: boolean;
+  onStandardArt: (on: boolean) => void;
   backgrounds: BackgroundLook;
   /** Colours of the small pictures of the backgrounds. */
   previewColors: string;
@@ -136,6 +140,12 @@ export function SettingsDialog({
             hint={t("settings.cardImagesHint")}
             on={cardImages}
             onChange={onCardImages}
+          />
+          <Switch
+            label={t("settings.standardArt")}
+            hint={t("settings.standardArtHint")}
+            on={standardArt}
+            onChange={onStandardArt}
           />
           <div className="settings__item">
             <BackgroundPicker value={backgrounds} colors={previewColors} onChange={onBackgrounds} />

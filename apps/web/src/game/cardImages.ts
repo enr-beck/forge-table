@@ -19,6 +19,21 @@ export function saveCardImagesSetting(on: boolean): void {
 }
 
 /**
+ * localStorage key of the "Standard card art" setting ("on" / "off"; missing = off). On: the gateway shows
+ * a regular printing of each card instead of Secret Lair, promo or showcase versions (which printing that
+ * is, Forge decides). Only the picture changes, not the card.
+ */
+export const STANDARD_ART_KEY = "forge-table.standardArt";
+
+export function loadStandardArtSetting(): boolean {
+  return readStored("local", STANDARD_ART_KEY) === "on";
+}
+
+export function saveStandardArtSetting(on: boolean): void {
+  writeStored("local", STANDARD_ART_KEY, on ? "on" : "off");
+}
+
+/**
  * http(s) origin of the gateway, derived from its WebSocket URL (ws → http, wss → https), so images come
  * from the same server as the game – the page's own origin by default, the Vite proxy in development.
  */
@@ -34,13 +49,16 @@ export function imageBaseUrl(gatewayUrl: string): string {
 
 const BASE = imageBaseUrl(config.gatewayUrl);
 
-/** URL of an image id from the gateway. */
-export function imageUrl(imageKey: string): string {
-  return `${BASE}/img/${encodeURIComponent(imageKey)}`;
+/** URL of an image id from the gateway; standardArt asks for a regular printing of the same card. */
+export function imageUrl(imageKey: string, standardArt = false): string {
+  return `${BASE}/img/${encodeURIComponent(imageKey)}${standardArt ? "?art=standard" : ""}`;
 }
 
 /** Image URL of a card, or null to draw a text card (hidden, face down, or no image known). */
-export function cardImageUrl(card: Pick<CardState, "hidden" | "faceDown" | "imageKey">): string | null {
+export function cardImageUrl(
+  card: Pick<CardState, "hidden" | "faceDown" | "imageKey">,
+  standardArt = false,
+): string | null {
   if (card.hidden || card.faceDown || !card.imageKey) return null;
-  return imageUrl(card.imageKey);
+  return imageUrl(card.imageKey, standardArt);
 }

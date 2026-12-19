@@ -243,7 +243,7 @@ function PileTop({ card }: { card: CardState | undefined }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (!card) return null;
   if (card.hidden || card.faceDown) return <CardBack />;
-  const url = images.enabled ? cardImageUrl(card) : null;
+  const url = images.enabled ? cardImageUrl(card, images.standardArt) : null;
   if (url === null || url === failedUrl) return <span className="zone-pile__name">{card.name}</span>;
   return <img className="zone-pile__image" src={url} alt="" onError={() => setFailedUrl(url)} />;
 }

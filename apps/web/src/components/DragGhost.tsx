@@ -25,7 +25,7 @@ export function DragGhost({ card }: { card: CardState }) {
   if (pointer === null) return null;
 
   const showBack = card.hidden || (images.enabled && card.faceDown);
-  const url = images.enabled && !showBack ? cardImageUrl(card) : null;
+  const url = images.enabled && !showBack ? cardImageUrl(card, images.standardArt) : null;
   const toLeft = pointer.x > window.innerWidth * 0.8;
   const toTop = pointer.y > window.innerHeight * 0.7;
   return (
