@@ -11,7 +11,7 @@ forge-table is meant for private groups of friends, not as a public service.
 | | |
 |---|---|
 | ![The stack at the left, a card shown large](docs/images/stack-and-preview.jpg) The stack, and any card shown large | ![First pick of a draft](docs/images/draft.jpg) Draft with friends and AI players |
-| ![Deck builder after the draft](docs/images/deck-builder.jpg) Build your deck from your picks | ![The same table with text cards](docs/images/text-cards.jpg) Works without card images too |
+| ![Deck builder after the draft](docs/images/deck-builder.jpg) Build your deck from your picks | ![A table with text cards](docs/images/text-cards.jpg) Works without card images too |
 
 ## Features
 
