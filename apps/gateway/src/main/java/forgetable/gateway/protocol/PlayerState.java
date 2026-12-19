@@ -15,5 +15,6 @@ public record PlayerState(
         List<CardState> graveyard,
         List<CardState> exile,
         List<CardState> command,
-        Map<String, Integer> manaPool) {
+        Map<String, Integer> manaPool,
+        String colors) {
 }

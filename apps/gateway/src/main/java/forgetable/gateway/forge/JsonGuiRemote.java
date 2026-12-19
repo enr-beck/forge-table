@@ -69,10 +69,13 @@ public final class JsonGuiRemote implements IRemote {
         this.images = images;
     }
 
-    /** Must be called once, right after {@code new ProtocolGuiGame(remote)}. */
-    public void attach(ProtocolGuiGame gui) {
+    /**
+     * Must be called once, right after {@code new ProtocolGuiGame(remote)}.
+     * deckColors: colours of this player's own deck (CardColors.ofDeck), sent to this player only.
+     */
+    public void attach(ProtocolGuiGame gui, String deckColors) {
         this.gui = gui;
-        this.projector = new ViewProjector(gui, images);
+        this.projector = new ViewProjector(gui, images, deckColors);
         this.mapper = new RequestMapper(projector);
     }
 

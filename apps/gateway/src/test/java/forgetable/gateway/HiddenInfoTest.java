@@ -54,6 +54,50 @@ class HiddenInfoTest {
         }
     }
 
+    /**
+     * Phase 011: your own deck colours are there from the start; the opponent's only once one of their
+     * cards was visible to you (Bot: red-aggro, AI: green-stompy).
+     */
+    @Test
+    void opponentColorsOnlyFromCardsSeen() throws Exception {
+        GameHarness.Transcript t = GameHarness.playVsAi();
+        boolean cardSeen = false;
+        String last = "";
+        for (JsonNode message : t.ofType("state")) {
+            JsonNode state = message.path("state");
+            int you = state.path("youId").asInt();
+            for (JsonNode player : state.path("players")) {
+                if (player.path("id").asInt() == you) {
+                    assertEquals("R", player.path("colors").asText(), "own deck colours");
+                    continue;
+                }
+                int opponent = player.path("id").asInt();
+                cardSeen |= showsCardOf(state, opponent);
+                last = player.path("colors").asText();
+                assertTrue(cardSeen || last.isEmpty(), "opponent colours leaked before any card was seen: " + last);
+            }
+        }
+        assertEquals("G", last, "colours shown by the AI's cards");
+    }
+
+    private static boolean showsCardOf(JsonNode state, int playerId) {
+        for (JsonNode item : state.path("stack")) {
+            if (item.path("controllerId").asInt() == playerId) {
+                return true;
+            }
+        }
+        for (JsonNode player : state.path("players")) {
+            for (String zone : new String[] {"hand", "battlefield", "graveyard", "exile", "command"}) {
+                for (JsonNode card : player.path(zone)) {
+                    if (card.path("ownerId").asInt() == playerId && !card.path("hidden").asBoolean()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private static void collectImageKeys(JsonNode node, List<String> out) {
         if (node.isObject()) {
             JsonNode key = node.path("imageKey");

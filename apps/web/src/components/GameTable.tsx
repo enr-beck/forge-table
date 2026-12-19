@@ -7,6 +7,7 @@ import { ArrowLayer } from "./ArrowLayer.tsx";
 import { seats } from "../game/display.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PlayerArea } from "./PlayerArea.tsx";
+import { TableBackground } from "./TableBackground.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
 import { PhaseStopsPanel } from "./PhaseStopsPanel.tsx";
@@ -24,6 +25,7 @@ export function GameTable({
   prompt,
   buttons,
   selection = null,
+  backgrounds = true,
   onAction,
   onConcede,
 }: {
@@ -31,6 +33,8 @@ export function GameTable({
   prompt: PromptState | null;
   buttons: ButtonsState | null;
   selection?: SelectionState | null;
+  /** Setting "Backgrounds": landscapes in the players' deck colours. */
+  backgrounds?: boolean;
   onAction: (action: ClientAction) => void;
   onConcede: () => void;
 }) {
@@ -94,6 +98,8 @@ export function GameTable({
 
   return (
     <div className="table" ref={setTableElement}>
+      {opponent && <TableBackground side="opponent" colors={opponent.colors} enabled={backgrounds} />}
+      {me && <TableBackground side="you" colors={me.colors} enabled={backgrounds} />}
       {opponent && (
         <PlayerArea
           player={opponent}

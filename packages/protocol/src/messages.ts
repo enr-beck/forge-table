@@ -87,6 +87,11 @@ export interface PlayerState {
   readonly exile: readonly CardState[];
   readonly command: readonly CardState[];
   readonly manaPool: Readonly<Record<ManaColor, number>>;
+  /**
+   * Deck colours as letters in WUBRG order, for the table background only. You: your whole deck ("" = colourless).
+   * Others: only the colours of their cards this player has been able to see so far ("" = none yet).
+   */
+  readonly colors: string;
 }
 
 export interface StackItemState {

@@ -5,9 +5,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.google.common.collect.Multiset;
 
+import forge.card.ColorSet;
 import forge.card.MagicColor;
 import forge.game.GameEntityView;
 import forge.game.GameView;
@@ -48,13 +50,19 @@ public final class ViewProjector {
     /** Null = card images switched off (FT_IMAGES_ENABLED=false): every imageKey is null. */
     private final ImageRegistry images;
 
-    public ViewProjector(AbstractGuiGame gui) {
-        this(gui, null);
-    }
+    /** Colours of this player's own deck. */
+    private final String deckColors;
+    /**
+     * Player id -> colours (Forge's bit mask) of that player's cards this player has seen during the game.
+     * The other players' deck colours are hidden information, so only these are sent.
+     * ConcurrentHashMap: snapshots are made on Forge's threads and, after a reconnect, on the connection's.
+     */
+    private final Map<Integer, Integer> seenColors = new ConcurrentHashMap<>();
 
-    public ViewProjector(AbstractGuiGame gui, ImageRegistry images) {
+    public ViewProjector(AbstractGuiGame gui, ImageRegistry images, String deckColors) {
         this.gui = gui;
         this.images = images;
+        this.deckColors = deckColors;
     }
 
     /** The player this projector works for (null before the game is wired up). */
@@ -68,15 +76,16 @@ public final class ViewProjector {
         if (game == null) {
             return new GameState(id(you), 0, null, null, List.of(), List.of(), null, false);
         }
-        List<PlayerState> players = new ArrayList<>();
-        for (PlayerView p : game.getPlayers()) {
-            players.add(player(p));
-        }
         List<StackItemState> stack = new ArrayList<>();
         if (game.getStack() != null) {
             for (StackItemView item : game.getStack()) {
                 stack.add(stackItem(item));
             }
+        }
+        // After the stack: a spell there already shows its colours (seenColors).
+        List<PlayerState> players = new ArrayList<>();
+        for (PlayerView p : game.getPlayers()) {
+            players.add(player(p));
         }
         return new GameState(
                 id(you),
@@ -109,7 +118,24 @@ public final class ViewProjector {
                 cards(p.getCards(ZoneType.Graveyard)),
                 cards(p.getCards(ZoneType.Exile)),
                 cards(p.getCards(ZoneType.Command)),
-                mana);
+                mana,
+                colors(p)); // last: the zones above have just been noted in seenColors
+    }
+
+    /** Own deck: all colours. Other players: only what their visible cards have shown so far. */
+    private String colors(PlayerView p) {
+        PlayerView you = you();
+        if (you != null && you.getId() == p.getId()) {
+            return deckColors;
+        }
+        return CardColors.letters(ColorSet.fromMask(seenColors.getOrDefault(p.getId(), 0)));
+    }
+
+    /** Remembers the colours of a card this player may see, for its owner. */
+    private void noteColors(CardView c) {
+        if (c != null && c.getOwner() != null && gui.mayView(c)) {
+            seenColors.merge(c.getOwner().getId(), CardColors.shownBy(c), (a, b) -> a | b);
+        }
     }
 
     /** All cards of a public zone; each one still goes through mayView. */
@@ -145,6 +171,7 @@ public final class ViewProjector {
                     null, null, null, null, null, null, null, null, null,
                     c.isTapped(), c.isFaceDown(), false, false, 0, null, Map.of());
         }
+        noteColors(c);
         CardStateView s = c.getCurrentState();
         boolean creature = s.getType() != null && s.getType().isCreature();
         // Forge fills Loyalty with "0" for every permanent on the battlefield; only planeswalkers have one.
@@ -189,6 +216,7 @@ public final class ViewProjector {
     }
 
     private StackItemState stackItem(StackItemView item) {
+        noteColors(item.getSourceCard());
         return new StackItemState(item.getId(), item.getText(),
                 item.getSourceCard() == null ? null : item.getSourceCard().getId(),
                 imageKey(item.getSourceCard()),

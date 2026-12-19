@@ -120,6 +120,7 @@ const state: GameState = {
       exile: [],
       command: [],
       manaPool: { W: 0, U: 0, B: 0, R: 1, G: 0, C: 0 },
+      colors: "UR",
     },
     {
       id: 2,
@@ -134,6 +135,7 @@ const state: GameState = {
       exile: [],
       command: [],
       manaPool: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 },
+      colors: "G",
     },
   ],
   stack: [

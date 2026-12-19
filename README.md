@@ -116,6 +116,11 @@ Card images:
 - Hover over a card (or focus it with the keyboard) to see it large; cards without an action of their own (e.g. in a dialog) also open the preview on click.
 - **Card images** in the header switches images off and back on; the browser remembers the choice. The gateway can switch them off for everybody with `FT_IMAGES_ENABLED=false`.
 
+Backgrounds:
+- Each half of the table shows landscapes in its player's deck colours: plains, island, swamp, mountain, forest, side by side for several colours.
+- The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
+- **Backgrounds** in the header switches them off and back on; the browser remembers the choice.
+
 What the colours mean (all of it comes from Forge; the client only shows it):
 - **Green frame:** a card you can play or use right now. While paying mana: the mana sources you can tap; **light green** = what *Auto* would tap.
 - **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).

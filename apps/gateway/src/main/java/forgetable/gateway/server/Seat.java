@@ -22,6 +22,7 @@ import forge.gui.FThreads;
 import forge.interfaces.IGameController;
 import forge.player.PlayerControllerHuman;
 import forgetable.gateway.forge.InputGate;
+import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.forge.JsonGuiRemote;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ClientAction;
@@ -111,7 +112,7 @@ final class Seat {
                 inputGate.awaitInput(done);
             }
         };
-        remote.attach(gui);
+        remote.attach(gui, CardColors.ofDeck(deck));
         actions = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "seat-actions-" + room.code + "-" + index);
             t.setDaemon(true); // a daemon thread does not keep the JVM alive

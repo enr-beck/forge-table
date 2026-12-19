@@ -145,6 +145,8 @@
   "settings.autoPayHint": "Forge wählt das Mana für deine Zauber und Fähigkeiten und zahlt sofort. Aus: Du wirst jedes Mal gefragt. Freiwillige Kosten (z. B. Echo, „es sei denn, du zahlst“) und phyrexianisches Mana werden immer abgefragt.",
   "settings.cardImages": "Kartenbilder",
   "settings.cardImagesHint": "Kartenbilder anzeigen (von Scryfall, über das Gateway). Aus: Karten als Text.",
+  "settings.backgrounds": "Hintergründe",
+  "settings.backgroundsHint": "Landschaften in den Deckfarben hinter beiden Spielfeldhälften. Beim Gegner erscheinen nur Farben, die er schon gezeigt hat.",
   "preview.label": "Kartenvorschau",
   "start.draft": "Booster-Draft",
   "start.draftHint": "Booster öffnen, Karten picken, Deck bauen, spielen – mit Freunden und KI-Draftern. Gleicher Seed, gleiche Booster.",

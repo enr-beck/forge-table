@@ -14,6 +14,7 @@ import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
 import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
 import { CardImagesProvider, CardImagesToggle } from "./components/CardImages.tsx";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
+import { loadBackgroundsSetting, saveBackgroundsSetting } from "./game/backgrounds.ts";
 import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
 
 /** Gateway errors after which this tab's seat is gone, so its token is useless. */
@@ -58,6 +59,11 @@ function Shell({
 }) {
   const t = useT();
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [backgrounds, setBackgrounds] = useState(loadBackgroundsSetting);
+  const changeBackgrounds = (on: boolean) => {
+    saveBackgroundsSetting(on);
+    setBackgrounds(on);
+  };
   const [confirmConcede, setConfirmConcede] = useState(false);
   // The start page's choice, kept until the seat is ours and the deck has been sent.
   const pending = useRef<StartRequest | null>(null);
@@ -154,6 +160,7 @@ function Shell({
           </p>
         ))}
         <GameTable
+          backgrounds={backgrounds}
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
@@ -211,6 +218,10 @@ function Shell({
           {t(`conn.${state.connection}`)}
         </span>
         <CardImagesToggle enabled={cardImages} onChange={onCardImages} />
+        <label className="setting" title={t("settings.backgroundsHint")}>
+          <input type="checkbox" checked={backgrounds} onChange={(e) => changeBackgrounds(e.target.checked)} />
+          <span>{t("settings.backgrounds")}</span>
+        </label>
         <label className="lang">
           <span className="lang__label">{t("lang.label")}</span>
           <select value={locale} onChange={(e) => onLocale(e.target.value === "de" ? "de" : "en")}>

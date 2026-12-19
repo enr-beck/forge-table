@@ -99,7 +99,7 @@
 
 /* A player's half (PlayerArea): two card rows and the outer edge; the opponent's half is mirrored */
 .player-area { min-height: 0; display: flex; flex-direction: column; }
-.player-area--opponent { flex-direction: column-reverse; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.player-area--opponent { flex-direction: column-reverse; }
 .player-area__edge { flex: none; display: flex; align-items: flex-end; gap: 0.8rem; height: 8.6rem; }
 .player-area--opponent .player-area__edge { align-items: flex-start; justify-content: space-between; height: 5.2rem; padding: 0.3rem 0.3rem 0 0; }
 .player-area__info { flex: none; width: 14rem; display: flex; flex-direction: column; gap: 0.4rem; padding-bottom: 0.3rem; }
@@ -154,6 +154,36 @@
 .battlefield--drop-target { border-color: var(--color-mark-actionable); }
 .battlefield--drop-hover { background-color: var(--color-drop-hover); }
 .card--drop-hover, .avatar--drop-hover { outline: 3px dashed var(--color-mark-actionable); outline-offset: 2px; }
+
+/* Table backgrounds (TableBackground): behind everything in the table, same grid cells as the player areas.
+   "isolation" keeps their negative z-index inside the table. */
+.table { isolation: isolate; }
+.table-bg { z-index: -1; position: relative; min-height: 0; overflow: hidden; pointer-events: none; }
+.table-bg--opponent { grid-area: opponent; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.table-bg--you { grid-area: you; }
+/* Darker towards the outer edge, where names, zones and hands are. */
+.table-bg[data-colors]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--color-scene-shade), var(--color-scene-shade-strong)); }
+.table-bg--opponent[data-colors]::after { background: linear-gradient(to top, var(--color-scene-shade), var(--color-scene-shade-strong)); }
+.scene { --fade-l: 0%; --fade-r: 0%; position: absolute; top: 0; height: 100%; background: linear-gradient(to bottom, var(--scene-sky-top), var(--scene-sky-low) 75%); mask-image: linear-gradient(to right, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent); animation: scene-in 1.5s ease-out; transition: left 1.5s ease, width 1.5s ease; }
+.scene--fade-left { --fade-l: 25%; }
+.scene--fade-right { --fade-r: 25%; }
+@keyframes scene-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .scene { animation: none; transition: none; } }
+.scene__far { fill: var(--scene-far); }
+.scene__mid { fill: var(--scene-mid); }
+.scene__near { fill: var(--scene-near); }
+.scene__light { fill: var(--scene-light); opacity: 0.75; }
+.scene__glow { fill: var(--scene-light); opacity: 0.14; }
+.scene__lava { fill: var(--scene-light); opacity: 0.8; }
+.scene__line { fill: none; stroke: var(--scene-light); stroke-width: 2; stroke-linecap: round; opacity: 0.25; }
+.scene__branch { fill: none; stroke: var(--scene-near); stroke-width: 7; stroke-linecap: round; }
+.scene__branch--far { stroke: var(--scene-mid); stroke-width: 4; }
+.scene--w { --scene-sky-top: var(--color-scene-w-sky-top); --scene-sky-low: var(--color-scene-w-sky-low); --scene-far: var(--color-scene-w-far); --scene-mid: var(--color-scene-w-mid); --scene-near: var(--color-scene-w-near); --scene-light: var(--color-scene-w-light); }
+.scene--u { --scene-sky-top: var(--color-scene-u-sky-top); --scene-sky-low: var(--color-scene-u-sky-low); --scene-far: var(--color-scene-u-far); --scene-mid: var(--color-scene-u-mid); --scene-near: var(--color-scene-u-near); --scene-light: var(--color-scene-u-light); }
+.scene--b { --scene-sky-top: var(--color-scene-b-sky-top); --scene-sky-low: var(--color-scene-b-sky-low); --scene-far: var(--color-scene-b-far); --scene-mid: var(--color-scene-b-mid); --scene-near: var(--color-scene-b-near); --scene-light: var(--color-scene-b-light); }
+.scene--r { --scene-sky-top: var(--color-scene-r-sky-top); --scene-sky-low: var(--color-scene-r-sky-low); --scene-far: var(--color-scene-r-far); --scene-mid: var(--color-scene-r-mid); --scene-near: var(--color-scene-r-near); --scene-light: var(--color-scene-r-light); }
+.scene--g { --scene-sky-top: var(--color-scene-g-sky-top); --scene-sky-low: var(--color-scene-g-sky-low); --scene-far: var(--color-scene-g-far); --scene-mid: var(--color-scene-g-mid); --scene-near: var(--color-scene-g-near); --scene-light: var(--color-scene-g-light); }
+.scene--c { --scene-sky-top: var(--color-scene-c-sky-top); --scene-sky-low: var(--color-scene-c-sky-low); --scene-far: var(--color-scene-c-far); --scene-mid: var(--color-scene-c-mid); --scene-near: var(--color-scene-c-near); --scene-light: var(--color-scene-c-light); }
 
 /* Stack */
 .stack { flex: 1; min-height: 4rem; overflow: auto; background: var(--color-surface); border-radius: 0.4rem; padding: 0.4rem 0.6rem; }

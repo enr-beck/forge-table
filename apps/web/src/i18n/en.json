@@ -145,6 +145,8 @@
   "settings.autoPayHint": "Forge picks the mana for your spells and abilities and pays at once. Off: you are asked each time. Optional costs (e.g. echo, \"unless you pay\") and Phyrexian mana are always asked.",
   "settings.cardImages": "Card images",
   "settings.cardImagesHint": "Show card images (from Scryfall, through the gateway). Off: cards as text.",
+  "settings.backgrounds": "Backgrounds",
+  "settings.backgroundsHint": "Landscapes in the deck colours behind both halves of the table. For the opponent, only colours they have already shown appear.",
   "preview.label": "Card preview",
   "start.draft": "Booster draft",
   "start.draftHint": "Open packs, pick cards, build a deck, play – with friends and AI drafters. The same seed gives the same packs.",

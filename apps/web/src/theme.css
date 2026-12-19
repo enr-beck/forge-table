@@ -57,6 +57,46 @@
   --color-mana-text-dark: #1d1d1f;
   --color-mana-text-light: #ffffff;
 
+  /* Landscapes behind the table halves (TableBackground), one set per mana colour */
+  --color-scene-w-sky-top: #4a4632;
+  --color-scene-w-sky-low: #a08a4c;
+  --color-scene-w-far: #8f7a3e;
+  --color-scene-w-mid: #6f6034;
+  --color-scene-w-near: #4e4526;
+  --color-scene-w-light: #f3dc95;
+  --color-scene-u-sky-top: #0e2038;
+  --color-scene-u-sky-low: #2b5a86;
+  --color-scene-u-far: #26496d;
+  --color-scene-u-mid: #173a5c;
+  --color-scene-u-near: #0d2740;
+  --color-scene-u-light: #b9dcf2;
+  --color-scene-b-sky-top: #1a1620;
+  --color-scene-b-sky-low: #4a3d55;
+  --color-scene-b-far: #3a3144;
+  --color-scene-b-mid: #29222f;
+  --color-scene-b-near: #120f16;
+  --color-scene-b-light: #b7a6c4;
+  --color-scene-r-sky-top: #2a1114;
+  --color-scene-r-sky-low: #8a3a26;
+  --color-scene-r-far: #5f2a24;
+  --color-scene-r-mid: #3f1c1b;
+  --color-scene-r-near: #220f10;
+  --color-scene-r-light: #f08a3c;
+  --color-scene-g-sky-top: #10241c;
+  --color-scene-g-sky-low: #3f7351;
+  --color-scene-g-far: #2c5a3f;
+  --color-scene-g-mid: #1c4230;
+  --color-scene-g-near: #0d261b;
+  --color-scene-g-light: #d5e8a8;
+  --color-scene-c-sky-top: #1b1e24;
+  --color-scene-c-sky-low: #484d57;
+  --color-scene-c-far: #343944;
+  --color-scene-c-mid: #4d525c;
+  --color-scene-c-near: #23272e;
+  --color-scene-c-light: #c3c7cf;
+  --color-scene-shade: rgb(20 22 26 / 35%);
+  --color-scene-shade-strong: rgb(20 22 26 / 70%);
+
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
