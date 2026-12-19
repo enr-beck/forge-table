@@ -923,6 +923,51 @@
 .prompt-question__buttons .button {
   min-width: 7rem;
 }
+/* At the mulligan the box fills the table: question on top, buttons at the bottom, the hand gets the rest
+   (MulliganHand.tsx measures that room and sizes the cards, so nothing scrolls). */
+.prompt-question--mulligan {
+  inset: 0.6rem;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  overflow: hidden;
+  padding: 0.9rem;
+  gap: 0.7rem;
+}
+/* The box covers the whole table anyway: on a low window the table may shrink below its minimum height, so that
+   the box and its buttons stay inside the window instead of being scrolled away. */
+.table:has(.prompt-question--mulligan) {
+  min-height: 0;
+}
+.prompt-question--mulligan .prompt-question__text,
+.prompt-question--mulligan .prompt-question__buttons {
+  flex: none;
+}
+.mulligan-hand {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mulligan-hand__cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--mulligan-gap, 0.6rem);
+  width: calc(
+    var(--mulligan-card-w, 6.8rem) * var(--mulligan-columns, 7) + var(--mulligan-gap, 0.6rem) *
+      (var(--mulligan-columns, 7) - 1)
+  );
+}
+.mulligan-hand__cards .card {
+  width: var(--mulligan-card-w, 6.8rem);
+  height: calc(var(--mulligan-card-w, 6.8rem) * 88 / 63);
+  /* a little smaller than on the battlefield: more rules text fits */
+  font-size: calc(var(--mulligan-card-w, 6.8rem) * 0.085);
+}
 /* Cards to choose from that lie nowhere on the table (ShownCards.tsx), in the middle between stack and prompt box.
    Above the arrows; many cards (a whole library) scroll. */
 .shown-cards {

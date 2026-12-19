@@ -20,6 +20,7 @@ const buttons: ButtonsState = {
   autoPass: false,
   autoEndMain: false,
   question: false,
+  mulligan: null,
 };
 
 function setup(b: ButtonsState | null = buttons) {
@@ -156,6 +157,7 @@ describe("yes/no question (buttons.question)", () => {
     cancelEnabled: true,
     focusOk: false,
     question: true,
+    mulligan: null,
   };
 
   it("is asked in the middle of the table, not in the prompt box", () => {

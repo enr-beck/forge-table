@@ -28,6 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Setting `FT_GAME_THREAD_WAIT_SECONDS` (default 10): how long a concede or "next game" waits for Forge to stand still before it goes ahead anyway.
 - Long choice lists (from 15 options, e.g. "choose a land card name" for *Petrified Hamlet*) have a search field: names starting with the text come first, at most 100 matches are drawn, and only the list scrolls (phase 023).
 - The large card preview at the table lists the card's keywords with Forge's short explanation (e.g. *Haste – This creature can attack and {T} as soon as it comes under your control.*), including keywords the card gained during the game (phase 025)
+- Mulligan: your opening hand lies large in the middle of the table, with Forge's question (who goes first) and the buttons *Keep* and *Mulligan*; after a mulligan you also choose the cards for the bottom of your library there (phase 029)
 
 ### Changed
 - Tapped cards are turned slightly (15°) instead of lying on their side, so they take less room and stay readable
@@ -35,7 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The table has no side bar any more and uses the full width: phases and their stops in the middle between the two halves, phase and active player in the header, Forge's prompt and buttons at the bottom right, the stack at the edge only while something is on it, *Concede* in the header
 - The name badge of the player with priority is marked
 - Setting *Side bar* is now *Stack*: the edge the stack is shown at
-- Protocol version 26 (new: `keywords` per card, `hasPriority` per player, `priority` in `prompt`, `shownCards` in `selection`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `arrange` request with `arrangement` reply, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`, `aiLevel` in `createRoom`, `checkDeckFormats`/`deckLegality`)
+- Protocol version 27 (new: `mulligan` in `buttons`, `keywords` per card, `hasPriority` per player, `priority` in `prompt`, `shownCards` in `selection`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `arrange` request with `arrangement` reply, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`, `aiLevel` in `createRoom`, `checkDeckFormats`/`deckLegality`)
 - Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 

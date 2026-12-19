@@ -50,6 +50,8 @@ public sealed interface ServerMessage {
      * autoPass: OK passes priority with something on the stack and Forge found nothing this player could do.
      * autoEndMain: the same with an empty stack in this player's own main phase.
      * question: the buttons answer a yes/no question of Forge's (pay 2 life? keep the hand?).
+     * mulligan: the step of the mulligan the buttons answer: "keep" (keep the opening hand? question is true too) or
+     * "bottom" (choose the cards for the bottom of the library); null otherwise.
      * tip: the player may ask for a tip now (ClientAction.AskTip).
      */
     record Buttons(
@@ -62,6 +64,7 @@ public sealed interface ServerMessage {
             boolean autoPass,
             boolean autoEndMain,
             boolean question,
+            String mulligan,
             boolean tip)
             implements ServerMessage {}
 

@@ -12,6 +12,7 @@ import { TableBackground } from "./TableBackground.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
 import { ShownCards } from "./ShownCards.tsx";
+import { MulliganHand } from "./MulliganHand.tsx";
 import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
@@ -89,6 +90,8 @@ export function GameTable({
   const sendAction = useEffectEvent(onAction);
   const selectCard = (card: CardState) => act({ kind: "selectCard", cardId: card.id });
   const selectPlayer = (playerId: number) => act({ kind: "selectPlayer", playerId });
+  // Keep the opening hand? Which cards go to the bottom? The hand lies large in the question box instead of at the edge.
+  const mulligan = (buttons?.mulligan ?? null) !== null && me !== null;
   const playerName = (id: number | null) => game.players.find((p) => p.id === id)?.name ?? null;
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
@@ -185,6 +188,7 @@ export function GameTable({
           combatRoles={roles}
           onUseMana={(color) => act({ kind: "useMana", color })}
           handZoom={handZoom}
+          handHidden={mulligan}
           drag={drag}
         />
       )}
@@ -205,6 +209,7 @@ export function GameTable({
         canTip={canTip}
         phase={game.phase}
         hasPriority={me?.hasPriority ?? false}
+        handView={mulligan ? <MulliganHand cards={me.hand} marks={marks} onSelectCard={selectCard} /> : null}
         onAction={act}
       />
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />

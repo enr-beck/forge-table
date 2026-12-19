@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { ClientAction } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, TipState } from "../game/reducer.ts";
 import { useT, type Translator } from "../i18n/I18nContext.tsx";
@@ -16,7 +16,8 @@ export const OK_LOCK_MS = 300;
  * the table shows (priority, turn, phase, stack): a short sentence instead, Forge's text as its tooltip.
  * Forge leaves that prompt standing after you passed, so the sentence also depends on who has priority now.
  * A yes/no question (buttons.question) is shown in the middle of the table instead; no backdrop, so the cards stay
- * readable.
+ * readable. During the mulligan (buttons.mulligan: keep the hand? which cards go to the bottom?) the box fills the
+ * table and holds the hand (handView) between Forge's text and the buttons.
  */
 export function PromptBar({
   prompt,
@@ -25,6 +26,7 @@ export function PromptBar({
   canTip = false,
   phase = null,
   hasPriority = false,
+  handView = null,
   onAction,
 }: {
   prompt: PromptState | null;
@@ -36,6 +38,8 @@ export function PromptBar({
   phase?: string | null;
   /** Whether you have priority now (GameState). */
   hasPriority?: boolean;
+  /** Your hand, large; shown in the question box during the mulligan. */
+  handView?: ReactNode;
   onAction: (action: ClientAction) => void;
 }) {
   const t = useT();
@@ -57,7 +61,8 @@ export function PromptBar({
     target?.focus();
   }, [buttons]);
 
-  const question = buttons?.question === true;
+  const mulligan = (buttons?.mulligan ?? null) !== null && handView !== null;
+  const question = buttons?.question === true || mulligan;
   const priority = prompt?.priority === true;
   const text = priority ? (
     t(hasPriority ? "prompt.priority" : "prompt.waiting")
@@ -122,10 +127,15 @@ export function PromptBar({
         </div>
       </div>
       {question && (
-        <div className="prompt-question" role="dialog" aria-labelledby="prompt-question-text">
+        <div
+          className={`prompt-question ${mulligan ? "prompt-question--mulligan" : ""}`}
+          role="dialog"
+          aria-labelledby="prompt-question-text"
+        >
           <p id="prompt-question-text" className="prompt-question__text">
             {text}
           </p>
+          {mulligan && handView}
           <div className="prompt-question__buttons">{answers}</div>
         </div>
       )}

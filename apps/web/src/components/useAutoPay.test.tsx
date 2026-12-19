@@ -23,6 +23,7 @@ const priority: ButtonsState = {
   autoPass: false,
   autoEndMain: false,
   question: false,
+  mulligan: null,
 };
 const pay: ButtonsState = { ...priority, okLabel: "Auto", cancelLabel: "Cancel", autoPay: true };
 
