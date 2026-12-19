@@ -443,6 +443,8 @@
   "decks.color.R": "Red",
   "decks.color.G": "Green",
   "decks.color.C": "Colourless",
+  "decks.colorsExact": "Exactly these colours",
+  "decks.noneMatch": "No saved deck matches the filter.",
   "decks.legalOnly": "Only cards legal in the format",
   "decks.noResults": "No cards found.",
   "decks.moreResults": "More cards match – type more to narrow the search.",

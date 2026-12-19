@@ -8,6 +8,7 @@ import type {
   DraftSet,
   EntityRef,
   GameState,
+  LegalFormats,
   MatchInfo,
   MatchResult,
   PodFormat,
@@ -217,6 +218,9 @@ export interface ClientState {
   readonly deckEditor: DeckEditorState;
 }
 
+/** What Forge says about one saved deck (answer to checkDeckFormats): legal formats and colours. */
+export type DeckFacts = Omit<LegalFormats, "id">;
+
 /** Last answers to getDeckFormats, searchCards, checkDeck and checkDeckFormats. */
 export interface DeckEditorState {
   readonly formats: readonly string[] | null;
@@ -224,8 +228,8 @@ export interface DeckEditorState {
   readonly check: Omit<Extract<ServerMessage, { type: "deckCheck" }>, "type"> | null;
   /** Every card seen in a search so far, by lower-case name: mana cost and preview for deck rows. */
   readonly known: Readonly<Record<string, DraftCard>>;
-  /** Formats each saved deck is legal in, by legalityKey (deck id + text fingerprint); kept until reload. */
-  readonly legality: Readonly<Record<string, readonly string[]>>;
+  /** Formats each saved deck is legal in and its colours, by legalityKey (deck id + text fingerprint); kept until reload. */
+  readonly legality: Readonly<Record<string, DeckFacts>>;
   /** Forge's preconstructed decks (answer to getPrecons, phase 033); null until asked. */
   readonly precons: readonly Precon[] | null;
   /** Text lists of precons fetched so far (getPreconDeck), by precon id; null = the gateway does not know it. */
@@ -544,7 +548,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     }
     case "deckLegality": {
       const legality = { ...state.deckEditor.legality };
-      for (const d of message.decks) legality[d.id] = d.formats;
+      for (const { id, ...facts } of message.decks) legality[id] = facts;
       return { ...state, deckEditor: { ...state.deckEditor, legality } };
     }
     case "precons":
