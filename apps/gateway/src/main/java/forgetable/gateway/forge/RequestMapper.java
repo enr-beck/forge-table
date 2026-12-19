@@ -144,8 +144,11 @@ final class RequestMapper {
                 if (a[5] != null) {
                     items.addAll((List<Object>) a[5]);
                 }
-                int min = Math.max(0, items.size() - (Integer) a[3]);
-                int max = Math.max(min, items.size() - (Integer) a[2]);
+                // Forge counts the cards that stay behind; a negative number means "any number" (surveil 2).
+                int remainingMin = Math.max(0, (Integer) a[2]);
+                int remainingMax = (Integer) a[3] < 0 ? items.size() : (Integer) a[3];
+                int min = Math.max(0, items.size() - remainingMax);
+                int max = Math.max(min, items.size() - remainingMin);
                 return order(
                         (String) a[0],
                         text(a[1]),
@@ -320,7 +323,8 @@ final class RequestMapper {
                     }
                     return result.apply(ordered);
                 },
-                null);
+                // Without an answer: as few as allowed, in the given order. Null would crash Forge.
+                result.apply(new ArrayList<>(items.subList(0, Math.min(min, items.size())))));
     }
 
     /**
