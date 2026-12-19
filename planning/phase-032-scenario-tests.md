@@ -28,20 +28,38 @@ Out of scope: a puzzle mode for players (goals, puzzle list in the client).
 - **Protocol:** unchanged (unless a scenario shows a missing piece; then logged below).
 
 ## Work packages
-- [ ] Gateway: `FT_START_STATE` (Config, `.env.example`, `GatewaySettings`), Room applies the state on the game thread
-- [ ] Test harness: `Scenario` helper (start from a state file, TestClient helpers), learnings note
-- [ ] Common scenarios: modal spell, X cost / choose a number, "may" trigger, kicker/buyback
-- [ ] RequestMapper routes never run (unit tests where Forge never calls them in a game)
-- [ ] More scenarios: colour, card name, creature type, sacrifice, coin flip, split/MDFC/adventure, flashback,
-      planeswalker/battle attack, damage order, mana pool, counterspell on the stack, undo, convoke, trigger order
-- [ ] JsonGuiRemote paths: reply timeout fallback, resend after reconnect, error notices
-- [ ] Every new game test with several `-Dtest.seed` values; `check.sh full`; CI green
-- [ ] `browser-check` skill: note that state files work as scenes
-- [ ] JaCoCo before/after
-- [ ] `CHANGELOG.md` only if something user-visible changes; `docs/hosting.md` for the new setting
+- [x] Gateway: `FT_START_STATE` (Config, `.env.example`, `GatewaySettings.withStartState`), Room applies the state on the game thread
+- [x] Test harness: `Scenario` helper (start from a state file, click/answer/wait helpers, settle, reconnect), learnings note
+- [x] Common scenarios (`ScenarioCommonTest`): modal spell, X cost from the list and typed ("Other..." = `showInputDialog`), "may" trigger, kicker, buyback
+- [x] RequestMapper routes never run (`RequestMapperRoutesTest`, unit tests): `confirm`, `showConfirmDialog`, `showOptionDialog`, `showInputDialog`, `chooseSingleEntityForEffect`, `chooseEntitiesForEffect`, `assignGenericAmount` errors
+- [x] Choices (`ScenarioChoicesTest`): colour, card name, creature type, sacrifice, coin flip call, MDFC land face, flashback
+- [x] Stack and mana (`ScenarioStackTest`): counterspell on a stack item, mana pool (`useMana`), undo, convoke, trigger order
+- [x] Combat (`ScenarioCombatTest`): attack a planeswalker and a battle
+- [x] JsonGuiRemote paths (`ScenarioRemoteTest`): reply timeout fallback (`requestCancelled`), resend after reconnect, incorrect-click warning (`flashIncorrectAction`)
+- [x] Every new game test with seeds 101, 202, 303 and `random`; `check.sh full`; CI green
+- [x] `browser-check` skill: state files work as scenes (tried with `modal-spell.txt`)
+- [x] JaCoCo before/after
+- [x] `CHANGELOG.md` (tests, new setting), `docs/hosting.md` (`FT_START_STATE`)
 
 ## Status log
 - 2026-12-19: Phase created.
+- 2026-12-19: Harness and 22 scenario tests in 5 classes + 8 RequestMapper unit tests, all green with seeds 101, 202, 303
+  and random (each class ~15–45 s). Findings below. Visual check: `FT_START_STATE=…/modal-spell.txt` + `browser-check` shows
+  the mode dialog. Screenshots current (no change in `apps/web/src`).
+
+## Findings
+- **Convoke:** Forge's convoke prompt (`InputSelectCardsForConvokeOrImprovise`) puts no candidates into its selection (only
+  the chosen creatures), so the client marks nothing; a click on a creature still works. Deriving the candidates would be
+  rules logic in the gateway, so left as it is (backlog candidate: ask Forge for them, if it ever offers them).
+- **Colour names** come from Forge in upper case ("WHITE", "BLUE", …) in the colour choice; the coin-flip buttons say
+  "heads"/"tails" in lower case. Display only; a translation of Forge's choice labels would be a separate change.
+- **Damage assignment order** (`orderBlockers`/`orderAttackers`): Forge 2.0.16 asks only with the legacy rule
+  `GameRules.hasOrderCombatants` (off; current rules have no damage order). Nothing to test.
+- **`confirm`, `showOptionDialog`, `showConfirmDialog`:** Forge calls them only in its mobile port (`isLibgdxPort`), for a
+  preference we do not use (mana-floating warning) or in dev tools; `chooseSingleEntityForEffect`/`chooseEntitiesForEffect`
+  only for options outside battlefield and hand (e.g. heist). Unit tests instead of game tests.
+- **`showErrorDialog`** comes only from sideboarding with an invalid deck (Bo3 in drafts); not covered yet.
+- **Battle in a state file:** applying the file already asks the controller (replacement effects, protector).
 
 ## Open items
-- 
+- `showErrorDialog` (invalid sideboard) and the adventure / split-card faces have no scenario yet.

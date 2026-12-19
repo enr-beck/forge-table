@@ -32,6 +32,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - A game test fails with another seed: usually the draw, not a bug
 - Tests hung in CI (run 50390860769): the time limits now in place
 - End of a game: concede and "next game" raced Forge's game thread (Bo3 stuck, no winner); reproduce on 2 CPUs with `taskset`
+- **Start from a game state** (scenario tests): `applyToGame` in Forge's start-game hook on the game thread; state files need life lines
 
 ## CI, TypeScript, hosting → [ci-and-tooling.md](learnings/ci-and-tooling.md)
 - `ci-watch` finds no run: branch filter, `paths-ignore`
