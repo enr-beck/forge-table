@@ -17,7 +17,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 **B. Gateway & protocol**
 - [ ] **Explicit "reply accepted" message** (phase 004): the reply lifecycle relies on `invalid_reply` arriving before the next request. Only if dialogs flicker.
-- [ ] **Illegal combat damage split** (phase 003): looked at in phase 012 – Forge does *not* check the answer, its desktop dialog (`VAssignCombatDamage`) does. So with trample or several blockers a player can assign damage without giving lethal damage first. "At least one each" for divided damage is enforced since phase 012. Open: take lethal damage from Forge and send it with the request (protocol change), or leave it to the players.
+- [ ] **Illegal combat damage split** (phase 003): looked at in phase 013 – Forge does *not* check the answer, its desktop dialog (`VAssignCombatDamage`) does. So with trample or several blockers a player can assign damage without giving lethal damage first. "At least one each" for divided damage is enforced since phase 013. Open: take lethal damage from Forge and send it with the request (protocol change), or leave it to the players.
 - [ ] **Stop `HostedMatch` on room removal** (phase 005): only needed if rooms are ever removed while a game is running.
 - [ ] **First upkeep can still stop** (phase 008): the phase stops arrive with the first state, when Forge may already sit in the first upkeep. One extra *OK* per game.
 
@@ -29,12 +29,13 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 **D. Tests & quality**
 - [ ] **Tests for heartbeat close and rate-limit close** (phase 005): checked by reading the code only. Add if they ever misbehave.
 - [ ] **Play a whole game through the tunnel with friends** (phases 007, 008): manual check of drag & drop, stops and auto-pass over a real connection.
-- [ ] **Java formatter** (owner, phase 007; tried in phase 012): Spotless with palantir-java-format works, also with only `repo1.maven.org` reachable (cloud workspace); one reformat of 79 of 92 files. Snippet in [phase 012](phase-012-stabilise.md), *Decisions*.
+- [ ] **Java formatter** (owner, phase 007; tried in phase 013): Spotless with palantir-java-format works, also with only `repo1.maven.org` reachable (cloud workspace); one reformat of 79 of 92 files. Snippet in [phase 013](phase-013-stabilise.md), *Decisions*.
 
 ## Done and discarded
-- **Formatter and linter** (owner, phase 007) → Phase 012: ESLint, Prettier, `.editorconfig`; the Java formatter is proposed, see D.
-- **Opponent's face-down cards clickable** (phase 004) → Phase 012: creatures on the battlefield always worked; cards face down in exile were refused.
-- **Readable counter names** (phase 004) → Phase 012: Forge sends `+1/+1` already, only our test data said `P1P1`; common names are translated.
+- **Formatter and linter** (owner, phase 007) → Phase 013: ESLint, Prettier, `.editorconfig`; the Java formatter is proposed, see D.
+- **Opponent's face-down cards clickable** (phase 004) → Phase 013: creatures on the battlefield always worked; cards face down in exile were refused.
+- **Readable counter names** (phase 004) → Phase 013: Forge sends `+1/+1` already, only our test data said `P1P1`; common names are translated.
+- **Sealed and best-of-three** (phase 010 open items) → Phase 012: sealed pods, matches of up to three games with sideboarding, standings.
 - **Booster draft** (owner) → Phase 010: draft with friends and AI drafters, seed + pick log for replays, deck building, play the drafted decks.
 - **Games with a seed** (owner) → Phase 008: for the AI-vs-AI simulator and the gateway's game tests. Seeds per room were not built: Forge has one random generator per JVM, shared by all rooms; that would need a Forge patch.
 - **Card images** (plan, phase 004) → Phase 009: Scryfall images through the gateway with a disk cache, text fallback, large preview.

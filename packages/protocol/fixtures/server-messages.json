@@ -514,6 +514,58 @@
     }
   },
   {
+    "type": "request",
+    "requestId": 6,
+    "request": {
+      "kind": "sideboard",
+      "title": "Sideboard",
+      "text": "Game 2 of 3: change your deck",
+      "main": [
+        {
+          "name": "Grizzly Bears",
+          "manaCost": "{1}{G}",
+          "typeLine": "Creature - Bear",
+          "text": "",
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "rarity": "C",
+          "colors": "G",
+          "setCode": "FDN",
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+        },
+        {
+          "name": "Grizzly Bears",
+          "manaCost": "{1}{G}",
+          "typeLine": "Creature - Bear",
+          "text": "",
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "rarity": "C",
+          "colors": "G",
+          "setCode": "FDN",
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Liliana, Dreadhorde General",
+          "manaCost": "{4}{B}{B}",
+          "typeLine": "Legendary Planeswalker - Liliana",
+          "text": "Whenever a creature you control dies, draw a card.",
+          "power": null,
+          "toughness": null,
+          "loyalty": "6",
+          "rarity": "M",
+          "colors": "B",
+          "setCode": "FDN",
+          "imageKey": null
+        }
+      ]
+    }
+  },
+  {
     "type": "requestCancelled",
     "requestId": 5
   },
@@ -525,7 +577,48 @@
   },
   {
     "type": "gameOver",
-    "winner": "AI"
+    "winner": "AI",
+    "match": null
+  },
+  {
+    "type": "gameOver",
+    "winner": "Sam",
+    "match": {
+      "game": 2,
+      "bestOf": 3,
+      "scores": [
+        {
+          "name": "Alex",
+          "wins": 1
+        },
+        {
+          "name": "Sam",
+          "wins": 1
+        }
+      ],
+      "over": false,
+      "winner": null
+    }
+  },
+  {
+    "type": "gameOver",
+    "winner": null,
+    "match": {
+      "game": 3,
+      "bestOf": 3,
+      "scores": [
+        {
+          "name": "Alex",
+          "wins": 2
+        },
+        {
+          "name": "AI 2",
+          "wins": 1
+        }
+      ],
+      "over": true,
+      "winner": "Alex"
+    }
   },
   {
     "type": "error",
@@ -624,6 +717,8 @@
     "code": "D3KQ7P",
     "phase": "drafting",
     "host": 0,
+    "format": "draft",
+    "bestOf": 3,
     "setCode": "FDN",
     "setName": "Foundations",
     "seed": "3F2A09C1D4E5B677",
@@ -665,13 +760,39 @@
     "round": 1,
     "pick": 4,
     "rounds": 3,
-    "timerSeconds": 0
+    "timerSeconds": 0,
+    "results": [],
+    "standings": [
+      {
+        "seat": 0,
+        "matchWins": 0,
+        "matchLosses": 0,
+        "gameWins": 0,
+        "gameLosses": 0
+      },
+      {
+        "seat": 1,
+        "matchWins": 0,
+        "matchLosses": 0,
+        "gameWins": 0,
+        "gameLosses": 0
+      },
+      {
+        "seat": 2,
+        "matchWins": 0,
+        "matchLosses": 0,
+        "gameWins": 0,
+        "gameLosses": 0
+      }
+    ]
   },
   {
     "type": "draft",
     "code": "D3KQ7P",
     "phase": "building",
     "host": 0,
+    "format": "draft",
+    "bestOf": 1,
     "setCode": "FDN",
     "setName": "Foundations",
     "seed": "3F2A09C1D4E5B677",
@@ -713,7 +834,102 @@
     "round": 3,
     "pick": 14,
     "rounds": 3,
-    "timerSeconds": 60
+    "timerSeconds": 60,
+    "results": [
+      {
+        "seatA": 0,
+        "seatB": 1,
+        "winsA": 2,
+        "winsB": 1,
+        "winner": 0
+      },
+      {
+        "seatA": 2,
+        "seatB": 1,
+        "winsA": 0,
+        "winsB": 0,
+        "winner": null
+      }
+    ],
+    "standings": [
+      {
+        "seat": 0,
+        "matchWins": 1,
+        "matchLosses": 0,
+        "gameWins": 2,
+        "gameLosses": 1
+      },
+      {
+        "seat": 2,
+        "matchWins": 0,
+        "matchLosses": 0,
+        "gameWins": 0,
+        "gameLosses": 0
+      },
+      {
+        "seat": 1,
+        "matchWins": 0,
+        "matchLosses": 1,
+        "gameWins": 1,
+        "gameLosses": 2
+      }
+    ]
+  },
+  {
+    "type": "draft",
+    "code": "S8LM2Q",
+    "phase": "lobby",
+    "host": 0,
+    "format": "sealed",
+    "bestOf": 3,
+    "setCode": "FDN",
+    "setName": "Foundations",
+    "seed": "00000000005EA1ED",
+    "seats": [
+      {
+        "seat": 0,
+        "kind": "human",
+        "name": "Alex",
+        "connected": true,
+        "auto": false,
+        "picks": 0,
+        "picking": false,
+        "deckOk": false,
+        "opponent": null
+      },
+      {
+        "seat": 1,
+        "kind": "human",
+        "name": null,
+        "connected": false,
+        "auto": false,
+        "picks": 0,
+        "picking": false,
+        "deckOk": false,
+        "opponent": null
+      }
+    ],
+    "round": 1,
+    "pick": 1,
+    "rounds": 3,
+    "timerSeconds": 0,
+    "results": [],
+    "standings": [
+      {
+        "seat": 0,
+        "matchWins": 0,
+        "matchLosses": 0,
+        "gameWins": 0,
+        "gameLosses": 0
+      },
+      {
+        "seat": 1,
+        "matchWins": 0,
+        "matchLosses": 0,
+        "gameWins": 0,
+        "gameLosses": 0
+      }
+    ]
   },
   {
     "type": "draftPack",

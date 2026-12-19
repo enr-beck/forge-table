@@ -67,11 +67,11 @@ public sealed interface ClientMessage {
     }
 
     /** setCode, seed (1-16 hex digits) and seats may be null = gateway default / random seed. */
-    record CreateDraft(String playerName, String setCode, String seed, Integer seats) implements ClientMessage {
+    record CreateDraft(String playerName, String format, Integer bestOf, String setCode, String seed, Integer seats) implements ClientMessage {
     }
 
-    /** Host only, lobby only. seed null = new random seed. */
-    record ConfigureDraft(String setCode, String seed, int seats) implements ClientMessage {
+    /** Host only, lobby only. seed null = new random seed. format "draft" or "sealed", bestOf 1 or 3. */
+    record ConfigureDraft(String format, int bestOf, String setCode, String seed, int seats) implements ClientMessage {
     }
 
     record JoinDraft(String code, String playerName) implements ClientMessage {

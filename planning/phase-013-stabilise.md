@@ -1,4 +1,4 @@
-# Phase 012 – Stabilise for release 0.1.0
+# Phase 013 – Stabilise for release 0.1.0
 
 ## Scope
 Everything planned for a first release is built, but nothing checks code style, one gateway test fails with some shuffles and the release documents are not in order. This phase cleans up before 0.1.0 is tagged.
@@ -13,8 +13,8 @@ Everything planned for a first release is built, but nothing checks code style, 
 Out of scope: new features, larger backlog items.
 
 ## Decisions
-- **Branch:** `phase-012-stabilise` with a PR against `main`; merged by the owner.
-- **Protocol:** unchanged (version 14).
+- **Branch:** `phase-012-stabilise` (the number was taken by the sealed phase in the meantime) with a PR against `main`; merged by the owner.
+- **Protocol:** unchanged by this phase.
 - **ESLint:** `typescript-eslint` strict with type information plus `react-hooks`. Three rules are loosened, one is off in tests and one for a single file, each with its reason in `eslint.config.mjs`. TypeScript 6 is installed for the linter only (learnings, "typescript-eslint and TypeScript 7").
 - **Prettier:** defaults with 120 columns, for `apps/web`, `packages/protocol` and the root config files. Not for Markdown, CI files and the generated protocol fixtures.
 - **Java formatter: proposed, not switched on.** Tried: Spotless 3.12.0 with palantir-java-format 2.103.0 (4 spaces, 120 columns, closest to our style). It works with JDK 17 and with only `repo1.maven.org` reachable, as in the cloud workspace, and takes about 12 s the first time. It would rewrite 79 of 92 files (+1233/−783 lines), so it should be the owner's choice and a commit of its own. Until then `.editorconfig` covers the basics. To switch it on, add to `<plugins>` in `apps/gateway/pom.xml`, run `cd apps/gateway && mvn -q spotless:apply` once, and add a CI step `mvn -q -B spotless:check`:

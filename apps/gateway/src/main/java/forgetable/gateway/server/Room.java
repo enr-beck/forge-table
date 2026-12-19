@@ -11,12 +11,15 @@ import java.util.concurrent.TimeUnit;
 
 import forge.deck.Deck;
 import forge.game.GameRules;
+import forge.game.GameView;
+import forge.game.Match;
 import forge.game.GameType;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.GamePlayerUtil;
 import forgetable.gateway.deck.ForgeDecks;
+import forgetable.gateway.forge.MatchScores;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
@@ -40,6 +43,14 @@ final class Room {
         }
     }
 
+    /**
+     * Told once when a match of a draft or sealed pod ends (phase 012): games won by seat 0 and seat 1,
+     * and the winning seat (null = nobody). Called on the timer thread, outside the room's lock.
+     */
+    interface ResultListener {
+        void matchOver(int winsSeat0, int winsSeat1, Integer winnerSeat);
+    }
+
     final String code;
     private final GatewaySettings settings;
     private final ScheduledExecutorService timers;
@@ -49,6 +60,13 @@ final class Room {
     private Phase phase = Phase.LOBBY;
     private long lastActivityMillis = System.currentTimeMillis();
     private long finishedAtMillis;
+    /** Forge's game type and games per match; pods (phase 012) play limited matches of up to three games. */
+    private GameType gameType = GameType.Constructed;
+    private int bestOf = 1;
+    private ResultListener resultListener;
+    private HostedMatch hostedMatch;
+    /** Seat that left the match early (it loses the match); null = nobody. */
+    private Integer quitter;
 
     Room(String code, String opponentKind, GatewaySettings settings, ScheduledExecutorService timers,
             ImageRegistry images) {
@@ -68,6 +86,17 @@ final class Room {
         ai.name = name;
         ai.deck = aiDeck;
         ai.ready = true;
+    }
+
+    /**
+     * Matches of a draft or sealed pod (phase 012): Forge's limited game type (sideboarding between games),
+     * games per match, and who to tell the result.
+     */
+    synchronized void configureMatch(GameType type, int bestOf, ResultListener listener) {
+        requireLobby();
+        this.gameType = type;
+        this.bestOf = bestOf;
+        this.resultListener = listener;
     }
 
     /** Draft matches (phase 010): the deck was built in the draft and counts as confirmed. */
@@ -158,6 +187,8 @@ final class Room {
     private void startGame() {
         List<RegisteredPlayer> players = new ArrayList<>();
         Map<RegisteredPlayer, IGuiGame> guis = new HashMap<>();
+        GameRules rules;
+        HostedMatch match = new HostedMatch();
         synchronized (this) {
             for (Seat s : seats) {
                 RegisteredPlayer rp = new RegisteredPlayer(s.deck);
@@ -169,15 +200,39 @@ final class Room {
                 }
                 players.add(rp);
             }
+            rules = new GameRules(gameType);
+            rules.setAppliedVariants(EnumSet.of(gameType));
+            rules.setGamesPerMatch(bestOf);
+            hostedMatch = match;
         }
-        GameRules rules = new GameRules(GameType.Constructed);
-        rules.setAppliedVariants(EnumSet.of(GameType.Constructed));
-        rules.setGamesPerMatch(1);
+        // A player who quits the match (Forge's NextGameDecision.QUIT) ends it without another game over.
+        match.setOnMatchOver(this::onGameOver);
         // HostedMatch wires each GUI to its human's PlayerControllerHuman and runs the game on its own thread.
-        new HostedMatch().startMatch(rules, EnumSet.of(GameType.Constructed), players, guis, null);
+        // With several games per match it waits between games for every human's "next game" (Seat.nextGame).
+        match.startMatch(rules, EnumSet.of(gameType), players, guis, null);
     }
 
+    /** A game ended. The room is finished when the match is (single game, match decided, or a player left). */
     synchronized void onGameOver() {
+        if (phase != Phase.PLAYING) {
+            return;
+        }
+        Match match = hostedMatch == null ? null : hostedMatch.getMatch();
+        if (bestOf <= 1 || quitter != null || match == null || match.isMatchOver()) {
+            finish();
+        }
+    }
+
+    /** Between the games of a match: this player is ready for the next game. */
+    synchronized void nextGame(Seat seat) {
+        if (phase != Phase.PLAYING || bestOf <= 1) {
+            throw new RoomException("no_next_game", "There is no next game in this room.");
+        }
+        seat.nextGame();
+    }
+
+    /** Ends the room and tells the pod the result (games from Forge's match; a player who left loses). */
+    private void finish() {
         if (phase == Phase.PLAYING) {
             phase = Phase.FINISHED;
             finishedAtMillis = System.currentTimeMillis();
@@ -188,6 +243,49 @@ final class Room {
                 }
             }
             broadcastRoom();
+            reportResult();
+        }
+    }
+
+    private void reportResult() {
+        ResultListener listener = resultListener;
+        if (listener == null) {
+            return;
+        }
+        resultListener = null;
+        Match match = hostedMatch == null ? null : hostedMatch.getMatch();
+        int wins0 = match == null ? 0 : MatchScores.winsOf(match, seats[0].name);
+        int wins1 = match == null ? 0 : MatchScores.winsOf(match, seats[1].name);
+        Integer winner;
+        if (quitter != null) {
+            winner = 1 - quitter;
+        } else if (match != null && match.getWinner() != null) {
+            String name = match.getWinner().getPlayer().getName();
+            winner = name.equals(seats[0].name) ? Integer.valueOf(0) : name.equals(seats[1].name) ? Integer.valueOf(1) : null;
+        } else {
+            winner = null;
+        }
+        // Outside this lock: the pod takes its own lock, and pods call rooms while holding theirs.
+        timers.execute(() -> listener.matchOver(wins0, wins1, winner));
+    }
+
+    /**
+     * The player gives up the whole match (left the room, or did not come back in time). A single game
+     * is conceded; in a match of several games the game is conceded and the match quit (Forge's
+     * NextGameDecision.QUIT), so the opponent does not wait for a next game that never comes.
+     */
+    private void quitMatch(Seat seat) {
+        if (bestOf <= 1) {
+            seat.concede();
+            return;
+        }
+        if (quitter == null) {
+            quitter = seat.index;
+        }
+        GameView game = hostedMatch == null ? null : hostedMatch.getGameView();
+        seat.quitMatch();
+        if (game == null || game.isGameOver()) {
+            finish(); // between games: no game over is coming
         }
     }
 
@@ -231,7 +329,7 @@ final class Room {
     private synchronized void graceExpired(Seat seat) {
         seat.graceTimer = null;
         if (phase == Phase.PLAYING && seat.connection() == null) {
-            seat.concede();
+            quitMatch(seat);
         }
     }
 
@@ -248,7 +346,7 @@ final class Room {
             seat.deck = null;
             seat.ready = false;
         } else if (phase == Phase.PLAYING) {
-            seat.concede();
+            quitMatch(seat);
         }
         touch();
         broadcastRoom();

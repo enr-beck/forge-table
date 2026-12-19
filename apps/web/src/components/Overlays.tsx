@@ -1,19 +1,32 @@
 import { useEffect } from "react";
+import type { MatchInfo } from "@forge-table/protocol";
 import type { Notice, SessionLost } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 
-/** Result screen; `youName` decides between "you won" and "<name> won". */
+/**
+ * Result screen; `youName` decides between "you won" and "<name> won". In a match of several games
+ * (phase 012) it shows the score and, until the match is decided, *Next game* and *Leave match*.
+ */
 export function GameOverDialog({
   winner,
   youName,
   onNewGame,
   backToDraft = false,
+  match = null,
+  roomFinished = false,
+  nextGameSent = false,
+  onNextGame,
 }: {
   winner: string | null;
   youName: string | null;
   onNewGame: () => void;
   /** A drafted match: the button leads back to the draft. */
   backToDraft?: boolean;
+  match?: MatchInfo | null;
+  /** The room is over (e.g. the opponent left the match), even if the match score is not decided. */
+  roomFinished?: boolean;
+  nextGameSent?: boolean;
+  onNextGame?: () => void;
 }) {
   const t = useT();
   const text =
@@ -22,17 +35,57 @@ export function GameOverDialog({
       : winner === youName
         ? t("gameOver.youWon")
         : t("gameOver.otherWon", { name: winner });
+  const matchRunning = match !== null && !match.over && !roomFinished;
+  let matchText: string | null = null;
+  if (match?.over) {
+    matchText =
+      match.winner === null
+        ? null
+        : match.winner === youName
+          ? t("gameOver.youWonMatch")
+          : t("gameOver.otherWonMatch", { name: match.winner });
+  } else if (match !== null && roomFinished) {
+    matchText = t("gameOver.matchEnded");
+  }
   return (
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
         <h2 id="game-over-title" className="modal__title">
-          {t("gameOver.title")}
+          {match ? t("gameOver.gameOfMatch", { n: match.game, bestOf: match.bestOf }) : t("gameOver.title")}
         </h2>
         <p className="modal__text">{text}</p>
+        {match && (
+          <p className="modal__text game-over__score" aria-label={t("gameOver.scoreLabel")}>
+            {match.scores.map((s) => `${s.name}: ${s.wins}`).join(" · ")}
+          </p>
+        )}
+        {matchText && <p className="modal__text">{matchText}</p>}
+        {matchRunning && nextGameSent && (
+          <p className="muted" role="status">
+            {t("gameOver.waitingForNextGame")}
+          </p>
+        )}
         <div className="modal__buttons">
-          <button type="button" className="button button--primary" autoFocus onClick={onNewGame}>
-            {backToDraft ? t("gameOver.backToDraft") : t("gameOver.newGame")}
-          </button>
+          {matchRunning ? (
+            <>
+              <button
+                type="button"
+                className="button button--primary"
+                autoFocus
+                disabled={nextGameSent}
+                onClick={onNextGame}
+              >
+                {t("gameOver.nextGame")}
+              </button>
+              <button type="button" className="button" onClick={onNewGame}>
+                {t("gameOver.leaveMatch")}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="button button--primary" autoFocus onClick={onNewGame}>
+              {backToDraft ? t("gameOver.backToDraft") : t("gameOver.newGame")}
+            </button>
+          )}
         </div>
       </div>
     </div>

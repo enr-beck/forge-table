@@ -62,9 +62,9 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 - 2026-12-19: **Blockers** (owner: "selecting blockers does not work, no blue arrows"). Cause: the gateway sent only `CombatView.getBlockers`, which Forge fills after the blocks are confirmed; a click did assign the blocker, but nothing showed it and a second click took it back. Now `getPlannedBlockers` as well, for the blocking player only (the attacker sees confirmed blocks only). New: drag a creature onto an attacker (`blockerCandidates`, `blockActions` in `game/dragPlay.ts`; two `selectCard` clicks). Tests: `BlockTest` (two bots), `dragPlay.test.ts`, `GameTable.test.tsx`.
 - 2026-12-19: **Hand cards grow under the pointer** (owner; web only): setting *Enlarge hand cards* in percent (`game/handZoom.ts`, default 50). CSS only: neighbours move aside by half the growth and the cards right of it are stacked the other way round, so no card is skipped when the pointer moves along an overlapping hand; `Hand` keeps room for the growth. Not enlarged while dragging (it would cover the drop targets).
 - 2026-12-19: **Main phase 2 ends by itself without a card click** (owner). Forge asked in main phase 2 although nothing could be played, because `useAutoPass` wanted a card click in that same phase. Now main phase 2 only needs any action of yours since that turn's upkeep (ending main phase 1 counts); main phase 1 still needs a card click in it, so the draw is always seen. Web only, no protocol change. Tests: `useAutoPass.test.tsx`.
-- 2026-12-19: **Phase closed** (in phase 012). All work packages are done; what was still open moved on, see below.
+- 2026-12-19: **Phase closed** (in phase 013). All work packages are done; what was still open moved on, see below.
 
 ## Open items
 None here any more:
-- `SelectionCombatTest.activeBotAttacks` failing with seed 617537993, `AutoPayTest` with seed 631278847 and the gateway tests that hung once in CI (run 50390860769) → phase 012.
+- `SelectionCombatTest.activeBotAttacks` failing with seed 617537993, `AutoPayTest` with seed 631278847 and the gateway tests that hung once in CI (run 50390860769) → phase 013.
 - *Pass until the stack is empty* and per-card auto-yield, the first upkeep that can still stop, the manual game through the tunnel → [backlog.md](backlog.md).

@@ -180,9 +180,37 @@ export function StartScreen({
           type="button"
           className="button button--primary"
           disabled={!connected}
-          onClick={() => draft({ type: "createDraft", playerName: name, setCode: null, seed: null, seats: null })}
+          onClick={() =>
+            draft({
+              type: "createDraft",
+              playerName: name,
+              format: null,
+              bestOf: null,
+              setCode: null,
+              seed: null,
+              seats: null,
+            })
+          }
         >
           {t("start.createDraft")}
+        </button>
+        <button
+          type="button"
+          className="button"
+          disabled={!connected}
+          onClick={() =>
+            draft({
+              type: "createDraft",
+              playerName: name,
+              format: "sealed",
+              bestOf: null,
+              setCode: null,
+              seed: null,
+              seats: null,
+            })
+          }
+        >
+          {t("start.createSealed")}
         </button>
         <div className="start__join">
           <label className="field field--inline">

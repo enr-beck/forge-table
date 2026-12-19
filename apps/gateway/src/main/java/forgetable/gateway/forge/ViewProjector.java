@@ -66,6 +66,11 @@ public final class ViewProjector {
         this.deckColors = deckColors;
     }
 
+    /** Card image ids; null = images switched off. */
+    public ImageRegistry images() {
+        return images;
+    }
+
     /** The player this projector works for (null before the game is wired up). */
     public PlayerView you() {
         return gui.getCurrentPlayer();

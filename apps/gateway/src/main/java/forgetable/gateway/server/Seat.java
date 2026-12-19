@@ -11,10 +11,12 @@ import java.util.concurrent.ScheduledFuture;
 
 import forge.card.MagicColor;
 import forge.deck.Deck;
+import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
+import forge.gamemodes.match.NextGameDecision;
 import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.match.input.Input;
 import forge.gamemodes.net.ProtocolGuiGame;
@@ -187,6 +189,10 @@ final class Seat {
             concede();
             return;
         }
+        if (action instanceof ClientAction.NextGame) {
+            room.nextGame(this); // checks the room, then calls nextGame() below
+            return;
+        }
         // Remember which prompt the click is for now, on arrival: by the time it runs, an earlier
         // click may have answered that prompt already.
         Input prompt = openPrompt();
@@ -213,6 +219,44 @@ final class Seat {
             IGameController controller = gui.getGameController();
             if (controller != null && gui.getGameView() != null && !gui.getGameView().isGameOver()) {
                 controller.concede();
+            }
+            room.cancelOpenRequests();
+        });
+    }
+
+    /**
+     * Between the games of a match (phase 012): this player is ready for the next game. Forge's HostedMatch
+     * starts it once every human has said so (then asks each for their sideboard). Ignored while a game runs
+     * and once the match is decided, where Forge would start a game anyway.
+     */
+    void nextGame() {
+        if (actions == null) {
+            return;
+        }
+        actions.submit(() -> {
+            IGameController controller = gui.getGameController();
+            GameView game = gui.getGameView();
+            if (controller != null && game != null && game.isGameOver() && !game.isMatchOver()) {
+                controller.nextGameDecision(NextGameDecision.CONTINUE);
+            }
+        });
+    }
+
+    /**
+     * Gives up the whole match: concedes a running game, then quits (Forge's NextGameDecision.QUIT ends the
+     * match for everyone), so nobody waits for a next game.
+     */
+    void quitMatch() {
+        if (actions == null) {
+            return;
+        }
+        actions.submit(() -> {
+            IGameController controller = gui.getGameController();
+            if (controller != null) {
+                if (gui.getGameView() != null && !gui.getGameView().isGameOver()) {
+                    controller.concede();
+                }
+                controller.nextGameDecision(NextGameDecision.QUIT);
             }
             room.cancelOpenRequests();
         });

@@ -145,18 +145,20 @@ VITE_GATEWAY_URL=ws://192.168.1.20:8080/ws npm run dev -w @forge-table/web
 
 (and add the client's origin to the gateway's `FT_ALLOWED_ORIGINS`).
 
-## Play a draft
+## Play a draft or sealed
 
-A booster draft for up to 8 seats: people and Forge AI drafters open packs of one set, pick a card, pass the rest, and play the decks they built.
+A booster draft for up to 8 seats: people and Forge AI drafters open packs of one set, pick a card, pass the rest, and play the decks they built. **Sealed** works the same way without the picking: everyone opens six boosters of the set and builds a deck from them.
 
 1. One player presses **Open a draft** on the start page and becomes the **host**. The lobby shows the draft's six-character code; friends enter it under **Draft code** and press **Join draft**.
-2. The host picks the **set**, the number of **seats** (2–8) and the **seed** (or **New random seed**), then **Start draft**. Seats nobody took become AI drafters.
+2. The host picks the **format** (booster draft or sealed; **Open a sealed event** on the start page starts with sealed), the **matches** (best of three, the default, or a single game), the **set**, the number of **seats** (2–8) and the **seed** (or **New random seed**), then **Start draft**. Seats nobody took become AI players. In sealed the pod goes straight to step 4.
 3. Pick by clicking a card (the pack is sorted by rarity, rarest first). The packs move on when *everyone* has picked (the bar above the pack shows who is still picking); after each pack the direction changes (left, right, left), as in Forge. AI drafters pick at once.
 4. After the last pick: **Build your deck**. Click cards to move them between deck and sideboard, add basic lands (**Suggest lands** lets Forge fill them in, matching the mana costs of your cards; you can still change the numbers), **Use this deck** (Forge checks it: at least 40 cards). Then choose an opponent: an AI drafter starts a match at once with its Forge-built deck; with a friend the match starts when you both chose each other (**Play** / **Accept**). After the match, **Back to the draft** for the next one.
+5. **Best of three:** after each game the result shows the match score. **Next game** starts the next game once both players pressed it; first you can change your deck: click cards to move them between deck and sideboard, which also holds 10 of each basic land (**Play with this deck**; Forge checks the deck and asks again if it does not fit). Who plays first in the next game is Forge's question to the loser. **Concede** gives up only the current game; **Leave match** (or leaving the room, or not coming back in time after losing the connection) gives up the whole match. Every match starts with the deck you built, not the one you sideboarded to.
+6. **Standings:** the deck builder lists the finished matches and a table with matches and games won and lost, best first.
 
 **Lost connection:** the draft keeps your seat and picks; the page takes it back by itself (also after a reload). Until you are back, the draft waits for your pick – or the host presses **Let the AI pick**, and Forge's AI picks for you until you return. **Leave draft** hands your seat to the AI for good. An optional pick timer (`FT_DRAFT_PICK_TIMER_SECONDS`, off by default) lets the AI pick for anybody who takes too long.
 
-**Replay a draft:** the seed is shown during the whole draft (**Copy**). The same seed with the same set and number of seats gives the same packs and the same AI picks – also on another computer with the same Forge version. What people picked is not random, so after the draft **Download pick log** saves a JSON file with seed, set, seats and every pick. Replay it with:
+**Replay a draft:** the seed is shown during the whole draft (**Copy**). In sealed, the same set and seed give every seat the same pool again (there is no pick log). The same seed with the same set and number of seats gives the same packs and the same AI picks – also on another computer with the same Forge version. What people picked is not random, so after the draft **Download pick log** saves a JSON file with seed, set, seats and every pick. Replay it with:
 
 ```bash
 cd forge-table/apps/gateway
@@ -219,6 +221,8 @@ Each image is downloaded once and then served from the cache to every player. Th
 | Port 8080 still in use after stopping the gateway (Windows) | Stopping Maven leaves the gateway's `java.exe` running. PowerShell: `Get-NetTCPConnection -LocalPort 8080 -State Listen \| % { Stop-Process -Id $_.OwningProcess }` |
 | The tunnel address shows "not found" | A new address needs a few minutes; wait for "reachable now". |
 | Draft: "No free seat in a draft with this code" | The code is wrong, or the draft has already started (nobody can join a running draft). |
+| Best of three: *Next game* does nothing | The next game starts when both players pressed *Next game* ("Waiting for the other player …"). If the opponent has left, the match is over. |
+| Sideboard dialog comes back with an error | Forge did not accept the deck (e.g. fewer than 40 cards); move cards back into the deck. |
 | Draft replay says "DIFFERENT" | The log was made with another Forge version (packs and AI picks come from Forge's data and code). Replay with the Forge version of the draft. |
 | Card images missing (text cards only) | Is **Card images** in the settings switched on, and `FT_IMAGES_ENABLED` not `false`? Can the gateway's machine reach `api.scryfall.com` (proxy, firewall)? Is `FT_IMAGE_CACHE_DIR` writable? The gateway log says "Card image … not available" with the reason; a failed image is retried after `FT_IMAGE_RETRY_SECONDS`. |
 

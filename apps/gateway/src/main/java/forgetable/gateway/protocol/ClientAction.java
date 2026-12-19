@@ -17,6 +17,7 @@ import java.util.List;
         @JsonSubTypes.Type(value = ClientAction.Concede.class, name = "concede"),
         @JsonSubTypes.Type(value = ClientAction.SetPhaseStops.class, name = "setPhaseStops"),
         @JsonSubTypes.Type(value = ClientAction.PassUntilEndOfTurn.class, name = "passUntilEndOfTurn"),
+        @JsonSubTypes.Type(value = ClientAction.NextGame.class, name = "nextGame"),
 })
 public sealed interface ClientAction {
 
@@ -51,5 +52,9 @@ public sealed interface ClientAction {
     }
 
     record PassUntilEndOfTurn() implements ClientAction {
+    }
+
+    /** Between the games of a match: ready for the next game (Forge's NextGameDecision.CONTINUE). */
+    record NextGame() implements ClientAction {
     }
 }

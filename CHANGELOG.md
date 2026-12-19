@@ -12,6 +12,10 @@ First release.
 ### Added
 - `npm run lint` (ESLint) and `npm run format:check` (Prettier) for web client and protocol, both checked in CI; `npm run format` formats. `.editorconfig` for all files.
 - Common counter names are translated (German: *Betäubung*, *Ladung* …); all others show as Forge names them.
+- Sealed (phase 012): a pod can be a sealed event instead of a booster draft – everyone opens six boosters of the set and builds a deck from them (same deck builder, *Suggest lands*, pairing). Forge's boosters; the same set and seed give every seat the same pool again. AI seats build with Forge's sealed deck builder. Start page button *Open a sealed event*; the host can switch the format in the lobby.
+- Best of three for draft and sealed matches (phase 012, default; the host can choose single games): Forge's match of up to three games. After each game the result shows the match score and *Next game*; between games a sideboard dialog lets you swap cards between deck and sideboard, which also holds 10 of each basic land (Forge checks the deck). *Concede* gives up the game, *Leave match* the match. Every match starts with the deck as built.
+- Standings for draft and sealed pods: finished matches and a table of matches and games won and lost, in the deck builder.
+- Protocol version 15: `createDraft` / `configureDraft` with `format` and `bestOf`; `draft` with `format`, `bestOf`, `results`, `standings`; `gameOver.match` (game number, best of, games won, match over, match winner; null for single games); request kind `sideboard`; client action `nextGame`.
 - The AI opponent has a name that fits its deck: a random legendary creature or planeswalker in the deck's colours (e.g. *Krenko (AI)* for red) instead of *AI*. AI drafters keep *AI 1*, *AI 2* ….
 - Cards in your hand get larger when you point at them, and their neighbours move aside. Setting *Enlarge hand cards*: 0 to 100 % (default 50 %, remembered by the browser).
 - Phase stops are icons instead of dots: coloured by kind of phase when the stop is on, grey when off. Both main phases share the sun; each combat step has its own symbol.
@@ -76,7 +80,7 @@ First release.
 - The test console moved from `/` to `/console/`.
 - The web client connects to `/ws` on its own host by default (`wss://` on https); the Vite dev server forwards `/ws` to the gateway. `VITE_GATEWAY_URL` is only an override now.
 - Forge is pinned to its latest release tag `forge-2.0.16` instead of a `master` commit (`forge.version` 2.0.16). `scripts/build-forge.sh` reads the version from the tagged POM. The gateway sends no `state` before Forge has assigned the seat its player (Forge 2.0.16 pushes the game view once earlier). Requests that only exist after 2.0.16 (`confirmWithCards`, planar dice result) are no longer mapped.
-- `PROTOCOL_VERSION` is 14. `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
+- `PROTOCOL_VERSION` is 15. `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
 - *New game* in the web client leaves the room instead of opening a new connection; a dropped connection no longer ends the game.
 
 ### Removed

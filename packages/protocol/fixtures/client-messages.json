@@ -86,6 +86,12 @@
   {
     "type": "action",
     "action": {
+      "kind": "nextGame"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
       "kind": "setPhaseStops",
       "ownTurn": [
         "MAIN1",
@@ -154,6 +160,8 @@
   {
     "type": "createDraft",
     "playerName": "Alex",
+    "format": null,
+    "bestOf": null,
     "setCode": null,
     "seed": null,
     "seats": null
@@ -161,12 +169,16 @@
   {
     "type": "createDraft",
     "playerName": "Alex",
+    "format": "sealed",
+    "bestOf": 1,
     "setCode": "FDN",
     "seed": "3f2a09c1d4e5b677",
     "seats": 6
   },
   {
     "type": "configureDraft",
+    "format": "draft",
+    "bestOf": 3,
     "setCode": "M21",
     "seed": null,
     "seats": 4

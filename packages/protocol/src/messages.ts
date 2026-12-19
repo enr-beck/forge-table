@@ -198,8 +198,22 @@ export interface DistributeRequest {
   readonly targets: readonly ChoiceOption[];
 }
 
-export type RequestPayload = ConfirmRequest | ChooseRequest | InputRequest | OrderRequest | DistributeRequest;
-export const REQUEST_KINDS = ["confirm", "choose", "input", "order", "distribute"] as const;
+/**
+ * Between the games of a match (phase 012): Forge asks for the main deck of the next game. Reply:
+ * `{ kind: "indices" }` = the new main deck as indices into `main` followed by `sideboard` (index `main.length + i`
+ * = sideboard card i). Forge checks the deck and asks again with an error notice if it does not fit.
+ */
+export interface SideboardRequest {
+  readonly kind: "sideboard";
+  readonly title: string | null;
+  readonly text: string;
+  readonly main: readonly DraftCard[];
+  readonly sideboard: readonly DraftCard[];
+}
+
+export type RequestPayload =
+  ConfirmRequest | ChooseRequest | InputRequest | OrderRequest | DistributeRequest | SideboardRequest;
+export const REQUEST_KINDS = ["confirm", "choose", "input", "order", "distribute", "sideboard"] as const;
 
 export type ReplyValue =
   | { readonly kind: "confirm"; readonly yes: boolean }
@@ -288,7 +302,8 @@ export type ServerMessage =
       readonly title: string | null;
       readonly text: string;
     }
-  | { readonly type: "gameOver"; readonly winner: string | null }
+  /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */
+  | { readonly type: "gameOver"; readonly winner: string | null; readonly match: MatchInfo | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
   | { readonly type: "pong" }
   /** Sent once after createRoom/joinRoom. Keep `token` to resume the seat after a lost connection. */
@@ -310,6 +325,9 @@ export type ServerMessage =
       readonly code: string;
       readonly phase: DraftPhase;
       readonly host: number;
+      readonly format: PodFormat;
+      /** Games per match between players of this pod: 1 or 3. */
+      readonly bestOf: number;
       readonly setCode: string;
       readonly setName: string;
       readonly seed: string;
@@ -318,6 +336,10 @@ export type ServerMessage =
       readonly pick: number;
       readonly rounds: number;
       readonly timerSeconds: number;
+      /** Finished matches, oldest first. */
+      readonly results: readonly MatchResult[];
+      /** One row per seat, best first (match wins, then fewer match losses, then game difference, then seat). */
+      readonly standings: readonly Standing[];
     }
   /**
    * Your current pack (only ever sent to its seat). `cards` is empty while you wait for the others.
@@ -344,6 +366,46 @@ export type ServerMessage =
 export interface DraftSet {
   readonly code: string;
   readonly name: string;
+}
+
+/** draft = booster draft, sealed = every player opens six boosters (phase 012). */
+export type PodFormat = "draft" | "sealed";
+export const POD_FORMATS = ["draft", "sealed"] as const;
+
+/** Games one player has won in the current match. */
+export interface MatchScore {
+  readonly name: string;
+  readonly wins: number;
+}
+
+/**
+ * Score of a match of several games, sent with gameOver. game = games played so far, scores = games won per
+ * player, over = match decided, winner = match winner (null while not over or when nobody won).
+ */
+export interface MatchInfo {
+  readonly game: number;
+  readonly bestOf: number;
+  readonly scores: readonly MatchScore[];
+  readonly over: boolean;
+  readonly winner: string | null;
+}
+
+/** A finished match of a pod: the two seats, games won by each, and the winning seat (null = nobody). */
+export interface MatchResult {
+  readonly seatA: number;
+  readonly seatB: number;
+  readonly winsA: number;
+  readonly winsB: number;
+  readonly winner: number | null;
+}
+
+/** One row of a pod's standings. */
+export interface Standing {
+  readonly seat: number;
+  readonly matchWins: number;
+  readonly matchLosses: number;
+  readonly gameWins: number;
+  readonly gameLosses: number;
 }
 
 /** lobby = seats and settings, drafting = picking, building = draft over: build decks and play. */
@@ -463,7 +525,10 @@ export type ClientAction =
   /** Pass priority until the end of the turn (Forge's auto-pass; Forge's Cancel button disarms it). */
   | { readonly kind: "passUntilEndOfTurn" }
   | { readonly kind: "undo" }
-  | { readonly kind: "concede" };
+  /** Gives up the current game (in a match of several games, only this game). */
+  | { readonly kind: "concede" }
+  /** Between the games of a match: ready for the next game. The next game starts when every player is. */
+  | { readonly kind: "nextGame" };
 export const ACTION_KINDS = [
   "selectCard",
   "selectPlayer",
@@ -475,6 +540,7 @@ export const ACTION_KINDS = [
   "concede",
   "setPhaseStops",
   "passUntilEndOfTurn",
+  "nextGame",
 ] as const;
 
 export type ClientMessage =
@@ -501,18 +567,27 @@ export type ClientMessage =
   /** Asks for the sets a draft can use (answer: draftSets). */
   | { readonly type: "getDraftSets" }
   /**
-   * Opens a draft and takes seat 0 as host. setCode null = gateway default, seed null = random
-   * (1-16 hex digits otherwise), seats null = gateway default (2-8).
+   * Opens a draft and takes seat 0 as host. format null = "draft", bestOf null = 3 (1 or 3), setCode null =
+   * gateway default, seed null = random (1-16 hex digits otherwise), seats null = gateway default (2-8).
    */
   | {
       readonly type: "createDraft";
       readonly playerName: string;
+      readonly format: PodFormat | null;
+      readonly bestOf: number | null;
       readonly setCode: string | null;
       readonly seed: string | null;
       readonly seats: number | null;
     }
-  /** Host only, in the lobby: change set, seed (null = new random seed) and number of seats. */
-  | { readonly type: "configureDraft"; readonly setCode: string; readonly seed: string | null; readonly seats: number }
+  /** Host only, in the lobby: change format, match length, set, seed (null = new random seed) and number of seats. */
+  | {
+      readonly type: "configureDraft";
+      readonly format: PodFormat;
+      readonly bestOf: number;
+      readonly setCode: string;
+      readonly seed: string | null;
+      readonly seats: number;
+    }
   /** Takes a free seat of a draft lobby. The code is case-insensitive. */
   | { readonly type: "joinDraft"; readonly code: string; readonly playerName: string }
   /** Re-attaches this connection to the draft seat the token was issued for. */
