@@ -53,7 +53,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 030 | [phase-030-sim-game-log.md](phase-030-sim-game-log.md) | AI-vs-AI simulator writes the game log (JSONL); test that the same seed plays the same game | done |
 | 031 | [phase-031-seed-regression-tests.md](phase-031-seed-regression-tests.md) | Regression tests from seeds: AI-vs-AI games compared with checked-in game logs | in progress |
 | 032 | [phase-032-bot-run.md](phase-032-bot-run.md) | A bot plays all sample decks against the AI and reports errors; fix what it finds | done |
-| 033 | [phase-033-scenario-tests.md](phase-033-scenario-tests.md) | Scenario tests: gateway games that start from a Forge game state, one test per decision | in progress |
+| 034 | [phase-034-scenario-tests.md](phase-034-scenario-tests.md) | Scenario tests: gateway games that start from a Forge game state, one test per decision | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
-- Scenario tests: gateway games that start from a Forge game state (puzzle format), one small test per Forge decision: modal spells, X costs, "may" triggers, kicker and buyback, colour, card name and creature type, sacrifice, coin flips, modal double-faced cards, flashback, counterspells, mana pool, undo, convoke, trigger order, attacking planeswalkers and battles (phase 033).
+- Scenario tests: gateway games that start from a Forge game state (puzzle format), one small test per Forge decision: modal spells, X costs, "may" triggers, kicker and buyback, colour, card name and creature type, sacrifice, coin flips, modal double-faced cards, flashback, counterspells, mana pool, undo, convoke, trigger order, attacking planeswalkers and battles (phase 034).
 - Setting `FT_START_STATE` (default empty; tests and visual checks only): every game starts from this Forge game-state file.
 - Regression tests from seeds: `AiVsAiGoldenTest` replays AI-vs-AI games for fixed seeds and compares them with checked-in game logs (phase 031).
 - AI-vs-AI simulator: `-Dsim.log=<file>` writes Forge's whole game log as JSON Lines; the same seed gives the same log (phase 030). CI keeps the log of its simulated game.
