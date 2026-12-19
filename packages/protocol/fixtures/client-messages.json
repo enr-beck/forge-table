@@ -339,5 +339,18 @@
     "checkId": 4,
     "deck": "1 Lightnig Bolt",
     "format": null
+  },
+  {
+    "type": "checkDeckFormats",
+    "decks": [
+      {
+        "id": "deck-1",
+        "deck": "4 Lightning Bolt\n56 Mountain"
+      },
+      {
+        "id": "deck-2",
+        "deck": "1 Lightnig Bolt"
+      }
+    ]
   }
 ]

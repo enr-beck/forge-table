@@ -62,6 +62,38 @@ public final class DeckCheck {
                 problems);
     }
 
+    /**
+     * The formats from {@link DeckFormats#names()} in which Forge finds no problem with the deck (phase 023):
+     * the same checks as {@link #check} with a format, so the deck list and the editor always agree.
+     * Empty when the list cannot be read or has cards Forge does not know.
+     */
+    public static List<String> legalFormats(String text) {
+        DeckText.Parsed parsed;
+        try {
+            parsed = DeckText.parse(text == null ? "" : text);
+        } catch (IllegalArgumentException e) {
+            return List.of();
+        }
+        List<String> unknown = new ArrayList<>();
+        Deck deck = new Deck("deck");
+        addKnown(deck.getMain(), parsed.main(), unknown);
+        if (!parsed.sideboard().isEmpty()) {
+            addKnown(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
+        }
+        // Deck size, copies and sideboard size are the same for every format: check them once.
+        if (!unknown.isEmpty() || DeckFormat.Constructed.getDeckConformanceProblem(deck) != null) {
+            return List.of();
+        }
+        List<String> legal = new ArrayList<>();
+        for (String name : DeckFormats.names()) {
+            GameFormat gameFormat = DeckFormats.find(name);
+            if (gameFormat != null && gameFormat.getDeckConformanceProblem(deck) == null) {
+                legal.add(name);
+            }
+        }
+        return legal;
+    }
+
     private static void addKnown(CardPool pool, List<DeckText.Entry> entries, List<String> unknown) {
         for (DeckText.Entry e : entries) {
             if (StaticData.instance().getCommonCards().getCard(e.name()) == null) {

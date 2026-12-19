@@ -428,7 +428,24 @@ export type ServerMessage =
       readonly sideboardCount: number;
       readonly unknownCards: readonly string[];
       readonly problems: readonly string[];
-    };
+    }
+  /**
+   * Answer to checkDeckFormats, one entry per deck in the order asked. formats = names from deckFormats
+   * in which Forge finds no problem with the deck (empty: legal nowhere, e.g. unknown cards).
+   */
+  | { readonly type: "deckLegality"; readonly decks: readonly LegalFormats[] };
+
+/** Formats one saved deck is legal in (phase 023). id = the client's deck id from checkDeckFormats. */
+export interface LegalFormats {
+  readonly id: string;
+  readonly formats: readonly string[];
+}
+
+/** A saved deck to check (phase 023): the client's own id, sent back unchanged, and the text list. */
+export interface DeckToCheck {
+  readonly id: string;
+  readonly deck: string;
+}
 
 // ---------------------------------------------------------------- booster draft (phase 010)
 
@@ -605,6 +622,7 @@ export const SERVER_MESSAGE_TYPES = [
   "cardSearch",
   "deckFormats",
   "deckCheck",
+  "deckLegality",
   "state",
   "prompt",
   "buttons",
@@ -763,7 +781,9 @@ export type ClientMessage =
    * Lets Forge check a deck text list (as setDeck) for a format (a name from deckFormats).
    * format null = only check that Forge knows every card. Answer: deckCheck.
    */
-  | { readonly type: "checkDeck"; readonly checkId: number; readonly deck: string; readonly format: string | null };
+  | { readonly type: "checkDeck"; readonly checkId: number; readonly deck: string; readonly format: string | null }
+  /** Asks in which of the deckFormats each deck is legal. Answer: deckLegality. */
+  | { readonly type: "checkDeckFormats"; readonly decks: readonly DeckToCheck[] };
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
@@ -791,6 +811,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "searchCards",
   "getDeckFormats",
   "checkDeck",
+  "checkDeckFormats",
 ] as const;
 
 // ---------------------------------------------------------------- compile-time checks: lists == unions

@@ -79,6 +79,8 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 **Manage decks** on the start page lists the decks saved in this browser. **New deck** starts an empty one, **Import text list** saves a pasted list, **Copy a sample deck…** starts from one of the sample decks. Each deck can be edited, duplicated, copied as text (to move it to another browser or send it to a friend) and deleted. Decks are stored only in this browser; clearing the site data deletes them.
 
+Each deck shows the formats Forge finds it legal in, with the same checks as the editor (deck size, copies, sideboard, banned cards and the format's sets). The format set in the editor is highlighted, or struck through if the deck is not legal there. **Format** above the list shows only the decks legal in one format. Both need a connection to the server.
+
 The editor saves every change at once:
 
 - **Name** and **Format**: Forge checks the deck for the format while you edit and shows the result above the cards: *Legal in Modern*, or Forge's reasons (too few cards, more than four copies, banned or not in the format's sets) and card names Forge does not know. Without a format Forge only checks the card names.
