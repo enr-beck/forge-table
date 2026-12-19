@@ -55,6 +55,78 @@ class PhaseStopsTest {
         assertEquals(1, laterInSameTurn, "only the stop where the bot passed until end of turn: " + stops);
     }
 
+    /**
+     * Stops that arrive while Forge already waits at a phase they skip (backlog: "first upkeep can still
+     * stop") end that wait: Forge's applyYieldUpdate passes priority itself, the bot sends no OK.
+     */
+    @Test
+    void stopsThatArriveLateEndTheWaitingPrompt() throws Exception {
+        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
+        int port = server.start("127.0.0.1", 0);
+        TestClient bot = TestClient.connect(port);
+        try {
+            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
+            bot.await("joined", m -> true, Duration.ofSeconds(10));
+            bot.msg("type", "setDeck", "deck", GameHarness.deck("red-aggro.txt"));
+            bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
+            // No stops sent yet: Forge stops everywhere. Hold at the first priority prompt outside a main phase.
+            bot.holdAtPrompt = text -> {
+                Matcher p = PRIORITY.matcher(text);
+                return p.find() && !p.group(3).startsWith("Main phase");
+            };
+            bot.autoPlay = true;
+            bot.msg("type", "setReady", "ready", true);
+            long until = System.nanoTime() + GameHarness.timeout().toNanos();
+            while (bot.autoPlay && System.nanoTime() < until) {
+                Thread.sleep(20);
+            }
+            assertTrue(!bot.autoPlay, "never stopped outside a main phase");
+            int seen = bot.received.size();
+            String held = lastPrompt(bot);
+            bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"setPhaseStops\","
+                    + "\"ownTurn\":[\"MAIN1\",\"MAIN2\"],\"opponentTurn\":[]}}");
+            // Without an OK from the bot, Forge moves on to the next prompt.
+            long deadline = System.nanoTime() + Duration.ofSeconds(20).toNanos();
+            while (!promptAfter(bot, seen, held) && System.nanoTime() < deadline) {
+                Thread.sleep(20);
+            }
+            synchronized (bot.received) {
+                assertTrue(
+                        promptAfter(bot, seen, held),
+                        "Forge kept waiting: " + bot.received.subList(seen, bot.received.size()));
+                List<JsonNode> after = bot.received.subList(seen, bot.received.size());
+                assertTrue(
+                        after.stream()
+                                .noneMatch(m -> m.path("type").asText().equals("_sent")
+                                        && m.path("json").asText().contains("\"ok\"")),
+                        "the bot sent no OK: " + after);
+            }
+        } finally {
+            bot.close();
+            server.stop();
+        }
+    }
+
+    /** True once another prompt than the held one has arrived after the first {@code from} messages. */
+    private static boolean promptAfter(TestClient bot, int from, String held) {
+        synchronized (bot.received) {
+            return bot.received.subList(from, bot.received.size()).stream()
+                    .anyMatch(m -> m.path("type").asText().equals("prompt")
+                            && !m.path("text").asText().equals(held));
+        }
+    }
+
+    private static String lastPrompt(TestClient bot) {
+        synchronized (bot.received) {
+            for (int i = bot.received.size() - 1; i >= 0; i--) {
+                if (bot.received.get(i).path("type").asText().equals("prompt")) {
+                    return bot.received.get(i).path("text").asText();
+                }
+            }
+        }
+        return "";
+    }
+
     /** Plays vs the AI (passive bot: OK on every prompt) until turn 8, returns the empty-stack priority stops. */
     private static List<Stop> play(boolean passTurn) throws Exception {
         GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
