@@ -33,6 +33,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- Best of three: after a game, the next game's end could go unreported, so the table did not show the result (rare, depended on timing)
 - Choosing cards from your library (e.g. *Sleight of Hand*, or searching for a land): the cards are now shown in the middle of the table and can be clicked; before, the game was stuck
 
 ## [0.1.0] - 2026-12-19

@@ -27,8 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Transport behind Forge's ProtocolGuiGame for one player. ProtocolGuiGame packs every IGuiGame
@@ -54,9 +54,13 @@ public final class JsonGuiRemote implements IRemote {
     /** Questions that are over: answered, cancelled or timed out. */
     private final AtomicInteger finishedRequests = new AtomicInteger();
 
-    private final AtomicBoolean gameOverSent = new AtomicBoolean();
-    /** The game gameOverSent is about: the next game of a match (phase 012) comes with a new GameView. */
-    private volatile GameView currentGame;
+    /**
+     * The game whose gameOver was sent last; each game of a match (phase 012) has its own GameView. One
+     * reference instead of a flag plus "current game": Forge sends a game's last updates on another thread, and
+     * such a late update could set the flag after the next game had reset it, so the next game's gameOver
+     * was never sent (BestOfThreeTest, rarely). AtomicReference = a reference several threads may change safely.
+     */
+    private final AtomicReference<GameView> gameOverSentFor = new AtomicReference<>();
 
     private volatile boolean closed;
 
@@ -287,10 +291,9 @@ public final class JsonGuiRemote implements IRemote {
         if (closed || game == null || projector.you() == null) {
             return;
         }
-        noteGame(game);
         out.send(new ServerMessage.State(projector.snapshot()));
         if (game.isGameOver()) {
-            gameOverSent.set(true);
+            gameOverSentFor.set(game);
             out.send(gameOver(game));
         }
         for (Map.Entry<Integer, Pending> e : new TreeMap<>(pending).entrySet()) {
@@ -317,18 +320,10 @@ public final class JsonGuiRemote implements IRemote {
         if (closed || game == null || projector.you() == null) {
             return;
         }
-        noteGame(game);
         out.send(new ServerMessage.State(projector.snapshot()));
-        if (game.isGameOver() && gameOverSent.compareAndSet(false, true)) {
+        // getAndSet: of two threads only the first one sees another game here and sends.
+        if (game.isGameOver() && gameOverSentFor.getAndSet(game) != game) {
             out.send(gameOver(game));
-        }
-    }
-
-    /** A new game of the same match: its game over has not been sent yet. */
-    private void noteGame(GameView game) {
-        if (game != currentGame) {
-            currentGame = game;
-            gameOverSent.set(false);
         }
     }
 
@@ -339,7 +334,7 @@ public final class JsonGuiRemote implements IRemote {
 
     private void sendGameOver() {
         GameView game = gui == null ? null : gui.getGameView();
-        if (game != null && game.isGameOver() && (game != currentGame || !gameOverSent.get())) {
+        if (game != null && game.isGameOver() && gameOverSentFor.get() != game) {
             sendState();
         }
     }

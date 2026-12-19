@@ -8,16 +8,17 @@ import org.junit.jupiter.api.extension.TestWatcher;
  * The seed of this test run. GameHarness.startServer applies it before every game, so a single test can be
  * repeated without the ones that ran before it.
  *
- * Fixed by default: the game tests need certain cards (a creature to attack with, lands for a blocker), and
- * with some shuffles a bot never draws them and loses first. Such a test then fails although the gateway
- * is fine. To try other shuffles: -Dtest.seed=123, or -Dtest.seed=random; a failure there may be the draw.
+ * Fixed by default, so that a failure can be repeated. The game tests are built to get the cards they need
+ * (a creature to attack with, lands for a blocker) with any shuffle; still, a failure with another seed may
+ * be the draw before it is the gateway: look at what the bots drew. To try other shuffles: -Dtest.seed=123,
+ * or -Dtest.seed=random.
  *
  * A TestWatcher is a JUnit extension that is told how each test ended; classes that play games switch it
  * on with @ExtendWith(TestSeed.class) and then print the command for repeating a failed test.
  */
 final class TestSeed implements TestWatcher {
 
-    /** Any seed with which the tests get the cards they need. Forge updates may change the shuffles. */
+    /** Any seed; the tests should pass with every one. */
     private static final String DEFAULT = "101";
 
     static final long VALUE = seed();
