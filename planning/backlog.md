@@ -27,6 +27,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 **D. Tests & quality**
 - [ ] **Play a whole game through the tunnel with friends** (phases 007, 008): manual check of drag & drop, stops and auto-pass over a real connection.
+- [ ] **Generate the README screenshots** (owner; after phase 020): `npm run screenshots` plays to the five scenes in `docs/images/` with Playwright, real gateway and a fixed seed, so a run shows the current client and `git status` shows which views changed. Needs: a way to seed the server (today only tests and simulator use `GameSeed`; one generator per JVM is fine for a single game), fixed game steps, repeatable draft boosters and AI picks (not checked yet), no random or animated parts in the client. Before each photo the script checks that the expected cards are on the table and otherwise fails, because a Forge update or changed deck list can change the game; then pick another seed. Card images from the local cache, so it runs on the owner's machine, not in CI. Seed rather than recorded gateway messages: recordings lack new protocol fields. Afterwards shorten the screenshot rule in `CLAUDE.md` section 9 to: run it, look at the changed images, commit.
 
 ## Done and discarded
 - **Illegal combat damage split** (phase 003) → Phase 014: the gateway refuses what Forge's desktop dialog would refuse.
