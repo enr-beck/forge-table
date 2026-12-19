@@ -10,7 +10,7 @@ import forgetable.gateway.protocol.KeywordState;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Phase 023: the keywords the client gets are Forge's titles and reminder texts, without internal ones. */
+/** Phase 025: the keywords the client gets are Forge's titles and reminder texts, without internal ones. */
 class KeywordsTest {
 
     private static KeywordView view(String keyword) {

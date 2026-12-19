@@ -56,7 +56,7 @@ class HiddenInfoTest {
     }
 
     /**
-     * Phase 023: visible cards carry their keywords with Forge's explanation (the bot's red-aggro has haste
+     * Phase 025: visible cards carry their keywords with Forge's explanation (the bot's red-aggro has haste
      * creatures, Forge's green-stompy trample); hidden ones carry none (assertFilteredFor checks that on every state).
      */
     @Test

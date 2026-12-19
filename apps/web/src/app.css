@@ -1521,7 +1521,7 @@ button.mana-symbol {
 .card-preview--left {
   left: var(--preview-gap);
 }
-/* Keywords beside the preview, towards the middle of the screen, top edge level with the preview (phase 023) */
+/* Keywords beside the preview, towards the middle of the screen, top edge level with the preview (phase 025) */
 .card-preview-keywords {
   position: fixed;
   z-index: 60;
@@ -1777,6 +1777,20 @@ button.mana-symbol {
   border-radius: 0.35rem;
   padding: 0.35rem 0.6rem;
   cursor: pointer;
+}
+/* Long choice lists (ChooseDialog with search): only the list scrolls, the rest of the modal stays in place. */
+.choose-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-right: 0.2rem;
+}
+/* Full height from the start, so the title and the search field do not jump while the list gets shorter. */
+.modal:has(.choose-scroll) {
+  height: 86vh;
 }
 .option--selected {
   border-color: var(--color-accent);

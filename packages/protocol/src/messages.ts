@@ -72,11 +72,11 @@ export interface CardState {
   readonly attachedToId: number | null;
   /** Forge's display name ("+1/+1", "Charge", "Flying") → how many. */
   readonly counters: Readonly<Record<string, number>>;
-  /** Current keywords of the shown face, including granted ones (phase 023); empty when hidden. */
+  /** Current keywords of the shown face, including granted ones (phase 025); empty when hidden. */
   readonly keywords: readonly KeywordState[];
 }
 
-/** A keyword ability as Forge names and explains it (phase 023). Forge's English texts, not translated. */
+/** A keyword ability as Forge names and explains it (phase 025). Forge's English texts, not translated. */
 export interface KeywordState {
   /** With costs and amounts filled in, e.g. "Ward {2}". */
   readonly title: string;

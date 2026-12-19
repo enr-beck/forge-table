@@ -250,7 +250,7 @@ public final class ViewProjector {
 
     /**
      * The keywords of the shown face as Forge titles and explains them, in Forge's order. Skips keywords without
-     * a title (Forge's internal UNDEFINED ones) and lists the same title and text once (phase 023).
+     * a title (Forge's internal UNDEFINED ones) and lists the same title and text once (phase 025).
      */
     static List<KeywordState> keywords(KeywordCollectionView keywords) {
         // LinkedHashSet: a set that keeps the order in which entries were added.

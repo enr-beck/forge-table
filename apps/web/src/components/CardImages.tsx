@@ -129,7 +129,7 @@ function CardPreview({ target, side, enabled }: { target: PreviewTarget; side: "
 }
 
 /**
- * The card's keywords beside the preview, on the side towards the middle of the screen (phase 023).
+ * The card's keywords beside the preview, on the side towards the middle of the screen (phase 025).
  * Title and explanation are Forge's (English); only the heading is translated.
  */
 function KeywordList({ keywords, side }: { keywords: readonly KeywordState[]; side: "left" | "right" }) {

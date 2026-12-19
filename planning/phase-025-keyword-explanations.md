@@ -1,4 +1,4 @@
-# Phase 023 – Keyword explanations in the card preview
+# Phase 025 – Keyword explanations in the card preview
 
 ## Scope
 Players who do not know every keyword ability have to look them up elsewhere. The large card preview at the table now lists the card's current keywords, each with Forge's short explanation.
@@ -30,6 +30,8 @@ Out of scope: draft, deck building and draft replay (their cards are not game ca
 - 2026-12-19: Implemented. `check.sh full` green (139 Java tests, 268 web tests); `HiddenInfoTest` also with `-Dtest.seed=202` and `7`. Browser check: Goblin Guide shows *Haste* with its reminder text beside the preview, towards the middle. Screenshots current: `stack-and-preview.jpg` shows a Saga without keywords, the other images show no preview.
 
 - 2026-12-19: CI green (run 50449322365; the gateway job passed on rerun after one unrelated `RoomGameTest` failure, now in the backlog).
+
+- 2026-12-19: Merged main; renumbered from phase 023 to 025 (023 = choice search on main, 024 = deck format filter in PR 11). Protocol stays 24 until merge.
 
 ## Open items
 - Protocol number may need renumbering before merge (parallel phases).

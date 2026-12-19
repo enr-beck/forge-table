@@ -8,7 +8,7 @@ import java.util.Map;
  * tapped and faceDown are filled; everything else is null/empty. Mirrors CardState in messages.ts.
  * imageKey: opaque id for GET /img/{imageKey} (phase 009); null when hidden, face down, unknown
  * to Scryfall or images are switched off.
- * keywords: the current keywords of the shown face (phase 023); empty when hidden.
+ * keywords: the current keywords of the shown face (phase 025); empty when hidden.
  */
 public record CardState(
         int id,
