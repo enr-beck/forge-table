@@ -8,8 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - Play vs AI: the AI can play a random sample deck, a new one every game
 - Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
+- Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
 
 ### Changed
+- Protocol version 16
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ## [0.1.0] - 2026-12-19

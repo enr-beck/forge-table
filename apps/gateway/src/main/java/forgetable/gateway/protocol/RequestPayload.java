@@ -29,8 +29,19 @@ public sealed interface RequestPayload {
 
     record Order(String title, String text, int min, int max, List<ChoiceOption> items) implements RequestPayload {}
 
+    /**
+     * Split total among targets. Only for combat damage (phase 017, otherwise null), one entry per target:
+     * lethal = what kills it (null for the defending player), suggested = a split Forge accepts, to start from.
+     */
     record Distribute(
-            String title, String text, Integer sourceId, int total, boolean maySkip, List<ChoiceOption> targets)
+            String title,
+            String text,
+            Integer sourceId,
+            int total,
+            boolean maySkip,
+            List<ChoiceOption> targets,
+            List<Integer> lethal,
+            List<Integer> suggested)
             implements RequestPayload {}
 
     /**

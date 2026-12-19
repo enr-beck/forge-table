@@ -196,6 +196,10 @@ export interface DistributeRequest {
   readonly total: number;
   readonly maySkip: boolean;
   readonly targets: readonly ChoiceOption[];
+  /** Combat damage (phase 017): what kills each target, null for the defending player. null = no combat damage. */
+  readonly lethal: readonly (number | null)[] | null;
+  /** Combat damage: a split Forge accepts, to start from; one number per target. */
+  readonly suggested: readonly number[] | null;
 }
 
 /**

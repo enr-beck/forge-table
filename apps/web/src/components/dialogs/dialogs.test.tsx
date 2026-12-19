@@ -121,6 +121,23 @@ describe("distribute", () => {
     expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "amounts", amounts: [3, 1] } });
   });
 
+  it("combat damage starts with Forge's split and shows what is lethal; the player has no such number", () => {
+    const { requestId, request } = requestFixture("distribute");
+    const onSend = open(requestId, request);
+    const values = () => screen.getAllByRole<HTMLInputElement>("spinbutton").map((f) => f.value);
+    expect(values()).toEqual(["2", "2"]);
+    expect(screen.getAllByText(/^lethal: /).map((e) => e.textContent)).toEqual(["lethal: 2"]);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "amounts", amounts: [2, 2] } });
+  });
+
+  it("anything but combat damage starts at zero without lethal numbers", () => {
+    const { requestId, request } = requestFixture("distribute");
+    open(requestId, { ...request, lethal: null, suggested: null });
+    expect(screen.getAllByRole<HTMLInputElement>("spinbutton").map((f) => f.value)).toEqual(["0", "0"]);
+    expect(screen.queryByText(/^lethal: /)).toBeNull();
+  });
+
   it("skip only when allowed, sends null", () => {
     const { requestId, request } = requestFixture("distribute");
     open(requestId, request);
