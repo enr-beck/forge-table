@@ -226,6 +226,7 @@
   "settings.backgrounds.off": "Off",
   "settings.backgroundsHint": "Shown in the deck colours behind both halves of the table. For the opponent, only colours they have already shown appear.",
   "preview.label": "Card preview",
+  "preview.keywords": "Keywords",
   "start.draft": "Draft and sealed",
   "start.draftHint": "Open packs, pick cards (or build from six boosters in sealed), build a deck, play best of three – with friends and AI players. The same seed gives the same packs.",
   "start.createDraft": "Open a draft",

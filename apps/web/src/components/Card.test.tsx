@@ -170,6 +170,28 @@ describe("large preview", () => {
     expect(preview.querySelector(".card-preview__image--ready")).not.toBeNull();
   });
 
+  it("lists the card's keywords with Forge's explanation beside the preview, towards the middle", () => {
+    vi.useFakeTimers();
+    const view = renderCard(bears);
+    fireEvent.mouseEnter(view.container.querySelector(".card")!, { clientX: 10 });
+    act(() => void vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10));
+    const list = screen.getByRole("region", { name: "Keywords" });
+    expect(list.className).toContain("card-preview-keywords--right");
+    expect([...list.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Flying", "Ward 2"]);
+    expect(list.querySelector("dd")?.textContent).toBe(bears.keywords[0]!.reminder);
+    // The mana symbol in "Ward {2}" is drawn as a symbol chip.
+    expect(list.querySelector("dt .mana-symbol")?.getAttribute("aria-label")).toBe("{2}");
+  });
+
+  it("shows no keyword list for a card without keywords", () => {
+    vi.useFakeTimers();
+    const view = renderCard(bolt);
+    fireEvent.mouseEnter(view.container.querySelector(".card")!);
+    act(() => void vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10));
+    expect(screen.getByRole("tooltip")).not.toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
   it("opens after hovering a card and closes when the pointer leaves", () => {
     vi.useFakeTimers();
     const view = renderCard(bolt);

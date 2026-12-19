@@ -27,6 +27,7 @@ const bolt: CardState = {
   damage: 0,
   attachedToId: null,
   counters: {},
+  keywords: [],
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -106,6 +107,7 @@ const hiddenCard: CardState = {
   damage: 0,
   attachedToId: null,
   counters: {},
+  keywords: [],
 };
 
 const bears: CardState = {
@@ -126,6 +128,17 @@ const bears: CardState = {
   sick: true,
   damage: 1,
   counters: { "+1/+1": 1 },
+  keywords: [
+    {
+      title: "Flying",
+      reminder: "This creature can't be blocked except by creatures with flying or reach.",
+    },
+    {
+      title: "Ward {2}",
+      reminder:
+        "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.",
+    },
+  ],
 };
 
 const state: GameState = {
