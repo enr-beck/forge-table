@@ -253,7 +253,13 @@ export interface SideboardRequest {
 }
 
 export type RequestPayload =
-  ConfirmRequest | ChooseRequest | InputRequest | OrderRequest | ArrangeRequest | DistributeRequest | SideboardRequest;
+  | ConfirmRequest
+  | ChooseRequest
+  | InputRequest
+  | OrderRequest
+  | ArrangeRequest
+  | DistributeRequest
+  | SideboardRequest;
 export const REQUEST_KINDS = ["confirm", "choose", "input", "order", "arrange", "distribute", "sideboard"] as const;
 
 export type ReplyValue =
@@ -326,6 +332,11 @@ export type ServerMessage =
        * OK = yes. The client shows it in the middle of the table. The question is the next `prompt`.
        */
       readonly question: boolean;
+      /**
+       * The question is whether to keep the opening hand (Keep / Mulligan); `question` is true too. The client
+       * shows the hand large in the middle of the table; a click on a card stays `selectCard` (Serum Powder).
+       */
+      readonly mulligan: boolean;
       /** The player may ask for a tip now (action askTip): own main phase, empty stack, Forge waits for a play. */
       readonly tip: boolean;
     }

@@ -123,6 +123,7 @@ public final class JsonGuiRemote implements IRemote {
                         nothingToRespond(),
                         nothingToPlayInMain(),
                         isQuestion(),
+                        isMulligan(),
                         AiTips.mayAsk(gui.getGameController())));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
@@ -171,6 +172,12 @@ public final class JsonGuiRemote implements IRemote {
         }
         Input input = controller.getInputQueue().getInput();
         return input instanceof InputConfirm || input instanceof InputConfirmMulligan;
+    }
+
+    /** Whether Forge's current prompt asks whether to keep the opening hand (Keep / Mulligan). */
+    private boolean isMulligan() {
+        return gui.getGameController() instanceof PlayerControllerHuman controller
+                && controller.getInputQueue().getInput() instanceof InputConfirmMulligan;
     }
 
     /**

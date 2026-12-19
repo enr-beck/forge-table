@@ -28,6 +28,7 @@ const canRespond: ButtonsState = {
   autoPass: false,
   autoEndMain: false,
   question: false,
+  mulligan: false,
 };
 const cannotRespond: ButtonsState = { ...canRespond, autoPass: true };
 

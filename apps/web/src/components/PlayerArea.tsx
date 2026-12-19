@@ -29,6 +29,8 @@ interface PlayerAreaProps {
   readonly drag?: DragPlay | undefined;
   /** Setting "Enlarge hand cards" in percent (your half only). */
   readonly handZoom?: number;
+  /** Your hand is shown elsewhere (large, at the mulligan): the edge stays empty. */
+  readonly handHidden?: boolean;
 }
 
 /** Hand cards with these marks can be dragged: playable ones, also while a tip points at them. */
@@ -138,7 +140,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         </div>
         {zones}
       </div>
-      <Hand cards={player.hand} zoom={props.handZoom ?? 0} dragging={dragged !== null}>
+      <Hand cards={props.handHidden ? [] : player.hand} zoom={props.handZoom ?? 0} dragging={dragged !== null}>
         {(card) => (
           <Card
             key={card.id}

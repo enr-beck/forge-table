@@ -10,7 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * buttons.question marks Forge's questions with two answers and nothing else. Sacred Foundry asks
+ * buttons.question marks Forge's questions with two answers and nothing else; buttons.mulligan only the question
+ * whether to keep the opening hand. Sacred Foundry asks
  * "Do you want to pay 2 life?" when it is played; before that Forge asks whether to keep the hand.
  */
 @ExtendWith(TestSeed.class)
@@ -40,10 +41,12 @@ class QuestionTest {
                 String ok = b.path("okLabel").asText();
                 if ("Yes".equals(ok) || "Keep".equals(ok)) {
                     assertTrue(b.path("question").asBoolean(), "not marked: " + b);
+                    assertEquals("Keep".equals(ok), b.path("mulligan").asBoolean(), "mulligan mark wrong: " + b);
                     payLife |= "Yes".equals(ok);
                     keep |= "Keep".equals(ok);
                 } else if ("OK".equals(ok)) {
                     assertEquals(false, b.path("question").asBoolean(), "wrongly marked: " + b);
+                    assertEquals(false, b.path("mulligan").asBoolean(), "wrongly marked as mulligan: " + b);
                 }
             }
             assertTrue(payLife, "no yes/no question");

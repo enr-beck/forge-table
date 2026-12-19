@@ -444,6 +444,7 @@ describe("GameTable drag to target", () => {
       autoPass: false,
       autoEndMain: false,
       question: false,
+      mulligan: false,
     };
     const table = (selection: SelectionState) => (
       <GameTable game={fixtureState} prompt={null} buttons={buttons} selection={selection} onAction={onAction} />
@@ -523,5 +524,61 @@ describe("GameTable drag a blocker onto an attacker", () => {
       { kind: "selectCard", cardId: 203 },
       { kind: "selectCard", cardId: mine },
     ]);
+  });
+});
+
+describe("opening hand at the mulligan (buttons.mulligan)", () => {
+  const question = {
+    okLabel: "Keep",
+    cancelLabel: "Mulligan",
+    okEnabled: true,
+    cancelEnabled: true,
+    focusOk: true,
+    autoPay: false,
+    autoPass: false,
+    autoEndMain: false,
+    question: true,
+    mulligan: true,
+  };
+  const table = (mulligan: boolean, onAction: (a: ClientAction) => void) =>
+    renderIn(
+      <GameTable
+        game={fixtureState}
+        prompt={{ text: "AI is going first.\nDo you want to keep your hand?", cardId: null, priority: false }}
+        buttons={{ ...question, mulligan }}
+        onAction={onAction}
+      />,
+    );
+
+  it("lies large in the question box, not at the bottom edge", () => {
+    const { container } = table(true, vi.fn());
+    const dialog = screen.getByRole("dialog");
+    const hand = within(dialog).getByRole("group", { name: "Your opening hand" });
+    expect(within(hand).getByRole("button", { name: "Lightning Bolt" })).toBeDefined();
+    expect(within(dialog).getByText(/AI is going first/)).toBeDefined();
+    expect(container.querySelectorAll(".player-area--you .hand .card")).toHaveLength(0);
+  });
+
+  it("a card click goes to Forge, Keep sends OK and Mulligan sends Cancel", () => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    table(true, onAction);
+    onAction.mockClear(); // phase stops sent when the table opens
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lightning Bolt" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Keep" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Mulligan" }));
+    expect(onAction.mock.calls.map(([a]) => a)).toEqual([
+      { kind: "selectCard", cardId: 101 },
+      { kind: "ok" },
+      { kind: "cancel" },
+    ]);
+  });
+
+  it("another yes/no question keeps the hand at the bottom edge", () => {
+    const { container } = table(false, vi.fn());
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).queryByRole("group", { name: "Your opening hand" })).toBeNull();
+    expect(dialog.classList.contains("prompt-question--mulligan")).toBe(false);
+    expect(container.querySelectorAll(".player-area--you .hand .card")).toHaveLength(1);
   });
 });
