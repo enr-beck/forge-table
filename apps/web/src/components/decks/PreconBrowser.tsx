@@ -5,7 +5,7 @@ import { useT } from "../../i18n/I18nContext.tsx";
 import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { ManaCost } from "../ManaCost.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
-import { LegalFormats } from "./DeckManager.tsx";
+import { LegalFormats } from "./DeckFacts.tsx";
 
 /**
  * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format

@@ -58,6 +58,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 035 | [phase-035-deck-color-filter.md](phase-035-deck-color-filter.md) | Filter My decks and Forge's decks by colour | done |
 | 036 | [phase-036-game-log.md](phase-036-game-log.md) | Game log at the table: Forge's log, filtered per player, in a panel to show and hide | in progress |
 | 037 | [phase-037-fuzz-bot.md](phase-037-fuzz-bot.md) | Seeded fuzzing bot: many bot-vs-AI games through the protocol, reports crashes and stalls | in progress |
+| 038 | [phase-038-deck-legality-reasons.md](phase-038-deck-legality-reasons.md) | Why a deck is not legal in a format; sample decks with colours and formats; decks checked while typing | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

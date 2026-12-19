@@ -733,8 +733,22 @@ export const serverMessages: readonly ServerMessage[] = [
   {
     type: "deckLegality",
     decks: [
-      { id: "deck-1", formats: ["Modern", "Legacy", "Vintage"], colors: "R" },
-      { id: "deck-2", formats: [], colors: "" },
+      {
+        id: "deck-1",
+        formats: ["Modern", "Legacy", "Vintage"],
+        colors: "R",
+        unknownCards: [],
+        problems: [],
+        formatProblems: [{ format: "Standard", problem: "The following cards are not legal:\n\nLightning Bolt" }],
+      },
+      {
+        id: "deck-2",
+        formats: [],
+        colors: "",
+        unknownCards: ["Lightnig Bolt"],
+        problems: ["The deck should have at least 60 cards"],
+        formatProblems: [],
+      },
     ],
   },
   {

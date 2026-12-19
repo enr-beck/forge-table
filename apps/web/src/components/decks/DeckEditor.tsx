@@ -15,6 +15,7 @@ import {
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
 
 /** Wait this long after the last key press before asking Forge (search) or checking the deck. */
@@ -138,6 +139,14 @@ export function DeckEditor({
       </div>
 
       <DeckStatus deck={deck} check={check} mainCount={countCards(list.main)} sideCount={countCards(list.sideboard)} />
+      <DeckTextFacts
+        scope={`editor:${deck.id}`}
+        text={deck.text}
+        target={deck.format}
+        editor={editor}
+        connected={connected}
+        onSend={onSend}
+      />
 
       <div className="deck-editor__body">
         <section className="deck-editor__search" aria-label={t("decks.search")}>

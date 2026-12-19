@@ -2761,3 +2761,38 @@ button.mana-symbol {
 .game-log__entry--matchResults {
   font-weight: 600;
 }
+
+/* Phase 038: why a deck is not legal elsewhere, facts of a typed deck */
+.deck-why {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+.deck-why > summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.deck-why__list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.deck-why__list strong {
+  color: var(--color-text);
+}
+.deck-text-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.deck-text-facts .deck-chips {
+  margin: 0;
+}
+.deck-text-facts .deck-why {
+  flex-basis: 100%;
+}
+.deck-text-facts--stale {
+  opacity: 0.45;
+}

@@ -4,6 +4,7 @@ import type { ClientMessage } from "@forge-table/protocol";
 import { DeckEditor, CHECK_DELAY_MS, SEARCH_DELAY_MS } from "./DeckEditor.tsx";
 import { initialState, reducer, type DeckEditorState } from "../../game/reducer.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
+import { legalityKey } from "../../decks/deckLegality.ts";
 import { renderIn } from "../../test/render.tsx";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 import { fixture } from "../../test/fixtures.ts";
@@ -35,7 +36,13 @@ describe("DeckEditor", () => {
   it("asks for the formats, checks the deck and searches after a pause in typing", () => {
     vi.useFakeTimers();
     const { sent } = renderEditor(initialState.deckEditor);
-    expect(sent).toEqual([{ type: "getDeckFormats" }]);
+    // The deck list is checked against every format at once (phase 038), the chosen format after a pause.
+    expect(sent).toHaveLength(2);
+    expect(sent).toContainEqual({ type: "getDeckFormats" });
+    expect(sent).toContainEqual({
+      type: "checkDeckFormats",
+      decks: [{ id: legalityKey({ id: "typed:editor:" + deck.id, text: deck.text }), deck: deck.text }],
+    });
     act(() => void vi.advanceTimersByTime(CHECK_DELAY_MS));
     expect(sent.at(-1)).toEqual({ type: "checkDeck", checkId: 1, deck: "4 Lightning Bolt\n", format: "Modern" });
 

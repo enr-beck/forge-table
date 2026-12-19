@@ -1,5 +1,4 @@
 import type { DeckToCheck } from "@forge-table/protocol";
-import type { SavedDeck } from "./deckStore.ts";
 
 /**
  * Deck text per checkDeckFormats message (phase 024). The gateway refuses messages over FT_MAX_MESSAGE_BYTES
@@ -17,8 +16,14 @@ function fingerprint(text: string): string {
   return (hash >>> 0).toString(36);
 }
 
+/** What checkDeckFormats needs of a deck: a stable id (saved deck id, or e.g. `sample:<file>`) and its text list. */
+export interface CheckableDeck {
+  readonly id: string;
+  readonly text: string;
+}
+
 /** Key of one version of a deck: its id plus a fingerprint of its text. Sent as the id in checkDeckFormats. */
-export function legalityKey(deck: SavedDeck): string {
+export function legalityKey(deck: CheckableDeck): string {
   return `${deck.id}:${fingerprint(deck.text)}`;
 }
 
@@ -27,7 +32,7 @@ export function legalityKey(deck: SavedDeck): string {
  * MAX_CHECK_CHARS deck text each; a single larger deck gets a batch of its own.
  */
 export function legalityBatches(
-  decks: readonly SavedDeck[],
+  decks: readonly CheckableDeck[],
   answered: Readonly<Record<string, unknown>>,
   asked: ReadonlySet<string>,
 ): DeckToCheck[][] {

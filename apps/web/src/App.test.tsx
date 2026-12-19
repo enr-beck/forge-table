@@ -429,7 +429,8 @@ describe("App", () => {
     act(() => {
       vi.advanceTimersByTime(15_000);
     });
-    expect(current().sent).toEqual([{ type: "ping" }]);
+    // The start page also asks Forge about the deck in the deck field (phase 038).
+    expect(current().sent.filter((m) => m.type !== "checkDeckFormats")).toEqual([{ type: "ping" }]);
     current().drop();
     act(() => {
       vi.advanceTimersByTime(1_000);

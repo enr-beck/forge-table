@@ -3,24 +3,24 @@ import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { countCards, parseDeckText } from "../../decks/deckText.ts";
 import { newDeck, type SavedDeck } from "../../decks/deckStore.ts";
-import { legalityBatches, legalityKey } from "../../decks/deckLegality.ts";
 import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
-import { colorSymbols } from "../../decks/precons.ts";
-import { sampleDecks } from "../../decks/sampleDecks.ts";
 import { copyText } from "../../game/clipboard.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckEditor } from "./DeckEditor.tsx";
-import { ManaCost } from "../ManaCost.tsx";
 import { PreconBrowser } from "./PreconBrowser.tsx";
 import { usePrecons } from "./usePrecons.ts";
+import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
+import { SampleDeckBrowser } from "./SampleDeckBrowser.tsx";
+import { useDeckFacts } from "./useDeckFacts.ts";
 
 /**
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
  * copy as text, and open one in the editor. Storage is done by the caller (onDecks). Each row shows the formats
  * Forge finds the deck legal in, and the list can be filtered by one (phase 024). One of Forge's preconstructed decks
  * can be copied in as a new deck (phase 033). Each row shows Forge's colours of the deck, and the list can be filtered
- * by them (phase 035).
+ * by them (phase 035). Each row also says why the deck is not legal in the other formats, and the sample decks are
+ * picked from a list with their colours and formats (phase 038).
  */
 export function DeckManager({
   decks,
@@ -46,6 +46,7 @@ export function DeckManager({
   const [filter, setFilter] = useState("");
   const [colorFilter, setColorFilter] = useState(NO_COLOR_FILTER);
   const [browsing, setBrowsing] = useState(false);
+  const [browsingSamples, setBrowsingSamples] = useState(false);
   const [preconMissing, setPreconMissing] = useState(false);
   const { needList, fetchText } = usePrecons(editor, connected, onSend);
 
@@ -60,18 +61,7 @@ export function DeckManager({
   }, [connected, editor.formats]);
 
   // Ask Forge once per version of each deck; a deck changed in the editor is asked again on the way back.
-  const asked = useRef(new Set<string>());
-  useEffect(() => {
-    if (!connected) {
-      asked.current.clear();
-      return;
-    }
-    if (editing !== null) return;
-    for (const batch of legalityBatches(decks, editor.legality, asked.current)) {
-      for (const d of batch) asked.current.add(d.id);
-      send.current({ type: "checkDeckFormats", decks: batch });
-    }
-  }, [connected, editing, decks, editor.legality]);
+  const factsOf = useDeckFacts(decks, editor, connected, onSend, editing !== null);
 
   const open = decks.find((d) => d.id === editing);
   if (open) {
@@ -89,7 +79,6 @@ export function DeckManager({
     );
   }
 
-  const factsOf = (d: SavedDeck) => (connected ? editor.legality[legalityKey(d)] : undefined);
   // Without a connection there is no filter; a deck not answered yet is hidden while filtering.
   const filtering = connected && (filter !== "" || colorFilter.colors !== "");
   const shown = filtering
@@ -124,22 +113,9 @@ export function DeckManager({
         <button type="button" className="button" aria-expanded={importing} onClick={() => setImporting((v) => !v)}>
           {t("decks.import")}
         </button>
-        <select
-          className="input deck-select"
-          aria-label={t("decks.fromSample")}
-          value=""
-          onChange={(e) => {
-            const sample = sampleDecks.find((d) => d.id === e.target.value);
-            if (sample) create(newDeck(sample.name, sample.text));
-          }}
-        >
-          <option value="">{t("decks.fromSample")}</option>
-          {sampleDecks.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
+        <button type="button" className="button" onClick={() => setBrowsingSamples(true)}>
+          {t("decks.fromSample")}
+        </button>
         <button
           type="button"
           className="button"
@@ -168,6 +144,18 @@ export function DeckManager({
             });
           }}
           onClose={() => setBrowsing(false)}
+        />
+      )}
+      {browsingSamples && (
+        <SampleDeckBrowser
+          editor={editor}
+          connected={connected}
+          onSend={onSend}
+          onPick={(sample) => {
+            setBrowsingSamples(false);
+            create(newDeck(sample.name, sample.text));
+          }}
+          onClose={() => setBrowsingSamples(false)}
         />
       )}
       {importing && (
@@ -233,18 +221,18 @@ export function DeckManager({
                 <div className="decks__item-info">
                   <span className="precons__name">
                     <strong>{d.name || t("decks.unnamed")}</strong>
-                    {facts !== undefined &&
-                      (facts.colors === "" ? (
-                        <span className="muted small">{t("precons.colorless")}</span>
-                      ) : (
-                        <ManaCost cost={colorSymbols(facts.colors)} />
-                      ))}
+                    {facts !== undefined && <DeckColors colors={facts.colors} />}
                   </span>
                   <span className="muted small">
                     {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
                     {legal === undefined && d.format ? ` · ${d.format}` : ""}
                   </span>
-                  {legal !== undefined && <LegalFormats legal={legal} target={d.format} />}
+                  {facts !== undefined && (
+                    <>
+                      <LegalFormats legal={facts.formats} target={d.format} />
+                      <WhyNotLegal facts={facts} target={d.format} />
+                    </>
+                  )}
                 </div>
                 <div className="decks__item-actions">
                   <button type="button" className="button button--small" onClick={() => setEditing(d.id)}>
@@ -292,32 +280,5 @@ export function DeckManager({
         </ul>
       )}
     </div>
-  );
-}
-
-/** The formats Forge finds the deck legal in as chips; the deck's own format (set in the editor) stands out. */
-export function LegalFormats({ legal, target }: { legal: readonly string[]; target: string | null }) {
-  const t = useT();
-  const targetMissing = target !== null && !legal.includes(target);
-  if (legal.length === 0 && !targetMissing) {
-    return <span className="muted small">{t("decks.legalNowhere")}</span>;
-  }
-  return (
-    <ul className="deck-chips" aria-label={t("decks.legalIn")}>
-      {legal.map((f) => (
-        <li
-          key={f}
-          className={f === target ? "deck-chip deck-chip--target" : "deck-chip"}
-          title={f === target ? t("decks.targetLegal", { format: f }) : undefined}
-        >
-          {f}
-        </li>
-      ))}
-      {targetMissing && (
-        <li className="deck-chip deck-chip--target-illegal" title={t("decks.notLegal", { format: target })}>
-          {t("decks.notLegalShort", { format: target })}
-        </li>
-      )}
-    </ul>
   );
 }

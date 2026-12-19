@@ -1,0 +1,120 @@
+import { useMemo, useState } from "react";
+import type { ClientMessage } from "@forge-table/protocol";
+import type { DeckEditorState } from "../../game/reducer.ts";
+import { sampleDecks, type SampleDeck } from "../../decks/sampleDecks.ts";
+import { countCards, parseDeckText } from "../../decks/deckText.ts";
+import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
+import { useT } from "../../i18n/I18nContext.tsx";
+import { ColorFilter } from "./ColorFilter.tsx";
+import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
+import { useDeckFacts } from "./useDeckFacts.ts";
+
+/** Sample decks are checked under their own ids, so they never meet a saved deck's answer. */
+export function sampleCheckable(deck: SampleDeck): { id: string; text: string } {
+  return { id: `sample:${deck.id}`, text: deck.text };
+}
+
+/**
+ * The sample decks from `decks/` in a dialog (phase 038): each with Forge's colours as mana symbols, the formats
+ * Forge finds it legal in and why not in the others, filters by format and colour, and a button to copy it into
+ * My decks. Without a connection only names and card counts are shown.
+ */
+export function SampleDeckBrowser({
+  decks = sampleDecks,
+  editor,
+  connected,
+  onSend,
+  onPick,
+  onClose,
+}: {
+  decks?: readonly SampleDeck[];
+  editor: DeckEditorState;
+  connected: boolean;
+  onSend: (message: ClientMessage) => void;
+  onPick: (deck: SampleDeck) => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const [format, setFormat] = useState("");
+  const [colors, setColors] = useState(NO_COLOR_FILTER);
+  const checkable = useMemo(() => decks.map(sampleCheckable), [decks]);
+  const factsOf = useDeckFacts(checkable, editor, connected, onSend);
+  const filtering = connected && (format !== "" || colors.colors !== "");
+  const shown = filtering
+    ? decks.filter((d) => {
+        const facts = factsOf(sampleCheckable(d));
+        return (
+          facts !== undefined && (format === "" || facts.formats.includes(format)) && matchesColors(facts.colors, colors)
+        );
+      })
+    : decks;
+
+  return (
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="samples-title">
+        <h2 id="samples-title" className="modal__title">
+          {t("samples.title")}
+        </h2>
+        <div className="precons__filters">
+          <select
+            className="input"
+            aria-label={t("decks.filter")}
+            value={format}
+            disabled={!connected || editor.formats === null}
+            onChange={(e) => setFormat(e.target.value)}
+          >
+            <option value="">{t("precons.allFormats")}</option>
+            {(editor.formats ?? []).map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </select>
+          <ColorFilter value={colors} disabled={!connected} onChange={setColors} />
+        </div>
+        {!connected && <p className="muted small">{t("decks.filterOffline")}</p>}
+        <div className="choose-scroll">
+          {shown.length === 0 ? (
+            <p className="muted">{t("samples.noneMatch")}</p>
+          ) : (
+            <ul className="decks__list">
+              {shown.map((d) => {
+                const facts = factsOf(sampleCheckable(d));
+                const list = parseDeckText(d.text);
+                return (
+                  <li key={d.id} className="decks__item">
+                    <div className="decks__item-info">
+                      <span className="precons__name">
+                        <strong>{d.name}</strong>
+                        {facts !== undefined && <DeckColors colors={facts.colors} />}
+                      </span>
+                      <span className="muted small">
+                        {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
+                      </span>
+                      {facts !== undefined && (
+                        <>
+                          <LegalFormats legal={facts.formats} target={null} />
+                          <WhyNotLegal facts={facts} target={null} />
+                        </>
+                      )}
+                    </div>
+                    <div className="decks__item-actions">
+                      <button type="button" className="button button--small button--primary" onClick={() => onPick(d)}>
+                        {t("samples.copy")}
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <div className="modal__buttons">
+          <button type="button" className="button" onClick={onClose}>
+            {t("precons.close")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
