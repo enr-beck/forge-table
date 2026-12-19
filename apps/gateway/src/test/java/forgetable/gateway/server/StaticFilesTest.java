@@ -70,7 +70,7 @@ class StaticFilesTest {
                 20,
                 1800,
                 300,
-                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
                 webDir);
         server = new GatewayServer(settings);
         return server.start("127.0.0.1", 0);
