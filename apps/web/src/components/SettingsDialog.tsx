@@ -59,6 +59,8 @@ export function SettingsDialog({
   onStopAutoYield,
   handZoom,
   onHandZoom,
+  liftPlayable,
+  onLiftPlayable,
   locale,
   onLocale,
   onClose,
@@ -82,6 +84,8 @@ export function SettingsDialog({
   onStopAutoYield: (id: number) => void;
   handZoom: number;
   onHandZoom: (percent: number) => void;
+  liftPlayable: boolean;
+  onLiftPlayable: (on: boolean) => void;
   locale: Locale;
   onLocale: (locale: Locale) => void;
   onClose: () => void;
@@ -188,6 +192,12 @@ export function SettingsDialog({
             </label>
             <p className="settings__hint">{t("settings.handZoomHint")}</p>
           </div>
+          <Switch
+            label={t("settings.liftPlayable")}
+            hint={t("settings.liftPlayableHint")}
+            on={liftPlayable}
+            onChange={onLiftPlayable}
+          />
           <label className="lang">
             <span className="lang__label">{t("settings.stackSide")}</span>
             <select value={stackSide} onChange={(e) => onStackSide(e.target.value === "right" ? "right" : "left")}>

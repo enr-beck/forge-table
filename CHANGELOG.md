@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Clearer playable cards:** cards you can play or use now glow in a brighter green that pulses slowly, instead of a thin green frame. Your other hand cards are dimmed meanwhile, and playable hand cards stick out a little further (setting *Lift playable hand cards*, on by default).
 - **Standard card art** (settings): show every card in a regular printing instead of Secret Lair, promo, showcase or borderless versions. Forge picks the printing; only the picture changes. Off by default.
 - **Game log:** the **Game log** button in the header opens Forge's log of the game at the table: spells cast, attacks and blocks, damage, cards dying, turn by turn, so you can look up what the opponent did. Each player sees only what they may know. Hovering a line about a card shows the card (phase 036).
 - **Filter decks by colour:** **My decks** and Forge's decks dialog have colour buttons (white, blue, black, red, green, colourless): show decks with all the chosen colours, or with *Exactly these colours* only those. Each deck in **My decks** now shows its colours, as Forge works them out from the main deck (phase 035).

@@ -30,7 +30,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 ## What the colours mean
 
-- **Green frame:** a card you can play or use right now. While paying mana: the mana sources you can tap; **light green** = what *Auto* would tap.
+- **Green glow** (pulsing slowly): a card you can play or use right now. While paying mana: the mana sources you can tap; **light green frame** = what *Auto* would tap. While Forge marks cards like this, your other hand cards are dimmed, and the usable ones stick out a little further (*Settings*: *Lift playable hand cards*). With "reduce motion" switched on in the system, the glow does not pulse.
 - **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
 - **Pink frame:** chosen so far (targets picked, the player being attacked).
 - **Yellow glow:** the card of the tip you asked for.
@@ -41,8 +41,8 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 ## Playing cards, attacking, blocking
 
 - Click cards to play them, attack, block, pick targets or discard; click a player's name badge to target that player. The client sends every click to Forge, which decides what it means.
-- **Drag & drop** (mouse): drag a card with a green frame from your hand onto your battlefield to play it; a copy of the card follows the pointer. Drop it on a card or a player's name badge instead to play it with that target: if Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
-- **Blocking:** when the opponent attacks, Forge asks for blockers. Drag one of your creatures with a green frame onto the attacker it should block, or click the attacker and then your creature; a blue arrow shows the block. Click the creature again (while its attacker is selected) to take the block back; *OK* confirms. The opponent sees your blocks only after *OK*.
+- **Drag & drop** (mouse): drag a glowing card from your hand onto your battlefield to play it; a copy of the card follows the pointer. Drop it on a card or a player's name badge instead to play it with that target: if Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
+- **Blocking:** when the opponent attacks, Forge asks for blockers. Drag one of your glowing creatures onto the attacker it should block, or click the attacker and then your creature; a blue arrow shows the block. Click the creature again (while its attacker is selected) to take the block back; *OK* confirms. The opponent sees your blocks only after *OK*.
 - When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Cards to choose from your library (the top cards, or a search) appear in the middle of the table: click the ones you want. Only you see them.
@@ -64,7 +64,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 ## Settings
 
-- **Settings** (header) opens a popup with the settings below, *Card images*, *Standard card art*, *Background motif*, *Background style*, *Background brightness*, *Enlarge hand cards*, the edge for the *Stack* and the language. The browser remembers them; nothing is passed automatically while the popup is open.
+- **Settings** (header) opens a popup with the settings below, *Card images*, *Standard card art*, *Background motif*, *Background style*, *Background brightness*, *Enlarge hand cards*, *Lift playable hand cards*, the edge for the *Stack* and the language. The browser remembers them; nothing is passed automatically while the popup is open.
 - **Auto mana usage** (settings, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
 - **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
 - **End my main phase when I can't play anything else** (settings, on by default): when the stack is empty and Forge finds nothing more you could play or activate, your main phase ends after one second, even with a stop set there. Main phase 1 ends only after you clicked a card in it (so you always see your draw first), main phase 2 once you have done anything since your upkeep, such as ending main phase 1. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.

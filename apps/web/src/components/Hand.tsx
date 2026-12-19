@@ -14,10 +14,13 @@ export function Hand({
   cards,
   zoom,
   dragging,
+  lift = false,
   children,
 }: {
   cards: readonly CardState[];
   zoom: number;
+  /** Setting "Lift playable hand cards": cards marked usable (card--mark-actionable) stick out further (app.css). */
+  lift?: boolean;
   /** A hand card is being dragged: nothing is enlarged, it would cover the places to drop it on. */
   dragging: boolean;
   children: (card: CardState) => ReactNode;
@@ -45,7 +48,7 @@ export function Hand({
   return (
     <div
       ref={ref}
-      className={`hand ${dragging ? "hand--dragging" : ""}`}
+      className={`hand ${dragging ? "hand--dragging" : ""} ${lift ? "hand--lift" : ""}`}
       style={{ "--hand-zoom": zoom / 100 } as CSSProperties}
       aria-label={t("player.hand")}
     >

@@ -226,6 +226,8 @@
   "settings.handZoom": "Handkarten vergrößern",
   "settings.handZoomValue": "+{percent} %",
   "settings.handZoomHint": "So viel größer wird eine Karte in deiner Hand, wenn du mit der Maus darauf zeigst. 0 %: Sie wird nur angehoben.",
+  "settings.liftPlayable": "Spielbare Handkarten anheben",
+  "settings.liftPlayableHint": "Karten in deiner Hand, die du gerade spielen oder nutzen kannst, ragen etwas weiter heraus. Sie leuchten ohnehin, und deine übrigen Handkarten werden abgedunkelt.",
   "settings.stackSide": "Stapel",
   "settings.stackSide.left": "Links",
   "settings.stackSide.right": "Rechts",

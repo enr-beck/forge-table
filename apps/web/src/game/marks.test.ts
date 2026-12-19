@@ -29,6 +29,15 @@ describe("selectionMarks", () => {
     expect(marks.stack(301)).toBeNull();
   });
 
+  it("dims unmarked cards only while Forge marks some card as usable or selectable", () => {
+    expect(selectionMarks(selection).dimUnmarked).toBe(true);
+    const none = { ...selection, cardIds: [], actionableIds: [], autoTapIds: [] };
+    expect(selectionMarks(none).dimUnmarked).toBe(false);
+    expect(selectionMarks({ ...none, actionableIds: [5] }).dimUnmarked).toBe(true);
+    expect(selectionMarks(null).dimUnmarked).toBe(false);
+    expect(withTip(selectionMarks(none), 7).dimUnmarked).toBe(false);
+  });
+
   it("chosen beats auto-tap beats selectable beats actionable", () => {
     const marks = selectionMarks({
       ...selection,
