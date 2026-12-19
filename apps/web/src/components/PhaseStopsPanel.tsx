@@ -1,6 +1,7 @@
 import type { Phase } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { STOP_PHASES, type PhaseStops, type TurnSide } from "../game/phaseStops.ts";
+import { PhaseIcon } from "./PhaseIcon.tsx";
 
 /**
  * Phase list with two stop toggles per phase (your turn / opponent's turn), current phase highlighted.
@@ -38,11 +39,13 @@ export function PhaseStopsPanel({
                 <button
                   key={side}
                   type="button"
-                  className={`phase-stops__toggle ${on ? "phase-stops__toggle--on" : ""}`}
+                  className="phase-stops__toggle"
                   aria-pressed={on}
                   aria-label={t(side === "ownTurn" ? "stops.toggleOwn" : "stops.toggleOpponent", { phase: name })}
                   onClick={() => onToggle(side, phase)}
-                />
+                >
+                  <PhaseIcon phase={phase} on={on} />
+                </button>
               );
             })}
           </div>

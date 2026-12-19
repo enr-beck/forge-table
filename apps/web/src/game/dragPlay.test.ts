@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolvePendingTarget, type PendingTarget } from "./dragPlay.ts";
+import { blockActions, blockerCandidates, resolvePendingTarget, type PendingTarget } from "./dragPlay.ts";
 import type { SelectionState } from "./reducer.ts";
+import { blockState } from "../test/fixtures.ts";
 
 const sel = (over: Partial<SelectionState>): SelectionState => ({
   cardIds: [],
@@ -39,5 +40,32 @@ describe("dropped target waits for Forge's target prompt", () => {
       resolvePendingTarget(onBears, sel({ cardIds: [203], chosen: [{ kind: "card", id: 203 }] }), 0),
     ).toEqual({ send: null, done: true });
     expect(resolvePendingTarget(onBears, sel({ cardIds: [203] }), 1001)).toEqual({ send: null, done: true });
+  });
+});
+
+describe("declaring blockers by drag & drop", () => {
+  const asking = sel({ chosen: [{ kind: "card", id: 203 }], actionableIds: [120] });
+
+  it("offers the creatures Forge marks while it asks for blocks", () => {
+    expect([...blockerCandidates(blockState, asking, { text: "", cardId: null })]).toEqual([120]);
+  });
+
+  it("offers none at priority, while targeting, in other phases and on your own turn", () => {
+    const none = (...args: Parameters<typeof blockerCandidates>) => expect(blockerCandidates(...args).size).toBe(0);
+    none(blockState, null, null);
+    none(blockState, sel({ actionableIds: [120] }), null);
+    none(blockState, { ...asking, cardIds: [203] }, null);
+    none(blockState, asking, { text: "", cardId: 101 });
+    none({ ...blockState, phase: "COMBAT_DAMAGE" }, asking, null);
+    none({ ...blockState, activePlayerId: 1 }, asking, null);
+  });
+
+  it("clicks the attacker, then the blocker; nothing if it already blocks that attacker", () => {
+    expect(blockActions(blockState, 120, 203)).toEqual([
+      { kind: "selectCard", cardId: 203 },
+      { kind: "selectCard", cardId: 120 },
+    ]);
+    const blocked = { ...blockState, combat: { attackers: [{ attackerId: 203, defender: null, blockerIds: [120] }] } };
+    expect(blockActions(blocked, 120, 203)).toEqual([]);
   });
 });

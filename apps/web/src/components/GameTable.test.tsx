@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
-import { fixture, fixtureState } from "../test/fixtures.ts";
+import { blockState, fixture, fixtureState } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import type { SelectionState } from "../game/reducer.ts";
@@ -303,6 +303,32 @@ describe("GameTable drag to target", () => {
     expect(onAction.mock.calls.map(([a]) => a)).toEqual([
       { kind: "selectCard", cardId: 101 },
       { kind: "selectPlayer", playerId: 2 },
+    ]);
+  });
+});
+
+describe("GameTable drag a blocker onto an attacker", () => {
+  it("sends the attacker, then the blocker; your own cards are no drop targets", () => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const mine = blockState.players.find((p) => p.id === 1)!.battlefield[0]!.id;
+    const selection: SelectionState = {
+      cardIds: [], min: 0, max: 0, targets: [], chosen: [{ kind: "card", id: 203 }], actionableIds: [mine], autoTapIds: [],
+    };
+    const view = renderIn(
+      <GameTable game={blockState} prompt={null} buttons={null} selection={selection} onAction={onAction} onConcede={() => {}} />,
+    );
+    onAction.mockClear();
+    const dt = { setData: () => {}, getData: () => "", dropEffect: "none", effectAllowed: "all" };
+    const card = (id: number) => view.container.querySelector(`.battlefield [data-card-id="${id}"]`)!;
+    expect(card(mine).getAttribute("draggable")).toBe("true");
+    fireEvent.dragStart(card(mine), { dataTransfer: dt });
+    expect(view.container.querySelector(".battlefield--drop-target")).toBeNull();
+    fireEvent.drop(view.container.querySelector(".player-area--you .battlefield")!, { dataTransfer: dt });
+    expect(onAction).not.toHaveBeenCalled();
+    fireEvent.drop(card(203), { dataTransfer: dt });
+    expect(onAction.mock.calls.map(([a]) => a)).toEqual([
+      { kind: "selectCard", cardId: 203 },
+      { kind: "selectCard", cardId: mine },
     ]);
   });
 });

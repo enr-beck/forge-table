@@ -1,10 +1,11 @@
-import type { CardState, ClientAction, EntityRef } from "@forge-table/protocol";
-import type { SelectionState } from "./reducer.ts";
+import type { CardState, ClientAction, EntityRef, GameState } from "@forge-table/protocol";
+import type { PromptState, SelectionState } from "./reducer.ts";
 
 /**
- * Drag & drop of a hand card, shared by both halves of the table (GameTable owns it).
+ * Drag & drop, shared by both halves of the table (GameTable owns it). A hand card:
  * - drop on your battlefield: play it (selectCard, same as a click)
  * - drop on a card or player: play it and remember that target (PendingTarget)
+ * While blockers are declared, one of your creatures: drop on an attacker = block it.
  */
 export interface DragPlay {
   /** The hand card being dragged, or null. */
@@ -13,6 +14,12 @@ export interface DragPlay {
   end(): void;
   dropOnBattlefield(): void;
   dropOnTarget(target: EntityRef): void;
+  /** Creatures that can be dragged onto an attacker now (blockerCandidates). */
+  readonly blockers: ReadonlySet<number>;
+  /** The creature being dragged to block, or null. */
+  readonly draggedBlocker: CardState | null;
+  startBlock(card: CardState): void;
+  dropOnAttacker(attackerId: number): void;
 }
 
 /** A target dropped on, waiting for Forge to ask for targets. Forgotten after `until` (ms). */
@@ -53,4 +60,37 @@ export function resolvePendingTarget(
         ? { kind: "selectPlayer", playerId: id }
         : { kind: "selectStackItem", stackId: id };
   return { send, done: true };
+}
+
+const NONE: ReadonlySet<number> = new Set();
+
+/**
+ * The creatures Forge marks as possible blockers while it asks for blocks; otherwise none. Forge's block prompt
+ * is the one that marks an attacker as chosen on somebody else's turn and offers nothing to pick (targeting
+ * prompts offer cards or players, or point at a card).
+ */
+export function blockerCandidates(
+  game: GameState,
+  selection: SelectionState | null,
+  prompt: PromptState | null,
+): ReadonlySet<number> {
+  if (selection === null || game.phase !== "COMBAT_DECLARE_BLOCKERS" || game.activePlayerId === game.youId) return NONE;
+  if (selection.cardIds.length > 0 || selection.targets.length > 0 || (prompt?.cardId ?? null) !== null) return NONE;
+  const attackerChosen = selection.chosen.some(
+    (c) => c.kind === "card" && game.combat?.attackers.some((a) => a.attackerId === c.id),
+  );
+  return attackerChosen ? new Set(selection.actionableIds) : NONE;
+}
+
+/**
+ * The clicks that make a creature block an attacker: the attacker first (Forge then declares blockers for it),
+ * then the creature. Nothing if it already blocks that attacker – the click would take the block back.
+ */
+export function blockActions(game: GameState, blockerId: number, attackerId: number): readonly ClientAction[] {
+  const blocks = game.combat?.attackers.find((a) => a.attackerId === attackerId)?.blockerIds.includes(blockerId);
+  if (blocks) return [];
+  return [
+    { kind: "selectCard", cardId: attackerId },
+    { kind: "selectCard", cardId: blockerId },
+  ];
 }

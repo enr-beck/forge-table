@@ -7,6 +7,7 @@ import { cardImageUrl } from "../game/cardImages.ts";
 import { BattlefieldRow } from "./BattlefieldRow.tsx";
 import { Card, CardBack } from "./Card.tsx";
 import { useCardImages } from "./CardImages.tsx";
+import { LifeChanges } from "./LifeChanges.tsx";
 import { Hand, OpponentHand } from "./Hand.tsx";
 import { NO_MARKS, type CombatRole, type Marks } from "../game/marks.ts";
 import type { DragPlay } from "../game/dragPlay.ts";
@@ -51,6 +52,14 @@ export function PlayerArea(props: PlayerAreaProps) {
     drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id)
       ? () => drag.dropOnTarget(target)
       : undefined;
+  // Declaring blockers: your creatures can be dragged onto an attacker.
+  const blockHandlers = drag ? { onStart: drag.startBlock, onEnd: drag.end } : undefined;
+  const dropOnCard = (card: CardState) =>
+    drag && drag.draggedBlocker !== null
+      ? roles.get(card.id) === "attacking"
+        ? () => drag.dropOnAttacker(card.id)
+        : undefined
+      : dropOn({ kind: "card", id: card.id });
   const battlefieldDrop = useDropZone(isYou && drag && dragged !== null ? drag.dropOnBattlefield : undefined);
   const avatarDrop = useDropZone(dropOn({ kind: "player", id: player.id }));
   const battlefieldClass = [
@@ -68,7 +77,8 @@ export function PlayerArea(props: PlayerAreaProps) {
       mark={marks.card(card.id)}
       combatRole={roles.get(card.id) ?? null}
       onClick={onSelectCard}
-      onDropHere={dropOn({ kind: "card", id: card.id })}
+      drag={isYou && drag?.blockers.has(card.id) ? blockHandlers : undefined}
+      onDropHere={dropOnCard(card)}
     />
   );
 
@@ -86,6 +96,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         {player.life}
       </span>
       <span className="avatar__name">{player.name}</span>
+      <LifeChanges life={player.life} />
     </button>
   );
   const stats = (

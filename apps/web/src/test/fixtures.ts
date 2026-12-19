@@ -25,3 +25,16 @@ export function requestFixture<K extends RequestPayload["kind"]>(
 }
 
 export const fixtureState: GameState = fixture("state").state;
+
+const attackingCard = fixtureState.players.flatMap((p) => p.battlefield).find((c) => c.id === 203)!;
+
+/** The opponent's turn: their card 203 attacks you, your creature 120 does not block yet. */
+export const blockState: GameState = {
+  ...fixtureState,
+  phase: "COMBAT_DECLARE_BLOCKERS",
+  activePlayerId: 2,
+  players: fixtureState.players.map((p) =>
+    p.id === 1 ? { ...p, battlefield: [{ ...attackingCard, id: 120, ownerId: 1, controllerId: 1, tapped: false }] } : p,
+  ),
+  combat: { attackers: [{ attackerId: 203, defender: { kind: "player", id: 1 }, blockerIds: [] }] },
+};

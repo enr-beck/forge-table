@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Phase stops are icons instead of dots: coloured by kind of phase when the stop is on, grey when off. Both main phases share the sun; each combat step has its own symbol.
+- While you declare blockers, drag a creature onto an attacker to block it. Clicking still works.
+- Life changes are animated: a large red *-3* or green *+2* pops up next to the life total of the player it happens to, for you and the opponent (damage, life loss, life paid and life gain).
 - Forge's yes/no questions (pay 2 life for an untapped land, play first, keep the hand …) are shown in the middle of the table instead of the side bar. Protocol version 14: `buttons.question`.
 - Settings popup (*Settings* in the header) with all settings: *Auto mana usage* and the auto-pass settings (until now in the prompt box), *Card images*, *Backgrounds* and the language (until now in the header). Nothing is passed automatically while it is open.
 - Setting *Side bar* (left or right, remembered by the browser): the edge of the table with turn, stack, stops and prompt. It is now on the left by default (was on the right).
@@ -65,6 +68,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The web client's own *Undo* button. It duplicated Forge's second button, which reads *Undo (n)* exactly when Forge can undo (priority, undoable last action); at any other time the own button did nothing. The protocol action `undo` stays.
 
 ### Fixed
+- Declaring blockers: a creature you click as a blocker is shown as blocking (badge, blue arrow) at once. Until now nothing was visible before *OK*, so it looked as if the click did nothing, and a second click took the block back. The opponent still sees your blocks only once they are confirmed.
 - The large card preview stayed open when the clicked card moved away (in the deck builder, for example).
 - After a click, the large card preview opened again for the card that moved under the resting pointer (the next pack in a draft, for example) and covered part of the cards. It now waits until the mouse moves. While the large image loads, the preview shows the text card instead of a black area.
 - A target chosen by dragging a spell onto it could be taken over by the next spell played within 10 seconds, without asking. It is now forgotten with your next action.

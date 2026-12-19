@@ -16,7 +16,7 @@ import { useAutoPay } from "./useAutoPay.ts";
 import { useAutoPass } from "./useAutoPass.ts";
 import type { PanelSide } from "../game/panelSide.ts";
 import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
-import { PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
+import { blockActions, blockerCandidates, PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
 
 /**
  * The whole table, always as high as the window: opponent's half on top, yours below; on the right
@@ -72,10 +72,22 @@ export function GameTable({
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
   const [dragged, setDragged] = useState<CardState | null>(null);
+  const [draggedBlocker, setDraggedBlocker] = useState<CardState | null>(null);
+  const blockers = useMemo(() => blockerCandidates(game, selection, prompt), [game, selection, prompt]);
   const drag: DragPlay = {
     dragged,
     start: setDragged,
-    end: () => setDragged(null),
+    end: () => {
+      setDragged(null);
+      setDraggedBlocker(null);
+    },
+    blockers,
+    draggedBlocker,
+    startBlock: setDraggedBlocker,
+    dropOnAttacker: (attackerId) => {
+      if (draggedBlocker !== null) blockActions(game, draggedBlocker.id, attackerId).forEach(act);
+      setDraggedBlocker(null);
+    },
     dropOnBattlefield: () => {
       if (dragged !== null) selectCard(dragged);
       setDragged(null);

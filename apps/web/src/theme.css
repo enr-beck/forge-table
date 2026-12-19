@@ -10,6 +10,8 @@
   --color-accent-text: #14161a;
   --color-danger: #d0504a;
   --color-ok: #4caf6a;
+  --color-life-loss: #ff5a50;
+  --color-life-gain: #5fe08a;
   --color-warning: #d9932b;
   --color-backdrop: rgb(0 0 0 / 55%);
   --color-highlight: #5aa9e6;
@@ -44,6 +46,14 @@
   --color-arrow-block: #5aa9e6;
   --color-badge-attacking: #b3261e;
   --color-badge-blocking: #2f5d8a;
+
+  /* Phase stops: icon colour per kind of phase (PhaseIcon), grey when the stop is off */
+  --color-phase-off: #5c626e;
+  --color-phase-upkeep: #e39a5b;
+  --color-phase-draw: #5aa9e6;
+  --color-phase-main: #e0c04a;
+  --color-phase-combat: #e8685f;
+  --color-phase-end: #a996e0;
 
   /* Mana symbols */
   --color-mana-w: #f5f0d8;

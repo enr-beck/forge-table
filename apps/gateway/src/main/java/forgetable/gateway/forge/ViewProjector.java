@@ -25,6 +25,7 @@ import forge.game.zone.ZoneType;
 import forge.gamemodes.match.AbstractGuiGame;
 import forge.gamemodes.match.Selection;
 import forge.trackable.TrackableObject;
+import forge.util.collect.FCollection;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.AttackerState;
 import forgetable.gateway.protocol.CardState;
@@ -233,7 +234,11 @@ public final class ViewProjector {
         return out;
     }
 
-    /** Attackers, their defender and blockers from Forge's CombatView; null outside combat. */
+    /**
+     * Attackers, their defender and blockers from Forge's CombatView; null outside combat.
+     * While blockers are being declared Forge lists them only as "planned". Those go to the player who declares
+     * them (so a click is visible at once), not to the others: until it is confirmed, a block can be taken back.
+     */
     private CombatState combat(CombatView combat) {
         if (combat == null || combat.getNumAttackers() == 0) {
             return null;
@@ -244,10 +249,12 @@ public final class ViewProjector {
                 continue;
             }
             List<Integer> blockers = new ArrayList<>();
-            Iterable<CardView> blockedBy = combat.getBlockers(attacker); // null = not blocked
-            if (blockedBy != null) {
-                for (CardView b : blockedBy) {
-                    if (listed(b)) {
+            FCollection<CardView> confirmed = combat.getBlockers(attacker);
+            FCollection<CardView> planned = combat.getPlannedBlockers(attacker); // includes the confirmed ones
+            if (planned != null) {
+                for (CardView b : planned) {
+                    boolean visible = (confirmed != null && confirmed.contains(b)) || isYours(b);
+                    if (visible && listed(b)) {
                         blockers.add(b.getId());
                     }
                 }
@@ -255,6 +262,10 @@ public final class ViewProjector {
             attackers.add(new AttackerState(attacker.getId(), ref(combat.getDefender(attacker)), blockers));
         }
         return new CombatState(attackers);
+    }
+
+    private boolean isYours(CardView card) {
+        return card.getController() != null && card.getController().equals(you());
     }
 
     /**
