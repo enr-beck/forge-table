@@ -97,7 +97,7 @@ class DeckEditorTest {
 
     @Test
     void checkUsesForgesVerdicts() throws Exception {
-        String red = Files.readString(Path.of("../../decks/red-aggro.txt"));
+        String red = Files.readString(Path.of("../../decks/backup/red-aggro.txt"));
         ServerMessage.DeckCheck casual = DeckCheck.check(1, red, null);
         assertTrue(casual.legal(), casual.toString());
         assertTrue(casual.mainCount() >= 60, casual.toString());
@@ -146,7 +146,7 @@ class DeckEditorTest {
                 20,
                 1800,
                 300,
-                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
                 Path.of("no-web-dir"));
         registry = new RoomRegistry(settings);
         DraftPodTest.FakeBrowser browser = new DraftPodTest.FakeBrowser();

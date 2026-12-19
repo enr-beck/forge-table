@@ -100,6 +100,31 @@ function startMatch(socket: FakeSocket) {
 }
 
 describe("App", () => {
+  it("draft replay: opens a pick log file, shows Forge's replay, and closes it", async () => {
+    const { current } = setup();
+    current().open();
+    const input = screen.getByLabelText("Pick-Log-Datei (.json)");
+    const log = fixture("draftLog").log;
+    const file = (text: string) => ({ text: () => Promise.resolve(text) });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file("kein Log")] } });
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("alert").textContent).toContain("kein Pick-Log");
+    expect(current().last("replayDraft")).toBeUndefined();
+
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file(JSON.stringify(log, null, 2))] } });
+      await Promise.resolve();
+    });
+    expect(current().last("replayDraft")).toEqual({ type: "replayDraft", log });
+    expect(screen.getByText("Forge spielt den Draft nach …")).toBeDefined();
+    current().receive(fixture("draftReplay"));
+    expect(screen.getByRole("heading", { name: "Draft-Replay: Foundations (FDN)" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Replay schließen" }));
+    expect(screen.getByLabelText("Pick-Log-Datei (.json)")).toBeDefined();
+  });
+
   it("connects to the default gateway URL and shows the status", () => {
     const { current } = setup();
     // Default: /ws on the page's own host (jsdom serves the page from http://localhost:3000).
@@ -115,7 +140,9 @@ describe("App", () => {
     expect(play.disabled).toBe(true);
     current().open();
     fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Enrico" } });
-    expect(screen.getByLabelText<HTMLTextAreaElement>("Dein Deck (Textliste)").value).toContain("4 Goblin Guide");
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Dein Deck (Textliste)").value).toContain(
+      "4 Chandra, Torch of Defiance",
+    );
     fireEvent.click(play);
     expect(current().last("createRoom")).toEqual({
       type: "createRoom",
@@ -127,10 +154,10 @@ describe("App", () => {
 
     current().receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
     expect(sessionStorage.getItem(TOKEN_KEY)).toBe(TOKEN);
-    expect(current().last("setDeck")?.deck).toContain("4 Goblin Guide");
+    expect(current().last("setDeck")?.deck).toContain("4 Chandra, Torch of Defiance");
     current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
     expect(current().last("setReady")).toEqual({ type: "setReady", ready: true });
-    expect(localStorage.getItem("forge-table.deck")).toContain("4 Goblin Guide");
+    expect(localStorage.getItem("forge-table.deck")).toContain("4 Chandra, Torch of Defiance");
   });
 
   it("vs AI with a random deck: sends one of the sample decks without naming it", () => {

@@ -14,6 +14,7 @@ import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
 import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
+import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
@@ -231,6 +232,14 @@ function Shell({
         onLeave={leaveDraft}
       />
     );
+  } else if (state.replay !== null) {
+    main = (
+      <ReplayScreen
+        log={state.replay.log}
+        replay={state.replay.replay}
+        onClose={() => dispatch({ type: "closeReplay" })}
+      />
+    );
   } else if (state.draftEntering) {
     main = <p className="muted">{t("draft.loading")}</p>;
   } else if (decksOpen) {
@@ -254,6 +263,9 @@ function Shell({
           onManageDecks={() => setDecksOpen(true)}
           onStart={enter}
           onDraft={send}
+          onReplay={(log) => {
+            if (gateway.send({ type: "replayDraft", log })) dispatch({ type: "replayRequested", log });
+          }}
         />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </>

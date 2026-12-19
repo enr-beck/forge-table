@@ -28,6 +28,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.DraftPool.class, name = "draftPool"),
     @JsonSubTypes.Type(value = ServerMessage.SuggestedLands.class, name = "suggestedLands"),
     @JsonSubTypes.Type(value = ServerMessage.DraftLogMessage.class, name = "draftLog"),
+    @JsonSubTypes.Type(value = ServerMessage.DraftReplayMessage.class, name = "draftReplay"),
     @JsonSubTypes.Type(value = ServerMessage.CardSearch.class, name = "cardSearch"),
     @JsonSubTypes.Type(value = ServerMessage.DeckFormats.class, name = "deckFormats"),
     @JsonSubTypes.Type(value = ServerMessage.DeckCheck.class, name = "deckCheck"),
@@ -137,6 +138,9 @@ public sealed interface ServerMessage {
 
     /** JSON type "draftLog" (the name DraftLog is taken by the log itself). */
     record DraftLogMessage(DraftLog log) implements ServerMessage {}
+
+    /** JSON type "draftReplay": answer to replayDraft (phase 015). */
+    record DraftReplayMessage(DraftReplay replay) implements ServerMessage {}
 
     // ------------------------------------------------------------------ deck editor (phase 016)
 

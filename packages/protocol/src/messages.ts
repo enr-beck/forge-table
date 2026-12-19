@@ -374,6 +374,8 @@ export type ServerMessage =
   | { readonly type: "suggestedLands"; readonly lands: readonly number[] }
   /** The pick log, sent to everyone when the draft is over. */
   | { readonly type: "draftLog"; readonly log: DraftLog }
+  /** Answer to replayDraft: the draft as Forge replayed it (phase 015). */
+  | { readonly type: "draftReplay"; readonly replay: DraftReplay }
   // ---- deck editor (phase 016)
   /**
    * Answer to searchCards. searchId = the request's, so the client can drop answers to older searches.
@@ -523,6 +525,41 @@ export interface DraftLog {
   readonly picks: readonly DraftPick[];
 }
 
+/**
+ * The pack one seat saw at the start of a step: cards = indices into DraftReplay.cards in Forge's
+ * order; picked = positions in cards that the seat took in this step (usually one, more when a card
+ * lets the player pick again, none when the seat had no pack).
+ */
+export interface DraftReplaySeatPack {
+  readonly seat: number;
+  readonly cards: readonly number[];
+  readonly picked: readonly number[];
+}
+
+/** One step of a replayed draft: every seat's pack before anyone picked. round/pick are 1-based; packs in seat order. */
+export interface DraftReplayStep {
+  readonly step: number;
+  readonly round: number;
+  readonly pick: number;
+  readonly packs: readonly DraftReplaySeatPack[];
+}
+
+/**
+ * A pick log replayed by Forge (phase 015). Every distinct card is listed once in cards; packs refer to
+ * it by index. picks = the picks as Forge replayed them. firstDifference = index of the first pick of
+ * the uploaded log that the replay did not reproduce (another Forge version?), null = identical.
+ */
+export interface DraftReplay {
+  readonly setCode: string;
+  readonly setName: string;
+  readonly seed: string;
+  readonly seats: readonly DraftLogSeat[];
+  readonly cards: readonly DraftCard[];
+  readonly steps: readonly DraftReplayStep[];
+  readonly picks: readonly DraftPick[];
+  readonly firstDifference: number | null;
+}
+
 export const SERVER_MESSAGE_TYPES = [
   "welcome",
   "joined",
@@ -535,6 +572,7 @@ export const SERVER_MESSAGE_TYPES = [
   "draftPool",
   "suggestedLands",
   "draftLog",
+  "draftReplay",
   "cardSearch",
   "deckFormats",
   "deckCheck",
@@ -666,6 +704,8 @@ export type ClientMessage =
   | { readonly type: "suggestLands"; readonly main: readonly number[] }
   /** Building only: the seat to play against (null = none). AI seats start a match at once. */
   | { readonly type: "chooseOpponent"; readonly seat: number | null }
+  /** Replays a downloaded pick log (needs no room or draft seat). Answer: draftReplay, or error replay_running/replay_busy/bad_log/bad_set/replay_mismatch. */
+  | { readonly type: "replayDraft"; readonly log: DraftLog }
   // ---- deck editor (phase 016), usable without a room or draft
   /**
    * Searches Forge's card database for `query` in name, type line or rules text (case-insensitive).
@@ -709,6 +749,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "submitDraftDeck",
   "suggestLands",
   "chooseOpponent",
+  "replayDraft",
   "searchCards",
   "getDeckFormats",
   "checkDeck",

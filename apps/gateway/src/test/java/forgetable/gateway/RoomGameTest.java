@@ -55,8 +55,8 @@ class RoomGameTest {
         assertEquals(1, sam.await("joined", m -> true, SHORT).path("seat").asInt());
         alex.await("room", m -> "Sam".equals(m.path("seats").get(1).path("name").asText()), SHORT);
 
-        alex.msg("type", "setDeck", "deck", GameHarness.deck("red-aggro.txt"));
-        sam.msg("type", "setDeck", "deck", GameHarness.deck("green-stompy.txt"));
+        alex.msg("type", "setDeck", "deck", GameHarness.deck("backup/red-aggro.txt"));
+        sam.msg("type", "setDeck", "deck", GameHarness.deck("backup/green-stompy.txt"));
         alex.await("deckResult", m -> m.path("ok").asBoolean(), SHORT);
         sam.await("deckResult", m -> m.path("ok").asBoolean(), SHORT);
 

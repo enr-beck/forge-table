@@ -1,15 +1,16 @@
 import { useId, useState } from "react";
-import type { ClientMessage } from "@forge-table/protocol";
-import defaultDeck from "../../../../decks/red-aggro.txt?raw";
+import type { ClientMessage, DraftLog } from "@forge-table/protocol";
+import defaultDeck from "../../../../decks/mono-red.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";
+import { parsePickLog } from "../game/replay.ts";
 import type { SavedDeck } from "../decks/deckStore.ts";
 
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
 
-/** The deck used last time in this browser, or the red aggro sample deck. */
+/** The deck used last time in this browser, or the mono red sample deck. */
 export function storedDeck(): string {
   return readStored("local", DECK_KEY) ?? defaultDeck;
 }
@@ -90,6 +91,7 @@ export function StartScreen({
   onManageDecks,
   onStart,
   onDraft,
+  onReplay,
 }: {
   connected: boolean;
   /** The player's decks saved in this browser (phase 016). */
@@ -98,6 +100,8 @@ export function StartScreen({
   onStart: (request: StartRequest) => void;
   /** createDraft / joinDraft (phase 010). */
   onDraft: (message: Extract<ClientMessage, { type: "createDraft" | "joinDraft" }>) => void;
+  /** A pick log file was opened (phase 015). */
+  onReplay: (log: DraftLog) => void;
 }) {
   const t = useT();
   const id = useId();
@@ -288,7 +292,46 @@ export function StartScreen({
           </button>
         </div>
       </section>
+      <ReplayOption connected={connected} onReplay={onReplay} />
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
     </div>
+  );
+}
+
+/** Opens a downloaded pick log (phase 015). Only checks that the file is one; the gateway replays it. */
+function ReplayOption({ connected, onReplay }: { connected: boolean; onReplay: (log: DraftLog) => void }) {
+  const t = useT();
+  const id = useId();
+  const [wrongFile, setWrongFile] = useState(false);
+  const open = async (file: File | undefined) => {
+    if (!file) return;
+    const log = parsePickLog(await file.text());
+    setWrongFile(log === null);
+    if (log) onReplay(log);
+  };
+  return (
+    <section className="start__option">
+      <h3>{t("start.replay")}</h3>
+      <p className="muted" id={`${id}-hint`}>
+        {t("start.replayHint")}
+      </p>
+      <input
+        type="file"
+        className="start__file"
+        accept=".json,application/json"
+        disabled={!connected}
+        aria-label={t("start.replayFile")}
+        aria-describedby={`${id}-hint`}
+        onChange={(e) => {
+          void open(e.target.files?.[0]);
+          e.target.value = ""; // the same file can be opened again
+        }}
+      />
+      {wrongFile && (
+        <p className="muted" role="alert">
+          {t("start.replayWrongFile")}
+        </p>
+      )}
+    </section>
   );
 }

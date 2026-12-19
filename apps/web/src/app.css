@@ -1914,6 +1914,53 @@ button.mana-symbol {
   padding: 0.2rem 0.5rem;
 }
 
+/* Draft replay (phase 015) */
+.replay__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  flex-wrap: wrap;
+}
+.replay__slider {
+  flex: 1 1 12rem;
+  accent-color: var(--color-accent);
+}
+.replay__position {
+  font-weight: 600;
+}
+.replay__seat {
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.replay__card {
+  position: relative;
+  border-radius: 0.5rem;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+}
+.replay__card--picked {
+  outline-color: var(--color-accent);
+}
+.replay__badge {
+  position: absolute;
+  left: 50%;
+  bottom: -0.6rem;
+  transform: translateX(-50%);
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.start__file {
+  max-width: 100%;
+}
+
 /* Deck management and editor (phase 016) */
 .start__deck-pick {
   display: flex;

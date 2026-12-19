@@ -35,6 +35,14 @@ import java.util.TreeSet;
  */
 public final class DraftEngine {
 
+    /**
+     * Told at the start of every step, before any seat picks: the pack in front of each seat (empty if
+     * it has none). Used by the replay (phase 015) to show the packs; the lists are copies.
+     */
+    public interface StepListener {
+        void stepStarted(int step, int round, int pickInRound, List<List<PaperCard>> packs);
+    }
+
     /** Why a pick was refused; code goes to the client as the error code. */
     public static final class PickException extends RuntimeException {
         private final String code;
@@ -69,6 +77,8 @@ public final class DraftEngine {
     private int step;
     private int pickInRound;
     private boolean finished;
+    /** null = nobody listens. */
+    private final StepListener listener;
 
     /**
      * Deals the packs and lets the AI seats make their first picks.
@@ -76,6 +86,11 @@ public final class DraftEngine {
      * @param seats one entry per seat, in seat order; kind "human" or "ai"
      */
     public DraftEngine(CardEdition edition, long seed, List<DraftLogSeat> seats) {
+        this(edition, seed, seats, null);
+    }
+
+    private DraftEngine(CardEdition edition, long seed, List<DraftLogSeat> seats, StepListener listener) {
+        this.listener = listener;
         this.edition = edition;
         this.seed = seed;
         this.seats = List.copyOf(seats);
@@ -105,7 +120,12 @@ public final class DraftEngine {
 
     /** Builds a draft from a pick log and replays its human picks. The result has the same packs, picks and pools. */
     public static DraftEngine replay(CardEdition edition, DraftLog log) {
-        DraftEngine engine = new DraftEngine(edition, DraftSeeds.parse(log.seed()), log.seats());
+        return replay(edition, log, null);
+    }
+
+    /** As {@link #replay(CardEdition, DraftLog)}, telling listener about every step (null = nobody). */
+    public static DraftEngine replay(CardEdition edition, DraftLog log, StepListener listener) {
+        DraftEngine engine = new DraftEngine(edition, DraftSeeds.parse(log.seed()), log.seats(), listener);
         for (DraftPick p : log.picks()) {
             if (engine.human[p.seat()]) {
                 engine.apply(p.seat(), p.step(), p.index(), p.auto());
@@ -189,6 +209,14 @@ public final class DraftEngine {
         pickInRound++;
         for (int i = 0; i < done.length; i++) {
             done[i] = currentPack(i) == null;
+        }
+        if (listener != null) {
+            List<List<PaperCard>> packs = new ArrayList<>();
+            for (int i = 0; i < done.length; i++) {
+                DraftPack pack = currentPack(i);
+                packs.add(pack == null ? List.of() : List.copyOf(pack));
+            }
+            listener.stepStarted(step, draft.getRound(), pickInRound, packs);
         }
         for (int i = 0; i < done.length; i++) {
             if (!human[i]) {

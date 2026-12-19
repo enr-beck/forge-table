@@ -51,6 +51,7 @@ public final class RoomRegistry {
     private final Map<String, DraftPod> drafts = new ConcurrentHashMap<>();
     private final Map<String, DraftSeat> draftSeatsByTokenHash = new ConcurrentHashMap<>();
     private final Map<DraftSeat, DraftPod> podsBySeat = new ConcurrentHashMap<>();
+    private final DraftReplays replays;
 
     public RoomRegistry(GatewaySettings settings) {
         this(settings, null);
@@ -65,6 +66,7 @@ public final class RoomRegistry {
         this.settings = settings;
         this.images = images;
         this.draftSettings = draftSettings;
+        this.replays = new DraftReplays(this, images, draftSettings.maxReplays());
         this.timers = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "room-timers");
             t.setDaemon(true);
@@ -88,6 +90,10 @@ public final class RoomRegistry {
         }
     }
 
+    DraftReplays replays() {
+        return replays;
+    }
+
     /** Card image ids (phase 009); null = images switched off. */
     ImageRegistry images() {
         return images;
@@ -95,6 +101,16 @@ public final class RoomRegistry {
 
     DraftSettings draftSettings() {
         return draftSettings;
+    }
+
+    /** True if a pod in its lobby or drafting uses this seed: a replay would show its packs (phase 015). */
+    boolean seedIsSecret(long seed) {
+        for (DraftPod pod : drafts.values()) {
+            if (pod.keepsSeedSecret(seed)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ create / join / resume

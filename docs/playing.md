@@ -92,4 +92,6 @@ A booster draft for up to 8 seats: people and Forge AI drafters open packs of on
 
 **Lost connection:** the draft keeps your seat and picks; the page takes it back by itself (also after a reload). Until you are back, the draft waits for your pick – or the host presses **Let the AI pick**, and Forge's AI picks for you until you return. **Leave draft** hands your seat to the AI for good. An optional pick timer (`FT_DRAFT_PICK_TIMER_SECONDS`, off by default) lets the AI pick for anybody who takes too long.
 
-Every draft can be repeated from its seed: see [Replay a draft](development.md#replay-a-draft).
+**Watch a draft again:** after the last pick, **Download pick log** saves the draft as a JSON file. Later, open it under **Replay a draft** on the start page: Forge plays the draft again from it, and you step through it pick by pick (**Previous** / **Next**, the slider, or the arrow keys). Choose a seat to see the pack in front of it, with its pick marked; the bar of seats shows what everyone took in this step, and below the pack is the seat's pool so far. A draft still running on the same gateway with the same seed cannot be replayed until its last pick, so nobody can look into the packs of a running draft. If the gateway runs another Forge version than the draft did, a warning names the first pick that comes out differently.
+
+Every draft can also be repeated from its seed: see [Replay a draft](development.md#replay-a-draft).

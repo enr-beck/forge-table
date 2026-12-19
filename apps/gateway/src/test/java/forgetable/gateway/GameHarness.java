@@ -53,7 +53,7 @@ final class GameHarness {
                 20,
                 1800,
                 300,
-                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
                 Path.of("no-web-dir"));
     }
 
@@ -139,7 +139,7 @@ final class GameHarness {
             TestClient bot = TestClient.connect(port);
             bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
-            bot.msg("type", "setDeck", "deck", deck("red-aggro.txt"));
+            bot.msg("type", "setDeck", "deck", deck("backup/red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
             bot.autoPlay = true;
             bot.playCards = active;
