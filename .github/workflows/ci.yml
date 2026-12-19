@@ -14,6 +14,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# No card images in any job, so CI never loads from Scryfall. The image tests use fake downloaders.
+# A step that really needs images sets FT_IMAGES_ENABLED: "true" itself, with the reason next to it.
+env:
+  FT_IMAGES_ENABLED: "false"
+
 jobs:
   gateway:
     runs-on: ubuntu-latest

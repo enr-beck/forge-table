@@ -67,6 +67,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ## 8. Tests
 - Gateway: JUnit 5. Web/protocol: Vitest. A single Playwright smoke test (`apps/web/e2e/two-players.spec.ts`: two browser clients play up to the first turn).
 - New protocol message = new test.
+- Tests never load card images from Scryfall: CI sets `FT_IMAGES_ENABLED=false`, image tests use a fake `ImageDownloader`. Switch images on only for a test that cannot work without them, with the reason in a comment.
 - Gateway game tests (`GatewayGameTest`, `RoomGameTest`, `SelectionCombatTest`) play real games with `TestClient` bots; they always use the same shuffles (`TestSeed`; another seed with `-Dtest.seed=…`, or `random` – then a bot may lose before it draws the cards its test needs); on a stall they print Forge's thread stacks and write transcripts to `apps/gateway/target/*.jsonl`. Read those with a small `node -e` script before guessing. Run long Maven test runs in the background with output to a file.
 - Visual checks in a real browser: a temporary `apps/web/e2e/tmp-*.spec.ts` with screenshots to the scratchpad; delete it afterwards, never commit it.
 
