@@ -81,5 +81,5 @@ cp "$scene" "$spec"
 code=$?
 sed 's/\x1b\[[0-9;]*m//g' "$out/playwright.log" | cut -c1-400 | tail -40
 echo "output: $(native_path "$out")"
-ls "$out" | grep -E '\.(png|jpg)$'
+ls "$out" | grep -E '\.(webp|png|jpg)$'
 exit "$code"

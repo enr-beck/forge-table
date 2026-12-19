@@ -31,7 +31,7 @@ description: Look at the web client in a real browser - play a short scene again
    Several `test(…)` in one file run at the same time: put independent scenes into one file instead of several runs.
 3. Look at the screenshots with the Read tool, only those that matter. Check facts (counts, texts, classes) with `expect` or `console.log` instead: cheaper than an image.
 
-- `playUntil` gives up after 45 s (`{ timeout }` for longer games), prints each page's prompt and saves `stuck-N.png`.
+- `playUntil` gives up after 45 s (`{ timeout }` for longer games), prints each page's prompt and saves `stuck-N.webp`.
 - On failure the end of the Playwright output is printed; `gateway.log` and `playwright.log` are in the output directory.
 - A missing helper that a second scene would need too belongs in `table.ts`.
 - The smoke test itself: copy `apps/web/e2e/two-players.spec.ts` as the scene.
@@ -39,5 +39,5 @@ description: Look at the web client in a real browser - play a short scene again
 
 ## README screenshots
 - `--images` as the first argument switches card images on (loads from Scryfall, cached in `~/.forge-table`). Only for these.
-- When to renew and what to report: `CLAUDE.md` section 9. Keep file name, scene and size: the images are JPGs, so check the size of the old one (Read) and save with `page.screenshot({ path, type: "jpeg", quality: 85 })`.
+- When to renew and what to report: `CLAUDE.md` section 9. Keep file name, scene and size: 1440×900 (`test.use({ viewport: { width: 1440, height: 900 } })`), saved with `shot`. Images are always WebP (owner).
 - Use different deck colours in each table image, so that together they show varied backgrounds (owner). Now: `combat` white-green against black-red, `stack-and-preview` blue-red against white-black, `text-cards` blue-black against red-green.

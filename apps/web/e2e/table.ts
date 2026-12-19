@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { expect, type Browser, type Page } from "@playwright/test";
 
 /** Helpers for temporary browser scenes (.claude/skills/browser-check). English client only. */
@@ -125,7 +125,31 @@ export async function turn(page: Page): Promise<number> {
   return Number(text?.replace(/\D/g, ""));
 }
 
-/** Screenshot <name>.png in the output directory. */
+/** Screenshot <name>.webp in the output directory. */
 export async function shot(page: Page, name: string): Promise<void> {
-  await page.screenshot({ path: `${process.env.FT_SCENE_OUT}/${name}.png` });
+  const webp = await toWebp(page, await page.screenshot(), "image/png");
+  writeFileSync(`${process.env.FT_SCENE_OUT}/${name}.webp`, webp);
+}
+
+/** Playwright only writes PNG and JPEG, so the browser itself converts, in an empty tab beside the game. */
+export async function toWebp(page: Page, image: Buffer, type: string): Promise<Buffer> {
+  const tab = await page.context().newPage();
+  try {
+    const url = await tab.evaluate(
+      async (source) => {
+        const img = new Image();
+        img.src = source;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext("2d")?.drawImage(img, 0, 0);
+        return canvas.toDataURL("image/webp", 0.9);
+      },
+      `data:${type};base64,${image.toString("base64")}`,
+    );
+    return Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+  } finally {
+    await tab.close();
+  }
 }

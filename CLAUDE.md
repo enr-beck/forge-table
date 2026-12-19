@@ -18,7 +18,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 | `apps/web/e2e` | The Playwright smoke test; `table.ts` and `scene.config.ts` = helpers for `browser-check`. |
 | `scripts/` | `build-forge.sh`, `dev.sh`, `host.sh`; `lib.sh` = functions shared by the last two and the skills. |
 | `.claude/skills/` | Project skills: `browser-check`, `check`, `ci-watch`, `new-phase`, `protocol-change`. |
-| `docs/` | User docs the README links to; `docs/images/` = its screenshots. |
+| `docs/` | User docs the README links to; `docs/images/` = its screenshots. Images we create are always WebP. |
 | `planning/` | Plan, phase files, backlog, learnings (index + `learnings/<topic>.md`). |
 | `decks/` | Sample decks as text lists; `decks/backup/` is not offered in the client (tests and simulator use it). |
 
