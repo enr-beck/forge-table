@@ -94,3 +94,5 @@ mvn -q compile exec:exec@draft-replay -Ddraft.log=/path/to/draft-FDN-3F2A09C1D4E
 ```
 
 It rebuilds the draft from the seed, applies the human picks, checks that every pick (the AI's too) comes out the same ("Replay: identical") and prints each seat's pool.
+
+In the browser, **Replay a draft** on the start page does the same through the gateway (`replayDraft` → `draftReplay`, phase 015) and shows every pack pick by pick; see [How to play](playing.md).

@@ -341,11 +341,12 @@ function seatStatus(t: ReturnType<typeof useT>, s: DraftSeatState): string {
 }
 
 /** Your picks so far, grouped by colour for reading. */
-export function PoolView({ pool }: { pool: readonly DraftCard[] }) {
+/** title: heading instead of "Your picks (n)" (the replay shows other seats' pools too). */
+export function PoolView({ pool, title }: { pool: readonly DraftCard[]; title?: string }) {
   const t = useT();
   return (
     <section className="draft__pool" aria-label={t("draft.pool")}>
-      <h3>{t("draft.poolCount", { n: pool.length })}</h3>
+      <h3>{title ?? t("draft.poolCount", { n: pool.length })}</h3>
       <CardStacks pool={pool} indices={sortedPoolIndices(pool)} />
     </section>
   );

@@ -28,6 +28,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.DraftPool.class, name = "draftPool"),
     @JsonSubTypes.Type(value = ServerMessage.SuggestedLands.class, name = "suggestedLands"),
     @JsonSubTypes.Type(value = ServerMessage.DraftLogMessage.class, name = "draftLog"),
+    @JsonSubTypes.Type(value = ServerMessage.DraftReplayMessage.class, name = "draftReplay"),
 })
 public sealed interface ServerMessage {
 
@@ -134,4 +135,7 @@ public sealed interface ServerMessage {
 
     /** JSON type "draftLog" (the name DraftLog is taken by the log itself). */
     record DraftLogMessage(DraftLog log) implements ServerMessage {}
+
+    /** JSON type "draftReplay": answer to replayDraft (phase 015). */
+    record DraftReplayMessage(DraftReplay replay) implements ServerMessage {}
 }

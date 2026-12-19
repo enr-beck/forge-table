@@ -2,6 +2,7 @@ import type {
   DraftCard,
   DraftLog,
   DraftPhase,
+  DraftReplay,
   DraftSeatState,
   DraftSet,
   EntityRef,
@@ -152,6 +153,13 @@ const DRAFT_SESSION_ERRORS: Readonly<Record<string, SessionLost>> = {
   draft_closed: "closed",
 };
 
+/** A draft replay (phase 015): the uploaded pick log, and Forge's replay of it once it has arrived. */
+export interface ReplayState {
+  readonly log: DraftLog;
+  /** null = sent, waiting for draftReplay. */
+  readonly replay: DraftReplay | null;
+}
+
 export interface ClientState {
   readonly connection: ConnectionStatus;
   /** Version the gateway announced in `welcome`, null before. */
@@ -187,6 +195,8 @@ export interface ClientState {
   readonly draft: DraftState | null;
   /** createDraft/joinDraft sent, waiting for `draftJoined`. */
   readonly draftEntering: boolean;
+  /** The draft replay being watched; null = none. */
+  readonly replay: ReplayState | null;
 }
 
 export type ClientEvent =
@@ -205,7 +215,11 @@ export type ClientEvent =
   /** "Next game" was sent between the games of a match. */
   | { readonly type: "nextGameSent" }
   /** Left the draft (or its seat was lost): back to the start page. */
-  | { readonly type: "leaveDraft" };
+  | { readonly type: "leaveDraft" }
+  /** replayDraft was sent with this log. */
+  | { readonly type: "replayRequested"; readonly log: DraftLog }
+  /** The replay was closed: back to the start page. */
+  | { readonly type: "closeReplay" };
 
 /** At most this many notices are kept; older ones drop out. */
 export const MAX_NOTICES = 5;
@@ -229,6 +243,7 @@ export const initialState: ClientState = {
   draftSets: null,
   draft: null,
   draftEntering: false,
+  replay: null,
 };
 
 /** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
@@ -282,6 +297,10 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
       return state.gameOver ? { ...state, gameOver: { ...state.gameOver, nextGameSent: true } } : state;
     case "leaveDraft":
       return { ...state, draft: null, draftEntering: false, deckResult: null };
+    case "replayRequested":
+      return { ...state, replay: { log: event.log, replay: null } };
+    case "closeReplay":
+      return { ...state, replay: null };
   }
 }
 
@@ -392,7 +411,8 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
         };
       }
       return addNotice(
-        { ...state, entering: false, draftEntering: false },
+        // A refused replay (e.g. replay_running) goes back to the start page.
+        { ...state, entering: false, draftEntering: false, replay: state.replay?.replay ? state.replay : null },
         {
           level: "error",
           source: "gateway",
@@ -436,6 +456,9 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
       return updateDraft(state, (d) => ({ ...d, suggestedLands: { lands: message.lands } }));
     case "draftLog":
       return updateDraft(state, (d) => ({ ...d, log: message.log }));
+    case "draftReplay":
+      // Only the answer to our own request; a late one after closing is dropped.
+      return state.replay ? { ...state, replay: { ...state.replay, replay: message.replay } } : state;
   }
 }
 

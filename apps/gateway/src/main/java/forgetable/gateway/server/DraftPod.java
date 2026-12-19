@@ -656,6 +656,11 @@ final class DraftPod {
         return phase;
     }
 
+    /** True while a replay of this seed would show packs or pools that are still secret (phase 015). */
+    synchronized boolean keepsSeedSecret(long s) {
+        return seed == s && phase != Phase.BUILDING;
+    }
+
     /** For tests: the engine (null in the lobby). */
     synchronized DraftEngine engine() {
         return engine;

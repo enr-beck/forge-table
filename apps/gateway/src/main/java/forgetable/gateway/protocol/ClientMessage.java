@@ -28,6 +28,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.SubmitDraftDeck.class, name = "submitDraftDeck"),
     @JsonSubTypes.Type(value = ClientMessage.SuggestLands.class, name = "suggestLands"),
     @JsonSubTypes.Type(value = ClientMessage.ChooseOpponent.class, name = "chooseOpponent"),
+    @JsonSubTypes.Type(value = ClientMessage.ReplayDraft.class, name = "replayDraft"),
 })
 public sealed interface ClientMessage {
 
@@ -83,4 +84,7 @@ public sealed interface ClientMessage {
 
     /** seat null = no opponent chosen. */
     record ChooseOpponent(Integer seat) implements ClientMessage {}
+
+    /** Replay a downloaded pick log (phase 015); answered with draftReplay. Needs no room or draft seat. */
+    record ReplayDraft(DraftLog log) implements ClientMessage {}
 }
