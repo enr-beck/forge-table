@@ -33,7 +33,8 @@
   --color-badge-text: #ffffff;
 
   /* Highlights from Forge's selection (game/marks.ts) */
-  --color-mark-actionable: #4caf6a;
+  --color-mark-actionable: #3ef07f;
+  --color-mark-actionable-glow: rgb(62 240 127 / 75%);
   --color-mark-autotap: #9be39f;
   --color-mark-selectable: #5aa9e6;
   --color-mark-chosen: #e56bd0;

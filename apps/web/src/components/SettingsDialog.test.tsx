@@ -6,6 +6,7 @@ import type { SocketLike } from "../net/useGateway.ts";
 import { AUTO_KEYS, loadAutoSettings } from "../game/autoSettings.ts";
 import { BACKGROUND_STYLES, loadBackgroundsSetting, loadBrightness } from "../game/backgrounds.ts";
 import { HAND_ZOOM_DEFAULT, loadHandZoom } from "../game/handZoom.ts";
+import { LIFT_PLAYABLE_KEY, loadLiftPlayable } from "../game/liftPlayable.ts";
 import { loadStackSide } from "../game/stackSide.ts";
 import { fixture } from "../test/fixtures.ts";
 import { AUTO_PASS_DELAY_MS } from "./useAutoPass.ts";
@@ -117,6 +118,19 @@ describe("settings popup", () => {
     fireEvent.change(screen.getByRole("slider", { name: /Enlarge hand cards/ }), { target: { value: "80" } });
     expect(zoom()).toBe("0.8");
     expect(loadHandZoom()).toBe(80);
+  });
+
+  it("lifting playable hand cards: on by default, counts at once and is remembered", () => {
+    const { receive } = setup();
+    receive(fixture("state"));
+    const hand = () => document.querySelector(".player-area--you .hand")!;
+    expect(hand().classList.contains("hand--lift")).toBe(true);
+    open();
+    expect(box(/Lift playable hand cards/).checked).toBe(true);
+    fireEvent.click(box(/Lift playable hand cards/));
+    expect(hand().classList.contains("hand--lift")).toBe(false);
+    expect(localStorage.getItem(LIFT_PLAYABLE_KEY)).toBe("off");
+    expect(loadLiftPlayable()).toBe(false);
   });
 
   it("backgrounds: the popup is there first, then a small picture per style in the own deck's colours", () => {

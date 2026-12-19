@@ -47,6 +47,7 @@ export function GameTable({
   auto = AUTO_DEFAULTS,
   stackSide = "left",
   handZoom = HAND_ZOOM_DEFAULT,
+  liftPlayable = true,
   gameLog = [],
   logOpen = false,
   onCloseLog = () => {},
@@ -69,6 +70,8 @@ export function GameTable({
   stackSide?: StackSide;
   /** Setting "Enlarge hand cards" in percent. */
   handZoom?: number;
+  /** Setting "Lift playable hand cards". */
+  liftPlayable?: boolean;
   /** Forge's game log of this game (server message gameLog). */
   gameLog?: readonly LogEntry[];
   /** Whether the log panel is shown (button "Game log" in the header). */
@@ -197,6 +200,7 @@ export function GameTable({
           combatRoles={roles}
           onUseMana={(color) => act({ kind: "useMana", color })}
           handZoom={handZoom}
+          liftPlayable={liftPlayable}
           handHidden={mulligan}
           drag={drag}
         />
