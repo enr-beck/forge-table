@@ -10,7 +10,7 @@ Enter your name and choose a **sample deck**, or paste your own list: one card p
 
 To keep decks, press **Manage decks** (see [My decks and the deck editor](#my-decks-and-the-deck-editor)); saved decks appear at the top of the deck list, for you and for the AI.
 
-- **Play vs AI:** choose what the AI plays (the default deck, a random sample deck – a new one each game, not named beforehand – or a deck you choose) and press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
+- **Play vs AI:** choose the **AI level** (normal, hard, very hard: the AI tries out more plays before it decides, so its turns take longer; AI players in a draft always play at the normal level), then what the AI plays (the default deck, a random sample deck – a new one each game, not named beforehand – or a deck you choose) and press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
 - **Play with a friend:** press **Create room**. The lobby shows a six-character invite code; send it to your friend. Your friend enters it under **Invite code** and presses **Join**. Each of you checks the deck (**Use this deck**, the gateway reports unknown card names) and presses **Ready**; the game starts when both are ready.
 
 To try it alone, open the second player in a second browser tab: each tab keeps its own seat.

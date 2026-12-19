@@ -3,13 +3,15 @@
     "type": "createRoom",
     "playerName": "Alex",
     "opponent": "human",
-    "aiDeck": null
+    "aiDeck": null,
+    "aiLevel": null
   },
   {
     "type": "createRoom",
     "playerName": "Alex",
     "opponent": "ai",
-    "aiDeck": "20 Forest\n4 Grizzly Bears"
+    "aiDeck": "20 Forest\n4 Grizzly Bears",
+    "aiLevel": "hard"
   },
   {
     "type": "joinRoom",

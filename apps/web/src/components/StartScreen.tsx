@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import type { ClientMessage, DraftLog } from "@forge-table/protocol";
+import type { AiLevel, ClientMessage, DraftLog } from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/mono-red.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
@@ -9,6 +9,15 @@ import type { SavedDeck } from "../decks/deckStore.ts";
 
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
+const AI_LEVEL_KEY = "forge-table.aiLevel";
+
+const AI_LEVELS: readonly AiLevel[] = ["normal", "hard", "hardest"];
+
+/** The AI level used last time in this browser. */
+function storedAiLevel(): AiLevel {
+  const stored = readStored("local", AI_LEVEL_KEY);
+  return AI_LEVELS.find((level) => level === stored) ?? "normal";
+}
 
 /** The deck used last time in this browser, or the mono red sample deck. */
 export function storedDeck(): string {
@@ -114,6 +123,7 @@ export function StartScreen({
   const [deck, setDeck] = useState(storedDeck);
   const [aiDeckSource, setAiDeckSource] = useState<AiDeckSource>("default");
   const [aiDeck, setAiDeck] = useState("");
+  const [aiLevel, setAiLevel] = useState(storedAiLevel);
   const [code, setCode] = useState("");
 
   const start = (message: StartRequest["message"], autoReady: boolean) => {
@@ -131,168 +141,190 @@ export function StartScreen({
   return (
     <div className="start">
       <h2>{t("start.heading")}</h2>
-      <label className="field">
-        <span className="field__label">{t("start.name")}</span>
-        <input className="input" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <div className="field">
-        <label className="field__label" htmlFor={`${id}-deck`}>
-          {t("start.deck")}
-        </label>
-        <div className="start__deck-pick">
-          <DeckSelect deck={deck} saved={savedDecks} onPick={setDeck} />
-          <button type="button" className="button" onClick={onManageDecks}>
-            {t("start.manageDecks")}
-          </button>
-        </div>
-        <textarea
-          id={`${id}-deck`}
-          className="input deck-input"
-          rows={12}
-          value={deck}
-          aria-describedby={`${id}-deck-hint`}
-          onChange={(e) => setDeck(e.target.value)}
-        />
-        <span id={`${id}-deck-hint`} className="muted">
-          {t("start.deckHint")}
-        </span>
-      </div>
-
-      <section className="start__option">
-        <h3>{t("start.friends")}</h3>
-        <button
-          type="button"
-          className="button button--primary"
-          disabled={!connected}
-          onClick={() => start({ type: "createRoom", playerName: name, opponent: "human", aiDeck: null }, false)}
-        >
-          {t("start.createRoom")}
-        </button>
-        <div className="start__join">
-          <label className="field field--inline">
-            <span className="field__label">{t("start.code")}</span>
-            <input
-              className="input start__code"
-              value={code}
-              maxLength={6}
-              autoCapitalize="characters"
-              spellCheck={false}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-            />
+      <div className="start__columns">
+        <div className="start__deck">
+          <label className="field">
+            <span className="field__label">{t("start.name")}</span>
+            <input className="input" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} />
           </label>
-          <button
-            type="button"
-            className="button"
-            disabled={!connected || code.trim().length !== 6}
-            onClick={() => start({ type: "joinRoom", code: code.trim(), playerName: name }, false)}
-          >
-            {t("start.join")}
-          </button>
-        </div>
-      </section>
-
-      <section className="start__option">
-        <h3>{t("start.ai")}</h3>
-        <label className="field field--inline">
-          <span className="field__label">{t("start.aiDeckSource")}</span>
-          <select
-            className="input"
-            value={aiDeckSource}
-            onChange={(e) => setAiDeckSource(e.target.value as AiDeckSource)}
-          >
-            <option value="default">{t("start.aiDeckSource.default")}</option>
-            <option value="random">{t("start.aiDeckSource.random")}</option>
-            <option value="own">{t("start.aiDeckSource.own")}</option>
-          </select>
-        </label>
-        {aiDeckSource === "own" ? (
-          <div className="field start__ai-deck">
-            <label className="field__label" htmlFor={`${id}-ai-deck`}>
-              {t("start.aiDeck")}
+          <div className="field start__deck-text">
+            <label className="field__label" htmlFor={`${id}-deck`}>
+              {t("start.deck")}
             </label>
-            <DeckSelect deck={aiDeck} saved={savedDecks} onPick={setAiDeck} />
+            <div className="start__deck-pick">
+              <DeckSelect deck={deck} saved={savedDecks} onPick={setDeck} />
+              <button type="button" className="button" onClick={onManageDecks}>
+                {t("start.manageDecks")}
+              </button>
+            </div>
             <textarea
-              id={`${id}-ai-deck`}
+              id={`${id}-deck`}
               className="input deck-input"
-              rows={8}
-              value={aiDeck}
-              onChange={(e) => setAiDeck(e.target.value)}
+              rows={12}
+              value={deck}
+              aria-describedby={`${id}-deck-hint`}
+              onChange={(e) => setDeck(e.target.value)}
             />
+            <span id={`${id}-deck-hint`} className="muted">
+              {t("start.deckHint")}
+            </span>
           </div>
-        ) : (
-          <p className="muted">{t(aiDeckSource === "random" ? "start.aiDeckRandom" : "start.aiDeckDefault")}</p>
-        )}
-        <button
-          type="button"
-          className="button button--primary button--large"
-          disabled={!connected}
-          onClick={() => start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: chosenAiDeck() }, true)}
-        >
-          {t("start.play")}
-        </button>
-      </section>
-      <section className="start__option">
-        <h3>{t("start.draft")}</h3>
-        <p className="muted">{t("start.draftHint")}</p>
-        <button
-          type="button"
-          className="button button--primary"
-          disabled={!connected}
-          onClick={() =>
-            draft({
-              type: "createDraft",
-              playerName: name,
-              format: null,
-              bestOf: null,
-              setCode: null,
-              seed: null,
-              seats: null,
-            })
-          }
-        >
-          {t("start.createDraft")}
-        </button>
-        <button
-          type="button"
-          className="button"
-          disabled={!connected}
-          onClick={() =>
-            draft({
-              type: "createDraft",
-              playerName: name,
-              format: "sealed",
-              bestOf: null,
-              setCode: null,
-              seed: null,
-              seats: null,
-            })
-          }
-        >
-          {t("start.createSealed")}
-        </button>
-        <div className="start__join">
-          <label className="field field--inline">
-            <span className="field__label">{t("start.draftCode")}</span>
-            <input
-              className="input start__code"
-              value={draftCode}
-              maxLength={6}
-              autoCapitalize="characters"
-              spellCheck={false}
-              onChange={(e) => setDraftCode(e.target.value.toUpperCase())}
-            />
-          </label>
-          <button
-            type="button"
-            className="button"
-            disabled={!connected || draftCode.trim().length !== 6}
-            onClick={() => draft({ type: "joinDraft", code: draftCode.trim(), playerName: name })}
-          >
-            {t("start.joinDraft")}
-          </button>
         </div>
-      </section>
-      <ReplayOption connected={connected} onReplay={onReplay} />
+
+        <div className="start__options">
+          <section className="start__option">
+            <h3>{t("start.friends")}</h3>
+            <button
+              type="button"
+              className="button button--primary"
+              disabled={!connected}
+              onClick={() =>
+                start({ type: "createRoom", playerName: name, opponent: "human", aiDeck: null, aiLevel: null }, false)
+              }
+            >
+              {t("start.createRoom")}
+            </button>
+            <div className="start__join">
+              <label className="field field--inline">
+                <span className="field__label">{t("start.code")}</span>
+                <input
+                  className="input start__code"
+                  value={code}
+                  maxLength={6}
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                />
+              </label>
+              <button
+                type="button"
+                className="button"
+                disabled={!connected || code.trim().length !== 6}
+                onClick={() => start({ type: "joinRoom", code: code.trim(), playerName: name }, false)}
+              >
+                {t("start.join")}
+              </button>
+            </div>
+          </section>
+
+          <section className="start__option">
+            <h3>{t("start.ai")}</h3>
+            <label className="field field--inline">
+              <span className="field__label">{t("start.aiLevel")}</span>
+              <select className="input" value={aiLevel} onChange={(e) => setAiLevel(e.target.value as AiLevel)}>
+                {AI_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {t(`start.aiLevel.${level}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {aiLevel !== "normal" && <p className="muted">{t("start.aiLevelHint")}</p>}
+            <label className="field field--inline">
+              <span className="field__label">{t("start.aiDeckSource")}</span>
+              <select
+                className="input"
+                value={aiDeckSource}
+                onChange={(e) => setAiDeckSource(e.target.value as AiDeckSource)}
+              >
+                <option value="default">{t("start.aiDeckSource.default")}</option>
+                <option value="random">{t("start.aiDeckSource.random")}</option>
+                <option value="own">{t("start.aiDeckSource.own")}</option>
+              </select>
+            </label>
+            {aiDeckSource === "own" ? (
+              <div className="field start__ai-deck">
+                <label className="field__label" htmlFor={`${id}-ai-deck`}>
+                  {t("start.aiDeck")}
+                </label>
+                <DeckSelect deck={aiDeck} saved={savedDecks} onPick={setAiDeck} />
+                <textarea
+                  id={`${id}-ai-deck`}
+                  className="input deck-input"
+                  rows={8}
+                  value={aiDeck}
+                  onChange={(e) => setAiDeck(e.target.value)}
+                />
+              </div>
+            ) : (
+              <p className="muted">{t(aiDeckSource === "random" ? "start.aiDeckRandom" : "start.aiDeckDefault")}</p>
+            )}
+            <button
+              type="button"
+              className="button button--primary button--large"
+              disabled={!connected}
+              onClick={() => {
+                writeStored("local", AI_LEVEL_KEY, aiLevel);
+                start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: chosenAiDeck(), aiLevel }, true);
+              }}
+            >
+              {t("start.play")}
+            </button>
+          </section>
+          <section className="start__option">
+            <h3>{t("start.draft")}</h3>
+            <p className="muted">{t("start.draftHint")}</p>
+            <button
+              type="button"
+              className="button button--primary"
+              disabled={!connected}
+              onClick={() =>
+                draft({
+                  type: "createDraft",
+                  playerName: name,
+                  format: null,
+                  bestOf: null,
+                  setCode: null,
+                  seed: null,
+                  seats: null,
+                })
+              }
+            >
+              {t("start.createDraft")}
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={!connected}
+              onClick={() =>
+                draft({
+                  type: "createDraft",
+                  playerName: name,
+                  format: "sealed",
+                  bestOf: null,
+                  setCode: null,
+                  seed: null,
+                  seats: null,
+                })
+              }
+            >
+              {t("start.createSealed")}
+            </button>
+            <div className="start__join">
+              <label className="field field--inline">
+                <span className="field__label">{t("start.draftCode")}</span>
+                <input
+                  className="input start__code"
+                  value={draftCode}
+                  maxLength={6}
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  onChange={(e) => setDraftCode(e.target.value.toUpperCase())}
+                />
+              </label>
+              <button
+                type="button"
+                className="button"
+                disabled={!connected || draftCode.trim().length !== 6}
+                onClick={() => draft({ type: "joinDraft", code: draftCode.trim(), playerName: name })}
+              >
+                {t("start.joinDraft")}
+              </button>
+            </div>
+          </section>
+          <ReplayOption connected={connected} onReplay={onReplay} />
+        </div>
+      </div>
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
     </div>
   );

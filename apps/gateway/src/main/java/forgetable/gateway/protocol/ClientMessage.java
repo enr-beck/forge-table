@@ -35,8 +35,11 @@ import java.util.List;
 })
 public sealed interface ClientMessage {
 
-    /** opponent is "human" or "ai"; aiDeck (plain text list) null = gateway default (FT_AI_DECK). */
-    record CreateRoom(String playerName, String opponent, String aiDeck) implements ClientMessage {}
+    /**
+     * opponent is "human" or "ai"; aiDeck (plain text list) null = gateway default (FT_AI_DECK);
+     * aiLevel is "normal", "hard" or "hardest", null = Forge's default profile.
+     */
+    record CreateRoom(String playerName, String opponent, String aiDeck, String aiLevel) implements ClientMessage {}
 
     /** code is case-insensitive. */
     record JoinRoom(String code, String playerName) implements ClientMessage {}

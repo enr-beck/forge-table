@@ -137,7 +137,7 @@ class AutoYieldTest {
 
     /** Against the AI; the bot plays its cards but never attacks, so the game lasts long enough. */
     private static void startGame(TestClient bot, String deck) throws Exception {
-        bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
+        bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null, "aiLevel", null);
         bot.await("joined", m -> true, SHORT);
         bot.msg("type", "setDeck", "deck", deck);
         bot.await("deckResult", m -> m.path("ok").asBoolean(), SHORT);

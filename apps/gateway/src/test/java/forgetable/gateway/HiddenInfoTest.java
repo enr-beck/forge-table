@@ -94,7 +94,7 @@ class HiddenInfoTest {
         TestClient alex = TestClient.connect(port);
         TestClient sam = TestClient.connect(port);
         try {
-            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null);
+            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
             String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
             sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
             sam.await("joined", m -> true, wait);
@@ -154,7 +154,7 @@ class HiddenInfoTest {
         TestClient alex = TestClient.connect(port);
         TestClient sam = TestClient.connect(port);
         try {
-            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null);
+            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
             String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
             sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
             sam.await("joined", m -> true, wait);

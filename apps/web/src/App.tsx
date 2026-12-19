@@ -264,7 +264,7 @@ function Shell({
     );
   } else {
     main = (
-      <>
+      <div className="start-page">
         <p className="muted">{t("app.tagline")}</p>
         <StartScreen
           connected={state.connection === "open"}
@@ -277,7 +277,7 @@ function Shell({
           }}
         />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
-      </>
+      </div>
     );
   }
 

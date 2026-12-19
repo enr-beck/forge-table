@@ -155,7 +155,7 @@ public final class Session {
             send(new ServerMessage.Pong());
         } else if (message instanceof ClientMessage.CreateRoom m) {
             requireNoSeat();
-            enter(registry.create(m.playerName(), m.opponent(), m.aiDeck()));
+            enter(registry.create(m.playerName(), m.opponent(), m.aiDeck(), m.aiLevel()));
         } else if (message instanceof ClientMessage.JoinRoom m) {
             requireNoSeat();
             try {

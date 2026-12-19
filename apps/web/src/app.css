@@ -136,9 +136,18 @@
   align-self: stretch;
 }
 
-/* Start page */
-.start {
+/* Start page: one column; wide windows put the deck beside the ways to play (end of this block) */
+.start-page {
   max-width: 44rem;
+}
+.start__columns,
+.start__deck,
+.start__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.start {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -172,6 +181,46 @@
   font-family: ui-monospace, monospace;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+}
+@media (min-width: 64rem) {
+  .start-page {
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+  .start__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+  }
+  /* The deck list is as high as the options beside it. */
+  .start__deck-text,
+  .start__deck-text .deck-input {
+    flex: 1;
+  }
+  .start__option:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+@media (min-width: 100rem) {
+  .start-page {
+    max-width: 110rem;
+  }
+  .start__columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .start__options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 1rem;
+  }
+  .start__option,
+  .start__option:first-child {
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 1rem;
+  }
 }
 .app-header__room {
   font-family: ui-monospace, monospace;

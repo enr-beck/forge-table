@@ -138,7 +138,7 @@ final class GameHarness {
         int port = server.start("127.0.0.1", 0);
         try {
             TestClient bot = TestClient.connect(port);
-            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
+            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null, "aiLevel", null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", deck("backup/red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
