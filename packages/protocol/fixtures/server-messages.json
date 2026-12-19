@@ -689,9 +689,42 @@
         {
           "label": "Any color",
           "ref": null
+        },
+        {
+          "label": "Opt",
+          "ref": {
+            "kind": "card",
+            "id": 130
+          }
         }
       ],
-      "sourceId": null
+      "sourceId": null,
+      "shownCards": [
+        {
+          "id": 130,
+          "hidden": false,
+          "zone": "library",
+          "ownerId": 1,
+          "controllerId": 1,
+          "name": "Opt",
+          "manaCost": "{U}",
+          "typeLine": "Instant",
+          "text": "Scry 1. Draw a card.",
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "setCode": "DOM",
+          "imageKey": null,
+          "tapped": false,
+          "faceDown": false,
+          "sick": false,
+          "token": false,
+          "damage": 0,
+          "attachedToId": null,
+          "counters": {},
+          "keywords": []
+        }
+      ]
     }
   },
   {
@@ -719,7 +752,8 @@
           }
         }
       ],
-      "sourceId": 101
+      "sourceId": 101,
+      "shownCards": []
     }
   },
   {
@@ -762,7 +796,8 @@
             "id": 111
           }
         }
-      ]
+      ],
+      "shownCards": []
     }
   },
   {

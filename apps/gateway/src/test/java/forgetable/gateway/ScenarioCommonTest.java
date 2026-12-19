@@ -104,6 +104,31 @@ class ScenarioCommonTest {
         }
     }
 
+    /**
+     * Explore reveals the top card of the library. The card is not part of the state, so the reveal brings its
+     * details along (shownCards): the browser shows the card with image and preview, not only its name.
+     */
+    @Test
+    void revealedLibraryCardComesWithItsDetails() throws Exception {
+        try (Scenario s = Scenario.start("explore")) {
+            s.click(s.card("Merfolk Branchwalker"));
+            JsonNode reveal = s.payAndResolve();
+            JsonNode request = reveal.path("request");
+            assertEquals("choose", request.path("kind").asText(), reveal.toString());
+            assertEquals(0, request.path("max").asInt(), "a reveal: nothing to choose");
+            assertTrue(request.path("text").asText().contains("Explore"), reveal.toString());
+            JsonNode shown = request.path("shownCards");
+            assertEquals(1, shown.size(), reveal.toString());
+            assertEquals("Opt", shown.get(0).path("name").asText());
+            assertEquals("library", shown.get(0).path("zone").asText());
+            assertEquals(
+                    request.path("options").get(0).path("ref").path("id").asInt(),
+                    shown.get(0).path("id").asInt(),
+                    "the shown card is the option's card");
+            s.choose(reveal);
+        }
+    }
+
     /** Kicker is offered as an optional cost; kicked, Burst Lightning deals 4 instead of 2. */
     @Test
     void kickerIsAnOptionalCost() throws Exception {

@@ -1,0 +1,11 @@
+# Explore (Merfolk Branchwalker) reveals the top card of the library, a nonland: Forge shows it in a reveal.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Merfolk Branchwalker
+humanbattlefield=Forest;Forest
+humanlandsplayed=1
+humanlibrary=Opt;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

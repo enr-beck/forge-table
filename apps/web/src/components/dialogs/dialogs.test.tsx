@@ -79,6 +79,7 @@ describe("choose with a long list (search)", () => {
     max,
     options: labels.map((label) => ({ label, ref: null })),
     sourceId: null,
+    shownCards: [],
   });
   const optionButtons = () => within(screen.getByRole("list")).getAllByRole("button");
 
@@ -296,11 +297,29 @@ describe("reveal (choose with max 0)", () => {
       max: 0,
       options: [{ label: "Forest", ref: { kind: "card", id: 999 } }],
       sourceId: null,
+      shownCards: [],
     });
     expect(screen.getByText("Forest")).toBeDefined();
     expect(screen.queryByRole("button", { name: /Forest/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "OK" }));
     expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId: 9, value: { kind: "indices", indices: [] } });
+  });
+
+  it("shows a revealed library card (shownCards) as a card with its preview, not only its name", () => {
+    const bears = [...cards.values()].find((c) => !c.hidden);
+    if (bears === undefined) throw new Error("fixture has a visible card");
+    const shown = { ...bears, id: 998, zone: "library" as const, name: "Escape Tunnel" };
+    open(9, {
+      kind: "choose",
+      title: null,
+      text: "Revealed for Explore - AI's library",
+      min: 0,
+      max: 0,
+      options: [{ label: "Escape Tunnel", ref: { kind: "card", id: 998 } }],
+      sourceId: null,
+      shownCards: [shown],
+    });
+    expect(document.querySelector('.option [data-card-id="998"]')).not.toBeNull();
   });
 });
 
@@ -325,6 +344,7 @@ describe("ability choice at the card (choose with sourceId)", () => {
       { label: "Cycling {R}", ref: { kind: "card", id: 101 } },
     ],
     sourceId: 101,
+    shownCards: [],
   });
 
   function openAtCard(request: RequestPayload, withCard = true) {

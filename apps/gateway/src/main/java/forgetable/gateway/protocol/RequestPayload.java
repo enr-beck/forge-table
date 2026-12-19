@@ -22,13 +22,26 @@ public sealed interface RequestPayload {
             implements RequestPayload {}
 
     /** sourceId: the card the choice is about (only for "which ability of this card?"), else null. */
-    record Choose(String title, String text, int min, int max, List<ChoiceOption> options, Integer sourceId)
+    /**
+     * shownCards = the cards of options that are not in the state, because Forge shows them to this player only
+     * for this choice (e.g. a card revealed from a library for explore).
+     */
+    record Choose(
+            String title,
+            String text,
+            int min,
+            int max,
+            List<ChoiceOption> options,
+            Integer sourceId,
+            List<CardState> shownCards)
             implements RequestPayload {}
 
     record Input(String title, String text, String initial, boolean numeric, List<String> suggestions)
             implements RequestPayload {}
 
-    record Order(String title, String text, int min, int max, List<ChoiceOption> items) implements RequestPayload {}
+    /** shownCards: as in {@link Choose}. */
+    record Order(String title, String text, int min, int max, List<ChoiceOption> items, List<CardState> shownCards)
+            implements RequestPayload {}
 
     /**
      * Put cards back on the top or the bottom of the library (scry, phase 026). cards = only the ones the player
