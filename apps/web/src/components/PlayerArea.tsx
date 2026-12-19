@@ -31,6 +31,8 @@ interface PlayerAreaProps {
   readonly handZoom?: number;
   /** Your hand is shown elsewhere (large, at the mulligan): the edge stays empty. */
   readonly handHidden?: boolean;
+  /** Setting "Lift playable hand cards": your hand cards Forge marks as usable stick out further. */
+  readonly liftPlayable?: boolean;
 }
 
 /** Hand cards with these marks can be dragged: playable ones, also while a tip points at them. */
@@ -77,6 +79,10 @@ export function PlayerArea(props: PlayerAreaProps) {
     .filter(Boolean)
     .join(" ");
   const rows = battlefieldRows(player.battlefield, roles);
+  // Your hand cards without a mark are dimmed while Forge marks others, so the usable ones stand out. Not the
+  // battlefield: Forge does not mark lands and mana creatures at priority, dimmed they would look unusable,
+  // and the board must stay easy to read. Never the opponent's cards.
+  const dimmed = (card: CardState) => marks.dimUnmarked && marks.card(card.id) === null;
   const battlefieldCard = (card: CardState) => (
     <Card
       card={card}
@@ -140,13 +146,19 @@ export function PlayerArea(props: PlayerAreaProps) {
         </div>
         {zones}
       </div>
-      <Hand cards={props.handHidden ? [] : player.hand} zoom={props.handZoom ?? 0} dragging={dragged !== null}>
+      <Hand
+        cards={props.handHidden ? [] : player.hand}
+        zoom={props.handZoom ?? 0}
+        dragging={dragged !== null}
+        lift={props.liftPlayable ?? false}
+      >
         {(card) => (
           <Card
             key={card.id}
             card={card}
             highlighted={card.id === highlightCardId}
             mark={marks.card(card.id)}
+            dimmed={dimmed(card)}
             onClick={onSelectCard}
             drag={DRAGGABLE.has(marks.card(card.id)) ? dragHandlers : undefined}
           />

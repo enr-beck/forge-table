@@ -20,11 +20,16 @@ export type TargetMark = "chosen" | "selectable";
 
 export interface Marks {
   readonly card: (id: number) => CardMark | null;
+  /**
+   * Forge marks at least one card as usable or selectable right now, so your hand cards without a mark can be dimmed:
+   * the contrast shows what you can do. False while nothing is marked (waiting, only OK/Cancel), so nothing is dimmed then.
+   */
+  readonly dimUnmarked: boolean;
   readonly player: (id: number) => TargetMark | null;
   readonly stack: (id: number) => TargetMark | null;
 }
 
-export const NO_MARKS: Marks = { card: () => null, player: () => null, stack: () => null };
+export const NO_MARKS: Marks = { card: () => null, dimUnmarked: false, player: () => null, stack: () => null };
 
 export function selectionMarks(selection: SelectionState | null): Marks {
   if (selection === null) return NO_MARKS;
@@ -50,6 +55,7 @@ export function selectionMarks(selection: SelectionState | null): Marks {
             : actionable.has(id)
               ? "actionable"
               : null,
+    dimUnmarked: actionable.size + selectable.size + autoTap.size > 0,
     player: targetMark("player"),
     stack: targetMark("stack"),
   };

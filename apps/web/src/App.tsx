@@ -20,6 +20,7 @@ import { loadGameLogOpen, saveGameLogOpen } from "./game/gameLog.ts";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
+import { loadLiftPlayable, saveLiftPlayable } from "./game/liftPlayable.ts";
 import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import {
@@ -116,6 +117,11 @@ function Shell({
   const changeHandZoom = (percent: number) => {
     saveHandZoom(percent);
     setHandZoom(percent);
+  };
+  const [liftPlayable, setLiftPlayable] = useState(loadLiftPlayable);
+  const changeLiftPlayable = (on: boolean) => {
+    saveLiftPlayable(on);
+    setLiftPlayable(on);
   };
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Forge's game log at the table (phase 036): open or closed, kept in this browser.
@@ -243,6 +249,7 @@ function Shell({
           auto={activeAuto}
           stackSide={stackSide}
           handZoom={handZoom}
+          liftPlayable={liftPlayable}
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
@@ -420,6 +427,8 @@ function Shell({
           onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
           handZoom={handZoom}
           onHandZoom={changeHandZoom}
+          liftPlayable={liftPlayable}
+          onLiftPlayable={changeLiftPlayable}
           locale={locale}
           onLocale={onLocale}
           onClose={() => setSettingsOpen(false)}

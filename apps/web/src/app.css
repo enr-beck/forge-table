@@ -1389,7 +1389,10 @@ button.mana-symbol {
   font-size: 0.7rem;
   text-align: left;
   overflow: hidden;
-  transition: transform 0.15s;
+  transition:
+    transform 0.15s,
+    translate 0.15s,
+    filter 0.2s;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -2011,8 +2014,43 @@ button.mana-symbol {
 }
 
 /* Highlights from Forge's selection (game/marks.ts); after .card--highlighted so they win */
+/* Usable now: a glow that slowly pulses, so it shows on every background */
 .card--mark-actionable {
-  box-shadow: 0 0 0 2px var(--color-mark-actionable);
+  box-shadow:
+    0 0 0 2px var(--color-mark-actionable),
+    0 0 12px 3px var(--color-mark-actionable-glow);
+  animation: actionable-glow 1.4s ease-in-out infinite alternate;
+}
+@keyframes actionable-glow {
+  from {
+    box-shadow:
+      0 0 0 2px var(--color-mark-actionable),
+      0 0 6px 1px var(--color-mark-actionable-glow);
+  }
+  to {
+    box-shadow:
+      0 0 0 3px var(--color-mark-actionable),
+      0 0 18px 6px var(--color-mark-actionable-glow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card--mark-actionable {
+    animation: none;
+  }
+}
+/* Your hand cards Forge offers nothing for while it marks others (Marks.dimUnmarked); clear again under the pointer */
+.card--dimmed {
+  filter: saturate(0.4) brightness(0.65);
+}
+.card--dimmed:is(:hover, :focus-visible) {
+  filter: none;
+}
+/* Setting "Lift playable hand cards" (Hand.tsx): `translate` adds to the transform of the zoom rules above */
+.player-area--you .hand--lift .card--mark-actionable {
+  translate: 0 -1.3rem;
+}
+.player-area--you .hand--lift .card--mark-actionable:is(:hover, :focus-visible) {
+  translate: none;
 }
 .card--mark-autoTap {
   box-shadow: 0 0 0 4px var(--color-mark-autotap);

@@ -21,6 +21,8 @@ interface CardProps {
   readonly compact?: boolean;
   /** Highlight from Forge's selection (see game/marks.ts). */
   readonly mark?: CardMark | null;
+  /** Shown darker and paler: Forge offers other cards right now, not this one (Marks.dimUnmarked). */
+  readonly dimmed?: boolean;
   /** Attacking or blocking, from Forge's combat view. */
   readonly combatRole?: CombatRole | null;
   /** Set = the card can be dragged (native HTML drag & drop); called when a drag starts and ends. */
@@ -43,6 +45,7 @@ export function Card({
   highlighted = false,
   compact = false,
   mark = null,
+  dimmed = false,
   combatRole = null,
   drag,
   onDropHere,
@@ -67,6 +70,7 @@ export function Card({
     compact ? "card--compact" : "",
     onClick ? "card--clickable" : "",
     mark ? `card--mark-${mark}` : "",
+    dimmed ? "card--dimmed" : "",
     combatRole ? `card--${combatRole}` : "",
     drag ? "card--draggable" : "",
     drop.hover ? "card--drop-hover" : "",

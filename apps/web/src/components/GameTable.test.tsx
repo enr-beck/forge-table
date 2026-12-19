@@ -651,3 +651,40 @@ describe("game log (phase 036)", () => {
     expect(screen.getByText("Nothing has happened yet.")).not.toBeNull();
   });
 });
+
+describe("GameTable dims your hand cards Forge does not offer", () => {
+  const priority = (actionableIds: number[]): SelectionState => ({
+    cardIds: [],
+    min: 0,
+    max: 0,
+    targets: [],
+    chosen: [],
+    actionableIds,
+    autoTapIds: [],
+    shownCards: [],
+  });
+  const dimmed = (container: HTMLElement, id: number) =>
+    container.querySelector(`[data-card-id="${id}"]`)!.classList.contains("card--dimmed");
+
+  it("only your own unmarked hand cards, and only while Forge marks some card", () => {
+    const render = (selection: SelectionState | null) =>
+      renderIn(
+        <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={() => {}} />,
+      );
+    let view = render(priority([999]));
+    expect(dimmed(view.container, 101)).toBe(true);
+    expect(dimmed(view.container, 203)).toBe(false);
+    cleanup();
+    view = render(priority([101]));
+    expect(dimmed(view.container, 101)).toBe(false);
+    expect(view.container.querySelector('[data-card-id="101"]')!.classList.contains("card--mark-actionable")).toBe(
+      true,
+    );
+    cleanup();
+    view = render(priority([]));
+    expect(dimmed(view.container, 101)).toBe(false);
+    cleanup();
+    view = render(null);
+    expect(dimmed(view.container, 101)).toBe(false);
+  });
+});

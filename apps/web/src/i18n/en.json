@@ -226,6 +226,8 @@
   "settings.handZoom": "Enlarge hand cards",
   "settings.handZoomValue": "+{percent}%",
   "settings.handZoomHint": "How much larger a card in your hand gets when you point at it. 0%: it is only raised.",
+  "settings.liftPlayable": "Lift playable hand cards",
+  "settings.liftPlayableHint": "Cards in your hand that you can play or use right now stick out a little further. They glow in any case, and your other hand cards are dimmed.",
   "settings.stackSide": "Stack",
   "settings.stackSide.left": "Left",
   "settings.stackSide.right": "Right",
