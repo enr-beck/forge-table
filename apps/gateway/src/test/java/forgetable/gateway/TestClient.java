@@ -41,6 +41,8 @@ final class TestClient implements WebSocket.Listener {
      * attacks with every creature Forge offers. Decisions use only what Forge sent (selection).
      */
     volatile boolean playCards;
+    /** With playCards: false = never attack, so this bot cannot win before the test has seen what it waits for. */
+    volatile boolean attacks = true;
     /**
      * Set = the first prompt whose text matches switches autoPlay off (and clears this), so a test can
      * act at exactly that prompt before the bot answers it; the test switches autoPlay on again.
@@ -370,7 +372,7 @@ final class TestClient implements WebSocket.Listener {
     private Integer nextAttacker() {
         JsonNode state = lastState;
         JsonNode sel = lastSelection;
-        if (sel == null || !declaringAttackers()) {
+        if (!attacks || sel == null || !declaringAttackers()) {
             return null;
         }
         resetOnNewTurn(state);

@@ -19,7 +19,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(TestSeed.class)
 class BlockTest {
 
-    private static final String DECK = "24 Mountain\n36 Goblin Piker\n";
+    /** One-mana creatures, so that both players have one early, whatever the shuffle. */
+    private static final String DECK = "30 Mountain\n30 Raging Goblin\n";
 
     private static final Duration SHORT = Duration.ofSeconds(10);
 
@@ -37,6 +38,7 @@ class BlockTest {
             defender.await("joined", m -> true, SHORT);
             Predicate<String> blockPrompt = text -> text.startsWith("Select creatures to block");
             defender.holdAtPrompt = blockPrompt;
+            defender.attacks = false; // otherwise it may win before it ever has to block
             for (TestClient bot : List.of(attacker, defender)) {
                 bot.msg("type", "setDeck", "deck", DECK);
                 bot.await("deckResult", m -> m.path("ok").asBoolean(), SHORT);
