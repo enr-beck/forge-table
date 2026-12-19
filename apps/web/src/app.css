@@ -794,6 +794,16 @@
 .card--draggable {
   cursor: grab;
 }
+/* The copy of the dragged card beside the pointer (DragGhost.tsx); never in the way of a drop */
+.drag-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.drag-ghost .card {
+  box-shadow: 0 6px 24px var(--color-backdrop);
+}
 .battlefield {
   border: 2px dashed transparent;
   border-radius: 0.4rem;

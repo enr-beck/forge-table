@@ -114,3 +114,8 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Problem:** `npx playwright test` fails with `Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1260/…`.
 - **Cause:** the repo pins a newer Playwright than the Chromium pre-installed in the cloud workspace (build 1243).
 - **Workaround:** a temporary config next to `playwright.config.ts` that sets `use.launchOptions.executablePath: "/opt/pw-browsers/chromium"` (`import base from "./playwright.config.ts"; export default { ...base, use: { ...base.use, launchOptions: { executablePath: "/opt/pw-browsers/chromium" } } };`), run with `-c`, delete afterwards. Do not run `playwright install`.
+
+## 2026-12-19 · CI: "No plugin found for prefix 'spotless'"
+- **Problem:** the gateway job failed in the formatting step after 6 minutes without output (run 50435038952), although the plugin is in `apps/gateway/pom.xml` and the formatting was not the problem.
+- **Cause:** Maven could not load the plugin, most likely a network problem with Maven Central (`-q` hides the details). It had to download it in every run despite a cache hit: the gateway and e2e jobs had the same cache key, e2e ended first and saved its cache without Spotless, and the gateway job's save was refused ("Unable to reserve cache").
+- **Fix:** the gateway job has its own key (`cache-dependency-path` in `ci.yml`). If it happens again, rerun the job: `gh run rerun <run> --failed`.

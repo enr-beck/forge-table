@@ -40,6 +40,11 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
+          # The key is a hash of these files. This file is listed only to get another key than the e2e job:
+          # that one ends first and would save its cache, without Spotless and the test plugins, for both.
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/ci.yml
       - name: Install Forge modules into ~/.m2
         run: ./scripts/build-forge.sh 2>&1 | tail -40
       - name: Java formatting (fix with mvn spotless:apply)

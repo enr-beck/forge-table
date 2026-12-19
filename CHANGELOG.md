@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Setting `FT_CARD_SEARCH_LIMIT` (default 60): most cards one card search returns.
 - Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
 - Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
+- Drag and drop: a copy of the card follows the mouse pointer
 
 ### Changed
 - Protocol version 17 (new: `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`)

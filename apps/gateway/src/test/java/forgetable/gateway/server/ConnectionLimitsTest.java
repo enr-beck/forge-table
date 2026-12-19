@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -56,17 +57,26 @@ class ConnectionLimitsTest {
     void closesConnectionThatKeepsSendingTooMuch() throws Exception {
         Client client = connect(start(1, 5, 45));
 
-        // 5 messages are allowed, 5 more are dropped, then the server closes. The upper bound leaves
-        // room for tokens that come back (1 per second) on a slow machine.
-        for (int i = 0; i < 200 && !client.closeCode.isDone(); i++) {
-            try {
-                client.send(PING);
-            } catch (Exception e) {
-                break; // the server closed the connection while we were sending
-            }
+        // 5 messages are allowed, 5 more are dropped, then the server closes. Not one message more than needed:
+        // one that arrives after the close can make the system reset the connection, and the close code is lost.
+        for (int i = 0; i < 10; i++) {
+            client.send(PING);
+        }
+        // On a slow machine a token may have come back (1 per second): then it takes another message.
+        for (int i = 0; i < 10 && !closedWithin(client, 500); i++) {
+            client.send(PING);
         }
         assertEquals(Session.POLICY_VIOLATION, client.closeCode.get(10, TimeUnit.SECONDS));
         assertTrue(client.received.toString().contains("rate_limited"), "the client is warned first");
+    }
+
+    private static boolean closedWithin(Client client, int millis) throws Exception {
+        try {
+            client.closeCode.get(millis, TimeUnit.MILLISECONDS);
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     private int start(int ratePerSecond, int burst, int heartbeatTimeoutSeconds) {

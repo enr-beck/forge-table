@@ -4,6 +4,7 @@ import type { ButtonsState, PromptState, SelectionState } from "../game/reducer.
 import { combatRoles, selectionMarks } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
+import { DragGhost } from "./DragGhost.tsx";
 import { seats } from "../game/display.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PlayerArea } from "./PlayerArea.tsx";
@@ -117,6 +118,9 @@ export function GameTable({
       setDragged(null);
     },
   };
+  // Only while the card is still where it was: a card that leaves during the drag never reports the drag's end.
+  const ghost =
+    me?.hand.find((c) => c.id === dragged?.id) ?? me?.battlefield.find((c) => c.id === draggedBlocker?.id) ?? null;
   useEffect(() => {
     const pending = pendingTarget.current;
     if (pending === null) return;
@@ -197,6 +201,7 @@ export function GameTable({
         <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
       </aside>
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
+      {ghost && <DragGhost key={ghost.id} card={ghost} />}
     </div>
   );
 }
