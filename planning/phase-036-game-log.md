@@ -20,7 +20,7 @@ Out of scope: choosing the log's detail level in the client, saving or exporting
 - [x] Gateway: `GameLogFeed` (Forge's log → filtered entries per seat), sent from `JsonGuiRemote` + JUnit test
 - [x] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test, `HiddenInfoTest`
 - [x] Web: log panel and toggle button, texts in `i18n/de.json` and `en.json`, colours via `theme.css`
-- [ ] Playwright smoke test still green
+- [x] Playwright smoke test still green (CI)
 - [x] Version, `CHANGELOG.md`, `docs/playing.md`, README feature list
 - [x] README screenshots checked (outdated, renewing has to wait: see open items)
 
@@ -28,6 +28,7 @@ Out of scope: choosing the log's detail level in the client, saving or exporting
 - 2026-12-19: Phase created on the owner's request (backlog "Game log").
 - 2026-12-19: Gateway `GameLogFeed` + `gameLog` message, web panel `GameLogPanel` (button in the header, open state in localStorage). `HiddenInfoTest#theLogShowsWhatHappenedAndNothingHidden` (scenario `game-log`: Lightning Bolt against a face-down Grizzly Bears, injected log lines about a hidden hand card, reconnect) green; `check.sh full` green in the cloud workspace (200 Java tests in 54 classes, 356 web/protocol tests). Browser check vs AI up to turn 5: the log reads well, turns as gold separators. Forge's undo (`GameLog.truncateTo`) sends a reset (not covered by a test of its own); `ScenarioStackTest#undoAManaAbility` still green.
 
+- 2026-12-19: CI run 50500613029 green on `claude/project-thread-glpk01` (gateway tests 3:34, smoke test 0:25).
+
 ## Open items
 - README screenshots: the table images (`combat`, `stack-and-preview`, `text-cards`) now miss the *Game log* button in the header, and `apps/web/src` changed a lot since `a539b65` anyway. Renewing needs card images from Scryfall, which the cloud workspace cannot reach: renew on the owner's machine with `browser-check --images`.
-- Playwright smoke test: checked by CI only (not run locally).
