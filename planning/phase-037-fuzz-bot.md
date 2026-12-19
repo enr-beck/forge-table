@@ -26,8 +26,11 @@ bots against each other; draft/sealed and best-of-three.
   player its game thread is parked, so the wait only decides *when* the bot acts, never *what* it sees. A click Forge
   ignores without sending anything is answered again after `fuzz.ignoredClickMillis` (1.5 s) without any message.
   An explicit "Forge waits for you" message would remove both waits but changes the protocol; not done.
-- **Weights:** OK 5, Cancel 1, everything else together 4 (shared evenly). Cancel at priority is "End Turn"; with
-  even weights the bot skipped most of its turns and hardly played.
+- **Weights:** OK 5, Cancel 1, everything else together 4 (shared evenly). Never Cancel at a priority prompt: it is
+  "End Turn", after which Forge passes by itself while showing a Cancel prompt (timing-dependent, see status log).
+- **AI without Monte Carlo (owner, 2026-12-19):** fuzz games load Forge's AI profiles with `FLAT_MC_ENABLED=false`
+  (`FuzzAiProfiles`, test only), because the time-limited rollouts make the AI decide differently under CPU load.
+  The AI plays weaker; repeatable failures matter more here.
 - **Opponent and decks:** Forge's AI, random sample deck on each side (`decks/*.txt`, not `backup/`), random AI
   level (default, normal, hard, hardest). The bot concedes after turn `fuzz.maxTurns` (30); a long game is no bug.
 - **Crashes:** Forge catches many exceptions and only reports them; `HeadlessGuiBase` now counts its crash reports,
@@ -77,6 +80,16 @@ bots against each other; draft/sealed and best-of-three.
   Difference to the bot run: seeded and repeatable (same seeds = same game, repeat command), runs as a JUnit test in
   CI and nightly; the bot run checks message contents (`MessageChecks`: placeholders, hidden cards), which the fuzz
   bot does not.
+
+- 2026-12-19: Merged as PR 24. CI on `main`: once the known Spotless cache error (re-run), then `FuzzRepeatTest`
+  differed. Causes: the bot's *End Turn* (Forge then passes by itself, timing-dependent), Forge's time-limited Flat
+  Monte Carlo AI (different random draw counts on the same state under load), and prompt labels that come in no
+  fixed order. Fixes: no Cancel at priority prompts, AI profiles without Monte Carlo (owner's choice), repeat test
+  compares states, choices and draw counts instead of labels. One more cause found with the transcripts of both
+  runs (now always written to `target/fuzz/*-runN.jsonl`): after a click Forge clears the selection before the next
+  input exists; the bot took that `selection` message as a new display and clicked the old priority prompt again
+  (ignored by the gateway, but it used up a random number of the bot). A `selection` alone no longer counts as a
+  display. `FuzzRepeatTest` then passed 3 of 3 times on 2 CPUs (`taskset -c 0,1`).
 
 ## Open items
 - Two random bots now: `RandomBot`/`BotRunMain` (phase 032, by hand) and `FuzzBot`/`FuzzTest` (CI, nightly). To
