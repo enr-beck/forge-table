@@ -32,6 +32,7 @@ Out of scope: to be settled in *Decisions*.
 
 ## Decisions
 - **Sources (owner, 2026-12-19):** quest precons (505) and commander precons (184, `getCommanderPrecons()`). Until we have the Commander format, a commander precon plays as a 100-card constructed deck: its commander goes into the main deck. Quest opponents' decks and Forge's random decks stay in the backlog.
+- **Where (owner, 2026-12-19):** a searchable group of its own in the start page's deck choice (player and AI); in the deck manager a button copies a precon into "My decks", where the deck editor can change it. No precon section in "My decks" itself.
 - **Protocol:** version 28 (to renumber before merge if main moved on).
 
 ## Work packages
