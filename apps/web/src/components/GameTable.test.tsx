@@ -17,10 +17,9 @@ function setup(game: Partial<typeof fixtureState> = {}) {
   const view = renderIn(
     <GameTable
       game={{ ...fixtureState, ...game }}
-      prompt={{ text: "Play a spell", cardId: 203 }}
+      prompt={{ text: "Play a spell", cardId: 203, priority: false }}
       buttons={null}
       onAction={onAction}
-      onConcede={() => {}}
     />,
   );
   return { onAction, view };
@@ -38,10 +37,9 @@ describe("GameTable from the state fixture", () => {
     expect(hidden?.tagName).toBe("DIV");
   });
 
-  it("shows players, turn, phase, stack and card details", () => {
+  it("shows players, turn, stack and card details", () => {
     setup();
     expect(screen.getByText("Turn 3")).toBeDefined();
-    expect(within(screen.getByLabelText("turn")).getByText("Main phase 1")).toBeDefined();
     expect(screen.getByText("Lightning Bolt - deals 3 damage to Grizzly Bears")).toBeDefined();
     const bears = screen.getByRole("button", { name: "Grizzly Bears" });
     expect(bears.classList.contains("card--tapped")).toBe(true);
@@ -76,6 +74,32 @@ describe("GameTable from the state fixture", () => {
     expect(onAction).toHaveBeenLastCalledWith({ kind: "selectCard", cardId: 101 });
     fireEvent.click(screen.getByRole("button", { name: "Select player AI" }));
     expect(onAction).toHaveBeenLastCalledWith({ kind: "selectPlayer", playerId: 2 });
+  });
+
+  it("marks whose turn it is and who has priority separately", () => {
+    const [me, opponent] = fixtureState.players;
+    setup({
+      players: [
+        { ...me!, hasPriority: false },
+        { ...opponent!, hasPriority: true },
+      ],
+    });
+    const badge = (name: string) => screen.getByRole("button", { name: `Select player ${name}` });
+    expect(badge("You").classList.contains("avatar--active")).toBe(true);
+    expect(badge("You").classList.contains("avatar--priority")).toBe(false);
+    expect(badge("AI").classList.contains("avatar--active")).toBe(false);
+    expect(badge("AI").classList.contains("avatar--priority")).toBe(true);
+    expect(badge("AI").title).toBe("Has priority");
+  });
+
+  it("the stack is shown only while something is on it", () => {
+    const { view } = setup();
+    expect(screen.getByRole("region", { name: "Stack" })).toBeDefined();
+    expect(view.container.querySelector(".table--stack-shown")).not.toBeNull();
+    view.unmount();
+    const empty = setup({ stack: [] });
+    expect(screen.queryByRole("region", { name: "Stack" })).toBeNull();
+    expect(empty.view.container.querySelector(".table--stack-shown")).toBeNull();
   });
 
   it("own mana pool sends useMana", () => {
@@ -113,14 +137,7 @@ describe("GameTable with Forge's selection and combat", () => {
   function setupWithSelection() {
     const onAction = vi.fn<(a: ClientAction) => void>();
     const view = renderIn(
-      <GameTable
-        game={fixtureState}
-        prompt={null}
-        buttons={null}
-        selection={selection}
-        onAction={onAction}
-        onConcede={() => {}}
-      />,
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} />,
     );
     return { onAction, view };
   }
@@ -191,14 +208,7 @@ describe("GameTable drag & drop", () => {
   function setupDrag(selection: typeof playable | null) {
     const onAction = vi.fn<(a: ClientAction) => void>();
     const view = renderIn(
-      <GameTable
-        game={fixtureState}
-        prompt={null}
-        buttons={null}
-        selection={selection}
-        onAction={onAction}
-        onConcede={() => {}}
-      />,
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} />,
     );
     onAction.mockClear(); // the table sends the phase stops when it opens
     const battlefields = view.container.querySelectorAll(".player-area--you .battlefield");
@@ -270,7 +280,7 @@ describe("GameTable drag & drop", () => {
 describe("GameTable phase stops and pass turn", () => {
   function setupStops() {
     const onAction = vi.fn<(a: ClientAction) => void>();
-    renderIn(<GameTable game={fixtureState} prompt={null} buttons={null} onAction={onAction} onConcede={() => {}} />);
+    renderIn(<GameTable game={fixtureState} prompt={null} buttons={null} onAction={onAction} />);
     return onAction;
   }
 
@@ -324,12 +334,6 @@ describe("GameTable phase stops and pass turn", () => {
     expect(screen.queryByRole("button", { name: "Pass until the stack is empty" })).toBeNull();
   });
 
-  it("lists the auto-yields, even with an empty stack, and takes one back", () => {
-    const { onAction } = setup({ stack: [], autoYields: [{ id: 7, text: "You gain 1 life." }] });
-    fireEvent.click(screen.getByRole("button", { name: "Ask again: You gain 1 life." }));
-    expect(onAction).toHaveBeenLastCalledWith({ kind: "stopAutoYield", id: 7 });
-  });
-
   it("the pass button sends passUntilEndOfTurn", () => {
     const onAction = setupStops();
     fireEvent.click(screen.getByRole("button", { name: "Pass until end of turn" }));
@@ -358,14 +362,7 @@ describe("GameTable drag to target", () => {
   it("dropping a spell on a card plays it, then picks that card when Forge offers it as target", () => {
     const onAction = vi.fn<(a: ClientAction) => void>();
     const table = (selection: SelectionState) => (
-      <GameTable
-        game={fixtureState}
-        prompt={null}
-        buttons={null}
-        selection={selection}
-        onAction={onAction}
-        onConcede={() => {}}
-      />
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} />
     );
     const view = renderIn(table(priority));
     onAction.mockClear();
@@ -409,14 +406,7 @@ describe("GameTable drag to target", () => {
       question: false,
     };
     const table = (selection: SelectionState) => (
-      <GameTable
-        game={fixtureState}
-        prompt={null}
-        buttons={buttons}
-        selection={selection}
-        onAction={onAction}
-        onConcede={() => {}}
-      />
+      <GameTable game={fixtureState} prompt={null} buttons={buttons} selection={selection} onAction={onAction} />
     );
     const view = renderIn(table(priority));
     onAction.mockClear();
@@ -434,14 +424,7 @@ describe("GameTable drag to target", () => {
   it("dropping on a player avatar picks that player if Forge offers it", () => {
     const onAction = vi.fn<(a: ClientAction) => void>();
     const table = (selection: SelectionState) => (
-      <GameTable
-        game={fixtureState}
-        prompt={null}
-        buttons={null}
-        selection={selection}
-        onAction={onAction}
-        onConcede={() => {}}
-      />
+      <GameTable game={fixtureState} prompt={null} buttons={null} selection={selection} onAction={onAction} />
     );
     const view = renderIn(table(priority));
     onAction.mockClear();
@@ -478,14 +461,7 @@ describe("GameTable drag a blocker onto an attacker", () => {
       autoTapIds: [],
     };
     const view = renderIn(
-      <GameTable
-        game={blockState}
-        prompt={null}
-        buttons={null}
-        selection={selection}
-        onAction={onAction}
-        onConcede={() => {}}
-      />,
+      <GameTable game={blockState} prompt={null} buttons={null} selection={selection} onAction={onAction} />,
     );
     onAction.mockClear();
     const dt = {

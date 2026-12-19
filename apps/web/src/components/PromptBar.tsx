@@ -11,8 +11,10 @@ import { ManaText } from "./ManaCost.tsx";
 export const OK_LOCK_MS = 300;
 
 /**
- * Forge's prompt text with its two buttons (labels, enabled and focus from Forge), plus concede. Undo is
- * Forge's own second button ("Undo (n)") while it can undo.
+ * Forge's prompt text with its two buttons (labels, enabled and focus from Forge), at the bottom right of the table.
+ * Undo is Forge's own second button ("Undo (n)") while it can undo. Forge's plain priority prompt only repeats what
+ * the table shows (priority, turn, phase, stack): a short sentence instead, Forge's text as its tooltip.
+ * Forge leaves that prompt standing after you passed, so the sentence also depends on who has priority now.
  * A yes/no question (buttons.question) is shown in the middle of the table instead; no backdrop, so the cards stay
  * readable.
  */
@@ -22,8 +24,8 @@ export function PromptBar({
   tip = null,
   canTip = false,
   phase = null,
+  hasPriority = false,
   onAction,
-  onConcede,
 }: {
   prompt: PromptState | null;
   buttons: ButtonsState | null;
@@ -32,8 +34,9 @@ export function PromptBar({
   /** A tip can be asked for now. */
   canTip?: boolean;
   phase?: string | null;
+  /** Whether you have priority now (GameState). */
+  hasPriority?: boolean;
   onAction: (action: ClientAction) => void;
-  onConcede: () => void;
 }) {
   const t = useT();
   const okRef = useRef<HTMLButtonElement>(null);
@@ -55,7 +58,14 @@ export function PromptBar({
   }, [buttons]);
 
   const question = buttons?.question === true;
-  const text = prompt && prompt.text !== "" ? <ManaText text={prompt.text} /> : t("prompt.waiting");
+  const priority = prompt?.priority === true;
+  const text = priority ? (
+    t(hasPriority ? "prompt.priority" : "prompt.waiting")
+  ) : prompt && prompt.text !== "" ? (
+    <ManaText text={prompt.text} />
+  ) : (
+    t("prompt.waiting")
+  );
   const answers = buttons && (
     <>
       <button
@@ -82,7 +92,7 @@ export function PromptBar({
   return (
     <>
       <div className="prompt-bar" role="region" aria-label="prompt">
-        <p className="prompt-bar__text" aria-live="polite">
+        <p className="prompt-bar__text" aria-live="polite" title={priority && hasPriority ? prompt.text : undefined}>
           {question ? t("prompt.question") : text}
         </p>
         {tip && (
@@ -108,9 +118,6 @@ export function PromptBar({
             onClick={() => onAction({ kind: "passUntilEndOfTurn" })}
           >
             {t("actions.passTurn")}
-          </button>
-          <button type="button" className="button button--danger" onClick={onConcede}>
-            {t("actions.concede")}
           </button>
         </div>
       </div>

@@ -3,6 +3,7 @@ package forgetable.gateway.forge;
 import com.google.common.collect.Multiset;
 import forge.card.ColorSet;
 import forge.card.MagicColor;
+import forge.game.Game;
 import forge.game.GameEntityView;
 import forge.game.GameView;
 import forge.game.card.CardView;
@@ -131,7 +132,14 @@ public final class ViewProjector {
                 cards(p.getCards(ZoneType.Exile)),
                 cards(p.getCards(ZoneType.Command)),
                 mana,
+                p.getHasPriority() && !resolving(),
                 colors(p)); // last: the zones above have just been noted in seenColors
+    }
+
+    /** While a spell or ability resolves nobody has priority, but Forge's flag stays with whoever passed last. */
+    private boolean resolving() {
+        Game game = gui.getGameView().getGame();
+        return game != null && game.getStack().isResolving();
     }
 
     /** Own deck: all colours. Other players: only what their visible cards have shown so far. */

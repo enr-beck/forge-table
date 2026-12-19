@@ -88,6 +88,8 @@ export interface PlayerState {
   readonly exile: readonly CardState[];
   readonly command: readonly CardState[];
   readonly manaPool: Readonly<Record<ManaColor, number>>;
+  /** Whether this player has priority (Forge's PlayerView); nobody has it while a spell resolves or during the mulligan. */
+  readonly hasPriority: boolean;
   /**
    * Deck colours as letters in WUBRG order, for the table background only. You: your whole deck ("" = colourless).
    * Others: only the colours of their cards this player has been able to see so far ("" = none yet).
@@ -264,7 +266,13 @@ export interface SeatState {
 export type ServerMessage =
   | { readonly type: "welcome"; readonly protocolVersion: number }
   | { readonly type: "state"; readonly state: GameState }
-  | { readonly type: "prompt"; readonly text: string; readonly cardId: number | null }
+  | {
+      readonly type: "prompt";
+      readonly text: string;
+      readonly cardId: number | null;
+      /** Forge's plain priority prompt: the text only repeats priority, turn, phase and stack from the state. */
+      readonly priority: boolean;
+    }
   | {
       readonly type: "buttons";
       readonly okLabel: string | null;

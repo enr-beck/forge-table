@@ -1,8 +1,9 @@
 import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
+import type { AutoYieldState } from "@forge-table/protocol";
 import type { AutoSettings } from "../game/autoSettings.ts";
 import { BACKGROUND_STYLES, parseBackgroundStyle, type BackgroundStyle } from "../game/backgrounds.ts";
 import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
-import type { PanelSide } from "../game/panelSide.ts";
+import type { StackSide } from "../game/stackSide.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 
@@ -46,8 +47,10 @@ export function SettingsDialog({
   onCardImages,
   backgrounds,
   onBackgrounds,
-  panelSide,
-  onPanelSide,
+  stackSide,
+  onStackSide,
+  autoYields,
+  onStopAutoYield,
   handZoom,
   onHandZoom,
   locale,
@@ -60,8 +63,11 @@ export function SettingsDialog({
   onCardImages: (on: boolean) => void;
   backgrounds: BackgroundStyle;
   onBackgrounds: (style: BackgroundStyle) => void;
-  panelSide: PanelSide;
-  onPanelSide: (side: PanelSide) => void;
+  stackSide: StackSide;
+  onStackSide: (side: StackSide) => void;
+  /** Abilities Forge passes for in the running game (phase 018); chosen on the stack, taken back here. */
+  autoYields: readonly AutoYieldState[];
+  onStopAutoYield: (id: number) => void;
   handZoom: number;
   onHandZoom: (percent: number) => void;
   locale: Locale;
@@ -97,6 +103,25 @@ export function SettingsDialog({
             />
           ))}
         </Group>
+        {autoYields.length > 0 && (
+          <Group title={t("stack.autoYields")}>
+            <ul className="auto-yields" aria-label={t("stack.autoYields")}>
+              {autoYields.map((y) => (
+                <li key={y.id} className="auto-yields__row">
+                  <span className="auto-yields__text">{y.text}</span>
+                  <button
+                    type="button"
+                    className="button"
+                    aria-label={t("stack.autoYieldStopLabel", { text: y.text })}
+                    onClick={() => onStopAutoYield(y.id)}
+                  >
+                    {t("stack.autoYieldStop")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Group>
+        )}
         <Group title={t("settings.groupDisplay")}>
           <Switch
             label={t("settings.cardImages")}
@@ -136,10 +161,10 @@ export function SettingsDialog({
             <p className="settings__hint">{t("settings.handZoomHint")}</p>
           </div>
           <label className="lang">
-            <span className="lang__label">{t("settings.panelSide")}</span>
-            <select value={panelSide} onChange={(e) => onPanelSide(e.target.value === "right" ? "right" : "left")}>
-              <option value="left">{t("settings.panelSide.left")}</option>
-              <option value="right">{t("settings.panelSide.right")}</option>
+            <span className="lang__label">{t("settings.stackSide")}</span>
+            <select value={stackSide} onChange={(e) => onStackSide(e.target.value === "right" ? "right" : "left")}>
+              <option value="left">{t("settings.stackSide.left")}</option>
+              <option value="right">{t("settings.stackSide.right")}</option>
             </select>
           </label>
           <label className="lang">

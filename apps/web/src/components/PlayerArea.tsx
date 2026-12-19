@@ -90,10 +90,11 @@ export function PlayerArea(props: PlayerAreaProps) {
   const avatar = (
     <button
       type="button"
-      className={`avatar ${isActive ? "avatar--active" : ""} ${playerMark ? `avatar--${playerMark}` : ""} ${avatarDrop.hover ? "avatar--drop-hover" : ""}`}
+      className={`avatar ${isActive ? "avatar--active" : ""} ${player.hasPriority ? "avatar--priority" : ""} ${playerMark ? `avatar--${playerMark}` : ""} ${avatarDrop.hover ? "avatar--drop-hover" : ""}`}
       data-ref={`player:${player.id}`}
       data-mark={playerMark ?? undefined}
       aria-label={t("player.select", { name: player.name })}
+      title={player.hasPriority ? t("player.priority") : undefined}
       onClick={() => onSelectPlayer(player.id)}
       {...avatarDrop.props}
     >

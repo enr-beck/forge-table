@@ -135,6 +135,7 @@ const state: GameState = {
       exile: [],
       command: [],
       manaPool: { W: 0, U: 0, B: 0, R: 1, G: 0, C: 0 },
+      hasPriority: true,
       colors: "UR",
     },
     {
@@ -150,6 +151,7 @@ const state: GameState = {
       exile: [],
       command: [],
       manaPool: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 },
+      hasPriority: false,
       colors: "G",
     },
   ],
@@ -186,7 +188,7 @@ const state: GameState = {
 export const serverMessages: readonly ServerMessage[] = [
   { type: "welcome", protocolVersion: 2 },
   { type: "state", state },
-  { type: "prompt", text: "Play a spell or pass priority.", cardId: null },
+  { type: "prompt", text: "Play a spell or pass priority.", cardId: null, priority: true },
   {
     type: "buttons",
     okLabel: "OK",

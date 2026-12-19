@@ -58,8 +58,7 @@ export function DeckEditor({
   const [checkId, setCheckId] = useState(-1);
 
   const list = useMemo(() => parseDeckText(deck.text), [deck.text]);
-  const update = (change: Partial<Pick<SavedDeck, "name" | "text" | "format">>) =>
-    onChange({ ...deck, ...change });
+  const update = (change: Partial<Pick<SavedDeck, "name" | "text" | "format">>) => onChange({ ...deck, ...change });
   const setList = (next: typeof list) => update({ text: deckToText(next) });
 
   // The caller's onSend may be a new function on every render; searching and checking must not restart then.
@@ -78,7 +77,13 @@ export function DeckEditor({
     const timer = setTimeout(() => {
       nextId.current += 1;
       setSearchId(nextId.current);
-      send.current({ type: "searchCards", searchId: nextId.current, query: query.trim(), colors, format: searchFormat });
+      send.current({
+        type: "searchCards",
+        searchId: nextId.current,
+        query: query.trim(),
+        colors,
+        format: searchFormat,
+      });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
   }, [connected, query, colors, searchFormat]);
@@ -98,7 +103,9 @@ export function DeckEditor({
 
   const add = (name: string, section: DeckSection) => setList(changeCount(list, section, name, 1));
   const toggleColor = (letter: string) =>
-    setColors((c) => (c.includes(letter) ? c.replace(letter, "") : COLOR_LETTERS.filter((l) => l === letter || c.includes(l)).join("")));
+    setColors((c) =>
+      c.includes(letter) ? c.replace(letter, "") : COLOR_LETTERS.filter((l) => l === letter || c.includes(l)).join(""),
+    );
 
   return (
     <div className="deck-editor">
@@ -352,7 +359,9 @@ function DeckRows({
                 <button
                   type="button"
                   className="button button--small"
-                  aria-label={section === "main" ? t("decks.toSideboard", { name: e.name }) : t("decks.toMain", { name: e.name })}
+                  aria-label={
+                    section === "main" ? t("decks.toSideboard", { name: e.name }) : t("decks.toMain", { name: e.name })
+                  }
                   title={section === "main" ? t("decks.toSideboardShort") : t("decks.toMainShort")}
                   onClick={() => onMove(e.name)}
                 >

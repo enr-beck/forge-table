@@ -28,6 +28,8 @@ export type ConnectionStatus = "connecting" | "open" | "closed";
 export interface PromptState {
   readonly text: string;
   readonly cardId: number | null;
+  /** Forge's plain priority prompt; its text only repeats what the table shows. */
+  readonly priority: boolean;
 }
 
 export interface ButtonsState {
@@ -368,7 +370,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       // A running game after a game over: the next game of the match has started.
       return { ...state, game: message.state, gameOver: message.state.gameOver ? state.gameOver : null };
     case "prompt":
-      return { ...state, prompt: { text: message.text, cardId: message.cardId } };
+      return { ...state, prompt: { text: message.text, cardId: message.cardId, priority: message.priority } };
     case "buttons":
       return {
         ...state,

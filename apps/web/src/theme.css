@@ -56,6 +56,11 @@
   --color-phase-combat: #e8685f;
   --color-phase-end: #a996e0;
 
+  /* Name badge of the player with priority */
+  --color-priority: #7fd6c2;
+  --color-priority-bg: #1f5a50;
+  --color-priority-text: #14161a;
+
   /* Mana symbols */
   --color-mana-w: #f5f0d8;
   --color-mana-u: #3d7fc4;

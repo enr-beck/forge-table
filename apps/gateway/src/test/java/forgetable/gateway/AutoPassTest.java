@@ -59,10 +59,17 @@ class AutoPassTest {
         // Forge sends a priority prompt as selection, prompt, buttons.
         JsonNode selection = null;
         String prompt = "";
+        JsonNode state = null;
         for (JsonNode m : List.copyOf(bot.received)) {
             switch (m.path("type").asText()) {
+                case "state" -> state = m.path("state");
                 case "selection" -> selection = m;
-                case "prompt" -> prompt = m.path("text").asText();
+                case "prompt" -> {
+                    prompt = m.path("text").asText();
+                    if (m.path("priority").asBoolean()) {
+                        assertEquals(List.of("Bot"), PhaseStopsTest.withPriority(state), "marked when Forge asks");
+                    }
+                }
                 case "buttons" -> {
                     boolean priority = prompt.startsWith("Priority: Bot")
                             && "OK".equals(m.path("okLabel").asText());

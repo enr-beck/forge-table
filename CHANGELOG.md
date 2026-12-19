@@ -14,14 +14,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Setting `FT_CARD_SEARCH_LIMIT` (default 60): most cards one card search returns.
 - Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
 - Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
-- Auto-yield: *Always pass* on an ability on the stack lets Forge pass for it from then on; the list below the stack takes it back
+- Auto-yield: *Always pass* on an ability on the stack lets Forge pass for it from then on; the list in the settings takes it back
 - *Pass until the stack is empty* below the stack; it stops if an opponent casts a spell or attacks you
 - Drag and drop: a copy of the card follows the mouse pointer
 - *Tip* button: in your own main phase, Forge's AI shows what it would play in your place, also in games against friends. Your opponent sees that you took a tip, not which one.
 - Setting `FT_TIP_TIMEOUT_MS` (default 2000): how long the AI may think about a tip.
 
 ### Changed
-- Protocol version 21 (new: `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`)
+- The table has no side bar any more and uses the full width: phases and their stops in the middle between the two halves, phase and active player in the header, Forge's prompt and buttons at the bottom right, the stack at the edge only while something is on it, *Concede* in the header
+- The name badge of the player with priority is marked
+- Setting *Side bar* is now *Stack*: the edge the stack is shown at
+- Protocol version 22 (new: `hasPriority` per player, `priority` in `prompt`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`)
 - Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 

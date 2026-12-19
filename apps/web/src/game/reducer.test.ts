@@ -90,7 +90,7 @@ describe("reducer: server messages", () => {
 
   it("prompt and buttons are stored as sent", () => {
     const s = server(server(initialState, fixture("prompt")), fixture("buttons"));
-    expect(s.prompt).toEqual({ text: "Play a spell or pass priority.", cardId: null });
+    expect(s.prompt).toEqual({ text: "Play a spell or pass priority.", cardId: null, priority: true });
     expect(s.buttons).toEqual({
       okLabel: "OK",
       cancelLabel: "End Turn",

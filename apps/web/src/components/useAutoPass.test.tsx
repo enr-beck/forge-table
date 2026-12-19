@@ -38,7 +38,7 @@ function setup(settings: Partial<AutoSettings> = {}) {
   let game = fixtureState; // your own main phase 1
   const onAction = vi.fn<(a: ClientAction) => void>();
   const table = (buttons: ButtonsState) => (
-    <GameTable game={game} auto={auto} prompt={null} buttons={buttons} onAction={onAction} onConcede={() => {}} />
+    <GameTable game={game} auto={auto} prompt={null} buttons={buttons} onAction={onAction} />
   );
   const view = renderIn(table(canRespond));
   onAction.mockClear(); // the table sends the phase stops when it opens

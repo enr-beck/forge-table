@@ -15,6 +15,7 @@ import forge.gamemodes.net.event.GuiGameEvent;
 import forge.gamemodes.net.event.IdentifiableNetEvent;
 import forge.gamemodes.net.event.NetEvent;
 import forge.player.PlayerControllerHuman;
+import forge.util.Localizer;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.ServerMessage;
@@ -102,8 +103,9 @@ public final class JsonGuiRemote implements IRemote {
             case showPromptMessage -> {
                 // (PlayerView player, String message, CardView card)
                 CardView card = (CardView) a[2];
+                String text = text(a[1]);
                 out.send(new ServerMessage.Prompt(
-                        a[1] == null ? "" : a[1].toString(), card == null || !gui.mayView(card) ? null : card.getId()));
+                        text, card == null || !gui.mayView(card) ? null : card.getId(), isPriorityPrompt(text)));
             }
             case updateButtons ->
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
@@ -165,6 +167,14 @@ public final class JsonGuiRemote implements IRemote {
         }
         Input input = controller.getInputQueue().getInput();
         return input instanceof InputConfirm || input instanceof InputConfirmMulligan;
+    }
+
+    /**
+     * Whether the text is Forge's plain priority prompt (InputBase.getTurnPhasePriorityMessage). Told from the text,
+     * not from the open input: when Forge passes by itself, the input is already gone when its text arrives here.
+     */
+    private static boolean isPriorityPrompt(String text) {
+        return text.startsWith(Localizer.getInstance().getMessage("lblPriority") + ": ");
     }
 
     /** Whether Forge's current prompt asks for the mana of something this player is casting. */

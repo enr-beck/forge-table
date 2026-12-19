@@ -21,7 +21,9 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 - The table: the opponent's half on top, yours below. Creatures stand next to the middle, lands (left) and other permanents (right) behind them; equal cards share a pile. Your hand is at the bottom edge; the card you point at is enlarged (*Settings*: by how much). Library, graveyard and exile are small piles; click graveyard or exile to see the cards.
 - When a player's life total changes, the difference (red *-3*, green *+2*) pops up next to it for a moment.
-- The side bar (turn, stack, stops, prompt) is on the left; *Settings* can move it to the right. The box at its bottom shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
+- The strip in the middle shows the phases of the turn: the opponent's above the line, yours below it. The current phase has a golden frame; the turn number is at the edge. The header names the phase and the active player.
+- The box at the bottom right shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
+- While something is on the stack, it appears at the left edge; *Settings* can move it to the right.
 
 ## What the colours mean
 
@@ -29,6 +31,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 - **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
 - **Pink frame:** chosen so far (targets picked, the player being attacked).
 - **Yellow glow:** the card of the tip you asked for.
+- **Name badges:** golden border = whose turn it is; filled in turquoise = who has priority (nobody while a spell resolves).
 - **Arrows:** orange = a spell or ability on the stack and its targets; pink = targets picked while casting; red = attacker → defender; blue = blocker → attacker. Attacking and blocking cards carry a badge.
 - While paying, the prompt box shows the cost with mana symbols.
 
@@ -41,20 +44,20 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 - Click a mana symbol in your mana pool to spend floating mana.
 - Forge's yes/no questions (keep the hand, pay 2 life for an untapped land …) appear in the middle of the table.
 - Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature. For combat damage the dialog shows what is lethal for each creature and starts with Forge's automatic split: lethal damage in order, the rest to the last target. You can change it.
-- **Tip** (bottom of the side bar): not sure what to play? Forge's AI shows what it would do now in your place: the card glows yellow and a short text says what to do with it, or to play nothing. Nothing is played for you. It works in your own main phases while the stack is empty, also against friends, and disappears as soon as anything changes. In main phase 1 the AI often waits: ask again in main phase 2. It gives no advice on targets, attacks or blocks. Your opponent gets a short notice that you took a tip, but not which one.
-- When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
+- **Tip** (box at the bottom right): not sure what to play? Forge's AI shows what it would do now in your place: the card glows yellow and a short text says what to do with it, or to play nothing. Nothing is played for you. It works in your own main phases while the stack is empty, also against friends, and disappears as soon as anything changes. In main phase 1 the AI often waits: ask again in main phase 2. It gives no advice on targets, attacks or blocks. Your opponent gets a short notice that you took a tip, but not which one.
+- When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* (header) asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 
 ## Stops and passing
 
-- **Stops** (side bar): the icons (coloured = on, grey = off) set where Forge stops for you while the stack is empty, for your turn (*You*) and the opponent's (*Opp.*). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
-- **Pass until end of turn** (bottom of the side bar) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
+- **Stops** (strip in the middle): click a phase to switch its stop on or off. The icons (coloured = on, grey = off) set where Forge stops for you while the stack is empty, for your turn (*You*, lower row) and the opponent's (*Opp.*, upper row). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
+- **Pass until end of turn** (box at the bottom right) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
 - **Pass until the stack is empty** (below the stack): Forge passes for you until everything on the stack has resolved. It stops early if an opponent casts a spell or attacks you, or with Forge's *Cancel* button; next time it asks again.
-- **Always pass** (on an ability on the stack): Forge passes for you whenever this ability of this card is on top of the stack, until the game ends – handy for triggers that come up every turn. The list below the stack shows the chosen ones; *Ask again* takes one back. Choices of your own abilities (targets, "you may") are still asked.
+- **Always pass** (on an ability on the stack): Forge passes for you whenever this ability of this card is on top of the stack, until the game ends – handy for triggers that come up every turn. *Settings* lists the chosen ones during the game; *Ask again* takes one back. Choices of your own abilities (targets, "you may") are still asked.
 
 ## Settings
 
-- **Settings** (header) opens a popup with the settings below, *Card images*, *Backgrounds*, *Enlarge hand cards*, the edge for the *Side bar* and the language. The browser remembers them; nothing is passed automatically while the popup is open.
+- **Settings** (header) opens a popup with the settings below, *Card images*, *Backgrounds*, *Enlarge hand cards*, the edge for the *Stack* and the language. The browser remembers them; nothing is passed automatically while the popup is open.
 - **Auto mana usage** (settings, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
 - **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
 - **End my main phase when I can't play anything else** (settings, on by default): when the stack is empty and Forge finds nothing more you could play or activate, your main phase ends after one second, even with a stop set there. Main phase 1 ends only after you clicked a card in it (so you always see your draw first), main phase 2 once you have done anything since your upkeep, such as ending main phase 1. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.

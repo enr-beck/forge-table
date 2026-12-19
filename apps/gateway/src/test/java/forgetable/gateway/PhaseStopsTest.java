@@ -116,6 +116,17 @@ class PhaseStopsTest {
         }
     }
 
+    /** Names of the players the state marks as having priority. */
+    static List<String> withPriority(JsonNode state) {
+        List<String> names = new ArrayList<>();
+        for (JsonNode player : state.path("players")) {
+            if (player.path("hasPriority").asBoolean()) {
+                names.add(player.path("name").asText());
+            }
+        }
+        return names;
+    }
+
     private static String lastPrompt(TestClient bot) {
         synchronized (bot.received) {
             for (int i = bot.received.size() - 1; i >= 0; i--) {
@@ -176,10 +187,21 @@ class PhaseStopsTest {
         }
         List<Stop> stops = new ArrayList<>();
         synchronized (bot.received) {
+            JsonNode state = null;
             for (JsonNode m : bot.received) {
+                if ("state".equals(m.path("type").asText())) {
+                    state = m.path("state");
+                }
                 if ("prompt".equals(m.path("type").asText())) {
-                    Matcher p = PRIORITY.matcher(m.path("text").asText());
+                    String text = m.path("text").asText();
+                    assertEquals(
+                            text.startsWith("Priority: "), m.path("priority").asBoolean(), "priority prompt: " + m);
+                    Matcher p = PRIORITY.matcher(text);
                     if (p.find()) {
+                        // In turn 1 the stops may arrive while Forge asks: it passes by itself, the text comes late.
+                        if (Integer.parseInt(p.group(1)) >= 2) {
+                            assertEquals(List.of("Bot"), withPriority(state), "marked when Forge asks: " + text);
+                        }
                         stops.add(new Stop(
                                 Integer.parseInt(p.group(1)),
                                 p.group(2),
