@@ -21,7 +21,7 @@ Out of scope: Commander (own deck rules, see backlog *Commander with more than t
 - [x] Gateway: `DeckCheck.legalFormats`, `Session` answers `checkDeckFormats` + JUnit (`DeckEditorTest`: agrees with `check` for every format)
 - [x] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test
 - [x] Web: chips and filter in `DeckManager.tsx`, `decks/deckLegality.ts` (keys, batches), texts in `i18n/de.json` and `en.json`, colours via `theme.css`
-- [ ] Playwright smoke test still green (CI)
+- [x] Playwright smoke test still green (CI)
 - [x] Version, `CHANGELOG.md`, `docs/playing.md`
 - [x] README screenshots checked (no image shows *My decks*)
 
@@ -29,5 +29,7 @@ Out of scope: Commander (own deck rules, see backlog *Commander with more than t
 - 2026-12-19: Phase created; decisions on display, hand-set format and cache taken by the owner.
 - 2026-12-19: Implemented. `check.sh full` green (271 web, 136 Java tests); deck list looked at in the browser (`browser-check`). Screenshots current: no README image shows *My decks*.
 
+- 2026-12-19: Phase done; CI green on the merged head, merged into main at the owner's request.
+
 ## Open items
-- Protocol 24 is also claimed by the parallel keyword-explanations branch: renumber once just before merge (`protocol-change` skill). Phase renumbered 023 → 024 after PR 12 took 023.
+- Protocol 24 is also claimed by the parallel keyword-explanations branch: that branch renumbers (main was at 23 when this merged).
