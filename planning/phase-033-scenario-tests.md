@@ -1,4 +1,4 @@
-# Phase 032 – Scenario tests from Forge game states
+# Phase 033 – Scenario tests from Forge game states
 
 ## Scope
 The gateway game tests play from decks and seeds, so many of Forge's decisions are never reached (JaCoCo survey 2026-12-19:
