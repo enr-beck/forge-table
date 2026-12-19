@@ -7,7 +7,7 @@ Today the start page offers only the handful of sample decks in `decks/` and the
 - **Gateway:** read Forge's precons through Forge (`QuestController.getPrecons()`), send them to the client.
 - **Web:** offer them for the player and the AI, searchable.
 
-Out of scope: to be settled in *Decisions*.
+Out of scope: quest opponents' decks and Forge's random decks (backlog A, *More of Forge's decks for the AI*); the Commander format itself.
 
 ## Findings (step 1, 2026-12-19, Forge 2.0.16)
 - **Loading:** `QuestController.getPrecons()` = `StorageBase<PreconDeck>` over `ForgeConstants.QUEST_PRECON_DIR`
@@ -41,14 +41,15 @@ Out of scope: to be settled in *Decisions*.
 - **Protocol:** version 28 (to renumber before merge if main moved on).
 
 ## Work packages
-- [ ] Gateway: read Forge's precons, list + deck text, JUnit test (list loads, a precon starts a game)
-- [ ] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test
-- [ ] Web: group and search, texts in `i18n/de.json` and `en.json`, colours via `theme.css`, Vitest
-- [ ] Playwright smoke test still green
-- [ ] Version, `CHANGELOG.md`, `docs/playing.md`
-- [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
+- [x] Gateway: `deck/PreconDecks` reads both folders with Forge's `PreconDeck.Reader` (Forge's deck manager reads the commander folder as plain decks and drops the set), leaves out decks with cards Forge does not know (`CardRules.isUnsupported`, log line), deck text with the commander in the main deck, formats via `DeckCheck.legalFormats`; `warmUp()` at start-up (689 decks in ~4 s in a background thread). Tests: `PreconDecksTest`, `PreconGameTest` (list over the wire, a quest precon against the AI with a commander precon starts a game)
+- [x] Protocol 28: `getPrecons`/`precons` (`Precon`: id, name, source, set, setName, year, colors, formats, description, cards), `getPreconDeck`/`preconDeck`; fixtures, contract test
+- [x] Web: `PreconBrowser` dialog (search, format filter, at most 100 rows drawn), `usePrecons` (list only when needed, text on demand); start page: **Forge's decks…** for your deck, AI sources "one of Forge's decks I choose" and "a random Forge deck" with **Legal in**; deck manager: **Copy one of Forge's decks…**. Vitest: `precons.test.ts`, `App.test.tsx`, `DeckManager.test.tsx`
+- [x] Looked at in a real browser (browser-check): dialog, search, AI random precon in Modern starts a game, copy into My decks
+- [x] `CHANGELOG.md`, `docs/playing.md`
+- [x] README screenshots checked: current – no README image shows the start page or My decks
 
 ## Status log
 - 2026-12-19: Phase created, step 1 (findings) done; the owner answered all seven decisions.
+- 2026-12-19: Built. Gateway tests `PreconDecksTest`, `PreconGameTest` and the web tests green; browser check done; screenshots current.
 
 ## Open items
