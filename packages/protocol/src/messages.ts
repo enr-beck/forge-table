@@ -539,6 +539,11 @@ export type ClientAction =
   | { readonly kind: "setPhaseStops"; readonly ownTurn: readonly Phase[]; readonly opponentTurn: readonly Phase[] }
   /** Pass priority until the end of the turn (Forge's auto-pass; Forge's Cancel button disarms it). */
   | { readonly kind: "passUntilEndOfTurn" }
+  /**
+   * Pass until everything on the stack has resolved. Forge stops early if an opponent casts a spell or attacks
+   * you; its Cancel button stops it too. Ignored while the stack is empty.
+   */
+  | { readonly kind: "passUntilStackEmpty" }
   /** Pass for this ability of this card whenever it is on top of the stack, until the game ends (Forge's auto-yield). */
   | { readonly kind: "startAutoYield"; readonly stackId: number }
   /** Ask again; id from GameState.autoYields. */
@@ -559,6 +564,7 @@ export const ACTION_KINDS = [
   "concede",
   "setPhaseStops",
   "passUntilEndOfTurn",
+  "passUntilStackEmpty",
   "startAutoYield",
   "stopAutoYield",
   "nextGame",

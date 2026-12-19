@@ -19,6 +19,7 @@ export function StackView({
   autoYields = [],
   onStartAutoYield = () => {},
   onStopAutoYield = () => {},
+  onPassUntilEmpty = () => {},
 }: {
   stack: readonly StackItemState[];
   playerName: (id: number | null) => string | null;
@@ -28,6 +29,7 @@ export function StackView({
   autoYields?: readonly AutoYieldState[];
   onStartAutoYield?: (stackId: number) => void;
   onStopAutoYield?: (id: number) => void;
+  onPassUntilEmpty?: () => void;
 }) {
   const t = useT();
   const images = useCardImages();
@@ -85,6 +87,16 @@ export function StackView({
             );
           })}
         </ol>
+      )}
+      {stack.length > 0 && (
+        <button
+          type="button"
+          className="button stack__pass"
+          title={t("stack.passUntilEmptyHint")}
+          onClick={onPassUntilEmpty}
+        >
+          {t("stack.passUntilEmpty")}
+        </button>
       )}
       {autoYields.length > 0 && (
         <div className="stack__yields">

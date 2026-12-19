@@ -192,6 +192,7 @@ export function GameTable({
           onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}
           onSelectStackItem={(stackId) => act({ kind: "selectStackItem", stackId })}
           autoYields={game.autoYields}
+          onPassUntilEmpty={() => act({ kind: "passUntilStackEmpty" })}
           onStartAutoYield={(stackId) => act({ kind: "startAutoYield", stackId })}
           onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
         />

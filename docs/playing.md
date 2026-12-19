@@ -45,6 +45,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 - **Stops** (side bar): the icons (coloured = on, grey = off) set where Forge stops for you while the stack is empty, for your turn (*You*) and the opponent's (*Opp.*). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
 - **Pass until end of turn** (bottom of the side bar) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
+- **Pass until the stack is empty** (below the stack): Forge passes for you until everything on the stack has resolved. It stops early if an opponent casts a spell or attacks you, or with Forge's *Cancel* button; next time it asks again.
 - **Always pass** (on an ability on the stack): Forge passes for you whenever this ability of this card is on top of the stack, until the game ends – handy for triggers that come up every turn. The list below the stack shows the chosen ones; *Ask again* takes one back. Choices of your own abilities (targets, "you may") are still asked.
 
 ## Settings

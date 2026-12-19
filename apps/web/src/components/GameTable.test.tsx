@@ -315,6 +315,15 @@ describe("GameTable phase stops and pass turn", () => {
     expect(onAction).toHaveBeenLastCalledWith({ kind: "startAutoYield", stackId: 303 });
   });
 
+  it("pass until the stack is empty: only with something on the stack", () => {
+    const { onAction, view } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Pass until the stack is empty" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "passUntilStackEmpty" });
+    view.unmount();
+    setup({ stack: [] });
+    expect(screen.queryByRole("button", { name: "Pass until the stack is empty" })).toBeNull();
+  });
+
   it("lists the auto-yields, even with an empty stack, and takes one back", () => {
     const { onAction } = setup({ stack: [], autoYields: [{ id: 7, text: "You gain 1 life." }] });
     fireEvent.click(screen.getByRole("button", { name: "Ask again: You gain 1 life." }));

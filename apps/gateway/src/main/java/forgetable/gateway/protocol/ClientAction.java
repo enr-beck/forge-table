@@ -17,6 +17,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientAction.Concede.class, name = "concede"),
     @JsonSubTypes.Type(value = ClientAction.SetPhaseStops.class, name = "setPhaseStops"),
     @JsonSubTypes.Type(value = ClientAction.PassUntilEndOfTurn.class, name = "passUntilEndOfTurn"),
+    @JsonSubTypes.Type(value = ClientAction.PassUntilStackEmpty.class, name = "passUntilStackEmpty"),
     @JsonSubTypes.Type(value = ClientAction.StartAutoYield.class, name = "startAutoYield"),
     @JsonSubTypes.Type(value = ClientAction.StopAutoYield.class, name = "stopAutoYield"),
     @JsonSubTypes.Type(value = ClientAction.NextGame.class, name = "nextGame"),
@@ -45,6 +46,9 @@ public sealed interface ClientAction {
     record SetPhaseStops(List<String> ownTurn, List<String> opponentTurn) implements ClientAction {}
 
     record PassUntilEndOfTurn() implements ClientAction {}
+
+    /** Pass until the stack is empty (Forge's YieldUpdate.StackYield, ended early by an opponent's spell). */
+    record PassUntilStackEmpty() implements ClientAction {}
 
     /** Pass for this ability whenever it is on top of the stack (Forge's YieldUpdate.CardAutoYield). */
     record StartAutoYield(int stackId) implements ClientAction {}
