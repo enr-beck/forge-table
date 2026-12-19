@@ -36,7 +36,8 @@ Out of scope: reasons in Forge's decks dialog (precons; only legal formats there
 ## Status log
 - 2026-12-19: Phase created and implemented. Gateway tests `DeckEditorTest`, `ProtocolContractTest`,
   `PreconDecksTest` green locally; web Vitest, typecheck, lint green; looked at in the browser (`browser-check`:
-  start page, sample deck dialog, editor, My decks).
+  start page, sample deck dialog, editor, My decks). `check.sh full`: 213 Java tests green, one App test adjusted
+  (the start page now also sends `checkDeckFormats`).
 
 ## Open items
 - None.
