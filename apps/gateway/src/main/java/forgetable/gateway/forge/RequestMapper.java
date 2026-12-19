@@ -207,8 +207,15 @@ final class RequestMapper {
             case assignGenericAmount: {
                 // (CardView source, Map<Object, Integer> targets, int amount, boolean atLeastOne, String label)
                 List<Object> targets = new ArrayList<>(((Map<Object, Integer>) a[1]).keySet());
+                int total = (Integer) a[2];
                 int least = (Boolean) a[3] ? 1 : 0;
-                return distribute((CardView) a[0], (Integer) a[2], false, least, targets, null, null, amounts -> {
+                // Without an answer each target gets its least and the first one the rest. Not null: Forge reads
+                // every target's amount without checking (PlayerControllerHuman, dividing among targets).
+                Map<Object, Integer> restOnFirst = new LinkedHashMap<>();
+                for (Object target : targets) {
+                    restOnFirst.put(target, restOnFirst.isEmpty() ? total - least * (targets.size() - 1) : least);
+                }
+                return distribute((CardView) a[0], total, false, least, targets, null, restOnFirst, amounts -> {
                     Map<Object, Integer> result = new LinkedHashMap<>();
                     for (int i = 0; i < targets.size(); i++) {
                         result.put(targets.get(i), amounts.get(i));
@@ -305,7 +312,8 @@ final class RequestMapper {
                     }
                     return result.apply(picked);
                 },
-                null);
+                // Without an answer: as few as allowed, the first ones. Null would crash Forge, see order().
+                result.apply(new ArrayList<>(choices.subList(0, Math.min(min, choices.size())))));
     }
 
     private Prepared order(

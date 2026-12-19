@@ -53,6 +53,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- A question left unanswered until the time limit (`FT_REPLY_TIMEOUT_SECONDS`) no longer stops the game: Forge now gets the first option, or nothing where the question may be skipped, and the game goes on. Before, the game was stuck for good, e.g. after "choose a mode"; conceding with such a question open did not end it either
 - A card revealed from a library (e.g. by explore, also the opponent's) is shown as a card with its picture and large preview, not only by name; the same for library cards in a list to choose from or put in order
 - Paying by hand with a land or artifact that asks back (e.g. *Starting Town*: "pay 1 life?", *Cavern of Souls*: which colour?) no longer blocks the game; before, no click worked after the answer, not even *Cancel* (phase 032)
 - Surveil 2 or more: the question can be answered again; before, it wanted one card more than there was, and the game was stuck. It now starts with no card chosen for the graveyard (phase 032)

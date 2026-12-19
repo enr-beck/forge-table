@@ -16,7 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(TestSeed.class)
 class ScenarioRemoteTest {
 
-    /** No answer within FT_REPLY_TIMEOUT_SECONDS: the browser is told, Forge gets the fallback (cast cancelled). */
+    /** No answer within FT_REPLY_TIMEOUT_SECONDS: the browser is told, Forge gets the fallback and the game goes on. */
     @Test
     void unansweredQuestionFallsBack() throws Exception {
         try (Scenario s = Scenario.start("modal-spell", GameHarness.settings(120, 2))) {
@@ -26,13 +26,33 @@ class ScenarioRemoteTest {
             JsonNode cancelled =
                     s.await("requestCancelled", m -> m.path("requestId").asInt() == id);
             assertEquals(id, cancelled.path("requestId").asInt());
-            // Fallback for "choose a mode" = none: Forge takes the spell back.
-            JsonNode state = s.awaitState(
-                    st -> Scenario.names(st.path("players").get(0), "hand").contains("Abzan Charm"));
-            assertEquals(20, state.path("players").get(0).path("life").asInt());
+            // Fallback for "choose a mode" = the first one: Forge goes on to the payment, where the player can
+            // still take the spell back.
+            s.awaitPrompt("Pay Mana Cost");
+            s.settle();
+            s.cancel();
+            s.await("prompt", m -> m.path("priority").asBoolean());
+            s.settle();
+            assertTrue(Scenario.names(s.me(), "hand").contains("Abzan Charm"));
+            assertEquals(20, s.me().path("life").asInt());
             // A late answer no longer fits.
             s.choose(modes, 0);
             s.await("error", m -> true);
+            s.assertNoCrash();
+        }
+    }
+
+    /** Conceding with a question open: Forge gets the fallback, the game ends and its thread does not crash. */
+    @Test
+    void concedeWhileAQuestionIsOpen() throws Exception {
+        try (Scenario s = Scenario.start("modal-spell")) {
+            s.click(s.card("Abzan Charm"));
+            int id = s.awaitRequest("choose").path("requestId").asInt();
+            s.act("{\"kind\":\"concede\"}");
+            s.await("requestCancelled", m -> m.path("requestId").asInt() == id);
+            s.await("gameOver", m -> true);
+            s.settle(); // the game thread goes on after the fallback
+            s.assertNoCrash();
         }
     }
 
