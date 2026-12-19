@@ -283,6 +283,8 @@ export const serverMessages: readonly ServerMessage[] = [
         { label: "Grizzly Bears", ref: { kind: "card", id: 203 } },
         { label: "AI", ref: { kind: "player", id: 2 } },
       ],
+      lethal: [2, null],
+      suggested: [2, 2],
     },
   },
   {
