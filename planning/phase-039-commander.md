@@ -35,12 +35,12 @@ Commander in draft and sealed pods.
 - [x] Protocol 33: `mode` in `createRoom` and `room`, `commanders`/`commanderDamage` in `PlayerState`, `commander` in `Precon`; fixtures, contract test, `HiddenInfoTest` green (commander names are public, as in Forge's own match screen)
 - [x] Web: game mode on the start page (remembered), deck choice, Forge's decks dialog and AI sources filtered by mode, mode in the lobby, `Cmdr cast`/`Cmdr damage` in the player area, Commander section in the deck editor (**→C**), texts in `de.json`/`en.json`. Vitest: `deckText.test.ts`, `App.test.tsx`, `DeckEditor.test.tsx`, `GameTable.test.tsx`
 - [x] Looked at in a real browser (browser-check): start page in Commander, Forge's decks dialog with only Commander decks, Commander game vs AI (40 life each, the AI cast its commander, commander damage shown), Commander lobby
-- [ ] Playwright smoke test still green (CI)
+- [x] Playwright smoke test still green (CI run 50528044324)
 - [x] `CHANGELOG.md`, `docs/playing.md`, README feature line
 - [x] README screenshots checked: current (the table changes show only in Commander games; start page and lobby are not in the README)
 
 ## Status log
 - 2026-12-19: Phase created; the owner chose all six recommended decisions.
-- 2026-12-19: Built. Targeted gateway tests (incl. `HiddenInfoTest`, `ProtocolContractTest`, `CommanderGameTest`) and web tests green; browser check done; screenshots current.
+- 2026-12-19: Built. `check.sh full` green (218 Java tests, 371 web tests), CI green (run 50528044324); browser check done; screenshots current.
 
 ## Open items
