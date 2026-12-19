@@ -46,6 +46,6 @@ Out of scope: sealed, cubes and custom drafts, Conspiracy-style "draft matters" 
 ## Open items
 - Replay in the browser (watch a past draft pick by pick) – today replay is the `exec:exec@draft-replay` command.
 - Draft-matters sets (Conspiracy), cubes and multi-set blocks: need Forge's draft-time questions (`SGuiChoose`) forwarded to the browser.
-- Sealed (`SealedCardPoolGenerator`) would reuse the deck builder and pairing.
-- Matches between drafters are single games; no standings or best-of-three.
+- Sealed (`SealedCardPoolGenerator`) would reuse the deck builder and pairing. → Phase 012
+- Matches between drafters are single games; no standings or best-of-three. → Phase 012
 - The seed covers the draft only; the matches afterwards are not seeded (`GameSeed` is global, see Decisions). `SeededRandom` could give each room its own seed later, if every game thread ran inside it.

@@ -6,7 +6,7 @@ package forgetable.gateway.protocol;
  */
 public final class ProtocolVersion {
 
-    public static final int VALUE = 14;
+    public static final int VALUE = 15;
 
     private ProtocolVersion() {
     }

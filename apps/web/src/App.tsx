@@ -254,7 +254,7 @@ function Shell({
 
       <main className="app-main">{main}</main>
 
-      {state.request && !state.request.submitted && !state.gameOver && (
+      {state.request && !state.request.submitted && (!state.gameOver || state.request.request.kind === "sideboard") && (
         <RequestDialog open={state.request} cards={cards} onSend={send} />
       )}
       {confirmConcede && !state.gameOver && (
@@ -272,6 +272,13 @@ function Shell({
           youName={youName}
           onNewGame={backToStart}
           backToDraft={state.draft !== null}
+          match={state.gameOver.match}
+          roomFinished={state.room?.phase === "finished"}
+          nextGameSent={state.gameOver.nextGameSent}
+          onNextGame={() => {
+            act({ kind: "nextGame" });
+            dispatch({ type: "nextGameSent" });
+          }}
         />
       )}
       {state.sessionLost && <SessionLostDialog reason={state.sessionLost} onBack={backToStart} />}

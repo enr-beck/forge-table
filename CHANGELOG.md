@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Sealed (phase 012): a pod can be a sealed event instead of a booster draft – everyone opens six boosters of the set and builds a deck from them (same deck builder, *Suggest lands*, pairing). Forge's boosters; the same set and seed give every seat the same pool again. AI seats build with Forge's sealed deck builder. Start page button *Open a sealed event*; the host can switch the format in the lobby.
+- Best of three for draft and sealed matches (phase 012, default; the host can choose single games): Forge's match of up to three games. After each game the result shows the match score and *Next game*; between games a sideboard dialog lets you swap cards between deck and sideboard, which also holds 10 of each basic land (Forge checks the deck). *Concede* gives up the game, *Leave match* the match. Every match starts with the deck as built.
+- Standings for draft and sealed pods: finished matches and a table of matches and games won and lost, in the deck builder.
+- Protocol version 15: `createDraft` / `configureDraft` with `format` and `bestOf`; `draft` with `format`, `bestOf`, `results`, `standings`; `gameOver.match` (game number, best of, games won, match over, match winner; null for single games); request kind `sideboard`; client action `nextGame`.
 - Cards in your hand get larger when you point at them, and their neighbours move aside. Setting *Enlarge hand cards*: 0 to 100 % (default 50 %, remembered by the browser).
 - Phase stops are icons instead of dots: coloured by kind of phase when the stop is on, grey when off. Both main phases share the sun; each combat step has its own symbol.
 - While you declare blockers, drag a creature onto an attacker to block it. Clicking still works.

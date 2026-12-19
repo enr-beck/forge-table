@@ -32,6 +32,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 009 | [phase-009-card-images.md](phase-009-card-images.md) | Card images from Scryfall through a caching gateway proxy, text fallback, large preview | done |
 | 010 | [phase-010-draft.md](phase-010-draft.md) | Reproducible booster draft with friends and AI drafters (seed + pick log), deck building from the pool, play the drafted decks | done |
 | 011 | [phase-011-backgrounds.md](phase-011-backgrounds.md) | Table backgrounds in the players' deck colours (the opponent's only as far as seen) | done |
+| 012 | [phase-012-sealed-bo3.md](phase-012-sealed-bo3.md) | Sealed pools, best-of-three matches with sideboarding, standings for draft and sealed pods | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

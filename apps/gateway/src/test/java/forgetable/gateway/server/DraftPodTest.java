@@ -26,6 +26,8 @@ import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.DraftCard;
 import forgetable.gateway.protocol.DraftSeatState;
+import forgetable.gateway.protocol.MatchResult;
+import forgetable.gateway.protocol.Standing;
 import forgetable.gateway.protocol.ProtocolJson;
 import forgetable.gateway.protocol.ServerMessage;
 
@@ -127,7 +129,7 @@ class DraftPodTest {
         registry(0);
         Player alex = connect();
         Player sam = connect();
-        alex.send(new ClientMessage.CreateDraft("Alex", null, "2a", 4));
+        alex.send(new ClientMessage.CreateDraft("Alex", null, null, null, "2a", 4));
         String code = alex.browser.last(ServerMessage.DraftJoined.class).code();
         sam.send(new ClientMessage.JoinDraft(code.toLowerCase(), "Sam"));
         return new Player[] {alex, sam};
@@ -147,11 +149,11 @@ class DraftPodTest {
 
         sam.send(new ClientMessage.StartDraft());
         assertEquals("not_host", sam.browser.lastErrorCode());
-        alex.send(new ClientMessage.ConfigureDraft("M21", "zz", 4));
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "zz", 4));
         assertEquals("bad_seed", alex.browser.lastErrorCode());
-        alex.send(new ClientMessage.ConfigureDraft("M21", "BEEF", 1));
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 1));
         assertEquals("bad_seats", alex.browser.lastErrorCode());
-        alex.send(new ClientMessage.ConfigureDraft("M21", "BEEF", 3));
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 3));
         d = sam.browser.last(ServerMessage.Draft.class);
         assertEquals("M21", d.setCode());
         assertEquals("000000000000BEEF", d.seed());
@@ -287,7 +289,7 @@ class DraftPodTest {
     void pickTimerLetsTheAiPick() throws InterruptedException {
         registry(1);
         Player alex = connect();
-        alex.send(new ClientMessage.CreateDraft("Alex", null, "7", 2));
+        alex.send(new ClientMessage.CreateDraft("Alex", null, null, null, "7", 2));
         alex.send(new ClientMessage.StartDraft());
         ServerMessage.DraftPack pack = alex.browser.last(ServerMessage.DraftPack.class);
         assertEquals(1, pack.secondsLeft());
@@ -387,12 +389,87 @@ class DraftPodTest {
         registry(0);
         Player a = connect();
         Player b = connect();
-        a.send(new ClientMessage.CreateDraft("A", null, "C0FFEE", 3));
-        b.send(new ClientMessage.CreateDraft("B", null, "c0ffee", 3));
+        a.send(new ClientMessage.CreateDraft("A", null, null, null, "C0FFEE", 3));
+        b.send(new ClientMessage.CreateDraft("B", null, null, null, "c0ffee", 3));
         a.send(new ClientMessage.StartDraft());
         b.send(new ClientMessage.StartDraft());
         assertEquals(names(a.browser.last(ServerMessage.DraftPack.class).cards()),
                 names(b.browser.last(ServerMessage.DraftPack.class).cards()));
         assertEquals(2, registry.draftCount());
+    }
+
+    /** Phase 012: a sealed pod goes straight to deck building; each player gets only their own pool. */
+    @Test
+    void sealedPodOpensPoolsAndGoesStraightToDeckBuilding() {
+        registry(0);
+        Player alex = connect();
+        Player sam = connect();
+        alex.send(new ClientMessage.CreateDraft("Alex", "sealed", 1, null, "5EA1ED", 3));
+        ServerMessage.Draft d = alex.browser.last(ServerMessage.Draft.class);
+        assertEquals("sealed", d.format());
+        assertEquals(1, d.bestOf());
+        alex.send(new ClientMessage.ConfigureDraft("cube", 3, d.setCode(), "5EA1ED", 3));
+        assertEquals("bad_format", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft("sealed", 2, d.setCode(), "5EA1ED", 3));
+        assertEquals("bad_best_of", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft("sealed", 3, d.setCode(), "5EA1ED", 3));
+        assertEquals(3, alex.browser.last(ServerMessage.Draft.class).bestOf());
+        sam.send(new ClientMessage.JoinDraft(d.code(), "Sam"));
+        alex.send(new ClientMessage.StartDraft());
+
+        d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("building", d.phase());
+        assertTrue(d.seats().get(2).deckOk(), "the AI seat has Forge's sealed deck");
+        assertNull(alex.browser.last(ServerMessage.DraftPack.class), "no packs to pick from");
+        assertNull(sam.browser.last(ServerMessage.DraftLogMessage.class), "no pick log in sealed");
+        List<String> alexPool = names(alex.browser.last(ServerMessage.DraftPool.class).cards());
+        List<String> samPool = names(sam.browser.last(ServerMessage.DraftPool.class).cards());
+        assertEquals(alexPool.size(), d.seats().get(0).picks());
+        assertTrue(alexPool.size() >= 60, "six boosters: " + alexPool.size());
+        assertTrue(d.results().isEmpty());
+        assertEquals(3, d.standings().size());
+
+        // CLAUDE.md section 2: nothing Sam receives names a card that only Alex opened.
+        Set<String> alexOnly = new HashSet<>(alexPool);
+        alexOnly.removeAll(samPool);
+        assertFalse(alexOnly.isEmpty());
+        for (ServerMessage m : sam.browser.got) {
+            String json = ProtocolJson.write(m);
+            for (String card : alexOnly) {
+                assertFalse(json.contains("\"" + card + "\""), card + " leaked to Sam in " + json);
+            }
+        }
+
+        // Same set and seed: the same pool for the same seat.
+        Player kim = connect();
+        kim.send(new ClientMessage.CreateDraft("Kim", "sealed", 3, d.setCode(), "5ea1ed", 2));
+        kim.send(new ClientMessage.StartDraft());
+        assertEquals(alexPool, names(kim.browser.last(ServerMessage.DraftPool.class).cards()));
+
+        List<Integer> main = new ArrayList<>();
+        for (int i = 0; i < 23; i++) {
+            main.add(i);
+        }
+        alex.send(new ClientMessage.SubmitDraftDeck(main, List.of(4, 4, 3, 3, 3)));
+        assertTrue(alex.browser.last(ServerMessage.DeckResult.class).ok());
+    }
+
+    /** Phase 012: standings count matches and games; best first. */
+    @Test
+    void standingsCountMatchesAndGames() {
+        Player[] p = lobby();
+        DraftPod pod = pod(p[0]);
+        pod.recordResult(new MatchResult(0, 1, 1, 2, 1));
+        pod.recordResult(new MatchResult(2, 0, 0, 2, 0));
+        pod.recordResult(new MatchResult(3, 1, 0, 0, null)); // nobody won (both left)
+        ServerMessage.Draft d = p[1].browser.last(ServerMessage.Draft.class);
+        assertEquals(3, d.results().size());
+        List<Standing> rows = d.standings();
+        // Seat 0: 1-1 in matches, 3-2 in games; seat 1: 1-0, 2-1. Same match wins: fewer match losses first.
+        assertEquals(List.of(1, 0, 3, 2), rows.stream().map(Standing::seat).toList());
+        assertEquals(new Standing(1, 1, 0, 2, 1), rows.get(0));
+        assertEquals(new Standing(0, 1, 1, 3, 2), rows.get(1));
+        assertEquals(new Standing(3, 0, 0, 0, 0), rows.get(2));
+        assertEquals(new Standing(2, 0, 1, 0, 2), rows.get(3));
     }
 }

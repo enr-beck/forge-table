@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = RequestPayload.Input.class, name = "input"),
         @JsonSubTypes.Type(value = RequestPayload.Order.class, name = "order"),
         @JsonSubTypes.Type(value = RequestPayload.Distribute.class, name = "distribute"),
+        @JsonSubTypes.Type(value = RequestPayload.Sideboard.class, name = "sideboard"),
 })
 public sealed interface RequestPayload {
 
@@ -34,5 +35,13 @@ public sealed interface RequestPayload {
 
     record Distribute(String title, String text, Integer sourceId, int total, boolean maySkip,
                       List<ChoiceOption> targets) implements RequestPayload {
+    }
+
+    /**
+     * Between the games of a match (phase 012): Forge asks for the main deck of the next game.
+     * Reply: indices into main followed by sideboard (main.size() + i = sideboard card i) = the new main deck.
+     */
+    record Sideboard(String title, String text, List<DraftCard> main, List<DraftCard> sideboard)
+            implements RequestPayload {
     }
 }

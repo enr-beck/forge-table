@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 import forge.card.CardEdition;
 import forge.deck.Deck;
+import forge.game.GameType;
 import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.images.ImageRegistry;
@@ -131,21 +132,26 @@ public final class RoomRegistry {
     /**
      * A match between two drafters (phase 010): a normal room whose seats are filled with the drafted
      * decks and start at once. b null = player a against the AI drafter named nameB with Forge's deck.
+     * Phase 012: Forge's limited game type, games per match, and the pod's listener for the result.
      */
-    void startDraftMatch(Session a, String nameA, Deck deckA, Session b, String nameB, Deck deckB) {
+    void startDraftMatch(Session a, String nameA, Deck deckA, Session b, String nameB, Deck deckB,
+            GameType type, int bestOf, Room.ResultListener listener) {
         if (a == null) {
             throw new RoomException("not_connected", "The player is not connected.");
         }
         Room room = newRoom(b == null ? Seat.AI : Seat.HUMAN);
+        // Phase 012: Forge changes the Deck object when someone sideboards, so every match gets copies and
+        // starts with the decks as built ("new Deck(other)" copies all sections).
+        room.configureMatch(type, bestOf, listener);
         if (b == null) {
-            room.seatAi(deckB, nameB);
+            room.seatAi(new Deck(deckB), nameB);
         }
         Membership ma = takeSeat(room, nameA);
-        room.presetDeck(ma.seat(), deckA);
+        room.presetDeck(ma.seat(), new Deck(deckA));
         Membership mb = null;
         if (b != null) {
             mb = takeSeat(room, nameB);
-            room.presetDeck(mb.seat(), deckB);
+            room.presetDeck(mb.seat(), new Deck(deckB));
         }
         a.enterMatch(ma);
         if (b != null) {
@@ -158,7 +164,8 @@ public final class RoomRegistry {
 
     // ------------------------------------------------------------------ drafts (phase 010)
 
-    DraftMembership createDraft(String playerName, String setCode, String seedText, Integer seats) {
+    DraftMembership createDraft(String playerName, String format, Integer bestOf, String setCode, String seedText,
+            Integer seats) {
         String set = setCode == null || setCode.isBlank() ? draftSettings.defaultSet() : setCode;
         CardEdition edition = DraftSets.find(set);
         if (edition == null) {
@@ -169,12 +176,14 @@ public final class RoomRegistry {
             throw new RoomException("bad_seats", "A draft has 2 to 8 seats.");
         }
         long seed = DraftPod.parseSeed(seedText);
+        DraftPod.Format podFormat = DraftPod.Format.parse(format);
+        int games = DraftPod.checkBestOf(bestOf == null ? DraftPod.DEFAULT_BEST_OF : bestOf);
         DraftPod pod;
         synchronized (this) {
             if (drafts.size() >= draftSettings.maxDrafts()) {
                 throw new RoomException("too_many_drafts", "The gateway has no draft left. Try again later.");
             }
-            pod = new DraftPod(freeCode(), edition, seed, seatCount, settings, draftSettings, timers, images, this);
+            pod = new DraftPod(freeCode(), podFormat, games, edition, seed, seatCount, settings, draftSettings, timers, images, this);
             drafts.put(pod.code, pod);
         }
         return takeDraftSeat(pod, playerName);

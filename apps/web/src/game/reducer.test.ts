@@ -79,12 +79,26 @@ describe("reducer: server messages", () => {
 
   it("gameOver stores the winner and closes request and prompt", () => {
     const s = server(server(withRequest(), fixture("prompt")), fixture("gameOver"));
-    expect(s.gameOver).toEqual({ winner: "AI" });
+    expect(s.gameOver).toEqual({ winner: "AI", match: null, nextGameSent: false });
     expect(s.request).toBeNull();
     expect(s.prompt).toBeNull();
   });
 
-  it("error becomes a gateway notice", () => {
+  it("phase 012: gameOver keeps the match score; the next game's state closes it", () => {
+    const match = serverMessages.find((m) => m.type === "gameOver" && m.match !== null && !m.match.over);
+    if (match?.type !== "gameOver") throw new Error("no match fixture");
+    let s = server(server(initialState, fixture("state")), match);
+    expect(s.gameOver?.match?.game).toBe(2);
+    s = reducer(s, { type: "nextGameSent" });
+    expect(s.gameOver?.nextGameSent).toBe(true);
+    // A state of the finished game keeps the result; the next game's state ends it.
+    s = server(s, { type: "state", state: { ...fixture("state").state, gameOver: true } });
+    expect(s.gameOver).not.toBeNull();
+    s = server(s, fixture("state"));
+    expect(s.gameOver).toBeNull();
+  });
+
+    it("error becomes a gateway notice", () => {
     const s = server(initialState, fixture("error"));
     expect(s.notices[0]).toMatchObject({ source: "gateway", code: "bad_message", text: "Unknown message type." });
   });

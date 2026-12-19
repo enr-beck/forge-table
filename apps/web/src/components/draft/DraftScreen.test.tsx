@@ -50,9 +50,15 @@ describe("DraftScreen", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Set" }), { target: { value: "M21" } });
     fireEvent.change(screen.getByRole("textbox", { name: /Seed/ }), { target: { value: "beef" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply settings" }));
-    expect(sent.at(-1)).toEqual({ type: "configureDraft", setCode: "M21", seed: "BEEF", seats: 3 });
+    expect(sent.at(-1)).toEqual({ type: "configureDraft", format: "draft", bestOf: 3, setCode: "M21", seed: "BEEF", seats: 3 });
     fireEvent.click(screen.getByRole("button", { name: "New random seed" }));
-    expect(sent.at(-1)).toEqual({ type: "configureDraft", setCode: "M21", seed: null, seats: 3 });
+    expect(sent.at(-1)).toEqual({ type: "configureDraft", format: "draft", bestOf: 3, setCode: "M21", seed: null, seats: 3 });
+    // Phase 012: format and match length.
+    fireEvent.change(screen.getByRole("combobox", { name: /^Format/ }), { target: { value: "sealed" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Matches" }), { target: { value: "1" } });
+    expect(screen.getByText("Every player opens six boosters and builds a deck from them. No picking.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Apply settings" }));
+    expect(sent.at(-1)).toEqual({ type: "configureDraft", format: "sealed", bestOf: 1, setCode: "M21", seed: "BEEF", seats: 3 });
     fireEvent.click(screen.getByRole("button", { name: "Start draft" }));
     expect(sent.at(-1)).toEqual({ type: "startDraft" });
   });
@@ -61,7 +67,7 @@ describe("DraftScreen", () => {
     renderDraft(draftState(2, "lobby"));
     expect(screen.queryByRole("button", { name: "Start draft" })).toBeNull();
     expect(screen.getByText("The host starts the draft.")).toBeTruthy();
-    expect(screen.getByText("Set: Foundations · 3 seats")).toBeTruthy();
+    expect(screen.getByText("Booster draft · Best of three · set: Foundations · 3 seats")).toBeTruthy();
   });
 
   it("picks a card once per pack and shows who is still picking", () => {
@@ -155,5 +161,24 @@ describe("DraftScreen", () => {
     expect(sent.at(-1)).toEqual({ type: "chooseOpponent", seat: 0 });
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     expect(sent.at(-1)).toEqual({ type: "chooseOpponent", seat: 1 });
+  });
+
+  it("phase 012: sealed has no pick log; the standings show the finished matches", () => {
+    const sealed: DraftState = { ...draftState(0, "building"), info: { ...info("building"), format: "sealed" } };
+    renderDraft(sealed);
+    expect(screen.queryByRole("button", { name: "Download pick log" })).toBeNull();
+    expect(screen.getByText("Each match is a single game.")).toBeTruthy();
+    const table = within(screen.getByRole("table"));
+    const rows = table.getAllByRole("row").slice(1).map((r) => r.textContent);
+    // Gateway order: Alex 1–0 (2–1), Sam 0–0, AI 2 0–1 (1–2).
+    expect(rows).toEqual(["1Alex1–02–1", "2Sam0–00–0", "3AI 20–11–2"]);
+    expect(screen.getByText("Alex – AI 2: 2–1")).toBeTruthy();
+  });
+
+  it("phase 012: no standings table before the first match", () => {
+    const fresh: DraftState = { ...draftState(0, "building"), info: { ...info("building"), results: [], standings: [] } };
+    renderDraft(fresh);
+    expect(screen.getByText("No match finished yet.")).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });

@@ -11,8 +11,11 @@ import java.util.function.Function;
 
 import forge.game.GameEntityView;
 import forge.game.card.CardView;
+import forge.deck.CardPool;
 import forge.gamemodes.net.ProtocolMethod;
 import forge.gui.interfaces.IGuiGame;
+import forge.item.PaperCard;
+import forgetable.gateway.draft.DraftCards;
 import forgetable.gateway.protocol.ChoiceOption;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.RequestPayload;
@@ -174,6 +177,24 @@ final class RequestMapper {
                     return result;
                 });
             }
+            case sideboard: {
+                // (CardPool sideboard, CardPool main, String message) – between the games of a match (phase 012)
+                List<PaperCard> main = ((CardPool) a[1]).toFlatList();
+                List<PaperCard> side = a[0] == null ? List.of() : ((CardPool) a[0]).toFlatList();
+                List<PaperCard> all = new ArrayList<>(main);
+                all.addAll(side);
+                return new Prepared(
+                        new RequestPayload.Sideboard(null, text(a[2]), DraftCards.of(main, projector.images()),
+                                DraftCards.of(side, projector.images())),
+                        reply -> {
+                            List<PaperCard> newMain = new ArrayList<>();
+                            for (int i : indices(reply, all.size(), 0, all.size())) {
+                                newMain.add(all.get(i));
+                            }
+                            return newMain; // Forge checks the size and asks again if it does not fit
+                        },
+                        null); // no answer in time: Forge keeps the deck as it is
+            }
             default:
                 return null;
         }
@@ -192,7 +213,7 @@ final class RequestMapper {
             List<Object> abilities = (List<Object>) a[1];
             return abilities.isEmpty() ? null : abilities.get(0);
         }
-        return null; // e.g. sideboard: not reachable with one game per match
+        return null;
     }
 
     // ------------------------------------------------------------------ builders
