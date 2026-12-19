@@ -252,6 +252,11 @@ export type ServerMessage =
        * activate in response. Never true with an empty stack.
        */
       readonly autoPass: boolean;
+      /**
+       * OK passes priority in this player's own main phase with an empty stack, and Forge found nothing this
+       * player could play, cast or activate.
+       */
+      readonly autoEndMain: boolean;
     }
   /**
    * What the current prompt accepts and marks, from Forge's setSelection. Replaces the previous selection.

@@ -204,6 +204,7 @@ describe("Card images setting", () => {
   it("is on by default and stored in localStorage when switched", () => {
     expect(loadCardImagesSetting()).toBe(true);
     render(<App initialLocale="en" createSocket={noSocket} />);
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     const box = screen.getByRole("checkbox", { name: "Card images" });
     expect((box as HTMLInputElement).checked).toBe(true);
     fireEvent.click(box);

@@ -265,6 +265,7 @@ describe("App", () => {
 
   it("language switch changes the texts", () => {
     setup();
+    fireEvent.click(screen.getByRole("button", { name: "Einstellungen" }));
     fireEvent.change(screen.getByLabelText("Sprache"), { target: { value: "en" } });
     expect(screen.getByRole("button", { name: "Play vs AI" })).toBeDefined();
   });

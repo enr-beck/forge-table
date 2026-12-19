@@ -53,7 +53,7 @@ describe("reducer: server messages", () => {
   it("prompt and buttons are stored as sent", () => {
     const s = server(server(initialState, fixture("prompt")), fixture("buttons"));
     expect(s.prompt).toEqual({ text: "Play a spell or pass priority.", cardId: null });
-    expect(s.buttons).toEqual({ okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false });
+    expect(s.buttons).toEqual({ okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false });
   });
 
   it("request opens, a newer request replaces it", () => {

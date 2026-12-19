@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * buttons.autoPass: true exactly when Forge asks for priority with something on the stack and marks no card as
  * playable. The deck gives both cases whatever the lands: the first Mishra's Bauble (costs 0) on the stack (cannot
  * respond), and the next one while a Bauble is in play, which can be activated at any time (can respond).
+ * buttons.autoEndMain: the same with an empty stack, only in the player's own main phases.
  */
 @ExtendWith(TestSeed.class)
 class AutoPassTest {
@@ -50,6 +51,7 @@ class AutoPassTest {
         int marked = 0;
         int canRespond = 0;
         int emptyStack = 0;
+        int endMain = 0;
         // Forge sends a priority prompt as selection, prompt, buttons.
         JsonNode selection = null;
         String prompt = "";
@@ -63,6 +65,13 @@ class AutoPassTest {
                     boolean playable = selection != null && selection.path("actionableIds").size() > 0;
                     assertEquals(priority && stack && !playable, m.path("autoPass").asBoolean(),
                             prompt + "\n" + selection + "\n" + m);
+                    // Forge's prompt: "Priority: Bot / Turn: 3 (Bot) / Phase: Main phase, precombat / Stack: Empty"
+                    boolean ownMain = prompt.contains("(Bot)") && prompt.contains("Phase: Main phase");
+                    assertEquals(priority && !stack && !playable && ownMain, m.path("autoEndMain").asBoolean(),
+                            prompt + "\n" + selection + "\n" + m);
+                    if (m.path("autoEndMain").asBoolean()) {
+                        endMain++;
+                    }
                     if (m.path("autoPass").asBoolean()) {
                         marked++;
                     } else if (priority && stack) {
@@ -75,8 +84,10 @@ class AutoPassTest {
                 }
             }
         }
-        System.err.println("autoPass: marked " + marked + ", can respond " + canRespond + ", empty stack " + emptyStack);
+        System.err.println("autoPass: marked " + marked + ", can respond " + canRespond + ", empty stack " + emptyStack
+                + ", end main " + endMain);
         assertTrue(marked > 0, "no prompt was marked");
+        assertTrue(endMain > 0, "no main phase without anything to play");
         assertTrue(canRespond > 0, "no stack prompt with a possible response");
         assertTrue(emptyStack > 0, "no empty-stack prompt without a playable card");
     }

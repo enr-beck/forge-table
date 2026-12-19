@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import forge.game.GameView;
 import forge.game.card.CardView;
+import forge.game.phase.PhaseHandler;
 import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.input.InputPassPriority;
 import forge.gamemodes.match.input.PaymentInfo;
@@ -103,7 +104,7 @@ public final class JsonGuiRemote implements IRemote {
             case updateButtons ->
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
                     out.send(new ServerMessage.Buttons((String) a[1], (String) a[2],
-                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5], isOwnManaCost(), nothingToRespond()));
+                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5], isOwnManaCost(), nothingToRespond(), nothingToPlayInMain()));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
                     out.send(projector.selection((Selection) a[0]));
@@ -131,8 +132,23 @@ public final class JsonGuiRemote implements IRemote {
      */
     private boolean nothingToRespond() {
         return gui.getGameController() instanceof PlayerControllerHuman controller
-                && controller.getInputQueue().getInput() instanceof InputPassPriority
-                && !controller.getGame().getStack().isEmpty()
+                && hasPriorityWithoutActions(controller)
+                && !controller.getGame().getStack().isEmpty();
+    }
+
+    /** Whether Forge asks for priority in this player's own main phase, stack empty, with nothing left to play. */
+    private boolean nothingToPlayInMain() {
+        if (!(gui.getGameController() instanceof PlayerControllerHuman controller)
+                || !hasPriorityWithoutActions(controller)
+                || !controller.getGame().getStack().isEmpty()) {
+            return false;
+        }
+        PhaseHandler phases = controller.getGame().getPhaseHandler();
+        return phases.isPlayerTurn(controller.getPlayer()) && phases.getPhase().isMain();
+    }
+
+    private static boolean hasPriorityWithoutActions(PlayerControllerHuman controller) {
+        return controller.getInputQueue().getInput() instanceof InputPassPriority
                 && !controller.getPlayer().getView().hasAvailableActions();
     }
 

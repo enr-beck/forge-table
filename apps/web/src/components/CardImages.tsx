@@ -114,14 +114,3 @@ function CardPreview({ target, side, enabled }: { target: PreviewTarget; side: "
     </div>
   );
 }
-
-/** The header switch for the setting. */
-export function CardImagesToggle({ enabled, onChange }: { enabled: boolean; onChange: (on: boolean) => void }) {
-  const t = useT();
-  return (
-    <label className="setting" title={t("settings.cardImagesHint")}>
-      <input type="checkbox" checked={enabled} onChange={(e) => onChange(e.target.checked)} />
-      <span>{t("settings.cardImages")}</span>
-    </label>
-  );
-}

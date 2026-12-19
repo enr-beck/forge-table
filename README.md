@@ -105,8 +105,10 @@ How to play:
 - When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
 - **Stops** (side bar): the dots set where Forge stops for you while the stack is empty, for your turn (*You*) and the opponent's (*Opp.*). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
 - **Pass until end of turn** (bottom right) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
-- **Auto mana usage** (bottom right, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
-- **Auto-pass when I can't respond** (bottom right, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
+- **Settings** (header) opens a popup with the settings below, *Card images*, *Backgrounds* and the language. The browser remembers them; nothing is passed automatically while the popup is open.
+- **Auto mana usage** (settings, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
+- **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
+- **End my main phase when I can't play anything else** (settings, on by default): once you have clicked a card in your main phase, the stack is empty and Forge finds nothing more you could play or activate, the phase ends after one second. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Questions (mulligan, choices, numbers, ordering, damage split) open as dialogs.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
@@ -115,12 +117,12 @@ How to play:
 Card images:
 - Cards show their real image (from Scryfall, fetched and cached by the gateway); until an image has loaded, or when there is none, the card is shown as text. Hidden and face-down cards show forge-table's own card back.
 - Hover over a card (or focus it with the keyboard) to see it large; cards without an action of their own (e.g. in a dialog) also open the preview on click.
-- **Card images** in the header switches images off and back on; the browser remembers the choice. The gateway can switch them off for everybody with `FT_IMAGES_ENABLED=false`.
+- **Card images** in the settings switches images off and back on; the browser remembers the choice. The gateway can switch them off for everybody with `FT_IMAGES_ENABLED=false`.
 
 Backgrounds:
 - Each half of the table shows landscapes in its player's deck colours: plains, island, swamp, mountain, forest, side by side for several colours.
 - The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
-- **Backgrounds** in the header switches them off and back on; the browser remembers the choice.
+- **Backgrounds** in the settings switches them off and back on; the browser remembers the choice.
 
 What the colours mean (all of it comes from Forge; the client only shows it):
 - **Green frame:** a card you can play or use right now. While paying mana: the mana sources you can tap; **light green** = what *Auto* would tap.
@@ -213,7 +215,7 @@ Each image is downloaded once and then served from the cache to every player. Th
 | The tunnel address shows "not found" | A new address needs a few minutes; wait for "reachable now". |
 | Draft: "No free seat in a draft with this code" | The code is wrong, or the draft has already started (nobody can join a running draft). |
 | Draft replay says "DIFFERENT" | The log was made with another Forge version (packs and AI picks come from Forge's data and code). Replay with the Forge version of the draft. |
-| Card images missing (text cards only) | Is **Card images** in the header switched on, and `FT_IMAGES_ENABLED` not `false`? Can the gateway's machine reach `api.scryfall.com` (proxy, firewall)? Is `FT_IMAGE_CACHE_DIR` writable? The gateway log says "Card image … not available" with the reason; a failed image is retried after `FT_IMAGE_RETRY_SECONDS`. |
+| Card images missing (text cards only) | Is **Card images** in the settings switched on, and `FT_IMAGES_ENABLED` not `false`? Can the gateway's machine reach `api.scryfall.com` (proxy, firewall)? Is `FT_IMAGE_CACHE_DIR` writable? The gateway log says "Card image … not available" with the reason; a failed image is retried after `FT_IMAGE_RETRY_SECONDS`. |
 
 More environment problems with cause and workaround: `planning/learnings.md`.
 

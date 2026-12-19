@@ -242,6 +242,12 @@ button.mana-symbol { cursor: pointer; }
 .card__stats { position: absolute; right: 0.2rem; bottom: 8%; display: flex; gap: 0.2rem; pointer-events: none; }
 .card__stats .card__pt, .card__stats .card__loyalty { background: var(--color-card); color: var(--color-card-text); }
 .setting { display: flex; gap: 0.35rem; align-items: center; font-size: 0.85rem; cursor: pointer; }
+/* Settings popup (SettingsDialog.tsx) */
+.app-header__settings { padding: 0.15rem 0.8rem; font-size: 0.85rem; }
+.modal.settings { width: min(34rem, 92vw); }
+.settings__group { display: flex; flex-direction: column; gap: 0.6rem; }
+.settings__group .setting, .settings__group .lang { font-size: 0.95rem; }
+.settings__hint { margin: 0.1rem 0 0 1.4rem; font-size: 0.8rem; color: var(--color-text-muted); }
 /* Large preview on hover (CardImages.tsx) */
 .card-preview { position: fixed; z-index: 60; top: 50%; transform: translateY(-50%); width: min(20rem, 40vw); aspect-ratio: 63 / 88; pointer-events: none; border-radius: 0.9rem; overflow: hidden; box-shadow: 0 6px 24px var(--color-backdrop); background: var(--color-card-image-bg); }
 .card-preview--right { right: 1rem; }

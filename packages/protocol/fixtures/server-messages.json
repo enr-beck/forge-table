@@ -193,7 +193,8 @@
     "cancelEnabled": true,
     "focusOk": true,
     "autoPay": false,
-    "autoPass": false
+    "autoPass": false,
+    "autoEndMain": false
   },
   {
     "type": "selection",

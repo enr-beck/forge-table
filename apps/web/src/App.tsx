@@ -5,15 +5,17 @@ import { disconnectedOpponents, initialState, reducer, type ConnectionStatus } f
 import { cardIndex, seats } from "./game/display.ts";
 import { useGateway, type SocketFactory } from "./net/useGateway.ts";
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, writeStored } from "./net/storage.ts";
-import { LOCALES, type Locale } from "./i18n/index.ts";
+import type { Locale } from "./i18n/index.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
 import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
 import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
 import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
-import { CardImagesProvider, CardImagesToggle } from "./components/CardImages.tsx";
+import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
+import { SettingsDialog } from "./components/SettingsDialog.tsx";
+import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import { loadBackgroundsSetting, saveBackgroundsSetting } from "./game/backgrounds.ts";
 import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
 
@@ -64,6 +66,17 @@ function Shell({
     saveBackgroundsSetting(on);
     setBackgrounds(on);
   };
+  const [auto, setAuto] = useState(loadAutoSettings);
+  const changeAuto = (name: keyof AutoSettings, on: boolean) => {
+    saveAutoSetting(name, on);
+    setAuto((s) => ({ ...s, [name]: on }));
+  };
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // Nothing is passed behind the open popup; closing it starts the wait again.
+  const activeAuto = useMemo(
+    () => (settingsOpen ? { ...auto, autoPass: false, autoEndMain: false } : auto),
+    [auto, settingsOpen],
+  );
   const [confirmConcede, setConfirmConcede] = useState(false);
   // The start page's choice, kept until the seat is ours and the deck has been sent.
   const pending = useRef<StartRequest | null>(null);
@@ -161,6 +174,7 @@ function Shell({
         ))}
         <GameTable
           backgrounds={backgrounds}
+          auto={activeAuto}
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
@@ -217,21 +231,9 @@ function Shell({
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
-        <CardImagesToggle enabled={cardImages} onChange={onCardImages} />
-        <label className="setting" title={t("settings.backgroundsHint")}>
-          <input type="checkbox" checked={backgrounds} onChange={(e) => changeBackgrounds(e.target.checked)} />
-          <span>{t("settings.backgrounds")}</span>
-        </label>
-        <label className="lang">
-          <span className="lang__label">{t("lang.label")}</span>
-          <select value={locale} onChange={(e) => onLocale(e.target.value === "de" ? "de" : "en")}>
-            {LOCALES.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <button type="button" className="button app-header__settings" onClick={() => setSettingsOpen(true)}>
+          {t("settings.title")}
+        </button>
       </header>
 
       <Notices notices={state.notices} onDismiss={(id) => dispatch({ type: "dismissNotice", id })} />
@@ -259,6 +261,19 @@ function Shell({
         />
       )}
       {state.sessionLost && <SessionLostDialog reason={state.sessionLost} onBack={backToStart} />}
+      {settingsOpen && (
+        <SettingsDialog
+          auto={auto}
+          onAuto={changeAuto}
+          cardImages={cardImages}
+          onCardImages={onCardImages}
+          backgrounds={backgrounds}
+          onBackgrounds={changeBackgrounds}
+          locale={locale}
+          onLocale={onLocale}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
     </div>
   );
 }

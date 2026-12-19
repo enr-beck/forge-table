@@ -14,6 +14,7 @@ import { PhaseStopsPanel } from "./PhaseStopsPanel.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
 import { useAutoPass } from "./useAutoPass.ts";
+import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
 import { PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
 
 /**
@@ -27,6 +28,7 @@ export function GameTable({
   buttons,
   selection = null,
   backgrounds = true,
+  auto = AUTO_DEFAULTS,
   onAction,
   onConcede,
 }: {
@@ -36,6 +38,8 @@ export function GameTable({
   selection?: SelectionState | null;
   /** Setting "Backgrounds": landscapes in the players' deck colours. */
   backgrounds?: boolean;
+  /** What is clicked for the player (settings popup). */
+  auto?: AutoSettings;
   onAction: (action: ClientAction) => void;
   onConcede: () => void;
 }) {
@@ -50,7 +54,7 @@ export function GameTable({
   const pendingTarget = useRef<PendingTarget | null>(null);
   // Everything the player does goes through here: the next action ends the wait for a dropped target,
   // otherwise the next spell would take it (the dropped one may not have had a target at all).
-  const autoPass = useAutoPass(buttons, (action) => act(action));
+  const autoPass = useAutoPass(auto, buttons, `${game.turn}:${game.phase}`, (action) => act(action));
   const act = (action: ClientAction) => {
     pendingTarget.current = null;
     autoPass.noteAction(action);
@@ -97,7 +101,7 @@ export function GameTable({
     sendAction.current({ kind: "setPhaseStops", ownTurn: stops.ownTurn, opponentTurn: stops.opponentTurn });
   }, [stops]);
 
-  const autoPay = useAutoPay(buttons, act);
+  useAutoPay(auto.autoPay, buttons, act);
 
   return (
     <div className="table" ref={setTableElement}>
@@ -153,7 +157,7 @@ export function GameTable({
           yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
           onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
         />
-        <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} autoPay={autoPay} autoPass={autoPass} />
+        <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
       </aside>
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={game} />
     </div>

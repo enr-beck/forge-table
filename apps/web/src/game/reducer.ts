@@ -35,6 +35,8 @@ export interface ButtonsState {
   readonly autoPay: boolean;
   /** OK passes priority and Forge found nothing you could respond with; see useAutoPass. */
   readonly autoPass: boolean;
+  /** OK ends your main phase and Forge found nothing left to play; see useAutoPass. */
+  readonly autoEndMain: boolean;
 }
 
 /**
@@ -294,6 +296,7 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
           focusOk: message.focusOk,
           autoPay: message.autoPay,
           autoPass: message.autoPass,
+          autoEndMain: message.autoEndMain,
         },
       };
     case "selection":

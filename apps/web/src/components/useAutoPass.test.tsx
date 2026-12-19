@@ -6,7 +6,8 @@ import type { ButtonsState } from "../game/reducer.ts";
 import { fixtureState } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
-import { AUTO_PASS_DELAY_MS, AUTO_PASS_KEY } from "./useAutoPass.ts";
+import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
+import { AUTO_PASS_DELAY_MS } from "./useAutoPass.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -17,18 +18,25 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const canRespond: ButtonsState = { okLabel: "OK", cancelLabel: "Undo", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false };
+const canRespond: ButtonsState = { okLabel: "OK", cancelLabel: "Undo", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false };
 const cannotRespond: ButtonsState = { ...canRespond, autoPass: true };
 
-function setup() {
+const nothingToPlay: ButtonsState = { ...canRespond, autoEndMain: true };
+
+function setup(settings: Partial<AutoSettings> = {}) {
+  const auto = { ...AUTO_DEFAULTS, ...settings };
+  let game = fixtureState; // your own main phase 1
   const onAction = vi.fn<(a: ClientAction) => void>();
   const table = (buttons: ButtonsState) => (
-    <GameTable game={fixtureState} prompt={null} buttons={buttons} onAction={onAction} onConcede={() => {}} />
+    <GameTable game={game} auto={auto} prompt={null} buttons={buttons} onAction={onAction} onConcede={() => {}} />
   );
   const view = renderIn(table(canRespond));
   onAction.mockClear(); // the table sends the phase stops when it opens
   const show = (buttons: ButtonsState) => view.rerender(<LocaleProvider value="en">{table(buttons)}</LocaleProvider>);
-  return { onAction, show };
+  const setPhase = (phase: string) => {
+    game = { ...game, phase };
+  };
+  return { onAction, show, setPhase };
 }
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
@@ -75,12 +83,54 @@ describe("auto-pass when you cannot respond", () => {
     expect(onAction).toHaveBeenCalledTimes(3);
   });
 
-  it("off: you are asked; the browser remembers it", () => {
-    const { onAction, show } = setup();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Auto-pass when I can't respond" }));
-    expect(localStorage.getItem(AUTO_PASS_KEY)).toBe("off");
+  it("off: you are asked", () => {
+    const { onAction, show } = setup({ autoPass: false });
     show(cannotRespond);
     wait(AUTO_PASS_DELAY_MS * 2);
     expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("end the main phase when nothing is left to play", () => {
+  const ok = { kind: "ok" } as const;
+  const clickCard = () => fireEvent.click(screen.getByRole("button", { name: "Grizzly Bears" }));
+
+  it("off: the phase stays open", () => {
+    const { onAction, show } = setup({ autoEndMain: false });
+    clickCard();
+    show(nothingToPlay);
+    wait(AUTO_PASS_DELAY_MS * 2);
+    expect(onAction).not.toHaveBeenCalledWith(ok);
+  });
+
+  it("on (default): waits for your first card in the phase, then ends it after the delay", () => {
+    const { onAction, show } = setup();
+    show(nothingToPlay);
+    wait(AUTO_PASS_DELAY_MS * 2);
+    expect(onAction).not.toHaveBeenCalled();
+    clickCard();
+    show({ ...nothingToPlay });
+    wait(AUTO_PASS_DELAY_MS - 1);
+    expect(onAction).not.toHaveBeenCalledWith(ok);
+    wait(1);
+    expect(onAction).toHaveBeenLastCalledWith(ok);
+  });
+
+  it("a card played in main phase 1 does not end main phase 2", () => {
+    const { onAction, show, setPhase } = setup({ autoEndMain: true });
+    clickCard();
+    setPhase("MAIN2");
+    show(nothingToPlay);
+    wait(AUTO_PASS_DELAY_MS * 2);
+    expect(onAction).not.toHaveBeenCalledWith(ok);
+  });
+
+  it("after Undo it waits for you", () => {
+    const { onAction, show } = setup({ autoEndMain: true });
+    clickCard();
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    show(nothingToPlay);
+    wait(AUTO_PASS_DELAY_MS * 2);
+    expect(onAction).not.toHaveBeenCalledWith(ok);
   });
 });

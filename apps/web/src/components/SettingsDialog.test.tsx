@@ -1,0 +1,77 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ServerMessage } from "@forge-table/protocol";
+import { App } from "../App.tsx";
+import type { SocketLike } from "../net/useGateway.ts";
+import { AUTO_KEYS, loadAutoSettings } from "../game/autoSettings.ts";
+import { fixture } from "../test/fixtures.ts";
+import { AUTO_PASS_DELAY_MS } from "./useAutoPass.ts";
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  sessionStorage.clear();
+  vi.useRealTimers();
+});
+
+function setup() {
+  const sent: string[] = [];
+  const socket: SocketLike = {
+    readyState: 1, onopen: null, onclose: null, onerror: null, onmessage: null,
+    send: (data: string) => void sent.push(data),
+    close: () => {},
+  };
+  render(<App initialLocale="en" createSocket={() => socket} />);
+  const receive = (message: ServerMessage) =>
+    act(() => socket.onmessage?.(new MessageEvent("message", { data: JSON.stringify(message) })));
+  return { receive, oks: () => sent.filter((m) => m.includes('"kind":"ok"')).length };
+}
+const open = () => fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+const box = (name: RegExp) => screen.getByRole<HTMLInputElement>("checkbox", { name });
+
+describe("settings popup", () => {
+  it("opens from the header and closes with the button and Escape", () => {
+    setup();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    open();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("shows the defaults and remembers changes in the browser", () => {
+    setup();
+    open();
+    expect(box(/Auto mana usage/).checked).toBe(true);
+    expect(box(/can't respond/).checked).toBe(true);
+    expect(box(/End my main phase/).checked).toBe(true);
+    fireEvent.click(box(/End my main phase/));
+    fireEvent.click(box(/Auto mana usage/));
+    expect(localStorage.getItem(AUTO_KEYS.autoEndMain)).toBe("off");
+    expect(loadAutoSettings()).toEqual({ autoPay: false, autoPass: true, autoEndMain: false });
+  });
+
+  it("changes the language at once", () => {
+    setup();
+    open();
+    fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "de" } });
+    expect(screen.getByRole("dialog", { name: "Einstellungen" })).toBeDefined();
+  });
+
+  it("nothing is passed while it is open; closing it starts the wait again", () => {
+    const { receive, oks } = setup();
+    receive(fixture("state"));
+    receive({ ...fixture("buttons"), autoPass: true });
+    open();
+    act(() => vi.advanceTimersByTime(AUTO_PASS_DELAY_MS * 2));
+    expect(oks()).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    act(() => vi.advanceTimersByTime(AUTO_PASS_DELAY_MS));
+    expect(oks()).toBe(1);
+  });
+});
