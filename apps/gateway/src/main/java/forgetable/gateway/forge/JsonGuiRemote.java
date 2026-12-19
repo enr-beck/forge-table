@@ -1,16 +1,5 @@
 package forgetable.gateway.forge;
 
-import java.time.Duration;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.game.phase.PhaseHandler;
@@ -22,7 +11,6 @@ import forge.gamemodes.match.input.InputPassPriority;
 import forge.gamemodes.match.input.PaymentInfo;
 import forge.gamemodes.net.IRemote;
 import forge.gamemodes.net.ProtocolGuiGame;
-import forge.gamemodes.net.ProtocolMethod;
 import forge.gamemodes.net.event.GuiGameEvent;
 import forge.gamemodes.net.event.IdentifiableNetEvent;
 import forge.gamemodes.net.event.NetEvent;
@@ -30,6 +18,16 @@ import forge.player.PlayerControllerHuman;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.ServerMessage;
+import java.time.Duration;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Transport behind Forge's ProtocolGuiGame for one player. ProtocolGuiGame packs every IGuiGame
@@ -46,8 +44,7 @@ public final class JsonGuiRemote implements IRemote {
         void send(ServerMessage message);
     }
 
-    private record Pending(RequestMapper.Prepared prepared, CompletableFuture<Object> answer) {
-    }
+    private record Pending(RequestMapper.Prepared prepared, CompletableFuture<Object> answer) {}
 
     private final Outbox out;
     private final Duration replyTimeout;
@@ -55,9 +52,11 @@ public final class JsonGuiRemote implements IRemote {
     private final Map<Integer, Pending> pending = new ConcurrentHashMap<>();
     /** Questions that are over: answered, cancelled or timed out. */
     private final AtomicInteger finishedRequests = new AtomicInteger();
+
     private final AtomicBoolean gameOverSent = new AtomicBoolean();
     /** The game gameOverSent is about: the next game of a match (phase 012) comes with a new GameView. */
     private volatile GameView currentGame;
+
     private volatile boolean closed;
 
     private final ImageRegistry images;
@@ -103,17 +102,24 @@ public final class JsonGuiRemote implements IRemote {
             case showPromptMessage -> {
                 // (PlayerView player, String message, CardView card)
                 CardView card = (CardView) a[2];
-                out.send(new ServerMessage.Prompt(a[1] == null ? "" : a[1].toString(),
-                        card == null || !gui.mayView(card) ? null : card.getId()));
+                out.send(new ServerMessage.Prompt(
+                        a[1] == null ? "" : a[1].toString(), card == null || !gui.mayView(card) ? null : card.getId()));
             }
             case updateButtons ->
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
-                    out.send(new ServerMessage.Buttons((String) a[1], (String) a[2],
-                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5], isOwnManaCost(), nothingToRespond(), nothingToPlayInMain(),
-                            isQuestion()));
+                out.send(new ServerMessage.Buttons(
+                        (String) a[1],
+                        (String) a[2],
+                        (Boolean) a[3],
+                        (Boolean) a[4],
+                        (Boolean) a[5],
+                        isOwnManaCost(),
+                        nothingToRespond(),
+                        nothingToPlayInMain(),
+                        isQuestion()));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
-                    out.send(projector.selection((Selection) a[0]));
+                out.send(projector.selection((Selection) a[0]));
             case message -> out.send(new ServerMessage.Notice("info", (String) a[1], text(a[0])));
             case showErrorDialog -> out.send(new ServerMessage.Notice("error", (String) a[1], text(a[0])));
             case flashIncorrectAction -> out.send(new ServerMessage.Notice("warning", null, ""));
@@ -250,7 +256,8 @@ public final class JsonGuiRemote implements IRemote {
             out.send(gameOver(game));
         }
         for (Map.Entry<Integer, Pending> e : new TreeMap<>(pending).entrySet()) {
-            out.send(new ServerMessage.Request(e.getKey(), e.getValue().prepared().payload()));
+            out.send(new ServerMessage.Request(
+                    e.getKey(), e.getValue().prepared().payload()));
         }
     }
 

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
 
 class DeckTextTest {
@@ -22,11 +21,13 @@ class DeckTextTest {
                 3 Pyroblast
                 """;
         DeckText.Parsed p = DeckText.parse(text);
-        assertEquals(List.of(
-                new DeckText.Entry(4, "Lightning Bolt"),
-                new DeckText.Entry(2, "Goblin Guide"),
-                new DeckText.Entry(1, "Mountain"),
-                new DeckText.Entry(1, "Shock")), p.main());
+        assertEquals(
+                List.of(
+                        new DeckText.Entry(4, "Lightning Bolt"),
+                        new DeckText.Entry(2, "Goblin Guide"),
+                        new DeckText.Entry(1, "Mountain"),
+                        new DeckText.Entry(1, "Shock")),
+                p.main());
         assertEquals(List.of(new DeckText.Entry(3, "Pyroblast")), p.sideboard());
     }
 

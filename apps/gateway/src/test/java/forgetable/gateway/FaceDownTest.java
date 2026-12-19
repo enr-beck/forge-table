@@ -43,7 +43,8 @@ class FaceDownTest {
     void stop() throws Exception {
         // One message per line, like the vs-AI transcripts (see learnings: "Hanging gateway tests").
         for (TestClient bot : List.of(alex, sam)) {
-            Files.writeString(Path.of("target", "face-down-" + (bot == alex ? "alex" : "sam") + "-transcript.jsonl"),
+            Files.writeString(
+                    Path.of("target", "face-down-" + (bot == alex ? "alex" : "sam") + "-transcript.jsonl"),
                     List.copyOf(bot.received).stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
         }
         alex.close();
@@ -55,21 +56,35 @@ class FaceDownTest {
     @Test
     void faceDownCreatureCanBeTargeted() throws Exception {
         alex.preferredOption = "face down";
-        playUntilSamHolds("30 Mountain\n30 War Behemoth\n", "battlefield", text -> text.startsWith("Priority: Sam")
-                && text.contains("Stack: Empty") && handCard("Shock") != null && hasUntappedLand());
+        playUntilSamHolds(
+                "30 Mountain\n30 War Behemoth\n",
+                "battlefield",
+                text -> text.startsWith("Priority: Sam")
+                        && text.contains("Stack: Empty")
+                        && handCard("Shock") != null
+                        && hasUntappedLand());
         int creature = faceDownCard("battlefield").path("id").asInt();
         assertNotNamed("War Behemoth");
 
         click(handCard("Shock"));
-        waitFor(() -> last("selection").path("cardIds").toString().matches(".*\\b" + creature + "\\b.*"),
+        waitFor(
+                () -> last("selection").path("cardIds").toString().matches(".*\\b" + creature + "\\b.*"),
                 "Forge does not offer the face-down creature as a target");
         click(creature);
         waitFor(() -> last("buttons").path("okLabel").asText().equals("Auto"), "no payment after the target");
         sam.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
-        waitFor(() -> {
-            JsonNode target = last("state").path("state").path("stack").path(0).path("targets").path(0);
-            return "card".equals(target.path("kind").asText()) && target.path("id").asInt() == creature;
-        }, "Shock does not target the face-down creature");
+        waitFor(
+                () -> {
+                    JsonNode target = last("state")
+                            .path("state")
+                            .path("stack")
+                            .path(0)
+                            .path("targets")
+                            .path(0);
+                    return "card".equals(target.path("kind").asText())
+                            && target.path("id").asInt() == creature;
+                },
+                "Shock does not target the face-down creature");
         assertNoErrors();
     }
 

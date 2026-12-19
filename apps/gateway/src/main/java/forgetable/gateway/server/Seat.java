@@ -1,14 +1,5 @@
 package forgetable.gateway.server;
 
-import java.time.Duration;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledFuture;
-
 import forge.card.MagicColor;
 import forge.deck.Deck;
 import forge.game.GameView;
@@ -23,14 +14,22 @@ import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gui.FThreads;
 import forge.interfaces.IGameController;
 import forge.player.PlayerControllerHuman;
-import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.CardColors;
+import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.JsonGuiRemote;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ClientAction;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
+import java.time.Duration;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledFuture;
 
 /**
  * One place at a room's table: a human (with a browser connection that may come and go) or the AI.
@@ -217,7 +216,9 @@ final class Seat {
         }
         actions.submit(() -> {
             IGameController controller = gui.getGameController();
-            if (controller != null && gui.getGameView() != null && !gui.getGameView().isGameOver()) {
+            if (controller != null
+                    && gui.getGameView() != null
+                    && !gui.getGameView().isGameOver()) {
                 controller.concede();
             }
             room.cancelOpenRequests();
@@ -288,7 +289,8 @@ final class Seat {
      * Forge creates a new Input object for every prompt, so the object identifies the prompt.
      */
     private Input openPrompt() {
-        if (gui.getGameView() == null || gui.getGameView().isGameOver()
+        if (gui.getGameView() == null
+                || gui.getGameView().isGameOver()
                 || !(gui.getGameController() instanceof PlayerControllerHuman controller)) {
             return null;
         }
@@ -306,7 +308,7 @@ final class Seat {
             // Before parking, the game thread queued the prompt's display on the GUI thread
             // (InputProxy → invokeInEdtLater), and that display walks the game graph too.
             // An empty task on the GUI thread returns once everything queued before it is done.
-            FThreads.invokeInEdtAndWait(() -> { });
+            FThreads.invokeInEdtAndWait(() -> {});
             dispatch(action);
         };
         try {

@@ -7,5 +7,4 @@ import java.util.List;
  * scores = games won per player in seat order, over = the match is decided, winner = its winner (null while
  * not over, or when nobody won). Mirrors MatchInfo in messages.ts.
  */
-public record MatchInfo(int game, int bestOf, List<MatchScore> scores, boolean over, String winner) {
-}
+public record MatchInfo(int game, int bestOf, List<MatchScore> scores, boolean over, String winner) {}

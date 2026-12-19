@@ -1,14 +1,6 @@
 package forgetable.gateway.forge;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 import com.google.common.collect.Multiset;
-
 import forge.card.ColorSet;
 import forge.card.MagicColor;
 import forge.game.GameEntityView;
@@ -36,6 +28,12 @@ import forgetable.gateway.protocol.GameState;
 import forgetable.gateway.protocol.PlayerState;
 import forgetable.gateway.protocol.ServerMessage;
 import forgetable.gateway.protocol.StackItemState;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Turns Forge's live view objects into protocol records for ONE player.
@@ -173,9 +171,28 @@ public final class ViewProjector {
         Integer owner = id(c.getOwner());
         Integer controller = id(c.getController());
         if (!gui.mayView(c)) {
-            return new CardState(c.getId(), true, zone, owner, controller,
-                    null, null, null, null, null, null, null, null, null,
-                    c.isTapped(), c.isFaceDown(), false, false, 0, null, Map.of());
+            return new CardState(
+                    c.getId(),
+                    true,
+                    zone,
+                    owner,
+                    controller,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    c.isTapped(),
+                    c.isFaceDown(),
+                    false,
+                    false,
+                    0,
+                    null,
+                    Map.of());
         }
         noteColors(c);
         CardStateView s = c.getCurrentState();
@@ -223,7 +240,9 @@ public final class ViewProjector {
 
     private StackItemState stackItem(StackItemView item) {
         noteColors(item.getSourceCard());
-        return new StackItemState(item.getId(), item.getText(),
+        return new StackItemState(
+                item.getId(),
+                item.getText(),
                 item.getSourceCard() == null ? null : item.getSourceCard().getId(),
                 imageKey(item.getSourceCard()),
                 id(item.getActivatingPlayer()),
@@ -376,16 +395,21 @@ public final class ViewProjector {
     /** A choice option for any object Forge offers (cards, players, abilities, strings, ...). */
     public ChoiceOption option(Object o, String displayOverride) {
         if (o instanceof CardView c) {
-            String label = displayOverride != null ? displayOverride
+            String label = displayOverride != null
+                    ? displayOverride
                     : gui.mayView(c) ? c.getCurrentState().getName() : null;
             return new ChoiceOption(gui.mayView(c) ? label : null, EntityRef.card(c.getId()));
         }
         if (o instanceof PlayerView p) {
-            return new ChoiceOption(displayOverride != null ? displayOverride : p.getName(), EntityRef.player(p.getId()));
+            return new ChoiceOption(
+                    displayOverride != null ? displayOverride : p.getName(), EntityRef.player(p.getId()));
         }
         if (o instanceof SpellAbilityView sa) {
-            return new ChoiceOption(displayOverride != null ? displayOverride : sa.toString(),
-                    sa.getHostCard() == null ? null : EntityRef.card(sa.getHostCard().getId()));
+            return new ChoiceOption(
+                    displayOverride != null ? displayOverride : sa.toString(),
+                    sa.getHostCard() == null
+                            ? null
+                            : EntityRef.card(sa.getHostCard().getId()));
         }
         if (o instanceof GameEntityView e) {
             return new ChoiceOption(displayOverride != null ? displayOverride : e.getName(), null);
@@ -410,8 +434,15 @@ public final class ViewProjector {
         if (game == null) {
             return null;
         }
-        ZoneType[] zones = {ZoneType.Battlefield, ZoneType.Hand, ZoneType.Graveyard, ZoneType.Exile,
-                ZoneType.Command, ZoneType.Library, ZoneType.Flashback};
+        ZoneType[] zones = {
+            ZoneType.Battlefield,
+            ZoneType.Hand,
+            ZoneType.Graveyard,
+            ZoneType.Exile,
+            ZoneType.Command,
+            ZoneType.Library,
+            ZoneType.Flashback
+        };
         for (PlayerView p : game.getPlayers()) {
             for (ZoneType z : zones) {
                 Iterable<CardView> cards = p.getCards(z);
@@ -470,7 +501,8 @@ public final class ViewProjector {
             return "other";
         }
         return switch (z) {
-            case Battlefield, Hand, Graveyard, Exile, Command, Library, Stack -> z.name().toLowerCase(Locale.ROOT);
+            case Battlefield, Hand, Graveyard, Exile, Command, Library, Stack ->
+                z.name().toLowerCase(Locale.ROOT);
             default -> "other";
         };
     }

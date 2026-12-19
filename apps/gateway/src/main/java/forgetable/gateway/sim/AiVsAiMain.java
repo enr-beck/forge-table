@@ -1,16 +1,5 @@
 package forgetable.gateway.sim;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-
 import forge.deck.Deck;
 import forge.game.Game;
 import forge.game.GameEndReason;
@@ -26,6 +15,16 @@ import forgetable.gateway.Config;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.forge.GameSeed;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Phase 002 feasibility check: one constructed game, AI vs AI, no GUI.
@@ -36,8 +35,7 @@ import forgetable.gateway.forge.GameSeed;
  */
 public final class AiVsAiMain {
 
-    private AiVsAiMain() {
-    }
+    private AiVsAiMain() {}
 
     public static void main(String[] args) throws Exception {
         if (args.length != 2) {
@@ -92,8 +90,12 @@ public final class AiVsAiMain {
         if (outcome == null || outcome.isDraw()) {
             System.out.printf("RESULT: draw after %d ms%n", ms);
         } else {
-            System.out.printf("RESULT: %s won on turn %d (%s) after %d ms%n",
-                    outcome.getWinningLobbyPlayer().getName(), outcome.getLastTurnNumber(), outcome.getWinCondition(), ms);
+            System.out.printf(
+                    "RESULT: %s won on turn %d (%s) after %d ms%n",
+                    outcome.getWinningLobbyPlayer().getName(),
+                    outcome.getLastTurnNumber(),
+                    outcome.getWinCondition(),
+                    ms);
         }
         // Forge keeps some non-daemon threads alive; end the JVM explicitly.
         System.exit(exitCode);

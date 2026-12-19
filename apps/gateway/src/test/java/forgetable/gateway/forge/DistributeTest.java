@@ -30,7 +30,8 @@ class DistributeTest {
         targets.put("A", 5);
         targets.put("B", 5);
         RequestMapper mapper = new RequestMapper(new ViewProjector(null, null, ""));
-        return mapper.prepare(ProtocolMethod.assignGenericAmount, new Object[] {null, targets, 5, atLeastOne, "damage"});
+        return mapper.prepare(
+                ProtocolMethod.assignGenericAmount, new Object[] {null, targets, 5, atLeastOne, "damage"});
     }
 
     private static ReplyValue amounts(Integer... n) {

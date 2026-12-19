@@ -5,14 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-import java.util.concurrent.atomic.AtomicBoolean;
-
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-
 import forge.card.CardEdition;
 import forge.item.PaperCard;
 import forge.util.MyRandom;
@@ -22,6 +14,12 @@ import forgetable.gateway.protocol.DraftLog;
 import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftPick;
 import forgetable.gateway.protocol.ProtocolJson;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 /** Reproducibility of a Forge draft: same seed and human picks = same packs, AI picks and pools. No network. */
 class DraftEngineTest {
@@ -110,7 +108,9 @@ class DraftEngineTest {
         }
         assertEquals(fullA.picks(), fullB.picks());
         assertEquals(pools(fullA), pools(fullB));
-        assertEquals(fullA.aiDeck(3).getMain().toCardList("\n"), fullB.aiDeck(3).getMain().toCardList("\n"));
+        assertEquals(
+                fullA.aiDeck(3).getMain().toCardList("\n"),
+                fullB.aiDeck(3).getMain().toCardList("\n"));
     }
 
     @Test
@@ -167,20 +167,38 @@ class DraftEngineTest {
         DraftEngine e = new DraftEngine(set, 1L, seats(0, 1));
         int step = e.step();
         int size = e.pack(0).size();
-        assertEquals("bad_pick", assertThrows(DraftEngine.PickException.class, () -> e.pick(0, step, size)).code());
-        assertEquals("bad_pick", assertThrows(DraftEngine.PickException.class, () -> e.pick(0, step, -1)).code());
-        assertEquals("stale_pick", assertThrows(DraftEngine.PickException.class, () -> e.pick(0, step + 1, 0)).code());
-        assertEquals("bad_pick", assertThrows(DraftEngine.PickException.class, () -> e.pick(2, step, 0)).code(),
+        assertEquals(
+                "bad_pick",
+                assertThrows(DraftEngine.PickException.class, () -> e.pick(0, step, size))
+                        .code());
+        assertEquals(
+                "bad_pick",
+                assertThrows(DraftEngine.PickException.class, () -> e.pick(0, step, -1))
+                        .code());
+        assertEquals(
+                "stale_pick",
+                assertThrows(DraftEngine.PickException.class, () -> e.pick(0, step + 1, 0))
+                        .code());
+        assertEquals(
+                "bad_pick",
+                assertThrows(DraftEngine.PickException.class, () -> e.pick(2, step, 0))
+                        .code(),
                 "seat 2 is an AI seat");
         String card = e.pack(0).get(0).getName();
         e.pick(0, step, 0);
         assertEquals(List.of(card), e.pool(0).stream().map(PaperCard::getName).toList());
         assertTrue(e.pack(0).isEmpty(), "waiting for seat 1: no pack shown");
-        assertEquals("already_picked", assertThrows(DraftEngine.PickException.class, () -> e.pick(0, step, 0)).code());
+        assertEquals(
+                "already_picked",
+                assertThrows(DraftEngine.PickException.class, () -> e.pick(0, step, 0))
+                        .code());
         e.pick(1, step, 0);
         assertEquals(step + 1, e.step(), "both picked: packs passed");
         assertEquals(size - 1, e.pack(0).size());
-        assertEquals("stale_pick", assertThrows(DraftEngine.PickException.class, () -> e.pick(1, step, 0)).code());
+        assertEquals(
+                "stale_pick",
+                assertThrows(DraftEngine.PickException.class, () -> e.pick(1, step, 0))
+                        .code());
     }
 
     /** Other games draw from Forge's shared generator at the same time; the draft must not notice. */

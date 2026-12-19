@@ -1,19 +1,17 @@
 package forgetable.gateway.draft;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import forge.card.CardRules;
 import forge.item.PaperCard;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.DraftCard;
+import java.util.ArrayList;
+import java.util.List;
 
 /** PaperCard (a printing in a pack or pool) -> DraftCard for the browser. Only Forge's data, nothing derived. */
 public final class DraftCards {
 
-    private DraftCards() {
-    }
+    private DraftCards() {}
 
     /** images null = card images switched off. */
     public static DraftCard of(PaperCard card, ImageRegistry images) {
@@ -22,7 +20,9 @@ public final class DraftCards {
         boolean planeswalker = rules.getType().isPlaneswalker();
         return new DraftCard(
                 card.getName(),
-                rules.getManaCost() == null || rules.getManaCost().isNoCost() ? null : rules.getManaCost().toString(),
+                rules.getManaCost() == null || rules.getManaCost().isNoCost()
+                        ? null
+                        : rules.getManaCost().toString(),
                 rules.getType().toString(),
                 // Forge's card scripts write line breaks as the two characters backslash and n.
                 rules.getOracleText() == null ? "" : rules.getOracleText().replace("\\n", "\n"),

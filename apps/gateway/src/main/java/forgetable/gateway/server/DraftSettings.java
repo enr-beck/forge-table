@@ -9,7 +9,10 @@ import forgetable.gateway.Config;
 public record DraftSettings(String defaultSet, int defaultSeats, int pickTimerSeconds, int maxDrafts) {
 
     public static DraftSettings fromConfig() {
-        return new DraftSettings(Config.draftDefaultSet(), Config.draftDefaultSeats(), Config.draftPickTimerSeconds(),
+        return new DraftSettings(
+                Config.draftDefaultSet(),
+                Config.draftDefaultSeats(),
+                Config.draftPickTimerSeconds(),
                 Config.maxDrafts());
     }
 }

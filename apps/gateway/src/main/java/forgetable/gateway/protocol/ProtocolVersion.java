@@ -8,6 +8,5 @@ public final class ProtocolVersion {
 
     public static final int VALUE = 15;
 
-    private ProtocolVersion() {
-    }
+    private ProtocolVersion() {}
 }

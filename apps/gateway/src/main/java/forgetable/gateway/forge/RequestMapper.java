@@ -1,5 +1,15 @@
 package forgetable.gateway.forge;
 
+import forge.deck.CardPool;
+import forge.game.GameEntityView;
+import forge.game.card.CardView;
+import forge.gamemodes.net.ProtocolMethod;
+import forge.gui.interfaces.IGuiGame;
+import forge.item.PaperCard;
+import forgetable.gateway.draft.DraftCards;
+import forgetable.gateway.protocol.ChoiceOption;
+import forgetable.gateway.protocol.ReplyValue;
+import forgetable.gateway.protocol.RequestPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -8,17 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
-
-import forge.game.GameEntityView;
-import forge.game.card.CardView;
-import forge.deck.CardPool;
-import forge.gamemodes.net.ProtocolMethod;
-import forge.gui.interfaces.IGuiGame;
-import forge.item.PaperCard;
-import forgetable.gateway.draft.DraftCards;
-import forgetable.gateway.protocol.ChoiceOption;
-import forgetable.gateway.protocol.ReplyValue;
-import forgetable.gateway.protocol.RequestPayload;
 
 /**
  * Translates Forge's blocking GUI calls (those that wait for an answer) into protocol
@@ -36,8 +35,7 @@ final class RequestMapper {
      * @param convert  reply -> Java object for Forge; throws IllegalArgumentException for an invalid reply
      * @param fallback answer used when the player does not reply in time or disconnects
      */
-    record Prepared(RequestPayload payload, Function<ReplyValue, Object> convert, Object fallback) {
-    }
+    record Prepared(RequestPayload payload, Function<ReplyValue, Object> convert, Object fallback) {}
 
     private final ViewProjector projector;
 
@@ -57,7 +55,8 @@ final class RequestMapper {
                 CardView card = (CardView) a[0];
                 List<String> labels = (List<String>) a[3];
                 boolean defaultYes = (Boolean) a[2];
-                return confirm(null, (String) a[1], card == null ? List.of() : List.of(card.getId()), labels, defaultYes);
+                return confirm(
+                        null, (String) a[1], card == null ? List.of() : List.of(card.getId()), labels, defaultYes);
             }
             case showConfirmDialog: {
                 // (String message, String title, String yes, String no, boolean defaultYes)
@@ -104,13 +103,19 @@ final class RequestMapper {
                 // (String title, List<GameEntityView> options, DelayedReveal reveal, boolean optional)
                 List<Object> options = (List<Object>) a[1];
                 boolean optional = (Boolean) a[3];
-                return choose(null, text(a[0]), optional ? 0 : 1, 1, options, null,
+                return choose(
+                        null,
+                        text(a[0]),
+                        optional ? 0 : 1,
+                        1,
+                        options,
+                        null,
                         picked -> picked.isEmpty() ? null : picked.get(0));
             }
             case chooseEntitiesForEffect: {
                 // (String title, List<GameEntityView> options, int min, int max, DelayedReveal reveal)
-                return choose(null, text(a[0]), (Integer) a[2], (Integer) a[3], (List<Object>) a[1], null,
-                        picked -> picked);
+                return choose(
+                        null, text(a[0]), (Integer) a[2], (Integer) a[3], (List<Object>) a[1], null, picked -> picked);
             }
             case getAbilityToPlay: {
                 // (CardView hostCard, List<SpellAbilityView> abilities, ITriggerEvent event)
@@ -120,8 +125,15 @@ final class RequestMapper {
                 CardView host = (CardView) a[0];
                 String name = host == null ? "" : projector.option(host, null).label();
                 // sourceId lets the client show the options next to the card (only if the player may see it)
-                return choose(null, name == null ? "" : name, 0, 1, (List<Object>) a[1], null,
-                        picked -> picked.isEmpty() ? null : picked.get(0), projector.visibleCardId(host));
+                return choose(
+                        null,
+                        name == null ? "" : name,
+                        0,
+                        1,
+                        (List<Object>) a[1],
+                        null,
+                        picked -> picked.isEmpty() ? null : picked.get(0),
+                        projector.visibleCardId(host));
             }
             case order: {
                 // (String title, String top, int remainingMin, int remainingMax, List source, List dest,
@@ -132,7 +144,12 @@ final class RequestMapper {
                 }
                 int min = Math.max(0, items.size() - (Integer) a[3]);
                 int max = Math.max(min, items.size() - (Integer) a[2]);
-                return order((String) a[0], text(a[1]), min, max, items,
+                return order(
+                        (String) a[0],
+                        text(a[1]),
+                        min,
+                        max,
+                        items,
                         ordered -> new IGuiGame.OrderResult<>(ordered, false));
             }
             case manipulateCardList: {
@@ -185,7 +202,10 @@ final class RequestMapper {
                 List<PaperCard> all = new ArrayList<>(main);
                 all.addAll(side);
                 return new Prepared(
-                        new RequestPayload.Sideboard(null, text(a[2]), DraftCards.of(main, projector.images()),
+                        new RequestPayload.Sideboard(
+                                null,
+                                text(a[2]),
+                                DraftCards.of(main, projector.images()),
                                 DraftCards.of(side, projector.images())),
                         reply -> {
                             List<PaperCard> newMain = new ArrayList<>();
@@ -219,7 +239,8 @@ final class RequestMapper {
 
     // ------------------------------------------------------------------ builders
 
-    private Prepared confirm(String title, String text, List<Integer> cardIds, List<String> labels, boolean defaultYes) {
+    private Prepared confirm(
+            String title, String text, List<Integer> cardIds, List<String> labels, boolean defaultYes) {
         String yes = labels != null && labels.size() > 0 ? labels.get(0) : null;
         String no = labels != null && labels.size() > 1 ? labels.get(1) : null;
         return new Prepared(
@@ -228,14 +249,26 @@ final class RequestMapper {
                 defaultYes);
     }
 
-    private Prepared choose(String title, String text, int min, int max, List<Object> choices,
-                            Function<Object, String> display, Function<List<Object>, Object> result) {
+    private Prepared choose(
+            String title,
+            String text,
+            int min,
+            int max,
+            List<Object> choices,
+            Function<Object, String> display,
+            Function<List<Object>, Object> result) {
         return choose(title, text, min, max, choices, display, result, null);
     }
 
-    private Prepared choose(String title, String text, int min, int max, List<Object> choices,
-                            Function<Object, String> display, Function<List<Object>, Object> result,
-                            Integer sourceId) {
+    private Prepared choose(
+            String title,
+            String text,
+            int min,
+            int max,
+            List<Object> choices,
+            Function<Object, String> display,
+            Function<List<Object>, Object> result,
+            Integer sourceId) {
         List<ChoiceOption> options = new ArrayList<>();
         for (Object o : choices) {
             options.add(projector.option(o, display == null ? null : display.apply(o)));
@@ -252,8 +285,8 @@ final class RequestMapper {
                 null);
     }
 
-    private Prepared order(String title, String text, int min, int max, List<Object> items,
-                           Function<List<Object>, Object> result) {
+    private Prepared order(
+            String title, String text, int min, int max, List<Object> items, Function<List<Object>, Object> result) {
         List<ChoiceOption> options = new ArrayList<>();
         for (Object o : items) {
             options.add(projector.option(o, null));
@@ -271,14 +304,20 @@ final class RequestMapper {
     }
 
     /** least = smallest amount Forge accepts per target; Forge leaves checking it to the dialog. */
-    private Prepared distribute(CardView source, int total, boolean maySkip, int least, List<Object> targets,
-                                Function<List<Integer>, Object> result) {
+    private Prepared distribute(
+            CardView source,
+            int total,
+            boolean maySkip,
+            int least,
+            List<Object> targets,
+            Function<List<Integer>, Object> result) {
         List<ChoiceOption> options = new ArrayList<>();
         for (Object o : targets) {
             options.add(projector.option(o, null));
         }
         return new Prepared(
-                new RequestPayload.Distribute(null, "", source == null ? null : source.getId(), total, maySkip, options),
+                new RequestPayload.Distribute(
+                        null, "", source == null ? null : source.getId(), total, maySkip, options),
                 reply -> {
                     List<Integer> amounts = as(reply, ReplyValue.Amounts.class).amounts();
                     if (amounts == null) {
@@ -288,7 +327,8 @@ final class RequestMapper {
                         return null;
                     }
                     if (amounts.size() != targets.size()) {
-                        throw new IllegalArgumentException("Expected " + targets.size() + " amounts, got " + amounts.size());
+                        throw new IllegalArgumentException(
+                                "Expected " + targets.size() + " amounts, got " + amounts.size());
                     }
                     int sum = 0;
                     for (Integer n : amounts) {
@@ -323,8 +363,9 @@ final class RequestMapper {
 
     private static <T extends ReplyValue> T as(ReplyValue reply, Class<T> type) {
         if (!type.isInstance(reply)) {
-            throw new IllegalArgumentException("Expected reply kind " + type.getSimpleName().toLowerCase()
-                    + ", got " + (reply == null ? "null" : reply.getClass().getSimpleName().toLowerCase()));
+            throw new IllegalArgumentException("Expected reply kind "
+                    + type.getSimpleName().toLowerCase() + ", got "
+                    + (reply == null ? "null" : reply.getClass().getSimpleName().toLowerCase()));
         }
         return type.cast(reply);
     }

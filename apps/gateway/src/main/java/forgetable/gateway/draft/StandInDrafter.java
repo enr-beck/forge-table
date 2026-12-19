@@ -1,13 +1,12 @@
 package forgetable.gateway.draft;
 
-import java.util.List;
-
 import forge.deck.Deck;
 import forge.deck.DeckSection;
 import forge.gamemodes.limited.BoosterDraft;
 import forge.gamemodes.limited.DraftPack;
 import forge.gamemodes.limited.LimitedPlayerAI;
 import forge.item.PaperCard;
+import java.util.List;
 
 /**
  * Forge's AI drafter picking for a human seat (pick timer ran out, or the seat was handed to the AI).

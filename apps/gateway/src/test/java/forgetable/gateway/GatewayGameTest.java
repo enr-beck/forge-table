@@ -4,14 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import forgetable.gateway.protocol.ProtocolVersion;
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import forgetable.gateway.protocol.ProtocolVersion;
 
 /** One human (a passive bot) vs the AI in a room, driven only through the JSON protocol. */
 @ExtendWith(TestSeed.class)
@@ -21,10 +18,13 @@ class GatewayGameTest {
     void wholeGameRunsThroughTheProtocol() throws Exception {
         GameHarness.Transcript t = GameHarness.playVsAi();
 
-        assertTrue(t.finished(), "game did not end within " + GameHarness.timeout()
-                + "; last messages: " + tail(t.received()));
+        assertTrue(
+                t.finished(),
+                "game did not end within " + GameHarness.timeout() + "; last messages: " + tail(t.received()));
         assertEquals("welcome", t.received().get(0).path("type").asText());
-        assertEquals(ProtocolVersion.VALUE, t.received().get(0).path("protocolVersion").asInt());
+        assertEquals(
+                ProtocolVersion.VALUE,
+                t.received().get(0).path("protocolVersion").asInt());
 
         assertFalse(t.ofType("state").isEmpty(), "no state received");
         assertFalse(t.ofType("buttons").isEmpty(), "no buttons received");
@@ -33,7 +33,8 @@ class GatewayGameTest {
 
         List<JsonNode> over = t.ofType("gameOver");
         assertEquals(1, over.size(), "expected exactly one gameOver");
-        String aiName = t.ofType("room").get(0).path("seats").path(1).path("name").asText();
+        String aiName =
+                t.ofType("room").get(0).path("seats").path(1).path("name").asText();
         assertEquals(aiName, over.get(0).path("winner").asText(), "a bot that never plays should lose");
 
         List<JsonNode> states = t.ofType("state");

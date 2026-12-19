@@ -10,8 +10,7 @@ import java.util.Properties;
  */
 public final class GatewayVersion {
 
-    private GatewayVersion() {
-    }
+    private GatewayVersion() {}
 
     /** e.g. "0.1.0"; "dev" if the file is missing (e.g. classes compiled outside Maven). */
     public static String value() {

@@ -10,12 +10,13 @@ import java.util.List;
  */
 public final class Config {
 
-    private Config() {
-    }
+    private Config() {}
 
     /** Forge's forge-gui directory (contains res/). Relative paths resolve against the working directory. */
     public static Path forgeAssetsDir() {
-        return Path.of(env("FT_FORGE_ASSETS_DIR", "../../vendor/forge/forge-gui")).toAbsolutePath().normalize();
+        return Path.of(env("FT_FORGE_ASSETS_DIR", "../../vendor/forge/forge-gui"))
+                .toAbsolutePath()
+                .normalize();
     }
 
     /** Hard limit for one simulated game before it is called a draw. */
@@ -35,7 +36,8 @@ public final class Config {
     /** Browser origins allowed to open a WebSocket (comma-separated). */
     public static List<String> allowedOrigins() {
         List<String> out = new ArrayList<>();
-        for (String s : env("FT_ALLOWED_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173").split(",")) {
+        for (String s : env("FT_ALLOWED_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173")
+                .split(",")) {
             if (!s.isBlank()) {
                 out.add(s.trim());
             }
@@ -55,7 +57,9 @@ public final class Config {
 
     /** Deck for the AI when the client sends none. */
     public static Path aiDeckPath() {
-        return Path.of(env("FT_AI_DECK", "../../decks/green-stompy.txt")).toAbsolutePath().normalize();
+        return Path.of(env("FT_AI_DECK", "../../decks/green-stompy.txt"))
+                .toAbsolutePath()
+                .normalize();
     }
 
     /**
@@ -149,7 +153,8 @@ public final class Config {
     public static int draftDefaultSeats() {
         int value = intEnv("FT_DRAFT_DEFAULT_SEATS", 8);
         if (value < 2 || value > 8) {
-            throw new IllegalArgumentException("Environment variable FT_DRAFT_DEFAULT_SEATS must be 2 to 8, got: " + value);
+            throw new IllegalArgumentException(
+                    "Environment variable FT_DRAFT_DEFAULT_SEATS must be 2 to 8, got: " + value);
         }
         return value;
     }
@@ -158,7 +163,8 @@ public final class Config {
     public static int draftPickTimerSeconds() {
         int value = intEnv("FT_DRAFT_PICK_TIMER_SECONDS", 0);
         if (value < 0) {
-            throw new IllegalArgumentException("Environment variable FT_DRAFT_PICK_TIMER_SECONDS must be 0 or more, got: " + value);
+            throw new IllegalArgumentException(
+                    "Environment variable FT_DRAFT_PICK_TIMER_SECONDS must be 0 or more, got: " + value);
         }
         return value;
     }
@@ -205,7 +211,8 @@ public final class Config {
         try {
             return Integer.parseInt(value);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Environment variable " + name + " must be an integer, got: " + value, e);
+            throw new IllegalArgumentException(
+                    "Environment variable " + name + " must be an integer, got: " + value, e);
         }
     }
 

@@ -1,9 +1,8 @@
 package forgetable.gateway;
 
+import forgetable.gateway.forge.GameSeed;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.TestWatcher;
-
-import forgetable.gateway.forge.GameSeed;
 
 /**
  * The seed of this test run. GameHarness.startServer applies it before every game, so a single test can be
@@ -36,7 +35,11 @@ final class TestSeed implements TestWatcher {
 
     @Override
     public void testFailed(ExtensionContext context, Throwable cause) {
-        System.err.printf("FAILED with seed %d. Repeat: mvn -q test -Dtest=%s#%s -Dtest.seed=%d%n", VALUE,
-                context.getRequiredTestClass().getSimpleName(), context.getRequiredTestMethod().getName(), VALUE);
+        System.err.printf(
+                "FAILED with seed %d. Repeat: mvn -q test -Dtest=%s#%s -Dtest.seed=%d%n",
+                VALUE,
+                context.getRequiredTestClass().getSimpleName(),
+                context.getRequiredTestMethod().getName(),
+                VALUE);
     }
 }

@@ -1,12 +1,11 @@
 package forgetable.gateway.draft;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-
 import forge.card.CardEdition;
 import forge.model.FModel;
 import forgetable.gateway.protocol.DraftSet;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * The sets offered for a draft, straight from Forge's edition data: core sets and expansions for
@@ -16,8 +15,7 @@ import forgetable.gateway.protocol.DraftSet;
  */
 public final class DraftSets {
 
-    private DraftSets() {
-    }
+    private DraftSets() {}
 
     private static List<DraftSet> cached;
 

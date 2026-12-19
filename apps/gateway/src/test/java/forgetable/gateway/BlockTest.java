@@ -31,7 +31,8 @@ class BlockTest {
         TestClient defender = TestClient.connect(port);
         try {
             attacker.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null);
-            String code = attacker.await("joined", m -> true, SHORT).path("roomCode").asText();
+            String code =
+                    attacker.await("joined", m -> true, SHORT).path("roomCode").asText();
             defender.msg("type", "joinRoom", "code", code, "playerName", "Sam");
             defender.await("joined", m -> true, SHORT);
             Predicate<String> blockPrompt = text -> text.startsWith("Select creatures to block");
@@ -51,7 +52,11 @@ class BlockTest {
             Thread.sleep(300); // the selection and state that belong to the prompt
 
             List<JsonNode> selections = defender.ofType("selection");
-            int blocker = selections.get(selections.size() - 1).path("actionableIds").path(0).asInt();
+            int blocker = selections
+                    .get(selections.size() - 1)
+                    .path("actionableIds")
+                    .path(0)
+                    .asInt();
 
             click(defender, blocker);
             awaitBlocks(defender, blocker, true, "the click did not show up as a block");

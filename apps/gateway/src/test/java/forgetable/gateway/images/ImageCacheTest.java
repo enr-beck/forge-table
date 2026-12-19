@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -72,7 +71,8 @@ class ImageCacheTest {
         String id = registry.idFor(KEY);
         cache(60_000).get(id);
         // New registry = gateway restarted, nobody has handed out the id yet: still served from disk.
-        ImageCache afterRestart = new ImageCache(dir, new ImageRegistry(k -> null), new MinIntervalLimiter(0), fake, 60_000);
+        ImageCache afterRestart =
+                new ImageCache(dir, new ImageRegistry(k -> null), new MinIntervalLimiter(0), fake, 60_000);
         assertNotNull(afterRestart.get(id));
         assertEquals(1, fake.urls.size());
     }
@@ -87,8 +87,15 @@ class ImageCacheTest {
     void unknownAndMaliciousIdsNeverDownload() throws Exception {
         ImageCache cache = cache(60_000);
         Files.writeString(dir.getParent().resolve("secret.img"), "secret");
-        for (String bad : new String[] {null, "", "../secret", "..%2Fsecret", "x".repeat(32),
-                ImageRegistry.idOf("c:Never handed out|M10|1"), "https://example.org/evil.jpg"}) {
+        for (String bad : new String[] {
+            null,
+            "",
+            "../secret",
+            "..%2Fsecret",
+            "x".repeat(32),
+            ImageRegistry.idOf("c:Never handed out|M10|1"),
+            "https://example.org/evil.jpg"
+        }) {
             assertNull(cache.get(bad), String.valueOf(bad));
         }
         assertTrue(fake.urls.isEmpty(), "nothing may be fetched: " + fake.urls);
@@ -145,8 +152,13 @@ class ImageCacheTest {
     @Test
     void scryfallDownloaderRefusesOtherHosts() {
         ScryfallDownloader downloader = new ScryfallDownloader(1, 1000, "test");
-        for (String url : new String[] {"https://example.org/x.jpg", "http://api.scryfall.com/cards/x", "file:///etc/passwd",
-                "https://api.scryfall.com.evil.org/x", null}) {
+        for (String url : new String[] {
+            "https://example.org/x.jpg",
+            "http://api.scryfall.com/cards/x",
+            "file:///etc/passwd",
+            "https://api.scryfall.com.evil.org/x",
+            null
+        }) {
             try {
                 downloader.download(url);
                 throw new AssertionError("accepted " + url);

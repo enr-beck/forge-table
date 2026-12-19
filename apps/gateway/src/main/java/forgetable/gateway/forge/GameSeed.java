@@ -1,9 +1,8 @@
 package forgetable.gateway.forge;
 
+import forge.util.MyRandom;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
-
-import forge.util.MyRandom;
 
 /**
  * Seed for Forge's random numbers (shuffling, coin flips, AI choices), to repeat a game's starting point.
@@ -12,8 +11,7 @@ import forge.util.MyRandom;
  */
 public final class GameSeed {
 
-    private GameSeed() {
-    }
+    private GameSeed() {}
 
     /** The seed given as a system property (-Dname=123), or a random one if it is missing or empty. */
     public static long fromProperty(String name) {

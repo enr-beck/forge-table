@@ -1,5 +1,11 @@
 package forgetable.gateway.server;
 
+import forge.card.CardEdition;
+import forge.deck.Deck;
+import forge.game.GameType;
+import forgetable.gateway.deck.ForgeDecks;
+import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.images.ImageRegistry;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -15,13 +21,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import forge.card.CardEdition;
-import forge.deck.Deck;
-import forge.game.GameType;
-import forgetable.gateway.draft.DraftSets;
-import forgetable.gateway.deck.ForgeDecks;
-import forgetable.gateway.images.ImageRegistry;
-
 /**
  * All rooms of this gateway: invite codes, session tokens, limits, cleanup.
  *
@@ -32,15 +31,14 @@ public final class RoomRegistry {
 
     /** Invite code alphabet without look-alikes (no 0/O, 1/I/L). */
     private static final String CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
     private static final int CODE_LENGTH = 6;
 
     /** Result of creating or joining a room: the seat and the plain token for the browser. */
-    record Membership(Room room, Seat seat, String token) {
-    }
+    record Membership(Room room, Seat seat, String token) {}
 
     /** Result of creating, joining or resuming a draft. */
-    record DraftMembership(DraftPod pod, DraftSeat seat, String token) {
-    }
+    record DraftMembership(DraftPod pod, DraftSeat seat, String token) {}
 
     private final GatewaySettings settings;
     private final SecureRandom random = new SecureRandom();
@@ -134,8 +132,16 @@ public final class RoomRegistry {
      * decks and start at once. b null = player a against the AI drafter named nameB with Forge's deck.
      * Phase 012: Forge's limited game type, games per match, and the pod's listener for the result.
      */
-    void startDraftMatch(Session a, String nameA, Deck deckA, Session b, String nameB, Deck deckB,
-            GameType type, int bestOf, Room.ResultListener listener) {
+    void startDraftMatch(
+            Session a,
+            String nameA,
+            Deck deckA,
+            Session b,
+            String nameB,
+            Deck deckB,
+            GameType type,
+            int bestOf,
+            Room.ResultListener listener) {
         if (a == null) {
             throw new RoomException("not_connected", "The player is not connected.");
         }
@@ -164,8 +170,8 @@ public final class RoomRegistry {
 
     // ------------------------------------------------------------------ drafts (phase 010)
 
-    DraftMembership createDraft(String playerName, String format, Integer bestOf, String setCode, String seedText,
-            Integer seats) {
+    DraftMembership createDraft(
+            String playerName, String format, Integer bestOf, String setCode, String seedText, Integer seats) {
         String set = setCode == null || setCode.isBlank() ? draftSettings.defaultSet() : setCode;
         CardEdition edition = DraftSets.find(set);
         if (edition == null) {
@@ -183,7 +189,18 @@ public final class RoomRegistry {
             if (drafts.size() >= draftSettings.maxDrafts()) {
                 throw new RoomException("too_many_drafts", "The gateway has no draft left. Try again later.");
             }
-            pod = new DraftPod(freeCode(), podFormat, games, edition, seed, seatCount, settings, draftSettings, timers, images, this);
+            pod = new DraftPod(
+                    freeCode(),
+                    podFormat,
+                    games,
+                    edition,
+                    seed,
+                    seatCount,
+                    settings,
+                    draftSettings,
+                    timers,
+                    images,
+                    this);
             drafts.put(pod.code, pod);
         }
         return takeDraftSeat(pod, playerName);

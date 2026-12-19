@@ -6,17 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.concurrent.CopyOnWriteArrayList;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-
 import forge.card.mana.ManaCostShard;
 import forge.item.PaperCard;
 import forgetable.gateway.Config;
@@ -27,9 +16,18 @@ import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.DraftCard;
 import forgetable.gateway.protocol.DraftSeatState;
 import forgetable.gateway.protocol.MatchResult;
-import forgetable.gateway.protocol.Standing;
 import forgetable.gateway.protocol.ProtocolJson;
 import forgetable.gateway.protocol.ServerMessage;
+import forgetable.gateway.protocol.Standing;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 /**
  * Draft pods driven through Sessions with a fake transport (no WebSocket): lobby, hidden information,
@@ -93,9 +91,21 @@ class DraftPodTest {
     }
 
     private RoomRegistry registry(int pickTimerSeconds) {
-        settings = new GatewaySettings(List.of(), 65536, 1000, 1000, 45, 900, 120, 20, 1800, 300,
-                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(), Path.of("no-web-dir"));
-        registry = new RoomRegistry(settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4));
+        settings = new GatewaySettings(
+                List.of(),
+                65536,
+                1000,
+                1000,
+                45,
+                900,
+                120,
+                20,
+                1800,
+                300,
+                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                Path.of("no-web-dir"));
+        registry =
+                new RoomRegistry(settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4));
         return registry;
     }
 
@@ -116,7 +126,8 @@ class DraftPodTest {
     }
 
     private static List<String> names(DraftEngine e, int seat, boolean pack) {
-        return (pack ? e.pack(seat) : e.pool(seat)).stream().map(PaperCard::getName).toList();
+        return (pack ? e.pack(seat) : e.pool(seat))
+                .stream().map(PaperCard::getName).toList();
     }
 
     private DraftPod pod(Player p) {
@@ -186,15 +197,23 @@ class DraftPodTest {
         DraftPod pod = pod(alex);
         DraftEngine engine = pod.engine();
         for (int i = 0; i < 5; i++) {
-            assertEquals(names(engine, 0, true), names(alex.browser.last(ServerMessage.DraftPack.class).cards()));
-            assertEquals(names(engine, 1, true), names(sam.browser.last(ServerMessage.DraftPack.class).cards()));
+            assertEquals(
+                    names(engine, 0, true),
+                    names(alex.browser.last(ServerMessage.DraftPack.class).cards()));
+            assertEquals(
+                    names(engine, 1, true),
+                    names(sam.browser.last(ServerMessage.DraftPack.class).cards()));
             int step = engine.step();
             alex.send(new ClientMessage.DraftPickMessage(step, 0));
             assertTrue(alex.browser.last(ServerMessage.DraftPack.class).cards().isEmpty(), "waiting for Sam");
             sam.send(new ClientMessage.DraftPickMessage(step, 1));
         }
-        assertEquals(names(engine, 0, false), names(alex.browser.last(ServerMessage.DraftPool.class).cards()));
-        assertEquals(names(engine, 1, false), names(sam.browser.last(ServerMessage.DraftPool.class).cards()));
+        assertEquals(
+                names(engine, 0, false),
+                names(alex.browser.last(ServerMessage.DraftPool.class).cards()));
+        assertEquals(
+                names(engine, 1, false),
+                names(sam.browser.last(ServerMessage.DraftPool.class).cards()));
         // Nothing Sam ever received names a card that only Alex has seen.
         Set<String> samSaw = new HashSet<>();
         for (ServerMessage.DraftPack m : sam.browser.all(ServerMessage.DraftPack.class)) {
@@ -258,7 +277,8 @@ class DraftPodTest {
         Player sam2 = connect();
         sam2.send(new ClientMessage.ResumeDraft(samToken));
         assertEquals(1, sam2.browser.last(ServerMessage.DraftJoined.class).seat());
-        assertEquals(samPool, names(sam2.browser.last(ServerMessage.DraftPool.class).cards()));
+        assertEquals(
+                samPool, names(sam2.browser.last(ServerMessage.DraftPool.class).cards()));
         assertEquals(step, sam2.browser.last(ServerMessage.DraftPack.class).step());
         sam2.send(new ClientMessage.DraftPickMessage(step, 0));
         assertEquals(step + 1, engine.step());
@@ -342,11 +362,13 @@ class DraftPodTest {
         }
         // Forge's land suggestion fills the deck up to 40, with lands only for colours in the mana costs.
         alex.send(new ClientMessage.SuggestLands(main));
-        List<Integer> lands = alex.browser.last(ServerMessage.SuggestedLands.class).lands();
+        List<Integer> lands =
+                alex.browser.last(ServerMessage.SuggestedLands.class).lands();
         assertEquals(5, lands.size());
         assertTrue(lands.stream().mapToInt(Integer::intValue).sum() >= 17, "fills up to 40: " + lands);
-        ManaCostShard[] colors = {ManaCostShard.WHITE, ManaCostShard.BLUE, ManaCostShard.BLACK, ManaCostShard.RED,
-                ManaCostShard.GREEN};
+        ManaCostShard[] colors = {
+            ManaCostShard.WHITE, ManaCostShard.BLUE, ManaCostShard.BLACK, ManaCostShard.RED, ManaCostShard.GREEN
+        };
         for (int c = 0; c < colors.length; c++) {
             int symbols = 0;
             for (int i : main) {
@@ -369,7 +391,8 @@ class DraftPodTest {
         // Two people: the match starts only when both chose each other.
         sam.send(new ClientMessage.SubmitDraftDeck(main, List.of(3, 3, 3, 4, 4)));
         alex.send(new ClientMessage.ChooseOpponent(1));
-        assertEquals(1, alex.browser.last(ServerMessage.Draft.class).seats().get(0).opponent());
+        assertEquals(
+                1, alex.browser.last(ServerMessage.Draft.class).seats().get(0).opponent());
         assertNull(alex.browser.last(ServerMessage.Joined.class));
         alex.send(new ClientMessage.ChooseOpponent(null));
         assertNull(alex.browser.last(ServerMessage.Draft.class).seats().get(0).opponent());
@@ -393,7 +416,8 @@ class DraftPodTest {
         b.send(new ClientMessage.CreateDraft("B", null, null, null, "c0ffee", 3));
         a.send(new ClientMessage.StartDraft());
         b.send(new ClientMessage.StartDraft());
-        assertEquals(names(a.browser.last(ServerMessage.DraftPack.class).cards()),
+        assertEquals(
+                names(a.browser.last(ServerMessage.DraftPack.class).cards()),
                 names(b.browser.last(ServerMessage.DraftPack.class).cards()));
         assertEquals(2, registry.draftCount());
     }
@@ -422,8 +446,10 @@ class DraftPodTest {
         assertTrue(d.seats().get(2).deckOk(), "the AI seat has Forge's sealed deck");
         assertNull(alex.browser.last(ServerMessage.DraftPack.class), "no packs to pick from");
         assertNull(sam.browser.last(ServerMessage.DraftLogMessage.class), "no pick log in sealed");
-        List<String> alexPool = names(alex.browser.last(ServerMessage.DraftPool.class).cards());
-        List<String> samPool = names(sam.browser.last(ServerMessage.DraftPool.class).cards());
+        List<String> alexPool =
+                names(alex.browser.last(ServerMessage.DraftPool.class).cards());
+        List<String> samPool =
+                names(sam.browser.last(ServerMessage.DraftPool.class).cards());
         assertEquals(alexPool.size(), d.seats().get(0).picks());
         assertTrue(alexPool.size() >= 60, "six boosters: " + alexPool.size());
         assertTrue(d.results().isEmpty());
@@ -444,7 +470,8 @@ class DraftPodTest {
         Player kim = connect();
         kim.send(new ClientMessage.CreateDraft("Kim", "sealed", 3, d.setCode(), "5ea1ed", 2));
         kim.send(new ClientMessage.StartDraft());
-        assertEquals(alexPool, names(kim.browser.last(ServerMessage.DraftPool.class).cards()));
+        assertEquals(
+                alexPool, names(kim.browser.last(ServerMessage.DraftPool.class).cards()));
 
         List<Integer> main = new ArrayList<>();
         for (int i = 0; i < 23; i++) {

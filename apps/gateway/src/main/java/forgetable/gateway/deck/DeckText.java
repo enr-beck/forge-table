@@ -17,16 +17,14 @@ import java.util.regex.Pattern;
 public final class DeckText {
 
     /** One parsed line. A Java "record" is a small immutable data class with generated getters. */
-    public record Entry(int count, String name) {
-    }
+    public record Entry(int count, String name) {}
 
-    public record Parsed(List<Entry> main, List<Entry> sideboard) {
-    }
+    public record Parsed(List<Entry> main, List<Entry> sideboard) {}
 
-    private static final Pattern LINE = Pattern.compile("^(?:(\\d+)\\s*[xX]?\\s+)?(.+?)(?:\\s+\\([A-Za-z0-9]{2,6}\\)(?:\\s+\\S+)?)?$");
+    private static final Pattern LINE =
+            Pattern.compile("^(?:(\\d+)\\s*[xX]?\\s+)?(.+?)(?:\\s+\\([A-Za-z0-9]{2,6}\\)(?:\\s+\\S+)?)?$");
 
-    private DeckText() {
-    }
+    private DeckText() {}
 
     public static Parsed parse(String text) {
         List<Entry> main = new ArrayList<>();
@@ -39,12 +37,15 @@ public final class DeckText {
             if (line.isEmpty() || line.startsWith("#") || line.startsWith("//")) {
                 continue;
             }
-            String header = line.endsWith(":") ? line.substring(0, line.length() - 1).strip() : line;
+            String header =
+                    line.endsWith(":") ? line.substring(0, line.length() - 1).strip() : line;
             if (header.equalsIgnoreCase("sideboard")) {
                 current = side;
                 continue;
             }
-            if (header.equalsIgnoreCase("deck") || header.equalsIgnoreCase("main") || header.equalsIgnoreCase("mainboard")) {
+            if (header.equalsIgnoreCase("deck")
+                    || header.equalsIgnoreCase("main")
+                    || header.equalsIgnoreCase("mainboard")) {
                 current = main;
                 continue;
             }

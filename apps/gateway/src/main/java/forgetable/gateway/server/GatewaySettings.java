@@ -1,9 +1,8 @@
 package forgetable.gateway.server;
 
+import forgetable.gateway.Config;
 import java.nio.file.Path;
 import java.util.List;
-
-import forgetable.gateway.Config;
 
 /**
  * All limits the server needs, in one value. Production code builds it from the FT_ environment

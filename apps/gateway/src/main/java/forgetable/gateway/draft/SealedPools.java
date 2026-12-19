@@ -1,11 +1,5 @@
 package forgetable.gateway.draft;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import forge.card.CardEdition;
 import forge.deck.Deck;
 import forge.gamemodes.limited.SealedDeckBuilder;
@@ -13,6 +7,11 @@ import forge.item.PaperCard;
 import forge.item.SealedTemplate;
 import forge.item.generation.UnOpenedProduct;
 import forge.model.FModel;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * The card pools of one sealed event (phase 012): every seat opens {@link #BOOSTERS} boosters of one set.
@@ -59,8 +58,11 @@ public final class SealedPools {
 
     /** Forge's deck for an AI seat, built with a seed of its own so it is the same every time. */
     public Deck aiDeck(int seat) {
-        return aiDecks.computeIfAbsent(seat, s -> SeededRandom.with(DraftSeeds.derive(seed, "sealed-ai-deck", s),
-                () -> new SealedDeckBuilder(new ArrayList<>(pools.get(s))).buildDeck(landSetCode())));
+        return aiDecks.computeIfAbsent(
+                seat,
+                s -> SeededRandom.with(
+                        DraftSeeds.derive(seed, "sealed-ai-deck", s),
+                        () -> new SealedDeckBuilder(new ArrayList<>(pools.get(s))).buildDeck(landSetCode())));
     }
 
     /** The set whose basic lands decks of this event use, or null if it has none (Forge then picks one). */

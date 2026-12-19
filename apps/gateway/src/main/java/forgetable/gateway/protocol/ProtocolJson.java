@@ -17,8 +17,7 @@ public final class ProtocolJson {
             .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
             .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
 
-    private ProtocolJson() {
-    }
+    private ProtocolJson() {}
 
     public static ObjectMapper mapper() {
         return MAPPER;
@@ -28,7 +27,8 @@ public final class ProtocolJson {
         try {
             return MAPPER.writerFor(ServerMessage.class).writeValueAsString(message);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Cannot serialize " + message.getClass().getSimpleName(), e);
+            throw new IllegalStateException(
+                    "Cannot serialize " + message.getClass().getSimpleName(), e);
         }
     }
 
