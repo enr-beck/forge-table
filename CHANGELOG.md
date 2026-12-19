@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- The AI opponent has a name that fits its deck: a random legendary creature or planeswalker in the deck's colours (e.g. *Krenko (AI)* for red) instead of *AI*. AI drafters keep *AI 1*, *AI 2* ….
 - Cards in your hand get larger when you point at them, and their neighbours move aside. Setting *Enlarge hand cards*: 0 to 100 % (default 50 %, remembered by the browser).
 - Phase stops are icons instead of dots: coloured by kind of phase when the stop is on, grey when off. Both main phases share the sun; each combat step has its own symbol.
 - While you declare blockers, drag a creature onto an attacker to block it. Clicking still works.

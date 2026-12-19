@@ -88,7 +88,7 @@ npm run dev -w @forge-table/web
 
 Then open **http://localhost:5173** (use `localhost`, not `127.0.0.1`: the gateway only accepts the origins in `FT_ALLOWED_ORIGINS`). The badge at the top right must say "Connected". Enter your name and keep or change the deck list (prefilled with `decks/red-aggro.txt`; the browser remembers your last deck). The **sample deck** dropdown above the list (and above the AI deck list) fills in any deck from `decks/`; you can still edit the list or paste your own. A new `.txt` file in `decks/` appears in the dropdown after a rebuild (`npm run build -w @forge-table/web`) or a restart of the dev server. Then:
 
-- **Play vs AI:** optionally give the AI a deck of its own, press **Play vs AI**. The game starts as soon as the gateway has accepted your deck.
+- **Play vs AI:** optionally give the AI a deck of its own, press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
 - **Play with a friend:** press **Create room**. The lobby shows a six-character invite code; send it to your friend. Your friend enters it under **Invite code** and presses **Join**. Each of you checks the deck (**Use this deck**, the gateway reports unknown card names) and presses **Ready**; the game starts when both are ready.
 
 To try it alone, open the second player in a second browser window or tab: each tab keeps its own seat.
