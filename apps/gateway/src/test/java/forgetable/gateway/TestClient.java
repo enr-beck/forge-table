@@ -48,6 +48,8 @@ final class TestClient implements WebSocket.Listener {
      * act at exactly that prompt before the bot answers it; the test switches autoPlay on again.
      */
     volatile java.util.function.Predicate<String> holdAtPrompt;
+    /** Like holdAtPrompt, for the first question of this kind (e.g. "distribute"): the test answers it. */
+    volatile String holdAtRequest;
     /**
      * With playCards: an option whose label contains this text is chosen instead of the first one, e.g. to
      * cast a card face down. Null = always the first.
@@ -284,6 +286,10 @@ final class TestClient implements WebSocket.Listener {
         java.util.function.Predicate<String> hold = holdAtPrompt;
         if ("prompt".equals(type) && hold != null && hold.test(msg.path("text").asText())) {
             holdAtPrompt = null;
+            autoPlay = false;
+        }
+        if ("request".equals(type) && msg.path("request").path("kind").asText().equals(holdAtRequest)) {
+            holdAtRequest = null;
             autoPlay = false;
         }
         if (!autoPlay) {

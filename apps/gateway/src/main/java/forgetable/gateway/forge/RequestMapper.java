@@ -24,7 +24,8 @@ import java.util.function.Function;
  * requests, and the browser's reply back into exactly the Java object Forge expects.
  *
  * Replies refer to options by index; we map indices back to the very objects Forge offered.
- * Only protocol checks happen here (index range, counts) – no game rules.
+ * Only protocol checks happen here (index range, counts) – no game rules. Where Forge leaves checking an
+ * answer to its desktop dialog, that check is repeated here (see {@link CombatDamageSplit}).
  */
 final class RequestMapper {
 
@@ -165,15 +166,27 @@ final class RequestMapper {
                 // (CardView attacker, List<CardView> blockers, int damage, GameEntityView defender,
                 //  boolean overrideOrder, boolean maySkip)
                 CardView attacker = (CardView) a[0];
-                List<Object> targets = new ArrayList<>((List<Object>) a[1]);
+                List<CardView> blockers = (List<CardView>) a[1];
+                int total = (Integer) a[2];
                 GameEntityView defender = (GameEntityView) a[3];
-                if (defender != null) {
+                boolean maySkip = (Boolean) a[5];
+                CombatDamageSplit split = CombatDamageSplit.of(attacker, blockers, defender != null, (Boolean) a[4]);
+                List<Object> targets = new ArrayList<>(blockers);
+                if (split.defenderToo()) {
                     targets.add(defender);
                 }
-                int blockerCount = ((List<?>) a[1]).size();
-                int total = (Integer) a[2];
-                boolean maySkip = (Boolean) a[5];
-                return distribute(attacker, total, maySkip, 0, targets, amounts -> {
+                int blockerCount = blockers.size();
+                // Without an answer everything goes to the first blocker, which is always allowed. Not null: Forge
+                // reads that as "ask me again later", and with a player who is gone it would ask forever.
+                Map<CardView, Integer> allOnFirst = Map.of(blockers.get(0), total);
+                return distribute(attacker, total, maySkip, 0, targets, allOnFirst, amounts -> {
+                    int tooLittle = split.firstShort(amounts);
+                    if (tooLittle >= 0) {
+                        String name =
+                                projector.option(targets.get(tooLittle), null).label();
+                        throw new IllegalArgumentException((name == null ? "Target " + (tooLittle + 1) : name)
+                                + " must get at least " + split.lethal().get(tooLittle) + " damage first");
+                    }
                     // HashMap allows the null key, which Forge uses for "the defender".
                     Map<CardView, Integer> result = new HashMap<>();
                     for (int i = 0; i < targets.size(); i++) {
@@ -187,7 +200,7 @@ final class RequestMapper {
                 // (CardView source, Map<Object, Integer> targets, int amount, boolean atLeastOne, String label)
                 List<Object> targets = new ArrayList<>(((Map<Object, Integer>) a[1]).keySet());
                 int least = (Boolean) a[3] ? 1 : 0;
-                return distribute((CardView) a[0], (Integer) a[2], false, least, targets, amounts -> {
+                return distribute((CardView) a[0], (Integer) a[2], false, least, targets, null, amounts -> {
                     Map<Object, Integer> result = new LinkedHashMap<>();
                     for (int i = 0; i < targets.size(); i++) {
                         result.put(targets.get(i), amounts.get(i));
@@ -310,6 +323,7 @@ final class RequestMapper {
             boolean maySkip,
             int least,
             List<Object> targets,
+            Object fallback,
             Function<List<Integer>, Object> result) {
         List<ChoiceOption> options = new ArrayList<>();
         for (Object o : targets) {
@@ -342,7 +356,7 @@ final class RequestMapper {
                     }
                     return result.apply(amounts);
                 },
-                null);
+                fallback);
     }
 
     // ------------------------------------------------------------------ reply checks

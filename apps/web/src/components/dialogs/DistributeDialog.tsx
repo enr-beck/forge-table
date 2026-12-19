@@ -6,7 +6,7 @@ import { Card } from "../Card.tsx";
 
 /**
  * Split `total` among targets with number fields. The sum is shown; whether a split is legal
- * is decided by Forge, so the client does not block a reply.
+ * is decided by the gateway with Forge's numbers (invalid_reply), so the client does not block a reply.
  */
 export function DistributeDialog({ request, cards, onReply }: DialogProps<DistributeRequest>) {
   const t = useT();
