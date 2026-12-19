@@ -235,6 +235,8 @@
   "settings.autoPassHint": "Liegt etwas auf dem Stapel und Forge findet nichts, was du wirken oder aktivieren könntest, wird nach einer Sekunde gepasst. Jede Aktion von dir hält das an. Aus: Du wirst jedes Mal gefragt (so verrätst du auch nicht, dass du keine Antwort hast).",
   "settings.cardImages": "Kartenbilder",
   "settings.cardImagesHint": "Kartenbilder anzeigen (von Scryfall, über das Gateway). Aus: Karten als Text.",
+  "settings.standardArt": "Standard-Kartenbilder",
+  "settings.standardArtHint": "Jede Karte in einer normalen Druckversion zeigen, ohne Secret-Lair-, Promo- oder Showcase-Versionen. Nur das Bild ändert sich.",
   "settings.backgroundMotif": "Hintergrundmotiv",
   "settings.backgroundMotif.landscape": "Landschaft",
   "settings.backgroundMotif.large": "Große Manasymbole",

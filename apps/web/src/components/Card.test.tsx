@@ -7,7 +7,14 @@ import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import { fixtureState } from "../test/fixtures.ts";
 import { App } from "../App.tsx";
-import { CARD_IMAGES_KEY, cardImageUrl, imageBaseUrl, loadCardImagesSetting } from "../game/cardImages.ts";
+import {
+  CARD_IMAGES_KEY,
+  STANDARD_ART_KEY,
+  cardImageUrl,
+  imageBaseUrl,
+  loadCardImagesSetting,
+  loadStandardArtSetting,
+} from "../game/cardImages.ts";
 import type { SocketFactory } from "../net/useGateway.ts";
 
 afterEach(() => {
@@ -35,6 +42,11 @@ describe("card image URL", () => {
     expect(cardImageUrl(hidden)).toBeNull();
     expect(cardImageUrl({ ...bolt, faceDown: true })).toBeNull();
     expect(cardImageUrl({ ...bolt, imageKey: null })).toBeNull();
+  });
+
+  it("asks the gateway for a regular printing with the standard art setting", () => {
+    expect(cardImageUrl(bolt, true)).toBe(`${cardImageUrl(bolt) ?? ""}?art=standard`);
+    expect(cardImageUrl(hidden, true)).toBeNull();
   });
 
   it("is served by the gateway's own origin", () => {
@@ -246,5 +258,25 @@ describe("Card images setting", () => {
     expect((box as HTMLInputElement).checked).toBe(false);
     expect(localStorage.getItem(CARD_IMAGES_KEY)).toBe("off");
     expect(loadCardImagesSetting()).toBe(false);
+  });
+
+  it("standard card art is off by default, stored when switched, and changes the image URLs", () => {
+    expect(loadStandardArtSetting()).toBe(false);
+    render(<App initialLocale="en" createSocket={noSocket} />);
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const box = screen.getByRole("checkbox", { name: "Standard card art" });
+    expect((box as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(box);
+    expect(localStorage.getItem(STANDARD_ART_KEY)).toBe("on");
+    expect(loadStandardArtSetting()).toBe(true);
+  });
+
+  it("card images use the standard art when the provider says so", () => {
+    const view = renderIn(
+      <CardImagesProvider enabled standardArt>
+        <Card card={bolt} />
+      </CardImagesProvider>,
+    );
+    expect(view.container.querySelector("img.card__image")?.getAttribute("src")).toBe(cardImageUrl(bolt, true));
   });
 });

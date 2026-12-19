@@ -37,7 +37,7 @@ export function StackView({
       <ol className="stack__list">
         {stack.map((item) => {
           const owner = playerName(item.controllerId);
-          const url = images.enabled && item.imageKey !== null ? imageUrl(item.imageKey) : null;
+          const url = images.enabled && item.imageKey !== null ? imageUrl(item.imageKey, images.standardArt) : null;
           const body = (
             <>
               {url !== null && <StackThumb url={url} />}

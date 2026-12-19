@@ -51,7 +51,7 @@ export function Card({
   const t = useT();
   const drop = useDropZone(onDropHere);
   const images = useCardImages();
-  const url = images.enabled ? cardImageUrl(card) : null;
+  const url = images.enabled ? cardImageUrl(card, images.standardArt) : null;
   // Remember which URL loaded or failed, so a card that changes face (transform) starts over.
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);

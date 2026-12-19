@@ -35,6 +35,29 @@ class ImageRegistryTest {
     }
 
     @Test
+    void registersTheStandardArtAlongside() {
+        String promo = "c:Grizzly Bears|PRM|1";
+        ImageRegistry registry = new ImageRegistry(key -> "https://example.org/" + key, key -> BEARS);
+
+        String id = registry.idFor(promo);
+        String standard = registry.standardIdFor(id);
+        assertEquals(ImageRegistry.idOf(BEARS), standard);
+        assertEquals("https://example.org/" + BEARS, registry.urlFor(standard), "the standard art may be fetched");
+        assertEquals(standard, registry.standardIdFor(standard), "a regular printing is its own standard art");
+        assertNull(registry.standardIdFor(ImageRegistry.idOf("c:Other|M10|1")), "never handed out");
+        assertNull(registry.standardIdFor("../x"));
+    }
+
+    @Test
+    void noStandardArtMeansTheCardItself() {
+        ImageRegistry registry = new ImageRegistry(key -> BEARS_URL, key -> {
+            throw new IllegalStateException("odd card data");
+        });
+        String id = registry.idFor(BEARS);
+        assertEquals(id, registry.standardIdFor(id));
+    }
+
+    @Test
     void resolverExceptionMeansNoImage() {
         ImageRegistry registry = new ImageRegistry(key -> {
             throw new IllegalStateException("odd card data");

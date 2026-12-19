@@ -10,6 +10,8 @@ import { ManaText } from "./ManaCost.tsx";
  */
 interface CardImagesValue {
   readonly enabled: boolean;
+  /** The "Standard card art" setting: ask the gateway for regular printings (see cardImageUrl). */
+  readonly standardArt: boolean;
   /** Show the large preview for this card (null hides it). x = pointer position, to pick the free side. */
   readonly preview: (target: PreviewTarget | null, x?: number) => void;
   /**
@@ -34,6 +36,7 @@ export interface PreviewTarget {
 
 const CardImagesContext = createContext<CardImagesValue>({
   enabled: true,
+  standardArt: false,
   preview: () => {},
   hover: () => true,
   closeOnClick: () => {},
@@ -48,7 +51,15 @@ export const PREVIEW_DELAY_MS = 350;
 /** Pointer movement after a click that counts as moving on; less is the hand trembling on the button. */
 export const PREVIEW_MOVE_PX = 4;
 
-export function CardImagesProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+export function CardImagesProvider({
+  enabled,
+  standardArt = false,
+  children,
+}: {
+  enabled: boolean;
+  standardArt?: boolean;
+  children: ReactNode;
+}) {
   const [shown, setShown] = useState<{ target: PreviewTarget; side: "left" | "right" } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Where the pointer was at the last click on a card, until it moves away from there. */
@@ -88,7 +99,10 @@ export function CardImagesProvider({ enabled, children }: { enabled: boolean; ch
     },
     [],
   );
-  const value = useMemo(() => ({ enabled, preview, hover, closeOnClick }), [enabled, preview, hover, closeOnClick]);
+  const value = useMemo(
+    () => ({ enabled, standardArt, preview, hover, closeOnClick }),
+    [enabled, standardArt, preview, hover, closeOnClick],
+  );
   return (
     <CardImagesContext.Provider value={value}>
       {children}

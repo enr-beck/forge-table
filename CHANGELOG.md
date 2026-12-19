@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Standard card art** (settings): show every card in a regular printing instead of Secret Lair, promo, showcase or borderless versions. Forge picks the printing; only the picture changes. Off by default.
 - **Game log:** the **Game log** button in the header opens Forge's log of the game at the table: spells cast, attacks and blocks, damage, cards dying, turn by turn, so you can look up what the opponent did. Each player sees only what they may know. Hovering a line about a card shows the card (phase 036).
 - **Filter decks by colour:** **My decks** and Forge's decks dialog have colour buttons (white, blue, black, red, green, colourless): show decks with all the chosen colours, or with *Exactly these colours* only those. Each deck in **My decks** now shows its colours, as Forge works them out from the main deck (phase 035).
 - **Forge's decks:** the 505 preconstructed decks and 184 Commander decks that ship with Forge, in a dialog with search (name, set, description) and a format filter. Each deck shows its set and year, colours and the formats Forge finds it legal in. Play one yourself (**Forge's decks…** next to the deck list), give one to the AI or let the AI play a random one legal in a chosen format, or copy one into **My decks** to edit it (phase 033). Until we have the Commander format, a Commander deck plays as a 100-card deck with its commander in the main deck.

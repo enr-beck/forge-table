@@ -53,7 +53,7 @@ export function GameLogPanel({
         >
           {entries.map((entry, i) => {
             const card = findCard(game, entry.cardId);
-            const url = card && images.enabled ? cardImageUrl(card) : null;
+            const url = card && images.enabled ? cardImageUrl(card, images.standardArt) : null;
             return (
               <li
                 // The log only grows (a reset replaces it), so the position is a stable key.

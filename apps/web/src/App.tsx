@@ -30,7 +30,12 @@ import {
   saveBrightness,
   type BackgroundLook,
 } from "./game/backgrounds.ts";
-import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
+import {
+  loadCardImagesSetting,
+  loadStandardArtSetting,
+  saveCardImagesSetting,
+  saveStandardArtSetting,
+} from "./game/cardImages.ts";
 
 /** Gateway errors after which this tab's seat is gone, so its token is useless. */
 const SESSION_ERROR_CODES = new Set(["invalid_token", "replaced", "room_closed"]);
@@ -46,14 +51,21 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
     saveCardImagesSetting(on);
     setCardImages(on);
   };
+  const [standardArt, setStandardArt] = useState(loadStandardArtSetting);
+  const changeStandardArt = (on: boolean) => {
+    saveStandardArtSetting(on);
+    setStandardArt(on);
+  };
   return (
     <LocaleProvider value={locale}>
-      <CardImagesProvider enabled={cardImages}>
+      <CardImagesProvider enabled={cardImages} standardArt={standardArt}>
         <Shell
           locale={locale}
           onLocale={setLocale}
           cardImages={cardImages}
           onCardImages={changeCardImages}
+          standardArt={standardArt}
+          onStandardArt={changeStandardArt}
           {...(createSocket ? { createSocket } : {})}
         />
       </CardImagesProvider>
@@ -66,12 +78,16 @@ function Shell({
   onLocale,
   cardImages,
   onCardImages,
+  standardArt,
+  onStandardArt,
   createSocket,
 }: {
   locale: Locale;
   onLocale: (l: Locale) => void;
   cardImages: boolean;
   onCardImages: (on: boolean) => void;
+  standardArt: boolean;
+  onStandardArt: (on: boolean) => void;
   createSocket?: SocketFactory;
 }) {
   const t = useT();
@@ -391,6 +407,8 @@ function Shell({
           onAuto={changeAuto}
           cardImages={cardImages}
           onCardImages={onCardImages}
+          standardArt={standardArt}
+          onStandardArt={onStandardArt}
           backgrounds={backgrounds}
           previewColors={state.game?.players.find((p) => p.id === state.game?.youId)?.colors ?? SAMPLE_COLORS}
           brightness={brightness}
