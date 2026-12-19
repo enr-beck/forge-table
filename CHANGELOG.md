@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Cards in your hand get larger when you point at them, and their neighbours move aside. Setting *Enlarge hand cards*: 0 to 100 % (default 50 %, remembered by the browser).
 - Phase stops are icons instead of dots: coloured by kind of phase when the stop is on, grey when off. Both main phases share the sun; each combat step has its own symbol.
 - While you declare blockers, drag a creature onto an attacker to block it. Clicking still works.
 - Life changes are animated: a large red *-3* or green *+2* pops up next to the life total of the player it happens to, for you and the opponent (damage, life loss, life paid and life gain).

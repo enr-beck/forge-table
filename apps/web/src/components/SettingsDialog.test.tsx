@@ -4,6 +4,7 @@ import type { ServerMessage } from "@forge-table/protocol";
 import { App } from "../App.tsx";
 import type { SocketLike } from "../net/useGateway.ts";
 import { AUTO_KEYS, loadAutoSettings } from "../game/autoSettings.ts";
+import { HAND_ZOOM_DEFAULT, loadHandZoom } from "../game/handZoom.ts";
 import { loadPanelSide } from "../game/panelSide.ts";
 import { fixture } from "../test/fixtures.ts";
 import { AUTO_PASS_DELAY_MS } from "./useAutoPass.ts";
@@ -72,6 +73,17 @@ describe("settings popup", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Side bar" }), { target: { value: "right" } });
     expect(document.querySelector(".table--side-right")).not.toBeNull();
     expect(loadPanelSide()).toBe("right");
+  });
+
+  it("enlarging hand cards: a percentage that counts at once and is remembered", () => {
+    const { receive } = setup();
+    receive(fixture("state"));
+    const zoom = () => document.querySelector<HTMLElement>(".player-area--you .hand")!.style.getPropertyValue("--hand-zoom");
+    expect(zoom()).toBe(String(HAND_ZOOM_DEFAULT / 100));
+    open();
+    fireEvent.change(screen.getByRole("slider", { name: /Enlarge hand cards/ }), { target: { value: "80" } });
+    expect(zoom()).toBe("0.8");
+    expect(loadHandZoom()).toBe(80);
   });
 
   it("nothing is passed while it is open; closing it starts the wait again", () => {

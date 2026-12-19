@@ -167,7 +167,16 @@
 .player-area--you .player-area__edge { overflow: visible; }
 .player-area--you .hand .card { width: 7.8rem; height: 10.9rem; font-size: 0.8rem; margin-left: var(--hand-shift, 6px); }
 .player-area--you .hand .card:first-child { margin-left: 0; }
-.player-area--you .hand .card:hover, .player-area--you .hand .card:focus-visible { transform: translateY(-2.8rem); z-index: 6; }
+/* Setting "Enlarge hand cards": the card grows from its bottom edge, its neighbours make room by half the growth.
+   :where() keeps these rules as weak as the one for the enlarged card, which comes last and wins. */
+/* Cards right of it are stacked the other way round, so the pointer reaches the next card there, not one further on. */
+.player-area--you .hand { isolation: isolate; }
+.player-area--you .hand:has(.card:hover, .card:focus-visible) { position: relative; z-index: 6; }
+.player-area--you .hand .card { transform-origin: bottom center; }
+.player-area--you .hand--dragging .card { --hand-zoom: 0; }
+.player-area--you .hand .card:where(:hover, :focus-visible) ~ .card { transform: translateX(calc(var(--hand-zoom) * 3.9rem)); z-index: calc(999 - var(--hand-index, 0)); }
+.player-area--you .hand .card:where(:has(~ .card:hover, ~ .card:focus-visible)) { transform: translateX(calc(var(--hand-zoom) * -3.9rem)); }
+.player-area--you .hand .card:is(:hover, :focus-visible) { transform: translateY(-2.8rem) scale(calc(1 + var(--hand-zoom))); z-index: 1000; }
 .hand--others { padding: 0; }
 .hand--others .card { width: 3.6rem; height: 5.03rem; margin-left: -0.9rem; margin-top: -1.2rem; font-size: 0.38rem; }
 /* Drag & drop: actionable hand cards onto your battlefield (PlayerArea) */
@@ -277,6 +286,8 @@ button.mana-symbol { cursor: pointer; }
 .modal.settings { width: min(34rem, 92vw); }
 .settings__group { display: flex; flex-direction: column; gap: 0.6rem; }
 .settings__group .setting, .settings__group .lang { font-size: 0.95rem; }
+.settings__value { min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+.settings__group input { accent-color: var(--color-accent); }
 .settings__hint { margin: 0.1rem 0 0 1.4rem; font-size: 0.8rem; color: var(--color-text-muted); }
 /* Large preview on hover (CardImages.tsx) */
 .card-preview { position: fixed; z-index: 60; top: 50%; transform: translateY(-50%); width: min(20rem, 40vw); aspect-ratio: 63 / 88; pointer-events: none; border-radius: 0.9rem; overflow: hidden; box-shadow: 0 6px 24px var(--color-backdrop); background: var(--color-card-image-bg); }

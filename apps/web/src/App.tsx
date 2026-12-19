@@ -15,6 +15,7 @@ import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./com
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
+import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadPanelSide, savePanelSide, type PanelSide } from "./game/panelSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import { loadBackgroundsSetting, saveBackgroundsSetting } from "./game/backgrounds.ts";
@@ -76,6 +77,11 @@ function Shell({
   const changePanelSide = (side: PanelSide) => {
     savePanelSide(side);
     setPanelSide(side);
+  };
+  const [handZoom, setHandZoom] = useState(loadHandZoom);
+  const changeHandZoom = (percent: number) => {
+    saveHandZoom(percent);
+    setHandZoom(percent);
   };
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Nothing is passed behind the open popup; closing it starts the wait again.
@@ -182,6 +188,7 @@ function Shell({
           backgrounds={backgrounds}
           auto={activeAuto}
           panelSide={panelSide}
+          handZoom={handZoom}
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
@@ -278,6 +285,8 @@ function Shell({
           onBackgrounds={changeBackgrounds}
           panelSide={panelSide}
           onPanelSide={changePanelSide}
+          handZoom={handZoom}
+          onHandZoom={changeHandZoom}
           locale={locale}
           onLocale={onLocale}
           onClose={() => setSettingsOpen(false)}

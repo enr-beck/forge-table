@@ -15,6 +15,7 @@ import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseSt
 import { useAutoPay } from "./useAutoPay.ts";
 import { useAutoPass } from "./useAutoPass.ts";
 import type { PanelSide } from "../game/panelSide.ts";
+import { HAND_ZOOM_DEFAULT } from "../game/handZoom.ts";
 import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
 import { blockActions, blockerCandidates, PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
 
@@ -31,6 +32,7 @@ export function GameTable({
   backgrounds = true,
   auto = AUTO_DEFAULTS,
   panelSide = "left",
+  handZoom = HAND_ZOOM_DEFAULT,
   onAction,
   onConcede,
 }: {
@@ -44,6 +46,8 @@ export function GameTable({
   auto?: AutoSettings;
   /** Setting "Side bar": the edge it is on. */
   panelSide?: PanelSide;
+  /** Setting "Enlarge hand cards" in percent. */
+  handZoom?: number;
   onAction: (action: ClientAction) => void;
   onConcede: () => void;
 }) {
@@ -150,6 +154,7 @@ export function GameTable({
           marks={marks}
           combatRoles={roles}
           onUseMana={(color) => act({ kind: "useMana", color })}
+          handZoom={handZoom}
           drag={drag}
         />
       )}

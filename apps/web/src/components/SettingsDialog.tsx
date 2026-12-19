@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { AutoSettings } from "../game/autoSettings.ts";
+import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
 import type { PanelSide } from "../game/panelSide.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
 import { useT } from "../i18n/I18nContext.tsx";
@@ -36,6 +37,8 @@ export function SettingsDialog({
   onBackgrounds,
   panelSide,
   onPanelSide,
+  handZoom,
+  onHandZoom,
   locale,
   onLocale,
   onClose,
@@ -48,6 +51,8 @@ export function SettingsDialog({
   onBackgrounds: (on: boolean) => void;
   panelSide: PanelSide;
   onPanelSide: (side: PanelSide) => void;
+  handZoom: number;
+  onHandZoom: (percent: number) => void;
   locale: Locale;
   onLocale: (locale: Locale) => void;
   onClose: () => void;
@@ -83,6 +88,22 @@ export function SettingsDialog({
         <Group title={t("settings.groupDisplay")}>
           <Switch label={t("settings.cardImages")} hint={t("settings.cardImagesHint")} on={cardImages} onChange={onCardImages} />
           <Switch label={t("settings.backgrounds")} hint={t("settings.backgroundsHint")} on={backgrounds} onChange={onBackgrounds} />
+          <div className="settings__item">
+            <label className="setting">
+              <span>{t("settings.handZoom")}</span>
+              <input
+                type="range"
+                min={0}
+                max={HAND_ZOOM_MAX}
+                step={HAND_ZOOM_STEP}
+                value={handZoom}
+                aria-valuetext={t("settings.handZoomValue", { percent: handZoom })}
+                onChange={(e) => onHandZoom(Number(e.target.value))}
+              />
+              <span className="settings__value" aria-hidden="true">{t("settings.handZoomValue", { percent: handZoom })}</span>
+            </label>
+            <p className="settings__hint">{t("settings.handZoomHint")}</p>
+          </div>
           <label className="lang">
             <span className="lang__label">{t("settings.panelSide")}</span>
             <select value={panelSide} onChange={(e) => onPanelSide(e.target.value === "right" ? "right" : "left")}>

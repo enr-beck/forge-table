@@ -27,6 +27,8 @@ interface PlayerAreaProps {
   readonly combatRoles?: ReadonlyMap<number, CombatRole>;
   /** Drag & drop of your hand cards (GameTable); omitted = no dragging. */
   readonly drag?: DragPlay | undefined;
+  /** Setting "Enlarge hand cards" in percent (your half only). */
+  readonly handZoom?: number;
 }
 
 const NO_ROLES: ReadonlyMap<number, CombatRole> = new Map();
@@ -132,7 +134,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         </div>
         {zones}
       </div>
-      <Hand cards={player.hand}>
+      <Hand cards={player.hand} zoom={props.handZoom ?? 0} dragging={dragged !== null}>
         {(card) => (
           <Card
             key={card.id}
