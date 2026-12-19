@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- AI-vs-AI simulator: `-Dsim.log=<file>` writes Forge's whole game log as JSON Lines; the same seed gives the same log (phase 030). CI keeps the log of its simulated game.
 - Replay a draft in the browser: open a downloaded pick log under **Replay a draft** and step through it pick by pick, with every seat's pack, picks and pool (phase 015).
 - Setting `FT_MAX_DRAFT_REPLAYS` (default 2): most draft replays running at the same time.
 - Play vs AI: the AI can play a random sample deck, a new one every game
