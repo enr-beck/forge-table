@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Play vs AI: the AI can play a random sample deck, a new one every game
 - Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
 - Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
+- Drag and drop: a copy of the card follows the mouse pointer
 
 ### Changed
 - Protocol version 16

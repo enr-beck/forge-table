@@ -32,7 +32,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 ## Playing cards, attacking, blocking
 
 - Click cards to play them, attack, block, pick targets or discard; click a player's name badge to target that player. The client sends every click to Forge, which decides what it means.
-- **Drag & drop** (mouse): drag a card with a green frame from your hand onto your battlefield to play it. Drop it on a card or a player's name badge instead to play it with that target: if Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
+- **Drag & drop** (mouse): drag a card with a green frame from your hand onto your battlefield to play it; a copy of the card follows the pointer. Drop it on a card or a player's name badge instead to play it with that target: if Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
 - **Blocking:** when the opponent attacks, Forge asks for blockers. Drag one of your creatures with a green frame onto the attacker it should block, or click the attacker and then your creature; a blue arrow shows the block. Click the creature again (while its attacker is selected) to take the block back; *OK* confirms. The opponent sees your blocks only after *OK*.
 - When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
 - Click a mana symbol in your mana pool to spend floating mana.
