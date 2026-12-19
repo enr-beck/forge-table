@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * The fuzz bot's promise (phase 032): the same game seed and bot seed play the same game. Forge draws random numbers
+ * The fuzz bot's promise (phase 036): the same game seed and bot seed play the same game. Forge draws random numbers
  * only on its game thread and its AI threads, and the bot acts only when Forge waits for it, so two runs must make
  * the same decisions on the same states. Compared: every decision with the state it was made on, without stack ids
  * and the AI's name (see FuzzBot.normalized).

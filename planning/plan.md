@@ -52,7 +52,11 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 029 | [phase-029-mulligan-hand.md](phase-029-mulligan-hand.md) | Opening hand large in the middle of the table at the mulligan, choosing the bottom cards there too | done |
 | 030 | [phase-030-sim-game-log.md](phase-030-sim-game-log.md) | AI-vs-AI simulator writes the game log (JSONL); test that the same seed plays the same game | done |
 | 031 | [phase-031-seed-regression-tests.md](phase-031-seed-regression-tests.md) | Regression tests from seeds: AI-vs-AI games compared with checked-in game logs | in progress |
-| 032 | [phase-032-fuzz-bot.md](phase-032-fuzz-bot.md) | Seeded fuzzing bot: many bot-vs-AI games through the protocol, reports crashes and stalls | in progress |
+| 032 | [phase-032-bot-run.md](phase-032-bot-run.md) | A bot plays all sample decks against the AI and reports errors; fix what it finds | done |
+| 033 | [phase-033-precon-decks.md](phase-033-precon-decks.md) | Forge's preconstructed decks for the player and the AI | in progress |
+| 034 | [phase-034-scenario-tests.md](phase-034-scenario-tests.md) | Scenario tests: gateway games that start from a Forge game state, one test per decision | in progress |
+| 035 | [phase-035-deck-color-filter.md](phase-035-deck-color-filter.md) | Filter My decks and Forge's decks by colour | done |
+| 036 | [phase-036-fuzz-bot.md](phase-036-fuzz-bot.md) | Seeded fuzzing bot: many bot-vs-AI games through the protocol, reports crashes and stalls | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

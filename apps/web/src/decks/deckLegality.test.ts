@@ -15,7 +15,7 @@ describe("deck legality", () => {
   it("skips answered and asked decks and keeps each batch under the size limit", () => {
     const big = "x".repeat(MAX_CHECK_CHARS / 2 + 1);
     const decks = [deck("a", big), deck("b", big), deck("c", "1 Island"), deck("d", "1 Swamp"), deck("e", "1 Forest")];
-    const answered = { [legalityKey(decks[3]!)]: ["Modern"] };
+    const answered = { [legalityKey(decks[3]!)]: { formats: ["Modern"], colors: "" } };
     const asked = new Set([legalityKey(decks[4]!)]);
     const batches = legalityBatches(decks, answered, asked);
     expect(batches.map((b) => b.map((d) => d.id.split(":")[0]))).toEqual([["a"], ["b", "c"]]);

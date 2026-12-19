@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.SplittableRandom;
 import java.util.stream.Stream;
 
-/** One fuzz game (phase 032): a FuzzBot against Forge's AI in a room of a fresh gateway. */
+/** One fuzz game (phase 036): a FuzzBot against Forge's AI in a room of a fresh gateway. */
 final class FuzzGame {
 
     /**

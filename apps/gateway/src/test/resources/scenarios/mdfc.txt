@@ -1,0 +1,9 @@
+# Modal double-faced card: Shatterskull Smashing, played as its land face.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Shatterskull Smashing
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

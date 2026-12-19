@@ -1,5 +1,6 @@
 package forgetable.gateway;
 
+import forgetable.gateway.deck.PreconDecks;
 import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.images.CardImages;
 import forgetable.gateway.server.GatewayServer;
@@ -14,6 +15,7 @@ public final class GatewayMain {
         long t0 = System.currentTimeMillis();
         ForgeBootstrap.init(Config.forgeAssetsDir());
         System.out.printf("Forge initialised in %d ms%n", System.currentTimeMillis() - t0);
+        PreconDecks.warmUp();
 
         CardImages images = CardImages.fromConfig();
         if (images != null) {

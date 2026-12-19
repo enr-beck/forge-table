@@ -34,12 +34,10 @@ public final class InputGate {
     /** Guards the fields below. Held only briefly, never while an action runs. */
     private final Object lock = new Object();
     /**
-     * The latches of the inputs Forge waits for, newest first; empty while it waits for none. Usually one, on the
-     * game thread. Forge can wait for a second input inside the first: paying mana with a land whose ability costs
-     * life (Great Hall of the Biblioplex) runs that ability on another game-pool thread, which asks "pay 1 life?"
-     * while the game thread stays parked on the payment. With a single field the answer to the question cleared it,
-     * the gate thought nobody waited, and every later click on the payment waited forever (phase 032, found by the
-     * fuzz test). Java note: a Deque used with push/peek/remove is a stack.
+     * The latches of the inputs Forge waits for, the newest first; empty while the game thread is running.
+     * More than one when an input opens another: paying by hand with a land that asks "Pay 1 life?" waits for
+     * the payment on the game thread and for the question on a second thread of Forge's. (A Deque is a list
+     * used from its ends, here as a stack: push and peek work on the newest.)
      */
     private final Deque<CountDownLatch> pending = new ArrayDeque<>();
     /** Questions the game thread waits for an answer to (it is parked meanwhile). */
@@ -63,7 +61,7 @@ public final class InputGate {
                 while (running > 0) {
                     lock.wait();
                 }
-                pending.remove(done); // the input below it, if any, is the current one again
+                pending.remove(done); // an input below it is open again
                 lock.notifyAll(); // this input is over: a click waiting for it must notice
             }
         }
@@ -183,10 +181,9 @@ public final class InputGate {
         }
     }
 
-    /** Whether Forge is parked on its newest input and that input is still open. Call with the lock held. */
+    /** Whether the game thread is parked on an input that is still open. Call with the lock held. */
     private boolean parkedOnInput() {
-        CountDownLatch newest = pending.peek();
-        return newest != null && newest.getCount() > 0;
+        return !pending.isEmpty() && pending.peek().getCount() > 0;
     }
 
     private void finish(Runnable action) {

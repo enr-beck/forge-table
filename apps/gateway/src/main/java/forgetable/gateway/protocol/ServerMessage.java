@@ -35,6 +35,8 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.DeckFormats.class, name = "deckFormats"),
     @JsonSubTypes.Type(value = ServerMessage.DeckCheck.class, name = "deckCheck"),
     @JsonSubTypes.Type(value = ServerMessage.DeckLegality.class, name = "deckLegality"),
+    @JsonSubTypes.Type(value = ServerMessage.Precons.class, name = "precons"),
+    @JsonSubTypes.Type(value = ServerMessage.PreconDeck.class, name = "preconDeck"),
 })
 public sealed interface ServerMessage {
 
@@ -183,9 +185,38 @@ public sealed interface ServerMessage {
 
     // ------------------------------------------------------------------ deck list format filter (phase 024)
 
-    /** formats = names from DeckFormats in which Forge finds no problem with the deck, in Forge's order. */
-    record LegalFormats(String id, List<String> formats) {}
+    /**
+     * formats = names from DeckFormats in which Forge finds no problem with the deck, in Forge's order; colors =
+     * letters of WUBRG of the deck as Forge's deck lists show them, "" = colourless (phase 035).
+     */
+    record LegalFormats(String id, List<String> formats, String colors) {}
 
     /** Answer to CheckDeckFormats, one entry per deck in the order asked. */
     record DeckLegality(List<LegalFormats> decks) implements ServerMessage {}
+
+    // ------------------------------------------------------------------ Forge's preconstructed decks (phase 033)
+
+    /**
+     * One of Forge's preconstructed decks. id = "quest:" or "commander:" plus Forge's deck name; source = "quest" or
+     * "commander"; set, setName and year from Forge's edition of the deck (null when Forge knows none); colors =
+     * letters of WUBRG as Forge's deck lists show them; formats = as in LegalFormats; description = Forge's text or
+     * null; cards = cards in the deck as played (a commander counts as a main deck card).
+     */
+    record Precon(
+            String id,
+            String name,
+            String source,
+            String set,
+            String setName,
+            Integer year,
+            String colors,
+            List<String> formats,
+            String description,
+            int cards) {}
+
+    /** Answer to GetPrecons: all of Forge's preconstructed decks, sorted by name. */
+    record Precons(List<Precon> decks) implements ServerMessage {}
+
+    /** Answer to GetPreconDeck: deck = plain text list as in SetDeck, null when the id is unknown. */
+    record PreconDeck(String id, String deck) implements ServerMessage {}
 }

@@ -35,6 +35,10 @@
         <sim.deck1>../../decks/backup/red-aggro.txt</sim.deck1>
         <sim.deck2>../../decks/backup/green-stompy.txt</sim.deck2>
         <sim.xmx>2g</sim.xmx>
+        <!-- Bot run: deck names separated by commas or "all", first seed, games per deck. -->
+        <bot.decks>all</bot.decks>
+        <bot.seed>1</bot.seed>
+        <bot.games>1</bot.games>
         <!-- Empty = a random seed, printed by the simulator. -->
         <sim.seed></sim.seed>
         <!-- Empty = no log file; otherwise the JSONL file for Forge's whole game log (phase 030). -->
@@ -171,6 +175,24 @@
                                 <classpath/>
                                 <argument>forgetable.gateway.draft.DraftReplayMain</argument>
                                 <argument>${draft.log}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <!-- A bot plays the sample decks against the AI and reports errors (phase 032). The program
+                         is test code, hence the test classpath. -->
+                    <execution>
+                        <id>bot-run</id>
+                        <configuration>
+                            <classpathScope>test</classpathScope>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-Xmx${sim.xmx}</argument>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>forgetable.gateway.BotRunMain</argument>
+                                <argument>${bot.decks}</argument>
+                                <argument>${bot.seed}</argument>
+                                <argument>${bot.games}</argument>
                             </arguments>
                         </configuration>
                     </execution>

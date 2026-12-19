@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 
 /**
- * Limits and seeds of the fuzz test (phase 032), all from -D properties with their defaults here only. They are
+ * Limits and seeds of the fuzz test (phase 036), all from -D properties with their defaults here only. They are
  * test parameters, not operational limits of the gateway, so they are not in Config. Example:
  * {@code mvn -q test -Dtest=FuzzTest -Dfuzz.games=200 -Dfuzz.seed=random}.
  *

@@ -8,9 +8,11 @@ import type {
   DraftSet,
   EntityRef,
   GameState,
+  LegalFormats,
   MatchInfo,
   MatchResult,
   PodFormat,
+  Precon,
   RequestPayload,
   Standing,
   RoomPhase,
@@ -216,6 +218,9 @@ export interface ClientState {
   readonly deckEditor: DeckEditorState;
 }
 
+/** What Forge says about one saved deck (answer to checkDeckFormats): legal formats and colours. */
+export type DeckFacts = Omit<LegalFormats, "id">;
+
 /** Last answers to getDeckFormats, searchCards, checkDeck and checkDeckFormats. */
 export interface DeckEditorState {
   readonly formats: readonly string[] | null;
@@ -223,8 +228,12 @@ export interface DeckEditorState {
   readonly check: Omit<Extract<ServerMessage, { type: "deckCheck" }>, "type"> | null;
   /** Every card seen in a search so far, by lower-case name: mana cost and preview for deck rows. */
   readonly known: Readonly<Record<string, DraftCard>>;
-  /** Formats each saved deck is legal in, by legalityKey (deck id + text fingerprint); kept until reload. */
-  readonly legality: Readonly<Record<string, readonly string[]>>;
+  /** Formats each saved deck is legal in and its colours, by legalityKey (deck id + text fingerprint); kept until reload. */
+  readonly legality: Readonly<Record<string, DeckFacts>>;
+  /** Forge's preconstructed decks (answer to getPrecons, phase 033); null until asked. */
+  readonly precons: readonly Precon[] | null;
+  /** Text lists of precons fetched so far (getPreconDeck), by precon id; null = the gateway does not know it. */
+  readonly preconTexts: Readonly<Record<string, string | null>>;
 }
 
 export type ClientEvent =
@@ -276,7 +285,7 @@ export const initialState: ClientState = {
   draft: null,
   draftEntering: false,
   replay: null,
-  deckEditor: { formats: null, search: null, check: null, known: {}, legality: {} },
+  deckEditor: { formats: null, search: null, check: null, known: {}, legality: {}, precons: null, preconTexts: {} },
 };
 
 /** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
@@ -539,8 +548,14 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     }
     case "deckLegality": {
       const legality = { ...state.deckEditor.legality };
-      for (const d of message.decks) legality[d.id] = d.formats;
+      for (const { id, ...facts } of message.decks) legality[id] = facts;
       return { ...state, deckEditor: { ...state.deckEditor, legality } };
+    }
+    case "precons":
+      return { ...state, deckEditor: { ...state.deckEditor, precons: message.decks } };
+    case "preconDeck": {
+      const preconTexts = { ...state.deckEditor.preconTexts, [message.id]: message.deck };
+      return { ...state, deckEditor: { ...state.deckEditor, preconTexts } };
     }
   }
 }

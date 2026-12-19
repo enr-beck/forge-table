@@ -1,0 +1,10 @@
+# Mana from the pool (useMana): two red mana floating, Lightning Bolt in hand.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Lightning Bolt
+humanmanapool=R R
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

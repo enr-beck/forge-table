@@ -10,7 +10,7 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
 /**
- * Fuzz test (phase 032): plays games of a seeded random bot (FuzzBot) against Forge's AI, with sample decks on
+ * Fuzz test (phase 036): plays games of a seeded random bot (FuzzBot) against Forge's AI, with sample decks on
  * both sides, and fails for every game that stalls, gets a protocol error, makes Forge report a crash, times out or
  * ends without gameOver. Each failure prints the command that repeats exactly that game; the transcript goes to
  * target/fuzz/.

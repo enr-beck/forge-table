@@ -104,6 +104,20 @@ mvn -q test -Dtest=FuzzTest -Dfuzz.gameSeed=804312428 -Dfuzz.botSeed=16115356 -D
 
 Other limits (defaults in `FuzzSettings`): `-Dfuzz.gameSeconds=240` (time per game), `-Dfuzz.maxTurns=30` (the bot concedes after this turn), `-Dfuzz.stallSeconds=15`. A failed game is written to `apps/gateway/target/fuzz/fuzz-<gameSeed>-<botSeed>.jsonl`: a first line with seeds, decks, outcome and the repeat command, then every message in order (the bot's own as `_sent`), then the bot's decisions (`_decision`). `target/fuzz/summary.txt` lists every game of the run. The same seeds give the same game (`FuzzRepeatTest`), as long as the Forge version, the decks and the Java version are the same (CI uses Java 17).
 
+## Bot run with the sample decks
+
+A bot plays the sample decks against the AI through a real gateway, choosing at random among what Forge offers, and reports hangs, exceptions, refused replies, questions without a possible answer and hidden cards that show. Worth a run after a Forge update or a change to questions, prompts or clicks; it is not part of the tests or CI (about 45 s per game).
+
+```bash
+cd forge-table/apps/gateway
+# one game with each deck
+mvn -q test-compile exec:exec@bot-run 2>&1 | grep -E '^(GAME|  FOUND|        |COVERED|DONE)'
+# some decks, seeds 5 to 8 (even seeds: against a harmless deck, so the game gets long)
+mvn -q test-compile exec:exec@bot-run -Dbot.decks=izzet,golgari -Dbot.seed=5 -Dbot.games=4 2>&1 | grep -E '^(GAME|  FOUND|        |COVERED|DONE)'
+```
+
+`TOO_LONG` (conceded after turn 40) is no error. `TO CHECK` needs a look: most opposing hand cards were revealed by an effect. Games with findings leave all messages (`.jsonl`) and the output (`.log`) in `apps/gateway/target/bot-run/`. Faster: several runs at the same time with different decks (2 GB of memory each).
+
 ## Replay a draft
 
 The seed is shown during the whole draft (**Copy**). In sealed, the same set and seed give every seat the same pool again (there is no pick log). The same seed with the same set and number of seats gives the same packs and the same AI picks – also on another computer with the same Forge version. What people picked is not random, so after the draft **Download pick log** saves a JSON file with seed, set, seats and every pick. Replay it with:

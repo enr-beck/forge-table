@@ -1,0 +1,10 @@
+# Attack a planeswalker and a battle (defender choice in InputAttack): the AI has Jace Beleren, the bot protects nothing; Invasion of Ravnica is the bot's battle.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Grizzly Bears;Hill Giant;Invasion of Ravnica|Counters:DEFENSE=4
+aibattlefield=Jace Beleren|Counters:LOYALTY=3
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

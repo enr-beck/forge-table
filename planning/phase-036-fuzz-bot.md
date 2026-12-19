@@ -1,4 +1,4 @@
-# Phase 032 – Seeded fuzzing bot
+# Phase 036 – Seeded fuzzing bot
 
 ## Scope
 The game tests check chosen situations; nothing plays many varied games through the protocol and looks for the
@@ -44,7 +44,7 @@ bots against each other; draft/sealed and best-of-three.
 - [x] Repeatability test `FuzzRepeatTest`: one game twice, same decisions and states
 - [x] Nightly workflow `fuzz.yml` with 100 games, failures as artifact (tried on the branch with a temporary push trigger)
 - [x] Larger run; fix gateway bugs with a regression test, Forge bugs into `backlog.md` with the repeat command
-- [x] `CHANGELOG.md`: the stuck payment (Fixed)
+- [x] `CHANGELOG.md`: nothing (the one gateway bug found was fixed on `main` by phase 032 meanwhile)
 - [x] `docs/development.md`: commands
 
 ## Status log
@@ -71,7 +71,16 @@ bots against each other; draft/sealed and best-of-three.
   end with gameOver; the three games that were fine before played exactly as in the first trial (same turn and
   number of decisions), so a repeat command works on GitHub. Trial trigger removed again.
 
+- 2026-12-19: Renumbered from 032 to 036: `main` took 032 for the bot run (`RandomBot`, `BotRunMain`), merged
+  while this phase ran, and 033–035. The bot run had found and fixed the same stuck payment with the same
+  `InputGate` stack; on merging `main` its version, test and changelog line were kept, this phase's duplicates dropped.
+  Difference to the bot run: seeded and repeatable (same seeds = same game, repeat command), runs as a JUnit test in
+  CI and nightly; the bot run checks message contents (`MessageChecks`: placeholders, hidden cards), which the fuzz
+  bot does not.
+
 ## Open items
+- Two random bots now: `RandomBot`/`BotRunMain` (phase 032, by hand) and `FuzzBot`/`FuzzTest` (CI, nightly). To
+  decide with the owner: fold `MessageChecks` into the fuzz test and retire the bot run, or keep both.
 - Repeat commands from the nightly job may play differently on another JDK (owner's machine and CI use 17).
 - `Distribute` for `assignGenericAmount` does not say that Forge may want at least 1 per target (`least` in
   `RequestMapper.distribute`); the bot gives at least 1 each when it can. Backlog B.

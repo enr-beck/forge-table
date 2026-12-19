@@ -152,6 +152,17 @@ class DeckEditorTest {
     }
 
     @Test
+    void deckColorsComeFromTheMainDeck() {
+        assertEquals("R", DeckCheck.colors("4 Lightning Bolt\n56 Mountain"));
+        // WUBRG order, whatever the order in the list; the sideboard does not count.
+        assertEquals("UG", DeckCheck.colors("4 Grizzly Bears\n4 Counterspell\n52 Island\nSideboard\n2 Pyroblast"));
+        // Lands have no colour; unknown cards and unreadable lists give "".
+        assertEquals("", DeckCheck.colors("60 Mountain"));
+        assertEquals("", DeckCheck.colors("4 Lightnig Bolt"));
+        assertEquals("", DeckCheck.colors("4 Lightning Bolt\n0 Mountain"));
+    }
+
+    @Test
     void sessionAnswersWithoutARoom() {
         GatewaySettings settings = new GatewaySettings(
                 List.of(),
@@ -195,6 +206,8 @@ class DeckEditorTest {
                 legality.stream().map(ServerMessage.LegalFormats::id).toList());
         assertTrue(legality.get(0).formats().contains("Modern"), legality.toString());
         assertEquals(List.of(), legality.get(1).formats());
+        assertEquals("R", legality.get(0).colors());
+        assertEquals("", legality.get(1).colors());
 
         session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format"));
         assertEquals("unknown_format", browser.lastErrorCode());

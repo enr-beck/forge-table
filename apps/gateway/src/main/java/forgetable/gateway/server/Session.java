@@ -4,6 +4,7 @@ import forgetable.gateway.Config;
 import forgetable.gateway.deck.CardSearch;
 import forgetable.gateway.deck.DeckCheck;
 import forgetable.gateway.deck.DeckFormats;
+import forgetable.gateway.deck.PreconDecks;
 import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ServerMessage;
@@ -196,7 +197,7 @@ public final class Session {
         }
     }
 
-    /** Card search and deck check for the deck editor (phase 016); need no room or draft. False = not one of them. */
+    /** Card search, deck check (phase 016) and Forge's precons (phase 033); need no room or draft. False = not one of them. */
     private boolean dispatchDeckEditor(ClientMessage message) {
         if (message instanceof ClientMessage.SearchCards m) {
             CardSearch.Result result;
@@ -214,9 +215,14 @@ public final class Session {
         } else if (message instanceof ClientMessage.CheckDeckFormats m) {
             List<ServerMessage.LegalFormats> results = new ArrayList<>();
             for (ClientMessage.DeckToCheck d : m.decks() == null ? List.<ClientMessage.DeckToCheck>of() : m.decks()) {
-                results.add(new ServerMessage.LegalFormats(d.id(), DeckCheck.legalFormats(d.deck())));
+                results.add(new ServerMessage.LegalFormats(
+                        d.id(), DeckCheck.legalFormats(d.deck()), DeckCheck.colors(d.deck())));
             }
             send(new ServerMessage.DeckLegality(results));
+        } else if (message instanceof ClientMessage.GetPrecons) {
+            send(new ServerMessage.Precons(PreconDecks.infos()));
+        } else if (message instanceof ClientMessage.GetPreconDeck m) {
+            send(new ServerMessage.PreconDeck(m.id(), m.id() == null ? null : PreconDecks.text(m.id())));
         } else {
             return false;
         }

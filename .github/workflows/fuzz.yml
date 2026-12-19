@@ -1,6 +1,6 @@
 name: Fuzz
 
-# Nightly fuzz run (phase 032): a seeded random bot plays many games against Forge's AI through the gateway
+# Nightly fuzz run (phase 036): a seeded random bot plays many games against Forge's AI through the gateway
 # (FuzzTest). A new random run seed every night; every failed game prints the command that repeats exactly that
 # game, and its transcript is in the uploaded artifact. Normal CI plays only the 3 games of the fixed default seed.
 on:

@@ -12,7 +12,7 @@ import java.util.Random;
 import java.util.TreeMap;
 
 /**
- * A seeded random player for one seat (phase 032). It reads what a TestClient (autoPlay off) receives and, whenever
+ * A seeded random player for one seat (phase 036). It reads what a TestClient (autoPlay off) receives and, whenever
  * Forge waits for it, picks one of the options the gateway offers at random: an enabled button, a card or player the
  * selection lists, a stack item offered as a target, floating mana while paying, or an answer to a request that keeps
  * the limits the request states. It never works out what is legal itself (CLAUDE.md section 1).
