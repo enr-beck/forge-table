@@ -56,7 +56,24 @@ final class Scenario implements AutoCloseable {
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
             bot.msg("type", "setReady", "ready", true);
             // The first prompt with priority comes after the state file was applied (Forge's start-game hook).
-            bot.await("prompt", m -> m.path("priority").asBoolean(), WAIT);
+            // Applying it may ask questions already (e.g. a battle's replacement effects): the first option each.
+            JsonNode first = scenario.await(m -> "request".equals(m.path("type").asText())
+                    || ("prompt".equals(m.path("type").asText())
+                            && m.path("priority").asBoolean()));
+            while ("request".equals(first.path("type").asText())) {
+                String kind = first.path("request").path("kind").asText();
+                int n = first.path("request")
+                        .path("order".equals(kind) ? "items" : "options")
+                        .size();
+                int[] picks = new int["order".equals(kind) ? n : 1];
+                for (int i = 0; i < picks.length; i++) {
+                    picks[i] = i;
+                }
+                scenario.choose(first, picks);
+                first = scenario.await(m -> "request".equals(m.path("type").asText())
+                        || ("prompt".equals(m.path("type").asText())
+                                && m.path("priority").asBoolean()));
+            }
             scenario.settle();
             return scenario;
         } catch (Throwable e) {
@@ -221,7 +238,10 @@ final class Scenario implements AutoCloseable {
      */
     JsonNode passUntilStackEmpty() throws InterruptedException {
         for (int i = 0; i < 10; i++) {
-            JsonNode next = await(m -> "prompt".equals(m.path("type").asText())
+            // A payment prompt may still arrive after OK (Auto) was pressed: messages of one moment come in no
+            // fixed order. It is no question for the test.
+            JsonNode next = await(m -> ("prompt".equals(m.path("type").asText())
+                            && !m.path("text").asText().contains("Pay Mana Cost"))
                     || "request".equals(m.path("type").asText()));
             if (next.path("priority").asBoolean() && !next.path("text").asText().contains("Stack: Empty")) {
                 await("buttons", m -> m.path("okEnabled").asBoolean());

@@ -1,0 +1,10 @@
+# Convoke (InputSelectCardsForConvokeOrImprovise): Stoke the Flames with two Mountains and two red creatures.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Stoke the Flames
+humanbattlefield=Mountain;Mountain;Raging Goblin;Goblin Piker
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest
