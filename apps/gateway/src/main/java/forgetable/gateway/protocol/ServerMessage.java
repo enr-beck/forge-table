@@ -191,7 +191,7 @@ public sealed interface ServerMessage {
     /** Answer to CheckDeckFormats, one entry per deck in the order asked. */
     record DeckLegality(List<LegalFormats> decks) implements ServerMessage {}
 
-    // ------------------------------------------------------------------ Forge's preconstructed decks (phase 032)
+    // ------------------------------------------------------------------ Forge's preconstructed decks (phase 033)
 
     /**
      * One of Forge's preconstructed decks. id = "quest:" or "commander:" plus Forge's deck name; source = "quest" or

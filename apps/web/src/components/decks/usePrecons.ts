@@ -3,7 +3,7 @@ import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 
 /**
- * Asking the gateway for Forge's precons (phase 032): the list (with Forge's formats for the filter) only when a
+ * Asking the gateway for Forge's precons (phase 033): the list (with Forge's formats for the filter) only when a
  * view needs it, and a deck's text list when one is picked. `fetchText` calls back once the text is there (at
  * once if it was fetched before); null = the gateway does not know the deck.
  */

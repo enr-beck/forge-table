@@ -15,7 +15,7 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Forge's preconstructed decks (phase 032): the list, its metadata from Forge, and the text lists. */
+/** Forge's preconstructed decks (phase 033): the list, its metadata from Forge, and the text lists. */
 class PreconDecksTest {
 
     @BeforeAll

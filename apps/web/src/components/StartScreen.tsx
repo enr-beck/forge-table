@@ -85,7 +85,7 @@ function DeckSelect({
 
 /**
  * Where the AI's deck comes from: the gateway's default, a random sample deck, the player's text, one of Forge's
- * precons picked by the player, or a random precon legal in a chosen format (phase 032).
+ * precons picked by the player, or a random precon legal in a chosen format (phase 033).
  */
 type AiDeckSource = "default" | "random" | "own" | "precon" | "randomPrecon";
 
@@ -114,7 +114,7 @@ export function StartScreen({
   connected: boolean;
   /** The player's decks saved in this browser (phase 016). */
   savedDecks: readonly SavedDeck[];
-  /** Forge's precons and formats as far as the gateway has sent them (phase 032). */
+  /** Forge's precons and formats as far as the gateway has sent them (phase 033). */
   editor: DeckEditorState;
   /** getPrecons, getDeckFormats and getPreconDeck. */
   onSend: (message: ClientMessage) => void;

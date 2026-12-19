@@ -5,12 +5,13 @@ import { OptionLabel, OptionPreview, type DialogProps } from "./RequestDialog.ts
 
 /**
  * Order items with up/down buttons (first = top). If the request allows fewer than all items
- * (min/max), items can be moved out of / back into the order. Reply: original indices in the chosen order.
+ * (min/max), items can be moved out of / back into the order. If none is needed (surveil: "cards to put in the
+ * graveyard"), nothing is chosen at first. Reply: original indices in the chosen order.
  */
 export function OrderDialog({ request, cards, onReply }: DialogProps<OrderRequest>) {
   const t = useT();
   const all = request.items.map((_, i) => i);
-  const [chosen, setChosen] = useState<number[]>(all.length <= request.max ? all : []);
+  const [chosen, setChosen] = useState<number[]>(request.min > 0 && all.length <= request.max ? all : []);
   const unused = all.filter((i) => !chosen.includes(i));
   const canChangeSet = request.min < request.items.length || request.max < request.items.length;
   const countOk = chosen.length >= request.min && chosen.length <= request.max;
@@ -76,6 +77,7 @@ export function OrderDialog({ request, cards, onReply }: DialogProps<OrderReques
               if (!item) return null;
               return (
                 <li key={index} className="order-list__item">
+                  <OptionPreview option={item} cards={cards} />
                   <span className="option__label">
                     <OptionLabel option={item} cards={cards} />
                   </span>

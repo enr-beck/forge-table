@@ -226,7 +226,7 @@ export interface DeckEditorState {
   readonly known: Readonly<Record<string, DraftCard>>;
   /** Formats each saved deck is legal in, by legalityKey (deck id + text fingerprint); kept until reload. */
   readonly legality: Readonly<Record<string, readonly string[]>>;
-  /** Forge's preconstructed decks (answer to getPrecons, phase 032); null until asked. */
+  /** Forge's preconstructed decks (answer to getPrecons, phase 033); null until asked. */
   readonly precons: readonly Precon[] | null;
   /** Text lists of precons fetched so far (getPreconDeck), by precon id; null = the gateway does not know it. */
   readonly preconTexts: Readonly<Record<string, string | null>>;

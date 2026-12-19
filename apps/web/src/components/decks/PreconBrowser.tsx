@@ -6,7 +6,7 @@ import { ManaCost } from "../ManaCost.tsx";
 import { LegalFormats } from "./DeckManager.tsx";
 
 /**
- * Forge's preconstructed decks (phase 032) in a dialog: search in name, set and description, filter by a format
+ * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
  * Forge finds the deck legal in, pick one. Each row shows name, set and year, colours and formats; the picked row
  * also Forge's description and the action button. Everything shown comes from the gateway's list.
  */

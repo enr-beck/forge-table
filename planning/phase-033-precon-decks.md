@@ -1,4 +1,4 @@
-# Phase 032 – Forge's preconstructed decks
+# Phase 033 – Forge's preconstructed decks
 
 ## Scope
 Today the start page offers only the handful of sample decks in `decks/` and the player's own decks. Forge ships
@@ -51,5 +51,6 @@ Out of scope: quest opponents' decks and Forge's random decks (backlog A, *More 
 ## Status log
 - 2026-12-19: Phase created, step 1 (findings) done; the owner answered all seven decisions.
 - 2026-12-19: Built. Gateway tests `PreconDecksTest`, `PreconGameTest` and the web tests green; browser check done; screenshots current.
+- 2026-12-19: Renumbered from 032 to 033: main took 032 (bot run) while this phase was open. Protocol stays 28 (main is at 27).
 
 ## Open items

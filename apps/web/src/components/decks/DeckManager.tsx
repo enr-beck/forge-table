@@ -15,7 +15,7 @@ import { usePrecons } from "./usePrecons.ts";
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
  * copy as text, and open one in the editor. Storage is done by the caller (onDecks). Each row shows the formats
  * Forge finds the deck legal in, and the list can be filtered by one (phase 024). One of Forge's preconstructed decks
- * can be copied in as a new deck (phase 032).
+ * can be copied in as a new deck (phase 033).
  */
 export function DeckManager({
   decks,

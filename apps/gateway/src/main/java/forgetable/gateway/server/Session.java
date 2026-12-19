@@ -197,7 +197,7 @@ public final class Session {
         }
     }
 
-    /** Card search, deck check (phase 016) and Forge's precons (phase 032); need no room or draft. False = not one of them. */
+    /** Card search, deck check (phase 016) and Forge's precons (phase 033); need no room or draft. False = not one of them. */
     private boolean dispatchDeckEditor(ClientMessage message) {
         if (message instanceof ClientMessage.SearchCards m) {
             CardSearch.Result result;

@@ -9,7 +9,7 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
 /**
- * Forge's preconstructed decks over the wire (phase 032): the client fetches the list and two deck texts, plays one
+ * Forge's preconstructed decks over the wire (phase 033): the client fetches the list and two deck texts, plays one
  * precon against the AI with a commander precon, and the game starts.
  */
 class PreconGameTest {

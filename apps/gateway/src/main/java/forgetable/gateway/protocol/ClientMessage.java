@@ -115,7 +115,7 @@ public sealed interface ClientMessage {
     /** Asks in which formats each deck is legal. Answered with DeckLegality. */
     record CheckDeckFormats(List<DeckToCheck> decks) implements ClientMessage {}
 
-    // ------------------------------------------------------------------ Forge's preconstructed decks (phase 032)
+    // ------------------------------------------------------------------ Forge's preconstructed decks (phase 033)
 
     /** Asks for the list of Forge's preconstructed decks. Answered with Precons. */
     record GetPrecons() implements ClientMessage {}
