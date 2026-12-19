@@ -25,13 +25,14 @@ Out of scope: a colour choice for "random precon for the AI" on the start page.
 - [x] Gateway: `DeckCheck.colors`, `Session` sends it + JUnit (`DeckEditorTest`)
 - [x] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test
 - [x] Web: `ColorFilter` in `DeckManager` and `PreconBrowser`, colours per deck, texts in `de.json`/`en.json`
-- [ ] Playwright smoke test still green (CI)
+- [x] Playwright smoke test still green (CI)
 - [x] Version, `CHANGELOG.md`, `docs/playing.md`
 - [x] README screenshots checked: none shows the deck lists, screenshots current
 
 ## Status log
 - 2026-12-19: Phase created and implemented. Web checks green (Vitest, typecheck, lint, format); Java verified in CI
   (Forge is not built in the cloud workspace).
+- 2026-12-19: CI green (gateway, web, e2e); merged into `main` at the owner's request (PR 22). Done.
 
 ## Open items
-- Merge into `main` after the owner's go-ahead.
+- None.
