@@ -37,6 +37,7 @@ Out of scope: to be settled in *Decisions*.
 - **Protocol shape (owner, 2026-12-19):** the client asks once per connection for the whole list with metadata (~110 KB) and searches it in the browser; the deck text is fetched on demand when a precon is picked.
 - **Formats (owner, 2026-12-19):** the gateway checks every precon once in the background at start-up with the same Forge checks as `DeckCheck.legalFormats` (phase 024) and caches the result; the list carries the legal formats, filter by format as for saved decks.
 - **Display and search (owner, 2026-12-19):** one row per precon: name, set with year (from the set's release date), colours from Forge, format chips; the description for the picked deck. Search in name, set and description, sorted by name; no grouping.
+- **Incomplete decks (owner, 2026-12-19):** a precon with cards Forge does not know is left out of the list, with one log line from the gateway. With Forge 2.0.16 none is affected.
 - **Protocol:** version 28 (to renumber before merge if main moved on).
 
 ## Work packages
@@ -48,7 +49,6 @@ Out of scope: to be settled in *Decisions*.
 - [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
 
 ## Status log
-- 2026-12-19: Phase created, step 1 (findings) done; decisions put to the owner.
+- 2026-12-19: Phase created, step 1 (findings) done; the owner answered all seven decisions.
 
 ## Open items
-- Owner's answers to the seven decisions.
