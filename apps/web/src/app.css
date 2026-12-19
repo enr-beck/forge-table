@@ -1728,6 +1728,20 @@ button.mana-symbol {
   padding: 0.35rem 0.6rem;
   cursor: pointer;
 }
+/* Long choice lists (ChooseDialog with search): only the list scrolls, the rest of the modal stays in place. */
+.choose-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-right: 0.2rem;
+}
+/* Full height from the start, so the title and the search field do not jump while the list gets shorter. */
+.modal:has(.choose-scroll) {
+  height: 86vh;
+}
 .option--selected {
   border-color: var(--color-accent);
 }

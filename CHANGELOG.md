@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Drag and drop: a copy of the card follows the mouse pointer
 - *Tip* button: in your own main phase, Forge's AI shows what it would play in your place, also in games against friends. Your opponent sees that you took a tip, not which one.
 - Setting `FT_TIP_TIMEOUT_MS` (default 2000): how long the AI may think about a tip.
+- Long choice lists (from 15 options, e.g. "choose a land card name" for *Petrified Hamlet*) have a search field: names starting with the text come first, at most 100 matches are drawn, and only the list scrolls (phase 023).
 
 ### Changed
 - The start page uses the width of large monitors: the deck on the left, the ways to play beside it
