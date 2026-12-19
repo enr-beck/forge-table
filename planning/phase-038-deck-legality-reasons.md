@@ -29,7 +29,7 @@ Out of scope: reasons in Forge's decks dialog (precons; only legal formats there
 - [x] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test
 - [x] Web: `DeckFacts.tsx` (`DeckColors`, `LegalFormats`, `WhyNotLegal`), `useDeckFacts`, `SampleDeckBrowser`,
   `DeckTextFacts` in editor and start page; texts in `de.json`/`en.json`, colours via `theme.css`
-- [ ] Playwright smoke test still green (CI)
+- [x] Playwright smoke test still green (CI)
 - [x] Version, `CHANGELOG.md`, `docs/playing.md`
 - [x] README screenshots checked: none shows the start page's deck field, My decks or the deck editor – current
 
@@ -38,6 +38,7 @@ Out of scope: reasons in Forge's decks dialog (precons; only legal formats there
   `PreconDecksTest` green locally; web Vitest, typecheck, lint green; looked at in the browser (`browser-check`:
   start page, sample deck dialog, editor, My decks). `check.sh full`: 213 Java tests green, one App test adjusted
   (the start page now also sends `checkDeckFormats`).
+- 2026-12-19: CI green (gateway, web, e2e) on the session branch; PR opened, waiting for the owner before merging.
 
 ## Open items
 - None.
