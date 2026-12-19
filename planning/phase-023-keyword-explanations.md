@@ -21,13 +21,15 @@ Out of scope: draft, deck building and draft replay (their cards are not game ca
 - [x] Gateway: `ViewProjector.keywords` (translation only) + JUnit test
 - [x] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test, `HiddenInfoTest`
 - [x] Web: list in `CardPreview`, pile key, texts in `i18n/de.json` and `en.json`, colours via `theme.css`
-- [ ] Playwright smoke test still green (CI)
+- [x] Playwright smoke test still green (CI)
 - [x] Version, `CHANGELOG.md`, `docs/playing.md`
 - [x] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
 
 ## Status log
 - 2026-12-19: Phase created; transport and layout decided by the owner.
 - 2026-12-19: Implemented. `check.sh full` green (139 Java tests, 268 web tests); `HiddenInfoTest` also with `-Dtest.seed=202` and `7`. Browser check: Goblin Guide shows *Haste* with its reminder text beside the preview, towards the middle. Screenshots current: `stack-and-preview.jpg` shows a Saga without keywords, the other images show no preview.
+
+- 2026-12-19: CI green (run 50449322365; the gateway job passed on rerun after one unrelated `RoomGameTest` failure, now in the backlog).
 
 ## Open items
 - Protocol number may need renumbering before merge (parallel phases).
