@@ -218,7 +218,8 @@ final class Scenario implements AutoCloseable {
     JsonNode passUntilStackEmpty() throws InterruptedException {
         for (int i = 0; i < 10; i++) {
             JsonNode prompt = await("prompt", m -> true);
-            if (prompt.path("priority").asBoolean() && !prompt.path("text").asText().contains("Stack: Empty")) {
+            if (prompt.path("priority").asBoolean()
+                    && !prompt.path("text").asText().contains("Stack: Empty")) {
                 await("buttons", m -> m.path("okEnabled").asBoolean());
                 ok();
                 continue;
