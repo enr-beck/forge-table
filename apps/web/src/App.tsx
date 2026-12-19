@@ -15,6 +15,7 @@ import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./com
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
+import { loadPanelSide, savePanelSide, type PanelSide } from "./game/panelSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import { loadBackgroundsSetting, saveBackgroundsSetting } from "./game/backgrounds.ts";
 import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
@@ -70,6 +71,11 @@ function Shell({
   const changeAuto = (name: keyof AutoSettings, on: boolean) => {
     saveAutoSetting(name, on);
     setAuto((s) => ({ ...s, [name]: on }));
+  };
+  const [panelSide, setPanelSide] = useState(loadPanelSide);
+  const changePanelSide = (side: PanelSide) => {
+    savePanelSide(side);
+    setPanelSide(side);
   };
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Nothing is passed behind the open popup; closing it starts the wait again.
@@ -175,6 +181,7 @@ function Shell({
         <GameTable
           backgrounds={backgrounds}
           auto={activeAuto}
+          panelSide={panelSide}
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
@@ -269,6 +276,8 @@ function Shell({
           onCardImages={onCardImages}
           backgrounds={backgrounds}
           onBackgrounds={changeBackgrounds}
+          panelSide={panelSide}
+          onPanelSide={changePanelSide}
           locale={locale}
           onLocale={onLocale}
           onClose={() => setSettingsOpen(false)}

@@ -4,6 +4,7 @@ import type { ServerMessage } from "@forge-table/protocol";
 import { App } from "../App.tsx";
 import type { SocketLike } from "../net/useGateway.ts";
 import { AUTO_KEYS, loadAutoSettings } from "../game/autoSettings.ts";
+import { loadPanelSide } from "../game/panelSide.ts";
 import { fixture } from "../test/fixtures.ts";
 import { AUTO_PASS_DELAY_MS } from "./useAutoPass.ts";
 
@@ -61,6 +62,16 @@ describe("settings popup", () => {
     open();
     fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "de" } });
     expect(screen.getByRole("dialog", { name: "Einstellungen" })).toBeDefined();
+  });
+
+  it("side bar: left by default, moves at once and is remembered", () => {
+    const { receive } = setup();
+    receive(fixture("state"));
+    expect(document.querySelector(".table--side-left")).not.toBeNull();
+    open();
+    fireEvent.change(screen.getByRole("combobox", { name: "Side bar" }), { target: { value: "right" } });
+    expect(document.querySelector(".table--side-right")).not.toBeNull();
+    expect(loadPanelSide()).toBe("right");
   });
 
   it("nothing is passed while it is open; closing it starts the wait again", () => {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { AutoSettings } from "../game/autoSettings.ts";
+import type { PanelSide } from "../game/panelSide.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 
@@ -33,6 +34,8 @@ export function SettingsDialog({
   onCardImages,
   backgrounds,
   onBackgrounds,
+  panelSide,
+  onPanelSide,
   locale,
   onLocale,
   onClose,
@@ -43,6 +46,8 @@ export function SettingsDialog({
   onCardImages: (on: boolean) => void;
   backgrounds: boolean;
   onBackgrounds: (on: boolean) => void;
+  panelSide: PanelSide;
+  onPanelSide: (side: PanelSide) => void;
   locale: Locale;
   onLocale: (locale: Locale) => void;
   onClose: () => void;
@@ -78,6 +83,13 @@ export function SettingsDialog({
         <Group title={t("settings.groupDisplay")}>
           <Switch label={t("settings.cardImages")} hint={t("settings.cardImagesHint")} on={cardImages} onChange={onCardImages} />
           <Switch label={t("settings.backgrounds")} hint={t("settings.backgroundsHint")} on={backgrounds} onChange={onBackgrounds} />
+          <label className="lang">
+            <span className="lang__label">{t("settings.panelSide")}</span>
+            <select value={panelSide} onChange={(e) => onPanelSide(e.target.value === "right" ? "right" : "left")}>
+              <option value="left">{t("settings.panelSide.left")}</option>
+              <option value="right">{t("settings.panelSide.right")}</option>
+            </select>
+          </label>
           <label className="lang">
             <span className="lang__label">{t("lang.label")}</span>
             <select value={locale} onChange={(e) => onLocale(e.target.value === "de" ? "de" : "en")}>

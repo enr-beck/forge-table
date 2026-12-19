@@ -14,6 +14,7 @@ import { PhaseStopsPanel } from "./PhaseStopsPanel.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
 import { useAutoPass } from "./useAutoPass.ts";
+import type { PanelSide } from "../game/panelSide.ts";
 import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
 import { PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
 
@@ -29,6 +30,7 @@ export function GameTable({
   selection = null,
   backgrounds = true,
   auto = AUTO_DEFAULTS,
+  panelSide = "left",
   onAction,
   onConcede,
 }: {
@@ -40,6 +42,8 @@ export function GameTable({
   backgrounds?: boolean;
   /** What is clicked for the player (settings popup). */
   auto?: AutoSettings;
+  /** Setting "Side bar": the edge it is on. */
+  panelSide?: PanelSide;
   onAction: (action: ClientAction) => void;
   onConcede: () => void;
 }) {
@@ -103,8 +107,11 @@ export function GameTable({
 
   useAutoPay(auto.autoPay, buttons, act);
 
+  // Arrows are measured again when the state changes or the side bar moves.
+  const layoutKey = useMemo(() => ({ game, panelSide }), [game, panelSide]);
+
   return (
-    <div className="table" ref={setTableElement}>
+    <div className={`table table--side-${panelSide}`} ref={setTableElement}>
       {opponent && <TableBackground side="opponent" colors={opponent.colors} enabled={backgrounds} />}
       {me && <TableBackground side="you" colors={me.colors} enabled={backgrounds} />}
       {opponent && (
@@ -159,7 +166,7 @@ export function GameTable({
         />
         <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
       </aside>
-      <ArrowLayer arrows={arrows} container={tableElement} layoutKey={game} />
+      <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
     </div>
   );
 }

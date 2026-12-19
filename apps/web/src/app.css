@@ -155,6 +155,8 @@
 .battlefield--drop-hover { background-color: var(--color-drop-hover); }
 .card--drop-hover, .avatar--drop-hover { outline: 3px dashed var(--color-mark-actionable); outline-offset: 2px; }
 
+/* Setting "Side bar" = left: the same grid mirrored */
+.table--side-left { grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "side opponent" "side you"; padding-right: 0.5rem; }
 /* Table backgrounds (TableBackground): behind everything in the table, same grid cells as the player areas.
    "isolation" keeps their negative z-index inside the table. */
 .table { isolation: isolate; }
