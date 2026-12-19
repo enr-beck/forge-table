@@ -61,9 +61,9 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 ### Backgrounds
 
-- Each half of the table shows landscapes in its player's deck colours: plains, island, swamp, mountain, forest, side by side for several colours.
+- Each half of the table shows a landscape in its player's deck colours: plains, island, swamp, mountain or forest. Several colours share one landscape: sun and fields, mountains, a lake, firs and dead trees.
 - The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
-- **Backgrounds** in the settings switches them off and back on; the browser remembers the choice.
+- **Backgrounds** in the settings chooses between *Landscapes*, *Large mana symbols* (one pale sign per colour), *Mana symbol pattern* (small signs of all colours mixed) and *Off*; the browser remembers the choice.
 
 ## Draft and sealed
 

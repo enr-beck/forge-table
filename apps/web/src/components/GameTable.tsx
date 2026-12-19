@@ -7,6 +7,7 @@ import { ArrowLayer } from "./ArrowLayer.tsx";
 import { seats } from "../game/display.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PlayerArea } from "./PlayerArea.tsx";
+import type { BackgroundStyle } from "../game/backgrounds.ts";
 import { TableBackground } from "./TableBackground.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
@@ -36,7 +37,7 @@ export function GameTable({
   prompt,
   buttons,
   selection = null,
-  backgrounds = true,
+  backgrounds = "landscapes",
   auto = AUTO_DEFAULTS,
   panelSide = "left",
   handZoom = HAND_ZOOM_DEFAULT,
@@ -47,8 +48,8 @@ export function GameTable({
   prompt: PromptState | null;
   buttons: ButtonsState | null;
   selection?: SelectionState | null;
-  /** Setting "Backgrounds": landscapes in the players' deck colours. */
-  backgrounds?: boolean;
+  /** Setting "Backgrounds": what is drawn in the players' deck colours. */
+  backgrounds?: BackgroundStyle;
   /** What is clicked for the player (settings popup). */
   auto?: AutoSettings;
   /** Setting "Side bar": the edge it is on. */
@@ -138,8 +139,8 @@ export function GameTable({
 
   return (
     <div className={`table table--side-${panelSide}`} ref={setTableElement}>
-      {opponent && <TableBackground side="opponent" colors={opponent.colors} enabled={backgrounds} />}
-      {me && <TableBackground side="you" colors={me.colors} enabled={backgrounds} />}
+      {opponent && <TableBackground side="opponent" colors={opponent.colors} look={backgrounds} />}
+      {me && <TableBackground side="you" colors={me.colors} look={backgrounds} />}
       {opponent && (
         <PlayerArea
           player={opponent}
