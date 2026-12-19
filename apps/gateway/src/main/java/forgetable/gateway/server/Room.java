@@ -2,6 +2,7 @@ package forgetable.gateway.server;
 
 import forge.deck.Deck;
 import forge.game.GameRules;
+import forge.game.GameState;
 import forge.game.GameType;
 import forge.game.GameView;
 import forge.game.Match;
@@ -15,6 +16,10 @@ import forgetable.gateway.forge.MatchScores;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -208,9 +213,17 @@ final class Room {
         Map<RegisteredPlayer, IGuiGame> guis = new HashMap<>();
         GameRules rules;
         HostedMatch match = new HostedMatch();
+        // Tests and visual checks: the game starts from a fixed board (FT_START_STATE) instead of shuffled decks.
+        GameState start = settings.startState() == null ? null : loadStartState(settings.startState());
+        GameType type;
         synchronized (this) {
+            // Forge's game type Puzzle skips the mulligan and lets seat 0 begin, like Forge's own puzzle mode.
+            type = start == null ? gameType : GameType.Puzzle;
             for (Seat s : seats) {
                 RegisteredPlayer rp = new RegisteredPlayer(s.deck);
+                if (start != null) {
+                    rp.setStartingHand(0); // the state file decides every zone
+                }
                 if (s.isHuman()) {
                     rp.setPlayer(GamePlayerUtil.getGuiPlayer(s.name, 0, 0, false));
                     guis.put(
@@ -224,8 +237,8 @@ final class Room {
                 }
                 players.add(rp);
             }
-            rules = new GameRules(gameType);
-            rules.setAppliedVariants(EnumSet.of(gameType));
+            rules = new GameRules(type);
+            rules.setAppliedVariants(EnumSet.of(type));
             rules.setGamesPerMatch(bestOf);
             hostedMatch = match;
         }
@@ -233,9 +246,28 @@ final class Room {
         match.setOnMatchOver(this::onGameOver);
         // Runs on Forge's game thread when a game has ended (after its outcome and last events).
         match.setEndGameHook(() -> gameThreadDone(match));
+        if (start != null) {
+            // Runs on Forge's game thread when the first turn is set up, before anyone has priority (as in Forge's
+            // puzzle mode). Called from any other thread, applyToGame would only queue the change on that thread.
+            match.setStartGameHook(() -> start.applyToGame(match.getGame()));
+        }
         // HostedMatch wires each GUI to its human's PlayerControllerHuman and runs the game on its own thread.
         // With several games per match it waits between games for every human's "next game" (Seat.nextGame).
-        match.startMatch(rules, EnumSet.of(gameType), players, guis, null);
+        match.startMatch(rules, EnumSet.of(type), players, guis, null);
+    }
+
+    /** Reads a Forge game-state file (the format of Forge's puzzles). */
+    private static GameState loadStartState(Path file) {
+        try {
+            GameState state = new GameState();
+            // Forge's parser fails on empty lines; they help to read the file, so they are dropped here.
+            state.parse(Files.readAllLines(file).stream()
+                    .filter(line -> !line.isBlank())
+                    .toList());
+            return state;
+        } catch (IOException e) {
+            throw new UncheckedIOException("cannot read the start state " + file, e);
+        }
     }
 
     /**

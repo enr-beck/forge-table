@@ -1,0 +1,11 @@
+# Modal spell (chooseModeForAbility): Abzan Charm with W, B and G untapped; "draw two cards" needs no target.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Abzan Charm
+humanbattlefield=Plains;Swamp;Forest
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Grizzly Bears
+ailibrary=Forest;Forest;Forest;Forest;Forest

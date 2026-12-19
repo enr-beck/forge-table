@@ -1,0 +1,10 @@
+# Buyback (chooseOptionalCosts): Whispers of the Muse with six Islands.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Whispers of the Muse
+humanbattlefield=Island;Island;Island;Island;Island;Island
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

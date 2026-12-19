@@ -52,6 +52,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 029 | [phase-029-mulligan-hand.md](phase-029-mulligan-hand.md) | Opening hand large in the middle of the table at the mulligan, choosing the bottom cards there too | done |
 | 030 | [phase-030-sim-game-log.md](phase-030-sim-game-log.md) | AI-vs-AI simulator writes the game log (JSONL); test that the same seed plays the same game | done |
 | 031 | [phase-031-seed-regression-tests.md](phase-031-seed-regression-tests.md) | Regression tests from seeds: AI-vs-AI games compared with checked-in game logs | in progress |
+| 032 | [phase-032-scenario-tests.md](phase-032-scenario-tests.md) | Scenario tests: gateway games that start from a Forge game state, one test per decision | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

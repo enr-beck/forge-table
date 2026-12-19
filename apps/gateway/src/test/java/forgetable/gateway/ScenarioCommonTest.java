@@ -1,0 +1,140 @@
+package forgetable.gateway;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+/**
+ * Forge's common decisions that games from decks hardly ever reach, each from a fixed board (Scenario): modal
+ * spells, X costs, "may" triggers, optional costs.
+ */
+@ExtendWith(TestSeed.class)
+class ScenarioCommonTest {
+
+    @Test
+    void modalSpellOffersOnlyTheModesForgeAllows() throws Exception {
+        try (Scenario s = Scenario.start("modal-spell")) {
+            s.click(s.card("Abzan Charm"));
+            JsonNode modes = s.awaitRequest("choose");
+            JsonNode request = modes.path("request");
+            assertEquals(1, request.path("min").asInt());
+            assertEquals(1, request.path("max").asInt());
+            // No creature with power 3 or more: Forge leaves out the exile mode.
+            assertEquals(2, request.path("options").size(), request.toString());
+            s.choose(modes, Scenario.option(modes, "draw two cards"));
+
+            s.payAndResolve();
+            JsonNode me = s.me();
+            assertEquals(18, me.path("life").asInt());
+            assertEquals(List.of("Island", "Island"), Scenario.names(me, "hand"));
+            assertTrue(Scenario.names(me, "graveyard").contains("Abzan Charm"));
+        }
+    }
+
+    /** X from Forge's number list, then a target: Blaze for 2 kills the Grizzly Bears. */
+    @Test
+    void xCostFromTheNumberList() throws Exception {
+        try (Scenario s = Scenario.start("x-cost")) {
+            int bears = s.card("Grizzly Bears");
+            s.click(s.card("Blaze"));
+            JsonNode x = s.awaitRequest("choose");
+            assertTrue(x.path("request").path("text").asText().contains("X"), x.toString());
+            // 0 to 9, then "Other..." for a number Forge does not list
+            assertEquals(
+                    "0", x.path("request").path("options").get(0).path("label").asText());
+            s.choose(x, Scenario.option(x, "2"));
+
+            s.await("selection", m -> Scenario.offers(m, bears));
+            s.click(bears);
+            s.payAndResolve();
+            assertEquals(List.of("Grizzly Bears"), Scenario.names(s.opponent(), "graveyard"));
+            assertEquals(2, Scenario.untapped(s.me(), "Mountain"), "X=2 plus {R} taps three of five Mountains");
+        }
+    }
+
+    /** "Other..." in the number list makes Forge ask for a number as text (showInputDialog, numeric). */
+    @Test
+    void xCostTypedAsNumber() throws Exception {
+        try (Scenario s = Scenario.start("x-cost")) {
+            s.click(s.card("Blaze"));
+            JsonNode x = s.awaitRequest("choose");
+            s.choose(x, Scenario.option(x, "Other"));
+            JsonNode input = s.awaitRequest("input");
+            assertTrue(input.path("request").path("numeric").asBoolean(), input.toString());
+            s.reply(input, "{\"kind\":\"text\",\"text\":\"4\"}");
+
+            int opponent = s.opponent().path("id").asInt();
+            s.await("selection", m -> Scenario.containsPlayer(m.path("targets"), opponent));
+            s.clickPlayer(opponent);
+            s.payAndResolve();
+            assertEquals(16, s.opponent().path("life").asInt());
+            assertEquals(0, Scenario.untapped(s.me(), "Mountain"));
+        }
+    }
+
+    /** Elvish Pioneer's "you may put a basic land onto the battlefield": Forge asks yes/no (confirmTrigger). */
+    @Test
+    void mayTriggerAsksYesOrNo() throws Exception {
+        try (Scenario s = Scenario.start("may-trigger")) {
+            s.click(s.card("Elvish Pioneer"));
+            JsonNode question = s.payAndResolve();
+            assertTrue(
+                    question.path("text").asText().contains("Use triggered ability of Elvish Pioneer"),
+                    question.toString());
+            JsonNode buttons =
+                    s.bot.ofType("buttons").get(s.bot.ofType("buttons").size() - 1);
+            assertTrue(buttons.path("question").asBoolean(), "yes/no in the table centre: " + buttons);
+            s.ok(); // yes
+
+            int forest = s.card("Forest");
+            s.await("selection", m -> Scenario.offers(m, forest));
+            s.click(forest);
+            s.passUntilStackEmpty();
+            assertEquals(List.of(), Scenario.names(s.me(), "hand"));
+            assertEquals(
+                    2,
+                    Scenario.names(s.me(), "battlefield").stream()
+                            .filter("Forest"::equals)
+                            .count());
+            assertEquals(0, Scenario.untapped(s.me(), "Forest"), "the new Forest enters tapped");
+        }
+    }
+
+    /** Kicker is offered as an optional cost; kicked, Burst Lightning deals 4 instead of 2. */
+    @Test
+    void kickerIsAnOptionalCost() throws Exception {
+        try (Scenario s = Scenario.start("kicker")) {
+            s.click(s.card("Burst Lightning"));
+            JsonNode costs = s.awaitRequest("choose");
+            assertEquals(0, costs.path("request").path("min").asInt(), "optional: none is fine");
+            assertEquals(1, costs.path("request").path("options").size(), costs.toString());
+            s.choose(costs, Scenario.option(costs, "Kicker"));
+
+            int opponent = s.opponent().path("id").asInt();
+            s.await("selection", m -> Scenario.containsPlayer(m.path("targets"), opponent));
+            s.clickPlayer(opponent);
+            s.payAndResolve();
+            assertEquals(16, s.opponent().path("life").asInt());
+            assertEquals(0, Scenario.untapped(s.me(), "Mountain"));
+        }
+    }
+
+    /** Without buyback the spell goes to the graveyard; with it, back to the hand. */
+    @Test
+    void buybackReturnsTheSpell() throws Exception {
+        try (Scenario s = Scenario.start("buyback")) {
+            s.click(s.card("Whispers of the Muse"));
+            JsonNode costs = s.awaitRequest("choose");
+            s.choose(costs, Scenario.option(costs, "Buyback"));
+            s.payAndResolve();
+            assertEquals(
+                    List.of("Island", "Whispers of the Muse"),
+                    Scenario.names(s.me(), "hand").stream().sorted().toList());
+            assertEquals(0, Scenario.untapped(s.me(), "Island"));
+        }
+    }
+}

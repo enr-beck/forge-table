@@ -210,6 +210,11 @@ final class TestClient implements WebSocket.Listener {
         return out.toString();
     }
 
+    /** The latest game state received (null before the first). */
+    JsonNode lastState() {
+        return lastState;
+    }
+
     List<JsonNode> ofType(String type) {
         List<JsonNode> out = new ArrayList<>();
         synchronized (received) {
