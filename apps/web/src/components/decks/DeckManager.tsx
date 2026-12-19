@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { countCards, parseDeckText } from "../../decks/deckText.ts";
 import { newDeck, type SavedDeck } from "../../decks/deckStore.ts";
+import { legalityBatches, legalityKey } from "../../decks/deckLegality.ts";
 import { sampleDecks } from "../../decks/sampleDecks.ts";
 import { copyText } from "../../game/clipboard.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
@@ -10,7 +11,8 @@ import { DeckEditor } from "./DeckEditor.tsx";
 
 /**
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
- * copy as text, and open one in the editor. Storage is done by the caller (onDecks).
+ * copy as text, and open one in the editor. Storage is done by the caller (onDecks). Each row shows the formats
+ * Forge finds the deck legal in, and the list can be filtered by one (phase 024).
  */
 export function DeckManager({
   decks,
@@ -33,6 +35,31 @@ export function DeckManager({
   const [importText, setImportText] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+
+  // The caller's onSend may be a new function on every render; asking must not restart then.
+  const send = useRef(onSend);
+  useEffect(() => {
+    send.current = onSend;
+  }, [onSend]);
+
+  useEffect(() => {
+    if (connected && editor.formats === null) send.current({ type: "getDeckFormats" });
+  }, [connected, editor.formats]);
+
+  // Ask Forge once per version of each deck; a deck changed in the editor is asked again on the way back.
+  const asked = useRef(new Set<string>());
+  useEffect(() => {
+    if (!connected) {
+      asked.current.clear();
+      return;
+    }
+    if (editing !== null) return;
+    for (const batch of legalityBatches(decks, editor.legality, asked.current)) {
+      for (const d of batch) asked.current.add(d.id);
+      send.current({ type: "checkDeckFormats", decks: batch });
+    }
+  }, [connected, editing, decks, editor.legality]);
 
   const open = decks.find((d) => d.id === editing);
   if (open) {
@@ -49,6 +76,10 @@ export function DeckManager({
       />
     );
   }
+
+  const legalOf = (d: SavedDeck) => (connected ? editor.legality[legalityKey(d)] : undefined);
+  // Without a connection there is no filter; a deck not answered yet is hidden while filtering.
+  const shown = connected && filter !== "" ? decks.filter((d) => legalOf(d)?.includes(filter)) : decks;
 
   const create = (deck: SavedDeck) => {
     onDecks((all) => [deck, ...all]);
@@ -112,20 +143,43 @@ export function DeckManager({
           </button>
         </div>
       )}
+      {decks.length > 0 && (
+        <label className="field field--inline decks__filter">
+          <span className="field__label">{t("decks.filter")}</span>
+          <select
+            className="input"
+            value={filter}
+            disabled={!connected || editor.formats === null}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="">{t("decks.filterAll")}</option>
+            {(editor.formats ?? []).map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {decks.length > 0 && !connected && <p className="muted small">{t("decks.filterOffline")}</p>}
       {decks.length === 0 ? (
         <p className="muted">{t("decks.none")}</p>
+      ) : shown.length === 0 ? (
+        <p className="muted">{t("decks.noneInFormat", { format: filter })}</p>
       ) : (
         <ul className="decks__list">
-          {decks.map((d) => {
+          {shown.map((d) => {
             const list = parseDeckText(d.text);
+            const legal = legalOf(d);
             return (
               <li key={d.id} className="decks__item">
                 <div className="decks__item-info">
                   <strong>{d.name || t("decks.unnamed")}</strong>
                   <span className="muted small">
                     {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
-                    {d.format ? ` · ${d.format}` : ""}
+                    {legal === undefined && d.format ? ` · ${d.format}` : ""}
                   </span>
+                  {legal !== undefined && <LegalFormats legal={legal} target={d.format} />}
                 </div>
                 <div className="decks__item-actions">
                   <button type="button" className="button button--small" onClick={() => setEditing(d.id)}>
@@ -173,5 +227,32 @@ export function DeckManager({
         </ul>
       )}
     </div>
+  );
+}
+
+/** The formats Forge finds the deck legal in as chips; the deck's own format (set in the editor) stands out. */
+function LegalFormats({ legal, target }: { legal: readonly string[]; target: string | null }) {
+  const t = useT();
+  const targetMissing = target !== null && !legal.includes(target);
+  if (legal.length === 0 && !targetMissing) {
+    return <span className="muted small">{t("decks.legalNowhere")}</span>;
+  }
+  return (
+    <ul className="deck-chips" aria-label={t("decks.legalIn")}>
+      {legal.map((f) => (
+        <li
+          key={f}
+          className={f === target ? "deck-chip deck-chip--target" : "deck-chip"}
+          title={f === target ? t("decks.targetLegal", { format: f }) : undefined}
+        >
+          {f}
+        </li>
+      ))}
+      {targetMissing && (
+        <li className="deck-chip deck-chip--target-illegal" title={t("decks.notLegal", { format: target })}>
+          {t("decks.notLegalShort", { format: target })}
+        </li>
+      )}
+    </ul>
   );
 }

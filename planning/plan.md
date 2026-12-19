@@ -44,6 +44,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 021 | [phase-021-table-without-side-bar.md](phase-021-table-without-side-bar.md) | Table without the side bar: phases in the middle, prompt at the bottom right, stack only when needed, priority mark | done |
 | 022 | [phase-022-library-choices.md](phase-022-library-choices.md) | Cards chosen from the library are shown and can be clicked | done |
 | 023 | [phase-023-choice-search.md](phase-023-choice-search.md) | Search field for long choice lists (e.g. "choose a land card name") | done |
+| 024 | [phase-024-deck-format-filter.md](phase-024-deck-format-filter.md) | My decks: the formats each deck is legal in, filter by format | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
