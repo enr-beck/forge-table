@@ -140,7 +140,9 @@ describe("App", () => {
     expect(play.disabled).toBe(true);
     current().open();
     fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Enrico" } });
-    expect(screen.getByLabelText<HTMLTextAreaElement>("Dein Deck (Textliste)").value).toContain("4 Goblin Guide");
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Dein Deck (Textliste)").value).toContain(
+      "4 Chandra, Torch of Defiance",
+    );
     fireEvent.click(play);
     expect(current().last("createRoom")).toEqual({
       type: "createRoom",
@@ -152,10 +154,10 @@ describe("App", () => {
 
     current().receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
     expect(sessionStorage.getItem(TOKEN_KEY)).toBe(TOKEN);
-    expect(current().last("setDeck")?.deck).toContain("4 Goblin Guide");
+    expect(current().last("setDeck")?.deck).toContain("4 Chandra, Torch of Defiance");
     current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
     expect(current().last("setReady")).toEqual({ type: "setReady", ready: true });
-    expect(localStorage.getItem("forge-table.deck")).toContain("4 Goblin Guide");
+    expect(localStorage.getItem("forge-table.deck")).toContain("4 Chandra, Torch of Defiance");
   });
 
   it("vs AI with a random deck: sends one of the sample decks without naming it", () => {

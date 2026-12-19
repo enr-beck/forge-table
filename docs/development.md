@@ -10,7 +10,7 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 | `apps/web` | React + Vite + TypeScript client. |
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
-| `decks/` | Sample decks as plain-text lists. |
+| `decks/` | Sample decks as plain-text lists, named after the file. Those in `decks/backup/` are not offered on the start page. |
 | `scripts/` | `build-forge.sh` (install Forge into `~/.m2`), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel). |
 | `planning/` | Plan, one file per phase, backlog, learnings (environment problems and workarounds). |
 
@@ -79,7 +79,7 @@ One headless game between two decks:
 cd forge-table/apps/gateway
 mvn -q compile exec:exec@sim
 # other decks:
-mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
+mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/backup/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
 # the same game again: use the seed the simulator printed (without it every game is random)
 mvn -q compile exec:exec@sim -Dsim.seed=12345
 ```

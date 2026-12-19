@@ -51,9 +51,15 @@ describe("randomSampleDeck", () => {
 });
 
 describe("sampleDecks", () => {
-  it("bundles the decks folder, including the red aggro default", () => {
-    const red = sampleDecks.find((d) => d.id === "red-aggro");
-    expect(red?.name).toBe("Red Aggro");
+  it("bundles the decks folder, including the mono red default", () => {
+    const red = sampleDecks.find((d) => d.id === "mono-red");
+    expect(red?.name).toBe("Mono Red");
     expect(red?.text.length).toBeGreaterThan(0);
+  });
+
+  it("does not offer the decks in decks/backup", () => {
+    const ids = sampleDecks.map((d) => d.id);
+    expect(ids).not.toContain("red-aggro");
+    expect(ids).not.toContain("green-stompy");
   });
 });

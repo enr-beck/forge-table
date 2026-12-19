@@ -3,13 +3,13 @@ name: CI
 on:
   push:
     branches: [main, "phase-*", "claude/**"]
-    # Docs-only commits start no run (ci-watch then finds none: exit 2).
-    paths-ignore: ["**.md", "planning/**"]
+    # Commits that change only docs or decks start no run (ci-watch then finds none: exit 2).
+    paths-ignore: ["**.md", "planning/**", "decks/**"]
   # Only for PRs from forks, see the "if" of each job: a PR from a branch of this repository already
   # shows that branch's push run, and with both, each push to it would run everything twice.
   pull_request:
     branches: [main]
-    paths-ignore: ["**.md", "planning/**"]
+    paths-ignore: ["**.md", "planning/**", "decks/**"]
 
 # Fork PRs run other people's code: read access only.
 permissions:

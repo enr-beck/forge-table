@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { ClientMessage, DraftLog } from "@forge-table/protocol";
-import defaultDeck from "../../../../decks/red-aggro.txt?raw";
+import defaultDeck from "../../../../decks/mono-red.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";
@@ -9,7 +9,7 @@ import { parsePickLog } from "../game/replay.ts";
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
 
-/** The deck used last time in this browser, or the red aggro sample deck. */
+/** The deck used last time in this browser, or the mono red sample deck. */
 export function storedDeck(): string {
   return readStored("local", DECK_KEY) ?? defaultDeck;
 }
