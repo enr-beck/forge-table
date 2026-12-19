@@ -34,6 +34,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - End of a game: concede and "next game" raced Forge's game thread (Bo3 stuck, no winner); reproduce on 2 CPUs with `taskset`
 - Bot run (`exec:exec@bot-run`): which findings are Forge's own or harmless
 - **Start from a game state** (scenario tests): `applyToGame` in Forge's start-game hook on the game thread; state files need life lines
+- Bot-vs-AI games repeat per seed if the bot acts only when Forge waits (`FuzzBot`); traps: the "waiting" display, no new prompt after an empty choice
 
 ## CI, TypeScript, hosting → [ci-and-tooling.md](learnings/ci-and-tooling.md)
 - `ci-watch` finds no run: branch filter, `paths-ignore`

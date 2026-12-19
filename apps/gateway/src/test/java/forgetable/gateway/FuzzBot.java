@@ -1,0 +1,556 @@
+package forgetable.gateway;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
+
+/**
+ * A seeded random player for one seat (phase 037). It reads what a TestClient (autoPlay off) receives and, whenever
+ * Forge waits for it, picks one of the options the gateway offers at random: an enabled button, a card or player the
+ * selection lists, a stack item offered as a target, floating mana while paying, or an answer to a request that keeps
+ * the limits the request states. It never works out what is legal itself (CLAUDE.md section 1).
+ *
+ * <p><b>When it acts.</b> Only when Forge waits for this player: an open request, or a prompt shown since the bot's
+ * last action that has something to answer (an enabled button, or a selection with something to click). Forge's
+ * "waiting for the opponent" display has neither, so it is no prompt. The display of one prompt is several messages
+ * (prompt, buttons, selection, state) without an end marker, so the bot decides once the gateway has sent nothing for
+ * {@code quiet}. While Forge waits for this player its game thread is parked and nothing else changes, so the
+ * decision sees the complete prompt; the time only decides <i>when</i> it acts, never <i>what</i> it sees.
+ *
+ * <p>Forge may ignore a click without sending anything (a card it cannot use after all). Then nothing would move:
+ * after {@code ignoredClick} without any message the bot decides again on the same prompt.
+ *
+ * <p>The same game seed and bot seed therefore give the same game ({@link FuzzRepeatTest}).
+ */
+final class FuzzBot {
+
+    /** Outcome of one game. kind: "gameOver", "turnLimit" (the bot conceded), or a failure (see {@link #failed}). */
+    record Outcome(
+            String kind, String detail, int turn, int decisions, Map<String, Integer> tally, List<String> problems) {
+
+        boolean failed() {
+            return !problems.isEmpty() || !(kind.equals("gameOver") || kind.equals("turnLimit"));
+        }
+    }
+
+    /** One decision: where the bot was, what it saw and what it did. state = normalized, only if kept. */
+    record Decision(int turn, String phase, String what, String choice, String state) {}
+
+    /**
+     * Weights of OK, Cancel and everything else together (cards, players, stack items, mana; shared evenly). OK
+     * usually passes priority, so it needs weight or games hardly end; Cancel at priority is "End Turn", which skips
+     * the rest of the turn, so it gets little or the bot hardly plays.
+     */
+    private static final int OK_WEIGHT = 5;
+
+    private static final int CANCEL_WEIGHT = 1;
+    private static final int OTHER_WEIGHT = 4;
+    /** At most this many decisions in a row on the same prompt without any message from the gateway. */
+    private static final int MAX_IGNORED = 20;
+
+    private final TestClient client;
+    private final Random random;
+    private final FuzzSettings settings;
+    private final boolean keepStates;
+
+    final List<Decision> decisions = new ArrayList<>();
+    final List<String> problems = new ArrayList<>();
+
+    private JsonNode state;
+    private JsonNode buttons;
+    private JsonNode selection;
+    private JsonNode prompt;
+    private final TreeMap<Integer, JsonNode> requests = new TreeMap<>();
+    private JsonNode gameOver;
+    /** When the room said "finished"; gameOver may come just after it (another thread sends it). 0 = not yet. */
+    private long roomFinishedNanos;
+    /** How long gameOver may come after the room has finished. */
+    private static final long GAME_OVER_GRACE_NANOS = 5_000_000_000L;
+
+    /** A prompt message arrived since the bot's last action. */
+    private boolean displayDue;
+    /** The bot clicked and has not received anything since. */
+    private boolean clickPending;
+    /**
+     * The bot clicked on a prompt and no prompt message came since. A question Forge asks inside that click (e.g.
+     * "which half of this card?") may end with the same prompt still open and nothing new sent, as when the
+     * choice is left empty: then the bot treats the answer like an ignored click.
+     */
+    private boolean clickSinceDisplay;
+
+    private int ignoredInRow;
+    private boolean conceded;
+
+    private int next;
+    private long lastMessageNanos = System.nanoTime();
+    private long lastActionNanos = System.nanoTime();
+
+    FuzzBot(TestClient client, long seed, FuzzSettings settings, boolean keepStates) {
+        this.client = client;
+        this.random = new Random(seed);
+        this.settings = settings;
+        this.keepStates = keepStates;
+    }
+
+    /** Plays until gameOver, a failure or the time limit. The game must have been started (setReady sent). */
+    Outcome play() throws InterruptedException {
+        long start = System.nanoTime();
+        while (true) {
+            drain();
+            long now = System.nanoTime();
+            if (gameOver != null) {
+                return outcome(
+                        conceded ? "turnLimit" : "gameOver",
+                        "winner " + gameOver.path("winner").asText(null));
+            }
+            if (roomFinishedNanos != 0 && now - roomFinishedNanos > GAME_OVER_GRACE_NANOS) {
+                return outcome("noGameOver", "the room finished without gameOver");
+            }
+            if (now - start > settings.gameTime().toNanos()) {
+                System.err.println(TestClient.gameThreadDump());
+                return outcome("timeout", "no gameOver within " + settings.gameTime() + " (game threads dumped)");
+            }
+            if (now - lastMessageNanos >= settings.quiet().toNanos() && act(now)) {
+                continue;
+            }
+            if (now - Math.max(lastMessageNanos, lastActionNanos)
+                    > settings.stall().toNanos()) {
+                System.err.println(TestClient.gameThreadDump());
+                return outcome(
+                        "stall", "no message for " + settings.stall() + " and nothing to answer (game threads dumped)");
+            }
+            Thread.sleep(5);
+        }
+    }
+
+    // ------------------------------------------------------------------ reading
+
+    private void drain() {
+        while (true) {
+            JsonNode m;
+            synchronized (client.received) {
+                if (next >= client.received.size()) {
+                    return;
+                }
+                m = client.received.get(next++);
+            }
+            String type = m.path("type").asText();
+            if (type.equals("_sent")) {
+                continue;
+            }
+            lastMessageNanos = System.nanoTime();
+            clickPending = false;
+            switch (type) {
+                case "state" -> state = m.path("state");
+                case "buttons" -> {
+                    buttons = m;
+                    displayDue = true;
+                    clickSinceDisplay = false;
+                }
+                case "selection" -> {
+                    selection = m;
+                    displayDue = true;
+                    clickSinceDisplay = false;
+                }
+                case "prompt" -> {
+                    prompt = m;
+                    displayDue = true;
+                    clickSinceDisplay = false;
+                }
+                case "request" -> requests.put(m.path("requestId").asInt(), m.path("request"));
+                case "requestCancelled" -> requests.remove(m.path("requestId").asInt());
+                case "gameOver" -> gameOver = m;
+                case "room" -> {
+                    if (roomFinishedNanos == 0 && m.path("phase").asText().equals("finished")) {
+                        roomFinishedNanos = lastMessageNanos;
+                    }
+                }
+                case "error" ->
+                    problems.add("protocol error " + m.path("code").asText() + ": "
+                            + m.path("text").asText());
+                default -> {}
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ deciding
+
+    /** One step if Forge waits for this player; returns whether the bot sent something. */
+    private boolean act(long now) {
+        if (state != null && state.path("gameOver").asBoolean()) {
+            return false;
+        }
+        if (!requests.isEmpty()) {
+            Map.Entry<Integer, JsonNode> first = requests.pollFirstEntry();
+            answer(first.getKey(), first.getValue());
+            return true;
+        }
+        if (state != null && state.path("turn").asInt() > settings.maxTurns() && !conceded) {
+            conceded = true;
+            record("turn limit", "concede");
+            send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
+            return true;
+        }
+        boolean ignored =
+                clickPending && now - lastActionNanos >= settings.ignoredClick().toNanos();
+        if (!(displayDue || ignored) || !isPrompt()) {
+            return false;
+        }
+        if (ignored && ++ignoredInRow > MAX_IGNORED) {
+            problems.add("Forge ignored " + MAX_IGNORED + " clicks in a row on prompt "
+                    + prompt.path("text").asText() + " / " + buttons);
+            ignoredInRow = 0;
+        } else if (!ignored) {
+            ignoredInRow = 0;
+        }
+        displayDue = false;
+        clickOnPrompt(ignored);
+        return true;
+    }
+
+    /** Whether the latest display asks this player for something. */
+    private boolean isPrompt() {
+        boolean button = buttons != null
+                && (buttons.path("okEnabled").asBoolean()
+                        || buttons.path("cancelEnabled").asBoolean());
+        return button || !promptChoices(false).isEmpty();
+    }
+
+    /** label -> message for everything but the buttons; withMana adds floating mana while paying. */
+    private Map<String, String> promptChoices(boolean withMana) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (selection != null) {
+            for (String field : new String[] {"cardIds", "actionableIds"}) {
+                for (JsonNode id : selection.path(field)) {
+                    out.put("card " + id.asInt(), action("selectCard", "cardId", id.asInt()));
+                }
+            }
+            for (JsonNode t : selection.path("targets")) {
+                int id = t.path("id").asInt();
+                switch (t.path("kind").asText()) {
+                    case "player" -> out.put("player " + id, action("selectPlayer", "playerId", id));
+                    case "card" -> out.put("card " + id, action("selectCard", "cardId", id));
+                    case "stack" -> out.put("stack " + id, action("selectStackItem", "stackId", id));
+                    default -> problems.add("unknown target kind " + t);
+                }
+            }
+        }
+        if (withMana && buttons != null && buttons.path("autoPay").asBoolean() && state != null) {
+            for (JsonNode p : state.path("players")) {
+                if (p.path("id").asInt() == state.path("youId").asInt()) {
+                    p.path("manaPool").fields().forEachRemaining(e -> {
+                        if (e.getValue().asInt() > 0) {
+                            out.put(
+                                    "mana " + e.getKey(),
+                                    "{\"type\":\"action\",\"action\":{\"kind\":\"useMana\"," + "\"color\":\""
+                                            + e.getKey() + "\"}}");
+                        }
+                    });
+                }
+            }
+        }
+        return out;
+    }
+
+    private void clickOnPrompt(boolean again) {
+        Map<String, String> choices = promptChoices(true);
+        List<String> others = new ArrayList<>(choices.keySet());
+        boolean ok = buttons != null && buttons.path("okEnabled").asBoolean();
+        boolean cancel = buttons != null && buttons.path("cancelEnabled").asBoolean();
+        choices.put("ok", action("ok"));
+        choices.put("cancel", action("cancel"));
+        int okWeight = ok ? OK_WEIGHT : 0;
+        int cancelWeight = cancel ? CANCEL_WEIGHT : 0;
+        int otherWeight = others.isEmpty() ? 0 : OTHER_WEIGHT;
+        int roll = random.nextInt(okWeight + cancelWeight + otherWeight); // isPrompt(): at least one is > 0
+        String label;
+        if (roll < okWeight) {
+            label = "ok";
+        } else if (roll < okWeight + cancelWeight) {
+            label = "cancel";
+        } else {
+            label = others.get(random.nextInt(others.size()));
+        }
+        String what = (again ? "again: " : "") + prompt().replace('\n', ' ') + " " + buttonText();
+        record(what, label);
+        clickPending = true;
+        clickSinceDisplay = true;
+        send(choices.get(label));
+    }
+
+    private String prompt() {
+        return prompt == null ? "" : prompt.path("text").asText();
+    }
+
+    private String buttonText() {
+        if (buttons == null) {
+            return "[]";
+        }
+        return "["
+                + (buttons.path("okEnabled").asBoolean()
+                        ? buttons.path("okLabel").asText()
+                        : "-") + "|"
+                + (buttons.path("cancelEnabled").asBoolean()
+                        ? buttons.path("cancelLabel").asText()
+                        : "-") + "]";
+    }
+
+    private void answer(int requestId, JsonNode request) {
+        ObjectNode reply = TestClient.JSON.createObjectNode();
+        reply.put("type", "reply");
+        reply.put("requestId", requestId);
+        ObjectNode value = reply.putObject("value");
+        String kind = request.path("kind").asText();
+        String choice;
+        switch (kind) {
+            case "confirm" -> {
+                boolean yes = random.nextBoolean();
+                value.put("kind", "confirm");
+                value.put("yes", yes);
+                choice = yes ? "yes" : "no";
+            }
+            case "choose" -> choice = indices(value, request.path("options").size(), request, false);
+            case "order" -> choice = indices(value, request.path("items").size(), request, true);
+            case "arrange" -> choice = arrange(value, request);
+            case "input" -> choice = input(value, request);
+            case "distribute" -> choice = distribute(value, request);
+            case "sideboard" -> {
+                // single games only: keep the deck
+                value.put("kind", "indices");
+                ArrayNode indices = value.putArray("indices");
+                for (int i = 0; i < request.path("main").size(); i++) {
+                    indices.add(i);
+                }
+                choice = "keep deck";
+            }
+            default -> {
+                problems.add("unknown request kind " + kind);
+                return;
+            }
+        }
+        record(
+                kind + ": " + request.path("title").asText("") + " "
+                        + request.path("text").asText(""),
+                choice);
+        send(reply.toString());
+        clickPending = clickSinceDisplay; // see clickSinceDisplay
+    }
+
+    /** Between min and max distinct indices (never more than there are), in random order. */
+    private String indices(ObjectNode value, int size, JsonNode request, boolean ordered) {
+        int min = Math.min(request.path("min").asInt(), size);
+        int max = Math.min(request.path("max").asInt(), size);
+        int count = max <= min ? min : min + random.nextInt(max - min + 1);
+        List<Integer> all = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            all.add(i);
+        }
+        Collections.shuffle(all, random);
+        List<Integer> picked = all.subList(0, count);
+        if (!ordered) {
+            Collections.sort(picked);
+        }
+        value.put("kind", "indices");
+        ArrayNode out = value.putArray("indices");
+        picked.forEach(out::add);
+        return picked.toString();
+    }
+
+    /** Each card to a place the request allows, both piles in random order. */
+    private String arrange(ObjectNode value, JsonNode request) {
+        boolean toTop = request.path("toTop").asBoolean();
+        boolean toBottom = request.path("toBottom").asBoolean();
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < request.path("cards").size(); i++) {
+            order.add(i);
+        }
+        Collections.shuffle(order, random);
+        value.put("kind", "arrangement");
+        ArrayNode top = value.putArray("top");
+        ArrayNode bottom = value.putArray("bottom");
+        for (int i : order) {
+            boolean onTop = toTop && (!toBottom || random.nextBoolean());
+            (onTop ? top : bottom).add(i);
+        }
+        return "top " + top + " bottom " + bottom;
+    }
+
+    /** One of the suggestions, otherwise the initial text; a number without either: 0 to 3. */
+    private String input(ObjectNode value, JsonNode request) {
+        value.put("kind", "text");
+        JsonNode suggestions = request.path("suggestions");
+        String text;
+        if (suggestions.size() > 0) {
+            text = suggestions.get(random.nextInt(suggestions.size())).asText();
+        } else if (!request.path("initial").isNull() && !request.path("initial").isMissingNode()) {
+            text = request.path("initial").asText();
+        } else if (request.path("numeric").asBoolean()) {
+            text = Integer.toString(random.nextInt(4));
+        } else {
+            text = null;
+        }
+        if (text == null) {
+            value.putNull("text");
+        } else {
+            value.put("text", text);
+        }
+        return String.valueOf(text);
+    }
+
+    /**
+     * Amounts that add up to total. With lethal (combat damage): targets in order get what kills them until a random
+     * one gets the rest, as the request states. Without: at least 1 each when possible, the rest at random (Forge
+     * sometimes wants at least 1 each, and the request does not say when; see the phase file).
+     */
+    private String distribute(ObjectNode value, JsonNode request) {
+        value.put("kind", "amounts");
+        int total = request.path("total").asInt();
+        int n = request.path("targets").size();
+        if (request.path("maySkip").asBoolean() && random.nextInt(10) == 0) {
+            value.putNull("amounts");
+            return "skip";
+        }
+        int[] amounts = new int[n];
+        JsonNode lethal = request.path("lethal");
+        JsonNode suggested = request.path("suggested");
+        if (suggested.size() == n && random.nextInt(3) == 0) {
+            for (int i = 0; i < n; i++) {
+                amounts[i] = suggested.get(i).asInt();
+            }
+        } else if (lethal.isArray()) {
+            int last = random.nextInt(n);
+            int left = total;
+            int i = 0;
+            for (; i < last && i < lethal.size() && left >= lethal.get(i).asInt(); i++) {
+                amounts[i] = lethal.get(i).asInt();
+                left -= amounts[i];
+            }
+            amounts[Math.min(i, n - 1)] += left;
+        } else {
+            int left = total;
+            if (total >= n) {
+                for (int i = 0; i < n; i++) {
+                    amounts[i] = 1;
+                }
+                left -= n;
+            }
+            for (; left > 0; left--) {
+                amounts[random.nextInt(n)]++;
+            }
+        }
+        ArrayNode out = value.putArray("amounts");
+        for (int a : amounts) {
+            out.add(a);
+        }
+        return out.toString();
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static String action(String kind) {
+        return "{\"type\":\"action\",\"action\":{\"kind\":\"" + kind + "\"}}";
+    }
+
+    private static String action(String kind, String field, int id) {
+        return "{\"type\":\"action\",\"action\":{\"kind\":\"" + kind + "\",\"" + field + "\":" + id + "}}";
+    }
+
+    private void send(String json) {
+        lastActionNanos = System.nanoTime();
+        client.send(json);
+    }
+
+    private void record(String what, String choice) {
+        int turn = state == null ? 0 : state.path("turn").asInt();
+        String phase = state == null ? "" : state.path("phase").asText();
+        decisions.add(new Decision(turn, phase, withoutAiName(what), choice, keepStates ? normalized(state) : null));
+    }
+
+    /**
+     * How often the bot did what, e.g. "ok", "card", "player", "request choose": the summary shows how much of the
+     * game the bot reached.
+     */
+    private Map<String, Integer> tally() {
+        Map<String, Integer> out = new TreeMap<>();
+        for (Decision d : decisions) {
+            String key = d.what().startsWith("again: ")
+                    ? "ignored click"
+                    : d.choice().split(" ")[0];
+            int colon = d.what().indexOf(":");
+            if (colon > 0 && REQUEST_KINDS.contains(d.what().substring(0, colon))) {
+                key = "request " + d.what().substring(0, colon);
+            }
+            out.merge(key, 1, Integer::sum);
+        }
+        return out;
+    }
+
+    private static final List<String> REQUEST_KINDS =
+            List.of("confirm", "choose", "order", "arrange", "input", "distribute", "sideboard");
+
+    /** The text with the opponent's random name (e.g. "Judith (AI)") replaced by "AI". */
+    private String withoutAiName(String text) {
+        if (state == null) {
+            return text;
+        }
+        for (JsonNode p : state.path("players")) {
+            String name = p.path("name").asText();
+            if (p.path("id").asInt() != state.path("youId").asInt() && !name.isEmpty()) {
+                text = text.replace(name, "AI");
+            }
+        }
+        return text;
+    }
+
+    private Outcome outcome(String kind, String detail) {
+        int turn = state == null ? 0 : state.path("turn").asInt();
+        return new Outcome(kind, detail, turn, decisions.size(), tally(), List.copyOf(problems));
+    }
+
+    /**
+     * The state without what differs between two runs of the same game: stack item ids (one counter per JVM)
+     * and the opponent's name (the AI gets a random name).
+     */
+    static String normalized(JsonNode state) {
+        if (state == null) {
+            return "null";
+        }
+        ObjectNode copy = state.deepCopy();
+        int you = copy.path("youId").asInt();
+        Map<Integer, Integer> stackIds = new TreeMap<>();
+        for (JsonNode item : copy.path("stack")) {
+            stackIds.put(item.path("id").asInt(), stackIds.size());
+        }
+        for (JsonNode p : copy.path("players")) {
+            if (p.path("id").asInt() != you) {
+                ((ObjectNode) p).put("name", "AI");
+            }
+        }
+        for (JsonNode item : copy.path("stack")) {
+            ((ObjectNode) item).put("id", stackIds.get(item.path("id").asInt()));
+            for (JsonNode t : item.path("targets")) {
+                if (t.path("kind").asText().equals("stack")) {
+                    ((ObjectNode) t)
+                            .put("id", stackIds.getOrDefault(t.path("id").asInt(), -1));
+                }
+            }
+        }
+        for (JsonNode y : copy.path("autoYields")) {
+            ((ObjectNode) y).remove("id");
+        }
+        String text = copy.toString();
+        for (JsonNode p : state.path("players")) {
+            if (p.path("id").asInt() != you && !p.path("name").asText().isEmpty()) {
+                text = text.replace(p.path("name").asText(), "AI"); // also in texts such as stack items
+            }
+        }
+        return text;
+    }
+}

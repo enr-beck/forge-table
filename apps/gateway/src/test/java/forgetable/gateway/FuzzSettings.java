@@ -1,0 +1,66 @@
+package forgetable.gateway;
+
+import java.nio.file.Path;
+import java.time.Duration;
+
+/**
+ * Limits and seeds of the fuzz test (phase 037), all from -D properties with their defaults here only. They are
+ * test parameters, not operational limits of the gateway, so they are not in Config. Example:
+ * {@code mvn -q test -Dtest=FuzzTest -Dfuzz.games=200 -Dfuzz.seed=random}.
+ *
+ * <p>Java note: a record is a small class whose fields are fixed in the constructor; Java writes the getters
+ * (e.g. {@code games()}) itself.
+ *
+ * @param games         games per run
+ * @param seed          seed of the run: every game's seeds, decks and AI level are derived from it
+ * @param only          set = play only this one game (from a repeat command), games and seed are ignored
+ * @param gameTime      a game that is not over by then is reported as a timeout
+ * @param maxTurns      the bot concedes after this turn (a long game is no bug, but costs time)
+ * @param stall         no message from the gateway for this long while the bot has nothing to answer = stall
+ * @param quiet         the bot decides once the gateway has sent nothing for this long, see FuzzBot
+ * @param ignoredClick  a click that gets no message at all for this long was ignored by Forge: decide again
+ * @param out           where failed games' transcripts and the summary go
+ */
+record FuzzSettings(
+        int games,
+        long seed,
+        FuzzGame.Setup only,
+        Duration gameTime,
+        int maxTurns,
+        Duration stall,
+        Duration quiet,
+        Duration ignoredClick,
+        Path out) {
+
+    static FuzzSettings fromProperties() {
+        FuzzGame.Setup only = null;
+        if (!System.getProperty("fuzz.gameSeed", "").isBlank()) {
+            only = new FuzzGame.Setup(
+                    Long.parseLong(System.getProperty("fuzz.gameSeed").trim()),
+                    Long.parseLong(System.getProperty("fuzz.botSeed", "1").trim()),
+                    System.getProperty("fuzz.deck", "mono-red.txt").trim(),
+                    System.getProperty("fuzz.aiDeck", "mono-green.txt").trim(),
+                    blankToNull(System.getProperty("fuzz.aiLevel", "")));
+        }
+        String seed = System.getProperty("fuzz.seed", "1").trim();
+        return new FuzzSettings(
+                intProperty("fuzz.games", 3),
+                seed.equals("random") ? System.nanoTime() % 1_000_000_000L : Long.parseLong(seed),
+                only,
+                Duration.ofSeconds(intProperty("fuzz.gameSeconds", 240)),
+                intProperty("fuzz.maxTurns", 30),
+                Duration.ofSeconds(intProperty("fuzz.stallSeconds", 15)),
+                Duration.ofMillis(intProperty("fuzz.quietMillis", 100)),
+                Duration.ofMillis(intProperty("fuzz.ignoredClickMillis", 1500)),
+                Path.of(System.getProperty("fuzz.out", "target/fuzz")));
+    }
+
+    private static int intProperty(String name, int defaultValue) {
+        String value = System.getProperty(name, "").trim();
+        return value.isEmpty() ? defaultValue : Integer.parseInt(value);
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+}
