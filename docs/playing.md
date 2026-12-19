@@ -8,7 +8,7 @@ forge-table shows what the Forge engine offers; Forge decides every rule. If a c
 
 Enter your name and choose a **sample deck**, or paste your own list: one card per line, like `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard. The browser remembers your last deck.
 
-- **Play vs AI:** optionally give the AI a deck of its own, press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
+- **Play vs AI:** choose what the AI plays (the default deck, a random sample deck – a new one each game, not named beforehand – or a deck you choose) and press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
 - **Play with a friend:** press **Create room**. The lobby shows a six-character invite code; send it to your friend. Your friend enters it under **Invite code** and presses **Join**. Each of you checks the deck (**Use this deck**, the gateway reports unknown card names) and presses **Ready**; the game starts when both are ready.
 
 To try it alone, open the second player in a second browser tab: each tab keeps its own seat.
