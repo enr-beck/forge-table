@@ -47,6 +47,26 @@ Out of scope: a puzzle mode for players (goals, puzzle list in the client).
   and random (each class ~15–45 s). Findings below. Visual check: `FT_START_STATE=…/modal-spell.txt` + `browser-check` shows
   the mode dialog. Screenshots current (no change in `apps/web/src`).
 
+## JaCoCo before / after
+Full gateway suite, JaCoCo 0.8.12 agent (`_JAVA_OPTIONS=-javaagent:…`, the pom fixes surefire's argLine), report over
+`target/classes` and `forge-gui-2.0.16.jar`. Before = `/mnt/project-files/coverage/forge-decisions-coverage.md` (main f9c5c75+PR 18).
+
+| | before | after |
+|---|---|---|
+| `forgetable.gateway.forge` (lines) | 84 % | 90 % (RequestMapper 97 %, JsonGuiRemote 88 %, ViewProjector 91 %) |
+| server / protocol / deck / draft | 87 / 97 / 97 / 82 % | 87 / 98 / 97 / 82 % |
+| RequestMapper routes never asked | 6 | 0 |
+| JsonGuiRemote: reply timeout, `resync`, `flashIncorrectAction` | never | run (`showErrorDialog` still never) |
+| ViewProjector `findClickableCard` for stack/selection | never | run |
+| Inputs never used | InputSelectStackItems, InputSelectCardsForConvokeOrImprovise, InputChooseStartingHand, … | InputChooseStartingHand, InputPlaybackControl, MassSelectMode |
+
+"Common" PlayerControllerHuman decisions that were never reached, now: chooseModeForAbility, announceRequirements, confirmTrigger,
+chooseOptionalCosts, chooseColors, chooseCardName, chooseSomeType, choosePermanentsToSacrifice, chooseBinary,
+chooseSingleCardFace, selectStackItem, undoLastAction, chooseCardsForConvokeOrImprovise **reached**; still not: chooseNumber
+(X goes through announceRequirements), chooseColor (single colour variant), choosePermanentsToDestroy, chooseFlipResult (only with
+several flips), orderBlockers/orderAttackers (legacy rule, see below), chooseManaFromPool (pool mana is paid through
+InputPayMana), chooseCardsForEffect, confirmAction.
+
 ## Findings
 - **Convoke:** Forge's convoke prompt (`InputSelectCardsForConvokeOrImprovise`) puts no candidates into its selection (only
   the chosen creatures), so the client marks nothing; a click on a creature still works. Deriving the candidates would be
@@ -63,3 +83,4 @@ Out of scope: a puzzle mode for players (goals, puzzle list in the client).
 
 ## Open items
 - `showErrorDialog` (invalid sideboard) and the adventure / split-card faces have no scenario yet.
+- Still unreached decisions (table above): candidates for the next scenarios (e.g. "destroy one of your permanents", "choose a number" spells, Krark's Thumb for chooseFlipResult).
