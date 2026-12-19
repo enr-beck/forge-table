@@ -22,7 +22,7 @@ Out of scope: painted pictures, choosing a background by hand, card artwork as b
 - [x] Web: `TableBackground`, setting, texts in `i18n/de.json` and `en.json`, colours via `theme.css`
 - [x] Playwright smoke test still green
 - [x] `CHANGELOG.md`, README
-- [ ] Merge into `main`
+- [x] Merge into `main`
 
 ## Status log
 - 2026-12-19: Phase created and implemented on branch `phase-011-backgrounds`, in a separate Git worktree because `main` had uncommitted work (auto-pass). Gateway tests, web tests, typecheck and smoke test green. Checked in a real browser against the AI (1440×860) with two-, three- and five-colour decks: the AI's half is neutral at the start and turns into a forest with its first land.
