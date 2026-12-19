@@ -11,9 +11,10 @@ const GAP = 12;
 const MAX_CARD_WIDTH = 300;
 
 /**
- * Your opening hand, large, while Forge asks whether to keep it (buttons.mulligan); inside the question box of
- * PromptBar, between Forge's question and its buttons. Fills the room it gets: every card visible, none
- * overlapping (game/handLayout.ts). A click goes to Forge as usual (Serum Powder can be used now).
+ * Your hand, large, during the mulligan (buttons.mulligan: keep it? which cards go to the bottom?); inside the
+ * question box of PromptBar, between Forge's text and its buttons. Fills the room it gets: every card visible, none
+ * overlapping (game/handLayout.ts). A click goes to Forge as usual (Serum Powder, a card for the bottom); the
+ * cards chosen so far are marked from Forge's selection.
  */
 export function MulliganHand({
   cards,

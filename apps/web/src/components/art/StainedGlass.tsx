@@ -114,13 +114,10 @@ function panes(left: number, top: number, right: number, bottom: number, size: n
   const columns = Math.ceil((right - left) / size) + 3;
   const rows = Math.ceil((bottom - top) / (size * 0.8)) + 3;
   const centers = Array.from({ length: rows }, (_, row) =>
-    Array.from(
-      { length: columns },
-      (_, column): Point => [
-        left + (column - 0.5 + (row % 2) * 0.5 + (r() - 0.5) * 0.7) * size,
-        top + (row - 0.5 + (r() - 0.5) * 0.7) * size * 0.8,
-      ],
-    ),
+    Array.from({ length: columns }, (_, column): Point => [
+      left + (column - 0.5 + (row % 2) * 0.5 + (r() - 0.5) * 0.7) * size,
+      top + (row - 0.5 + (r() - 0.5) * 0.7) * size * 0.8,
+    ]),
   );
   return centers.flatMap((line, row) =>
     line.map((center, column) => {

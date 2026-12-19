@@ -16,8 +16,8 @@ export const OK_LOCK_MS = 300;
  * the table shows (priority, turn, phase, stack): a short sentence instead, Forge's text as its tooltip.
  * Forge leaves that prompt standing after you passed, so the sentence also depends on who has priority now.
  * A yes/no question (buttons.question) is shown in the middle of the table instead; no backdrop, so the cards stay
- * readable. At the mulligan (buttons.mulligan) the box fills the table and holds the hand (handView) between
- * Forge's question and the buttons.
+ * readable. During the mulligan (buttons.mulligan: keep the hand? which cards go to the bottom?) the box fills the
+ * table and holds the hand (handView) between Forge's text and the buttons.
  */
 export function PromptBar({
   prompt,
@@ -38,7 +38,7 @@ export function PromptBar({
   phase?: string | null;
   /** Whether you have priority now (GameState). */
   hasPriority?: boolean;
-  /** Your hand, large; shown in the question box while Forge asks whether to keep it. */
+  /** Your hand, large; shown in the question box during the mulligan. */
   handView?: ReactNode;
   onAction: (action: ClientAction) => void;
 }) {
@@ -61,8 +61,8 @@ export function PromptBar({
     target?.focus();
   }, [buttons]);
 
-  const question = buttons?.question === true;
-  const mulligan = question && buttons.mulligan && handView !== null;
+  const mulligan = (buttons?.mulligan ?? null) !== null && handView !== null;
+  const question = buttons?.question === true || mulligan;
   const priority = prompt?.priority === true;
   const text = priority ? (
     t(hasPriority ? "prompt.priority" : "prompt.waiting")

@@ -47,8 +47,8 @@ export interface ButtonsState {
   readonly autoEndMain: boolean;
   /** A yes/no question of Forge's: shown in the middle of the table (PromptBar). */
   readonly question: boolean;
-  /** The question is whether to keep the opening hand: shown with the hand large in the middle (MulliganHand). */
-  readonly mulligan: boolean;
+  /** A step of the mulligan: shown with the hand large in the middle (MulliganHand). See the server message. */
+  readonly mulligan: "keep" | "bottom" | null;
 }
 
 /** What Forge's AI would play in your place (server message `tip`), shown until anything in the game changes. */

@@ -7,6 +7,7 @@ import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.input.Input;
 import forge.gamemodes.match.input.InputConfirm;
 import forge.gamemodes.match.input.InputConfirmMulligan;
+import forge.gamemodes.match.input.InputLondonMulligan;
 import forge.gamemodes.match.input.InputPassPriority;
 import forge.gamemodes.match.input.PaymentInfo;
 import forge.gamemodes.net.IRemote;
@@ -123,7 +124,7 @@ public final class JsonGuiRemote implements IRemote {
                         nothingToRespond(),
                         nothingToPlayInMain(),
                         isQuestion(),
-                        isMulligan(),
+                        mulliganStep(),
                         AiTips.mayAsk(gui.getGameController())));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
@@ -174,10 +175,19 @@ public final class JsonGuiRemote implements IRemote {
         return input instanceof InputConfirm || input instanceof InputConfirmMulligan;
     }
 
-    /** Whether Forge's current prompt asks whether to keep the opening hand (Keep / Mulligan). */
-    private boolean isMulligan() {
-        return gui.getGameController() instanceof PlayerControllerHuman controller
-                && controller.getInputQueue().getInput() instanceof InputConfirmMulligan;
+    /**
+     * The step of the mulligan Forge's current prompt belongs to: "keep" (keep the opening hand?), "bottom" (choose
+     * the cards for the bottom of the library, London mulligan), otherwise null.
+     */
+    private String mulliganStep() {
+        if (!(gui.getGameController() instanceof PlayerControllerHuman controller)) {
+            return null;
+        }
+        Input input = controller.getInputQueue().getInput();
+        if (input instanceof InputConfirmMulligan) {
+            return "keep";
+        }
+        return input instanceof InputLondonMulligan ? "bottom" : null;
     }
 
     /**

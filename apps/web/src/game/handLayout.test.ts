@@ -22,6 +22,11 @@ describe("handLayout", () => {
     expect(cardWidth).toBeGreaterThan((400 - 60) / 7);
   });
 
+  it("fills the rows evenly when the height decides the size", () => {
+    // Two rows are as high as the room allows; 4 + 3 and 5 + 2 give the same card, 4 + 3 looks calmer.
+    expect(handLayout(7, 1400, 700, 10, 400)).toEqual({ columns: 4, cardWidth: 246 });
+  });
+
   it("gives width 0 when there is no room instead of a negative size", () => {
     expect(handLayout(7, 0, 0, 10, 300).cardWidth).toBe(0);
   });

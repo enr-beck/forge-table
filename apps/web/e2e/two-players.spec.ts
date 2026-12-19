@@ -55,9 +55,14 @@ async function inFirstTurn(page: Page): Promise<boolean> {
   return (await page.getByText(/^Turn [1-9]\d*$/).count()) > 0;
 }
 
-/** Clicks the first enabled button of an open dialog, else Forge's first enabled prompt button. */
+/**
+ * Clicks the first enabled button of an open dialog, else Forge's first enabled prompt button. Answer buttons
+ * (`.button`) come before cards: at the mulligan the dialog also holds the hand, and a click on a card keeps nothing.
+ */
 async function answerFirst(page: Page): Promise<void> {
-  const dialogButton = page.getByRole("dialog").locator("button:enabled").first();
+  const dialog = page.getByRole("dialog");
+  const answer = dialog.locator("button.button:enabled").first();
+  const dialogButton = (await answer.count()) > 0 ? answer : dialog.locator("button:enabled").first();
   if ((await dialogButton.count()) > 0) {
     await dialogButton.click({ timeout: 2_000 }).catch(() => undefined); // dialog may close meanwhile
     return;

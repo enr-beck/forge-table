@@ -103,7 +103,7 @@ describe("reducer: server messages", () => {
       autoPass: false,
       autoEndMain: false,
       question: false,
-      mulligan: false,
+      mulligan: null,
     });
   });
 

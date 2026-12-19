@@ -225,7 +225,7 @@ export const serverMessages: readonly ServerMessage[] = [
     autoPass: false,
     autoEndMain: false,
     question: false,
-    mulligan: false,
+    mulligan: null,
     tip: true,
   },
   {
@@ -239,7 +239,7 @@ export const serverMessages: readonly ServerMessage[] = [
     autoPass: false,
     autoEndMain: false,
     question: true,
-    mulligan: true,
+    mulligan: "keep",
     tip: false,
   },
   {

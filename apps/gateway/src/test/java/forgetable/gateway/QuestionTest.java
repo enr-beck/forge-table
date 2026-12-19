@@ -41,12 +41,15 @@ class QuestionTest {
                 String ok = b.path("okLabel").asText();
                 if ("Yes".equals(ok) || "Keep".equals(ok)) {
                     assertTrue(b.path("question").asBoolean(), "not marked: " + b);
-                    assertEquals("Keep".equals(ok), b.path("mulligan").asBoolean(), "mulligan mark wrong: " + b);
+                    assertEquals(
+                            "Keep".equals(ok) ? "keep" : null,
+                            b.path("mulligan").textValue(),
+                            "mulligan mark wrong: " + b);
                     payLife |= "Yes".equals(ok);
                     keep |= "Keep".equals(ok);
                 } else if ("OK".equals(ok)) {
                     assertEquals(false, b.path("question").asBoolean(), "wrongly marked: " + b);
-                    assertEquals(false, b.path("mulligan").asBoolean(), "wrongly marked as mulligan: " + b);
+                    assertEquals(null, b.path("mulligan").textValue(), "wrongly marked as mulligan: " + b);
                 }
             }
             assertTrue(payLife, "no yes/no question");

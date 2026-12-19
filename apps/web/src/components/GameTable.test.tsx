@@ -444,7 +444,7 @@ describe("GameTable drag to target", () => {
       autoPass: false,
       autoEndMain: false,
       question: false,
-      mulligan: false,
+      mulligan: null,
     };
     const table = (selection: SelectionState) => (
       <GameTable game={fixtureState} prompt={null} buttons={buttons} selection={selection} onAction={onAction} />
@@ -538,14 +538,14 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     autoPass: false,
     autoEndMain: false,
     question: true,
-    mulligan: true,
+    mulligan: "keep" as const,
   };
   const table = (mulligan: boolean, onAction: (a: ClientAction) => void) =>
     renderIn(
       <GameTable
         game={fixtureState}
         prompt={{ text: "AI is going first.\nDo you want to keep your hand?", cardId: null, priority: false }}
-        buttons={{ ...question, mulligan }}
+        buttons={{ ...question, mulligan: mulligan ? "keep" : null }}
         onAction={onAction}
       />,
     );
@@ -580,5 +580,35 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     expect(within(dialog).queryByRole("group", { name: "Your opening hand" })).toBeNull();
     expect(dialog.classList.contains("prompt-question--mulligan")).toBe(false);
     expect(container.querySelectorAll(".player-area--you .hand .card")).toHaveLength(1);
+  });
+
+  it("the cards for the bottom of the library are chosen in the same view, Forge's choice marked", () => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const { container } = renderIn(
+      <GameTable
+        game={fixtureState}
+        prompt={{ text: "Return 1 card(s) to the bottom of your library", cardId: null, priority: false }}
+        buttons={{ ...question, okLabel: "OK", cancelLabel: "Auto", question: false, mulligan: "bottom" }}
+        selection={{
+          cardIds: [],
+          min: 0,
+          max: 0,
+          targets: [],
+          chosen: [{ kind: "card", id: 101 }],
+          actionableIds: [],
+          autoTapIds: [],
+          shownCards: [],
+        }}
+        onAction={onAction}
+      />,
+    );
+    onAction.mockClear();
+    const dialog = screen.getByRole("dialog", { name: "Return 1 card(s) to the bottom of your library" });
+    const bolt = within(dialog).getByRole("button", { name: "Lightning Bolt" });
+    expect(bolt.classList.contains("card--mark-chosen")).toBe(true);
+    expect(container.querySelectorAll(".player-area--you .hand .card")).toHaveLength(0);
+    fireEvent.click(bolt);
+    fireEvent.click(within(dialog).getByRole("button", { name: "OK" }));
+    expect(onAction.mock.calls.map(([a]) => a)).toEqual([{ kind: "selectCard", cardId: 101 }, { kind: "ok" }]);
   });
 });

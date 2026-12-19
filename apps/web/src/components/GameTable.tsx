@@ -90,8 +90,8 @@ export function GameTable({
   const sendAction = useEffectEvent(onAction);
   const selectCard = (card: CardState) => act({ kind: "selectCard", cardId: card.id });
   const selectPlayer = (playerId: number) => act({ kind: "selectPlayer", playerId });
-  // Forge asks whether to keep the opening hand: the hand lies large in the question box instead of at the edge.
-  const mulligan = buttons?.mulligan === true && me !== null;
+  // Keep the opening hand? Which cards go to the bottom? The hand lies large in the question box instead of at the edge.
+  const mulligan = (buttons?.mulligan ?? null) !== null && me !== null;
   const playerName = (id: number | null) => game.players.find((p) => p.id === id)?.name ?? null;
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
