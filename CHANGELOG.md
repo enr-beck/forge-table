@@ -5,7 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0] - unreleased
+
+First release.
+
 ### Added
+- `npm run lint` (ESLint) and `npm run format:check` (Prettier) for web client and protocol, both checked in CI; `npm run format` formats. `.editorconfig` for all files.
+- Common counter names are translated (German: *Betäubung*, *Ladung* …); all others show as Forge names them.
 - Cards in your hand get larger when you point at them, and their neighbours move aside. Setting *Enlarge hand cards*: 0 to 100 % (default 50 %, remembered by the browser).
 - Phase stops are icons instead of dots: coloured by kind of phase when the stop is on, grey when off. Both main phases share the sun; each combat step has its own symbol.
 - While you declare blockers, drag a creature onto an attacker to block it. Clicking still works.
@@ -57,18 +63,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `ci-watch` skill (`.claude/skills/ci-watch/`) that waits for the CI run of the current commit and prints a compact result.
 - Settings `FT_HOST`, `FT_PORT`, `FT_ALLOWED_ORIGINS`, `FT_MAX_MESSAGE_BYTES`, `FT_REPLY_TIMEOUT_SECONDS`, `FT_AI_DECK`.
 
+- Monorepo scaffold: `apps/gateway` (Java 17, Maven), `apps/web` (React + Vite + TypeScript), `packages/protocol`, Forge as git submodule in `vendor/forge`.
+- `scripts/build-forge.sh` to install the required Forge modules into the local Maven repository.
+- Headless Forge bootstrap (`HeadlessGuiBase`, `ForgeBootstrap`) and plain-text deck lists (`DeckText`, `ForgeDecks`).
+- `AiVsAiMain`: runs one AI-vs-AI constructed game without a GUI and prints the result.
+- Protocol version contract test between TypeScript and Java.
+- GitHub Actions CI for gateway and web.
+
 ### Changed
 - New table layout: the whole game fits the window without scrolling. Creatures face each other in the middle, lands (left) and other permanents (right) stand behind them, your hand peeks in from the bottom edge and rises under the pointer, the opponent's card backs hang in at the top. Library, graveyard and exile are small piles, life totals sit next to the names at the left edge, and Forge's prompt with its buttons is at the bottom right below stack and stops. Equal cards share a pile, attachments lie behind their host, and cards shrink when a row gets full. The mana pool shows only colours with floating mana, poison only when there is some.
 - The test console moved from `/` to `/console/`.
 - The web client connects to `/ws` on its own host by default (`wss://` on https); the Vite dev server forwards `/ws` to the gateway. `VITE_GATEWAY_URL` is only an override now.
 - Forge is pinned to its latest release tag `forge-2.0.16` instead of a `master` commit (`forge.version` 2.0.16). `scripts/build-forge.sh` reads the version from the tagged POM. The gateway sends no `state` before Forge has assigned the seat its player (Forge 2.0.16 pushes the game view once earlier). Requests that only exist after 2.0.16 (`confirmWithCards`, planar dice result) are no longer mapped.
-- `PROTOCOL_VERSION` is 6 (was 3 in phase 005, 4 in phase 007). `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
+- `PROTOCOL_VERSION` is 14. `startVsAi` is removed: use `createRoom` with `opponent: "ai"`, then `setDeck` and `setReady`.
 - *New game* in the web client leaves the room instead of opening a new connection; a dropped connection no longer ends the game.
 
 ### Removed
 - The web client's own *Undo* button. It duplicated Forge's second button, which reads *Undo (n)* exactly when Forge can undo (priority, undoable last action); at any other time the own button did nothing. The protocol action `undo` stays.
 
 ### Fixed
+- Damage (or counters) divided among several targets could be split so that one target got nothing, although the card says at least one each. Such a split is now refused and can be corrected.
+- A click on a card that lies face down in exile for you (an opponent's foretold card, for example) was refused with `unknown_card` instead of reaching Forge.
 - Declaring blockers: a creature you click as a blocker is shown as blocking (badge, blue arrow) at once. Until now nothing was visible before *OK*, so it looked as if the click did nothing, and a second click took the block back. The opponent still sees your blocks only once they are confirmed.
 - The large card preview stayed open when the clicked card moved away (in the deck builder, for example).
 - After a click, the large card preview opened again for the card that moved under the resting pointer (the next pack in a draft, for example) and covered part of the cards. It now waits until the mouse moves. While the large image loads, the preview shows the text card instead of a black area.
@@ -84,13 +99,3 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A message sent to a WebSocket that had just dropped could throw a checked `IOException` (from Javalin) into Forge's game thread and end the game.
 - Run the AI-vs-AI simulation with `mvn exec:exec@sim` (was `exec:exec`).
 - Project documentation and planning are English only.
-
-## [0.1.0] - unreleased
-
-### Added
-- Monorepo scaffold: `apps/gateway` (Java 17, Maven), `apps/web` (React + Vite + TypeScript), `packages/protocol`, Forge as git submodule in `vendor/forge`.
-- `scripts/build-forge.sh` to install the required Forge modules into the local Maven repository.
-- Headless Forge bootstrap (`HeadlessGuiBase`, `ForgeBootstrap`) and plain-text deck lists (`DeckText`, `ForgeDecks`).
-- `AiVsAiMain`: runs one AI-vs-AI constructed game without a GUI and prints the result.
-- Protocol version contract test between TypeScript and Java.
-- GitHub Actions CI for gateway and web.

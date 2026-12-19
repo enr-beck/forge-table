@@ -3,7 +3,7 @@
 Play card games with your friends in the browser, using the open-source [Forge](https://github.com/Card-Forge/forge) rules engine.
 forge-table is meant for private groups of friends, not as a public service.
 
-> **Status:** early (0.1.0, unreleased). You can play a whole game in the browser against the Forge AI or against a friend (rooms with invite codes, reconnect), also from other computers through a Cloudflare tunnel. Cards are shown as text, without images. Roadmap: `planning/plan.md`, ideas: `planning/backlog.md`.
+> **Status:** early (0.1.0, unreleased). You can play a whole game in the browser against the Forge AI or against a friend (rooms with invite codes, reconnect), also from other computers through a Cloudflare tunnel. You can also draft a set together. Cards show their images from Scryfall, or text. Roadmap: `planning/plan.md`, ideas: `planning/backlog.md`.
 
 ## Layout
 
@@ -49,10 +49,12 @@ mvn -q compile exec:exec@sim -Dsim.seed=12345
 #    then send createRoom (AI), setDeck (red), setReady
 mvn -q compile exec:exec@gateway
 
-# 5. Web client and protocol: install, typecheck, unit tests
+# 5. Web client and protocol: install, typecheck, lint, formatting, unit tests
 cd ../..
 npm install
 npm run typecheck
+npm run lint
+npm run format:check   # fix with: npm run format
 npm test
 #    to play: see "Play in the browser" below
 
@@ -226,7 +228,8 @@ More environment problems with cause and workaround: `planning/learnings.md`.
 
 - **Boundaries:** only Forge knows the rules. The gateway translates between Forge's GUI interface and JSON; the web client only displays what Forge offers. Each player gets a filtered view (no hidden cards of others), checked by `HiddenInfoTest`.
 - **Protocol:** messages are defined in `packages/protocol` (TypeScript) and `forgetable.gateway.protocol` (Java). Shared fixtures (`packages/protocol/src/fixtures.ts`, regenerate with `npm run fixtures -w @forge-table/protocol`) keep both sides in step via contract tests.
-- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`; a failed game test prints the command that repeats it with the same shuffles, `-Dtest.seed=…`), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
+- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`; the game tests always use the same shuffles; `-Dtest.seed=123` or `-Dtest.seed=random` tries others, where a bot may lose before it draws what its test needs), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
+- **Style:** ESLint (`eslint.config.mjs`) and Prettier (`.prettierrc.json`) for web and protocol, `.editorconfig` for everything; CI fails on violations. To skip the one-time reformat in `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 - **Planning:** work happens in phases (`planning/phase-NNN-*.md`, index in `planning/plan.md`); changes are listed in `CHANGELOG.md`.
 
 ## Licence

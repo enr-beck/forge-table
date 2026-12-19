@@ -40,7 +40,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - Operational limits are **configuration via environment variables** (prefix `FT_`), never constants in code. Defaults live in exactly one place (`Config` class) and in `.env.example`.
 
 ## 4. Code
-- TypeScript `strict`; no `any` without a comment giving the reason.
+- TypeScript `strict`; no `any` without a comment giving the reason. ESLint and Prettier must pass (CI checks both); switch a rule off only in `eslint.config.mjs`, with the reason.
 - Colours only via CSS variables in `apps/web/src/theme.css` (`:root`).
 - Visible UI texts only via language files `apps/web/src/i18n/de.json` and `en.json`. Card texts come from Forge.
 
@@ -67,7 +67,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ## 8. Tests
 - Gateway: JUnit 5. Web/protocol: Vitest. A single Playwright smoke test (`apps/web/e2e/two-players.spec.ts`: two browser clients play up to the first turn).
 - New protocol message = new test.
-- Gateway game tests (`GatewayGameTest`, `RoomGameTest`, `SelectionCombatTest`) play real games with `TestClient` bots; they print `TEST SEED`, and `-Dtest.seed=…` repeats the same shuffles (not the timing); on a stall they print Forge's thread stacks and write transcripts to `apps/gateway/target/*.jsonl`. Read those with a small `node -e` script before guessing. Run long Maven test runs in the background with output to a file.
+- Gateway game tests (`GatewayGameTest`, `RoomGameTest`, `SelectionCombatTest`) play real games with `TestClient` bots; they always use the same shuffles (`TestSeed`; another seed with `-Dtest.seed=…`, or `random` – then a bot may lose before it draws the cards its test needs); on a stall they print Forge's thread stacks and write transcripts to `apps/gateway/target/*.jsonl`. Read those with a small `node -e` script before guessing. Run long Maven test runs in the background with output to a file.
 - Visual checks in a real browser: a temporary `apps/web/e2e/tmp-*.spec.ts` with screenshots to the scratchpad; delete it afterwards, never commit it.
 
 ## 9. Versions and documents
@@ -107,8 +107,8 @@ cd <repo> && ./scripts/dev.sh
 # Web client dev server only (http://localhost:5173, needs the gateway running)
 cd <repo> && npm run dev -w @forge-table/web
 
-# Web + protocol
-cd <repo> && npm install && npm run typecheck && npm test 2>&1 | tail -40
+# Web + protocol (fix formatting: npm run format)
+cd <repo> && npm install && npm run typecheck && npm run lint && npm run format:check && npm test 2>&1 | tail -40
 
 # Playwright smoke test (starts gateway + Vite itself; once: npx playwright install chromium)
 cd <repo>/apps/web && npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail -40
