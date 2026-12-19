@@ -107,6 +107,26 @@
     }
   },
   {
+    "type": "action",
+    "action": {
+      "kind": "passUntilStackEmpty"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "startAutoYield",
+      "stackId": 303
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "stopAutoYield",
+      "id": 1
+    }
+  },
+  {
     "type": "reply",
     "requestId": 1,
     "value": {
@@ -239,5 +259,77 @@
   {
     "type": "chooseOpponent",
     "seat": null
+  },
+  {
+    "type": "replayDraft",
+    "log": {
+      "format": 1,
+      "setCode": "FDN",
+      "seed": "3F2A09C1D4E5B677",
+      "seats": [
+        {
+          "seat": 0,
+          "kind": "human",
+          "name": "Alex"
+        },
+        {
+          "seat": 1,
+          "kind": "ai",
+          "name": "AI 2"
+        }
+      ],
+      "picks": [
+        {
+          "step": 1,
+          "seat": 0,
+          "index": 3,
+          "card": "Grizzly Bears",
+          "auto": false
+        },
+        {
+          "step": 1,
+          "seat": 1,
+          "index": 0,
+          "card": "Liliana, Dreadhorde General",
+          "auto": false
+        },
+        {
+          "step": 2,
+          "seat": 0,
+          "index": 7,
+          "card": "Llanowar Elves",
+          "auto": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "searchCards",
+    "searchId": 7,
+    "query": "bolt",
+    "colors": "",
+    "format": null
+  },
+  {
+    "type": "searchCards",
+    "searchId": 8,
+    "query": "goblin",
+    "colors": "RC",
+    "format": "Modern"
+  },
+  {
+    "type": "getDeckFormats"
+  },
+  {
+    "type": "checkDeck",
+    "checkId": 3,
+    "deck": "4 Lightning Bolt\n20 Mountain",
+    "format": "Modern"
+  },
+  {
+    "type": "checkDeck",
+    "checkId": 4,
+    "deck": "1 Lightnig Bolt",
+    "format": null
   }
 ]

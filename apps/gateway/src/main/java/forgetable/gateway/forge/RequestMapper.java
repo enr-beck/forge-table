@@ -179,7 +179,7 @@ final class RequestMapper {
                 // Without an answer everything goes to the first blocker, which is always allowed. Not null: Forge
                 // reads that as "ask me again later", and with a player who is gone it would ask forever.
                 Map<CardView, Integer> allOnFirst = Map.of(blockers.get(0), total);
-                return distribute(attacker, total, maySkip, 0, targets, allOnFirst, amounts -> {
+                return distribute(attacker, total, maySkip, 0, targets, split, allOnFirst, amounts -> {
                     int tooLittle = split.firstShort(amounts);
                     if (tooLittle >= 0) {
                         String name =
@@ -200,7 +200,7 @@ final class RequestMapper {
                 // (CardView source, Map<Object, Integer> targets, int amount, boolean atLeastOne, String label)
                 List<Object> targets = new ArrayList<>(((Map<Object, Integer>) a[1]).keySet());
                 int least = (Boolean) a[3] ? 1 : 0;
-                return distribute((CardView) a[0], (Integer) a[2], false, least, targets, null, amounts -> {
+                return distribute((CardView) a[0], (Integer) a[2], false, least, targets, null, null, amounts -> {
                     Map<Object, Integer> result = new LinkedHashMap<>();
                     for (int i = 0; i < targets.size(); i++) {
                         result.put(targets.get(i), amounts.get(i));
@@ -316,13 +316,17 @@ final class RequestMapper {
                 null);
     }
 
-    /** least = smallest amount Forge accepts per target; Forge leaves checking it to the dialog. */
+    /**
+     * least = smallest amount Forge accepts per target; Forge leaves checking it to the dialog.
+     * split = the numbers of a combat damage split, null for anything else.
+     */
     private Prepared distribute(
             CardView source,
             int total,
             boolean maySkip,
             int least,
             List<Object> targets,
+            CombatDamageSplit split,
             Object fallback,
             Function<List<Integer>, Object> result) {
         List<ChoiceOption> options = new ArrayList<>();
@@ -331,7 +335,14 @@ final class RequestMapper {
         }
         return new Prepared(
                 new RequestPayload.Distribute(
-                        null, "", source == null ? null : source.getId(), total, maySkip, options),
+                        null,
+                        "",
+                        source == null ? null : source.getId(),
+                        total,
+                        maySkip,
+                        options,
+                        split == null ? null : split.lethalPerTarget(),
+                        split == null ? null : split.suggest(total)),
                 reply -> {
                     List<Integer> amounts = as(reply, ReplyValue.Amounts.class).amounts();
                     if (amounts == null) {

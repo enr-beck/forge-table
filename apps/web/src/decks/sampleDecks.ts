@@ -34,9 +34,17 @@ export function toSampleDecks(files: Readonly<Record<string, string>>): SampleDe
 }
 
 /**
- * All `decks/*.txt` files, bundled at build time. A new file shows up after a rebuild or a restart
- * of the dev server.
+ * All `decks/*.txt` files, bundled at build time; subfolders (`decks/backup/`) are not offered. A new
+ * file shows up after a rebuild or a restart of the dev server.
  */
 export const sampleDecks: readonly SampleDeck[] = toSampleDecks(
   import.meta.glob<string>("../../../../decks/*.txt", { query: "?raw", import: "default", eager: true }),
 );
+
+/** One of the sample decks at random; undefined without any. Tests pass their own `random` (0 ≤ n < 1). */
+export function randomSampleDeck(
+  decks: readonly SampleDeck[] = sampleDecks,
+  random: () => number = Math.random,
+): SampleDeck | undefined {
+  return decks[Math.floor(random() * decks.length)];
+}

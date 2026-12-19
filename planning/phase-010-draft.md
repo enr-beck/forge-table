@@ -44,7 +44,7 @@ Out of scope: sealed, cubes and custom drafts, Conspiracy-style "draft matters" 
 - 2026-12-19: Browser check (2-seat FDN draft): *Suggest lands* and closing the preview on click work. **Card preview** (owner): after a click it stays closed until the pointer moves at least 4 px (`hover` / `closeOnClick` in `CardImages.tsx`; browsers send `mouseenter` when a new card appears under a resting pointer); the text face shows until the large image has loaded. Web only.
 
 ## Open items
-- Replay in the browser (watch a past draft pick by pick) – today replay is the `exec:exec@draft-replay` command.
+- ~~Replay in the browser (watch a past draft pick by pick)~~ → Phase 015.
 - Draft-matters sets (Conspiracy), cubes and multi-set blocks: need Forge's draft-time questions (`SGuiChoose`) forwarded to the browser.
 - Sealed (`SealedCardPoolGenerator`) would reuse the deck builder and pairing. → Phase 012
 - Matches between drafters are single games; no standings or best-of-three. → Phase 012

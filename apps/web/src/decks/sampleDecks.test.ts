@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deckDisplayName, deckId, sampleDecks, toSampleDecks } from "./sampleDecks";
+import { deckDisplayName, deckId, randomSampleDeck, sampleDecks, toSampleDecks } from "./sampleDecks";
 
 describe("deckId", () => {
   it("strips folder and .txt", () => {
@@ -37,10 +37,29 @@ describe("toSampleDecks", () => {
   });
 });
 
+describe("randomSampleDeck", () => {
+  const decks = toSampleDecks({ "a.txt": "20 Swamp", "b.txt": "20 Forest", "c.txt": "20 Island" });
+
+  it("can pick every deck, from the first to the last", () => {
+    const picks = [0, 0.5, 0.999].map((n) => randomSampleDeck(decks, () => n)?.id);
+    expect(picks).toEqual(["a", "b", "c"]);
+  });
+
+  it("returns undefined without decks", () => {
+    expect(randomSampleDeck([])).toBeUndefined();
+  });
+});
+
 describe("sampleDecks", () => {
-  it("bundles the decks folder, including the red aggro default", () => {
-    const red = sampleDecks.find((d) => d.id === "red-aggro");
-    expect(red?.name).toBe("Red Aggro");
+  it("bundles the decks folder, including the mono red default", () => {
+    const red = sampleDecks.find((d) => d.id === "mono-red");
+    expect(red?.name).toBe("Mono Red");
     expect(red?.text.length).toBeGreaterThan(0);
+  });
+
+  it("does not offer the decks in decks/backup", () => {
+    const ids = sampleDecks.map((d) => d.id);
+    expect(ids).not.toContain("red-aggro");
+    expect(ids).not.toContain("green-stompy");
   });
 });

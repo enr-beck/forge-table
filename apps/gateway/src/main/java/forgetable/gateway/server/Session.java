@@ -1,5 +1,9 @@
 package forgetable.gateway.server;
 
+import forgetable.gateway.Config;
+import forgetable.gateway.deck.CardSearch;
+import forgetable.gateway.deck.DeckCheck;
+import forgetable.gateway.deck.DeckFormats;
 import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ServerMessage;
@@ -185,13 +189,36 @@ public final class Session {
             requireSeat().act(m.action());
         } else if (message instanceof ClientMessage.Reply m) {
             requireSeat().onReply(m.requestId(), m.value());
-        } else {
+        } else if (!dispatchDeckEditor(message)) {
             dispatchDraft(message);
         }
     }
 
+    /** Card search and deck check for the deck editor (phase 016); need no room or draft. False = not one of them. */
+    private boolean dispatchDeckEditor(ClientMessage message) {
+        if (message instanceof ClientMessage.SearchCards m) {
+            CardSearch.Result result;
+            try {
+                result = CardSearch.search(
+                        m.query(), m.colors(), m.format(), Config.cardSearchLimit(), registry.images());
+            } catch (IllegalArgumentException e) {
+                throw new RoomException("unknown_format", e.getMessage());
+            }
+            send(new ServerMessage.CardSearch(m.searchId(), result.cards(), result.more()));
+        } else if (message instanceof ClientMessage.GetDeckFormats) {
+            send(new ServerMessage.DeckFormats(DeckFormats.names()));
+        } else if (message instanceof ClientMessage.CheckDeck m) {
+            send(DeckCheck.check(m.checkId(), m.deck(), m.format()));
+        } else {
+            return false;
+        }
+        return true;
+    }
+
     private void dispatchDraft(ClientMessage message) {
-        if (message instanceof ClientMessage.GetDraftSets) {
+        if (message instanceof ClientMessage.ReplayDraft m) {
+            registry.replays().start(m.log(), this::send);
+        } else if (message instanceof ClientMessage.GetDraftSets) {
             send(new ServerMessage.DraftSets(
                     DraftSets.cached(), registry.draftSettings().defaultSet()));
         } else if (message instanceof ClientMessage.CreateDraft m) {

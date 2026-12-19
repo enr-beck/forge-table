@@ -3,10 +3,17 @@ name: CI
 on:
   push:
     branches: [main, "phase-*", "claude/**"]
-    # Docs-only commits start no run (ci-watch then finds none: exit 2).
-    paths-ignore: ["**.md", "planning/**"]
-  # No pull_request trigger: every PR here comes from one of the branches above, whose push run
-  # already shows on the PR; with both, each push to a PR branch ran twice.
+    # Commits that change only docs or decks start no run (ci-watch then finds none: exit 2).
+    paths-ignore: ["**.md", "planning/**", "decks/**"]
+  # Only for PRs from forks, see the "if" of each job: a PR from a branch of this repository already
+  # shows that branch's push run, and with both, each push to it would run everything twice.
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**.md", "planning/**", "decks/**"]
+
+# Fork PRs run other people's code: read access only.
+permissions:
+  contents: read
 
 # A newer push to the same branch cancels the older, still running run.
 # On main every commit keeps its own run, so each one stays verified.
@@ -21,6 +28,7 @@ env:
 
 jobs:
   gateway:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -32,6 +40,11 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
+          # The key is a hash of these files. This file is listed only to get another key than the e2e job:
+          # that one ends first and would save its cache, without Spotless and the test plugins, for both.
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/ci.yml
       - name: Install Forge modules into ~/.m2
         run: ./scripts/build-forge.sh 2>&1 | tail -40
       - name: Java formatting (fix with mvn spotless:apply)
@@ -41,7 +54,7 @@ jobs:
         working-directory: apps/gateway
         # full output into a file, uploaded below: the log itself shows only the end, and nothing if cancelled
         run: mkdir -p target; mvn -q -B test 2>&1 | tee target/gateway-tests.log | tail -40; exit ${PIPESTATUS[0]}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure() || cancelled()
         with:
           name: gateway-tests
@@ -57,6 +70,7 @@ jobs:
         run: mvn -q -B compile exec:exec@sim 2>&1 | tail -40; exit ${PIPESTATUS[0]}
 
   web:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -74,6 +88,7 @@ jobs:
 
   # Playwright smoke test: two browsers play against each other through the real gateway (phase 005).
   e2e:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -98,7 +113,7 @@ jobs:
       - name: Smoke test (two players reach the first turn)
         working-directory: apps/web
         run: npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail -40; exit ${PIPESTATUS[0]}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report

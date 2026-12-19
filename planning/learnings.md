@@ -93,7 +93,7 @@ Read at the start of every session. Format: problem – cause – workaround.
 ## 2026-12-18 · CI did not run on Claude session branches
 - **Problem:** `ci-watch` found no run for a commit pushed to `claude/project-thread-…`.
 - **Cause:** `.github/workflows/ci.yml` only listed `main` and `phase-*` under `push.branches`.
-- **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push started two runs (push and `pull_request`); the `pull_request` trigger was therefore removed – the push run shows on the PR. Docs-only commits (`**.md`, `planning/**`) start no run at all (`paths-ignore`).
+- **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push started two runs (push and `pull_request`); the `pull_request` trigger was therefore removed – the push run shows on the PR. Since 2026-12-19 the trigger is back for PRs from forks only (an `if` on each job; for PRs from our own branches the jobs are skipped). Docs-only commits (`**.md`, `planning/**`) start no run at all (`paths-ignore`).
 
 ## 2026-12-19 · Gateway game tests failed with some shuffles
 - **Problem:** `SelectionCombatTest.activeBotAttacks` failed with seed 617537993 ("the bot's attack never showed up as combat"), `BlockTest` with seed 202 ("stalled … waiting for 'prompt'"), `AutoPayTest` with seed 631278847 (loses before the echo cost is due). Every run had a random seed, so CI could fail at any time.
@@ -110,3 +110,13 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Problem:** typescript-eslint accepts TypeScript below 6.1 only; the repo compiles with 7.
 - **Cause:** TypeScript 7 is the native compiler, without the JavaScript API that typescript-eslint uses.
 - **Workaround:** both side by side, as Microsoft describes: the package name `typescript` is TypeScript 6 (`npm:@typescript/typescript6`, its command is `tsc6`), `@typescript/native` is TypeScript 7 (command `tsc`, used by `typecheck` and `build`). Back to one package once typescript-eslint supports 7.
+
+## 2026-12-19 · Playwright browser version in the Claude cloud workspace
+- **Problem:** `npx playwright test` fails with `Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1260/…`.
+- **Cause:** the repo pins a newer Playwright than the Chromium pre-installed in the cloud workspace (build 1243).
+- **Workaround:** a temporary config next to `playwright.config.ts` that sets `use.launchOptions.executablePath: "/opt/pw-browsers/chromium"` (`import base from "./playwright.config.ts"; export default { ...base, use: { ...base.use, launchOptions: { executablePath: "/opt/pw-browsers/chromium" } } };`), run with `-c`, delete afterwards. Do not run `playwright install`.
+
+## 2026-12-19 · CI: "No plugin found for prefix 'spotless'"
+- **Problem:** the gateway job failed in the formatting step after 6 minutes without output (run 50435038952), although the plugin is in `apps/gateway/pom.xml` and the formatting was not the problem.
+- **Cause:** Maven could not load the plugin, most likely a network problem with Maven Central (`-q` hides the details). It had to download it in every run despite a cache hit: the gateway and e2e jobs had the same cache key, e2e ended first and saved its cache without Spotless, and the gateway job's save was refused ("Unable to reserve cache").
+- **Fix:** the gateway job has its own key (`cache-dependency-path` in `ci.yml`). If it happens again, rerun the job: `gh run rerun <run> --failed`.

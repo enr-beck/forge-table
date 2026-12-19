@@ -255,6 +255,9 @@
 .field__label {
   font-weight: 600;
 }
+.field--inline .field__label {
+  white-space: nowrap;
+}
 
 /* Notices */
 .notices {
@@ -791,6 +794,16 @@
 .card--draggable {
   cursor: grab;
 }
+/* The copy of the dragged card beside the pointer (DragGhost.tsx); never in the way of a drop */
+.drag-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.drag-ghost .card {
+  box-shadow: 0 6px 24px var(--color-backdrop);
+}
 .battlefield {
   border: 2px dashed transparent;
   border-radius: 0.4rem;
@@ -884,30 +897,53 @@
 .table-bg--opponent[data-colors]::after {
   background: linear-gradient(to top, var(--color-scene-shade), var(--color-scene-shade-strong));
 }
-.scene {
-  --fade-l: 0%;
-  --fade-r: 0%;
+.scene,
+.combined {
   position: absolute;
-  top: 0;
+  inset: 0;
+  width: 100%;
   height: 100%;
+}
+.scene,
+.sky {
   background: linear-gradient(to bottom, var(--scene-sky-top), var(--scene-sky-low) 75%);
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--fade-l),
-    black calc(100% - var(--fade-r)),
-    transparent
-  );
+}
+.scene,
+.sky,
+.layer,
+.mana-shape,
+.mana-pattern {
   animation: scene-in 1.5s ease-out;
-  transition:
-    left 1.5s ease,
-    width 1.5s ease;
 }
-.scene--fade-left {
-  --fade-l: 25%;
+/* Sky colours next to each other: each reaches to the right edge, the next one fades in over it. */
+.sky {
+  position: absolute;
+  inset: 0;
+  transition: left 1.5s ease;
 }
-.scene--fade-right {
-  --fade-r: 25%;
+.sky--blend {
+  margin-left: -7rem;
+  mask-image: linear-gradient(to right, transparent, black 14rem);
+}
+.mana-shape {
+  position: absolute;
+  top: 50%;
+  height: 72%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  fill: var(--scene-light);
+  fill-opacity: 0.3;
+  transition: left 1.5s ease;
+}
+.mana-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mana-pattern__sign {
+  fill: var(--scene-light);
+  fill-opacity: 0.24;
 }
 @keyframes scene-in {
   from {
@@ -915,7 +951,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene {
+  .scene,
+  .sky,
+  .layer,
+  .mana-shape,
+  .mana-pattern {
     animation: none;
     transition: none;
   }
@@ -1066,6 +1106,39 @@ button.stack__item {
 .stack__owner {
   color: var(--color-accent);
   font-weight: 600;
+}
+.stack__pass {
+  margin-top: 0.5rem;
+  width: 100%;
+  font-size: 0.85rem;
+}
+/* auto-yield (phase 018) */
+.stack__yield {
+  flex: none;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+}
+.stack__yields {
+  margin-top: 0.6rem;
+}
+.stack__yields-heading {
+  margin: 0 0 0.2rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.stack__yields-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.stack__yields-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
 }
 
 /* Mana */
@@ -1839,4 +1912,276 @@ button.mana-symbol {
 .button--small {
   font-size: 0.8rem;
   padding: 0.2rem 0.5rem;
+}
+
+/* Draft replay (phase 015) */
+.replay__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  flex-wrap: wrap;
+}
+.replay__slider {
+  flex: 1 1 12rem;
+  accent-color: var(--color-accent);
+}
+.replay__position {
+  font-weight: 600;
+}
+.replay__seat {
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.replay__card {
+  position: relative;
+  border-radius: 0.5rem;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+}
+.replay__card--picked {
+  outline-color: var(--color-accent);
+}
+.replay__badge {
+  position: absolute;
+  left: 50%;
+  bottom: -0.6rem;
+  transform: translateX(-50%);
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.start__file {
+  max-width: 100%;
+}
+
+/* Deck management and editor (phase 016) */
+.start__deck-pick {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.decks,
+.deck-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  background: var(--color-surface);
+  padding: 1.2rem;
+  border-radius: 0.5rem;
+}
+.decks {
+  max-width: 52rem;
+}
+.decks__head,
+.deck-editor__head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.decks__head h2 {
+  margin: 0;
+  flex: 1;
+}
+.decks__actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.decks__import {
+  align-items: flex-start;
+}
+.decks__import textarea {
+  align-self: stretch;
+}
+.decks__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.decks__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.7rem;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+}
+.decks__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.decks__item-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.button--danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-badge-text);
+}
+.deck-status {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+}
+.deck-status--ok {
+  border-color: var(--color-ok);
+}
+.deck-status--bad {
+  border-color: var(--color-warning);
+}
+.deck-status__line {
+  margin: 0.15rem 0;
+}
+.deck-status__problem {
+  white-space: pre-line;
+  color: var(--color-warning);
+}
+.deck-editor__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 50rem) {
+  .deck-editor__body {
+    grid-template-columns: 1fr;
+  }
+}
+.deck-editor__search,
+.deck-editor__deck {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.deck-editor__filters {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.deck-editor__query {
+  flex: 1 1 14rem;
+}
+.deck-editor__colors {
+  display: flex;
+  gap: 0.25rem;
+}
+.mana-toggle {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  font-weight: 700;
+  font-size: 0.75rem;
+  cursor: pointer;
+  color: var(--color-card-text);
+  opacity: 0.45;
+}
+.mana-toggle[aria-pressed="true"] {
+  opacity: 1;
+  border-color: var(--color-accent);
+}
+.mana-toggle--w {
+  background: var(--color-mana-w);
+}
+.mana-toggle--u {
+  background: var(--color-mana-u);
+}
+.mana-toggle--b {
+  background: var(--color-mana-b);
+  color: var(--color-text);
+}
+.mana-toggle--r {
+  background: var(--color-mana-r);
+}
+.mana-toggle--g {
+  background: var(--color-mana-g);
+}
+.mana-toggle--c {
+  background: var(--color-mana-c);
+}
+.deck-editor__results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.deck-editor__result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+}
+.deck-editor__result .card {
+  width: 7.5rem;
+  height: 10.5rem;
+  font-size: 0.65rem;
+}
+.deck-editor__result-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+.deck-editor__tabs {
+  display: flex;
+  gap: 0.3rem;
+}
+.deck-editor__tabs [aria-selected="true"] {
+  border-color: var(--color-accent);
+}
+.deck-editor__text {
+  width: 100%;
+  box-sizing: border-box;
+}
+.deck-rows__title {
+  margin: 0.3rem 0;
+  font-size: 0.95rem;
+}
+.deck-rows__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.deck-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.deck-row__count {
+  min-width: 1.6rem;
+  text-align: right;
+  font-weight: 600;
+}
+.deck-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deck-row__actions {
+  display: flex;
+  gap: 0.2rem;
 }

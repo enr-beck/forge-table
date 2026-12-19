@@ -1,44 +1,77 @@
 import { useId, useState } from "react";
-import type { ClientMessage } from "@forge-table/protocol";
-import defaultDeck from "../../../../decks/red-aggro.txt?raw";
-import { sampleDecks } from "../decks/sampleDecks.ts";
+import type { ClientMessage, DraftLog } from "@forge-table/protocol";
+import defaultDeck from "../../../../decks/mono-red.txt?raw";
+import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";
+import { parsePickLog } from "../game/replay.ts";
+import type { SavedDeck } from "../decks/deckStore.ts";
 
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
 
-/** The deck used last time in this browser, or the red aggro sample deck. */
+/** The deck used last time in this browser, or the mono red sample deck. */
 export function storedDeck(): string {
   return readStored("local", DECK_KEY) ?? defaultDeck;
 }
 
 /**
- * Picks one of the sample decks from `decks/`: choosing one replaces the deck text, which stays
- * editable. Shows the matching deck while the text is unchanged, otherwise the neutral first entry.
+ * Picks one of the player's saved decks (phase 016) or a sample deck from `decks/`: choosing one
+ * replaces the deck text, which stays editable. Shows the matching deck while the text is unchanged,
+ * otherwise the neutral first entry.
  */
-function SampleDeckSelect({ deck, onPick }: { deck: string; onPick: (text: string) => void }) {
+function DeckSelect({
+  deck,
+  saved,
+  onPick,
+}: {
+  deck: string;
+  saved: readonly SavedDeck[];
+  onPick: (text: string) => void;
+}) {
   const t = useT();
-  const current = sampleDecks.find((d) => d.text === deck)?.id ?? "";
+  const options = [
+    ...saved.map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"), text: d.text })),
+    ...sampleDecks.map((d) => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
+  ];
+  const current = options.find((o) => o.text === deck)?.value ?? "";
   return (
     <select
       className="input deck-select"
       aria-label={t("start.sampleDeck")}
       value={current}
       onChange={(e) => {
-        const picked = sampleDecks.find((d) => d.id === e.target.value);
+        const picked = options.find((o) => o.value === e.target.value);
         if (picked) onPick(picked.text);
       }}
     >
       <option value="">{t("start.sampleDeckChoose")}</option>
-      {sampleDecks.map((d) => (
-        <option key={d.id} value={d.id}>
-          {d.name}
-        </option>
-      ))}
+      {saved.length > 0 && (
+        <optgroup label={t("start.myDecks")}>
+          {options
+            .filter((o) => o.value.startsWith("saved:"))
+            .map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.name}
+              </option>
+            ))}
+        </optgroup>
+      )}
+      <optgroup label={t("start.sampleDecks")}>
+        {options
+          .filter((o) => o.value.startsWith("sample:"))
+          .map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.name}
+            </option>
+          ))}
+      </optgroup>
     </select>
   );
 }
+
+/** Where the AI's deck comes from: the gateway's default, a random sample deck, or the player's text. */
+type AiDeckSource = "default" | "random" | "own";
 
 /** What the start page asks for: the room message plus the deck to send once the seat is ours. */
 export interface StartRequest {
@@ -54,13 +87,21 @@ export interface StartRequest {
  */
 export function StartScreen({
   connected,
+  savedDecks,
+  onManageDecks,
   onStart,
   onDraft,
+  onReplay,
 }: {
   connected: boolean;
+  /** The player's decks saved in this browser (phase 016). */
+  savedDecks: readonly SavedDeck[];
+  onManageDecks: () => void;
   onStart: (request: StartRequest) => void;
   /** createDraft / joinDraft (phase 010). */
   onDraft: (message: Extract<ClientMessage, { type: "createDraft" | "joinDraft" }>) => void;
+  /** A pick log file was opened (phase 015). */
+  onReplay: (log: DraftLog) => void;
 }) {
   const t = useT();
   const id = useId();
@@ -71,7 +112,7 @@ export function StartScreen({
     onDraft(message);
   };
   const [deck, setDeck] = useState(storedDeck);
-  const [useAiDeck, setUseAiDeck] = useState(false);
+  const [aiDeckSource, setAiDeckSource] = useState<AiDeckSource>("default");
   const [aiDeck, setAiDeck] = useState("");
   const [code, setCode] = useState("");
 
@@ -79,6 +120,12 @@ export function StartScreen({
     writeStored("local", NAME_KEY, name);
     writeStored("local", DECK_KEY, deck);
     onStart({ message, deck, autoReady });
+  };
+
+  /** The random deck is drawn per game and not shown: the AI's deck stays a surprise. */
+  const chosenAiDeck = (): string | null => {
+    if (aiDeckSource === "random") return randomSampleDeck()?.text ?? null;
+    return aiDeckSource === "own" ? aiDeck : null;
   };
 
   return (
@@ -92,7 +139,12 @@ export function StartScreen({
         <label className="field__label" htmlFor={`${id}-deck`}>
           {t("start.deck")}
         </label>
-        <SampleDeckSelect deck={deck} onPick={setDeck} />
+        <div className="start__deck-pick">
+          <DeckSelect deck={deck} saved={savedDecks} onPick={setDeck} />
+          <button type="button" className="button" onClick={onManageDecks}>
+            {t("start.manageDecks")}
+          </button>
+        </div>
         <textarea
           id={`${id}-deck`}
           className="input deck-input"
@@ -142,15 +194,23 @@ export function StartScreen({
       <section className="start__option">
         <h3>{t("start.ai")}</h3>
         <label className="field field--inline">
-          <input type="checkbox" checked={useAiDeck} onChange={(e) => setUseAiDeck(e.target.checked)} />
-          <span>{t("start.aiDeckToggle")}</span>
+          <span className="field__label">{t("start.aiDeckSource")}</span>
+          <select
+            className="input"
+            value={aiDeckSource}
+            onChange={(e) => setAiDeckSource(e.target.value as AiDeckSource)}
+          >
+            <option value="default">{t("start.aiDeckSource.default")}</option>
+            <option value="random">{t("start.aiDeckSource.random")}</option>
+            <option value="own">{t("start.aiDeckSource.own")}</option>
+          </select>
         </label>
-        {useAiDeck ? (
+        {aiDeckSource === "own" ? (
           <div className="field start__ai-deck">
             <label className="field__label" htmlFor={`${id}-ai-deck`}>
               {t("start.aiDeck")}
             </label>
-            <SampleDeckSelect deck={aiDeck} onPick={setAiDeck} />
+            <DeckSelect deck={aiDeck} saved={savedDecks} onPick={setAiDeck} />
             <textarea
               id={`${id}-ai-deck`}
               className="input deck-input"
@@ -160,15 +220,13 @@ export function StartScreen({
             />
           </div>
         ) : (
-          <p className="muted">{t("start.aiDeckDefault")}</p>
+          <p className="muted">{t(aiDeckSource === "random" ? "start.aiDeckRandom" : "start.aiDeckDefault")}</p>
         )}
         <button
           type="button"
           className="button button--primary button--large"
           disabled={!connected}
-          onClick={() =>
-            start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: useAiDeck ? aiDeck : null }, true)
-          }
+          onClick={() => start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: chosenAiDeck() }, true)}
         >
           {t("start.play")}
         </button>
@@ -234,7 +292,46 @@ export function StartScreen({
           </button>
         </div>
       </section>
+      <ReplayOption connected={connected} onReplay={onReplay} />
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
     </div>
+  );
+}
+
+/** Opens a downloaded pick log (phase 015). Only checks that the file is one; the gateway replays it. */
+function ReplayOption({ connected, onReplay }: { connected: boolean; onReplay: (log: DraftLog) => void }) {
+  const t = useT();
+  const id = useId();
+  const [wrongFile, setWrongFile] = useState(false);
+  const open = async (file: File | undefined) => {
+    if (!file) return;
+    const log = parsePickLog(await file.text());
+    setWrongFile(log === null);
+    if (log) onReplay(log);
+  };
+  return (
+    <section className="start__option">
+      <h3>{t("start.replay")}</h3>
+      <p className="muted" id={`${id}-hint`}>
+        {t("start.replayHint")}
+      </p>
+      <input
+        type="file"
+        className="start__file"
+        accept=".json,application/json"
+        disabled={!connected}
+        aria-label={t("start.replayFile")}
+        aria-describedby={`${id}-hint`}
+        onChange={(e) => {
+          void open(e.target.files?.[0]);
+          e.target.value = ""; // the same file can be opened again
+        }}
+      />
+      {wrongFile && (
+        <p className="muted" role="alert">
+          {t("start.replayWrongFile")}
+        </p>
+      )}
+    </section>
   );
 }

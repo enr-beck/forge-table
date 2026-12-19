@@ -55,6 +55,8 @@ class CombatDamageTest {
             assertEquals(
                     blocker,
                     request.path("targets").path(0).path("ref").path("id").asInt());
+            assertEquals("[2,null]", request.path("lethal").toString());
+            assertEquals("[2,1]", request.path("suggested").toString());
             int life = lifeOfOpponent(attacker);
             int unblocked = unblockedPower(attacker); // the bot attacks with all its creatures
 

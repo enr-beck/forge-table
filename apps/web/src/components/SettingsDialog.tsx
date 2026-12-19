@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import type { AutoSettings } from "../game/autoSettings.ts";
+import { BACKGROUND_STYLES, parseBackgroundStyle, type BackgroundStyle } from "../game/backgrounds.ts";
 import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
 import type { PanelSide } from "../game/panelSide.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
@@ -57,8 +58,8 @@ export function SettingsDialog({
   onAuto: (name: keyof AutoSettings, on: boolean) => void;
   cardImages: boolean;
   onCardImages: (on: boolean) => void;
-  backgrounds: boolean;
-  onBackgrounds: (on: boolean) => void;
+  backgrounds: BackgroundStyle;
+  onBackgrounds: (style: BackgroundStyle) => void;
   panelSide: PanelSide;
   onPanelSide: (side: PanelSide) => void;
   handZoom: number;
@@ -103,12 +104,19 @@ export function SettingsDialog({
             on={cardImages}
             onChange={onCardImages}
           />
-          <Switch
-            label={t("settings.backgrounds")}
-            hint={t("settings.backgroundsHint")}
-            on={backgrounds}
-            onChange={onBackgrounds}
-          />
+          <div className="settings__item">
+            <label className="lang">
+              <span className="lang__label">{t("settings.backgrounds")}</span>
+              <select value={backgrounds} onChange={(e) => onBackgrounds(parseBackgroundStyle(e.target.value))}>
+                {BACKGROUND_STYLES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`settings.backgrounds.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="settings__hint">{t("settings.backgroundsHint")}</p>
+          </div>
           <div className="settings__item">
             <label className="setting">
               <span>{t("settings.handZoom")}</span>

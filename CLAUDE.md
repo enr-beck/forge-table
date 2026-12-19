@@ -20,7 +20,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 | `.claude/skills/` | Project skills: `ci-watch`, `new-phase`. |
 | `docs/` | User docs the README links to; `docs/images/` = its screenshots. |
 | `planning/` | Plan, phase files, backlog, learnings. |
-| `decks/` | Sample decks as text lists. |
+| `decks/` | Sample decks as text lists; `decks/backup/` is not offered in the client (tests and simulator use it). |
 
 ## 1. Strict boundaries
 - Only Forge knows game rules.
@@ -95,7 +95,7 @@ cd <repo>/apps/gateway && mvn -q spotless:apply 2>&1 | tail -40
 cd <repo>/apps/gateway && mvn -q test 2>&1 | tail -40
 
 # Phase 002: AI vs AI
-cd <repo>/apps/gateway && mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=../../decks/green-stompy.txt 2>&1 | tail -40
+cd <repo>/apps/gateway && mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/backup/red-aggro.txt -Dsim.deck2=../../decks/backup/green-stompy.txt 2>&1 | tail -40
 
 # Gateway server (web client build at http://localhost:8080 if built, test console at /console/)
 cd <repo>/apps/gateway && mvn -q compile exec:exec@gateway

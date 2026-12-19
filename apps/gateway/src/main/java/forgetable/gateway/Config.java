@@ -57,7 +57,7 @@ public final class Config {
 
     /** Deck for the AI when the client sends none. */
     public static Path aiDeckPath() {
-        return Path.of(env("FT_AI_DECK", "../../decks/green-stompy.txt"))
+        return Path.of(env("FT_AI_DECK", "../../decks/mono-green.txt"))
                 .toAbsolutePath()
                 .normalize();
     }
@@ -172,6 +172,18 @@ public final class Config {
     /** Most drafts at the same time (each holds up to 24 packs and up to 7 AI drafters in memory). */
     public static int maxDrafts() {
         return positiveIntEnv("FT_MAX_DRAFTS", 4);
+    }
+
+    /** Most draft replays (phase 015) running at the same time; each replays a whole draft with Forge. */
+    public static int maxDraftReplays() {
+        return positiveIntEnv("FT_MAX_DRAFT_REPLAYS", 2);
+    }
+
+    // ------------------------------------------------------------------ deck editor (phase 016)
+
+    /** Most cards one search in the deck editor returns. */
+    public static int cardSearchLimit() {
+        return positiveIntEnv("FT_CARD_SEARCH_LIMIT", 60);
     }
 
     // ------------------------------------------------------------------ helpers
