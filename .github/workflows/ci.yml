@@ -29,6 +29,9 @@ jobs:
           cache: maven
       - name: Install Forge modules into ~/.m2
         run: ./scripts/build-forge.sh 2>&1 | tail -40
+      - name: Java formatting (fix with mvn spotless:apply)
+        working-directory: apps/gateway
+        run: mvn -q -B spotless:check 2>&1 | tail -40; exit ${PIPESTATUS[0]}
       - name: Gateway tests
         working-directory: apps/gateway
         # full output into a file, uploaded below: the log itself shows only the end, and nothing if cancelled
