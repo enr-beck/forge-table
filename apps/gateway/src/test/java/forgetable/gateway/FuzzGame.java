@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 /** One fuzz game (phase 037): a FuzzBot against Forge's AI in a room of a fresh gateway. */
@@ -33,6 +34,8 @@ final class FuzzGame {
 
     /** What happened; transcript = where the failed game was written, else null. */
     record Result(Setup setup, FuzzBot.Outcome outcome, List<FuzzBot.Decision> decisions, Path transcript) {}
+
+    private static final AtomicInteger RUNS = new AtomicInteger();
 
     private static final String[] AI_LEVELS = {null, "normal", "hard", "hardest"};
 
@@ -64,6 +67,7 @@ final class FuzzGame {
     static Result play(Setup setup, FuzzSettings settings, boolean keepStates) throws Exception {
         GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
         int port = server.start("127.0.0.1", 0);
+        FuzzAiProfiles.useWithoutMonteCarlo(); // repeatable AI, see there (Forge is loaded by now)
         int bugReportsBefore = HeadlessGuiBase.bugReportCount();
         TestClient client = TestClient.connect(port);
         FuzzBot.Outcome outcome;
@@ -112,8 +116,13 @@ final class FuzzGame {
                 System.err.println("closing the fuzz client failed: " + e);
             }
             server.stop();
+            FuzzAiProfiles.restore();
         }
-        Path transcript = outcome.failed() ? write(setup, outcome, bot, client, settings.out()) : null;
+        // keepStates (the repeat test): always written, numbered, so two runs can be compared message by message.
+        String name = "fuzz-" + setup.gameSeed() + "-" + setup.botSeed()
+                + (keepStates ? "-run" + RUNS.incrementAndGet() : "");
+        Path transcript =
+                outcome.failed() || keepStates ? write(setup, outcome, bot, client, settings.out(), name) : null;
         return new Result(setup, outcome, List.copyOf(bot.decisions), transcript);
     }
 
@@ -121,10 +130,11 @@ final class FuzzGame {
      * The transcript of a failed game: a first line with seeds, decks, outcome and repeat command, then every message
      * in order, the bot's own as {"type":"_sent"} (as in the other game tests' target/*.jsonl), then its decisions.
      */
-    private static Path write(Setup setup, FuzzBot.Outcome outcome, FuzzBot bot, TestClient client, Path dir)
+    private static Path write(
+            Setup setup, FuzzBot.Outcome outcome, FuzzBot bot, TestClient client, Path dir, String name)
             throws IOException {
         Files.createDirectories(dir);
-        Path file = dir.resolve("fuzz-" + setup.gameSeed() + "-" + setup.botSeed() + ".jsonl");
+        Path file = dir.resolve(name + ".jsonl");
         ObjectNode head = TestClient.JSON.createObjectNode();
         head.put("type", "_fuzz");
         head.set("setup", TestClient.JSON.valueToTree(setup));

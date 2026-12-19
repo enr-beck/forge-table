@@ -40,13 +40,18 @@ final class FuzzBot {
         }
     }
 
-    /** One decision: where the bot was, what it saw and what it did. state = normalized, only if kept. */
-    record Decision(int turn, String phase, String what, String choice, String state) {}
+    /**
+     * One decision: where the bot was, what it saw and what it did. state = normalized, only if kept; draws = Forge's
+     * random numbers drawn since the game started.
+     */
+    record Decision(int turn, String phase, String what, String choice, String state, long draws) {}
 
     /**
      * Weights of OK, Cancel and everything else together (cards, players, stack items, mana; shared evenly). OK
-     * usually passes priority, so it needs weight or games hardly end; Cancel at priority is "End Turn", which skips
-     * the rest of the turn, so it gets little or the bot hardly plays.
+     * usually passes priority, so it needs weight or games hardly end. Cancel is never pressed at a priority prompt:
+     * there it is "End Turn" (or Undo), and "End Turn" makes Forge pass by itself on its game thread while showing a
+     * prompt whose Cancel stops it. That prompt comes while the game runs, so answering it would depend on timing and
+     * the game would no longer repeat (FuzzRepeatTest failed once on GitHub, CI run 50504442975).
      */
     private static final int OK_WEIGHT = 5;
 
@@ -74,7 +79,7 @@ final class FuzzBot {
     /** How long gameOver may come after the room has finished. */
     private static final long GAME_OVER_GRACE_NANOS = 5_000_000_000L;
 
-    /** A prompt message arrived since the bot's last action. */
+    /** A prompt or buttons message arrived since the bot's last action. */
     private boolean displayDue;
     /** The bot clicked and has not received anything since. */
     private boolean clickPending;
@@ -89,6 +94,9 @@ final class FuzzBot {
     private boolean conceded;
 
     private int next;
+    /** Forge's random draws when the bot started (FuzzGame seeds right before); see Decision.draws. */
+    private final long drawsAtStart = forge.util.MyRandom.callCount();
+
     private long lastMessageNanos = System.nanoTime();
     private long lastActionNanos = System.nanoTime();
 
@@ -154,11 +162,9 @@ final class FuzzBot {
                     displayDue = true;
                     clickSinceDisplay = false;
                 }
-                case "selection" -> {
-                    selection = m;
-                    displayDue = true;
-                    clickSinceDisplay = false;
-                }
+                // Not a new display on its own: after a click Forge clears the selection before the next input
+                // exists, and the old prompt would look open (phase 037). Every input sends prompt and buttons.
+                case "selection" -> selection = m;
                 case "prompt" -> {
                     prompt = m;
                     displayDue = true;
@@ -217,9 +223,10 @@ final class FuzzBot {
 
     /** Whether the latest display asks this player for something. */
     private boolean isPrompt() {
+        boolean priority = prompt != null && prompt.path("priority").asBoolean();
         boolean button = buttons != null
                 && (buttons.path("okEnabled").asBoolean()
-                        || buttons.path("cancelEnabled").asBoolean());
+                        || (buttons.path("cancelEnabled").asBoolean() && !priority)); // see OK_WEIGHT
         return button || !promptChoices(false).isEmpty();
     }
 
@@ -267,7 +274,8 @@ final class FuzzBot {
         choices.put("ok", action("ok"));
         choices.put("cancel", action("cancel"));
         int okWeight = ok ? OK_WEIGHT : 0;
-        int cancelWeight = cancel ? CANCEL_WEIGHT : 0;
+        boolean priority = prompt != null && prompt.path("priority").asBoolean();
+        int cancelWeight = cancel && !priority ? CANCEL_WEIGHT : 0;
         int otherWeight = others.isEmpty() ? 0 : OTHER_WEIGHT;
         int roll = random.nextInt(okWeight + cancelWeight + otherWeight); // isPrompt(): at least one is > 0
         String label;
@@ -470,7 +478,9 @@ final class FuzzBot {
     private void record(String what, String choice) {
         int turn = state == null ? 0 : state.path("turn").asInt();
         String phase = state == null ? "" : state.path("phase").asText();
-        decisions.add(new Decision(turn, phase, withoutAiName(what), choice, keepStates ? normalized(state) : null));
+        long draws = forge.util.MyRandom.callCount() - drawsAtStart;
+        decisions.add(
+                new Decision(turn, phase, withoutAiName(what), choice, keepStates ? normalized(state) : null, draws));
     }
 
     /**

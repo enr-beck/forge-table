@@ -10,8 +10,13 @@ import org.junit.jupiter.api.Test;
 /**
  * The fuzz bot's promise (phase 037): the same game seed and bot seed play the same game. Forge draws random numbers
  * only on its game thread and its AI threads, and the bot acts only when Forge waits for it, so two runs must make
- * the same decisions on the same states. Compared: every decision with the state it was made on, without stack ids
- * and the AI's name (see FuzzBot.normalized).
+ * the same decisions on the same states. Compared: every decision (what the bot sent) with the state it was made on
+ * (without stack ids and the AI's name, see FuzzBot.normalized) and the number of Forge's random draws so far.
+ *
+ * <p>Not compared: the prompt text and button labels the bot saw. Forge sends some of them from other threads in no
+ * fixed order (e.g. "Undo" or "End Turn" on the same priority prompt; a "Pay Mana Cost" display that arrives just
+ * after the payment ended), so the last display can differ between two runs while the game is the same. Fuzz games
+ * use AI profiles without the time-limited Monte Carlo search (FuzzAiProfiles), else the AI itself would differ.
  */
 class FuzzRepeatTest {
 
@@ -29,7 +34,11 @@ class FuzzRepeatTest {
         List<String> a = comparable(first.decisions());
         List<String> b = comparable(second.decisions());
         for (int i = 0; i < Math.min(a.size(), b.size()); i++) {
-            assertEquals(a.get(i), b.get(i), "decision " + i + " differs; repeat: " + SETUP.repeatCommand());
+            assertEquals(
+                    a.get(i),
+                    b.get(i),
+                    "decision " + i + " differs (both runs in target/fuzz/*-run*.jsonl); repeat: "
+                            + SETUP.repeatCommand());
         }
         assertEquals(a.size(), b.size(), "number of decisions");
         assertEquals(first.outcome().kind(), second.outcome().kind());
@@ -38,7 +47,7 @@ class FuzzRepeatTest {
 
     private static List<String> comparable(List<FuzzBot.Decision> decisions) {
         return decisions.stream()
-                .map(d -> (d.turn() + " " + d.phase() + " | " + d.what() + " -> " + d.choice() + "\n" + d.state())
+                .map(d -> (d.turn() + " " + d.phase() + " draws " + d.draws() + " -> " + d.choice() + "\n" + d.state())
                         .replaceAll("stack \\d+", "stack ?"))
                 .toList();
     }
