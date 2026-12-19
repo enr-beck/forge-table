@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ClientMessage } from "@forge-table/protocol";
 import { DeckManager } from "./DeckManager.tsx";
 import { initialState, reducer, type DeckEditorState } from "../../game/reducer.ts";
@@ -7,6 +7,7 @@ import { fixture } from "../../test/fixtures.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { legalityKey } from "../../decks/deckLegality.ts";
 import { renderIn } from "../../test/render.tsx";
+import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 
 afterEach(cleanup);
 
@@ -67,6 +68,50 @@ describe("DeckManager", () => {
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Format" }).disabled).toBe(true);
     expect(screen.getByText("Lotus")).toBeTruthy();
     expect(screen.queryByText("not Pioneer")).toBeNull();
+  });
+});
+
+describe("DeckManager: Forge's precons", () => {
+  it("copies a precon into my decks", () => {
+    const sent: ClientMessage[] = [];
+    let saved: readonly SavedDeck[] = [burn];
+    const precons = fixture("precons").decks;
+    const grave = precons[0]!;
+    const manager = (editor: DeckEditorState) => (
+      <LocaleProvider value="en">
+        <DeckManager
+          decks={saved}
+          editor={editor}
+          connected
+          onDecks={(change) => (saved = change(saved))}
+          onSend={(m) => sent.push(m)}
+          onClose={() => {}}
+        />
+      </LocaleProvider>
+    );
+    const view = render(manager({ ...answered, precons: null }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy one of Forge's decks…" }));
+    expect(sent.filter((m) => m.type === "getPrecons")).toHaveLength(1);
+    expect(screen.getByText("Loading Forge's decks …")).toBeTruthy();
+    view.rerender(manager({ ...answered, precons }));
+    fireEvent.click(screen.getByRole("button", { name: /Grave Power/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy to my decks" }));
+    expect(sent.at(-1)).toEqual({ type: "getPreconDeck", id: grave.id });
+    expect(saved).toHaveLength(1);
+    view.rerender(manager({ ...answered, precons, preconTexts: { [grave.id]: "14 Forest\n10 Island" } }));
+    expect(saved).toHaveLength(2);
+    expect(saved[0]).toMatchObject({ name: "Grave Power", text: "14 Forest\n10 Island" });
+  });
+});
+
+describe("reducer: precons", () => {
+  it("keeps the list and every fetched text", () => {
+    const listed = reducer(initialState, { type: "server", message: fixture("precons") });
+    expect(listed.deckEditor.precons).toHaveLength(2);
+    const fetched = reducer(listed, { type: "server", message: fixture("preconDeck") });
+    expect(fetched.deckEditor.preconTexts["quest:Grave Power"]).toContain("Forest");
+    const unknown = reducer(fetched, { type: "server", message: { type: "preconDeck", id: "quest:x", deck: null } });
+    expect(unknown.deckEditor.preconTexts).toMatchObject({ "quest:x": null });
   });
 });
 

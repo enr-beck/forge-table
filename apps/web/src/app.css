@@ -2570,3 +2570,59 @@ button.mana-symbol {
   display: flex;
   gap: 0.2rem;
 }
+
+/* Forge's preconstructed decks (phase 033) */
+.precons__filters {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.precons__filters input {
+  flex: 1;
+  min-width: 14rem;
+}
+.precons__filters select {
+  width: auto;
+}
+.precons__item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+}
+.precons__item--picked {
+  border-color: var(--color-accent);
+}
+.precons__select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.precons__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.precons__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.precons__description {
+  margin: 0;
+}
+.start__ai-precon {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}

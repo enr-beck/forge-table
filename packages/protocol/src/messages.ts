@@ -466,7 +466,32 @@ export type ServerMessage =
    * Answer to checkDeckFormats, one entry per deck in the order asked. formats = names from deckFormats
    * in which Forge finds no problem with the deck (empty: legal nowhere, e.g. unknown cards).
    */
-  | { readonly type: "deckLegality"; readonly decks: readonly LegalFormats[] };
+  | { readonly type: "deckLegality"; readonly decks: readonly LegalFormats[] }
+  /** Answer to getPrecons (phase 033): all of Forge's preconstructed decks, sorted by name. */
+  | { readonly type: "precons"; readonly decks: readonly Precon[] }
+  /** Answer to getPreconDeck: deck = text list as in setDeck, null when the id is unknown. */
+  | { readonly type: "preconDeck"; readonly id: string; readonly deck: string | null };
+
+/** Where one of Forge's preconstructed decks comes from: the quest decks or the commander decks. */
+export type PreconSource = "quest" | "commander";
+
+/**
+ * One of Forge's preconstructed decks (phase 033). Every field comes from Forge: set, setName and year from the
+ * deck's edition (null when Forge knows none); colors = letters of WUBRG ("" = colourless); formats = as in
+ * LegalFormats; description = Forge's text or null; cards = cards as played (a commander counts as main deck).
+ */
+export interface Precon {
+  readonly id: string;
+  readonly name: string;
+  readonly source: PreconSource;
+  readonly set: string | null;
+  readonly setName: string | null;
+  readonly year: number | null;
+  readonly colors: string;
+  readonly formats: readonly string[];
+  readonly description: string | null;
+  readonly cards: number;
+}
 
 /** Formats one saved deck is legal in (phase 023). id = the client's deck id from checkDeckFormats. */
 export interface LegalFormats {
@@ -656,6 +681,8 @@ export const SERVER_MESSAGE_TYPES = [
   "deckFormats",
   "deckCheck",
   "deckLegality",
+  "precons",
+  "preconDeck",
   "state",
   "prompt",
   "buttons",
@@ -816,7 +843,11 @@ export type ClientMessage =
    */
   | { readonly type: "checkDeck"; readonly checkId: number; readonly deck: string; readonly format: string | null }
   /** Asks in which of the deckFormats each deck is legal. Answer: deckLegality. */
-  | { readonly type: "checkDeckFormats"; readonly decks: readonly DeckToCheck[] };
+  | { readonly type: "checkDeckFormats"; readonly decks: readonly DeckToCheck[] }
+  /** Asks for Forge's preconstructed decks (phase 033). Answer: precons. */
+  | { readonly type: "getPrecons" }
+  /** Asks for the text list of one precon (an id from precons). Answer: preconDeck. */
+  | { readonly type: "getPreconDeck"; readonly id: string };
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
@@ -845,6 +876,8 @@ export const CLIENT_MESSAGE_TYPES = [
   "getDeckFormats",
   "checkDeck",
   "checkDeckFormats",
+  "getPrecons",
+  "getPreconDeck",
 ] as const;
 
 // ---------------------------------------------------------------- compile-time checks: lists == unions
