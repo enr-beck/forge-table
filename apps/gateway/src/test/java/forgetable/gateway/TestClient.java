@@ -47,6 +47,11 @@ final class TestClient implements WebSocket.Listener {
      * act at exactly that prompt before the bot answers it; the test switches autoPlay on again.
      */
     volatile java.util.function.Predicate<String> holdAtPrompt;
+    /**
+     * With playCards: an option whose label contains this text is chosen instead of the first one, e.g. to
+     * cast a card face down. Null = always the first.
+     */
+    volatile String preferredOption;
     private volatile JsonNode lastSelection;
     private volatile JsonNode lastButtons;
     /** Set after a click, cleared by the next buttons; see nudgeIfIgnored. */
@@ -94,7 +99,7 @@ final class TestClient implements WebSocket.Listener {
         // at a time and otherwise fails with "Send pending".
         synchronized (sendLock) {
             received.add(note);
-            ws.sendText(json, true).join();
+            finish(ws.sendText(json, true));
         }
     }
 
@@ -122,7 +127,12 @@ final class TestClient implements WebSocket.Listener {
     }
 
     void close() {
-        ws.sendClose(WebSocket.NORMAL_CLOSURE, "done").join();
+        finish(ws.sendClose(WebSocket.NORMAL_CLOSURE, "done"));
+    }
+
+    /** Waits for the send, but never forever: join() alone has no time limit and cannot be interrupted. */
+    private static void finish(CompletableFuture<WebSocket> send) {
+        send.orTimeout(10, TimeUnit.SECONDS).join();
     }
 
     /** Drops the connection without a goodbye, like a closed laptop lid. */
@@ -280,7 +290,7 @@ final class TestClient implements WebSocket.Listener {
                     onButtons(msg);
                 }
             }
-            case "request" -> send(defaultReply(msg.path("requestId").asInt(), msg.path("request"), playCards));
+            case "request" -> send(defaultReply(msg.path("requestId").asInt(), msg.path("request")));
             default -> {
             }
         }
@@ -396,8 +406,8 @@ final class TestClient implements WebSocket.Listener {
         return null;
     }
 
-    /** playing = active bot: an optional choice (min 0) takes the first option, so e.g. "Play land" goes ahead. */
-    private static JsonNode defaultReply(int requestId, JsonNode request, boolean playing) {
+    /** Active bot: an optional choice (min 0) takes one option, so e.g. "Play land" goes ahead. */
+    private JsonNode defaultReply(int requestId, JsonNode request) {
         ObjectNode reply = JSON.createObjectNode();
         reply.put("type", "reply");
         reply.put("requestId", requestId);
@@ -411,11 +421,12 @@ final class TestClient implements WebSocket.Listener {
                 value.put("kind", "indices");
                 ArrayNode idx = value.putArray("indices");
                 int picks = request.path("min").asInt();
-                if (playing && picks == 0 && request.path("max").asInt() > 0) {
+                if (playCards && picks == 0 && request.path("max").asInt() > 0) {
                     picks = 1;
                 }
+                int first = picks == 1 ? preferredIndex(request.path("options")) : 0;
                 for (int i = 0; i < picks; i++) {
-                    idx.add(i);
+                    idx.add(first + i);
                 }
             }
             case "order" -> {
@@ -445,5 +456,14 @@ final class TestClient implements WebSocket.Listener {
             default -> throw new IllegalStateException("unknown request kind " + request);
         }
         return reply;
+    }
+
+    private int preferredIndex(JsonNode options) {
+        for (int i = 0; preferredOption != null && i < options.size(); i++) {
+            if (options.get(i).path("label").asText().contains(preferredOption)) {
+                return i;
+            }
+        }
+        return 0;
     }
 }
