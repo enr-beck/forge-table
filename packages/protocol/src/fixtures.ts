@@ -98,7 +98,7 @@ const bears: CardState = {
   tapped: true,
   sick: true,
   damage: 1,
-  counters: { P1P1: 1 },
+  counters: { "+1/+1": 1 },
 };
 
 const state: GameState = {

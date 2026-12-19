@@ -355,7 +355,8 @@ public final class ViewProjector {
         return out;
     }
 
-    private static Map<String, Integer> counters(Multiset<CounterType> counters) {
+    /** Forge's own counter names as they are ("+1/+1", "Charge", "Flying"); the client may translate them. */
+    static Map<String, Integer> counters(Multiset<CounterType> counters) {
         Map<String, Integer> out = new LinkedHashMap<>();
         if (counters != null) {
             for (Multiset.Entry<CounterType> e : counters.entrySet()) {
@@ -392,10 +393,14 @@ public final class ViewProjector {
         return c != null && gui.mayView(c) ? c.getId() : null;
     }
 
-    // ------------------------------------------------------------------ id -> view (only visible objects)
+    // ------------------------------------------------------------------ id -> view (only objects the player knows)
 
-    /** Finds a card by id among the cards this player may see, or null. */
-    public CardView findVisibleCard(int cardId) {
+    /**
+     * Finds the card a click is meant for, or null if this player cannot know the id. A card that lies
+     * face down in front of everybody (e.g. foretold, in exile) counts although its face is hidden:
+     * whether a click on it means anything is Forge's decision.
+     */
+    public CardView findClickableCard(int cardId) {
         GameView game = gui.getGameView();
         if (game == null) {
             return null;
@@ -410,7 +415,7 @@ public final class ViewProjector {
                 }
                 for (CardView c : cards) {
                     if (c.getId() == cardId) {
-                        return gui.mayView(c) ? c : null;
+                        return listed(c) || gui.mayView(c) ? c : null;
                     }
                 }
             }

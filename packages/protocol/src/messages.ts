@@ -70,6 +70,7 @@ export interface CardState {
   readonly token: boolean;
   readonly damage: number;
   readonly attachedToId: number | null;
+  /** Forge's display name ("+1/+1", "Charge", "Flying") → how many. */
   readonly counters: Readonly<Record<string, number>>;
 }
 

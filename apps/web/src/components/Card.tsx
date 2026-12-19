@@ -140,7 +140,7 @@ export function Card({
           {card.damage > 0 && <span className="badge badge--damage">{t("card.damage", { n: card.damage })}</span>}
           {counters.map(([name, n]) => (
             <span key={name} className="badge badge--counter">
-              {name} ×{n}
+              {t.optional(`counter.${name.toLowerCase()}`, name)} ×{n}
             </span>
           ))}
         </div>

@@ -12,11 +12,11 @@ afterEach(() => {
   localStorage.clear();
 });
 
-function setup() {
+function setup(game: Partial<typeof fixtureState> = {}) {
   const onAction = vi.fn<(a: ClientAction) => void>();
   const view = renderIn(
     <GameTable
-      game={fixtureState}
+      game={{ ...fixtureState, ...game }}
       prompt={{ text: "Play a spell", cardId: 203 }}
       buttons={null}
       onAction={onAction}
@@ -47,7 +47,7 @@ describe("GameTable from the state fixture", () => {
     expect(bears.classList.contains("card--tapped")).toBe(true);
     expect(bears.classList.contains("card--highlighted")).toBe(true);
     expect(within(bears).getByText("1 damage")).toBeDefined();
-    expect(within(bears).getByText("P1P1 ×1")).toBeDefined();
+    expect(within(bears).getByText("+1/+1 ×1")).toBeDefined();
     expect(within(bears).getByText("Summoning sick")).toBeDefined();
     expect(within(bears).getByText("2/2")).toBeDefined();
   });
@@ -82,6 +82,20 @@ describe("GameTable from the state fixture", () => {
     const { onAction } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Use red mana: 1" }));
     expect(onAction).toHaveBeenCalledWith({ kind: "useMana", color: "R" });
+  });
+
+  it("the opponent's face-down cards can be clicked, on the battlefield and in exile", () => {
+    const opponent = fixtureState.players[1]!;
+    const creature = { ...opponent.battlefield[0]!, id: 901, name: "", faceDown: true };
+    const foretold = { ...opponent.hand[0]!, id: 902, zone: "exile" as const, faceDown: true };
+    const { onAction } = setup({
+      players: [fixtureState.players[0]!, { ...opponent, battlefield: [creature], exile: [foretold] }],
+    });
+    fireEvent.click(document.querySelector('[data-card-id="901"]')!);
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "selectCard", cardId: 901 });
+    fireEvent.click(screen.getByRole("button", { name: "Exile 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hidden card" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "selectCard", cardId: 902 });
   });
 
   it("graveyard and exile are expandable counters", () => {

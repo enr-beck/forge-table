@@ -153,7 +153,7 @@ final class RequestMapper {
                 int blockerCount = ((List<?>) a[1]).size();
                 int total = (Integer) a[2];
                 boolean maySkip = (Boolean) a[5];
-                return distribute(attacker, total, maySkip, targets, amounts -> {
+                return distribute(attacker, total, maySkip, 0, targets, amounts -> {
                     // HashMap allows the null key, which Forge uses for "the defender".
                     Map<CardView, Integer> result = new HashMap<>();
                     for (int i = 0; i < targets.size(); i++) {
@@ -166,7 +166,8 @@ final class RequestMapper {
             case assignGenericAmount: {
                 // (CardView source, Map<Object, Integer> targets, int amount, boolean atLeastOne, String label)
                 List<Object> targets = new ArrayList<>(((Map<Object, Integer>) a[1]).keySet());
-                return distribute((CardView) a[0], (Integer) a[2], false, targets, amounts -> {
+                int least = (Boolean) a[3] ? 1 : 0;
+                return distribute((CardView) a[0], (Integer) a[2], false, least, targets, amounts -> {
                     Map<Object, Integer> result = new LinkedHashMap<>();
                     for (int i = 0; i < targets.size(); i++) {
                         result.put(targets.get(i), amounts.get(i));
@@ -248,7 +249,8 @@ final class RequestMapper {
                 null);
     }
 
-    private Prepared distribute(CardView source, int total, boolean maySkip, List<Object> targets,
+    /** least = smallest amount Forge accepts per target; Forge leaves checking it to the dialog. */
+    private Prepared distribute(CardView source, int total, boolean maySkip, int least, List<Object> targets,
                                 Function<List<Integer>, Object> result) {
         List<ChoiceOption> options = new ArrayList<>();
         for (Object o : targets) {
@@ -269,8 +271,8 @@ final class RequestMapper {
                     }
                     int sum = 0;
                     for (Integer n : amounts) {
-                        if (n == null || n < 0) {
-                            throw new IllegalArgumentException("Amounts must be numbers >= 0");
+                        if (n == null || n < least) {
+                            throw new IllegalArgumentException("Each amount must be at least " + least);
                         }
                         sum += n;
                     }

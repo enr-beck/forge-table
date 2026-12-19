@@ -91,9 +91,22 @@ describe("Card faces", () => {
     const view = renderCard(bears);
     fireEvent.load(view.container.querySelector("img.card__image")!);
     expect(screen.getByText("1 damage")).toBeDefined();
-    expect(screen.getByText("P1P1 ×1")).toBeDefined();
+    expect(screen.getByText("+1/+1 ×1")).toBeDefined();
     expect(view.container.querySelector(".card__stats .card__pt")).not.toBeNull();
     expect(view.container.querySelector(".card--tapped")).not.toBeNull();
+  });
+});
+
+describe("counter names", () => {
+  const counters = { "+1/+1": 2, Stun: 1, "First Strike": 1, Aegis: 3 };
+  const badges = (view: { container: HTMLElement }) =>
+    [...view.container.querySelectorAll(".badge--counter")].map((b) => b.textContent);
+
+  it("are translated; names without a translation stay as Forge sends them", () => {
+    const card = <Card card={{ ...bears, counters }} />;
+    expect(badges(renderIn(card, "de"))).toEqual(["+1/+1 ×2", "Betäubung ×1", "Erstschlag ×1", "Aegis ×3"]);
+    cleanup();
+    expect(badges(renderIn(card))).toEqual(["+1/+1 ×2", "Stun ×1", "First strike ×1", "Aegis ×3"]);
   });
 });
 

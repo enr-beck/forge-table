@@ -297,9 +297,9 @@ final class Seat {
         }
         try {
             if (action instanceof ClientAction.SelectCard a) {
-                CardView card = remote.projector().findVisibleCard(a.cardId());
+                CardView card = remote.projector().findClickableCard(a.cardId());
                 if (card == null) {
-                    send(new ServerMessage.ProtocolError("unknown_card", "No visible card with id " + a.cardId()));
+                    send(new ServerMessage.ProtocolError("unknown_card", "No card with id " + a.cardId()));
                     return;
                 }
                 controller.selectCard(card, null, null);
