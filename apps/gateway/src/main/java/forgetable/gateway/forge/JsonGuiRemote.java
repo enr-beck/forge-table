@@ -272,7 +272,7 @@ public final class JsonGuiRemote implements IRemote {
     // ------------------------------------------------------------------ helpers
 
     /** Sends a fresh snapshot; the first time the game is over, also sends gameOver. */
-    private void sendState() {
+    public void sendState() {
         GameView game = gui == null ? null : gui.getGameView();
         // Forge (2.0.16) pushes the game view once before HostedMatch assigns this GUI its player.
         // Without a player there is no seat to filter for, so wait for the next push.

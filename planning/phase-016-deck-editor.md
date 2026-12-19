@@ -14,7 +14,7 @@ Out of scope: decks stored on the gateway or shared between players, Commander a
 - **Search and check over the WebSocket, not a new HTTP route:** the start page already holds a connection, and the existing origin check, rate limit and message size limit then cover the new requests too. The client waits 300 ms after typing before it searches.
 - **Search:** the gateway scans Forge's card database (`CardDb.getUniqueCards()`) for the query in name, type line or rules text; filters by Forge's colours and, if a format is given, by `GameFormat.getFilterRules()`. At most `FT_CARD_SEARCH_LIMIT` results (default 60), names that start with the query first, then by name. Each result is a `DraftCard` (the printing Forge prefers, `CardDb.getCard(name)`), so images work as in the draft.
 - **Formats:** Forge's sanctioned constructed formats (`FModel.getFormats().getSanctionedList()`: Standard, Pioneer, Modern, …). Legality = Forge's `DeckFormat.Constructed` (60 cards, 4 copies, sideboard 15) plus `GameFormat.getDeckConformanceProblem` (sets, banned and restricted cards). Problem texts come from Forge (English).
-- **Protocol:** version 16 → 17 (phase 017 took 16 first): new client messages `searchCards`, `getDeckFormats`, `checkDeck`; new server messages `cardSearch`, `deckFormats`, `deckCheck`. Both sides + fixtures + contract test. No hidden information involved (card database only).
+- **Protocol:** version 17 → 18 (phases 017 and 018 took 16 and 17 first): new client messages `searchCards`, `getDeckFormats`, `checkDeck`; new server messages `cardSearch`, `deckFormats`, `deckCheck`. Both sides + fixtures + contract test. No hidden information involved (card database only).
 
 ## Work packages
 - [x] Gateway: `CardSearch` (search in Forge's card database), `DeckCheck` (Forge's legality per format), `Config`/`.env.example` `FT_CARD_SEARCH_LIMIT`, `Session` dispatch + JUnit tests
@@ -27,7 +27,7 @@ Out of scope: decks stored on the gateway or shared between players, Commander a
 - 2026-12-19: Phase created.
 - 2026-12-19: Gateway `CardSearch`, `DeckFormats`, `DeckCheck` + `DeckEditorTest` (6 tests, green locally); protocol 16 with fixtures, `ProtocolContractTest` green. Web: `decks/deckText.ts`, `decks/deckStore.ts`, `components/decks/DeckManager.tsx` and `DeckEditor.tsx`, start page lists saved decks; Vitest 216 green, typecheck, ESLint, Prettier clean; Playwright smoke test green. Checked in a real browser against a local gateway: search "goblin" in Modern, Green Stompy reported legal in Modern.
 - 2026-12-19: Found while checking in the browser: the app's `send` is a new function on every render, so effects that depended on it restarted the search timer after every answer (endless re-search, the deck check never ran). The editor keeps `onSend` in a ref.
-- 2026-12-19: main merged in (phase 017 took protocol 16): protocol renumbered to 17.
+- 2026-12-19: main merged in twice (phase 017 took protocol 16, phase 018 took 17): protocol renumbered to 18.
 
 ## Open items
 - Deck rows show mana costs and the preview only for cards seen in a search during this visit; a printing per card and deck statistics are out of scope.

@@ -37,6 +37,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 014 | [phase-014-combat-damage.md](phase-014-combat-damage.md) | Combat damage with trample or several blockers: refuse splits the rules do not allow | done |
 | 016 | [phase-016-deck-editor.md](phase-016-deck-editor.md) | Deck management: saved decks in the browser, editor with Forge card search and format legality | in progress |
 | 017 | [phase-017-lethal-damage.md](phase-017-lethal-damage.md) | Damage split dialog: show the lethal damage per creature and start with Forge's automatic split | done |
+| 018 | [phase-018-auto-yield.md](phase-018-auto-yield.md) | Auto-yield: Forge passes by itself for a chosen ability of a card | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

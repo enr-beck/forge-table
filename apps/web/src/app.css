@@ -1107,6 +1107,34 @@ button.stack__item {
   color: var(--color-accent);
   font-weight: 600;
 }
+/* auto-yield (phase 018) */
+.stack__yield {
+  flex: none;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+}
+.stack__yields {
+  margin-top: 0.6rem;
+}
+.stack__yields-heading {
+  margin: 0 0 0.2rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.stack__yields-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.stack__yields-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
 
 /* Mana */
 .mana-pool {

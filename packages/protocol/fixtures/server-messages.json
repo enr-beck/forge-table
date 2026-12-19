@@ -142,7 +142,8 @@
               "kind": "card",
               "id": 203
             }
-          ]
+          ],
+          "autoYield": null
         },
         {
           "id": 302,
@@ -155,7 +156,8 @@
               "kind": "stack",
               "id": 301
             }
-          ]
+          ],
+          "autoYield": null
         }
       ],
       "combat": {
@@ -177,6 +179,7 @@
           }
         ]
       },
+      "autoYields": [],
       "gameOver": false
     }
   },
@@ -357,6 +360,155 @@
       ],
       "stack": [],
       "combat": null,
+      "autoYields": [],
+      "gameOver": false
+    }
+  },
+  {
+    "type": "state",
+    "state": {
+      "youId": 1,
+      "turn": 3,
+      "phase": "MAIN1",
+      "activePlayerId": 1,
+      "players": [
+        {
+          "id": 1,
+          "name": "You",
+          "life": 20,
+          "poison": 0,
+          "handSize": 1,
+          "librarySize": 52,
+          "hand": [
+            {
+              "id": 101,
+              "hidden": false,
+              "zone": "hand",
+              "ownerId": 1,
+              "controllerId": 1,
+              "name": "Lightning Bolt",
+              "manaCost": "{R}",
+              "typeLine": "Instant",
+              "text": "Lightning Bolt deals 3 damage to any target.",
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": "M10",
+              "imageKey": "3f1c0a9e5b7d24c68e0f1a2b3c4d5e6f",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {}
+            }
+          ],
+          "battlefield": [],
+          "graveyard": [],
+          "exile": [],
+          "command": [],
+          "manaPool": {
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 1,
+            "G": 0,
+            "C": 0
+          },
+          "colors": "UR"
+        },
+        {
+          "id": 2,
+          "name": "AI",
+          "life": 18,
+          "poison": 0,
+          "handSize": 5,
+          "librarySize": 50,
+          "hand": [
+            {
+              "id": 202,
+              "hidden": true,
+              "zone": "hand",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": null,
+              "manaCost": null,
+              "typeLine": null,
+              "text": null,
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": null,
+              "imageKey": null,
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {}
+            }
+          ],
+          "battlefield": [
+            {
+              "id": 203,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Grizzly Bears",
+              "manaCost": "{1}{G}",
+              "typeLine": "Creature - Bear",
+              "text": "",
+              "power": 2,
+              "toughness": 2,
+              "loyalty": null,
+              "setCode": "M10",
+              "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+              "tapped": true,
+              "faceDown": false,
+              "sick": true,
+              "token": false,
+              "damage": 1,
+              "attachedToId": null,
+              "counters": {
+                "+1/+1": 1
+              }
+            }
+          ],
+          "graveyard": [],
+          "exile": [],
+          "command": [],
+          "manaPool": {
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 0,
+            "G": 0,
+            "C": 0
+          },
+          "colors": "G"
+        }
+      ],
+      "stack": [
+        {
+          "id": 303,
+          "text": "Whenever another creature enters, you gain 1 life.",
+          "sourceCardId": 110,
+          "imageKey": null,
+          "controllerId": 1,
+          "targets": [],
+          "autoYield": false
+        }
+      ],
+      "combat": null,
+      "autoYields": [
+        {
+          "id": 1,
+          "text": "At the beginning of your upkeep, scry 1."
+        }
+      ],
       "gameOver": false
     }
   },
