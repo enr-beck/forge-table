@@ -16,7 +16,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 **B. Gateway & protocol**
 - [ ] **Explicit "reply accepted" message** (phase 004): the reply lifecycle relies on `invalid_reply` arriving before the next request. Only if dialogs flicker.
-- [ ] **Show the damage each blocker needs** (phase 014): the damage split dialog could show the lethal damage per creature (and fill it in) instead of only refusing a wrong split. Needs a protocol change (`distribute.targets`).
 - [ ] **Stop `HostedMatch` on room removal** (phase 005): only needed if rooms are ever removed while a game is running.
 - [ ] **First upkeep can still stop** (phase 008): the phase stops arrive with the first state, when Forge may already sit in the first upkeep. One extra *OK* per game.
 
@@ -42,3 +41,4 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - **Play against an AI with a random deck** (owner) → 2026-12-19, without a phase: choice on the start page, drawn from all `decks/*.txt` in the browser; the deck is not named, it shows at the table.
 - **Node.js 20 deprecation warning in CI** (owner) → 2026-12-19, without a phase: `actions/upload-artifact@v7` (v5 still ran on Node.js 20).
 - **Tests for heartbeat close and rate-limit close** (phase 005) → 2026-12-19, without a phase: `ConnectionLimitsTest`.
+- **Show the damage each blocker needs** (phase 014) → Phase 017: shown per creature, and the dialog starts with Forge's automatic split.

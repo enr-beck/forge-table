@@ -15,7 +15,7 @@ Out of scope: replaying sealed (no pick log), deck building or playing from a re
 - **Hidden information:** a replay shows every pack. A log names a seed, and a draft or sealed pod still in its lobby or drafting with that seed is refused (`replay_running`), so nobody can replay a running draft from its seed. After the draft the log is sent to all players anyway.
 - **Different Forge version:** the gateway compares the replayed picks with the log and reports the first difference; the browser shows a warning but still shows what Forge replayed.
 - **Limits:** the log arrives in one message (`FT_MAX_MESSAGE_BYTES`, 64 KiB fits 8 seats × 45 picks). At most `FT_MAX_DRAFT_REPLAYS` replays run at once (default 2), each on its own thread so the connection stays responsive; more → `replay_busy`.
-- **Protocol:** version 16: new `replayDraft` (client) and `draftReplay` (server) with `DraftReplay`, `DraftReplayStep`, `DraftReplaySeatPack`. Both sides + fixtures + contract test.
+- **Protocol:** version 17 (16 went to phase 017, merged first): new `replayDraft` (client) and `draftReplay` (server) with `DraftReplay`, `DraftReplayStep`, `DraftReplaySeatPack`. Both sides + fixtures + contract test.
 
 ## Work packages
 - [x] Gateway: `DraftEngine` step listener, `DraftReplays` (limit, running-seed check, background thread), `Session` dispatch + JUnit tests

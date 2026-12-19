@@ -8,8 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - Replay a draft in the browser: open a downloaded pick log under **Replay a draft** and step through it pick by pick, with every seat's pack, picks and pool (phase 015).
 - Setting `FT_MAX_DRAFT_REPLAYS` (default 2): most draft replays running at the same time.
-- Protocol version 16: `replayDraft` and `draftReplay`.
+- Protocol version 17: `replayDraft` and `draftReplay`.
 - Play vs AI: the AI can play a random sample deck, a new one every game
+- Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
+- Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
+
+### Changed
+- Protocol version 16
+- A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ## [0.1.0] - 2026-12-19
 

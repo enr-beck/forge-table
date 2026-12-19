@@ -37,7 +37,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 - When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Forge's yes/no questions (keep the hand, pay 2 life for an untapped land …) appear in the middle of the table.
-- Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature.
+- Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature. For combat damage the dialog shows what is lethal for each creature and starts with Forge's automatic split: lethal damage in order, the rest to the last target. You can change it.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 
@@ -61,9 +61,9 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 ### Backgrounds
 
-- Each half of the table shows landscapes in its player's deck colours: plains, island, swamp, mountain, forest, side by side for several colours.
+- Each half of the table shows a landscape in its player's deck colours: plains, island, swamp, mountain or forest. Several colours share one landscape: sun and fields, mountains, a lake, firs and dead trees.
 - The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
-- **Backgrounds** in the settings switches them off and back on; the browser remembers the choice.
+- **Backgrounds** in the settings chooses between *Landscapes*, *Large mana symbols* (one pale sign per colour), *Mana symbol pattern* (small signs of all colours mixed) and *Off*; the browser remembers the choice.
 
 ## Draft and sealed
 
