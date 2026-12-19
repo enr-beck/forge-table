@@ -67,7 +67,7 @@ class PhaseStopsTest {
         try {
             bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
-            bot.msg("type", "setDeck", "deck", GameHarness.deck("red-aggro.txt"));
+            bot.msg("type", "setDeck", "deck", GameHarness.deck("backup/red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
             // No stops sent yet: Forge stops everywhere. Hold at the first priority prompt outside a main phase.
             bot.holdAtPrompt = text -> {
@@ -135,7 +135,7 @@ class PhaseStopsTest {
         try {
             bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
-            bot.msg("type", "setDeck", "deck", GameHarness.deck("red-aggro.txt"));
+            bot.msg("type", "setDeck", "deck", GameHarness.deck("backup/red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
             bot.autoPlay = true;
             if (passTurn) {

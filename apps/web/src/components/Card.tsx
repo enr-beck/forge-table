@@ -8,6 +8,10 @@ import { ManaCost } from "./ManaCost.tsx";
 import type { CardMark, CombatRole } from "../game/marks.ts";
 import { useDropZone } from "./useDropZone.ts";
 
+/** A transparent pixel instead of the browser's drag image. Created early: it must be loaded when a drag starts. */
+const NO_DRAG_IMAGE = new Image();
+NO_DRAG_IMAGE.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 interface CardProps {
   readonly card: CardState;
   /** Omitted = not clickable (e.g. opponent hand cards, which the gateway cannot resolve). */
@@ -171,6 +175,7 @@ export function Card({
             // Firefox starts a drag only with data set; the id itself is kept by the caller.
             e.dataTransfer.setData("text/plain", String(card.id));
             e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setDragImage(NO_DRAG_IMAGE, 0, 0); // DragGhost shows the card instead
             images.preview(null);
             drag.onStart(card);
           })

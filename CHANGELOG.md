@@ -5,8 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Play vs AI: the AI can play a random sample deck, a new one every game
+- Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
+- Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
+- Auto-yield: *Always pass* on an ability on the stack lets Forge pass for it from then on; the list below the stack takes it back
+- *Pass until the stack is empty* below the stack; it stops if an opponent casts a spell or attacks you
+- Drag and drop: a copy of the card follows the mouse pointer
+
 ### Changed
-- README shortened to features, screenshots and quick start; how to play, hosting and settings, and development are now in `docs/`.
+- Protocol version 18
+- Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
+- A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ## [0.1.0] - 2026-12-19
 

@@ -102,7 +102,7 @@ class DraftPodTest {
                 20,
                 1800,
                 300,
-                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
                 Path.of("no-web-dir"));
         registry =
                 new RoomRegistry(settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4));

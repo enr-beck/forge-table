@@ -38,6 +38,35 @@ record CombatDamageSplit(List<Integer> lethal, boolean defenderToo, boolean crea
         return deathtouch ? Math.min(lethal, 1) : lethal;
     }
 
+    /** What kills each target, for the dialog; null for the defender. (List.of would refuse the null.) */
+    List<Integer> lethalPerTarget() {
+        List<Integer> result = new ArrayList<>(lethal);
+        if (defenderToo) {
+            result.add(null);
+        }
+        return result;
+    }
+
+    /**
+     * The split of Forge's "Auto" button (VAssignCombatDamage.initialAssignDamage): lethal damage for one
+     * creature after the other while there is enough, the rest to the last target.
+     */
+    List<Integer> suggest(int total) {
+        List<Integer> amounts = new ArrayList<>();
+        int left = total;
+        for (int needed : lethal) {
+            int amount = Math.min(needed, left);
+            amounts.add(amount);
+            left -= amount;
+        }
+        if (defenderToo) {
+            amounts.add(0);
+        }
+        int last = amounts.size() - 1;
+        amounts.set(last, amounts.get(last) + left);
+        return amounts;
+    }
+
     /**
      * The first creature that must get more damage before this split is allowed, or -1 if it is fine.
      * amounts: one per creature, then the defender's if it is a target.

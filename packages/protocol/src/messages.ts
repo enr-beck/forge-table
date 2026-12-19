@@ -104,6 +104,15 @@ export interface StackItemState {
   readonly controllerId: number | null;
   /** Cards, players and stack items this spell or ability targets (Forge's StackItemView). */
   readonly targets: readonly EntityRef[];
+  /** Whether Forge passes for this ability by itself (startAutoYield); null = not possible, e.g. a spell. */
+  readonly autoYield: boolean | null;
+}
+
+/** An ability Forge passes for by itself (phase 018). */
+export interface AutoYieldState {
+  readonly id: number;
+  /** The ability as it was on the stack. */
+  readonly text: string;
 }
 
 /** One attacking creature, from Forge's CombatView. */
@@ -129,6 +138,8 @@ export interface GameState {
   readonly stack: readonly StackItemState[];
   /** Current combat; null outside combat. */
   readonly combat: CombatState | null;
+  /** Your own auto-yields in this game, in the order you chose them. */
+  readonly autoYields: readonly AutoYieldState[];
   readonly gameOver: boolean;
 }
 
@@ -196,6 +207,10 @@ export interface DistributeRequest {
   readonly total: number;
   readonly maySkip: boolean;
   readonly targets: readonly ChoiceOption[];
+  /** Combat damage (phase 017): what kills each target, null for the defending player. null = no combat damage. */
+  readonly lethal: readonly (number | null)[] | null;
+  /** Combat damage: a split Forge accepts, to start from; one number per target. */
+  readonly suggested: readonly number[] | null;
 }
 
 /**
@@ -524,6 +539,15 @@ export type ClientAction =
   | { readonly kind: "setPhaseStops"; readonly ownTurn: readonly Phase[]; readonly opponentTurn: readonly Phase[] }
   /** Pass priority until the end of the turn (Forge's auto-pass; Forge's Cancel button disarms it). */
   | { readonly kind: "passUntilEndOfTurn" }
+  /**
+   * Pass until everything on the stack has resolved. Forge stops early if an opponent casts a spell or attacks
+   * you; its Cancel button stops it too. Ignored while the stack is empty.
+   */
+  | { readonly kind: "passUntilStackEmpty" }
+  /** Pass for this ability of this card whenever it is on top of the stack, until the game ends (Forge's auto-yield). */
+  | { readonly kind: "startAutoYield"; readonly stackId: number }
+  /** Ask again; id from GameState.autoYields. */
+  | { readonly kind: "stopAutoYield"; readonly id: number }
   | { readonly kind: "undo" }
   /** Gives up the current game (in a match of several games, only this game). */
   | { readonly kind: "concede" }
@@ -540,6 +564,9 @@ export const ACTION_KINDS = [
   "concede",
   "setPhaseStops",
   "passUntilEndOfTurn",
+  "passUntilStackEmpty",
+  "startAutoYield",
+  "stopAutoYield",
   "nextGame",
 ] as const;
 

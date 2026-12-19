@@ -107,6 +107,26 @@
     }
   },
   {
+    "type": "action",
+    "action": {
+      "kind": "passUntilStackEmpty"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "startAutoYield",
+      "stackId": 303
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "stopAutoYield",
+      "id": 1
+    }
+  },
+  {
     "type": "reply",
     "requestId": 1,
     "value": {

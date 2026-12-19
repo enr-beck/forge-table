@@ -18,7 +18,7 @@ import { SettingsDialog } from "./components/SettingsDialog.tsx";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadPanelSide, savePanelSide, type PanelSide } from "./game/panelSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
-import { loadBackgroundsSetting, saveBackgroundsSetting } from "./game/backgrounds.ts";
+import { loadBackgroundsSetting, saveBackgroundsSetting, type BackgroundStyle } from "./game/backgrounds.ts";
 import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
 
 /** Gateway errors after which this tab's seat is gone, so its token is useless. */
@@ -64,9 +64,9 @@ function Shell({
   const t = useT();
   const [state, dispatch] = useReducer(reducer, initialState);
   const [backgrounds, setBackgrounds] = useState(loadBackgroundsSetting);
-  const changeBackgrounds = (on: boolean) => {
-    saveBackgroundsSetting(on);
-    setBackgrounds(on);
+  const changeBackgrounds = (style: BackgroundStyle) => {
+    saveBackgroundsSetting(style);
+    setBackgrounds(style);
   };
   const [auto, setAuto] = useState(loadAutoSettings);
   const changeAuto = (name: keyof AutoSettings, on: boolean) => {

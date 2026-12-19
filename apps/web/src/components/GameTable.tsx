@@ -4,9 +4,11 @@ import type { ButtonsState, PromptState, SelectionState } from "../game/reducer.
 import { combatRoles, selectionMarks } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
+import { DragGhost } from "./DragGhost.tsx";
 import { seats } from "../game/display.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PlayerArea } from "./PlayerArea.tsx";
+import type { BackgroundStyle } from "../game/backgrounds.ts";
 import { TableBackground } from "./TableBackground.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
@@ -36,7 +38,7 @@ export function GameTable({
   prompt,
   buttons,
   selection = null,
-  backgrounds = true,
+  backgrounds = "landscapes",
   auto = AUTO_DEFAULTS,
   panelSide = "left",
   handZoom = HAND_ZOOM_DEFAULT,
@@ -47,8 +49,8 @@ export function GameTable({
   prompt: PromptState | null;
   buttons: ButtonsState | null;
   selection?: SelectionState | null;
-  /** Setting "Backgrounds": landscapes in the players' deck colours. */
-  backgrounds?: boolean;
+  /** Setting "Backgrounds": what is drawn in the players' deck colours. */
+  backgrounds?: BackgroundStyle;
   /** What is clicked for the player (settings popup). */
   auto?: AutoSettings;
   /** Setting "Side bar": the edge it is on. */
@@ -116,6 +118,9 @@ export function GameTable({
       setDragged(null);
     },
   };
+  // Only while the card is still where it was: a card that leaves during the drag never reports the drag's end.
+  const ghost =
+    me?.hand.find((c) => c.id === dragged?.id) ?? me?.battlefield.find((c) => c.id === draggedBlocker?.id) ?? null;
   useEffect(() => {
     const pending = pendingTarget.current;
     if (pending === null) return;
@@ -138,8 +143,8 @@ export function GameTable({
 
   return (
     <div className={`table table--side-${panelSide}`} ref={setTableElement}>
-      {opponent && <TableBackground side="opponent" colors={opponent.colors} enabled={backgrounds} />}
-      {me && <TableBackground side="you" colors={me.colors} enabled={backgrounds} />}
+      {opponent && <TableBackground side="opponent" colors={opponent.colors} look={backgrounds} />}
+      {me && <TableBackground side="you" colors={me.colors} look={backgrounds} />}
       {opponent && (
         <PlayerArea
           player={opponent}
@@ -186,6 +191,10 @@ export function GameTable({
           marks={marks}
           onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}
           onSelectStackItem={(stackId) => act({ kind: "selectStackItem", stackId })}
+          autoYields={game.autoYields}
+          onPassUntilEmpty={() => act({ kind: "passUntilStackEmpty" })}
+          onStartAutoYield={(stackId) => act({ kind: "startAutoYield", stackId })}
+          onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
         />
         <PhaseStopsPanel
           stops={stops}
@@ -196,6 +205,7 @@ export function GameTable({
         <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
       </aside>
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
+      {ghost && <DragGhost key={ghost.id} card={ghost} />}
     </div>
   );
 }

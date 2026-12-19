@@ -5,12 +5,13 @@ import { OptionLabel, OptionPreview, type DialogProps } from "./RequestDialog.ts
 import { Card } from "../Card.tsx";
 
 /**
- * Split `total` among targets with number fields. The sum is shown; whether a split is legal
+ * Split `total` among targets with number fields. Combat damage starts with Forge's
+ * automatic split and shows what is lethal for each creature (phase 017). The sum is shown; whether a split is legal
  * is decided by the gateway with Forge's numbers (invalid_reply), so the client does not block a reply.
  */
 export function DistributeDialog({ request, cards, onReply }: DialogProps<DistributeRequest>) {
   const t = useT();
-  const [amounts, setAmounts] = useState<number[]>(request.targets.map(() => 0));
+  const [amounts, setAmounts] = useState<readonly number[]>(() => request.suggested ?? request.targets.map(() => 0));
   const sum = amounts.reduce((a, b) => a + b, 0);
   // The card dealing the damage (e.g. the attacker), with its current power, toughness and damage.
   const source = request.sourceId === null ? undefined : cards.get(request.sourceId);
@@ -36,6 +37,9 @@ export function DistributeDialog({ request, cards, onReply }: DialogProps<Distri
               <span className="option__label">
                 <OptionLabel option={target} cards={cards} />
               </span>
+              {request.lethal?.[index] != null && (
+                <span className="muted">{t("dialog.distribute.lethal", { n: request.lethal[index] })}</span>
+              )}
               <input
                 className="input input--number"
                 type="number"

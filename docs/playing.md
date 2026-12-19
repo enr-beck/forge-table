@@ -8,7 +8,7 @@ forge-table shows what the Forge engine offers; Forge decides every rule. If a c
 
 Enter your name and choose a **sample deck**, or paste your own list: one card per line, like `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard. The browser remembers your last deck.
 
-- **Play vs AI:** optionally give the AI a deck of its own, press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
+- **Play vs AI:** choose what the AI plays (the default deck, a random sample deck – a new one each game, not named beforehand – or a deck you choose) and press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
 - **Play with a friend:** press **Create room**. The lobby shows a six-character invite code; send it to your friend. Your friend enters it under **Invite code** and presses **Join**. Each of you checks the deck (**Use this deck**, the gateway reports unknown card names) and presses **Ready**; the game starts when both are ready.
 
 To try it alone, open the second player in a second browser tab: each tab keeps its own seat.
@@ -32,12 +32,12 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 ## Playing cards, attacking, blocking
 
 - Click cards to play them, attack, block, pick targets or discard; click a player's name badge to target that player. The client sends every click to Forge, which decides what it means.
-- **Drag & drop** (mouse): drag a card with a green frame from your hand onto your battlefield to play it. Drop it on a card or a player's name badge instead to play it with that target: if Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
+- **Drag & drop** (mouse): drag a card with a green frame from your hand onto your battlefield to play it; a copy of the card follows the pointer. Drop it on a card or a player's name badge instead to play it with that target: if Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
 - **Blocking:** when the opponent attacks, Forge asks for blockers. Drag one of your creatures with a green frame onto the attacker it should block, or click the attacker and then your creature; a blue arrow shows the block. Click the creature again (while its attacker is selected) to take the block back; *OK* confirms. The opponent sees your blocks only after *OK*.
 - When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Forge's yes/no questions (keep the hand, pay 2 life for an untapped land …) appear in the middle of the table.
-- Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature.
+- Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature. For combat damage the dialog shows what is lethal for each creature and starts with Forge's automatic split: lethal damage in order, the rest to the last target. You can change it.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 
@@ -45,6 +45,8 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 - **Stops** (side bar): the icons (coloured = on, grey = off) set where Forge stops for you while the stack is empty, for your turn (*You*) and the opponent's (*Opp.*). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
 - **Pass until end of turn** (bottom of the side bar) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
+- **Pass until the stack is empty** (below the stack): Forge passes for you until everything on the stack has resolved. It stops early if an opponent casts a spell or attacks you, or with Forge's *Cancel* button; next time it asks again.
+- **Always pass** (on an ability on the stack): Forge passes for you whenever this ability of this card is on top of the stack, until the game ends – handy for triggers that come up every turn. The list below the stack shows the chosen ones; *Ask again* takes one back. Choices of your own abilities (targets, "you may") are still asked.
 
 ## Settings
 
@@ -61,9 +63,9 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 ### Backgrounds
 
-- Each half of the table shows landscapes in its player's deck colours: plains, island, swamp, mountain, forest, side by side for several colours.
+- Each half of the table shows a landscape in its player's deck colours: plains, island, swamp, mountain or forest. Several colours share one landscape: sun and fields, mountains, a lake, firs and dead trees.
 - The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
-- **Backgrounds** in the settings switches them off and back on; the browser remembers the choice.
+- **Backgrounds** in the settings chooses between *Landscapes*, *Large mana symbols* (one pale sign per colour), *Mana symbol pattern* (small signs of all colours mixed) and *Off*; the browser remembers the choice.
 
 ## Draft and sealed
 

@@ -255,6 +255,9 @@
 .field__label {
   font-weight: 600;
 }
+.field--inline .field__label {
+  white-space: nowrap;
+}
 
 /* Notices */
 .notices {
@@ -791,6 +794,16 @@
 .card--draggable {
   cursor: grab;
 }
+/* The copy of the dragged card beside the pointer (DragGhost.tsx); never in the way of a drop */
+.drag-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.drag-ghost .card {
+  box-shadow: 0 6px 24px var(--color-backdrop);
+}
 .battlefield {
   border: 2px dashed transparent;
   border-radius: 0.4rem;
@@ -884,30 +897,53 @@
 .table-bg--opponent[data-colors]::after {
   background: linear-gradient(to top, var(--color-scene-shade), var(--color-scene-shade-strong));
 }
-.scene {
-  --fade-l: 0%;
-  --fade-r: 0%;
+.scene,
+.combined {
   position: absolute;
-  top: 0;
+  inset: 0;
+  width: 100%;
   height: 100%;
+}
+.scene,
+.sky {
   background: linear-gradient(to bottom, var(--scene-sky-top), var(--scene-sky-low) 75%);
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--fade-l),
-    black calc(100% - var(--fade-r)),
-    transparent
-  );
+}
+.scene,
+.sky,
+.layer,
+.mana-shape,
+.mana-pattern {
   animation: scene-in 1.5s ease-out;
-  transition:
-    left 1.5s ease,
-    width 1.5s ease;
 }
-.scene--fade-left {
-  --fade-l: 25%;
+/* Sky colours next to each other: each reaches to the right edge, the next one fades in over it. */
+.sky {
+  position: absolute;
+  inset: 0;
+  transition: left 1.5s ease;
 }
-.scene--fade-right {
-  --fade-r: 25%;
+.sky--blend {
+  margin-left: -7rem;
+  mask-image: linear-gradient(to right, transparent, black 14rem);
+}
+.mana-shape {
+  position: absolute;
+  top: 50%;
+  height: 72%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  fill: var(--scene-light);
+  fill-opacity: 0.3;
+  transition: left 1.5s ease;
+}
+.mana-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mana-pattern__sign {
+  fill: var(--scene-light);
+  fill-opacity: 0.24;
 }
 @keyframes scene-in {
   from {
@@ -915,7 +951,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene {
+  .scene,
+  .sky,
+  .layer,
+  .mana-shape,
+  .mana-pattern {
     animation: none;
     transition: none;
   }
@@ -1066,6 +1106,39 @@ button.stack__item {
 .stack__owner {
   color: var(--color-accent);
   font-weight: 600;
+}
+.stack__pass {
+  margin-top: 0.5rem;
+  width: 100%;
+  font-size: 0.85rem;
+}
+/* auto-yield (phase 018) */
+.stack__yield {
+  flex: none;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+}
+.stack__yields {
+  margin-top: 0.6rem;
+}
+.stack__yields-heading {
+  margin: 0 0 0.2rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.stack__yields-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.stack__yields-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
 }
 
 /* Mana */
