@@ -47,6 +47,7 @@ Out of scope: new features, larger backlog items.
 - 2026-12-19: **Flaky tests.** Ten full gateway runs with ten seeds: one failure (`BlockTest`, seed 202), same cause as the known seed 617537993: the bot never draws what the test needs. Default seed 101: two full runs green, one of them with 2 CPUs. The hung CI run could not be reproduced (8 runs of that commit); safety nets added. Details in learnings.
 - 2026-12-19: **Backlog B.** `FaceDownTest` (morph as a target; foretold card in exile, failed before with `unknown_card`), `CounterNamesTest`, `DistributeTest` ("at least one each" was dropped by the gateway); web tests for both clicks and the counter names.
 - 2026-12-19: **Release prep.** Changelog in one section `[0.1.0]`, README, test that all version numbers match (`release-version.test.ts`; the User-Agent takes its version from `pom.xml`).
+- 2026-12-19: **CI green** (run 50425637739): gateway tests 1:57, lint 11 s, format check 1 s, smoke test 26 s. Phase done; PR open, not merged.
 
 ## Open items
 - Owner: merge the PR, set the release date in `CHANGELOG.md`, tag (commands in the PR).
