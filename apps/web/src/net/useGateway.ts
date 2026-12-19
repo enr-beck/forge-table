@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { ClientMessage, ServerMessage } from "@forge-table/protocol";
 import type { ConnectionStatus } from "../game/reducer.ts";
 
@@ -18,16 +18,17 @@ export type SocketFactory = (url: string) => SocketLike;
 export interface GatewayOptions {
   readonly url: string;
   readonly pingIntervalMs: number;
-  readonly onMessage: (message: ServerMessage) => void;
-  readonly onStatus: (status: ConnectionStatus) => void;
+  // `send` is the one this hook returns, so the callbacks can answer at once.
+  readonly onMessage: (message: ServerMessage, send: Gateway["send"]) => void;
+  readonly onStatus: (status: ConnectionStatus, send: Gateway["send"]) => void;
   readonly createSocket?: SocketFactory;
 }
 
 export interface Gateway {
   /** Sends if the socket is open; returns false otherwise. */
-  send(message: ClientMessage): boolean;
+  readonly send: (message: ClientMessage) => boolean;
   /** Closes the current connection and opens a new one (a new game needs a new connection). */
-  reconnect(): void;
+  readonly reconnect: () => void;
   readonly status: ConnectionStatus;
 }
 
@@ -45,10 +46,17 @@ export function useGateway(options: GatewayOptions): Gateway {
   const { url, pingIntervalMs, createSocket = browserSocket } = options;
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const socketRef = useRef<SocketLike | null>(null);
-  // Latest callbacks without re-running the connect effect.
-  const handlers = useRef(options);
-  handlers.current = options;
+  // Effect events: always the latest callbacks, without re-running the connect effect.
+  const onMessage = useEffectEvent(options.onMessage);
+  const onStatus = useEffectEvent(options.onStatus);
   const [generation, setGeneration] = useState(0);
+
+  const send = useCallback((message: ClientMessage) => {
+    const socket = socketRef.current;
+    if (!socket || socket.readyState !== OPEN) return false;
+    socket.send(JSON.stringify(message));
+    return true;
+  }, []);
 
   useEffect(() => {
     let disposed = false;
@@ -58,7 +66,7 @@ export function useGateway(options: GatewayOptions): Gateway {
 
     const report = (s: ConnectionStatus) => {
       setStatus(s);
-      handlers.current.onStatus(s);
+      onStatus(s, send);
     };
 
     const connect = () => {
@@ -82,7 +90,7 @@ export function useGateway(options: GatewayOptions): Gateway {
           return; // not JSON: ignore, the gateway only sends JSON
         }
         // The gateway is the only sender and its messages are checked by the contract test.
-        handlers.current.onMessage(parsed as ServerMessage);
+        onMessage(parsed as ServerMessage, send);
       };
       socket.onerror = () => {
         // onclose follows and handles the retry.
@@ -110,14 +118,7 @@ export function useGateway(options: GatewayOptions): Gateway {
         socket.close();
       }
     };
-  }, [url, pingIntervalMs, createSocket, generation]);
-
-  const send = useCallback((message: ClientMessage) => {
-    const socket = socketRef.current;
-    if (!socket || socket.readyState !== OPEN) return false;
-    socket.send(JSON.stringify(message));
-    return true;
-  }, []);
+  }, [url, pingIntervalMs, createSocket, generation, send]);
 
   const reconnect = useCallback(() => setGeneration((g) => g + 1), []);
 

@@ -132,5 +132,5 @@ function round(n: number): number {
 }
 
 function sameLines(a: readonly Line[], b: readonly Line[]): boolean {
-  return a.length === b.length && a.every((l, i) => l.key === b[i]?.key && l.d === b[i]?.d);
+  return a.length === b.length && a.every((l, i) => l.key === b[i]?.key && l.d === b[i].d);
 }

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { copyText } from "../game/clipboard.ts";
 import type { SeatState } from "@forge-table/protocol";
 import type { DeckCheck, RoomInfo } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
@@ -33,10 +34,7 @@ export function Lobby({
   const waitingForFriend = room.seats.some((s) => s.kind === "human" && s.name === null);
 
   const copy = () => {
-    void navigator.clipboard?.writeText(room.code).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    );
+    void copyText(room.code).then(setCopied);
   };
 
   return (

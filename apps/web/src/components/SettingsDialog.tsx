@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import type { AutoSettings } from "../game/autoSettings.ts";
 import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
 import type { PanelSide } from "../game/panelSide.ts";
@@ -69,12 +69,11 @@ export function SettingsDialog({
 }) {
   const t = useT();
   const closeButton = useRef<HTMLButtonElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
+  const close = useEffectEvent(onClose);
   useEffect(() => {
     closeButton.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close.current();
+      if (e.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

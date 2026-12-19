@@ -1,0 +1,5 @@
+# Commits that only change layout. Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub reads this file by itself.)
+
+# style: apply prettier
+2262973263762cee3185270cc5f1d146a1364178

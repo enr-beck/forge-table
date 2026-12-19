@@ -31,7 +31,7 @@ export const OVERLAP = 12;
 
 /** One landscape per colour letter, side by side; "" (colourless, or nothing seen yet) = the neutral one. */
 export function sceneSlots(colors: string): SceneSlot[] {
-  const list = (colors === "" ? ["C"] : [...colors]) as ManaColor[];
+  const list = (colors === "" ? ["C"] : Array.from(colors)) as ManaColor[];
   const step = 100 / list.length;
   return list.map((color, i) => {
     const fadeLeft = i > 0;

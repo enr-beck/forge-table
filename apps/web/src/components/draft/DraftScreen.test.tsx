@@ -107,10 +107,10 @@ describe("DraftScreen", () => {
     expect(screen.getByText("Deck (17 cards)")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Use this deck" }));
     expect(sent.at(-1)).toEqual({ type: "submitDraftDeck", main: [1], lands: [0, 0, 0, 0, 16] });
-    expect((screen.getByRole("button", { name: "Download pick log" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Download pick log" }).disabled).toBe(true);
     // Sam (seat 2) has no deck yet in the fixture: Play is disabled; Alex wants to play Sam.
     expect(screen.getByText("wants to play you")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Accept" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Accept" }).disabled).toBe(true);
   });
 
   it("shows copies of a card once with a count and moves one copy per click", () => {
@@ -141,11 +141,11 @@ describe("DraftScreen", () => {
         />
       </LocaleProvider>
     );
-    const forest = () => (screen.getByRole("spinbutton", { name: "Forest" }) as HTMLInputElement).value;
+    const forest = () => screen.getByRole<HTMLInputElement>("spinbutton", { name: "Forest" }).value;
     // an answer from before this screen was opened (e.g. after a match) changes nothing
     const view = render(screenFor({ lands: [9, 9, 9, 9, 9] }));
     expect(forest()).toBe("0");
-    const suggest = screen.getByRole("button", { name: "Suggest lands" }) as HTMLButtonElement;
+    const suggest = screen.getByRole<HTMLButtonElement>("button", { name: "Suggest lands" });
     expect(suggest.disabled).toBe(true); // no cards in the deck yet
     fireEvent.click(screen.getByRole("button", { name: "Grizzly Bears" }));
     fireEvent.click(suggest);

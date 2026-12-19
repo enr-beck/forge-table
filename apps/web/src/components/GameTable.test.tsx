@@ -145,7 +145,7 @@ describe("GameTable with Forge's selection and combat", () => {
     // jsdom has no layout: give every element with data-ref its own spot.
     const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
       const ref = this.getAttribute("data-ref");
-      const n = ref === null ? 0 : [...ref].reduce((a, c) => a + c.charCodeAt(0), 0);
+      const n = ref === null ? 0 : Array.from(ref).reduce((a, c) => a + c.charCodeAt(0), 0);
       return {
         left: n,
         top: n * 2,

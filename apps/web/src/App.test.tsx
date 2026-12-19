@@ -110,11 +110,11 @@ describe("App", () => {
 
   it("vs AI: createRoom, then the deck, then ready – and the token is kept for this tab", () => {
     const { current } = setup();
-    const play = screen.getByRole("button", { name: "Gegen KI spielen" }) as HTMLButtonElement;
+    const play = screen.getByRole<HTMLButtonElement>("button", { name: "Gegen KI spielen" });
     expect(play.disabled).toBe(true);
     current().open();
     fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Enrico" } });
-    expect((screen.getByLabelText("Dein Deck (Textliste)") as HTMLTextAreaElement).value).toContain("4 Goblin Guide");
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Dein Deck (Textliste)").value).toContain("4 Goblin Guide");
     fireEvent.click(play);
     expect(current().last("createRoom")).toEqual({
       type: "createRoom",
@@ -170,7 +170,7 @@ describe("App", () => {
 
     expect(screen.getByLabelText("Einladungscode").textContent).toBe("K7QX2M");
     expect(screen.getByText("Freier Platz – wartet auf einen Freund …")).toBeDefined();
-    const ready = screen.getByRole("button", { name: "Bereit" }) as HTMLButtonElement;
+    const ready = screen.getByRole<HTMLButtonElement>("button", { name: "Bereit" });
     expect(ready.disabled).toBe(true);
     expect(current().last("setReady")).toBeUndefined(); // no auto-ready with friends
 
@@ -192,7 +192,7 @@ describe("App", () => {
   it("join with a code: upper case, six characters", () => {
     const { current } = setup();
     current().open();
-    const join = screen.getByRole("button", { name: "Beitreten" }) as HTMLButtonElement;
+    const join = screen.getByRole<HTMLButtonElement>("button", { name: "Beitreten" });
     expect(join.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Einladungscode"), { target: { value: "k7qx2m" } });
     fireEvent.click(join);

@@ -47,7 +47,7 @@ describe("PromptBar", () => {
     const { onAction } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Attack" }));
     expect(onAction).toHaveBeenCalledWith({ kind: "ok" });
-    const cancel = screen.getByRole("button", { name: "No attack" }) as HTMLButtonElement;
+    const cancel = screen.getByRole<HTMLButtonElement>("button", { name: "No attack" });
     expect(cancel.disabled).toBe(true);
   });
 

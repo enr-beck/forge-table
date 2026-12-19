@@ -48,7 +48,10 @@ function setup(settings: Partial<AutoSettings> = {}) {
   };
   return { onAction, show, setPhase };
 }
-const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const wait = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 
 describe("auto-pass when you cannot respond", () => {
   it("on (default): passes after the delay, also for the next item on the stack", () => {

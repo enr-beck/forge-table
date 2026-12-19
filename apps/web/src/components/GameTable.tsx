@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { CardState, ClientAction, GameState } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, SelectionState } from "../game/reducer.ts";
 import { combatRoles, selectionMarks } from "../game/marks.ts";
@@ -69,12 +69,17 @@ export function GameTable({
   const pendingTarget = useRef<PendingTarget | null>(null);
   // Everything the player does goes through here: the next action ends the wait for a dropped target,
   // otherwise the next spell would take it (the dropped one may not have had a target at all).
-  const autoPass = useAutoPass(auto, buttons, game.turn, game.phase, (action) => act(action));
-  const act = (action: ClientAction) => {
+  const perform = (action: ClientAction) => {
     pendingTarget.current = null;
-    autoPass.noteAction(action);
     onAction(action);
   };
+  const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform);
+  const act = (action: ClientAction) => {
+    noteAction(action);
+    perform(action);
+  };
+  /** For effects: sends without counting as something the player did. */
+  const sendAction = useEffectEvent(onAction);
   const selectCard = (card: CardState) => act({ kind: "selectCard", cardId: card.id });
   const selectPlayer = (playerId: number) => act({ kind: "selectPlayer", playerId });
   const playerName = (id: number | null) => game.players.find((p) => p.id === id)?.name ?? null;
@@ -116,16 +121,14 @@ export function GameTable({
     if (pending === null) return;
     const { send, done } = resolvePendingTarget(pending, selection, Date.now());
     if (done) pendingTarget.current = null;
-    if (send !== null) sendAction.current(send);
+    if (send !== null) sendAction(send);
   }, [selection]);
 
   // Phase stops: saved in this browser, sent to Forge when the table opens and on every change.
   const [stops, setStops] = useState(loadPhaseStops);
-  const sendAction = useRef(onAction);
-  sendAction.current = onAction;
   useEffect(() => {
     savePhaseStops(stops);
-    sendAction.current({ kind: "setPhaseStops", ownTurn: stops.ownTurn, opponentTurn: stops.opponentTurn });
+    sendAction({ kind: "setPhaseStops", ownTurn: stops.ownTurn, opponentTurn: stops.opponentTurn });
   }, [stops]);
 
   useAutoPay(auto.autoPay, buttons, act);

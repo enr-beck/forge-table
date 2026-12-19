@@ -52,7 +52,7 @@ describe("choose", () => {
   it("multi choice respects min/max and sends sorted indices", () => {
     const { requestId, request } = requestFixture("choose");
     const onSend = open(requestId, { ...request, min: 1, max: 2 });
-    const submit = screen.getByRole("button", { name: "Confirm" }) as HTMLButtonElement;
+    const submit = screen.getByRole<HTMLButtonElement>("button", { name: "Confirm" });
     expect(submit.disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: /Any color/ }));
     fireEvent.click(screen.getByRole("button", { name: /^AI$/ }));
@@ -73,7 +73,7 @@ describe("input", () => {
   it("sends typed text", () => {
     const { requestId, request } = requestFixture("input");
     const onSend = open(requestId, request);
-    const field = screen.getByRole("spinbutton") as HTMLInputElement;
+    const field = screen.getByRole<HTMLInputElement>("spinbutton");
     expect(field.value).toBe("0");
     fireEvent.change(field, { target: { value: "3" } });
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
@@ -159,7 +159,6 @@ describe("reveal (choose with max 0)", () => {
 describe("distribute shows its source card", () => {
   it("the card dealing the damage is shown above the targets", () => {
     const { requestId, request } = requestFixture("distribute");
-    if (request.kind !== "distribute") throw new Error("fixture");
     open(requestId, { ...request, sourceId: 203 });
     expect(screen.getByText("Source")).toBeDefined();
     expect(document.querySelector('.distribute-source [data-card-id="203"]')).not.toBeNull();

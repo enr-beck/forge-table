@@ -32,7 +32,9 @@ function setup() {
   };
   render(<App initialLocale="en" createSocket={() => socket} />);
   const receive = (message: ServerMessage) =>
-    act(() => socket.onmessage?.(new MessageEvent("message", { data: JSON.stringify(message) })));
+    act(() => {
+      socket.onmessage?.(new MessageEvent("message", { data: JSON.stringify(message) }));
+    });
   return { receive, oks: () => sent.filter((m) => m.includes('"kind":"ok"')).length };
 }
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Settings" }));
@@ -96,10 +98,14 @@ describe("settings popup", () => {
     receive(fixture("state"));
     receive({ ...fixture("buttons"), autoPass: true });
     open();
-    act(() => vi.advanceTimersByTime(AUTO_PASS_DELAY_MS * 2));
+    act(() => {
+      vi.advanceTimersByTime(AUTO_PASS_DELAY_MS * 2);
+    });
     expect(oks()).toBe(0);
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    act(() => vi.advanceTimersByTime(AUTO_PASS_DELAY_MS));
+    act(() => {
+      vi.advanceTimersByTime(AUTO_PASS_DELAY_MS);
+    });
     expect(oks()).toBe(1);
   });
 });

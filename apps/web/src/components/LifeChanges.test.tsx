@@ -26,15 +26,21 @@ describe("LifeChanges", () => {
     expect(shown(container)).toEqual([]);
     rerender(<LifeChanges life={17} />);
     expect(shown(container)).toEqual([["-3", "loss"]]);
-    act(() => vi.advanceTimersByTime(LIFE_CHANGE_MS / 2));
+    act(() => {
+      vi.advanceTimersByTime(LIFE_CHANGE_MS / 2);
+    });
     rerender(<LifeChanges life={19} />);
     expect(shown(container)).toEqual([
       ["-3", "loss"],
       ["+2", "gain"],
     ]);
-    act(() => vi.advanceTimersByTime(LIFE_CHANGE_MS / 2));
+    act(() => {
+      vi.advanceTimersByTime(LIFE_CHANGE_MS / 2);
+    });
     expect(shown(container)).toEqual([["+2", "gain"]]);
-    act(() => vi.advanceTimersByTime(LIFE_CHANGE_MS / 2));
+    act(() => {
+      vi.advanceTimersByTime(LIFE_CHANGE_MS / 2);
+    });
     expect(shown(container)).toEqual([]);
   });
 

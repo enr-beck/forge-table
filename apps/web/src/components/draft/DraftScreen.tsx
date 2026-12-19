@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { copyText } from "../../game/clipboard.ts";
 import type { ClientMessage, DraftCard, DraftSeatState, DraftSet } from "@forge-table/protocol";
 import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
 import { draftCardState, secondsLeft, sortedPackIndices, sortedPoolIndices } from "../../game/draft.ts";
@@ -38,10 +39,7 @@ export function CopyValue({ label, value }: { label: string; value: string }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   const copy = () => {
-    void navigator.clipboard?.writeText(value).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    );
+    void copyText(value).then(setCopied);
   };
   return (
     <div className="copy-value">
@@ -80,12 +78,16 @@ function DraftLobby({
   useEffect(() => {
     if (sets === null) onSend({ type: "getDraftSets" });
   }, [sets, onSend]);
-  // The gateway's values win (e.g. after the host applied them, or for everyone else).
-  useEffect(() => {
+  // The gateway's values win (e.g. after the host applied them, or for everyone else): taken over while
+  // rendering, as soon as one of them has changed.
+  const fromGateway = JSON.stringify([info.setCode, info.seed, info.seats.length]);
+  const [shown, setShown] = useState(fromGateway);
+  if (shown !== fromGateway) {
+    setShown(fromGateway);
     setSetCode(info.setCode);
     setSeed(info.seed);
     setSeatCount(info.seats.length);
-  }, [info.setCode, info.seed, info.seats.length]);
+  }
 
   const taken = info.seats.filter((s) => s.name !== null).length;
   const apply = (newSeed: string | null) =>

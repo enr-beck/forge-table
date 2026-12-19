@@ -27,10 +27,12 @@ export default defineConfig(
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
       // `onClick={() => send(...)}` is the normal way to write a handler.
       "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
+      // `const { type: _type, ...rest } = message` is how a field is left out.
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
     },
   },
   {
-    files: ["**/*.test.{ts,tsx}"],
+    files: ["**/*.test.{ts,tsx}", "apps/web/src/test/**"],
     rules: {
       // A wrong `!` in a test makes that test fail at once; noUncheckedIndexedAccess would need one check per index.
       "@typescript-eslint/no-non-null-assertion": "off",
@@ -40,5 +42,12 @@ export default defineConfig(
     files: ["apps/web/src/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ["apps/web/src/components/dialogs/RequestDialog.tsx"],
+    rules: {
+      // Looks up a card in the finished DOM, which is only possible in a layout effect, and renders once more.
+      "react-hooks/set-state-in-effect": "off",
+    },
   },
 );
