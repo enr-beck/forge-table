@@ -17,7 +17,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 **B. Gateway & protocol**
 - [ ] **Explicit "reply accepted" message** (phase 004): the reply lifecycle relies on `invalid_reply` arriving before the next request. Only if dialogs flicker.
-- [ ] **Illegal combat damage split** (phase 003): looked at in phase 013 – Forge does *not* check the answer, its desktop dialog (`VAssignCombatDamage`) does. So with trample or several blockers a player can assign damage without giving lethal damage first. "At least one each" for divided damage is enforced since phase 013. Open: take lethal damage from Forge and send it with the request (protocol change), or leave it to the players.
+- [ ] **Show the damage each blocker needs** (phase 014): the damage split dialog could show the lethal damage per creature (and fill it in) instead of only refusing a wrong split. Needs a protocol change (`distribute.targets`).
 - [ ] **Stop `HostedMatch` on room removal** (phase 005): only needed if rooms are ever removed while a game is running.
 - [ ] **First upkeep can still stop** (phase 008): the phase stops arrive with the first state, when Forge may already sit in the first upkeep. One extra *OK* per game.
 
@@ -31,6 +31,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Play a whole game through the tunnel with friends** (phases 007, 008): manual check of drag & drop, stops and auto-pass over a real connection.
 
 ## Done and discarded
+- **Illegal combat damage split** (phase 003) → Phase 014: the gateway refuses what Forge's desktop dialog would refuse.
 - **Formatter and linter** (owner, phase 007) → Phase 013: ESLint, Prettier, `.editorconfig` and Spotless for Java.
 - **Opponent's face-down cards clickable** (phase 004) → Phase 013: creatures on the battlefield always worked; cards face down in exile were refused.
 - **Readable counter names** (phase 004) → Phase 013: Forge sends `+1/+1` already, only our test data said `P1P1`; common names are translated.

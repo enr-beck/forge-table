@@ -43,4 +43,4 @@ Out of scope: new features, larger backlog items.
 
 ## Open items
 - Owner: merge the PR, set the release date in `CHANGELOG.md`, tag (commands in the PR).
-- Trample and multiple blockers: Forge does not check the damage split (backlog B).
+- Trample and multiple blockers: Forge does not check the damage split → phase 014.

@@ -115,7 +115,7 @@ How to play:
 - **End my main phase when I can't play anything else** (settings, on by default): when the stack is empty and Forge finds nothing more you could play or activate, your main phase ends after one second, even with a stop set there. Main phase 1 ends only after you clicked a card in it (so you always see your draw first), main phase 2 once you have done anything since your upkeep, such as ending main phase 1. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Forge's yes/no questions (keep the hand, pay 2 life for an untapped land …) appear in the middle of the table.
-- Other questions (choices, numbers, ordering, damage split) open as dialogs.
+- Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 

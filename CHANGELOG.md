@@ -87,6 +87,7 @@ First release.
 - The web client's own *Undo* button. It duplicated Forge's second button, which reads *Undo (n)* exactly when Forge can undo (priority, undoable last action); at any other time the own button did nothing. The protocol action `undo` stays.
 
 ### Fixed
+- With trample, all damage could go to the player although the blocker had not got lethal damage; with two blockers it could even go to the player without trample. Such splits are now refused, and the dialog says which creature needs how much.
 - Damage (or counters) divided among several targets could be split so that one target got nothing, although the card says at least one each. Such a split is now refused and can be corrected.
 - A click on a card that lies face down in exile for you (an opponent's foretold card, for example) was refused with `unknown_card` instead of reaching Forge.
 - Declaring blockers: a creature you click as a blocker is shown as blocking (badge, blue arrow) at once. Until now nothing was visible before *OK*, so it looked as if the click did nothing, and a second click took the block back. The opponent still sees your blocks only once they are confirmed.
