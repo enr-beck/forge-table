@@ -30,7 +30,7 @@ jobs:
   gateway:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    # the gateway tests include 5 fuzz games (phase 036), about 5 minutes
+    # the gateway tests include 5 fuzz games (phase 037), about 5 minutes
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5

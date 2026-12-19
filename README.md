@@ -27,6 +27,7 @@ forge-table is meant for private groups of friends, not as a public service.
 - Forge knows the rules: playable cards and legal targets light up, the rest is not offered
 - Click or drag and drop; arrows show targets, attackers and blockers
 - Not sure what to play? Ask Forge's AI for a tip
+- Missed something? Forge's game log, filtered to what you may know
 - Fewer clicks: automatic mana payment, auto-pass, stops per phase
 - Card images with a large preview, or text cards
 - Backgrounds in the colours of both decks, in several styles; English and German

@@ -26,6 +26,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 - The strip in the middle shows the phases of the turn: the opponent's above the line, yours below it. The current phase has a golden frame; the turn number is at the edge. The header names the phase and the active player.
 - The box at the bottom right shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
 - While something is on the stack, it appears at the left edge; *Settings* can move it to the right.
+- Missed what happened? **Game log** in the header opens Forge's log of the game in a corner of the table: spells cast, attacks and blocks, damage, cards dying, turn by turn, newest at the bottom. It shows only what you may know (no names of the opponent's hidden cards). Point at a line about a card to see the card. Forge writes the log in English, also with the German interface; the button closes it again, and the browser remembers whether it is open.
 
 ## What the colours mean
 

@@ -183,7 +183,7 @@ public final class HeadlessGuiBase implements IGuiBase {
     /**
      * How many crash reports Forge has made in this JVM (its BugReporter ends in showBugReportDialog). Forge
      * catches many exceptions itself and only reports them, so a broken game can look fine from outside; the
-     * fuzz test (phase 036) counts reports per game. AtomicInteger = a counter several threads may raise safely.
+     * fuzz test (phase 037) counts reports per game. AtomicInteger = a counter several threads may raise safely.
      */
     private static final AtomicInteger bugReports = new AtomicInteger();
 

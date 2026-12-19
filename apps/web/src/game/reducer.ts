@@ -9,6 +9,7 @@ import type {
   EntityRef,
   GameState,
   LegalFormats,
+  LogEntry,
   MatchInfo,
   MatchResult,
   PodFormat,
@@ -192,6 +193,8 @@ export interface ClientState {
    * Forge asks again, and auto-pass acts on every new `buttons` object.
    */
   readonly canTip: boolean;
+  /** Forge's game log of the current game, filtered for you by the gateway (server message gameLog), oldest first. */
+  readonly gameLog: readonly LogEntry[];
   readonly request: OpenRequest | null;
   readonly notices: readonly Notice[];
   readonly nextNoticeId: number;
@@ -276,6 +279,7 @@ export const initialState: ClientState = {
   selection: null,
   tip: null,
   canTip: false,
+  gameLog: [],
   request: null,
   notices: [],
   nextNoticeId: 1,
@@ -300,6 +304,7 @@ const NO_ROOM = {
   selection: null,
   tip: null,
   canTip: false,
+  gameLog: [],
   request: null,
   gameOver: null,
 } as const;
@@ -445,6 +450,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         text: message.playerName,
         code: "tip_taken",
       });
+    case "gameLog":
+      return { ...state, gameLog: message.reset ? message.entries : [...state.gameLog, ...message.entries] };
     case "gameOver":
       return {
         ...state,

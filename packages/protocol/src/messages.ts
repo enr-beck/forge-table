@@ -376,6 +376,11 @@ export type ServerMessage =
     }
   /** Another player has taken a tip (not which one). */
   | { readonly type: "tipTaken"; readonly playerName: string }
+  /**
+   * Forge's game log, filtered for this player (phase 036). entries = the lines since the last gameLog, oldest
+   * first; reset = drop the log shown so far first (new game of a match, reconnect, Forge's undo).
+   */
+  | { readonly type: "gameLog"; readonly reset: boolean; readonly entries: readonly LogEntry[] }
   /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */
   | { readonly type: "gameOver"; readonly winner: string | null; readonly match: MatchInfo | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
@@ -666,6 +671,39 @@ export interface DraftReplay {
   readonly firstDifference: number | null;
 }
 
+/**
+ * One line of Forge's game log (phase 036). text = Forge's English line as it is, card names may carry their id
+ * in parentheses ("Grizzly Bears (57)"); cardId = the card the line is about, null if none or hidden from you.
+ */
+export interface LogEntry {
+  readonly kind: LogKind;
+  readonly text: string;
+  readonly cardId: number | null;
+}
+
+/** Forge's log entry type (GameLogEntryType in camel case); the gateway sends those of Forge's default detail level. */
+export type LogKind =
+  | "gameOutcome"
+  | "matchResults"
+  | "sideboard"
+  | "turn"
+  | "mulligan"
+  | "ante"
+  | "draft"
+  | "zoneChange"
+  | "playerControl"
+  | "damage"
+  | "life"
+  | "land"
+  | "discard"
+  | "combat"
+  | "information"
+  | "stackResolve"
+  | "stackAdd"
+  | "effectReplaced"
+  | "mana"
+  | "phase";
+
 /** A tip: play a land, cast a spell, activate an ability, play nothing, or no answer in time. */
 export type TipKind = "land" | "spell" | "ability" | "pass" | "none";
 
@@ -697,6 +735,7 @@ export const SERVER_MESSAGE_TYPES = [
   "notice",
   "tip",
   "tipTaken",
+  "gameLog",
   "gameOver",
   "error",
   "pong",

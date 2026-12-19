@@ -16,6 +16,7 @@ import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
+import { loadGameLogOpen, saveGameLogOpen } from "./game/gameLog.ts";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
@@ -101,6 +102,12 @@ function Shell({
     setHandZoom(percent);
   };
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Forge's game log at the table (phase 036): open or closed, kept in this browser.
+  const [logOpen, setLogOpen] = useState(loadGameLogOpen);
+  const changeLogOpen = (open: boolean) => {
+    saveGameLogOpen(open);
+    setLogOpen(open);
+  };
   // Nothing is passed behind the open popup; closing it starts the wait again.
   const activeAuto = useMemo(
     () => (settingsOpen ? { ...auto, autoPass: false, autoEndMain: false } : auto),
@@ -226,6 +233,9 @@ function Shell({
           selection={state.selection}
           tip={state.tip}
           canTip={state.canTip}
+          gameLog={state.gameLog}
+          logOpen={logOpen}
+          onCloseLog={() => changeLogOpen(false)}
           onAction={act}
         />
       </>
@@ -319,6 +329,16 @@ function Shell({
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
+        {state.game && (
+          <button
+            type="button"
+            className="button app-header__button"
+            aria-pressed={logOpen}
+            onClick={() => changeLogOpen(!logOpen)}
+          >
+            {t("log.toggle")}
+          </button>
+        )}
         {state.game && !state.gameOver && (
           <button
             type="button"

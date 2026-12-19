@@ -74,6 +74,8 @@ public final class JsonGuiRemote implements IRemote {
     private ProtocolGuiGame gui;
     private ViewProjector projector;
     private RequestMapper mapper;
+    /** Forge's game log for this player (phase 036). */
+    private GameLogFeed logFeed;
 
     public JsonGuiRemote(Outbox out, Duration replyTimeout) {
         this(out, replyTimeout, null);
@@ -94,6 +96,7 @@ public final class JsonGuiRemote implements IRemote {
         this.gui = gui;
         this.projector = new ViewProjector(gui, images, deckColors);
         this.mapper = new RequestMapper(projector);
+        this.logFeed = new GameLogFeed(projector::visibleCardId);
     }
 
     /** The room's input gate: a question the game thread waits for lets a concede in (see InputGate). */
@@ -142,7 +145,10 @@ public final class JsonGuiRemote implements IRemote {
             case message -> out.send(new ServerMessage.Notice("info", (String) a[1], text(a[0])));
             case showErrorDialog -> out.send(new ServerMessage.Notice("error", (String) a[1], text(a[0])));
             case flashIncorrectAction -> out.send(new ServerMessage.Notice("warning", null, ""));
-            case finishGame, afterGameEnd -> sendGameOver();
+            case finishGame, afterGameEnd -> {
+                sendGameOver();
+                sendLog(gui.getGameView()); // Forge writes the outcome after the last state
+            }
             default -> {
                 // Display-only calls without meaning for the protocol yet (overlays, highlights, ...).
             }
@@ -327,6 +333,13 @@ public final class JsonGuiRemote implements IRemote {
             return;
         }
         out.send(new ServerMessage.State(projector.snapshot()));
+        synchronized (logFeed) {
+            ServerMessage.GameLogMessage log = logFeed.all();
+            if (log != null) {
+                out.send(log);
+            }
+        }
+        sendLog(game);
         if (game.isGameOver()) {
             gameOverSentFor.set(game);
             out.send(gameOver(game));
@@ -356,9 +369,26 @@ public final class JsonGuiRemote implements IRemote {
             return;
         }
         out.send(new ServerMessage.State(projector.snapshot()));
+        sendLog(game);
         // getAndSet: of two threads only the first one sees another game here and sends.
         if (game.isGameOver() && gameOverSentFor.getAndSet(game) != game) {
             out.send(gameOver(game));
+        }
+    }
+
+    /**
+     * Sends the entries Forge added to the game log since the last time, filtered for this player. The lock keeps
+     * two threads from sending their parts of the log in the wrong order.
+     */
+    private void sendLog(GameView game) {
+        if (closed || game == null || logFeed == null || projector.you() == null) {
+            return;
+        }
+        synchronized (logFeed) {
+            ServerMessage.GameLogMessage log = logFeed.update(game.getGameLog());
+            if (log != null) {
+                out.send(log);
+            }
         }
     }
 

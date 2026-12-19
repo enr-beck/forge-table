@@ -56,7 +56,8 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 033 | [phase-033-precon-decks.md](phase-033-precon-decks.md) | Forge's preconstructed decks for the player and the AI | in progress |
 | 034 | [phase-034-scenario-tests.md](phase-034-scenario-tests.md) | Scenario tests: gateway games that start from a Forge game state, one test per decision | in progress |
 | 035 | [phase-035-deck-color-filter.md](phase-035-deck-color-filter.md) | Filter My decks and Forge's decks by colour | done |
-| 036 | [phase-036-fuzz-bot.md](phase-036-fuzz-bot.md) | Seeded fuzzing bot: many bot-vs-AI games through the protocol, reports crashes and stalls | in progress |
+| 036 | [phase-036-game-log.md](phase-036-game-log.md) | Game log at the table: Forge's log, filtered per player, in a panel to show and hide | in progress |
+| 037 | [phase-037-fuzz-bot.md](phase-037-fuzz-bot.md) | Seeded fuzzing bot: many bot-vs-AI games through the protocol, reports crashes and stalls | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

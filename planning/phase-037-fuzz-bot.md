@@ -1,4 +1,4 @@
-# Phase 036 – Seeded fuzzing bot
+# Phase 037 – Seeded fuzzing bot
 
 ## Scope
 The game tests check chosen situations; nothing plays many varied games through the protocol and looks for the
@@ -71,7 +71,7 @@ bots against each other; draft/sealed and best-of-three.
   end with gameOver; the three games that were fine before played exactly as in the first trial (same turn and
   number of decisions), so a repeat command works on GitHub. Trial trigger removed again.
 
-- 2026-12-19: Renumbered from 032 to 036: `main` took 032 for the bot run (`RandomBot`, `BotRunMain`), merged
+- 2026-12-19: Renumbered from 032 to 036 (and then to 037, as 036 went to the game log): `main` took 032 for the bot run (`RandomBot`, `BotRunMain`), merged
   while this phase ran, and 033–035. The bot run had found and fixed the same stuck payment with the same
   `InputGate` stack; on merging `main` its version, test and changelog line were kept, this phase's duplicates dropped.
   Difference to the bot run: seeded and repeatable (same seeds = same game, repeat command), runs as a JUnit test in
