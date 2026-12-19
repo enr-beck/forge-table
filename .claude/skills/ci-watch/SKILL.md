@@ -10,7 +10,7 @@ Java cannot be compiled in the Claude cloud workspace (Maven Central is blocked)
 ## Steps
 
 1. Push first (to `main` only after the owner agreed; phase branches per `CLAUDE.md`).
-2. Run in the foreground with a long timeout (the run usually takes 2–3 minutes, the end-to-end game test gives up after 4):
+2. Run in the foreground with a long timeout (the run usually takes about 5 minutes, the end-to-end game test gives up after 4):
 
    ```bash
    cd <repo> && .claude/skills/ci-watch/ci-watch.sh 900
@@ -27,8 +27,8 @@ Java cannot be compiled in the Claude cloud workspace (Maven Central is blocked)
 
 ## Expected time per step (green run, Dec 2026)
 - Install Forge modules into ~/.m2: ~35 s (with Maven cache)
-- Gateway tests (incl. one full human-bot vs AI game): ~30 s
+- Gateway tests (3 JVMs, incl. 5 fuzz games): ~4 min
 - AI vs AI simulation: ~15 s
 - Web job: ~30 s
 
-Gateway tests running longer than ~3 minutes usually mean a game is stuck waiting for input.
+Gateway tests running longer than ~7 minutes usually mean a game is stuck waiting for input.
