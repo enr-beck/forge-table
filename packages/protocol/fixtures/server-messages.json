@@ -714,6 +714,65 @@
   },
   {
     "type": "request",
+    "requestId": 8,
+    "request": {
+      "kind": "arrange",
+      "title": null,
+      "text": "Move cards to top or bottom of library",
+      "cards": [
+        {
+          "id": 130,
+          "hidden": false,
+          "zone": "library",
+          "ownerId": 1,
+          "controllerId": 1,
+          "name": "Opt",
+          "manaCost": "{U}",
+          "typeLine": "Instant",
+          "text": "Scry 1. Draw a card.",
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "setCode": "DOM",
+          "imageKey": null,
+          "tapped": false,
+          "faceDown": false,
+          "sick": false,
+          "token": false,
+          "damage": 0,
+          "attachedToId": null,
+          "counters": {}
+        },
+        {
+          "id": 131,
+          "hidden": false,
+          "zone": "library",
+          "ownerId": 1,
+          "controllerId": 1,
+          "name": "Island",
+          "manaCost": null,
+          "typeLine": "Basic Land - Island",
+          "text": "",
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "setCode": "DOM",
+          "imageKey": null,
+          "tapped": false,
+          "faceDown": false,
+          "sick": false,
+          "token": false,
+          "damage": 0,
+          "attachedToId": null,
+          "counters": {}
+        }
+      ],
+      "toTop": true,
+      "toBottom": true
+    }
+  },
+  {
+    "type": "request",
     "requestId": 5,
     "request": {
       "kind": "distribute",

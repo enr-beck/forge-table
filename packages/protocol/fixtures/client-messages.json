@@ -162,6 +162,19 @@
   },
   {
     "type": "reply",
+    "requestId": 8,
+    "value": {
+      "kind": "arrangement",
+      "top": [
+        1
+      ],
+      "bottom": [
+        0
+      ]
+    }
+  },
+  {
+    "type": "reply",
     "requestId": 5,
     "value": {
       "kind": "amounts",

@@ -11,6 +11,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = RequestPayload.Choose.class, name = "choose"),
     @JsonSubTypes.Type(value = RequestPayload.Input.class, name = "input"),
     @JsonSubTypes.Type(value = RequestPayload.Order.class, name = "order"),
+    @JsonSubTypes.Type(value = RequestPayload.Arrange.class, name = "arrange"),
     @JsonSubTypes.Type(value = RequestPayload.Distribute.class, name = "distribute"),
     @JsonSubTypes.Type(value = RequestPayload.Sideboard.class, name = "sideboard"),
 })
@@ -28,6 +29,13 @@ public sealed interface RequestPayload {
             implements RequestPayload {}
 
     record Order(String title, String text, int min, int max, List<ChoiceOption> items) implements RequestPayload {}
+
+    /**
+     * Put cards back on the top or the bottom of the library (scry, phase 023). cards = only the ones the player
+     * looks at, in library order; toTop / toBottom = the places Forge allows, at least one.
+     */
+    record Arrange(String title, String text, List<CardState> cards, boolean toTop, boolean toBottom)
+            implements RequestPayload {}
 
     /**
      * Split total among targets. Only for combat damage (phase 017, otherwise null), one entry per target:

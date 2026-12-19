@@ -18,7 +18,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Search and format filter for long choice lists** (owner, 2026-12-19, seen with *Petrified Hamlet*): "choose a land card name" lists every land Forge knows, "any card name" (*Pithing Needle*) far more. (1) `ChooseDialog.tsx`: search field from about 15 options on, names starting with the text first, only the first 100 or so hits drawn, field and title stay in place while scrolling. (2) Checkbox "Only cards from Standard", on at first and can be switched off, because other names are allowed too. A room has no format, so the gateway takes the narrowest of `DeckFormats` in which the player's own deck is legal (never the opponent's: that would give away something about their deck) and sends which options belong to it (`GameFormat.getFilterRules`; additive field in `ChooseRequest`); this also drops the Alchemy versions ("A-Base Camp"). Alternative: the host sets a format for the room. (3) Names listed twice ("Academy Ruins") become one in `RequestMapper`; probably `CardDb.facesByName` also holds them under another name (not checked). Forge reads only the name from the answer (`PlayerControllerHuman.chooseSingleCardFace`).
 
 **B. Gateway & protocol**
-- [ ] **Scry lists the whole library** (phase 022, seen with *Opt*): the dialog has one entry per library card (53 instead of 1), the unseen ones without a name but with their ids in library order, which the client must not get. Cause: `PlayerControllerHuman.arrangeForScry` passes the whole library to `manipulateCardList`, and `RequestMapper` ignores its third argument, the cards that may be moved. Offer only those, with top and bottom as the two places, and extend `HiddenInfoTest`.
 - [ ] **Explicit "reply accepted" message** (phase 004): the reply lifecycle relies on `invalid_reply` arriving before the next request. Only if dialogs flicker.
 - [ ] **Stop `HostedMatch` on room removal** (phase 005): only needed if rooms are ever removed while a game is running.
 
@@ -56,3 +55,4 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - **Show the damage each blocker needs** (phase 014) → Phase 017: shown per creature, and the dialog starts with Forge's automatic split.
 - **Per-card auto-yield** (phase 008) → Phase 018.
 - **Pass until the stack is empty** (phase 008) → Phase 019.
+- **Scry lists the whole library** (phase 022) → Phase 023: only the looked-at cards, each to the top or the bottom.

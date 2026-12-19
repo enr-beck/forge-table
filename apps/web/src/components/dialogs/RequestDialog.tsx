@@ -7,6 +7,7 @@ import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { ChooseDialog } from "./ChooseDialog.tsx";
 import { InputDialog } from "./InputDialog.tsx";
 import { OrderDialog } from "./OrderDialog.tsx";
+import { ArrangeDialog } from "./ArrangeDialog.tsx";
 import { DistributeDialog } from "./DistributeDialog.tsx";
 import { SideboardDialog } from "./SideboardDialog.tsx";
 import { CardChoiceMenu, cardElement } from "./CardChoiceMenu.tsx";
@@ -61,6 +62,7 @@ export function RequestDialog({
         {request.kind === "choose" && <ChooseDialog key={requestId} request={request} {...common} />}
         {request.kind === "input" && <InputDialog key={requestId} request={request} {...common} />}
         {request.kind === "order" && <OrderDialog key={requestId} request={request} {...common} />}
+        {request.kind === "arrange" && <ArrangeDialog key={requestId} request={request} onReply={onReply} />}
         {request.kind === "distribute" && <DistributeDialog key={requestId} request={request} {...common} />}
         {request.kind === "sideboard" && <SideboardDialog key={requestId} request={request} {...common} />}
       </div>

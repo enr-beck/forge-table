@@ -338,6 +338,21 @@ export const serverMessages: readonly ServerMessage[] = [
   },
   {
     type: "request",
+    requestId: 8,
+    request: {
+      kind: "arrange",
+      title: null,
+      text: "Move cards to top or bottom of library",
+      cards: [
+        libraryCard,
+        { ...libraryCard, id: 131, name: "Island", manaCost: null, typeLine: "Basic Land - Island", text: "" },
+      ],
+      toTop: true,
+      toBottom: true,
+    },
+  },
+  {
+    type: "request",
     requestId: 5,
     request: {
       kind: "distribute",
@@ -697,6 +712,7 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "reply", requestId: 1, value: { kind: "confirm", yes: true } },
   { type: "reply", requestId: 2, value: { kind: "indices", indices: [0] } },
   { type: "reply", requestId: 3, value: { kind: "text", text: "2" } },
+  { type: "reply", requestId: 8, value: { kind: "arrangement", top: [1], bottom: [0] } },
   { type: "reply", requestId: 5, value: { kind: "amounts", amounts: [2, 2] } },
   { type: "reply", requestId: 6, value: { kind: "amounts", amounts: null } },
   { type: "ping" },

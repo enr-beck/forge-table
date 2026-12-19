@@ -10,6 +10,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ReplyValue.Confirm.class, name = "confirm"),
     @JsonSubTypes.Type(value = ReplyValue.Indices.class, name = "indices"),
     @JsonSubTypes.Type(value = ReplyValue.Text.class, name = "text"),
+    @JsonSubTypes.Type(value = ReplyValue.Arrangement.class, name = "arrangement"),
     @JsonSubTypes.Type(value = ReplyValue.Amounts.class, name = "amounts"),
 })
 public sealed interface ReplyValue {
@@ -20,6 +21,9 @@ public sealed interface ReplyValue {
 
     /** text null = cancel. */
     record Text(String text) implements ReplyValue {}
+
+    /** Indices into the request's cards, in library order: the first of top is drawn first. */
+    record Arrangement(List<Integer> top, List<Integer> bottom) implements ReplyValue {}
 
     /** amounts null = skip (only if the request allows it). */
     record Amounts(List<Integer> amounts) implements ReplyValue {}

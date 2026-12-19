@@ -460,6 +460,15 @@ final class TestClient implements WebSocket.Listener {
                     idx.add(i);
                 }
             }
+            case "arrange" -> {
+                // everything stays on top, in the same order (or goes to the bottom, if that is the only place)
+                value.put("kind", "arrangement");
+                ArrayNode top = value.putArray("top");
+                ArrayNode bottom = value.putArray("bottom");
+                for (int i = 0; i < request.path("cards").size(); i++) {
+                    (request.path("toTop").asBoolean() ? top : bottom).add(i);
+                }
+            }
             case "input" -> {
                 value.put("kind", "text");
                 JsonNode initial = request.path("initial");

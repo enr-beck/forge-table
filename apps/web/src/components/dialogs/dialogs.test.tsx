@@ -109,6 +109,72 @@ describe("order", () => {
   });
 });
 
+describe("arrange (scry)", () => {
+  const place = (name: string) => within(screen.getByRole("region", { name }));
+  const names = (name: string) =>
+    place(name)
+      .queryAllByRole("listitem")
+      .map((li) => li.querySelector(".option__label")?.firstChild?.textContent);
+
+  it("starts with every card on top and marks the one drawn first", () => {
+    const { requestId, request } = requestFixture("arrange");
+    const onSend = open(requestId, request);
+    expect(names("Top of the library")).toEqual(["Opt", "Island"]);
+    expect(names("Bottom of the library")).toEqual([]);
+    expect(screen.getByText("drawn first").closest("li")?.textContent).toContain("Opt");
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({
+      type: "reply",
+      requestId,
+      value: { kind: "arrangement", top: [0, 1], bottom: [] },
+    });
+  });
+
+  it("one card each way: the mark moves to the card that is drawn first now", () => {
+    const { requestId, request } = requestFixture("arrange");
+    const onSend = open(requestId, request);
+    fireEvent.click(screen.getAllByRole("button", { name: "To the bottom" })[0]!);
+    expect(names("Top of the library")).toEqual(["Island"]);
+    expect(names("Bottom of the library")).toEqual(["Opt"]);
+    expect(screen.getByText("drawn first").closest("li")?.textContent).toContain("Island");
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({
+      type: "reply",
+      requestId,
+      value: { kind: "arrangement", top: [1], bottom: [0] },
+    });
+  });
+
+  it("changes the order within a place, and cards can come back to the top", () => {
+    const { requestId, request } = requestFixture("arrange");
+    const onSend = open(requestId, request);
+    fireEvent.click(place("Top of the library").getAllByRole("button", { name: "Move down" })[0]!);
+    expect(names("Top of the library")).toEqual(["Island", "Opt"]);
+    fireEvent.click(place("Top of the library").getAllByRole("button", { name: "To the bottom" })[0]!);
+    fireEvent.click(place("Bottom of the library").getByRole("button", { name: "To the top" }));
+    expect(names("Top of the library")).toEqual(["Opt", "Island"]);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({
+      type: "reply",
+      requestId,
+      value: { kind: "arrangement", top: [0, 1], bottom: [] },
+    });
+  });
+
+  it("offers only the place Forge allows", () => {
+    const { requestId, request } = requestFixture("arrange");
+    const onSend = open(requestId, { ...request, toTop: false });
+    expect(screen.queryByRole("region", { name: "Top of the library" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "To the top" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({
+      type: "reply",
+      requestId,
+      value: { kind: "arrangement", top: [], bottom: [0, 1] },
+    });
+  });
+});
+
 describe("distribute", () => {
   it("shows the sum and sends one amount per target", () => {
     const { requestId, request } = requestFixture("distribute");

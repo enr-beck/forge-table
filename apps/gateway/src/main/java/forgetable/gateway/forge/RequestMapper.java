@@ -7,6 +7,7 @@ import forge.gamemodes.net.ProtocolMethod;
 import forge.gui.interfaces.IGuiGame;
 import forge.item.PaperCard;
 import forgetable.gateway.draft.DraftCards;
+import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ChoiceOption;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.RequestPayload;
@@ -156,11 +157,15 @@ final class RequestMapper {
             case manipulateCardList: {
                 // (String title, Iterable<CardView> cards, Iterable<CardView> manipulable,
                 //  boolean toTop, boolean toBottom, boolean toAnywhere)
-                List<Object> items = new ArrayList<>();
-                for (Object o : (Iterable<Object>) a[1]) {
-                    items.add(o);
+                // cards = the whole library, manipulable = the ones the player looks at. "Anywhere" is offered as
+                // top and bottom, too: the cards in between are unknown to the player (and no Forge call uses it).
+                boolean toTop = (Boolean) a[3] || (Boolean) a[5];
+                boolean toBottom = (Boolean) a[4] || (Boolean) a[5];
+                List<CardView> movable = projector.onlyVisible((Iterable<CardView>) a[2]);
+                if (movable.isEmpty() || (!toTop && !toBottom)) {
+                    return null; // nothing to move, see immediateAnswer
                 }
-                return order(null, text(a[0]), items.size(), items.size(), items, ordered -> ordered);
+                return arrange(text(a[0]), list((Iterable<CardView>) a[1]), movable, toTop, toBottom);
             }
             case assignCombatDamage: {
                 // (CardView attacker, List<CardView> blockers, int damage, GameEntityView defender,
@@ -234,18 +239,20 @@ final class RequestMapper {
         }
     }
 
-    /** Answer for blocking methods that need no question to the player. */
     /**
      * Answer for a blocking call that needs no question. getAbilityToPlay with a single ability
      * returns it, as Forge's desktop GUI does (CMatchUI.getAbilityToPlay without a mouse event):
      * Forge asks this for every click and again for every spell cast (alternative costs), so asking
-     * would mean two needless dialogs per spell.
+     * would mean two needless dialogs per spell. manipulateCardList without a card to move: all stay in place.
      */
     @SuppressWarnings("unchecked")
     static Object immediateAnswer(ProtocolMethod method, Object[] a) {
         if (method == ProtocolMethod.getAbilityToPlay) {
             List<Object> abilities = (List<Object>) a[1];
             return abilities.isEmpty() ? null : abilities.get(0);
+        }
+        if (method == ProtocolMethod.manipulateCardList) {
+            return list((Iterable<Object>) a[1]);
         }
         return null;
     }
@@ -314,6 +321,56 @@ final class RequestMapper {
                     return result.apply(ordered);
                 },
                 null);
+    }
+
+    /**
+     * Scry: only the cards in {@code movable} go to the browser, never the rest of the library or its size.
+     * Forge wants the whole library back and reads the movable cards at its start as "top" and those at its
+     * end as "bottom" (PlayerControllerHuman.arrangeForMove). Without an answer the library stays as it is;
+     * null would crash Forge.
+     */
+    private Prepared arrange(
+            String text, List<CardView> library, List<CardView> movable, boolean toTop, boolean toBottom) {
+        List<CardState> cards = new ArrayList<>();
+        for (CardView c : movable) {
+            cards.add(projector.card(c));
+        }
+        return new Prepared(
+                new RequestPayload.Arrange(null, text, cards, toTop, toBottom),
+                reply -> {
+                    ReplyValue.Arrangement places = as(reply, ReplyValue.Arrangement.class);
+                    return arranged(library, movable, places, toTop, toBottom);
+                },
+                library);
+    }
+
+    /** The whole list for Forge: cards for the top, then the untouched ones, then the cards for the bottom. */
+    static <T> List<T> arranged(
+            List<T> all, List<T> movable, ReplyValue.Arrangement places, boolean toTop, boolean toBottom) {
+        if (places.top() == null || places.bottom() == null) {
+            throw new IllegalArgumentException("Both places are needed, top and bottom");
+        }
+        if ((!toTop && !places.top().isEmpty())
+                || (!toBottom && !places.bottom().isEmpty())) {
+            throw new IllegalArgumentException("Cards may not go to this place");
+        }
+        List<Integer> both = new ArrayList<>(places.top());
+        both.addAll(places.bottom());
+        indices(new ReplyValue.Indices(both), movable.size(), movable.size(), movable.size());
+
+        List<T> result = new ArrayList<>();
+        for (int i : places.top()) {
+            result.add(movable.get(i));
+        }
+        for (T card : all) {
+            if (!movable.contains(card)) {
+                result.add(card);
+            }
+        }
+        for (int i : places.bottom()) {
+            result.add(movable.get(i));
+        }
+        return result;
     }
 
     /**
@@ -393,6 +450,12 @@ final class RequestMapper {
                     + (reply == null ? "null" : reply.getClass().getSimpleName().toLowerCase()));
         }
         return type.cast(reply);
+    }
+
+    private static <T> List<T> list(Iterable<T> items) {
+        List<T> out = new ArrayList<>();
+        items.forEach(out::add);
+        return out;
     }
 
     private static String text(Object o) {

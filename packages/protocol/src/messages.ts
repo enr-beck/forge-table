@@ -200,6 +200,20 @@ export interface OrderRequest {
   readonly items: readonly ChoiceOption[];
 }
 
+/**
+ * Put cards back on the top or the bottom of the library (scry, phase 023). `cards` = only the cards the player
+ * looks at, in library order (first = the next draw). `toTop` / `toBottom`: the places Forge allows, at least one.
+ * Reply: `{ kind: "arrangement" }` with every card in exactly one of the two places.
+ */
+export interface ArrangeRequest {
+  readonly kind: "arrange";
+  readonly title: string | null;
+  readonly text: string;
+  readonly cards: readonly CardState[];
+  readonly toTop: boolean;
+  readonly toBottom: boolean;
+}
+
 /** Split `total` among targets (e.g. combat damage). Reply: `{ kind: "amounts" }`, one number per target. */
 export interface DistributeRequest {
   readonly kind: "distribute";
@@ -229,16 +243,18 @@ export interface SideboardRequest {
 }
 
 export type RequestPayload =
-  ConfirmRequest | ChooseRequest | InputRequest | OrderRequest | DistributeRequest | SideboardRequest;
-export const REQUEST_KINDS = ["confirm", "choose", "input", "order", "distribute", "sideboard"] as const;
+  ConfirmRequest | ChooseRequest | InputRequest | OrderRequest | ArrangeRequest | DistributeRequest | SideboardRequest;
+export const REQUEST_KINDS = ["confirm", "choose", "input", "order", "arrange", "distribute", "sideboard"] as const;
 
 export type ReplyValue =
   | { readonly kind: "confirm"; readonly yes: boolean }
   | { readonly kind: "indices"; readonly indices: readonly number[] }
   | { readonly kind: "text"; readonly text: string | null }
+  /** Indices into `cards`, in library order: `top[0]` is drawn first, the last of `bottom` is the very last card. */
+  | { readonly kind: "arrangement"; readonly top: readonly number[]; readonly bottom: readonly number[] }
   /** `amounts: null` = skip (only if the request allows it). */
   | { readonly kind: "amounts"; readonly amounts: readonly number[] | null };
-export const REPLY_KINDS = ["confirm", "indices", "text", "amounts"] as const;
+export const REPLY_KINDS = ["confirm", "indices", "text", "arrangement", "amounts"] as const;
 
 // ---------------------------------------------------------------- rooms
 

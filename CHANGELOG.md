@@ -26,11 +26,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The table has no side bar any more and uses the full width: phases and their stops in the middle between the two halves, phase and active player in the header, Forge's prompt and buttons at the bottom right, the stack at the edge only while something is on it, *Concede* in the header
 - The name badge of the player with priority is marked
 - Setting *Side bar* is now *Stack*: the edge the stack is shown at
-- Protocol version 23 (new: `hasPriority` per player, `priority` in `prompt`, `shownCards` in `selection`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`, `aiLevel` in `createRoom`)
+- Protocol version 23 (new: `hasPriority` per player, `priority` in `prompt`, `shownCards` in `selection`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `arrange` request with `arrangement` reply, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`, `aiLevel` in `createRoom`)
 - Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- Scry: the dialog lists only the cards you look at, each goes to the top or the bottom of the library; before, it listed the whole library, and the unseen cards' internal numbers gave away its order
 - Choosing cards from your library (e.g. *Sleight of Hand*, or searching for a land): the cards are now shown in the middle of the table and can be clicked; before, the game was stuck
 
 ## [0.1.0] - 2026-12-19

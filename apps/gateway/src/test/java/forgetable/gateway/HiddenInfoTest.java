@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import forge.game.card.Card;
+import forge.game.zone.ZoneType;
+import forgetable.gateway.server.ForgeAccess;
 import forgetable.gateway.server.GatewayServer;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -196,6 +199,74 @@ class HiddenInfoTest {
             JsonNode last =
                     alex.ofType("selection").get(alex.ofType("selection").size() - 1);
             assertTrue(last.path("shownCards").isEmpty(), "still shown after the choice: " + last);
+        } finally {
+            alex.close();
+            sam.close();
+            server.stop();
+        }
+    }
+
+    /**
+     * Phase 023: a scry asks only about the cards the player looks at; no id of another library card, and nothing
+     * about the question reaches the opponent, before and after the answer.
+     */
+    @Test
+    void aScryShowsOnlyTheLookedAtCardsAndOnlyToItsPlayer() throws Exception {
+        Duration wait = Duration.ofSeconds(60);
+        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
+        int port = server.start("127.0.0.1", 0);
+        TestClient alex = TestClient.connect(port);
+        TestClient sam = TestClient.connect(port);
+        try {
+            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
+            JsonNode joined = alex.await("joined", m -> true, wait);
+            sam.msg("type", "joinRoom", "code", joined.path("roomCode").asText(), "playerName", "Sam");
+            sam.await("joined", m -> true, wait);
+            for (TestClient c : List.of(alex, sam)) {
+                String deck = c == alex ? "30 Island\n30 Preordain\n" : "60 Mountain\n";
+                c.msg("type", "setDeck", "deck", deck);
+                c.await("deckResult", m -> m.path("ok").asBoolean(), wait);
+                c.autoPlay = true;
+            }
+            alex.playCards = true;
+            alex.holdAtRequest = "arrange";
+            alex.msg("type", "setReady", "ready", true);
+            sam.msg("type", "setReady", "ready", true);
+
+            JsonNode question = ScryTest.question(alex);
+            List<Integer> library = new ArrayList<>();
+            for (Card c : ForgeAccess.human(server, joined.path("token").asText())
+                    .getPlayer()
+                    .getCardsIn(ZoneType.Library)) {
+                library.add(c.getId());
+            }
+            List<Integer> looked =
+                    LibraryChoiceTest.ids(question.path("request").path("cards"));
+            assertEquals(library.subList(0, 2), looked, "the top two cards: " + question);
+            Thread.sleep(300); // time for a message that must not come
+            assertNothingAbout(library, sam);
+            // Alex: the two cards are in the question and nowhere else, the rest of the library nowhere at all.
+            synchronized (alex.received) {
+                for (JsonNode m : alex.received) {
+                    assertNoCardId(m, m == question ? library.subList(2, library.size()) : library, m);
+                }
+            }
+
+            ScryTest.answer(alex, "[1]", "[0]");
+            ScryTest.awaitInHand(alex, looked.get(1));
+            Thread.sleep(300);
+            assertNothingAbout(library, sam);
+            assertEquals(
+                    List.of(),
+                    sam.ofType("request").stream()
+                            .filter(m -> "arrange"
+                                    .equals(m.path("request").path("kind").asText()))
+                            .toList());
+            for (TestClient c : List.of(alex, sam)) {
+                for (JsonNode m : c.ofType("state")) {
+                    assertFilteredFor(m.path("state"));
+                }
+            }
         } finally {
             alex.close();
             sam.close();
