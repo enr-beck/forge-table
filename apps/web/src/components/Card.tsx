@@ -132,11 +132,15 @@ export function Card({
           {faceDownBack && <span className="badge badge--tapped">{t("card.faceDown")}</span>}
           {combatRole && <span className={`badge badge--${combatRole}`}>{t(`card.${combatRole}`)}</span>}
           {card.tapped && <span className="badge badge--tapped">{t("card.tapped")}</span>}
-          {card.sick && <span className="badge badge--sick" title={t("card.sick")}>{t("card.sick")}</span>}
+          {card.sick && (
+            <span className="badge badge--sick" title={t("card.sick")}>
+              {t("card.sick")}
+            </span>
+          )}
           {card.damage > 0 && <span className="badge badge--damage">{t("card.damage", { n: card.damage })}</span>}
           {counters.map(([name, n]) => (
             <span key={name} className="badge badge--counter">
-              {name} ×{n}
+              {t.optional(`counter.${name.toLowerCase()}`, name)} ×{n}
             </span>
           ))}
         </div>

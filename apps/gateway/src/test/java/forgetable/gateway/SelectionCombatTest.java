@@ -4,16 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
-import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * Phase 007: selection, combat and stack targets in the recorded vs-AI games. In the passive game
@@ -29,7 +27,8 @@ class SelectionCombatTest {
         dump(t, "vs-ai-transcript.jsonl");
         List<JsonNode> selections = t.ofType("selection");
         assertFalse(selections.isEmpty(), "no selection received");
-        assertTrue(selections.stream().anyMatch(s -> s.path("actionableIds").size() > 0),
+        assertTrue(
+                selections.stream().anyMatch(s -> s.path("actionableIds").size() > 0),
                 "Forge never reported a playable card (are the highlight preferences on?)");
     }
 
@@ -47,8 +46,11 @@ class SelectionCombatTest {
                 assertTrue(a.path("blockerIds").isArray(), "blockerIds missing: " + a);
             }
         }
-        assertTrue(combats.stream().flatMap(c -> stream(c.path("attackers")))
-                        .anyMatch(a -> "player".equals(a.path("defender").path("kind").asText())),
+        assertTrue(
+                combats.stream()
+                        .flatMap(c -> stream(c.path("attackers")))
+                        .anyMatch(a ->
+                                "player".equals(a.path("defender").path("kind").asText())),
                 "no attacker with a player as defender");
     }
 
@@ -57,7 +59,9 @@ class SelectionCombatTest {
         GameHarness.Transcript t = GameHarness.playVsAiActive();
         dump(t, "vs-ai-active-transcript.jsonl");
         assertTrue(t.finished(), "active game did not end in time; last: " + tail(t.received()));
-        assertTrue(t.ofType("selection").stream().anyMatch(s -> s.path("autoTapIds").size() > 0),
+        assertTrue(
+                t.ofType("selection").stream()
+                        .anyMatch(s -> s.path("autoTapIds").size() > 0),
                 "no selection with an auto-tap preview (mana payment)");
     }
 
@@ -68,20 +72,30 @@ class SelectionCombatTest {
             int you = state.path("youId").asInt();
             return state.path("activePlayerId").asInt() == you
                     && stream(state.path("combat").path("attackers"))
-                            .anyMatch(a -> "player".equals(a.path("defender").path("kind").asText())
+                            .anyMatch(a -> "player"
+                                            .equals(a.path("defender")
+                                                    .path("kind")
+                                                    .asText())
                                     && a.path("defender").path("id").asInt() != you);
         });
         assertTrue(ownAttack, "the bot's attack never showed up as combat");
         // Forge's InputAttack: possible attackers as actionable, the defender being attacked as chosen.
-        assertTrue(t.ofType("selection").stream().anyMatch(s -> s.path("actionableIds").size() > 0
-                        && stream(s.path("chosen")).anyMatch(c -> "player".equals(c.path("kind").asText()))),
+        assertTrue(
+                t.ofType("selection").stream()
+                        .anyMatch(s -> s.path("actionableIds").size() > 0
+                                && stream(s.path("chosen"))
+                                        .anyMatch(c ->
+                                                "player".equals(c.path("kind").asText()))),
                 "no declare-attackers selection (actionable attackers, defender chosen)");
     }
 
     @Test
     void unknownStackItemIsRefused() throws Exception {
         GameHarness.Transcript t = GameHarness.playVsAiActive();
-        assertTrue(t.ofType("error").stream().anyMatch(e -> "unknown_stack_item".equals(e.path("code").asText())),
+        assertTrue(
+                t.ofType("error").stream()
+                        .anyMatch(
+                                e -> "unknown_stack_item".equals(e.path("code").asText())),
                 "selectStackItem with an unknown id was not refused");
     }
 
@@ -111,7 +125,8 @@ class SelectionCombatTest {
     private static void assertLoyaltyOnlyForPlaneswalkers(JsonNode node) {
         if (node.isObject()) {
             if (node.has("zone") && node.has("loyalty") && !node.path("loyalty").isNull()) {
-                assertTrue(node.path("type").asText().contains("Planeswalker"), "loyalty on a non-planeswalker: " + node);
+                assertTrue(
+                        node.path("type").asText().contains("Planeswalker"), "loyalty on a non-planeswalker: " + node);
             }
             node.elements().forEachRemaining(SelectionCombatTest::assertLoyaltyOnlyForPlaneswalkers);
         } else if (node.isArray()) {
@@ -176,7 +191,8 @@ class SelectionCombatTest {
             }
         }
         for (JsonNode id : selection.path("autoTapIds")) {
-            assertTrue(stream(selection.path("actionableIds")).anyMatch(a -> a.asInt() == id.asInt()),
+            assertTrue(
+                    stream(selection.path("actionableIds")).anyMatch(a -> a.asInt() == id.asInt()),
                     "autoTapIds must be part of actionableIds: " + selection);
         }
     }
@@ -227,7 +243,8 @@ class SelectionCombatTest {
     }
 
     private static String tail(List<JsonNode> received) {
-        return received.subList(Math.max(0, received.size() - 5), received.size()).toString();
+        return received.subList(Math.max(0, received.size() - 5), received.size())
+                .toString();
     }
 
     private static java.util.stream.Stream<JsonNode> stream(JsonNode array) {

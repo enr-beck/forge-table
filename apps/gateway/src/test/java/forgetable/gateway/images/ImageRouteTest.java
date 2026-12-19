@@ -4,20 +4,18 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import forgetable.gateway.server.GatewayServer;
+import forgetable.gateway.server.GatewaySettings;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.util.List;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import forgetable.gateway.server.GatewayServer;
-import forgetable.gateway.server.GatewaySettings;
 
 /** GET /img/{id} on a real gateway (local port, fake downloader: no Scryfall). */
 class ImageRouteTest {
@@ -30,12 +28,13 @@ class ImageRouteTest {
     private GatewayServer server;
     private int port;
     private final ImageCacheTest.FakeDownloader fake = new ImageCacheTest.FakeDownloader();
-    private final ImageRegistry registry = new ImageRegistry(k -> k.equals(KEY) ? "https://api.scryfall.com/cards/m10/189/en" : null);
+    private final ImageRegistry registry =
+            new ImageRegistry(k -> k.equals(KEY) ? "https://api.scryfall.com/cards/m10/189/en" : null);
 
     @BeforeEach
     void start() {
-        GatewaySettings settings = new GatewaySettings(List.of(), 65536, 20, 40, 45, 900, 120, 20, 1800, 300,
-                Path.of("no-deck.txt"), Path.of("no-web-dir"));
+        GatewaySettings settings = new GatewaySettings(
+                List.of(), 65536, 20, 40, 45, 900, 120, 20, 1800, 300, Path.of("no-deck.txt"), Path.of("no-web-dir"));
         ImageCache cache = new ImageCache(dir, registry, new MinIntervalLimiter(0), fake, 60_000);
         server = new GatewayServer(settings, new CardImages(registry, cache));
         port = server.start("127.0.0.1", 0);
@@ -48,7 +47,9 @@ class ImageRouteTest {
 
     private HttpResponse<byte[]> get(String path) throws Exception {
         HttpClient client = HttpClient.newHttpClient();
-        return client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).build(),
+        return client.send(
+                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                        .build(),
                 HttpResponse.BodyHandlers.ofByteArray());
     }
 
@@ -64,8 +65,9 @@ class ImageRouteTest {
 
     @Test
     void unknownOrMaliciousIdsAreRefused() throws Exception {
-        for (String path : new String[] {"/img/" + ImageRegistry.idOf("c:Other|M10|1"), "/img/nothex",
-                "/img/https:%2F%2Fexample.org%2Fx.jpg"}) {
+        for (String path : new String[] {
+            "/img/" + ImageRegistry.idOf("c:Other|M10|1"), "/img/nothex", "/img/https:%2F%2Fexample.org%2Fx.jpg"
+        }) {
             assertEquals(404, get(path).statusCode(), path);
         }
         // Encoded slashes: Jetty already refuses these as ambiguous (400) before our handler runs.

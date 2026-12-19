@@ -1,13 +1,6 @@
 package forgetable.gateway;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Duration;
-import java.util.List;
-
 import com.fasterxml.jackson.databind.JsonNode;
-
 import forge.util.MyRandom;
 import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.forge.GameSeed;
@@ -19,6 +12,11 @@ import forgetable.gateway.images.MinIntervalLimiter;
 import forgetable.gateway.images.ScryfallUrls;
 import forgetable.gateway.server.GatewayServer;
 import forgetable.gateway.server.GatewaySettings;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
 
 /**
  * Shared test setup: Forge, a gateway on a free port, decks, and ONE complete game of a passive
@@ -34,17 +32,28 @@ final class GameHarness {
     record Transcript(List<JsonNode> received, boolean finished) {
 
         List<JsonNode> ofType(String type) {
-            return received.stream().filter(n -> type.equals(n.path("type").asText())).toList();
+            return received.stream()
+                    .filter(n -> type.equals(n.path("type").asText()))
+                    .toList();
         }
     }
 
-    private GameHarness() {
-    }
+    private GameHarness() {}
 
     /** Settings for tests: same as production defaults, but with the given reconnect grace period. */
     static GatewaySettings settings(int graceSeconds) {
-        return new GatewaySettings(List.of(TestClient.ORIGIN), 65536, 200, 400, 45, 900, graceSeconds,
-                20, 1800, 300, Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+        return new GatewaySettings(
+                List.of(TestClient.ORIGIN),
+                65536,
+                200,
+                400,
+                45,
+                900,
+                graceSeconds,
+                20,
+                1800,
+                300,
+                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
                 Path.of("no-web-dir"));
     }
 
@@ -62,8 +71,8 @@ final class GameHarness {
         ImageDownloader offline = url -> {
             throw new IOException("no network in tests: " + url);
         };
-        ImageCache cache = new ImageCache(Path.of("target", "test-image-cache"), IMAGES, new MinIntervalLimiter(0),
-                offline, 60_000);
+        ImageCache cache = new ImageCache(
+                Path.of("target", "test-image-cache"), IMAGES, new MinIntervalLimiter(0), offline, 60_000);
         return new GatewayServer(settings, new CardImages(IMAGES, cache));
     }
 

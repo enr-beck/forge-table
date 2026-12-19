@@ -90,7 +90,10 @@ function startMatch(socket: FakeSocket) {
     type: "room",
     code: "P4HN8R",
     phase: "playing",
-    seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "AI 1", { kind: "ai", ready: true, deckOk: true })],
+    seats: [
+      seat(0, "Enrico", { ready: true, deckOk: true }),
+      seat(1, "AI 1", { kind: "ai", ready: true, deckOk: true }),
+    ],
   });
   socket.receive(fixture("state"));
 }
@@ -107,13 +110,18 @@ describe("App", () => {
 
   it("vs AI: createRoom, then the deck, then ready – and the token is kept for this tab", () => {
     const { current } = setup();
-    const play = screen.getByRole("button", { name: "Gegen KI spielen" }) as HTMLButtonElement;
+    const play = screen.getByRole<HTMLButtonElement>("button", { name: "Gegen KI spielen" });
     expect(play.disabled).toBe(true);
     current().open();
     fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Enrico" } });
-    expect((screen.getByLabelText("Dein Deck (Textliste)") as HTMLTextAreaElement).value).toContain("4 Goblin Guide");
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Dein Deck (Textliste)").value).toContain("4 Goblin Guide");
     fireEvent.click(play);
-    expect(current().last("createRoom")).toEqual({ type: "createRoom", playerName: "Enrico", opponent: "ai", aiDeck: null });
+    expect(current().last("createRoom")).toEqual({
+      type: "createRoom",
+      playerName: "Enrico",
+      opponent: "ai",
+      aiDeck: null,
+    });
     expect(screen.getByText("Partie wird gestartet …")).toBeDefined();
 
     current().receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
@@ -162,7 +170,7 @@ describe("App", () => {
 
     expect(screen.getByLabelText("Einladungscode").textContent).toBe("K7QX2M");
     expect(screen.getByText("Freier Platz – wartet auf einen Freund …")).toBeDefined();
-    const ready = screen.getByRole("button", { name: "Bereit" }) as HTMLButtonElement;
+    const ready = screen.getByRole<HTMLButtonElement>("button", { name: "Bereit" });
     expect(ready.disabled).toBe(true);
     expect(current().last("setReady")).toBeUndefined(); // no auto-ready with friends
 
@@ -184,7 +192,7 @@ describe("App", () => {
   it("join with a code: upper case, six characters", () => {
     const { current } = setup();
     current().open();
-    const join = screen.getByRole("button", { name: "Beitreten" }) as HTMLButtonElement;
+    const join = screen.getByRole<HTMLButtonElement>("button", { name: "Beitreten" });
     expect(join.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Einladungscode"), { target: { value: "k7qx2m" } });
     fireEvent.click(join);
@@ -241,7 +249,10 @@ describe("App", () => {
       type: "room",
       code: "P4HN8R",
       phase: "playing",
-      seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "Sam", { ready: true, deckOk: true, connected: false })],
+      seats: [
+        seat(0, "Enrico", { ready: true, deckOk: true }),
+        seat(1, "Sam", { ready: true, deckOk: true, connected: false }),
+      ],
     });
     expect(screen.getByText("Sam hat die Verbindung verloren. Die Partie wartet kurz auf die Rückkehr.")).toBeDefined();
   });
@@ -300,7 +311,6 @@ describe("App", () => {
     expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
     expect(screen.getByText("Draft-Lobby")).toBeDefined();
     expect(sessionStorage.getItem(DRAFT_TOKEN_KEY)).toBe("draft-tok");
-
   });
 
   it("a stored draft token is resumed after loading the page; leaving forgets it", () => {

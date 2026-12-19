@@ -7,17 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import forgetable.gateway.Config;
+import forgetable.gateway.forge.ForgeBootstrap;
+import forgetable.gateway.protocol.ServerMessage;
 import java.nio.file.Path;
 import java.util.List;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
-
-import forgetable.gateway.Config;
-import forgetable.gateway.forge.ForgeBootstrap;
-import forgetable.gateway.protocol.ServerMessage;
 
 /** Rooms in the lobby, without a running game: codes, tokens, seats, limits, decks, cleanup. */
 class RoomRegistryTest {
@@ -32,8 +30,19 @@ class RoomRegistryTest {
     }
 
     private RoomRegistry registry(int maxRooms) {
-        registry = new RoomRegistry(new GatewaySettings(List.of(), 65536, 20, 40, 45, 900, 120, maxRooms, 1800, 300,
-                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(), Path.of("no-web-dir")));
+        registry = new RoomRegistry(new GatewaySettings(
+                List.of(),
+                65536,
+                20,
+                40,
+                45,
+                900,
+                120,
+                maxRooms,
+                1800,
+                300,
+                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                Path.of("no-web-dir")));
         return registry;
     }
 

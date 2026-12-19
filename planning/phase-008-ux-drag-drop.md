@@ -63,10 +63,9 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 - 2026-12-19: **Hand cards grow under the pointer** (owner; web only): setting *Enlarge hand cards* in percent (`game/handZoom.ts`, default 50). CSS only: neighbours move aside by half the growth and the cards right of it are stacked the other way round, so no card is skipped when the pointer moves along an overlapping hand; `Hand` keeps room for the growth. Not enlarged while dragging (it would cover the drop targets).
 - 2026-12-19: **Main phase 2 ends by itself without a card click** (owner). Forge asked in main phase 2 although nothing could be played, because `useAutoPass` wanted a card click in that same phase. Now main phase 2 only needs any action of yours since that turn's upkeep (ending main phase 1 counts); main phase 1 still needs a card click in it, so the draw is always seen. Web only, no protocol change. Tests: `useAutoPass.test.tsx`.
 - 2026-12-19: **Two shuffle-dependent tests fixed.** `AutoPayTest` (seed 631278847) and `BlockTest` (seed 868175479, red in CI) ended in a `STALL` because the game was over before the awaited prompt came. Now the AI in `AutoPayTest` has a deck of lands only, and the defender in `BlockTest` never attacks (`TestClient.attacks`) and both play one-mana creatures. Not a gateway problem.
+- 2026-12-19: **Phase closed** (in phase 013). All work packages are done; what was still open moved on, see below.
 
 ## Open items
-- `SelectionCombatTest.activeBotAttacks` depends on the shuffle: seed 617537993 fails before and after the auto-pay change (the bot never attacks in that game).
-- Gateway tests hung once in CI (run 50390860769, PR #2, cancelled after 5 min, no test output): cause unknown; if it happens again, read the `gateway-tests` artifact.
-- *Pass until the stack is empty* (`YieldUpdate.StackYield`) and per-card auto-yield: not built; add only if missed in play.
-- First upkeep of the game can still stop: the stops arrive with the first state, Forge may already sit in that phase.
-- After this phase: manual game through the tunnel with friends (moved from phase 007).
+None here any more:
+- `SelectionCombatTest.activeBotAttacks` failing with seed 617537993, `AutoPayTest` with seed 631278847 and the gateway tests that hung once in CI (run 50390860769) → phase 013.
+- *Pass until the stack is empty* and per-card auto-yield, the first upkeep that can still stop, the manual game through the tunnel → [backlog.md](backlog.md).

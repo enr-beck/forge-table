@@ -37,15 +37,22 @@ class AutoPayTest {
             bot.playCards = true;
             bot.msg("type", "setReady", "ready", true);
 
-            JsonNode echo = bot.await("prompt", m -> isPayment(m) && m.path("text").asText().toLowerCase().contains("echo"),
+            JsonNode echo = bot.await(
+                    "prompt",
+                    m -> isPayment(m) && m.path("text").asText().toLowerCase().contains("echo"),
                     Duration.ofSeconds(60));
-            JsonNode cast = bot.await("prompt", m -> isPayment(m) && !m.path("text").asText().toLowerCase().contains("echo"),
+            JsonNode cast = bot.await(
+                    "prompt",
+                    m -> isPayment(m) && !m.path("text").asText().toLowerCase().contains("echo"),
                     Duration.ofSeconds(1));
 
             assertTrue(autoPayBefore(bot, cast), "casting: " + cast);
             assertEquals(false, autoPayBefore(bot, echo), "echo: " + echo);
             for (JsonNode b : bot.ofType("buttons")) {
-                assertTrue(!b.path("autoPay").asBoolean() || "Auto".equals(b.path("okLabel").asText()), "not a payment: " + b);
+                assertTrue(
+                        !b.path("autoPay").asBoolean()
+                                || "Auto".equals(b.path("okLabel").asText()),
+                        "not a payment: " + b);
             }
         } finally {
             bot.close();

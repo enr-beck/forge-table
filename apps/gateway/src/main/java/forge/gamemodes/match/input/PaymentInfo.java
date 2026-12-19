@@ -9,8 +9,7 @@ package forge.gamemodes.match.input;
  */
 public final class PaymentInfo {
 
-    private PaymentInfo() {
-    }
+    private PaymentInfo() {}
 
     /**
      * True if the prompt asks for the mana of a spell or ability the player is casting or activating, and
@@ -22,7 +21,9 @@ public final class PaymentInfo {
      * </ul>
      */
     public static boolean isOwnManaCost(Input input) {
-        return input instanceof InputPayMana pay && !pay.effect
-                && pay.manaCost != null && !pay.manaCost.containsPhyrexianMana();
+        return input instanceof InputPayMana pay
+                && !pay.effect
+                && pay.manaCost != null
+                && !pay.manaCost.containsPhyrexianMana();
     }
 }

@@ -5,14 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
-import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * Hidden information must never reach the client. Checked on every state message of a real game:
@@ -21,8 +19,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 @ExtendWith(TestSeed.class)
 class HiddenInfoTest {
 
-    private static final String[] DETAIL_FIELDS = {"name", "manaCost", "typeLine", "text", "power", "toughness",
-            "loyalty", "setCode", "imageKey", "attachedToId"};
+    private static final String[] DETAIL_FIELDS = {
+        "name", "manaCost", "typeLine", "text", "power", "toughness", "loyalty", "setCode", "imageKey", "attachedToId"
+    };
 
     @Test
     void everyStateIsFilteredForThePlayer() throws Exception {
@@ -89,7 +88,8 @@ class HiddenInfoTest {
         for (JsonNode player : state.path("players")) {
             for (String zone : new String[] {"hand", "battlefield", "graveyard", "exile", "command"}) {
                 for (JsonNode card : player.path(zone)) {
-                    if (card.path("ownerId").asInt() == playerId && !card.path("hidden").asBoolean()) {
+                    if (card.path("ownerId").asInt() == playerId
+                            && !card.path("hidden").asBoolean()) {
                         return true;
                     }
                 }

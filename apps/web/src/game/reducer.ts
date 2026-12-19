@@ -391,13 +391,16 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
           draft: state.draft,
         };
       }
-      return addNotice({ ...state, entering: false, draftEntering: false }, {
-        level: "error",
-        source: "gateway",
-        title: null,
-        text: message.text,
-        code: message.code,
-      });
+      return addNotice(
+        { ...state, entering: false, draftEntering: false },
+        {
+          level: "error",
+          source: "gateway",
+          title: null,
+          text: message.text,
+          code: message.code,
+        },
+      );
     }
     case "pong":
       return state;

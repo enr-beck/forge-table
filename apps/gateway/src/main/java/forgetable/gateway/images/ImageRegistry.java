@@ -28,6 +28,7 @@ public final class ImageRegistry {
     private final Function<String, String> resolver;
     /** Forge key -> id; Optional.empty() = Forge knows no Scryfall image for this key (asked once). */
     private final Map<String, Optional<String>> idsByForgeKey = new ConcurrentHashMap<>();
+
     private final Map<String, String> urlsById = new ConcurrentHashMap<>();
 
     /**

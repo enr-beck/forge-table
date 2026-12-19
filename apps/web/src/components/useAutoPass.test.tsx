@@ -18,7 +18,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const canRespond: ButtonsState = { okLabel: "OK", cancelLabel: "Undo", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false, question: false };
+const canRespond: ButtonsState = {
+  okLabel: "OK",
+  cancelLabel: "Undo",
+  okEnabled: true,
+  cancelEnabled: true,
+  focusOk: true,
+  autoPay: false,
+  autoPass: false,
+  autoEndMain: false,
+  question: false,
+};
 const cannotRespond: ButtonsState = { ...canRespond, autoPass: true };
 
 const nothingToPlay: ButtonsState = { ...canRespond, autoEndMain: true };
@@ -38,7 +48,10 @@ function setup(settings: Partial<AutoSettings> = {}) {
   };
   return { onAction, show, setPhase };
 }
-const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const wait = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 
 describe("auto-pass when you cannot respond", () => {
   it("on (default): passes after the delay, also for the next item on the stack", () => {

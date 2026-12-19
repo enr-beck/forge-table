@@ -21,16 +21,15 @@ public final class ScryfallUrls {
 
     /** Image key suffix -> the "face" argument Forge's URL builder expects. */
     private static final String[][] FACES = {
-            {ImageKeys.BACKFACE_POSTFIX, "back"},
-            {ImageKeys.SPECFACE_W, "white"},
-            {ImageKeys.SPECFACE_U, "blue"},
-            {ImageKeys.SPECFACE_B, "black"},
-            {ImageKeys.SPECFACE_R, "red"},
-            {ImageKeys.SPECFACE_G, "green"},
+        {ImageKeys.BACKFACE_POSTFIX, "back"},
+        {ImageKeys.SPECFACE_W, "white"},
+        {ImageKeys.SPECFACE_U, "blue"},
+        {ImageKeys.SPECFACE_B, "black"},
+        {ImageKeys.SPECFACE_R, "red"},
+        {ImageKeys.SPECFACE_G, "green"},
     };
 
-    private ScryfallUrls() {
-    }
+    private ScryfallUrls() {}
 
     /** The Scryfall URL for a Forge image key ("c:…" card or "t:…" token), or null if there is none. */
     public static String forForgeKey(String key) {
@@ -57,7 +56,8 @@ public final class ScryfallUrls {
             }
         }
         PaperCard card = ImageUtil.getPaperCardFromImageKey(base);
-        if (card == null || card.getRules().isCustom()
+        if (card == null
+                || card.getRules().isCustom()
                 || IPaperCard.NO_COLLECTOR_NUMBER.equals(card.getCollectorNumber())) {
             return null;
         }
@@ -65,8 +65,9 @@ public final class ScryfallUrls {
         if (edition == null || edition.getScryfallCode().isBlank()) {
             return null;
         }
-        return ForgeConstants.URL_PIC_SCRYFALL_DOWNLOAD + ImageUtil.getScryfallDownloadUrl(
-                card, face, edition.getScryfallCode(), edition.getCardsLangCode(), false);
+        return ForgeConstants.URL_PIC_SCRYFALL_DOWNLOAD
+                + ImageUtil.getScryfallDownloadUrl(
+                        card, face, edition.getScryfallCode(), edition.getCardsLangCode(), false);
     }
 
     private static String token(String key) {
@@ -83,7 +84,9 @@ public final class ScryfallUrls {
             return null;
         }
         CardEdition edition = StaticData.instance().getEditions().get(parts[1]);
-        if (edition == null || edition.getType() == CardEdition.Type.CUSTOM_SET || edition.getTokensCode().isBlank()) {
+        if (edition == null
+                || edition.getType() == CardEdition.Type.CUSTOM_SET
+                || edition.getTokensCode().isBlank()) {
             return null;
         }
         String number = null;
@@ -101,7 +104,8 @@ public final class ScryfallUrls {
         if (number == null) {
             return null;
         }
-        return ForgeConstants.URL_PIC_SCRYFALL_DOWNLOAD + ImageUtil.getScryfallTokenDownloadUrl(
-                number, edition.getTokensCode(), edition.getCardsLangCode(), face);
+        return ForgeConstants.URL_PIC_SCRYFALL_DOWNLOAD
+                + ImageUtil.getScryfallTokenDownloadUrl(
+                        number, edition.getTokensCode(), edition.getCardsLangCode(), face);
     }
 }

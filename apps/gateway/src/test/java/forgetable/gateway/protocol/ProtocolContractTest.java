@@ -3,18 +3,16 @@ package forgetable.gateway.protocol;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Contract between packages/protocol (TypeScript) and this Java package.
@@ -37,7 +35,8 @@ class ProtocolContractTest {
 
     @Test
     void serverFixturesRoundTrip() throws Exception {
-        JsonNode fixtures = mapper.readTree(PROTOCOL.resolve("fixtures/server-messages.json").toFile());
+        JsonNode fixtures = mapper.readTree(
+                PROTOCOL.resolve("fixtures/server-messages.json").toFile());
         Set<String> seen = new HashSet<>();
         for (JsonNode fixture : fixtures) {
             ServerMessage message = mapper.treeToValue(fixture, ServerMessage.class);
@@ -50,11 +49,13 @@ class ProtocolContractTest {
 
     @Test
     void clientFixturesRoundTrip() throws Exception {
-        JsonNode fixtures = mapper.readTree(PROTOCOL.resolve("fixtures/client-messages.json").toFile());
+        JsonNode fixtures = mapper.readTree(
+                PROTOCOL.resolve("fixtures/client-messages.json").toFile());
         Set<String> seen = new HashSet<>();
         for (JsonNode fixture : fixtures) {
             ClientMessage message = ProtocolJson.readClient(fixture.toString());
-            JsonNode back = mapper.readTree(mapper.writerFor(ClientMessage.class).writeValueAsString(message));
+            JsonNode back =
+                    mapper.readTree(mapper.writerFor(ClientMessage.class).writeValueAsString(message));
             assertEquals(fixture, back, "round trip of " + fixture);
             seen.add(fixture.get("type").asText());
         }
@@ -98,7 +99,8 @@ class ProtocolContractTest {
 
     /** Reads `export const NAME = ["a", "b"] as const;` from the TS source. */
     private static Set<String> tsList(String ts, String name) {
-        Matcher m = Pattern.compile("export const " + name + " = \\[(.*?)\\] as const", Pattern.DOTALL).matcher(ts);
+        Matcher m = Pattern.compile("export const " + name + " = \\[(.*?)\\] as const", Pattern.DOTALL)
+                .matcher(ts);
         assertTrue(m.find(), name + " not found in messages.ts");
         Set<String> out = new HashSet<>();
         Matcher item = Pattern.compile("\"([^\"]+)\"").matcher(m.group(1));

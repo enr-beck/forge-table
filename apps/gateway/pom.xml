@@ -88,6 +88,20 @@
             </resource>
         </resources>
         <plugins>
+            <!-- Formats the Java code (4 spaces, 120 columns): mvn -q spotless:apply. CI runs spotless:check.
+                 Not part of the normal build, so compiling and testing never change or reject files. -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                    <java>
+                        <palantirJavaFormat>
+                            <version>2.103.0</version>
+                        </palantirJavaFormat>
+                    </java>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -100,8 +114,9 @@
                 <configuration>
                     <!-- End-to-end tests load Forge (all card scripts) into memory. -->
                     <argLine>-Xmx2g</argLine>
-                    <!-- Safety net: kill a hung test JVM after 15 minutes (a full run takes ~1-2). -->
-                    <forkedProcessTimeoutInSeconds>900</forkedProcessTimeoutInSeconds>
+                    <!-- Safety net: kill a hung test JVM after 10 minutes (a full run takes ~2). A single hanging
+                         test ends earlier, see src/test/resources/junit-platform.properties. -->
+                    <forkedProcessTimeoutInSeconds>600</forkedProcessTimeoutInSeconds>
                 </configuration>
             </plugin>
             <!-- Starts a program in a separate JVM with enough heap. Two named "executions":

@@ -19,7 +19,10 @@ const onAi: PendingTarget = { spellId: 101, target: { kind: "player", id: 2 }, u
 describe("dropped target waits for Forge's target prompt", () => {
   it("keeps waiting while Forge offers nothing to pick (priority, mana payment)", () => {
     expect(resolvePendingTarget(onBears, null, 0)).toEqual({ send: null, done: false });
-    expect(resolvePendingTarget(onBears, sel({ actionableIds: [5], autoTapIds: [5] }), 0)).toEqual({ send: null, done: false });
+    expect(resolvePendingTarget(onBears, sel({ actionableIds: [5], autoTapIds: [5] }), 0)).toEqual({
+      send: null,
+      done: false,
+    });
   });
 
   it("sends the target when Forge offers it: card → selectCard, player → selectPlayer", () => {
@@ -36,9 +39,10 @@ describe("dropped target waits for Forge's target prompt", () => {
   it("forgets the target when Forge offers other things, it is already chosen, or time ran out", () => {
     expect(resolvePendingTarget(onBears, sel({ cardIds: [204] }), 0)).toEqual({ send: null, done: true });
     expect(resolvePendingTarget(onAi, sel({ cardIds: [203] }), 0)).toEqual({ send: null, done: true });
-    expect(
-      resolvePendingTarget(onBears, sel({ cardIds: [203], chosen: [{ kind: "card", id: 203 }] }), 0),
-    ).toEqual({ send: null, done: true });
+    expect(resolvePendingTarget(onBears, sel({ cardIds: [203], chosen: [{ kind: "card", id: 203 }] }), 0)).toEqual({
+      send: null,
+      done: true,
+    });
     expect(resolvePendingTarget(onBears, sel({ cardIds: [203] }), 1001)).toEqual({ send: null, done: true });
   });
 });

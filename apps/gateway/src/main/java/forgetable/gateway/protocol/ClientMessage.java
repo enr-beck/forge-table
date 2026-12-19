@@ -1,107 +1,86 @@
 package forgetable.gateway.protocol;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.List;
 
 /** Browser -> gateway. The JSON field "type" selects the variant. Mirrors ClientMessage in messages.ts. */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = ClientMessage.CreateRoom.class, name = "createRoom"),
-        @JsonSubTypes.Type(value = ClientMessage.JoinRoom.class, name = "joinRoom"),
-        @JsonSubTypes.Type(value = ClientMessage.Resume.class, name = "resume"),
-        @JsonSubTypes.Type(value = ClientMessage.SetDeck.class, name = "setDeck"),
-        @JsonSubTypes.Type(value = ClientMessage.SetReady.class, name = "setReady"),
-        @JsonSubTypes.Type(value = ClientMessage.LeaveRoom.class, name = "leaveRoom"),
-        @JsonSubTypes.Type(value = ClientMessage.Action.class, name = "action"),
-        @JsonSubTypes.Type(value = ClientMessage.Reply.class, name = "reply"),
-        @JsonSubTypes.Type(value = ClientMessage.Ping.class, name = "ping"),
-        @JsonSubTypes.Type(value = ClientMessage.GetDraftSets.class, name = "getDraftSets"),
-        @JsonSubTypes.Type(value = ClientMessage.CreateDraft.class, name = "createDraft"),
-        @JsonSubTypes.Type(value = ClientMessage.ConfigureDraft.class, name = "configureDraft"),
-        @JsonSubTypes.Type(value = ClientMessage.JoinDraft.class, name = "joinDraft"),
-        @JsonSubTypes.Type(value = ClientMessage.ResumeDraft.class, name = "resumeDraft"),
-        @JsonSubTypes.Type(value = ClientMessage.LeaveDraft.class, name = "leaveDraft"),
-        @JsonSubTypes.Type(value = ClientMessage.StartDraft.class, name = "startDraft"),
-        @JsonSubTypes.Type(value = ClientMessage.DraftPickMessage.class, name = "draftPick"),
-        @JsonSubTypes.Type(value = ClientMessage.HandToAi.class, name = "handToAi"),
-        @JsonSubTypes.Type(value = ClientMessage.SubmitDraftDeck.class, name = "submitDraftDeck"),
-        @JsonSubTypes.Type(value = ClientMessage.SuggestLands.class, name = "suggestLands"),
-        @JsonSubTypes.Type(value = ClientMessage.ChooseOpponent.class, name = "chooseOpponent"),
+    @JsonSubTypes.Type(value = ClientMessage.CreateRoom.class, name = "createRoom"),
+    @JsonSubTypes.Type(value = ClientMessage.JoinRoom.class, name = "joinRoom"),
+    @JsonSubTypes.Type(value = ClientMessage.Resume.class, name = "resume"),
+    @JsonSubTypes.Type(value = ClientMessage.SetDeck.class, name = "setDeck"),
+    @JsonSubTypes.Type(value = ClientMessage.SetReady.class, name = "setReady"),
+    @JsonSubTypes.Type(value = ClientMessage.LeaveRoom.class, name = "leaveRoom"),
+    @JsonSubTypes.Type(value = ClientMessage.Action.class, name = "action"),
+    @JsonSubTypes.Type(value = ClientMessage.Reply.class, name = "reply"),
+    @JsonSubTypes.Type(value = ClientMessage.Ping.class, name = "ping"),
+    @JsonSubTypes.Type(value = ClientMessage.GetDraftSets.class, name = "getDraftSets"),
+    @JsonSubTypes.Type(value = ClientMessage.CreateDraft.class, name = "createDraft"),
+    @JsonSubTypes.Type(value = ClientMessage.ConfigureDraft.class, name = "configureDraft"),
+    @JsonSubTypes.Type(value = ClientMessage.JoinDraft.class, name = "joinDraft"),
+    @JsonSubTypes.Type(value = ClientMessage.ResumeDraft.class, name = "resumeDraft"),
+    @JsonSubTypes.Type(value = ClientMessage.LeaveDraft.class, name = "leaveDraft"),
+    @JsonSubTypes.Type(value = ClientMessage.StartDraft.class, name = "startDraft"),
+    @JsonSubTypes.Type(value = ClientMessage.DraftPickMessage.class, name = "draftPick"),
+    @JsonSubTypes.Type(value = ClientMessage.HandToAi.class, name = "handToAi"),
+    @JsonSubTypes.Type(value = ClientMessage.SubmitDraftDeck.class, name = "submitDraftDeck"),
+    @JsonSubTypes.Type(value = ClientMessage.SuggestLands.class, name = "suggestLands"),
+    @JsonSubTypes.Type(value = ClientMessage.ChooseOpponent.class, name = "chooseOpponent"),
 })
 public sealed interface ClientMessage {
 
     /** opponent is "human" or "ai"; aiDeck (plain text list) null = gateway default (FT_AI_DECK). */
-    record CreateRoom(String playerName, String opponent, String aiDeck) implements ClientMessage {
-    }
+    record CreateRoom(String playerName, String opponent, String aiDeck) implements ClientMessage {}
 
     /** code is case-insensitive. */
-    record JoinRoom(String code, String playerName) implements ClientMessage {
-    }
+    record JoinRoom(String code, String playerName) implements ClientMessage {}
 
-    record Resume(String token) implements ClientMessage {
-    }
+    record Resume(String token) implements ClientMessage {}
 
-    record SetDeck(String deck) implements ClientMessage {
-    }
+    record SetDeck(String deck) implements ClientMessage {}
 
-    record SetReady(boolean ready) implements ClientMessage {
-    }
+    record SetReady(boolean ready) implements ClientMessage {}
 
-    record LeaveRoom() implements ClientMessage {
-    }
+    record LeaveRoom() implements ClientMessage {}
 
-    record Action(ClientAction action) implements ClientMessage {
-    }
+    record Action(ClientAction action) implements ClientMessage {}
 
-    record Reply(int requestId, ReplyValue value) implements ClientMessage {
-    }
+    record Reply(int requestId, ReplyValue value) implements ClientMessage {}
 
-    record Ping() implements ClientMessage {
-    }
+    record Ping() implements ClientMessage {}
 
     // ------------------------------------------------------------------ booster draft (phase 010)
 
-    record GetDraftSets() implements ClientMessage {
-    }
+    record GetDraftSets() implements ClientMessage {}
 
     /** setCode, seed (1-16 hex digits) and seats may be null = gateway default / random seed. */
-    record CreateDraft(String playerName, String format, Integer bestOf, String setCode, String seed, Integer seats) implements ClientMessage {
-    }
+    record CreateDraft(String playerName, String format, Integer bestOf, String setCode, String seed, Integer seats)
+            implements ClientMessage {}
 
     /** Host only, lobby only. seed null = new random seed. format "draft" or "sealed", bestOf 1 or 3. */
-    record ConfigureDraft(String format, int bestOf, String setCode, String seed, int seats) implements ClientMessage {
-    }
+    record ConfigureDraft(String format, int bestOf, String setCode, String seed, int seats) implements ClientMessage {}
 
-    record JoinDraft(String code, String playerName) implements ClientMessage {
-    }
+    record JoinDraft(String code, String playerName) implements ClientMessage {}
 
-    record ResumeDraft(String token) implements ClientMessage {
-    }
+    record ResumeDraft(String token) implements ClientMessage {}
 
-    record LeaveDraft() implements ClientMessage {
-    }
+    record LeaveDraft() implements ClientMessage {}
 
-    record StartDraft() implements ClientMessage {
-    }
+    record StartDraft() implements ClientMessage {}
 
     /** JSON type "draftPick" (the name DraftPick is taken by the pick log entry). */
-    record DraftPickMessage(int step, int index) implements ClientMessage {
-    }
+    record DraftPickMessage(int step, int index) implements ClientMessage {}
 
-    record HandToAi(int seat) implements ClientMessage {
-    }
+    record HandToAi(int seat) implements ClientMessage {}
 
     /** main = indices into the pool, lands = basic lands in WUBRG order (5 numbers). */
-    record SubmitDraftDeck(List<Integer> main, List<Integer> lands) implements ClientMessage {
-    }
+    record SubmitDraftDeck(List<Integer> main, List<Integer> lands) implements ClientMessage {}
 
     /** Which basic lands fit these pool cards? main = indices into the pool. Answered with SuggestedLands. */
-    record SuggestLands(List<Integer> main) implements ClientMessage {
-    }
+    record SuggestLands(List<Integer> main) implements ClientMessage {}
 
     /** seat null = no opponent chosen. */
-    record ChooseOpponent(Integer seat) implements ClientMessage {
-    }
+    record ChooseOpponent(Integer seat) implements ClientMessage {}
 }

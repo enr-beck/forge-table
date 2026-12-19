@@ -41,7 +41,16 @@ describe("reducer: server messages", () => {
       actionableIds: [110, 111],
       autoTapIds: [110],
     });
-    const none = { type: "selection", cardIds: [], min: 0, max: 0, targets: [], chosen: [], actionableIds: [], autoTapIds: [] } as const;
+    const none = {
+      type: "selection",
+      cardIds: [],
+      min: 0,
+      max: 0,
+      targets: [],
+      chosen: [],
+      actionableIds: [],
+      autoTapIds: [],
+    } as const;
     expect(server(first, none).selection?.cardIds).toEqual([]);
   });
 
@@ -53,7 +62,17 @@ describe("reducer: server messages", () => {
   it("prompt and buttons are stored as sent", () => {
     const s = server(server(initialState, fixture("prompt")), fixture("buttons"));
     expect(s.prompt).toEqual({ text: "Play a spell or pass priority.", cardId: null });
-    expect(s.buttons).toEqual({ okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false, question: false });
+    expect(s.buttons).toEqual({
+      okLabel: "OK",
+      cancelLabel: "End Turn",
+      okEnabled: true,
+      cancelEnabled: true,
+      focusOk: true,
+      autoPay: false,
+      autoPass: false,
+      autoEndMain: false,
+      question: false,
+    });
   });
 
   it("request opens, a newer request replaces it", () => {
@@ -98,7 +117,7 @@ describe("reducer: server messages", () => {
     expect(s.gameOver).toBeNull();
   });
 
-    it("error becomes a gateway notice", () => {
+  it("error becomes a gateway notice", () => {
     const s = server(initialState, fixture("error"));
     expect(s.notices[0]).toMatchObject({ source: "gateway", code: "bad_message", text: "Unknown message type." });
   });

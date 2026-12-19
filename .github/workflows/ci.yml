@@ -22,7 +22,7 @@ env:
 jobs:
   gateway:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -34,6 +34,9 @@ jobs:
           cache: maven
       - name: Install Forge modules into ~/.m2
         run: ./scripts/build-forge.sh 2>&1 | tail -40
+      - name: Java formatting (fix with mvn spotless:apply)
+        working-directory: apps/gateway
+        run: mvn -q -B spotless:check 2>&1 | tail -40; exit ${PIPESTATUS[0]}
       - name: Gateway tests
         working-directory: apps/gateway
         # full output into a file, uploaded below: the log itself shows only the end, and nothing if cancelled
@@ -63,6 +66,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
@@ -70,7 +75,7 @@ jobs:
   # Playwright smoke test: two browsers play against each other through the real gateway (phase 005).
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:

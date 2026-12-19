@@ -18,8 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ImageCache {
 
     /** One image ready to send: its bytes and the matching Content-Type. */
-    public record Image(byte[] bytes, String contentType) {
-    }
+    public record Image(byte[] bytes, String contentType) {}
 
     private final Path dir;
     private final ImageRegistry registry;
@@ -31,7 +30,11 @@ public final class ImageCache {
     /** One lock object per id, so two players asking for the same new image cause one download. */
     private final Map<String, Object> locks = new ConcurrentHashMap<>();
 
-    public ImageCache(Path dir, ImageRegistry registry, MinIntervalLimiter limiter, ImageDownloader downloader,
+    public ImageCache(
+            Path dir,
+            ImageRegistry registry,
+            MinIntervalLimiter limiter,
+            ImageDownloader downloader,
             long retryMillis) {
         this.dir = dir;
         this.registry = registry;

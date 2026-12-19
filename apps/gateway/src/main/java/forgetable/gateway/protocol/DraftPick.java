@@ -6,5 +6,4 @@ package forgetable.gateway.protocol;
  * auto = a human seat's pick made by Forge's AI (pick timer or seat handed to the AI).
  * Mirrors DraftPick in messages.ts.
  */
-public record DraftPick(int step, int seat, int index, String card, boolean auto) {
-}
+public record DraftPick(int step, int seat, int index, String card, boolean auto) {}

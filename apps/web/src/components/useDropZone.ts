@@ -1,4 +1,4 @@
-import { useEffect, useState, type DragEvent } from "react";
+import { useState, type DragEvent } from "react";
 
 /**
  * Makes an element a drop target for the hand card being dragged (native HTML drag & drop).
@@ -8,9 +8,8 @@ import { useEffect, useState, type DragEvent } from "react";
 export function useDropZone(onDrop: (() => void) | undefined) {
   const [hover, setHover] = useState(false);
   const active = onDrop !== undefined;
-  useEffect(() => {
-    if (!active) setHover(false);
-  }, [active]);
+  // A drag can end without a dragleave (Escape): forget the hover, or the next drag would start with it.
+  if (!active && hover) setHover(false);
   const props = active
     ? {
         onDragOver: (e: DragEvent) => {

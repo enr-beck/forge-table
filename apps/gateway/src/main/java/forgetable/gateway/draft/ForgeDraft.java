@@ -1,8 +1,5 @@
 package forgetable.gateway.draft;
 
-import java.util.List;
-import java.util.Set;
-
 import forge.card.CardEdition;
 import forge.gamemodes.limited.BoosterDraft;
 import forge.gamemodes.limited.LimitedPoolType;
@@ -11,6 +8,8 @@ import forge.item.SealedTemplate;
 import forge.item.generation.IUnOpenedProduct;
 import forge.item.generation.UnOpenedProduct;
 import forge.model.FModel;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Forge's BoosterDraft for one set, without any dialog: Forge's own factory methods ask the user for

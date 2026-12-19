@@ -1,47 +1,42 @@
 package forgetable.gateway.protocol;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.List;
 
 /** A question the game asks the player. The JSON field "kind" selects the variant. */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = RequestPayload.Confirm.class, name = "confirm"),
-        @JsonSubTypes.Type(value = RequestPayload.Choose.class, name = "choose"),
-        @JsonSubTypes.Type(value = RequestPayload.Input.class, name = "input"),
-        @JsonSubTypes.Type(value = RequestPayload.Order.class, name = "order"),
-        @JsonSubTypes.Type(value = RequestPayload.Distribute.class, name = "distribute"),
-        @JsonSubTypes.Type(value = RequestPayload.Sideboard.class, name = "sideboard"),
+    @JsonSubTypes.Type(value = RequestPayload.Confirm.class, name = "confirm"),
+    @JsonSubTypes.Type(value = RequestPayload.Choose.class, name = "choose"),
+    @JsonSubTypes.Type(value = RequestPayload.Input.class, name = "input"),
+    @JsonSubTypes.Type(value = RequestPayload.Order.class, name = "order"),
+    @JsonSubTypes.Type(value = RequestPayload.Distribute.class, name = "distribute"),
+    @JsonSubTypes.Type(value = RequestPayload.Sideboard.class, name = "sideboard"),
 })
 public sealed interface RequestPayload {
 
-    record Confirm(String title, String text, List<Integer> cardIds, String yesLabel, String noLabel,
-                   boolean defaultYes) implements RequestPayload {
-    }
+    record Confirm(
+            String title, String text, List<Integer> cardIds, String yesLabel, String noLabel, boolean defaultYes)
+            implements RequestPayload {}
 
     /** sourceId: the card the choice is about (only for "which ability of this card?"), else null. */
     record Choose(String title, String text, int min, int max, List<ChoiceOption> options, Integer sourceId)
-            implements RequestPayload {
-    }
+            implements RequestPayload {}
 
     record Input(String title, String text, String initial, boolean numeric, List<String> suggestions)
-            implements RequestPayload {
-    }
+            implements RequestPayload {}
 
-    record Order(String title, String text, int min, int max, List<ChoiceOption> items) implements RequestPayload {
-    }
+    record Order(String title, String text, int min, int max, List<ChoiceOption> items) implements RequestPayload {}
 
-    record Distribute(String title, String text, Integer sourceId, int total, boolean maySkip,
-                      List<ChoiceOption> targets) implements RequestPayload {
-    }
+    record Distribute(
+            String title, String text, Integer sourceId, int total, boolean maySkip, List<ChoiceOption> targets)
+            implements RequestPayload {}
 
     /**
      * Between the games of a match (phase 012): Forge asks for the main deck of the next game.
      * Reply: indices into main followed by sideboard (main.size() + i = sideboard card i) = the new main deck.
      */
     record Sideboard(String title, String text, List<DraftCard> main, List<DraftCard> sideboard)
-            implements RequestPayload {
-    }
+            implements RequestPayload {}
 }

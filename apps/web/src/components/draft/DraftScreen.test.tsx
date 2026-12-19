@@ -22,7 +22,11 @@ function info(phase: "lobby" | "drafting" | "building", host = 0): DraftInfo {
   return { ...rest, phase, host };
 }
 
-function draftState(seat: number, phase: "lobby" | "drafting" | "building", extra: Partial<DraftState> = {}): DraftState {
+function draftState(
+  seat: number,
+  phase: "lobby" | "drafting" | "building",
+  extra: Partial<DraftState> = {},
+): DraftState {
   return { seat, info: info(phase), pack: null, pool, log: null, suggestedLands: null, ...extra };
 }
 
@@ -34,7 +38,13 @@ function renderDraft(draft: DraftState) {
   renderIn(
     <DraftScreen
       draft={draft}
-      sets={{ sets: [{ code: "FDN", name: "Foundations" }, { code: "M21", name: "Core Set 2021" }], defaultSet: "FDN" }}
+      sets={{
+        sets: [
+          { code: "FDN", name: "Foundations" },
+          { code: "M21", name: "Core Set 2021" },
+        ],
+        defaultSet: "FDN",
+      }}
       deckResult={null}
       onSend={onSend}
       onLeave={() => {}}
@@ -50,15 +60,36 @@ describe("DraftScreen", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Set" }), { target: { value: "M21" } });
     fireEvent.change(screen.getByRole("textbox", { name: /Seed/ }), { target: { value: "beef" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply settings" }));
-    expect(sent.at(-1)).toEqual({ type: "configureDraft", format: "draft", bestOf: 3, setCode: "M21", seed: "BEEF", seats: 3 });
+    expect(sent.at(-1)).toEqual({
+      type: "configureDraft",
+      format: "draft",
+      bestOf: 3,
+      setCode: "M21",
+      seed: "BEEF",
+      seats: 3,
+    });
     fireEvent.click(screen.getByRole("button", { name: "New random seed" }));
-    expect(sent.at(-1)).toEqual({ type: "configureDraft", format: "draft", bestOf: 3, setCode: "M21", seed: null, seats: 3 });
+    expect(sent.at(-1)).toEqual({
+      type: "configureDraft",
+      format: "draft",
+      bestOf: 3,
+      setCode: "M21",
+      seed: null,
+      seats: 3,
+    });
     // Phase 012: format and match length.
     fireEvent.change(screen.getByRole("combobox", { name: /^Format/ }), { target: { value: "sealed" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Matches" }), { target: { value: "1" } });
     expect(screen.getByText("Every player opens six boosters and builds a deck from them. No picking.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Apply settings" }));
-    expect(sent.at(-1)).toEqual({ type: "configureDraft", format: "sealed", bestOf: 1, setCode: "M21", seed: "BEEF", seats: 3 });
+    expect(sent.at(-1)).toEqual({
+      type: "configureDraft",
+      format: "sealed",
+      bestOf: 1,
+      setCode: "M21",
+      seed: "BEEF",
+      seats: 3,
+    });
     fireEvent.click(screen.getByRole("button", { name: "Start draft" }));
     expect(sent.at(-1)).toEqual({ type: "startDraft" });
   });
@@ -103,10 +134,10 @@ describe("DraftScreen", () => {
     expect(screen.getByText("Deck (17 cards)")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Use this deck" }));
     expect(sent.at(-1)).toEqual({ type: "submitDraftDeck", main: [1], lands: [0, 0, 0, 0, 16] });
-    expect((screen.getByRole("button", { name: "Download pick log" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Download pick log" }).disabled).toBe(true);
     // Sam (seat 2) has no deck yet in the fixture: Play is disabled; Alex wants to play Sam.
     expect(screen.getByText("wants to play you")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Accept" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Accept" }).disabled).toBe(true);
   });
 
   it("shows copies of a card once with a count and moves one copy per click", () => {
@@ -137,11 +168,11 @@ describe("DraftScreen", () => {
         />
       </LocaleProvider>
     );
-    const forest = () => (screen.getByRole("spinbutton", { name: "Forest" }) as HTMLInputElement).value;
+    const forest = () => screen.getByRole<HTMLInputElement>("spinbutton", { name: "Forest" }).value;
     // an answer from before this screen was opened (e.g. after a match) changes nothing
     const view = render(screenFor({ lands: [9, 9, 9, 9, 9] }));
     expect(forest()).toBe("0");
-    const suggest = screen.getByRole("button", { name: "Suggest lands" }) as HTMLButtonElement;
+    const suggest = screen.getByRole<HTMLButtonElement>("button", { name: "Suggest lands" });
     expect(suggest.disabled).toBe(true); // no cards in the deck yet
     fireEvent.click(screen.getByRole("button", { name: "Grizzly Bears" }));
     fireEvent.click(suggest);
@@ -169,14 +200,20 @@ describe("DraftScreen", () => {
     expect(screen.queryByRole("button", { name: "Download pick log" })).toBeNull();
     expect(screen.getByText("Each match is a single game.")).toBeTruthy();
     const table = within(screen.getByRole("table"));
-    const rows = table.getAllByRole("row").slice(1).map((r) => r.textContent);
+    const rows = table
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => r.textContent);
     // Gateway order: Alex 1–0 (2–1), Sam 0–0, AI 2 0–1 (1–2).
     expect(rows).toEqual(["1Alex1–02–1", "2Sam0–00–0", "3AI 20–11–2"]);
     expect(screen.getByText("Alex – AI 2: 2–1")).toBeTruthy();
   });
 
   it("phase 012: no standings table before the first match", () => {
-    const fresh: DraftState = { ...draftState(0, "building"), info: { ...info("building"), results: [], standings: [] } };
+    const fresh: DraftState = {
+      ...draftState(0, "building"),
+      info: { ...info("building"), results: [], standings: [] },
+    };
     renderDraft(fresh);
     expect(screen.getByText("No match finished yet.")).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();

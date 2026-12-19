@@ -3,13 +3,6 @@ package forgetable.gateway.server;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-
 import forge.StaticData;
 import forge.card.CardRules;
 import forge.item.PaperCard;
@@ -17,6 +10,11 @@ import forgetable.gateway.Config;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.forge.ForgeBootstrap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 class AiNamesTest {
 
@@ -63,7 +61,9 @@ class AiNamesTest {
 
     @Test
     void nameFitsTheDeck() {
-        List<String> red = AiNames.CARDS.get("R").stream().map(n -> AiNames.shortName(n) + " (AI)").toList();
+        List<String> red = AiNames.CARDS.get("R").stream()
+                .map(n -> AiNames.shortName(n) + " (AI)")
+                .toList();
         String name = AiNames.forDeck(ForgeDecks.fromText("AI", "20 Mountain\n4 Lightning Bolt"), new Random(1));
         assertTrue(red.contains(name), name);
         assertEquals("Krenko", AiNames.shortName("Krenko, Mob Boss"));

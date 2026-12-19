@@ -1,11 +1,10 @@
 package forgetable.gateway.forge;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import forge.gui.GuiBase;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Starts Forge once per JVM: registers the headless GUI and loads card data, editions,
@@ -15,8 +14,7 @@ public final class ForgeBootstrap {
 
     private static boolean initialized;
 
-    private ForgeBootstrap() {
-    }
+    private ForgeBootstrap() {}
 
     public static synchronized void init(Path forgeGuiDir) {
         if (initialized) {

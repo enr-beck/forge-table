@@ -36,6 +36,7 @@ public final class Session {
     private volatile Seat seat;
     /** Draft seat (phase 010); independent of the room: a drafter keeps it while playing a match. */
     private volatile DraftPod draftPod;
+
     private volatile DraftSeat draftSeat;
 
     public Session(Transport transport, RoomRegistry registry, GatewaySettings settings) {
@@ -191,7 +192,8 @@ public final class Session {
 
     private void dispatchDraft(ClientMessage message) {
         if (message instanceof ClientMessage.GetDraftSets) {
-            send(new ServerMessage.DraftSets(DraftSets.cached(), registry.draftSettings().defaultSet()));
+            send(new ServerMessage.DraftSets(
+                    DraftSets.cached(), registry.draftSettings().defaultSet()));
         } else if (message instanceof ClientMessage.CreateDraft m) {
             requireNoDraft();
             enterDraft(registry.createDraft(m.playerName(), m.format(), m.bestOf(), m.setCode(), m.seed(), m.seats()));
@@ -242,7 +244,8 @@ public final class Session {
 
     private void requireNoDraft() {
         if (draftSeat != null) {
-            throw new RoomException("already_in_draft", "This connection already has a draft seat. Send leaveDraft first.");
+            throw new RoomException(
+                    "already_in_draft", "This connection already has a draft seat. Send leaveDraft first.");
         }
     }
 

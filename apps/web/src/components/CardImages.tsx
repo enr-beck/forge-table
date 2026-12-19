@@ -64,20 +64,29 @@ export function CardImagesProvider({ enabled, children }: { enabled: boolean; ch
     const side = x !== undefined && x > window.innerWidth / 2 ? "left" : "right";
     timer.current = setTimeout(() => setShown({ target, side }), PREVIEW_DELAY_MS);
   }, []);
-  const hover = useCallback((target: PreviewTarget | null, at: PointerPosition) => {
-    const from = clickedAt.current;
-    if (from && Math.hypot(at.clientX - from.clientX, at.clientY - from.clientY) < PREVIEW_MOVE_PX) return false;
-    preview(target, at.clientX);
-    return true;
-  }, [preview]);
-  const closeOnClick = useCallback((at: PointerPosition & { readonly detail: number }) => {
-    preview(null);
-    // detail 0 = click by keyboard: there is no pointer position to wait for.
-    clickedAt.current = at.detail === 0 ? null : { clientX: at.clientX, clientY: at.clientY };
-  }, [preview]);
-  useEffect(() => () => {
-    if (timer.current !== null) clearTimeout(timer.current);
-  }, []);
+  const hover = useCallback(
+    (target: PreviewTarget | null, at: PointerPosition) => {
+      const from = clickedAt.current;
+      if (from && Math.hypot(at.clientX - from.clientX, at.clientY - from.clientY) < PREVIEW_MOVE_PX) return false;
+      preview(target, at.clientX);
+      return true;
+    },
+    [preview],
+  );
+  const closeOnClick = useCallback(
+    (at: PointerPosition & { readonly detail: number }) => {
+      preview(null);
+      // detail 0 = click by keyboard: there is no pointer position to wait for.
+      clickedAt.current = at.detail === 0 ? null : { clientX: at.clientX, clientY: at.clientY };
+    },
+    [preview],
+  );
+  useEffect(
+    () => () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    },
+    [],
+  );
   const value = useMemo(() => ({ enabled, preview, hover, closeOnClick }), [enabled, preview, hover, closeOnClick]);
   return (
     <CardImagesContext.Provider value={value}>

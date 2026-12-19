@@ -1,19 +1,10 @@
 package forgetable.gateway.server;
 
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-
 import forge.deck.Deck;
 import forge.game.GameRules;
+import forge.game.GameType;
 import forge.game.GameView;
 import forge.game.Match;
-import forge.game.GameType;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
@@ -23,6 +14,14 @@ import forgetable.gateway.forge.MatchScores;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * One match for two seats, from lobby to game over.
@@ -34,7 +33,9 @@ import forgetable.gateway.protocol.ServerMessage;
 final class Room {
 
     enum Phase {
-        LOBBY("lobby"), PLAYING("playing"), FINISHED("finished");
+        LOBBY("lobby"),
+        PLAYING("playing"),
+        FINISHED("finished");
 
         final String json;
 
@@ -56,19 +57,25 @@ final class Room {
     private final ScheduledExecutorService timers;
     /** Card image ids for the states; null = images switched off. */
     private final ImageRegistry images;
+
     private final Seat[] seats = new Seat[2];
     private Phase phase = Phase.LOBBY;
     private long lastActivityMillis = System.currentTimeMillis();
     private long finishedAtMillis;
     /** Forge's game type and games per match; pods (phase 012) play limited matches of up to three games. */
     private GameType gameType = GameType.Constructed;
+
     private int bestOf = 1;
     private ResultListener resultListener;
     private HostedMatch hostedMatch;
     /** Seat that left the match early (it loses the match); null = nobody. */
     private Integer quitter;
 
-    Room(String code, String opponentKind, GatewaySettings settings, ScheduledExecutorService timers,
+    Room(
+            String code,
+            String opponentKind,
+            GatewaySettings settings,
+            ScheduledExecutorService timers,
             ImageRegistry images) {
         this.code = code;
         this.settings = settings;
@@ -170,15 +177,17 @@ final class Room {
 
     /** Starts the match on its own short-lived thread, so the WebSocket thread is not held up by Forge. */
     void startGameInBackground() {
-        Thread t = new Thread(() -> {
-            try {
-                startGame();
-            } catch (RuntimeException e) {
-                for (Seat s : seats) {
-                    s.send(new ServerMessage.ProtocolError("start_failed", e.toString()));
-                }
-            }
-        }, "room-start-" + code);
+        Thread t = new Thread(
+                () -> {
+                    try {
+                        startGame();
+                    } catch (RuntimeException e) {
+                        for (Seat s : seats) {
+                            s.send(new ServerMessage.ProtocolError("start_failed", e.toString()));
+                        }
+                    }
+                },
+                "room-start-" + code);
         t.setDaemon(true);
         t.start();
     }
@@ -261,7 +270,9 @@ final class Room {
             winner = 1 - quitter;
         } else if (match != null && match.getWinner() != null) {
             String name = match.getWinner().getPlayer().getName();
-            winner = name.equals(seats[0].name) ? Integer.valueOf(0) : name.equals(seats[1].name) ? Integer.valueOf(1) : null;
+            winner = name.equals(seats[0].name)
+                    ? Integer.valueOf(0)
+                    : name.equals(seats[1].name) ? Integer.valueOf(1) : null;
         } else {
             winner = null;
         }
@@ -321,7 +332,8 @@ final class Room {
         }
         seat.setConnection(null);
         if (phase == Phase.PLAYING && seat.hasGame()) {
-            seat.graceTimer = timers.schedule(() -> graceExpired(seat), settings.reconnectGraceSeconds(), TimeUnit.SECONDS);
+            seat.graceTimer =
+                    timers.schedule(() -> graceExpired(seat), settings.reconnectGraceSeconds(), TimeUnit.SECONDS);
         }
         broadcastRoom();
     }
@@ -358,8 +370,8 @@ final class Room {
     /** True if the registry should remove this room now. */
     synchronized boolean isExpired(long nowMillis) {
         return switch (phase) {
-            case LOBBY -> nowMillis - lastActivityMillis > settings.roomIdleTimeoutSeconds() * 1000L
-                    || !anyHumanTaken();
+            case LOBBY ->
+                nowMillis - lastActivityMillis > settings.roomIdleTimeoutSeconds() * 1000L || !anyHumanTaken();
             case PLAYING -> false; // ends by itself: disconnected players concede after the grace period
             case FINISHED -> nowMillis - finishedAtMillis > settings.roomFinishedTtlSeconds() * 1000L;
         };

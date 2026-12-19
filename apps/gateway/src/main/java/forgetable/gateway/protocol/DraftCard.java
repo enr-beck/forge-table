@@ -16,5 +16,4 @@ public record DraftCard(
         String rarity,
         String colors,
         String setCode,
-        String imageKey) {
-}
+        String imageKey) {}

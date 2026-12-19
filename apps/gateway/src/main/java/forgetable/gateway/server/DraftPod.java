@@ -1,15 +1,5 @@
 package forgetable.gateway.server;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
-
 import forge.card.CardEdition;
 import forge.card.mana.ManaCostShard;
 import forge.deck.Deck;
@@ -30,6 +20,15 @@ import forgetable.gateway.protocol.DraftSeatState;
 import forgetable.gateway.protocol.MatchResult;
 import forgetable.gateway.protocol.ServerMessage;
 import forgetable.gateway.protocol.Standing;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 /**
  * One booster draft or sealed event (phase 012) for 2 to 8 seats, from lobby through picking (draft only)
@@ -46,7 +45,9 @@ import forgetable.gateway.protocol.Standing;
 final class DraftPod {
 
     enum Phase {
-        LOBBY("lobby"), DRAFTING("drafting"), BUILDING("building");
+        LOBBY("lobby"),
+        DRAFTING("drafting"),
+        BUILDING("building");
 
         final String json;
 
@@ -57,7 +58,8 @@ final class DraftPod {
 
     /** draft = booster draft, sealed = six boosters per seat, no picking (phase 012). */
     enum Format {
-        DRAFT("draft"), SEALED("sealed");
+        DRAFT("draft"),
+        SEALED("sealed");
 
         final String json;
 
@@ -102,11 +104,13 @@ final class DraftPod {
     private final List<DraftSeat> seats = new ArrayList<>();
     /** Finished matches, oldest first (phase 012). */
     private final List<MatchResult> results = new ArrayList<>();
+
     private int host;
     private Format format;
     private int bestOf;
     /** Sealed pools (null in the lobby and for drafts). */
     private SealedPools sealed;
+
     private CardEdition edition;
     private long seed;
     private Phase phase = Phase.LOBBY;
@@ -116,8 +120,17 @@ final class DraftPod {
     private boolean logSent;
     private long lastActivityMillis = System.currentTimeMillis();
 
-    DraftPod(String code, Format format, int bestOf, CardEdition edition, long seed, int seatCount,
-            GatewaySettings settings, DraftSettings draftSettings, ScheduledExecutorService timers, ImageRegistry images,
+    DraftPod(
+            String code,
+            Format format,
+            int bestOf,
+            CardEdition edition,
+            long seed,
+            int seatCount,
+            GatewaySettings settings,
+            DraftSettings draftSettings,
+            ScheduledExecutorService timers,
+            ImageRegistry images,
             RoomRegistry registry) {
         this.code = code;
         this.format = format;
@@ -151,8 +164,8 @@ final class DraftPod {
         throw new RoomException("draft_not_found", "No free seat in a draft with this code.");
     }
 
-    synchronized void configure(DraftSeat by, String formatJson, int games, String setCode, String seedText,
-            int seatCount) {
+    synchronized void configure(
+            DraftSeat by, String formatJson, int games, String setCode, String seedText, int seatCount) {
         requirePhase(Phase.LOBBY, "The draft has already started.");
         requireHost(by);
         Format f = Format.parse(formatJson);
@@ -352,8 +365,11 @@ final class DraftPod {
         addPoolCards(deck, pool(seat.index), main);
         Map<ManaCostShard, Integer> lands = DeckgenUtil.suggestBasicLandCount(deck);
         return new ServerMessage.SuggestedLands(List.of( // same order as BASIC_LANDS
-                lands.get(ManaCostShard.WHITE), lands.get(ManaCostShard.BLUE), lands.get(ManaCostShard.BLACK),
-                lands.get(ManaCostShard.RED), lands.get(ManaCostShard.GREEN)));
+                lands.get(ManaCostShard.WHITE),
+                lands.get(ManaCostShard.BLUE),
+                lands.get(ManaCostShard.BLACK),
+                lands.get(ManaCostShard.RED),
+                lands.get(ManaCostShard.GREEN)));
     }
 
     /** Puts the pool cards with these indices into the main deck; returns the indices, each allowed once. */
@@ -390,21 +406,40 @@ final class DraftPod {
         if (!other.isHuman()) {
             seat.opponent = null;
             broadcast();
-            registry.startDraftMatch(seat.connection(), seat.name, seat.deck, null, other.name, other.deck,
-                    gameType(), bestOf, resultListener(seat.index, other.index));
+            registry.startDraftMatch(
+                    seat.connection(),
+                    seat.name,
+                    seat.deck,
+                    null,
+                    other.name,
+                    other.deck,
+                    gameType(),
+                    bestOf,
+                    resultListener(seat.index, other.index));
             return;
         }
         if (other.left) {
             throw new RoomException("bad_seat", "This player has left the draft.");
         }
         seat.opponent = target;
-        if (other.opponent != null && other.opponent == seat.index && other.deck != null
-                && seat.connection() != null && other.connection() != null) {
+        if (other.opponent != null
+                && other.opponent == seat.index
+                && other.deck != null
+                && seat.connection() != null
+                && other.connection() != null) {
             seat.opponent = null;
             other.opponent = null;
             broadcast();
-            registry.startDraftMatch(seat.connection(), seat.name, seat.deck, other.connection(), other.name, other.deck,
-                    gameType(), bestOf, resultListener(seat.index, other.index));
+            registry.startDraftMatch(
+                    seat.connection(),
+                    seat.name,
+                    seat.deck,
+                    other.connection(),
+                    other.name,
+                    other.deck,
+                    gameType(),
+                    bestOf,
+                    resultListener(seat.index, other.index));
             return;
         }
         broadcast();
@@ -417,8 +452,8 @@ final class DraftPod {
 
     /** Room seat 0 = draft seat a, room seat 1 = draft seat b (see RoomRegistry.startDraftMatch). */
     private Room.ResultListener resultListener(int a, int b) {
-        return (winsA, winsB, winner) -> recordResult(new MatchResult(a, b, winsA, winsB,
-                winner == null ? null : winner == 0 ? a : b));
+        return (winsA, winsB, winner) ->
+                recordResult(new MatchResult(a, b, winsA, winsB, winner == null ? null : winner == 0 ? a : b));
     }
 
     /** A match of this pod ended (package-private for tests). */
@@ -474,7 +509,8 @@ final class DraftPod {
 
     private PaperCard basicLand(String name) {
         String set = landSetCode();
-        PaperCard card = set == null ? null : FModel.getMagicDb().getCommonCards().getCard(name, set);
+        PaperCard card =
+                set == null ? null : FModel.getMagicDb().getCommonCards().getCard(name, set);
         return card != null ? card : FModel.getMagicDb().getCommonCards().getCard(name);
     }
 
@@ -592,15 +628,28 @@ final class DraftPod {
             int picks = pool(s.index).size();
             boolean picking = phase == Phase.DRAFTING && !engine.hasPicked(s.index);
             boolean auto = engine != null && s.isHuman() && engine.isAuto(s.index);
-            list.add(new DraftSeatState(s.index, s.kind, s.name, connected, auto, picks, picking, s.deck != null,
-                    s.opponent));
+            list.add(new DraftSeatState(
+                    s.index, s.kind, s.name, connected, auto, picks, picking, s.deck != null, s.opponent));
         }
         int round = engine == null ? 1 : engine.round();
         int pick = engine == null ? 1 : engine.pickInRound();
         int rounds = engine == null ? 3 : engine.rounds();
-        return new ServerMessage.Draft(code, phase.json, host, format.json, bestOf, edition.getCode(),
-                edition.getName(), DraftSeeds.format(seed), list, round, pick, rounds, draftSettings.pickTimerSeconds(),
-                List.copyOf(results), standings());
+        return new ServerMessage.Draft(
+                code,
+                phase.json,
+                host,
+                format.json,
+                bestOf,
+                edition.getCode(),
+                edition.getName(),
+                DraftSeeds.format(seed),
+                list,
+                round,
+                pick,
+                rounds,
+                draftSettings.pickTimerSeconds(),
+                List.copyOf(results),
+                standings());
     }
 
     synchronized Phase phase() {
@@ -629,8 +678,12 @@ final class DraftPod {
             if (pickTimer != null) {
                 secondsLeft = (int) Math.max(0, (pickDeadlineMillis - System.currentTimeMillis() + 999) / 1000);
             }
-            s.send(new ServerMessage.DraftPack(engine.step(), engine.round(), engine.pickInRound(),
-                    DraftCards.of(engine.pack(s.index), images), secondsLeft));
+            s.send(new ServerMessage.DraftPack(
+                    engine.step(),
+                    engine.round(),
+                    engine.pickInRound(),
+                    DraftCards.of(engine.pack(s.index), images),
+                    secondsLeft));
         }
         s.send(new ServerMessage.DraftPool(DraftCards.of(pool(s.index), images)));
     }

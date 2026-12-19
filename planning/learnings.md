@@ -94,3 +94,18 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Problem:** `ci-watch` found no run for a commit pushed to `claude/project-thread-…`.
 - **Cause:** `.github/workflows/ci.yml` only listed `main` and `phase-*` under `push.branches`.
 - **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push started two runs (push and `pull_request`); the `pull_request` trigger was therefore removed – the push run shows on the PR. Docs-only commits (`**.md`, `planning/**`) start no run at all (`paths-ignore`).
+
+## 2026-12-19 · Gateway game tests failed with some shuffles
+- **Problem:** `SelectionCombatTest.activeBotAttacks` failed with seed 617537993 ("the bot's attack never showed up as combat"), `BlockTest` with seed 202 ("stalled … waiting for 'prompt'"), `AutoPayTest` with seed 631278847 (loses before the echo cost is due). Every run had a random seed, so CI could fail at any time.
+- **Cause:** the draw, not a race. With 617537993 the bot draws only lands and burn, no creature, and dies in turn 10 without ever attacking; with 202 the defender draws no land and dies in turn 12 before it can block. The end of the game then looks like a stall. Found by printing turn, hand and battlefield per state from the transcript.
+- **Fix:** the tests use one fixed seed (`TestSeed`, 101). `-Dtest.seed=random` still tries other shuffles; before blaming the gateway for a failure there, check what the bot drew. A Forge update can change the shuffles: if a game test then fails for lack of cards, choose another default.
+
+## 2026-12-19 · The gateway tests that hung in CI (run 50390860769)
+- **Problem:** the step ran for almost 5 minutes without output until it was cancelled (normal then: 40 to 60 s).
+- **Findings:** not reproduced: 8 full runs of that commit, limited to 2 CPUs, all ended (3 failed in `MinIntervalLimiterTest`, fixed later in 94b0d6b). That commit had the first `InputGate`, in which a late click blocked the seat's later actions, also a concede (fixed in ec6099c and 957e6b2). This fits a test waiting for its time limit, but is not proven. No hang in CI since.
+- **Now in place, so that the next hang names itself:** JUnit stops every test after 5 minutes and reports it (`src/test/resources/junit-platform.properties`; a thread per test, because a thread in `join()` ignores interrupts), `TestClient` no longer waits for a send without a limit, surefire kills the JVM after 10 minutes, the CI jobs end after 20. The `gateway-tests` artifact has the full output.
+
+## 2026-12-19 · typescript-eslint and TypeScript 7
+- **Problem:** typescript-eslint accepts TypeScript below 6.1 only; the repo compiles with 7.
+- **Cause:** TypeScript 7 is the native compiler, without the JavaScript API that typescript-eslint uses.
+- **Workaround:** both side by side, as Microsoft describes: the package name `typescript` is TypeScript 6 (`npm:@typescript/typescript6`, its command is `tsc6`), `@typescript/native` is TypeScript 7 (command `tsc`, used by `typecheck` and `build`). Back to one package once typescript-eslint supports 7.

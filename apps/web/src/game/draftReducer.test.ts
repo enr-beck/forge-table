@@ -12,7 +12,16 @@ describe("draft state", () => {
   it("collects draft, pack, pool and log after draftJoined", () => {
     let s = reducer(initialState, { type: "draftEntering" });
     expect(s.draftEntering).toBe(true);
-    s = apply(s, fixture("draft"), joined, fixture("draft"), fixture("draftPack"), fixture("draftPool"), fixture("draftLog"), fixture("suggestedLands"));
+    s = apply(
+      s,
+      fixture("draft"),
+      joined,
+      fixture("draft"),
+      fixture("draftPack"),
+      fixture("draftPool"),
+      fixture("draftLog"),
+      fixture("suggestedLands"),
+    );
     expect(s.draft?.suggestedLands).toEqual({ lands: [0, 0, 8, 0, 9] });
     expect(s.draftEntering).toBe(false);
     expect(s.draft?.seat).toBe(2);

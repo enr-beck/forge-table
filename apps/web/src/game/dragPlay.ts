@@ -10,16 +10,16 @@ import type { PromptState, SelectionState } from "./reducer.ts";
 export interface DragPlay {
   /** The hand card being dragged, or null. */
   readonly dragged: CardState | null;
-  start(card: CardState): void;
-  end(): void;
-  dropOnBattlefield(): void;
-  dropOnTarget(target: EntityRef): void;
+  readonly start: (card: CardState) => void;
+  readonly end: () => void;
+  readonly dropOnBattlefield: () => void;
+  readonly dropOnTarget: (target: EntityRef) => void;
   /** Creatures that can be dragged onto an attacker now (blockerCandidates). */
   readonly blockers: ReadonlySet<number>;
   /** The creature being dragged to block, or null. */
   readonly draggedBlocker: CardState | null;
-  startBlock(card: CardState): void;
-  dropOnAttacker(attackerId: number): void;
+  readonly startBlock: (card: CardState) => void;
+  readonly dropOnAttacker: (attackerId: number) => void;
 }
 
 /** A target dropped on, waiting for Forge to ask for targets. Forgotten after `until` (ms). */

@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import org.junit.jupiter.api.Test;
 
 class ImageRegistryTest {
@@ -48,9 +47,18 @@ class ImageRegistryTest {
         ImageRegistry registry = new ImageRegistry(key -> BEARS_URL);
         registry.idFor(BEARS);
         assertNull(registry.urlFor(ImageRegistry.idOf("c:Other|M10|1")), "valid format, but never handed out");
-        for (String bad : new String[] {null, "", "../../etc/passwd", "..%2F..%2Fsecret", "ABCDEF0123456789ABCDEF0123456789",
-                "0123456789abcdef0123456789abcde", "0123456789abcdef0123456789abcdef0", "0123456789abcdef0123456789abcdeg",
-                "https://example.org/x.jpg", "0123456789abcdef/123456789abcdef"}) {
+        for (String bad : new String[] {
+            null,
+            "",
+            "../../etc/passwd",
+            "..%2F..%2Fsecret",
+            "ABCDEF0123456789ABCDEF0123456789",
+            "0123456789abcdef0123456789abcde",
+            "0123456789abcdef0123456789abcdef0",
+            "0123456789abcdef0123456789abcdeg",
+            "https://example.org/x.jpg",
+            "0123456789abcdef/123456789abcdef"
+        }) {
             assertFalse(ImageRegistry.isValidId(bad), String.valueOf(bad));
             assertNull(registry.urlFor(bad), String.valueOf(bad));
         }

@@ -10,5 +10,4 @@ public record GameState(
         List<PlayerState> players,
         List<StackItemState> stack,
         CombatState combat,
-        boolean gameOver) {
-}
+        boolean gameOver) {}

@@ -1,5 +1,9 @@
 package forgetable.gateway.deck;
 
+import forge.StaticData;
+import forge.deck.CardPool;
+import forge.deck.Deck;
+import forge.deck.DeckSection;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -7,16 +11,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import forge.StaticData;
-import forge.deck.CardPool;
-import forge.deck.Deck;
-import forge.deck.DeckSection;
-
 /** Turns a parsed text list into a Forge Deck. Requires ForgeBootstrap.init() first. */
 public final class ForgeDecks {
 
-    private ForgeDecks() {
-    }
+    private ForgeDecks() {}
 
     public static Deck fromFile(Path file) throws IOException {
         String name = file.getFileName().toString().replaceFirst("\\.[^.]+$", "");
@@ -32,7 +30,8 @@ public final class ForgeDecks {
             addAll(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
         }
         if (!unknown.isEmpty()) {
-            throw new IllegalArgumentException("Unknown cards in deck '" + deckName + "': " + String.join(", ", unknown));
+            throw new IllegalArgumentException(
+                    "Unknown cards in deck '" + deckName + "': " + String.join(", ", unknown));
         }
         return deck;
     }

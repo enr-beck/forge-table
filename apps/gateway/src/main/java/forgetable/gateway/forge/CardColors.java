@@ -10,8 +10,7 @@ import forge.game.card.CardView.CardStateView;
 /** Colours as Forge reports them, written as letters in WUBRG order ("" = colourless). For display only. */
 public final class CardColors {
 
-    private CardColors() {
-    }
+    private CardColors() {}
 
     public static String letters(ColorSet c) {
         StringBuilder sb = new StringBuilder();

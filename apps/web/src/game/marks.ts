@@ -18,9 +18,9 @@ export type CardMark = "chosen" | "autoTap" | "selectable" | "actionable";
 export type TargetMark = "chosen" | "selectable";
 
 export interface Marks {
-  card(id: number): CardMark | null;
-  player(id: number): TargetMark | null;
-  stack(id: number): TargetMark | null;
+  readonly card: (id: number) => CardMark | null;
+  readonly player: (id: number) => TargetMark | null;
+  readonly stack: (id: number) => TargetMark | null;
 }
 
 export const NO_MARKS: Marks = { card: () => null, player: () => null, stack: () => null };

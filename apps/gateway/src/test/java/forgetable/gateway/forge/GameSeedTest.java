@@ -4,13 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import forge.util.MyRandom;
 import java.util.List;
 import java.util.stream.IntStream;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-
-import forge.util.MyRandom;
 
 class GameSeedTest {
 
@@ -49,6 +47,8 @@ class GameSeedTest {
     }
 
     private static List<Integer> draw() {
-        return IntStream.range(0, 20).mapToObj(i -> MyRandom.getRandom().nextInt(1000)).toList();
+        return IntStream.range(0, 20)
+                .mapToObj(i -> MyRandom.getRandom().nextInt(1000))
+                .toList();
     }
 }

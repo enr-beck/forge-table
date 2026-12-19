@@ -1,5 +1,16 @@
 package forgetable.gateway.server;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import forgetable.gateway.images.CardImages;
+import forgetable.gateway.images.ImageCache;
+import forgetable.gateway.protocol.ClientMessage;
+import forgetable.gateway.protocol.ProtocolJson;
+import forgetable.gateway.protocol.ProtocolVersion;
+import forgetable.gateway.protocol.ServerMessage;
+import io.javalin.Javalin;
+import io.javalin.http.Context;
+import io.javalin.http.staticfiles.Location;
+import io.javalin.websocket.WsContext;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Map;
@@ -7,19 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-
-import forgetable.gateway.protocol.ClientMessage;
-import forgetable.gateway.protocol.ProtocolJson;
-import forgetable.gateway.protocol.ProtocolVersion;
-import forgetable.gateway.protocol.ServerMessage;
-import forgetable.gateway.images.CardImages;
-import forgetable.gateway.images.ImageCache;
-import io.javalin.Javalin;
-import io.javalin.http.Context;
-import io.javalin.http.staticfiles.Location;
-import io.javalin.websocket.WsContext;
 
 /**
  * HTTP + WebSocket server. Serves the built web client at /, the test console at /console/
@@ -58,8 +56,10 @@ public final class GatewayServer {
             if (Files.isDirectory(settings.webDir())) {
                 config.staticFiles.add(settings.webDir().toString(), Location.EXTERNAL);
             } else {
-                System.out.printf("No web client at %s (FT_WEB_DIR); only the test console is served."
-                        + " Build it with: npm run build -w @forge-table/web%n", settings.webDir());
+                System.out.printf(
+                        "No web client at %s (FT_WEB_DIR); only the test console is served."
+                                + " Build it with: npm run build -w @forge-table/web%n",
+                        settings.webDir());
             }
         });
         if (images != null) {
@@ -85,8 +85,10 @@ public final class GatewayServer {
                 }
                 String text = ctx.message();
                 if (text.getBytes(StandardCharsets.UTF_8).length > settings.maxMessageBytes()) {
-                    send(ctx, new ServerMessage.ProtocolError("too_large",
-                            "Message exceeds " + settings.maxMessageBytes() + " bytes."));
+                    send(
+                            ctx,
+                            new ServerMessage.ProtocolError(
+                                    "too_large", "Message exceeds " + settings.maxMessageBytes() + " bytes."));
                     return;
                 }
                 ClientMessage message;
@@ -156,17 +158,21 @@ public final class GatewayServer {
         });
         long timeoutMillis = settings.heartbeatTimeoutSeconds() * 1000L;
         long every = Math.max(1, settings.heartbeatTimeoutSeconds() / 3);
-        heartbeat.scheduleWithFixedDelay(() -> {
-            long now = System.currentTimeMillis();
-            for (Map.Entry<String, Session> e : sessions.entrySet()) {
-                if (now - e.getValue().lastMessageMillis() > timeoutMillis) {
-                    WsContext ctx = contexts.get(e.getKey());
-                    if (ctx != null) {
-                        ctx.closeSession(1001, "Heartbeat timeout");
+        heartbeat.scheduleWithFixedDelay(
+                () -> {
+                    long now = System.currentTimeMillis();
+                    for (Map.Entry<String, Session> e : sessions.entrySet()) {
+                        if (now - e.getValue().lastMessageMillis() > timeoutMillis) {
+                            WsContext ctx = contexts.get(e.getKey());
+                            if (ctx != null) {
+                                ctx.closeSession(1001, "Heartbeat timeout");
+                            }
+                        }
                     }
-                }
-            }
-        }, every, every, TimeUnit.SECONDS);
+                },
+                every,
+                every,
+                TimeUnit.SECONDS);
     }
 
     private static Session.Transport transport(WsContext ctx) {

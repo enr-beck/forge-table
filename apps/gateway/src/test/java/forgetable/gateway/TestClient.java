@@ -1,5 +1,9 @@
 package forgetable.gateway;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
@@ -12,11 +16,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * A browser stand-in for tests: one WebSocket connection to the gateway that records every message.
@@ -49,12 +48,19 @@ final class TestClient implements WebSocket.Listener {
      * act at exactly that prompt before the bot answers it; the test switches autoPlay on again.
      */
     volatile java.util.function.Predicate<String> holdAtPrompt;
+    /**
+     * With playCards: an option whose label contains this text is chosen instead of the first one, e.g. to
+     * cast a card face down. Null = always the first.
+     */
+    volatile String preferredOption;
+
     private volatile JsonNode lastSelection;
     private volatile JsonNode lastButtons;
     /** Set after a click, cleared by the next buttons; see nudgeIfIgnored. */
     private volatile boolean awaitingResponse;
     /** Active bot: buttons or selection changed, decide once the gateway has been quiet for QUIET. */
     private volatile boolean decisionDue;
+
     private volatile long lastActionNanos = System.nanoTime();
     /**
      * Active bot waits this long after the last message before it acts, like a person would. Acting
@@ -63,9 +69,11 @@ final class TestClient implements WebSocket.Listener {
      * InputPayMana waiting forever. Also lets a selection that follows the buttons arrive first.
      */
     static final Duration QUIET = Duration.ofMillis(50);
+
     private volatile long lastMessageNanos = System.nanoTime();
     /** Longest silence between two server messages while autoPlay was on (for choosing STALL). */
     volatile long maxGapNanos;
+
     private final java.util.Set<Integer> tried = new java.util.HashSet<>();
     private final java.util.Set<Integer> attackClicks = new java.util.HashSet<>();
     private int turnSeen = -1;
@@ -77,7 +85,8 @@ final class TestClient implements WebSocket.Listener {
 
     static TestClient connect(int port) throws Exception {
         TestClient client = new TestClient();
-        client.ws = HttpClient.newHttpClient().newWebSocketBuilder()
+        client.ws = HttpClient.newHttpClient()
+                .newWebSocketBuilder()
                 .header("Origin", ORIGIN)
                 .buildAsync(URI.create("ws://127.0.0.1:" + port + "/ws"), client)
                 .get(10, TimeUnit.SECONDS);
@@ -96,7 +105,7 @@ final class TestClient implements WebSocket.Listener {
         // at a time and otherwise fails with "Send pending".
         synchronized (sendLock) {
             received.add(note);
-            ws.sendText(json, true).join();
+            finish(ws.sendText(json, true));
         }
     }
 
@@ -124,7 +133,12 @@ final class TestClient implements WebSocket.Listener {
     }
 
     void close() {
-        ws.sendClose(WebSocket.NORMAL_CLOSURE, "done").join();
+        finish(ws.sendClose(WebSocket.NORMAL_CLOSURE, "done"));
+    }
+
+    /** Waits for the send, but never forever: join() alone has no time limit and cannot be interrupted. */
+    private static void finish(CompletableFuture<WebSocket> send) {
+        send.orTimeout(10, TimeUnit.SECONDS).join();
     }
 
     /** Drops the connection without a goodbye, like a closed laptop lid. */
@@ -150,8 +164,8 @@ final class TestClient implements WebSocket.Listener {
             nudgeIfIgnored();
             if (autoPlay && System.nanoTime() - lastMessageNanos > STALL.toNanos()) {
                 System.err.println(gameThreadDump());
-                throw new AssertionError("stalled: no message from the gateway for " + STALL
-                        + " while waiting for '" + type + "' (game threads dumped to stderr); last: " + tail());
+                throw new AssertionError("stalled: no message from the gateway for " + STALL + " while waiting for '"
+                        + type + "' (game threads dumped to stderr); last: " + tail());
             }
         }
         throw new AssertionError("no '" + type + "' message within " + timeout + "; last: " + tail());
@@ -160,7 +174,8 @@ final class TestClient implements WebSocket.Listener {
     /** Stacks of Forge's game threads and the seat action threads (same JVM), to see where a game hangs. */
     static String gameThreadDump() {
         StringBuilder out = new StringBuilder("--- game threads ---\n");
-        for (Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
+        for (Map.Entry<Thread, StackTraceElement[]> e :
+                Thread.getAllStackTraces().entrySet()) {
             String name = e.getKey().getName();
             if (name.startsWith("Game-") || name.startsWith("seat-actions")) {
                 out.append(name).append(" (").append(e.getKey().getState()).append(")\n");
@@ -282,9 +297,8 @@ final class TestClient implements WebSocket.Listener {
                     onButtons(msg);
                 }
             }
-            case "request" -> send(defaultReply(msg.path("requestId").asInt(), msg.path("request"), playCards));
-            default -> {
-            }
+            case "request" -> send(defaultReply(msg.path("requestId").asInt(), msg.path("request")));
+            default -> {}
         }
     }
 
@@ -346,7 +360,8 @@ final class TestClient implements WebSocket.Listener {
 
     private boolean declaringAttackers() {
         JsonNode state = lastState;
-        return state != null && state.path("activePlayerId").asInt() == state.path("youId").asInt()
+        return state != null
+                && state.path("activePlayerId").asInt() == state.path("youId").asInt()
                 && "COMBAT_DECLARE_ATTACKERS".equals(state.path("phase").asText());
     }
 
@@ -398,8 +413,8 @@ final class TestClient implements WebSocket.Listener {
         return null;
     }
 
-    /** playing = active bot: an optional choice (min 0) takes the first option, so e.g. "Play land" goes ahead. */
-    private static JsonNode defaultReply(int requestId, JsonNode request, boolean playing) {
+    /** Active bot: an optional choice (min 0) takes one option, so e.g. "Play land" goes ahead. */
+    private JsonNode defaultReply(int requestId, JsonNode request) {
         ObjectNode reply = JSON.createObjectNode();
         reply.put("type", "reply");
         reply.put("requestId", requestId);
@@ -413,11 +428,12 @@ final class TestClient implements WebSocket.Listener {
                 value.put("kind", "indices");
                 ArrayNode idx = value.putArray("indices");
                 int picks = request.path("min").asInt();
-                if (playing && picks == 0 && request.path("max").asInt() > 0) {
+                if (playCards && picks == 0 && request.path("max").asInt() > 0) {
                     picks = 1;
                 }
+                int first = picks == 1 ? preferredIndex(request.path("options")) : 0;
                 for (int i = 0; i < picks; i++) {
-                    idx.add(i);
+                    idx.add(first + i);
                 }
             }
             case "order" -> {
@@ -455,5 +471,14 @@ final class TestClient implements WebSocket.Listener {
             default -> throw new IllegalStateException("unknown request kind " + request);
         }
         return reply;
+    }
+
+    private int preferredIndex(JsonNode options) {
+        for (int i = 0; preferredOption != null && i < options.size(); i++) {
+            if (options.get(i).path("label").asText().contains(preferredOption)) {
+                return i;
+            }
+        }
+        return 0;
     }
 }

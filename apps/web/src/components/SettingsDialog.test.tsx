@@ -22,13 +22,19 @@ afterEach(() => {
 function setup() {
   const sent: string[] = [];
   const socket: SocketLike = {
-    readyState: 1, onopen: null, onclose: null, onerror: null, onmessage: null,
+    readyState: 1,
+    onopen: null,
+    onclose: null,
+    onerror: null,
+    onmessage: null,
     send: (data: string) => void sent.push(data),
     close: () => {},
   };
   render(<App initialLocale="en" createSocket={() => socket} />);
   const receive = (message: ServerMessage) =>
-    act(() => socket.onmessage?.(new MessageEvent("message", { data: JSON.stringify(message) })));
+    act(() => {
+      socket.onmessage?.(new MessageEvent("message", { data: JSON.stringify(message) }));
+    });
   return { receive, oks: () => sent.filter((m) => m.includes('"kind":"ok"')).length };
 }
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Settings" }));
@@ -78,7 +84,8 @@ describe("settings popup", () => {
   it("enlarging hand cards: a percentage that counts at once and is remembered", () => {
     const { receive } = setup();
     receive(fixture("state"));
-    const zoom = () => document.querySelector<HTMLElement>(".player-area--you .hand")!.style.getPropertyValue("--hand-zoom");
+    const zoom = () =>
+      document.querySelector<HTMLElement>(".player-area--you .hand")!.style.getPropertyValue("--hand-zoom");
     expect(zoom()).toBe(String(HAND_ZOOM_DEFAULT / 100));
     open();
     fireEvent.change(screen.getByRole("slider", { name: /Enlarge hand cards/ }), { target: { value: "80" } });
@@ -91,10 +98,14 @@ describe("settings popup", () => {
     receive(fixture("state"));
     receive({ ...fixture("buttons"), autoPass: true });
     open();
-    act(() => vi.advanceTimersByTime(AUTO_PASS_DELAY_MS * 2));
+    act(() => {
+      vi.advanceTimersByTime(AUTO_PASS_DELAY_MS * 2);
+    });
     expect(oks()).toBe(0);
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    act(() => vi.advanceTimersByTime(AUTO_PASS_DELAY_MS));
+    act(() => {
+      vi.advanceTimersByTime(AUTO_PASS_DELAY_MS);
+    });
     expect(oks()).toBe(1);
   });
 });

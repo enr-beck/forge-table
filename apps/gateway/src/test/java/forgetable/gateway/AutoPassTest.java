@@ -37,13 +37,17 @@ class AutoPassTest {
             bot.autoPlay = true;
             bot.playCards = true;
             bot.msg("type", "setReady", "ready", true);
-            bot.await("state", m -> m.path("state").path("turn").asInt() >= 8 || m.path("state").path("gameOver").asBoolean(),
+            bot.await(
+                    "state",
+                    m -> m.path("state").path("turn").asInt() >= 8
+                            || m.path("state").path("gameOver").asBoolean(),
                     GameHarness.timeout());
         } finally {
             bot.close();
             server.stop();
             synchronized (bot.received) {
-                Files.writeString(Path.of("target", "auto-pass-transcript.jsonl"),
+                Files.writeString(
+                        Path.of("target", "auto-pass-transcript.jsonl"),
                         bot.received.stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
             }
         }
@@ -60,14 +64,20 @@ class AutoPassTest {
                 case "selection" -> selection = m;
                 case "prompt" -> prompt = m.path("text").asText();
                 case "buttons" -> {
-                    boolean priority = prompt.startsWith("Priority: Bot") && "OK".equals(m.path("okLabel").asText());
+                    boolean priority = prompt.startsWith("Priority: Bot")
+                            && "OK".equals(m.path("okLabel").asText());
                     boolean stack = !prompt.contains("Stack: Empty");
-                    boolean playable = selection != null && selection.path("actionableIds").size() > 0;
-                    assertEquals(priority && stack && !playable, m.path("autoPass").asBoolean(),
+                    boolean playable =
+                            selection != null && selection.path("actionableIds").size() > 0;
+                    assertEquals(
+                            priority && stack && !playable,
+                            m.path("autoPass").asBoolean(),
                             prompt + "\n" + selection + "\n" + m);
                     // Forge's prompt: "Priority: Bot / Turn: 3 (Bot) / Phase: Main phase, precombat / Stack: Empty"
                     boolean ownMain = prompt.contains("(Bot)") && prompt.contains("Phase: Main phase");
-                    assertEquals(priority && !stack && !playable && ownMain, m.path("autoEndMain").asBoolean(),
+                    assertEquals(
+                            priority && !stack && !playable && ownMain,
+                            m.path("autoEndMain").asBoolean(),
                             prompt + "\n" + selection + "\n" + m);
                     if (m.path("autoEndMain").asBoolean()) {
                         endMain++;
@@ -80,8 +90,7 @@ class AutoPassTest {
                         emptyStack++;
                     }
                 }
-                default -> {
-                }
+                default -> {}
             }
         }
         System.err.println("autoPass: marked " + marked + ", can respond " + canRespond + ", empty stack " + emptyStack

@@ -24,7 +24,10 @@ describe("selectionMarks", () => {
     const marks = selectionMarks({
       ...selection,
       cardIds: [1, 2, 3],
-      chosen: [{ kind: "card", id: 1 }, { kind: "player", id: 2 }],
+      chosen: [
+        { kind: "card", id: 1 },
+        { kind: "player", id: 2 },
+      ],
       actionableIds: [1, 2, 3, 4],
       autoTapIds: [1, 2],
     });

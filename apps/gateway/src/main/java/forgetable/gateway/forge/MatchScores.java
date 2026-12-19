@@ -1,14 +1,13 @@
 package forgetable.gateway.forge;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import forge.LobbyPlayer;
 import forge.game.GameOutcome;
 import forge.game.Match;
 import forge.game.player.RegisteredPlayer;
 import forgetable.gateway.protocol.MatchInfo;
 import forgetable.gateway.protocol.MatchScore;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The score of a Forge match with several games (phase 012), read from Forge's own Match: who won which
@@ -16,8 +15,7 @@ import forgetable.gateway.protocol.MatchScore;
  */
 public final class MatchScores {
 
-    private MatchScores() {
-    }
+    private MatchScores() {}
 
     /** Games won by each player of the match, in Forge's player order (draws count for nobody). */
     public static int[] wins(Match match) {
@@ -58,7 +56,11 @@ public final class MatchScores {
         }
         boolean over = match.isMatchOver();
         RegisteredPlayer winner = over ? match.getWinner() : null;
-        return new MatchInfo(match.getOutcomes().size(), match.getRules().getGamesPerMatch(), scores, over,
+        return new MatchInfo(
+                match.getOutcomes().size(),
+                match.getRules().getGamesPerMatch(),
+                scores,
+                over,
                 winner == null ? null : winner.getPlayer().getName());
     }
 }

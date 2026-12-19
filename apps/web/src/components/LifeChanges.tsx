@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 /** How long a life change stays on screen; the CSS animation (life-change in app.css) takes the same time. */
 export const LIFE_CHANGE_MS = 1800;
@@ -39,10 +39,9 @@ export function LifeChanges({ life }: { life: number }) {
 }
 
 function LifeChangeNumber({ amount, onDone }: { amount: number; onDone: () => void }) {
-  const done = useRef(onDone);
-  done.current = onDone;
+  const done = useEffectEvent(onDone);
   useEffect(() => {
-    const timer = setTimeout(() => done.current(), LIFE_CHANGE_MS);
+    const timer = setTimeout(() => done(), LIFE_CHANGE_MS);
     return () => clearTimeout(timer);
   }, []);
   return (

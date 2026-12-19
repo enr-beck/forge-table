@@ -10,7 +10,6 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -60,14 +59,26 @@ class StaticFilesTest {
     }
 
     private int start(Path webDir) {
-        GatewaySettings settings = new GatewaySettings(List.of(), 65536, 20, 40, 45, 900, 120, 20, 1800, 300,
-                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(), webDir);
+        GatewaySettings settings = new GatewaySettings(
+                List.of(),
+                65536,
+                20,
+                40,
+                45,
+                900,
+                120,
+                20,
+                1800,
+                300,
+                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                webDir);
         server = new GatewayServer(settings);
         return server.start("127.0.0.1", 0);
     }
 
     private HttpResponse<String> get(int port, String path) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).build();
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
 }

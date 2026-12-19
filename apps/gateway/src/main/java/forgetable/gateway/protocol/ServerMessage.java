@@ -1,45 +1,41 @@
 package forgetable.gateway.protocol;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.List;
 
 /** Gateway -> browser. The JSON field "type" selects the variant. Mirrors ServerMessage in messages.ts. */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = ServerMessage.Welcome.class, name = "welcome"),
-        @JsonSubTypes.Type(value = ServerMessage.State.class, name = "state"),
-        @JsonSubTypes.Type(value = ServerMessage.Prompt.class, name = "prompt"),
-        @JsonSubTypes.Type(value = ServerMessage.Buttons.class, name = "buttons"),
-        @JsonSubTypes.Type(value = ServerMessage.Selection.class, name = "selection"),
-        @JsonSubTypes.Type(value = ServerMessage.Request.class, name = "request"),
-        @JsonSubTypes.Type(value = ServerMessage.RequestCancelled.class, name = "requestCancelled"),
-        @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
-        @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
-        @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
-        @JsonSubTypes.Type(value = ServerMessage.Pong.class, name = "pong"),
-        @JsonSubTypes.Type(value = ServerMessage.Joined.class, name = "joined"),
-        @JsonSubTypes.Type(value = ServerMessage.Room.class, name = "room"),
-        @JsonSubTypes.Type(value = ServerMessage.DeckResult.class, name = "deckResult"),
-        @JsonSubTypes.Type(value = ServerMessage.DraftSets.class, name = "draftSets"),
-        @JsonSubTypes.Type(value = ServerMessage.DraftJoined.class, name = "draftJoined"),
-        @JsonSubTypes.Type(value = ServerMessage.Draft.class, name = "draft"),
-        @JsonSubTypes.Type(value = ServerMessage.DraftPack.class, name = "draftPack"),
-        @JsonSubTypes.Type(value = ServerMessage.DraftPool.class, name = "draftPool"),
-        @JsonSubTypes.Type(value = ServerMessage.SuggestedLands.class, name = "suggestedLands"),
-        @JsonSubTypes.Type(value = ServerMessage.DraftLogMessage.class, name = "draftLog"),
+    @JsonSubTypes.Type(value = ServerMessage.Welcome.class, name = "welcome"),
+    @JsonSubTypes.Type(value = ServerMessage.State.class, name = "state"),
+    @JsonSubTypes.Type(value = ServerMessage.Prompt.class, name = "prompt"),
+    @JsonSubTypes.Type(value = ServerMessage.Buttons.class, name = "buttons"),
+    @JsonSubTypes.Type(value = ServerMessage.Selection.class, name = "selection"),
+    @JsonSubTypes.Type(value = ServerMessage.Request.class, name = "request"),
+    @JsonSubTypes.Type(value = ServerMessage.RequestCancelled.class, name = "requestCancelled"),
+    @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
+    @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
+    @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
+    @JsonSubTypes.Type(value = ServerMessage.Pong.class, name = "pong"),
+    @JsonSubTypes.Type(value = ServerMessage.Joined.class, name = "joined"),
+    @JsonSubTypes.Type(value = ServerMessage.Room.class, name = "room"),
+    @JsonSubTypes.Type(value = ServerMessage.DeckResult.class, name = "deckResult"),
+    @JsonSubTypes.Type(value = ServerMessage.DraftSets.class, name = "draftSets"),
+    @JsonSubTypes.Type(value = ServerMessage.DraftJoined.class, name = "draftJoined"),
+    @JsonSubTypes.Type(value = ServerMessage.Draft.class, name = "draft"),
+    @JsonSubTypes.Type(value = ServerMessage.DraftPack.class, name = "draftPack"),
+    @JsonSubTypes.Type(value = ServerMessage.DraftPool.class, name = "draftPool"),
+    @JsonSubTypes.Type(value = ServerMessage.SuggestedLands.class, name = "suggestedLands"),
+    @JsonSubTypes.Type(value = ServerMessage.DraftLogMessage.class, name = "draftLog"),
 })
 public sealed interface ServerMessage {
 
-    record Welcome(int protocolVersion) implements ServerMessage {
-    }
+    record Welcome(int protocolVersion) implements ServerMessage {}
 
-    record State(GameState state) implements ServerMessage {
-    }
+    record State(GameState state) implements ServerMessage {}
 
-    record Prompt(String text, Integer cardId) implements ServerMessage {
-    }
+    record Prompt(String text, Integer cardId) implements ServerMessage {}
 
     /**
      * autoPay: OK is Forge's Auto button for the mana of a spell or ability the player is casting (see PaymentInfo).
@@ -47,83 +43,95 @@ public sealed interface ServerMessage {
      * autoEndMain: the same with an empty stack in this player's own main phase.
      * question: the buttons answer a yes/no question of Forge's (pay 2 life? keep the hand?).
      */
-    record Buttons(String okLabel, String cancelLabel, boolean okEnabled, boolean cancelEnabled, boolean focusOk,
-            boolean autoPay, boolean autoPass, boolean autoEndMain, boolean question)
-            implements ServerMessage {
-    }
+    record Buttons(
+            String okLabel,
+            String cancelLabel,
+            boolean okEnabled,
+            boolean cancelEnabled,
+            boolean focusOk,
+            boolean autoPay,
+            boolean autoPass,
+            boolean autoEndMain,
+            boolean question)
+            implements ServerMessage {}
 
     /**
      * What the current prompt accepts and marks (Forge setSelection). autoTapIds is the part of actionableIds
      * the Auto button would tap (Forge lists those cards twice in actionable).
      */
-    record Selection(List<Integer> cardIds, int min, int max, List<EntityRef> targets, List<EntityRef> chosen,
-            List<Integer> actionableIds, List<Integer> autoTapIds) implements ServerMessage {
-    }
+    record Selection(
+            List<Integer> cardIds,
+            int min,
+            int max,
+            List<EntityRef> targets,
+            List<EntityRef> chosen,
+            List<Integer> actionableIds,
+            List<Integer> autoTapIds)
+            implements ServerMessage {}
 
-    record Request(int requestId, RequestPayload request) implements ServerMessage {
-    }
+    record Request(int requestId, RequestPayload request) implements ServerMessage {}
 
-    record RequestCancelled(int requestId) implements ServerMessage {
-    }
+    record RequestCancelled(int requestId) implements ServerMessage {}
 
     /** level is "info", "warning" or "error". */
-    record Notice(String level, String title, String text) implements ServerMessage {
-    }
+    record Notice(String level, String title, String text) implements ServerMessage {}
 
     /** winner = winner of this game (null = draw). match = score of a best-of match (phase 012), null for single games. */
-    record GameOver(String winner, MatchInfo match) implements ServerMessage {
-    }
+    record GameOver(String winner, MatchInfo match) implements ServerMessage {}
 
     /** JSON type "error": something about the client's message was wrong. */
-    record ProtocolError(String code, String text) implements ServerMessage {
-    }
+    record ProtocolError(String code, String text) implements ServerMessage {}
 
-    record Pong() implements ServerMessage {
-    }
+    record Pong() implements ServerMessage {}
 
     /** Sent once after createRoom/joinRoom. The token lets the client resume its seat later. */
-    record Joined(String roomCode, int seat, String token) implements ServerMessage {
-    }
+    record Joined(String roomCode, int seat, String token) implements ServerMessage {}
 
     /** phase is "lobby", "playing" or "finished". */
-    record Room(String code, String phase, List<SeatState> seats) implements ServerMessage {
-    }
+    record Room(String code, String phase, List<SeatState> seats) implements ServerMessage {}
 
     /** Answer to setDeck; text = reason when not ok. */
-    record DeckResult(boolean ok, int cardCount, String text) implements ServerMessage {
-    }
+    record DeckResult(boolean ok, int cardCount, String text) implements ServerMessage {}
 
     // ------------------------------------------------------------------ booster draft (phase 010)
 
-    record DraftSets(List<DraftSet> sets, String defaultSet) implements ServerMessage {
-    }
+    record DraftSets(List<DraftSet> sets, String defaultSet) implements ServerMessage {}
 
     /** Sent once after createDraft/joinDraft/resumeDraft. The token lets the client resume its draft seat. */
-    record DraftJoined(String code, int seat, String token) implements ServerMessage {
-    }
+    record DraftJoined(String code, int seat, String token) implements ServerMessage {}
 
     /**
      * phase is "lobby", "drafting" or "building". round/pick are 1-based. timerSeconds 0 = no pick timer.
      * format "draft" or "sealed", bestOf = games per match (phase 012); results and standings of finished matches.
      */
-    record Draft(String code, String phase, int host, String format, int bestOf, String setCode, String setName,
-            String seed, List<DraftSeatState> seats, int round, int pick, int rounds, int timerSeconds,
-            List<MatchResult> results, List<Standing> standings) implements ServerMessage {
-    }
+    record Draft(
+            String code,
+            String phase,
+            int host,
+            String format,
+            int bestOf,
+            String setCode,
+            String setName,
+            String seed,
+            List<DraftSeatState> seats,
+            int round,
+            int pick,
+            int rounds,
+            int timerSeconds,
+            List<MatchResult> results,
+            List<Standing> standings)
+            implements ServerMessage {}
 
     /** The seat's current pack, only ever sent to that seat. cards empty = waiting for the others. */
-    record DraftPack(int step, int round, int pick, List<DraftCard> cards, Integer secondsLeft) implements ServerMessage {
-    }
+    record DraftPack(int step, int round, int pick, List<DraftCard> cards, Integer secondsLeft)
+            implements ServerMessage {}
 
     /** The seat's picks in order, only ever sent to that seat. */
-    record DraftPool(List<DraftCard> cards) implements ServerMessage {
-    }
+    record DraftPool(List<DraftCard> cards) implements ServerMessage {}
 
     /** Forge's suggestion: number of each basic land in WUBRG order. */
-    record SuggestedLands(List<Integer> lands) implements ServerMessage {
-    }
+    record SuggestedLands(List<Integer> lands) implements ServerMessage {}
 
     /** JSON type "draftLog" (the name DraftLog is taken by the log itself). */
-    record DraftLogMessage(DraftLog log) implements ServerMessage {
-    }
+    record DraftLogMessage(DraftLog log) implements ServerMessage {}
 }

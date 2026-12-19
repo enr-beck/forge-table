@@ -17,8 +17,7 @@ public final class DraftSeeds {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private DraftSeeds() {
-    }
+    private DraftSeeds() {}
 
     public static long random() {
         return RANDOM.nextLong();

@@ -1,0 +1,14 @@
+# Prettier formats the TypeScript workspaces and the root config files only.
+vendor/
+apps/gateway/
+planning/
+decks/
+.claude/
+.github/
+*.md
+dist/
+playwright-report/
+test-results/
+package-lock.json
+# Written by packages/protocol/scripts/write-fixtures.ts, compared byte for byte by a test.
+packages/protocol/fixtures/

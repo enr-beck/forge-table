@@ -28,11 +28,12 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 005 | [phase-005-rooms.md](phase-005-rooms.md) | Human vs human: lobby with room code, deck import as text list, reconnect, Playwright smoke test | done |
 | 006 | [phase-006-hosting.md](phase-006-hosting.md) | Hosting: friends play remotely through a Cloudflare Quick Tunnel on the owner's machine | done |
 | 007 | [phase-007-combat-targets-mana.md](phase-007-combat-targets-mana.md) | Combat display, target arrows, selectable/playable highlights, mana payment | done |
-| 008 | [phase-008-ux-drag-drop.md](phase-008-ux-drag-drop.md) | UX: drag & drop to play and target, choice menu at the card, Forge auto-pass/stops and auto-pay | in progress |
+| 008 | [phase-008-ux-drag-drop.md](phase-008-ux-drag-drop.md) | UX: drag & drop to play and target, choice menu at the card, Forge auto-pass/stops and auto-pay | done |
 | 009 | [phase-009-card-images.md](phase-009-card-images.md) | Card images from Scryfall through a caching gateway proxy, text fallback, large preview | done |
 | 010 | [phase-010-draft.md](phase-010-draft.md) | Reproducible booster draft with friends and AI drafters (seed + pick log), deck building from the pool, play the drafted decks | done |
 | 011 | [phase-011-backgrounds.md](phase-011-backgrounds.md) | Table backgrounds in the players' deck colours (the opponent's only as far as seen) | done |
 | 012 | [phase-012-sealed-bo3.md](phase-012-sealed-bo3.md) | Sealed pools, best-of-three matches with sideboarding, standings for draft and sealed pods | done |
+| 013 | [phase-013-stabilise.md](phase-013-stabilise.md) | Stabilise for release 0.1.0: lint and format checks, flaky tests, small bugs, release prep | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

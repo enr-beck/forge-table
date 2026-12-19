@@ -118,7 +118,7 @@ class InputGateTest {
             }
         });
         game.start();
-        run(gate, () -> { }); // returns once the game thread is parked
+        run(gate, () -> {}); // returns once the game thread is parked
         gate.runWithoutWaiting(() -> {
             input.countDown(); // like Forge passing priority right away
             log.add("yield applied");

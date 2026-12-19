@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import type { ClientAction } from "@forge-table/protocol";
 import type { AutoSettings } from "../game/autoSettings.ts";
 import type { ButtonsState } from "../game/reducer.ts";
@@ -20,8 +20,6 @@ export function useAutoPass(
   phase: string | null,
   onAction: (action: ClientAction) => void,
 ) {
-  const send = useRef(onAction);
-  send.current = onAction;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // After Cancel / Undo nothing is passed until your next action: Undo can lead back to the prompt that was
   // just passed, and passing it again would undo the undo.
@@ -31,23 +29,29 @@ export function useAutoPass(
   const phaseKey = `${turn}:${phase}`;
   const { autoPass, autoEndMain } = settings;
 
+  const noteAction = (action: ClientAction) => {
+    clearTimeout(timer.current);
+    paused.current = action.kind === "cancel" || action.kind === "undo";
+    if (action.kind === "selectCard") playedIn.current = phaseKey;
+    // The stops are also sent when the table opens, without the player doing anything.
+    if (action.kind !== "setPhaseStops" && phase !== "UPKEEP") actedInTurn.current = turn;
+  };
+  const pass = useEffectEvent(() => {
+    noteAction({ kind: "ok" });
+    onAction({ kind: "ok" });
+  });
+
   useEffect(() => {
     if (paused.current || buttons === null || !buttons.okEnabled) return;
     const sawDraw = playedIn.current === phaseKey || (phase === "MAIN2" && actedInTurn.current === turn);
     const due = (autoPass && buttons.autoPass) || (autoEndMain && buttons.autoEndMain && sawDraw);
     if (!due) return;
-    timer.current = setTimeout(() => send.current({ kind: "ok" }), AUTO_PASS_DELAY_MS);
+    timer.current = setTimeout(() => pass(), AUTO_PASS_DELAY_MS);
     return () => clearTimeout(timer.current);
   }, [autoPass, autoEndMain, buttons, turn, phase, phaseKey]);
 
   return {
     /** Call for every action of the player: a pass still waiting must not hit the prompt that follows it. */
-    noteAction: (action: ClientAction) => {
-      clearTimeout(timer.current);
-      paused.current = action.kind === "cancel" || action.kind === "undo";
-      if (action.kind === "selectCard") playedIn.current = phaseKey;
-      // The stops are also sent when the table opens, without the player doing anything.
-      if (action.kind !== "setPhaseStops" && phase !== "UPKEEP") actedInTurn.current = turn;
-    },
+    noteAction,
   };
 }

@@ -7,54 +7,43 @@ import java.util.List;
 /** A click or button press, forwarded to Forge's IGameController. */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = ClientAction.SelectCard.class, name = "selectCard"),
-        @JsonSubTypes.Type(value = ClientAction.SelectPlayer.class, name = "selectPlayer"),
-        @JsonSubTypes.Type(value = ClientAction.SelectStackItem.class, name = "selectStackItem"),
-        @JsonSubTypes.Type(value = ClientAction.Ok.class, name = "ok"),
-        @JsonSubTypes.Type(value = ClientAction.Cancel.class, name = "cancel"),
-        @JsonSubTypes.Type(value = ClientAction.UseMana.class, name = "useMana"),
-        @JsonSubTypes.Type(value = ClientAction.Undo.class, name = "undo"),
-        @JsonSubTypes.Type(value = ClientAction.Concede.class, name = "concede"),
-        @JsonSubTypes.Type(value = ClientAction.SetPhaseStops.class, name = "setPhaseStops"),
-        @JsonSubTypes.Type(value = ClientAction.PassUntilEndOfTurn.class, name = "passUntilEndOfTurn"),
-        @JsonSubTypes.Type(value = ClientAction.NextGame.class, name = "nextGame"),
+    @JsonSubTypes.Type(value = ClientAction.SelectCard.class, name = "selectCard"),
+    @JsonSubTypes.Type(value = ClientAction.SelectPlayer.class, name = "selectPlayer"),
+    @JsonSubTypes.Type(value = ClientAction.SelectStackItem.class, name = "selectStackItem"),
+    @JsonSubTypes.Type(value = ClientAction.Ok.class, name = "ok"),
+    @JsonSubTypes.Type(value = ClientAction.Cancel.class, name = "cancel"),
+    @JsonSubTypes.Type(value = ClientAction.UseMana.class, name = "useMana"),
+    @JsonSubTypes.Type(value = ClientAction.Undo.class, name = "undo"),
+    @JsonSubTypes.Type(value = ClientAction.Concede.class, name = "concede"),
+    @JsonSubTypes.Type(value = ClientAction.SetPhaseStops.class, name = "setPhaseStops"),
+    @JsonSubTypes.Type(value = ClientAction.PassUntilEndOfTurn.class, name = "passUntilEndOfTurn"),
+    @JsonSubTypes.Type(value = ClientAction.NextGame.class, name = "nextGame"),
 })
 public sealed interface ClientAction {
 
-    record SelectCard(int cardId) implements ClientAction {
-    }
+    record SelectCard(int cardId) implements ClientAction {}
 
-    record SelectPlayer(int playerId) implements ClientAction {
-    }
+    record SelectPlayer(int playerId) implements ClientAction {}
 
     /** A stack item Forge offers as a target (IGameController.selectStackItem). */
-    record SelectStackItem(int stackId) implements ClientAction {
-    }
+    record SelectStackItem(int stackId) implements ClientAction {}
 
-    record Ok() implements ClientAction {
-    }
+    record Ok() implements ClientAction {}
 
-    record Cancel() implements ClientAction {
-    }
+    record Cancel() implements ClientAction {}
 
     /** color is one of W, U, B, R, G, C. */
-    record UseMana(String color) implements ClientAction {
-    }
+    record UseMana(String color) implements ClientAction {}
 
-    record Undo() implements ClientAction {
-    }
+    record Undo() implements ClientAction {}
 
-    record Concede() implements ClientAction {
-    }
+    record Concede() implements ClientAction {}
 
     /** Phases (Forge PhaseType names) where Forge stops with an empty stack; all others are skipped. */
-    record SetPhaseStops(List<String> ownTurn, List<String> opponentTurn) implements ClientAction {
-    }
+    record SetPhaseStops(List<String> ownTurn, List<String> opponentTurn) implements ClientAction {}
 
-    record PassUntilEndOfTurn() implements ClientAction {
-    }
+    record PassUntilEndOfTurn() implements ClientAction {}
 
     /** Between the games of a match: ready for the next game (Forge's NextGameDecision.CONTINUE). */
-    record NextGame() implements ClientAction {
-    }
+    record NextGame() implements ClientAction {}
 }

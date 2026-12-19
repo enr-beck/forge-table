@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import forgetable.gateway.server.GatewayServer;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,15 +13,10 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.StringJoiner;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import forgetable.gateway.server.GatewayServer;
 
 /**
  * Phase 012: matches of a sealed pod as Forge matches of up to three games, through the real gateway.
@@ -52,11 +49,25 @@ class BestOfThreeTest {
     /** Alex opens a two-seat sealed pod, best of three; seat 1 becomes the AI. Alex builds a 40-card deck. */
     private TestClient sealedPodWithDeck() throws Exception {
         TestClient alex = TestClient.connect(port);
-        alex.msg("type", "createDraft", "playerName", "Alex", "format", "sealed", "bestOf", 3, "setCode", null,
-                "seed", "B03", "seats", 2);
+        alex.msg(
+                "type",
+                "createDraft",
+                "playerName",
+                "Alex",
+                "format",
+                "sealed",
+                "bestOf",
+                3,
+                "setCode",
+                null,
+                "seed",
+                "B03",
+                "seats",
+                2);
         alex.await("draftJoined", m -> true, SHORT);
         alex.msg("type", "startDraft");
-        JsonNode pod = alex.await("draft", m -> "building".equals(m.path("phase").asText()), SHORT);
+        JsonNode pod =
+                alex.await("draft", m -> "building".equals(m.path("phase").asText()), SHORT);
         assertEquals("sealed", pod.path("format").asText());
         assertEquals(3, pod.path("bestOf").asInt());
         alex.await("draftPool", m -> true, SHORT);
@@ -81,8 +92,12 @@ class BestOfThreeTest {
     /** A state Alex had not received before this call, with the game past the mulligans. */
     private static void awaitNewState(TestClient alex) throws InterruptedException {
         Set<JsonNode> old = identitySet(alex.ofType("state"));
-        alex.await("state", m -> !old.contains(m) && m.path("state").path("turn").asInt() >= 1
-                && !m.path("state").path("gameOver").asBoolean(), GAME);
+        alex.await(
+                "state",
+                m -> !old.contains(m)
+                        && m.path("state").path("turn").asInt() >= 1
+                        && !m.path("state").path("gameOver").asBoolean(),
+                GAME);
     }
 
     private static Set<JsonNode> identitySet(List<JsonNode> nodes) {
@@ -103,8 +118,11 @@ class BestOfThreeTest {
     private static JsonNode nextGameSideboard(TestClient alex) throws InterruptedException {
         Set<JsonNode> old = identitySet(alex.ofType("request"));
         alex.send(NEXT_GAME);
-        return alex.await("request", m -> !old.contains(m)
-                && "sideboard".equals(m.path("request").path("kind").asText()), GAME);
+        return alex.await(
+                "request",
+                m -> !old.contains(m)
+                        && "sideboard".equals(m.path("request").path("kind").asText()),
+                GAME);
     }
 
     private static List<String> names(JsonNode cards) {
@@ -146,8 +164,9 @@ class BestOfThreeTest {
             newMain.add(Integer.toString(i));
         }
         newMain.add(Integer.toString(mainSize)); // first sideboard card
-        alex.send("{\"type\":\"reply\",\"requestId\":" + request.path("requestId").asInt()
-                + ",\"value\":{\"kind\":\"indices\",\"indices\":[" + newMain + "]}}");
+        alex.send(
+                "{\"type\":\"reply\",\"requestId\":" + request.path("requestId").asInt()
+                        + ",\"value\":{\"kind\":\"indices\",\"indices\":[" + newMain + "]}}");
         alex.autoPlay = true;
         awaitNewState(alex);
 

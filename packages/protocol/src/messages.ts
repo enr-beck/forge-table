@@ -70,6 +70,7 @@ export interface CardState {
   readonly token: boolean;
   readonly damage: number;
   readonly attachedToId: number | null;
+  /** Forge's display name ("+1/+1", "Charge", "Flying") → how many. */
   readonly counters: Readonly<Record<string, number>>;
 }
 
@@ -211,12 +212,7 @@ export interface SideboardRequest {
 }
 
 export type RequestPayload =
-  | ConfirmRequest
-  | ChooseRequest
-  | InputRequest
-  | OrderRequest
-  | DistributeRequest
-  | SideboardRequest;
+  ConfirmRequest | ChooseRequest | InputRequest | OrderRequest | DistributeRequest | SideboardRequest;
 export const REQUEST_KINDS = ["confirm", "choose", "input", "order", "distribute", "sideboard"] as const;
 
 export type ReplyValue =
@@ -300,7 +296,12 @@ export type ServerMessage =
     }
   | { readonly type: "request"; readonly requestId: number; readonly request: RequestPayload }
   | { readonly type: "requestCancelled"; readonly requestId: number }
-  | { readonly type: "notice"; readonly level: "info" | "warning" | "error"; readonly title: string | null; readonly text: string }
+  | {
+      readonly type: "notice";
+      readonly level: "info" | "warning" | "error";
+      readonly title: string | null;
+      readonly text: string;
+    }
   /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */
   | { readonly type: "gameOver"; readonly winner: string | null; readonly match: MatchInfo | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
@@ -528,11 +529,28 @@ export type ClientAction =
   | { readonly kind: "concede" }
   /** Between the games of a match: ready for the next game. The next game starts when every player is. */
   | { readonly kind: "nextGame" };
-export const ACTION_KINDS = ["selectCard", "selectPlayer", "selectStackItem", "ok", "cancel", "useMana", "undo", "concede", "setPhaseStops", "passUntilEndOfTurn", "nextGame"] as const;
+export const ACTION_KINDS = [
+  "selectCard",
+  "selectPlayer",
+  "selectStackItem",
+  "ok",
+  "cancel",
+  "useMana",
+  "undo",
+  "concede",
+  "setPhaseStops",
+  "passUntilEndOfTurn",
+  "nextGame",
+] as const;
 
 export type ClientMessage =
   /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default). */
-  | { readonly type: "createRoom"; readonly playerName: string; readonly opponent: SeatKind; readonly aiDeck: string | null }
+  | {
+      readonly type: "createRoom";
+      readonly playerName: string;
+      readonly opponent: SeatKind;
+      readonly aiDeck: string | null;
+    }
   /** Takes the free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
   /** Re-attaches this connection to the seat the token was issued for. */

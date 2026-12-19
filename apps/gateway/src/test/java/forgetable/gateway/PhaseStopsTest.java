@@ -25,12 +25,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(TestSeed.class)
 class PhaseStopsTest {
 
-    private static final Pattern PRIORITY = Pattern.compile(
-            "Priority: Bot\\s+Turn: (\\d+) \\(([^\\n]+)\\)\\s+Phase: ([^\\n]+)\\s+Stack: Empty");
+    private static final Pattern PRIORITY =
+            Pattern.compile("Priority: Bot\\s+Turn: (\\d+) \\(([^\\n]+)\\)\\s+Phase: ([^\\n]+)\\s+Stack: Empty");
 
     /** One priority prompt with an empty stack: turn number, whose turn, phase text. */
-    private record Stop(int turn, String turnOwner, String phase) {
-    }
+    private record Stop(int turn, String turnOwner, String phase) {}
 
     @Test
     void forgeStopsOnlyInTheChosenPhases() throws Exception {
@@ -47,8 +46,12 @@ class PhaseStopsTest {
     void passUntilEndOfTurnSkipsTheRestOfTheTurn() throws Exception {
         List<Stop> stops = play(true);
         // The bot asks for "end of turn" at its first main phase stop from turn 3 on: no later stop in that turn.
-        Stop first = stops.stream().filter(s -> s.turn() >= 3 && s.turnOwner().equals("Bot")).findFirst().orElseThrow();
-        long laterInSameTurn = stops.stream().filter(s -> s.turn() == first.turn()).count();
+        Stop first = stops.stream()
+                .filter(s -> s.turn() >= 3 && s.turnOwner().equals("Bot"))
+                .findFirst()
+                .orElseThrow();
+        long laterInSameTurn =
+                stops.stream().filter(s -> s.turn() == first.turn()).count();
         assertEquals(1, laterInSameTurn, "only the stop where the bot passed until end of turn: " + stops);
     }
 
@@ -67,7 +70,9 @@ class PhaseStopsTest {
                 // hold at the first own main phase stop from turn 3 on, then pass until end of turn
                 bot.holdAtPrompt = text -> {
                     Matcher p = PRIORITY.matcher(text);
-                    return p.find() && Integer.parseInt(p.group(1)) >= 3 && p.group(2).equals("Bot");
+                    return p.find()
+                            && Integer.parseInt(p.group(1)) >= 3
+                            && p.group(2).equals("Bot");
                 };
             }
             bot.msg("type", "setReady", "ready", true);
@@ -83,13 +88,17 @@ class PhaseStopsTest {
                 bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"passUntilEndOfTurn\"}}");
                 bot.autoPlay = true;
             }
-            bot.await("state", m -> m.path("state").path("turn").asInt() >= 8 || m.path("state").path("gameOver").asBoolean(),
+            bot.await(
+                    "state",
+                    m -> m.path("state").path("turn").asInt() >= 8
+                            || m.path("state").path("gameOver").asBoolean(),
                     GameHarness.timeout());
         } finally {
             bot.close();
             server.stop();
             synchronized (bot.received) {
-                Files.writeString(Path.of("target", "phase-stops-" + (passTurn ? "pass" : "stops") + "-transcript.jsonl"),
+                Files.writeString(
+                        Path.of("target", "phase-stops-" + (passTurn ? "pass" : "stops") + "-transcript.jsonl"),
                         bot.received.stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
             }
         }
@@ -99,7 +108,10 @@ class PhaseStopsTest {
                 if ("prompt".equals(m.path("type").asText())) {
                     Matcher p = PRIORITY.matcher(m.path("text").asText());
                     if (p.find()) {
-                        stops.add(new Stop(Integer.parseInt(p.group(1)), p.group(2), p.group(3).trim()));
+                        stops.add(new Stop(
+                                Integer.parseInt(p.group(1)),
+                                p.group(2),
+                                p.group(3).trim()));
                     }
                 }
             }

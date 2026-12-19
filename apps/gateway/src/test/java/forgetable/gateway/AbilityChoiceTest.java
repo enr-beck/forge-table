@@ -43,8 +43,10 @@ class AbilityChoiceTest {
             bot.playCards = true; // clicks playable hand cards, answers choose with the first option
             bot.msg("type", "setReady", "ready", true);
 
-            JsonNode message = bot.await("request",
-                    m -> m.path("request").has("sourceId") && !m.path("request").path("sourceId").isNull(),
+            JsonNode message = bot.await(
+                    "request",
+                    m -> m.path("request").has("sourceId")
+                            && !m.path("request").path("sourceId").isNull(),
                     Duration.ofSeconds(90));
             JsonNode request = message.path("request");
 
@@ -55,13 +57,15 @@ class AbilityChoiceTest {
                 assertEquals("card", option.path("ref").path("kind").asText(), "option of " + request);
                 assertEquals(source, option.path("ref").path("id").asInt(), "option of " + request);
             }
-            assertTrue(handBefore(bot, message).contains(source), "source " + source + " is a card in the bot's own hand");
+            assertTrue(
+                    handBefore(bot, message).contains(source), "source " + source + " is a card in the bot's own hand");
         } finally {
             if (bot != null) {
                 bot.close();
                 // One message per line, like the vs-AI transcripts (see learnings: "Hanging gateway tests").
                 synchronized (bot.received) {
-                    Files.writeString(Path.of("target", "ability-choice-transcript.jsonl"),
+                    Files.writeString(
+                            Path.of("target", "ability-choice-transcript.jsonl"),
                             bot.received.stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
                 }
             }
@@ -104,8 +108,10 @@ class AbilityChoiceTest {
             bot.send("{\"type\":\"reply\",\"requestId\":" + id + ",\"value\":{\"kind\":\"indices\",\"indices\":[]}}");
             Thread.sleep(1000); // time for a wrongly kept click to show
             assertEquals(requests + 1, bot.ofType("request").size(), "a click on another card opened its menu");
-            for (JsonNode p : bot.ofType("prompt").subList(prompts, bot.ofType("prompt").size())) {
-                assertTrue(p.path("text").asText().contains("Main phase, precombat"), "OK or pass was carried out: " + p);
+            for (JsonNode p :
+                    bot.ofType("prompt").subList(prompts, bot.ofType("prompt").size())) {
+                assertTrue(
+                        p.path("text").asText().contains("Main phase, precombat"), "OK or pass was carried out: " + p);
             }
 
             // The prompt still works: a new OK passes priority.

@@ -1,14 +1,5 @@
 package forgetable.gateway.draft;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
-
 import forge.card.CardEdition;
 import forge.deck.Deck;
 import forge.gamemodes.limited.DraftPack;
@@ -18,6 +9,14 @@ import forge.item.PaperCard;
 import forgetable.gateway.protocol.DraftLog;
 import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftPick;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Drives one Forge booster draft in lockstep: in every step each seat picks one card from the pack in
@@ -58,9 +57,11 @@ public final class DraftEngine {
     private final boolean[] human;
     /** Human seats whose picks the AI makes for now (seat handed to the AI). */
     private final boolean[] auto;
+
     private final StandInDrafter[] standIns;
     /** Each seat's picks in order (Forge's own pool is a set of counts and forgets the order). */
     private final List<List<PaperCard>> pools = new ArrayList<>();
+
     private final boolean[] done;
     private final List<DraftPick> log = new ArrayList<>();
     private final List<DraftPick> stepPicks = new ArrayList<>();
@@ -138,7 +139,9 @@ public final class DraftEngine {
                 done[seat] = true;
                 return;
             }
-            PaperCard card = SeededRandom.with(DraftSeeds.derive(seed, "auto-pick", seat, step, pools.get(seat).size()),
+            PaperCard card = SeededRandom.with(
+                    DraftSeeds.derive(
+                            seed, "auto-pick", seat, step, pools.get(seat).size()),
                     () -> standIns[seat].choose(pools.get(seat), pack));
             apply(seat, step, pack.indexOf(card), true);
         }
@@ -206,7 +209,8 @@ public final class DraftEngine {
                 done[seat] = true;
                 break;
             }
-            PaperCard card = SeededRandom.with(DraftSeeds.derive(seed, "ai-pick", seat, step, extra++), player::chooseCard);
+            PaperCard card =
+                    SeededRandom.with(DraftSeeds.derive(seed, "ai-pick", seat, step, extra++), player::chooseCard);
             if (card == null) {
                 done[seat] = true;
                 break;
@@ -320,8 +324,11 @@ public final class DraftEngine {
         if (human[seat] || !finished) {
             throw new IllegalStateException("Seat " + seat + " has no AI deck");
         }
-        return aiDecks.computeIfAbsent(seat, s -> SeededRandom.with(DraftSeeds.derive(seed, "ai-deck", s),
-                () -> ((LimitedPlayerAI) players.get(s)).buildDeck(landSetCode())));
+        return aiDecks.computeIfAbsent(
+                seat,
+                s -> SeededRandom.with(
+                        DraftSeeds.derive(seed, "ai-deck", s),
+                        () -> ((LimitedPlayerAI) players.get(s)).buildDeck(landSetCode())));
     }
 
     /** The set whose basic lands decks of this draft use, or null if it has none (Forge then picks one). */

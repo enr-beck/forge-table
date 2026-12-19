@@ -15,7 +15,10 @@ afterEach(() => {
 });
 
 const shown = (root: Element) =>
-  [...root.querySelectorAll(".life-change")].map((e) => [e.textContent, e.classList.contains("life-change--loss") ? "loss" : "gain"]);
+  [...root.querySelectorAll(".life-change")].map((e) => [
+    e.textContent,
+    e.classList.contains("life-change--loss") ? "loss" : "gain",
+  ]);
 
 describe("LifeChanges", () => {
   it("shows nothing at first, then each loss and gain, and removes it again", () => {
@@ -23,12 +26,21 @@ describe("LifeChanges", () => {
     expect(shown(container)).toEqual([]);
     rerender(<LifeChanges life={17} />);
     expect(shown(container)).toEqual([["-3", "loss"]]);
-    act(() => vi.advanceTimersByTime(LIFE_CHANGE_MS / 2));
+    act(() => {
+      vi.advanceTimersByTime(LIFE_CHANGE_MS / 2);
+    });
     rerender(<LifeChanges life={19} />);
-    expect(shown(container)).toEqual([["-3", "loss"], ["+2", "gain"]]);
-    act(() => vi.advanceTimersByTime(LIFE_CHANGE_MS / 2));
+    expect(shown(container)).toEqual([
+      ["-3", "loss"],
+      ["+2", "gain"],
+    ]);
+    act(() => {
+      vi.advanceTimersByTime(LIFE_CHANGE_MS / 2);
+    });
     expect(shown(container)).toEqual([["+2", "gain"]]);
-    act(() => vi.advanceTimersByTime(LIFE_CHANGE_MS / 2));
+    act(() => {
+      vi.advanceTimersByTime(LIFE_CHANGE_MS / 2);
+    });
     expect(shown(container)).toEqual([]);
   });
 
@@ -38,7 +50,10 @@ describe("LifeChanges", () => {
         <GameTable
           game={{
             ...fixtureState,
-            players: fixtureState.players.map((p) => ({ ...p, life: p.life + (p.id === fixtureState.youId ? you : opponent) })),
+            players: fixtureState.players.map((p) => ({
+              ...p,
+              life: p.life + (p.id === fixtureState.youId ? you : opponent),
+            })),
           }}
           prompt={null}
           buttons={null}

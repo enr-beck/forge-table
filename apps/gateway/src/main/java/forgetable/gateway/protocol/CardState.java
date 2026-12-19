@@ -29,5 +29,4 @@ public record CardState(
         boolean token,
         int damage,
         Integer attachedToId,
-        Map<String, Integer> counters) {
-}
+        Map<String, Integer> counters) {}

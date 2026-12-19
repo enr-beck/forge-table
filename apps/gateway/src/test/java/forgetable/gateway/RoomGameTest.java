@@ -5,18 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import forgetable.gateway.server.GatewayServer;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
-import com.fasterxml.jackson.databind.JsonNode;
-
-import forgetable.gateway.server.GatewayServer;
 
 /**
  * Two humans (passive bots) in one room, through the real gateway: invite code, decks, ready,
@@ -101,13 +98,19 @@ class RoomGameTest {
         assertEquals(0, alexAgain.await("joined", m -> true, SHORT).path("seat").asInt());
         JsonNode state = alexAgain.await("state", m -> true, SHORT).path("state");
         assertEquals(alexId, state.path("youId").asInt(), "resumed the wrong seat");
-        sam.await("room", m -> m.path("seats").get(0).path("connected").asBoolean()
-                && "playing".equals(m.path("phase").asText()), SHORT);
+        sam.await(
+                "room",
+                m -> m.path("seats").get(0).path("connected").asBoolean()
+                        && "playing".equals(m.path("phase").asText()),
+                SHORT);
 
         // Alex gives up: both see Sam win, the room is finished.
         alexAgain.send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
-        assertEquals("Sam", sam.await("gameOver", m -> true, GAME).path("winner").asText());
-        assertEquals("Sam", alexAgain.await("gameOver", m -> true, GAME).path("winner").asText());
+        assertEquals(
+                "Sam", sam.await("gameOver", m -> true, GAME).path("winner").asText());
+        assertEquals(
+                "Sam",
+                alexAgain.await("gameOver", m -> true, GAME).path("winner").asText());
         sam.await("room", m -> "finished".equals(m.path("phase").asText()), SHORT);
 
         sam.close();
@@ -127,7 +130,8 @@ class RoomGameTest {
         // Forge waits for Sam, so Alex has no prompt: this OK is late.
         alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
         alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
-        assertEquals("Sam", sam.await("gameOver", m -> true, SHORT).path("winner").asText());
+        assertEquals(
+                "Sam", sam.await("gameOver", m -> true, SHORT).path("winner").asText());
         alex.close();
         sam.close();
     }
@@ -157,7 +161,8 @@ class RoomGameTest {
         Object[] game = startTwoHumanGame();
         TestClient alex = (TestClient) game[0];
         TestClient sam = (TestClient) game[1];
-        alex.holdAtPrompt = text -> text.matches("(?s)Priority: Alex\\s+Turn: \\d+ \\(Alex\\)\\s+Phase: Main phase, precombat.*");
+        alex.holdAtPrompt =
+                text -> text.matches("(?s)Priority: Alex\\s+Turn: \\d+ \\(Alex\\)\\s+Phase: Main phase, precombat.*");
         awaitHeld(alex);
         List<String> prompts = priorityPrompts(alex);
         String turn = prompts.get(prompts.size() - 1).split("\n")[1]; // "Turn: 3 (Alex)"
@@ -198,7 +203,8 @@ class RoomGameTest {
         List<String> out = new ArrayList<>();
         for (JsonNode m : c.ofType("prompt")) {
             String text = m.path("text").asText();
-            if (text.startsWith("Priority: ") && (out.isEmpty() || !out.get(out.size() - 1).equals(text))) {
+            if (text.startsWith("Priority: ")
+                    && (out.isEmpty() || !out.get(out.size() - 1).equals(text))) {
                 out.add(text);
             }
         }
@@ -223,7 +229,8 @@ class RoomGameTest {
     void wrongTokenAndWrongCodeAreRejected() throws Exception {
         TestClient c = TestClient.connect(port);
         c.msg("type", "resume", "token", "not-a-token");
-        assertEquals("invalid_token", c.await("error", m -> true, SHORT).path("code").asText());
+        assertEquals(
+                "invalid_token", c.await("error", m -> true, SHORT).path("code").asText());
         c.msg("type", "joinRoom", "code", "ZZZZZZ", "playerName", "X");
         c.await("error", m -> "room_not_found".equals(m.path("code").asText()), SHORT);
         assertFalse(c.ofType("joined").size() > 0);

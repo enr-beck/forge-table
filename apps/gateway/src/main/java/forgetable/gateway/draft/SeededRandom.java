@@ -1,9 +1,8 @@
 package forgetable.gateway.draft;
 
+import forge.util.MyRandom;
 import java.util.Random;
 import java.util.function.Supplier;
-
-import forge.util.MyRandom;
 
 /**
  * Runs a piece of Forge code with a seeded random generator, on this thread only.
@@ -22,8 +21,7 @@ public final class SeededRandom {
     /** What MyRandom.getRandom() returned right after we installed the router. */
     private static Random installed;
 
-    private SeededRandom() {
-    }
+    private SeededRandom() {}
 
     /** Runs {@code work} so that every MyRandom draw on this thread comes from {@code new Random(seed)}. */
     public static <T> T with(long seed, Supplier<T> work) {

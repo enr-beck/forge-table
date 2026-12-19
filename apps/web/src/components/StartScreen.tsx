@@ -181,7 +181,15 @@ export function StartScreen({
           className="button button--primary"
           disabled={!connected}
           onClick={() =>
-            draft({ type: "createDraft", playerName: name, format: null, bestOf: null, setCode: null, seed: null, seats: null })
+            draft({
+              type: "createDraft",
+              playerName: name,
+              format: null,
+              bestOf: null,
+              setCode: null,
+              seed: null,
+              seats: null,
+            })
           }
         >
           {t("start.createDraft")}

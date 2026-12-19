@@ -30,7 +30,11 @@ export function GameOverDialog({
 }) {
   const t = useT();
   const text =
-    winner === null ? t("gameOver.draw") : winner === youName ? t("gameOver.youWon") : t("gameOver.otherWon", { name: winner });
+    winner === null
+      ? t("gameOver.draw")
+      : winner === youName
+        ? t("gameOver.youWon")
+        : t("gameOver.otherWon", { name: winner });
   const matchRunning = match !== null && !match.over && !roomFinished;
   let matchText: string | null = null;
   if (match?.over) {
@@ -167,7 +171,12 @@ function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: num
         {title && <strong className="notice__title">{title}</strong>}
         <span className="notice__text">{text}</span>
       </div>
-      <button type="button" className="notice__close" aria-label={t("notice.close")} onClick={() => onDismiss(notice.id)}>
+      <button
+        type="button"
+        className="notice__close"
+        aria-label={t("notice.close")}
+        onClick={() => onDismiss(notice.id)}
+      >
         ×
       </button>
     </div>

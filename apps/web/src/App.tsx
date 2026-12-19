@@ -3,7 +3,7 @@ import { PROTOCOL_VERSION, type ClientAction, type ClientMessage, type ServerMes
 import { config } from "./config.ts";
 import { disconnectedOpponents, initialState, reducer, type ConnectionStatus } from "./game/reducer.ts";
 import { cardIndex, seats } from "./game/display.ts";
-import { useGateway, type SocketFactory } from "./net/useGateway.ts";
+import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.ts";
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, writeStored } from "./net/storage.ts";
 import type { Locale } from "./i18n/index.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
@@ -93,10 +93,8 @@ function Shell({
   // The start page's choice, kept until the seat is ours and the deck has been sent.
   const pending = useRef<StartRequest | null>(null);
   const [lobbyDeck, setLobbyDeck] = useState(() => storedDeck());
-  // Lets the message/status callbacks send without being re-created when the gateway changes.
-  const sendRef = useRef<(message: ClientMessage) => boolean>(() => false);
 
-  const onMessage = useCallback((message: ServerMessage) => {
+  const onMessage = useCallback((message: ServerMessage, send: Gateway["send"]) => {
     if (message.type === "joined") writeStored("session", TOKEN_KEY, message.token);
     if (message.type === "error" && SESSION_ERROR_CODES.has(message.code)) writeStored("session", TOKEN_KEY, null);
     if (message.type === "draftJoined") writeStored("session", DRAFT_TOKEN_KEY, message.token);
@@ -106,23 +104,23 @@ function Shell({
     const p = pending.current;
     if (!p) return;
     if (message.type === "joined") {
-      sendRef.current({ type: "setDeck", deck: p.deck });
+      send({ type: "setDeck", deck: p.deck });
     } else if (message.type === "deckResult") {
-      if (message.ok && p.autoReady) sendRef.current({ type: "setReady", ready: true });
+      if (message.ok && p.autoReady) send({ type: "setReady", ready: true });
       pending.current = null;
     } else if (message.type === "error") {
       pending.current = null; // e.g. room_not_found: back to the start page
     }
   }, []);
 
-  const onStatus = useCallback((status: ConnectionStatus) => {
+  const onStatus = useCallback((status: ConnectionStatus, send: Gateway["send"]) => {
     dispatch({ type: "connection", status });
     if (status === "open") {
       // After a reload or a dropped connection: take our seat back.
       const draftToken = readStored("session", DRAFT_TOKEN_KEY);
-      if (draftToken && sendRef.current({ type: "resumeDraft", token: draftToken })) dispatch({ type: "draftEntering" });
+      if (draftToken && send({ type: "resumeDraft", token: draftToken })) dispatch({ type: "draftEntering" });
       const token = readStored("session", TOKEN_KEY);
-      if (token && sendRef.current({ type: "resume", token })) dispatch({ type: "entering" });
+      if (token && send({ type: "resume", token })) dispatch({ type: "entering" });
     }
   }, []);
 
@@ -133,7 +131,6 @@ function Shell({
     onStatus,
     ...(createSocket ? { createSocket } : {}),
   });
-  sendRef.current = gateway.send;
 
   const send = useCallback(
     (message: ClientMessage) => {

@@ -154,7 +154,9 @@ export function PlayerArea(props: PlayerAreaProps) {
         {stats}
       </div>
       <OpponentHand cards={player.hand} size={player.handSize}>
-        {(card) => <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />}
+        {(card) => (
+          <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />
+        )}
       </OpponentHand>
       {zones}
     </div>

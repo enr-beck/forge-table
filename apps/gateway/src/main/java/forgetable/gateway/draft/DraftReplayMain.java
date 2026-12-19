@@ -1,11 +1,5 @@
 package forgetable.gateway.draft;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 import forge.card.CardEdition;
 import forge.item.PaperCard;
 import forgetable.gateway.Config;
@@ -14,6 +8,11 @@ import forgetable.gateway.protocol.DraftLog;
 import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftPick;
 import forgetable.gateway.protocol.ProtocolJson;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Replays a downloaded pick log (phase 010): rebuilds the draft from seed + set + seats, applies the
@@ -22,8 +21,7 @@ import forgetable.gateway.protocol.ProtocolJson;
  */
 public final class DraftReplayMain {
 
-    private DraftReplayMain() {
-    }
+    private DraftReplayMain() {}
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1 || args[0].isBlank()) {
@@ -41,7 +39,9 @@ public final class DraftReplayMain {
         List<DraftPick> replayed = engine.picks();
         int mismatch = -1;
         for (int i = 0; i < Math.max(replayed.size(), log.picks().size()); i++) {
-            if (i >= replayed.size() || i >= log.picks().size() || !replayed.get(i).equals(log.picks().get(i))) {
+            if (i >= replayed.size()
+                    || i >= log.picks().size()
+                    || !replayed.get(i).equals(log.picks().get(i))) {
                 mismatch = i;
                 break;
             }
@@ -52,7 +52,9 @@ public final class DraftReplayMain {
             System.out.println("Replay: identical (packs, AI picks and pools match the log).");
         } else {
             System.out.println("Replay: DIFFERENT from pick " + (mismatch + 1) + " on – log: "
-                    + (mismatch < log.picks().size() && mismatch >= 0 ? log.picks().get(mismatch) : "-")
+                    + (mismatch < log.picks().size() && mismatch >= 0
+                            ? log.picks().get(mismatch)
+                            : "-")
                     + ", replay: " + (mismatch < replayed.size() && mismatch >= 0 ? replayed.get(mismatch) : "-")
                     + ". Was the log made with another Forge version?");
         }

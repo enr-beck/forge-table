@@ -122,7 +122,13 @@ export function DeckBuilder({
               />
             </label>
           ))}
-          <button type="button" className="button" disabled={main.size === 0} title={t("draft.suggestLandsHint")} onClick={suggestLands}>
+          <button
+            type="button"
+            className="button"
+            disabled={main.size === 0}
+            title={t("draft.suggestLandsHint")}
+            onClick={suggestLands}
+          >
             {t("draft.suggestLands")}
           </button>
         </div>
@@ -175,7 +181,11 @@ export function DeckBuilder({
                           : t("lobby.choosingDeck")}
                   </span>
                   {chosen ? (
-                    <button type="button" className="button" onClick={() => onSend({ type: "chooseOpponent", seat: null })}>
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => onSend({ type: "chooseOpponent", seat: null })}
+                    >
                       {t("draft.cancelChoice")}
                     </button>
                   ) : (
