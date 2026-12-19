@@ -1,10 +1,12 @@
 package forgetable.gateway;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import forge.game.Game;
+import forgetable.gateway.forge.HeadlessGuiBase;
 import forgetable.gateway.server.ForgeAccess;
 import forgetable.gateway.server.GatewayServer;
 import forgetable.gateway.server.GatewaySettings;
@@ -35,6 +37,7 @@ final class Scenario implements AutoCloseable {
 
     private final GatewayServer server;
     private final int port;
+    private final int crashesBefore = HeadlessGuiBase.bugReportCount();
     /** Earlier connections of the bot (before reconnect), for the transcript. */
     private final List<TestClient> earlier = new ArrayList<>();
     /** Messages before this index came before the test's last action; await looks only after it. */
@@ -371,6 +374,14 @@ final class Scenario implements AutoCloseable {
     /** Waits until a state after the last action matches (also the current one, if it came after it). */
     JsonNode awaitState(Predicate<JsonNode> condition) throws InterruptedException {
         return await("state", m -> condition.test(m.path("state"))).path("state");
+    }
+
+    /**
+     * Asserts that Forge reported no crash since the start. Forge catches an exception on its game thread and only
+     * reports it: the game is dead then, but the board the browser shows still looks fine.
+     */
+    void assertNoCrash() {
+        assertEquals(crashesBefore, HeadlessGuiBase.bugReportCount(), "Forge reported a crash, see the output");
     }
 
     /** Asserts that no request came after the last action within the given time. */
