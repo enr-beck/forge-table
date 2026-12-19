@@ -6,12 +6,12 @@ Play card games with your friends in the browser, using the open-source [Forge](
 
 forge-table is meant for private groups of friends, not as a public service.
 
-![Blocking against the AI: red arrows show what attacks, a green frame shows who can block](docs/images/combat.webp)
+![Blocking against the AI: red arrows show what attacks, a green glow shows who can block](docs/images/combat.webp)
 
 | | |
 |---|---|
-| ![The stack at the left, a card shown large](docs/images/stack-and-preview.webp) The stack, and any card shown large | ![First pick of a draft](docs/images/draft.webp) Draft with friends and AI players |
-| ![Deck builder after the draft](docs/images/deck-builder.webp) Build your deck from your picks | ![A table with text cards](docs/images/text-cards.webp) Works without card images too |
+| ![The stack at the left, a card shown large, playable hand cards glowing green](docs/images/stack-and-preview.webp) The stack, and any card shown large | ![First pick of a draft](docs/images/draft.webp) Draft with friends and AI players |
+| ![Deck builder after the draft](docs/images/deck-builder.webp) Build your deck from your picks | ![A table with text cards and the open game log](docs/images/text-cards.webp) Works without card images too; here with the game log open |
 
 ## Features
 

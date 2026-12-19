@@ -41,4 +41,4 @@ description: Look at the web client in a real browser - play a short scene again
 ## README screenshots
 - `--images` as the first argument switches card images on (loads from Scryfall, cached in `~/.forge-table`). Only for these.
 - When to renew and what to report: `CLAUDE.md` section 9. Keep file name, scene and size: 1440×900 (`test.use({ viewport: { width: 1440, height: 900 } })`), saved with `shot`. Images are always WebP (owner).
-- Use different deck colours in each table image, so that together they show varied backgrounds (owner). Now: `combat` white-green against black-red, `stack-and-preview` blue-red against white-black, `text-cards` blue-black against red-green.
+- Use different deck colours in each table image, so that together they show varied backgrounds (owner). Now: `combat` white-green against black-red (style plain), `stack-and-preview` blue-red against white-black (woodblock), `text-cards` blue-black against red-green (star chart, game log open).

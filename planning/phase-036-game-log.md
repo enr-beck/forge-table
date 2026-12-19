@@ -22,7 +22,7 @@ Out of scope: choosing the log's detail level in the client, saving or exporting
 - [x] Web: log panel and toggle button, texts in `i18n/de.json` and `en.json`, colours via `theme.css`
 - [x] Playwright smoke test still green (CI)
 - [x] Version, `CHANGELOG.md`, `docs/playing.md`, README feature list
-- [x] README screenshots checked (outdated, renewing has to wait: see open items)
+- [x] README screenshots checked (renewed, see status log)
 
 ## Status log
 - 2026-12-19: Phase created on the owner's request (backlog "Game log").
@@ -30,5 +30,7 @@ Out of scope: choosing the log's detail level in the client, saving or exporting
 
 - 2026-12-19: CI run 50500613029 green on `claude/project-thread-glpk01` (gateway tests 3:34, smoke test 0:25).
 
+- 2026-12-19: README screenshots renewed on the owner's machine: `combat`, `stack-and-preview`, `text-cards` (with the game log open); `draft` and `deck-builder` are current.
+
 ## Open items
-- README screenshots: the table images (`combat`, `stack-and-preview`, `text-cards`) now miss the *Game log* button in the header, and `apps/web/src` changed a lot since `a539b65` anyway. Renewing needs card images from Scryfall, which the cloud workspace cannot reach: renew on the owner's machine with `browser-check --images`.
+- None.
