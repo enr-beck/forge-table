@@ -165,6 +165,15 @@ describe("order", () => {
   });
 });
 
+describe("order with any number of items (surveil)", () => {
+  it("starts with nothing chosen, so confirming at once puts no card in the graveyard", () => {
+    const { requestId, request } = requestFixture("order");
+    const onSend = open(requestId, { ...request, min: 0, max: 2 });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "indices", indices: [] } });
+  });
+});
+
 describe("arrange (scry)", () => {
   const place = (name: string) => within(screen.getByRole("region", { name }));
   const names = (name: string) =>

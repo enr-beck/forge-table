@@ -78,6 +78,54 @@ class InputGateTest {
         assertEquals(List.of("click done", "game resumed"), log);
     }
 
+    /**
+     * Paying by hand with a land that asks back ("Pay 1 life?", phase 032): Forge opens the question over the
+     * payment, on another thread. Once it is answered, the payment is still open and must take clicks again.
+     */
+    @Test
+    void theOuterInputTakesClicksAgainAfterANestedOne() throws Exception {
+        InputGate gate = new InputGate();
+        List<String> log = new CopyOnWriteArrayList<>();
+        CountDownLatch payment = new CountDownLatch(1);
+        CountDownLatch question = new CountDownLatch(1);
+        Thread game = parkedOn(gate, payment);
+        run(gate, () -> log.add("tap the land"));
+        Thread manaAbility = parkedOn(gate, question);
+        run(gate, () -> {
+            log.add("answer");
+            question.countDown();
+        });
+        manaAbility.join(2000);
+
+        Thread click = new Thread(() -> run(gate, () -> {
+            log.add("cancel");
+            payment.countDown();
+        }));
+        click.setDaemon(true);
+        click.start();
+        click.join(2000);
+        game.join(2000);
+        assertEquals(List.of("tap the land", "answer", "cancel"), log);
+        assertFalse(game.isAlive());
+    }
+
+    /** A thread waiting in awaitInput for this latch; returns once it is parked. */
+    private static Thread parkedOn(InputGate gate, CountDownLatch input) throws InterruptedException {
+        Thread thread = new Thread(() -> {
+            try {
+                gate.awaitInput(input);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        thread.setDaemon(true);
+        thread.start();
+        while (thread.getState() != Thread.State.WAITING) {
+            Thread.sleep(5);
+        }
+        return thread;
+    }
+
     @Test
     void clickWhosePromptIsOverIsDropped() throws Exception {
         InputGate gate = new InputGate();

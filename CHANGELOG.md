@@ -45,6 +45,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- Paying by hand with a land or artifact that asks back (e.g. *Starting Town*: "pay 1 life?", *Cavern of Souls*: which colour?) no longer blocks the game; before, no click worked after the answer, not even *Cancel* (phase 032)
+- Surveil 2 or more: the question can be answered again; before, it wanted one card more than there was, and the game was stuck. It now starts with no card chosen for the graveyard (phase 032)
 - Scry: the dialog lists only the cards you look at, each goes to the top or the bottom of the library; before, it listed the whole library, and the unseen cards' internal numbers gave away its order
 - Best of three: after a game, the next game's end could go unreported, so the table did not show the result (rare, depended on timing)
 - Choosing cards from your library (e.g. *Sleight of Hand*, or searching for a land): the cards are now shown in the middle of the table and can be clicked; before, the game was stuck

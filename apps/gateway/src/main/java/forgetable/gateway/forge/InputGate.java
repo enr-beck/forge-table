@@ -1,6 +1,8 @@
 package forgetable.gateway.forge;
 
 import java.time.Duration;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.BooleanSupplier;
 
@@ -31,8 +33,13 @@ public final class InputGate {
 
     /** Guards the fields below. Held only briefly, never while an action runs. */
     private final Object lock = new Object();
-    /** The latch the game thread is parked on, or null while it is running. */
-    private CountDownLatch pending;
+    /**
+     * The latches of the inputs Forge waits for, the newest first; empty while the game thread is running.
+     * More than one when an input opens another: paying by hand with a land that asks "Pay 1 life?" waits for
+     * the payment on the game thread and for the question on a second thread of Forge's. (A Deque is a list
+     * used from its ends, here as a stack: push and peek work on the newest.)
+     */
+    private final Deque<CountDownLatch> pending = new ArrayDeque<>();
     /** Questions the game thread waits for an answer to (it is parked meanwhile). */
     private int questions;
     /** The game (Forge's GameView) whose game thread is done with it; null before the first one ends. */
@@ -43,7 +50,7 @@ public final class InputGate {
     /** Game thread: wait for the player's input (Forge's IGuiGame.awaitInput). */
     public void awaitInput(CountDownLatch done) throws InterruptedException {
         synchronized (lock) {
-            pending = done;
+            pending.push(done);
             lock.notifyAll();
         }
         try {
@@ -54,9 +61,7 @@ public final class InputGate {
                 while (running > 0) {
                     lock.wait();
                 }
-                if (pending == done) {
-                    pending = null;
-                }
+                pending.remove(done); // an input below it is open again
                 lock.notifyAll(); // this input is over: a click waiting for it must notice
             }
         }
@@ -178,7 +183,7 @@ public final class InputGate {
 
     /** Whether the game thread is parked on an input that is still open. Call with the lock held. */
     private boolean parkedOnInput() {
-        return pending != null && pending.getCount() > 0;
+        return !pending.isEmpty() && pending.peek().getCount() > 0;
     }
 
     private void finish(Runnable action) {
