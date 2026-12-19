@@ -29,10 +29,9 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 **D. Tests & quality**
 - [ ] **Tests for heartbeat close and rate-limit close** (phase 005): checked by reading the code only. Add if they ever misbehave.
 - [ ] **Play a whole game through the tunnel with friends** (phases 007, 008): manual check of drag & drop, stops and auto-pass over a real connection.
-- [ ] **Java formatter** (owner, phase 007; tried in phase 013): Spotless with palantir-java-format works, also with only `repo1.maven.org` reachable (cloud workspace); one reformat of 79 of 92 files. Snippet in [phase 013](phase-013-stabilise.md), *Decisions*.
 
 ## Done and discarded
-- **Formatter and linter** (owner, phase 007) → Phase 013: ESLint, Prettier, `.editorconfig`; the Java formatter is proposed, see D.
+- **Formatter and linter** (owner, phase 007) → Phase 013: ESLint, Prettier, `.editorconfig` and Spotless for Java.
 - **Opponent's face-down cards clickable** (phase 004) → Phase 013: creatures on the battlefield always worked; cards face down in exile were refused.
 - **Readable counter names** (phase 004) → Phase 013: Forge sends `+1/+1` already, only our test data said `P1P1`; common names are translated.
 - **Sealed and best-of-three** (phase 010 open items) → Phase 012: sealed pods, matches of up to three games with sideboarding, standings.

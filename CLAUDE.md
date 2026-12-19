@@ -40,7 +40,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - Operational limits are **configuration via environment variables** (prefix `FT_`), never constants in code. Defaults live in exactly one place (`Config` class) and in `.env.example`.
 
 ## 4. Code
-- TypeScript `strict`; no `any` without a comment giving the reason. ESLint and Prettier must pass (CI checks both); switch a rule off only in `eslint.config.mjs`, with the reason.
+- TypeScript `strict`; no `any` without a comment giving the reason. ESLint and Prettier must pass, Spotless for Java (CI checks all three); switch a rule off only in `eslint.config.mjs`, with the reason.
 - Colours only via CSS variables in `apps/web/src/theme.css` (`:root`).
 - Visible UI texts only via language files `apps/web/src/i18n/de.json` and `en.json`. Card texts come from Forge.
 
@@ -85,6 +85,9 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ```bash
 # Once, and after every submodule update: install Forge modules into the local Maven repo (~/.m2)
 cd <repo> && ./scripts/build-forge.sh 2>&1 | tail -40
+
+# Format the Java code (CI runs spotless:check)
+cd <repo>/apps/gateway && mvn -q spotless:apply 2>&1 | tail -40
 
 # Gateway tests (one class: -Dtest=HiddenInfoTest; after changing forge.version always `mvn -q clean test`)
 cd <repo>/apps/gateway && mvn -q test 2>&1 | tail -40

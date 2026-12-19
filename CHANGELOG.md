@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 First release.
 
 ### Added
-- `npm run lint` (ESLint) and `npm run format:check` (Prettier) for web client and protocol, both checked in CI; `npm run format` formats. `.editorconfig` for all files.
+- `npm run lint` (ESLint) and `npm run format:check` (Prettier) for web client and protocol, both checked in CI; `npm run format` formats. For the gateway: `mvn -q spotless:check` / `spotless:apply`. `.editorconfig` for all files.
 - Common counter names are translated (German: *Betäubung*, *Ladung* …); all others show as Forge names them.
 - Sealed (phase 012): a pod can be a sealed event instead of a booster draft – everyone opens six boosters of the set and builds a deck from them (same deck builder, *Suggest lands*, pairing). Forge's boosters; the same set and seed give every seat the same pool again. AI seats build with Forge's sealed deck builder. Start page button *Open a sealed event*; the host can switch the format in the lobby.
 - Best of three for draft and sealed matches (phase 012, default; the host can choose single games): Forge's match of up to three games. After each game the result shows the match score and *Next game*; between games a sideboard dialog lets you swap cards between deck and sideboard, which also holds 10 of each basic land (Forge checks the deck). *Concede* gives up the game, *Leave match* the match. Every match starts with the deck as built.

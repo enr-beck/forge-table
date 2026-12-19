@@ -17,17 +17,7 @@ Out of scope: new features, larger backlog items.
 - **Protocol:** unchanged by this phase.
 - **ESLint:** `typescript-eslint` strict with type information plus `react-hooks`. Three rules are loosened, one is off in tests and one for a single file, each with its reason in `eslint.config.mjs`. TypeScript 6 is installed for the linter only (learnings, "typescript-eslint and TypeScript 7").
 - **Prettier:** defaults with 120 columns, for `apps/web`, `packages/protocol` and the root config files. Not for Markdown, CI files and the generated protocol fixtures.
-- **Java formatter: proposed, not switched on.** Tried: Spotless 3.12.0 with palantir-java-format 2.103.0 (4 spaces, 120 columns, closest to our style). It works with JDK 17 and with only `repo1.maven.org` reachable, as in the cloud workspace, and takes about 12 s the first time. It would rewrite 79 of 92 files (+1233/−783 lines), so it should be the owner's choice and a commit of its own. Until then `.editorconfig` covers the basics. To switch it on, add to `<plugins>` in `apps/gateway/pom.xml`, run `cd apps/gateway && mvn -q spotless:apply` once, and add a CI step `mvn -q -B spotless:check`:
-  ```xml
-  <plugin>
-      <groupId>com.diffplug.spotless</groupId>
-      <artifactId>spotless-maven-plugin</artifactId>
-      <version>3.12.0</version>
-      <configuration>
-          <java><palantirJavaFormat><version>2.103.0</version></palantirJavaFormat></java>
-      </configuration>
-  </plugin>
-  ```
+- **Java formatter** (approved by the owner): Spotless with palantir-java-format, because it is closest to our style (4 spaces, 120 columns). Works with JDK 17 and with only `repo1.maven.org` reachable, as in the cloud workspace. Not tied to the Maven build: formatting is a separate command and a CI step, so compiling and testing never fail over layout.
 - **Fixed seed for game tests** instead of a random one: the failures came from the draw, not from the gateway (learnings). `-Dtest.seed=random` stays for trying other shuffles.
 - **Face-down cards:** a click is passed on for every card whose id is part of the player's state anyway; only the face stays hidden. Forge decides what the click means.
 - **Counter names:** shown as Forge sends them, common ones translated (`counter.*`, optional keys).
@@ -49,8 +39,8 @@ Out of scope: new features, larger backlog items.
 - 2026-12-19: **Release prep.** Changelog in one section `[0.1.0]`, README, test that all version numbers match (`release-version.test.ts`; the User-Agent takes its version from `pom.xml`).
 - 2026-12-19: **CI green** (run 50425637739): gateway tests 1:57, lint 11 s, format check 1 s, smoke test 26 s. Phase done; PR open, not merged.
 - 2026-12-19: `main` merged in (names for the AI opponent); two text conflicts in the docs.
+- 2026-12-19: `main` merged in again (sealed, best of three, protocol 15); this phase renumbered from 012 to 013. **Java formatter** added: 89 files reformatted in one commit of their own, also listed in `.git-blame-ignore-revs`.
 
 ## Open items
 - Owner: merge the PR, set the release date in `CHANGELOG.md`, tag (commands in the PR).
-- Owner: Java formatter yes or no (*Decisions*).
 - Trample and multiple blockers: Forge does not check the damage split (backlog B).
