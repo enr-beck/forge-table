@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import forgetable.gateway.server.GatewayServer;
+import forgetable.gateway.server.GatewaySettings;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -27,14 +28,20 @@ final class Scenario implements AutoCloseable {
     private static final AtomicInteger TRANSCRIPTS = new AtomicInteger();
 
     final String name;
-    final TestClient bot;
+    /** The bot's connection; a new one after reconnect(). */
+    TestClient bot;
+
     private final GatewayServer server;
+    private final int port;
+    /** Earlier connections of the bot (before reconnect), for the transcript. */
+    private final List<TestClient> earlier = new ArrayList<>();
     /** Messages before this index came before the test's last action; await looks only after it. */
     private int mark;
 
-    private Scenario(String name, GatewayServer server, TestClient bot) {
+    private Scenario(String name, GatewayServer server, int port, TestClient bot) {
         this.name = name;
         this.server = server;
+        this.port = port;
         this.bot = bot;
     }
 
@@ -44,10 +51,15 @@ final class Scenario implements AutoCloseable {
 
     /** Starts the game from the state file and waits until the bot has priority with the state applied. */
     static Scenario start(String name) throws Exception {
-        GatewayServer server = GameHarness.startServer(GameHarness.settings(120).withStartState(file(name)));
+        return start(name, GameHarness.settings(120));
+    }
+
+    /** Like start(name), with other settings (e.g. a short reply timeout). */
+    static Scenario start(String name, GatewaySettings settings) throws Exception {
+        GatewayServer server = GameHarness.startServer(settings.withStartState(file(name)));
         int port = server.start("127.0.0.1", 0);
         TestClient bot = TestClient.connect(port);
-        Scenario scenario = new Scenario(name, server, bot);
+        Scenario scenario = new Scenario(name, server, port, bot);
         try {
             bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null, "aiLevel", null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
@@ -272,6 +284,20 @@ final class Scenario implements AutoCloseable {
         return null;
     }
 
+    /**
+     * The connection drops without a goodbye; a new connection takes the seat back with the session token. From
+     * now on the test reads only what the new connection receives.
+     */
+    void reconnect() throws Exception {
+        String token = bot.await("joined", m -> true, WAIT).path("token").asText();
+        bot.abort();
+        earlier.add(bot);
+        TestClient again = TestClient.connect(port);
+        again.msg("type", "resume", "token", token);
+        bot = again;
+        mark = 0;
+    }
+
     // ------------------------------------------------------------------ waiting
 
     /**
@@ -343,11 +369,18 @@ final class Scenario implements AutoCloseable {
     public void close() throws Exception {
         try {
             bot.close();
-            synchronized (bot.received) {
-                Files.writeString(
-                        Path.of("target", "scenario-" + name + "-" + TRANSCRIPTS.incrementAndGet() + ".jsonl"),
-                        bot.received.stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
+            List<JsonNode> all = new ArrayList<>();
+            for (TestClient c : earlier) {
+                synchronized (c.received) {
+                    all.addAll(c.received);
+                }
             }
+            synchronized (bot.received) {
+                all.addAll(bot.received);
+            }
+            Files.writeString(
+                    Path.of("target", "scenario-" + name + "-" + TRANSCRIPTS.incrementAndGet() + ".jsonl"),
+                    all.stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
         } finally {
             server.stop();
         }
