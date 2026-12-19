@@ -14,7 +14,7 @@ Out of scope: painted pictures, choosing a background by hand, card artwork as b
 - **What counts as seen:** cards Forge lets this player see (`mayView`), counted for their owner: the card's colours, for a land the mana it makes. Tokens, copies and face-down cards do not count. Own deck: Forge's `DeckProxy.getColor()`.
 - **Drawings (owner):** inline SVG in `TableBackground.tsx`, colours in `theme.css`. No licence questions, a few KB, sharp at every size. Can be replaced by painted pictures later without touching the protocol.
 - **Several colours:** up to five landscapes side by side with soft transitions, no separate drawing for four or five colours.
-- **Protocol:** version 11, new field `PlayerState.colors` (both sides, fixture, contract test, `HiddenInfoTest`). Version 11 is shared with the auto-pass change made at the same time (phase 008); both are additive and neither was pushed yet.
+- **Protocol:** version 12, new field `PlayerState.colors` (both sides, fixture, contract test, `HiddenInfoTest`). (11 is the auto-pass change of phase 008, pushed shortly before.)
 
 ## Work packages
 - [x] Gateway: `CardColors`, `ViewProjector.colors` + `HiddenInfoTest.opponentColorsOnlyFromCardsSeen`
