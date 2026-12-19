@@ -1,0 +1,81 @@
+# How to play
+
+forge-table shows what the Forge engine offers; Forge decides every rule. If a click does nothing, Forge does not allow it right now.
+
+- [Start a game](#start-a-game) · [The table](#the-table) · [What the colours mean](#what-the-colours-mean) · [Playing cards, attacking, blocking](#playing-cards-attacking-blocking) · [Stops and passing](#stops-and-passing) · [Settings](#settings) · [Draft and sealed](#draft-and-sealed)
+
+## Start a game
+
+Enter your name and choose a **sample deck**, or paste your own list: one card per line, like `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard. The browser remembers your last deck.
+
+- **Play vs AI:** optionally give the AI a deck of its own, press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
+- **Play with a friend:** press **Create room**. The lobby shows a six-character invite code; send it to your friend. Your friend enters it under **Invite code** and presses **Join**. Each of you checks the deck (**Use this deck**, the gateway reports unknown card names) and presses **Ready**; the game starts when both are ready.
+
+To try it alone, open the second player in a second browser tab: each tab keeps its own seat.
+
+**Lost connection:** the client reconnects by itself and takes its seat back (state, prompt and open questions come back). During a game the seat is kept for `FT_RECONNECT_GRACE_SECONDS` (default 120 s); if the player is not back by then, Forge concedes for them. Reloading the page also keeps the seat.
+
+## The table
+
+- The table: the opponent's half on top, yours below. Creatures stand next to the middle, lands (left) and other permanents (right) behind them; equal cards share a pile. Your hand is at the bottom edge; the card you point at is enlarged (*Settings*: by how much). Library, graveyard and exile are small piles; click graveyard or exile to see the cards.
+- When a player's life total changes, the difference (red *-3*, green *+2*) pops up next to it for a moment.
+- The side bar (turn, stack, stops, prompt) is on the left; *Settings* can move it to the right. The box at its bottom shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
+
+## What the colours mean
+
+- **Green frame:** a card you can play or use right now. While paying mana: the mana sources you can tap; **light green** = what *Auto* would tap.
+- **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
+- **Pink frame:** chosen so far (targets picked, the player being attacked).
+- **Arrows:** orange = a spell or ability on the stack and its targets; pink = targets picked while casting; red = attacker → defender; blue = blocker → attacker. Attacking and blocking cards carry a badge.
+- While paying, the prompt box shows the cost with mana symbols.
+
+## Playing cards, attacking, blocking
+
+- Click cards to play them, attack, block, pick targets or discard; click a player's name badge to target that player. The client sends every click to Forge, which decides what it means.
+- **Drag & drop** (mouse): drag a card with a green frame from your hand onto your battlefield to play it. Drop it on a card or a player's name badge instead to play it with that target: if Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
+- **Blocking:** when the opponent attacks, Forge asks for blockers. Drag one of your creatures with a green frame onto the attacker it should block, or click the attacker and then your creature; a blue arrow shows the block. Click the creature again (while its attacker is selected) to take the block back; *OK* confirms. The opponent sees your blocks only after *OK*.
+- When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
+- Click a mana symbol in your mana pool to spend floating mana.
+- Forge's yes/no questions (keep the hand, pay 2 life for an untapped land …) appear in the middle of the table.
+- Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature.
+- When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
+- After the game, *New game* leaves the room and returns to the start page.
+
+## Stops and passing
+
+- **Stops** (side bar): the icons (coloured = on, grey = off) set where Forge stops for you while the stack is empty, for your turn (*You*) and the opponent's (*Opp.*). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
+- **Pass until end of turn** (bottom of the side bar) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
+
+## Settings
+
+- **Settings** (header) opens a popup with the settings below, *Card images*, *Backgrounds*, *Enlarge hand cards*, the edge for the *Side bar* and the language. The browser remembers them; nothing is passed automatically while the popup is open.
+- **Auto mana usage** (settings, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
+- **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
+- **End my main phase when I can't play anything else** (settings, on by default): when the stack is empty and Forge finds nothing more you could play or activate, your main phase ends after one second, even with a stop set there. Main phase 1 ends only after you clicked a card in it (so you always see your draw first), main phase 2 once you have done anything since your upkeep, such as ending main phase 1. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.
+
+### Card images
+
+- Cards show their real image (from Scryfall, fetched and cached by the gateway); until an image has loaded, or when there is none, the card is shown as text. Hidden and face-down cards show forge-table's own card back.
+- Hover over a card (or focus it with the keyboard) to see it large; cards without an action of their own (e.g. in a dialog) also open the preview on click.
+- **Card images** in the settings switches images off and back on; the browser remembers the choice. The gateway can switch them off for everybody with `FT_IMAGES_ENABLED=false`.
+
+### Backgrounds
+
+- Each half of the table shows landscapes in its player's deck colours: plains, island, swamp, mountain, forest, side by side for several colours.
+- The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
+- **Backgrounds** in the settings switches them off and back on; the browser remembers the choice.
+
+## Draft and sealed
+
+A booster draft for up to 8 seats: people and Forge AI drafters open packs of one set, pick a card, pass the rest, and play the decks they built. **Sealed** works the same way without the picking: everyone opens six boosters of the set and builds a deck from them.
+
+1. One player presses **Open a draft** on the start page and becomes the **host**. The lobby shows the draft's six-character code; friends enter it under **Draft code** and press **Join draft**.
+2. The host picks the **format** (booster draft or sealed; **Open a sealed event** on the start page starts with sealed), the **matches** (best of three, the default, or a single game), the **set**, the number of **seats** (2–8) and the **seed** (or **New random seed**), then **Start draft**. Seats nobody took become AI players. In sealed the pod goes straight to step 4.
+3. Pick by clicking a card (the pack is sorted by rarity, rarest first). The packs move on when *everyone* has picked (the bar above the pack shows who is still picking); after each pack the direction changes (left, right, left), as in Forge. AI drafters pick at once.
+4. After the last pick: **Build your deck**. Click cards to move them between deck and sideboard, add basic lands (**Suggest lands** lets Forge fill them in, matching the mana costs of your cards; you can still change the numbers), **Use this deck** (Forge checks it: at least 40 cards). Then choose an opponent: an AI drafter starts a match at once with its Forge-built deck; with a friend the match starts when you both chose each other (**Play** / **Accept**). After the match, **Back to the draft** for the next one.
+5. **Best of three:** after each game the result shows the match score. **Next game** starts the next game once both players pressed it; first you can change your deck: click cards to move them between deck and sideboard, which also holds 10 of each basic land (**Play with this deck**; Forge checks the deck and asks again if it does not fit). Who plays first in the next game is Forge's question to the loser. **Concede** gives up only the current game; **Leave match** (or leaving the room, or not coming back in time after losing the connection) gives up the whole match. Every match starts with the deck you built, not the one you sideboarded to.
+6. **Standings:** the deck builder lists the finished matches and a table with matches and games won and lost, best first.
+
+**Lost connection:** the draft keeps your seat and picks; the page takes it back by itself (also after a reload). Until you are back, the draft waits for your pick – or the host presses **Let the AI pick**, and Forge's AI picks for you until you return. **Leave draft** hands your seat to the AI for good. An optional pick timer (`FT_DRAFT_PICK_TIMER_SECONDS`, off by default) lets the AI pick for anybody who takes too long.
+
+Every draft can be repeated from its seed: see [Replay a draft](development.md#replay-a-draft).

@@ -1,0 +1,64 @@
+# Hosting and configuration
+
+- [Host a game for friends](#host-a-game-for-friends) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
+
+## Host a game for friends
+
+Your friends play in their browser from home; your computer runs Forge. A free [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) makes it reachable: no account, no router settings, your machine is not opened to the network (the gateway keeps listening on `127.0.0.1`).
+
+Once: install [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/), and run `./scripts/build-forge.sh` (see the [README](../README.md#quick-start)). Then, in Git Bash with `npm`, `mvn`, JDK 17 and `cloudflared` on `PATH`:
+
+```bash
+cd forge-table
+./scripts/host.sh
+```
+
+The script builds the web client and the gateway, opens the tunnel, starts the gateway (it now also serves the web client, page and WebSocket on port 8080) and prints an address like `https://some-random-words.trycloudflare.com`. Send it to your friends; you play at the same address or at http://localhost:8080. Create a room and send the invite code as well.
+
+- The address is new on **every** start.
+- Your computer must stay on and the script running while you play. **Ctrl+C** stops tunnel and gateway.
+- Anyone with the address reaches the start page, but only someone with the invite code gets into your room.
+- A new address needs a few minutes (so far 2 to 7) before it works. The script prints it at once and then reports **"reachable now"**; until then the browser shows "not found".
+
+## Configuration
+
+The gateway reads environment variables with the prefix `FT_`; see [`.env.example`](../.env.example) for all settings and defaults. The web client reads `VITE_*` variables; see `apps/web/.env.example`.
+
+Card images (phase 009):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_IMAGES_ENABLED` | `true` | `false` = no images for anybody; the clients show text cards. |
+| `FT_IMAGE_CACHE_DIR` | `~/.forge-table/image-cache` | Where downloaded images are kept (`~` = your home directory). Safe to delete. |
+| `FT_SCRYFALL_MIN_INTERVAL_MS` | `100` | Least time between two requests to Scryfall (Scryfall asks for 50–100 ms). |
+| `FT_IMAGE_TIMEOUT_SECONDS` | `15` | Timeout for connecting to Scryfall and per image. |
+| `FT_IMAGE_MAX_BYTES` | `2000000` | Largest image accepted from Scryfall. |
+| `FT_IMAGE_RETRY_SECONDS` | `600` | An image that failed to download is not tried again before this. |
+
+Booster draft (phase 010):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_DRAFT_DEFAULT_SET` | `FDN` | Set a new draft starts with (Forge edition code); the host can choose another. |
+| `FT_DRAFT_DEFAULT_SEATS` | `8` | Seats a new draft starts with (2–8); seats nobody takes become AI drafters. |
+| `FT_DRAFT_PICK_TIMER_SECONDS` | `0` | Seconds per pick before Forge's AI picks for a player; `0` = no timer. |
+| `FT_MAX_DRAFTS` | `4` | Most drafts at the same time. |
+
+Each image is downloaded once and then served from the cache to every player. The gateway only fetches images of cards it has itself sent in a game state (no open proxy).
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Could not find artifact forge:forge:pom:${revision}` or other missing `forge:*` artifacts | Run `./scripts/build-forge.sh` (again after every submodule update). |
+| Compile errors in the gateway after a Forge update | `mvn -q clean test`: without `clean`, Maven keeps classes built against the old Forge. |
+| The badge never says "Connected" | Open `http://localhost:5173`, not `127.0.0.1`, or add your origin to `FT_ALLOWED_ORIGINS`. Is the gateway running? |
+| Port 8080 still in use after stopping the gateway (Windows) | Stopping Maven leaves the gateway's `java.exe` running. PowerShell: `Get-NetTCPConnection -LocalPort 8080 -State Listen \| % { Stop-Process -Id $_.OwningProcess }` |
+| The tunnel address shows "not found" | A new address needs a few minutes; wait for "reachable now". |
+| Draft: "No free seat in a draft with this code" | The code is wrong, or the draft has already started (nobody can join a running draft). |
+| Best of three: *Next game* does nothing | The next game starts when both players pressed *Next game* ("Waiting for the other player …"). If the opponent has left, the match is over. |
+| Sideboard dialog comes back with an error | Forge did not accept the deck (e.g. fewer than 40 cards); move cards back into the deck. |
+| Draft replay says "DIFFERENT" | The log was made with another Forge version (packs and AI picks come from Forge's data and code). Replay with the Forge version of the draft. |
+| Card images missing (text cards only) | Is **Card images** in the settings switched on, and `FT_IMAGES_ENABLED` not `false`? Can the gateway's machine reach `api.scryfall.com` (proxy, firewall)? Is `FT_IMAGE_CACHE_DIR` writable? The gateway log says "Card image … not available" with the reason; a failed image is retried after `FT_IMAGE_RETRY_SECONDS`. |
+
+More environment problems with cause and workaround: [`planning/learnings.md`](../planning/learnings.md).

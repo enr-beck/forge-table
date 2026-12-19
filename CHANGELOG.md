@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- README shortened to features, screenshots and quick start; how to play, hosting and settings, and development are now in `docs/`.
+
 ## [0.1.0] - 2026-12-19
 
 First release: play card games with your friends in the browser, using the Forge rules engine.

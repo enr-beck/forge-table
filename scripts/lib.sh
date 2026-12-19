@@ -49,7 +49,7 @@ require_tools() {
 # Stops with an error if something already answers on the port.
 require_free_port() {
     if curl -s -o /dev/null "http://localhost:$1/"; then
-        echo "error: port $1 is already in use. Stop the other program first (README, Troubleshooting)." >&2
+        echo "error: port $1 is already in use. Stop the other program first (docs/hosting.md, Troubleshooting)." >&2
         exit 1
     fi
 }

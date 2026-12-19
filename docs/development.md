@@ -1,0 +1,96 @@
+# Development
+
+Set up first: [Quick start in the README](../README.md#quick-start).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `apps/gateway` | Java 17 / Maven. Embeds Forge and translates its GUI interface to JSON over WebSocket (`/ws`); serves the built web client at `/` and a test console at `/console/`. |
+| `apps/web` | React + Vite + TypeScript client. |
+| `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
+| `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
+| `decks/` | Sample decks as plain-text lists. |
+| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel). |
+| `planning/` | Plan, one file per phase, backlog, learnings (environment problems and workarounds). |
+
+## Principles
+
+- **Boundaries:** only Forge knows the rules. The gateway translates between Forge's GUI interface and JSON; the web client only displays what Forge offers. Each player gets a filtered view (no hidden cards of others), checked by `HiddenInfoTest`.
+- **Protocol:** messages are defined in `packages/protocol` (TypeScript) and `forgetable.gateway.protocol` (Java). Shared fixtures (`packages/protocol/src/fixtures.ts`, regenerate with `npm run fixtures -w @forge-table/protocol`) keep both sides in step via contract tests.
+- **Planning:** work happens in phases (`planning/phase-NNN-*.md`, index in `planning/plan.md`); changes are listed in `CHANGELOG.md`.
+
+## Run gateway and web client by hand
+
+`scripts/dev.sh` starts both. In two terminals instead:
+
+```bash
+# Terminal 1: gateway on port 8080 (first time: run ./scripts/build-forge.sh before, see the README)
+cd forge-table/apps/gateway
+mvn -q compile exec:exec@gateway
+
+# Terminal 2: web client on port 5173
+cd forge-table
+npm install
+npm run dev -w @forge-table/web
+```
+
+Then open **http://localhost:5173** (use `localhost`, not `127.0.0.1`: the gateway only accepts the origins in `FT_ALLOWED_ORIGINS`). A new `.txt` file in `decks/` appears in the deck dropdown after a restart of the dev server or a rebuild (`npm run build -w @forge-table/web`).
+
+The web client connects to `/ws` on the host it was loaded from (`wss://` on https). The Vite dev server forwards `/ws` to the gateway on `127.0.0.1:8080`. `VITE_GATEWAY_URL` overrides this, `VITE_PING_INTERVAL_MS` sets the ping interval (default 15000); see `apps/web/.env.example`. To use a different gateway, e.g.:
+
+```bash
+cd forge-table
+VITE_GATEWAY_URL=ws://192.168.1.20:8080/ws npm run dev -w @forge-table/web
+```
+
+(and add the client's origin to the gateway's `FT_ALLOWED_ORIGINS`).
+
+The gateway also has a test console at http://localhost:8080/console/: press *Connect*, then send createRoom (AI), setDeck (red), setReady.
+
+## Tests and style
+
+```bash
+# Gateway
+cd forge-table/apps/gateway
+mvn -q test
+
+# Web client and protocol
+cd forge-table
+npm run typecheck
+npm run lint
+npm run format:check   # fix with: npm run format
+npm test
+
+# Smoke test: two browsers play up to the first turn (starts gateway and web client itself;
+# once: npx playwright install chromium)
+cd forge-table/apps/web
+npm run e2e
+```
+
+- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`; the game tests always use the same shuffles; `-Dtest.seed=123` or `-Dtest.seed=random` tries others, where a bot may lose before it draws what its test needs), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
+- **Style:** ESLint (`eslint.config.mjs`) and Prettier (`.prettierrc.json`) for web and protocol, Spotless with palantir-java-format for the gateway (`cd apps/gateway && mvn -q spotless:apply`), `.editorconfig` for everything; CI fails on violations. To skip the one-time reformats in `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+
+## AI vs AI
+
+One headless game between two decks:
+
+```bash
+cd forge-table/apps/gateway
+mvn -q compile exec:exec@sim
+# other decks:
+mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
+# the same game again: use the seed the simulator printed (without it every game is random)
+mvn -q compile exec:exec@sim -Dsim.seed=12345
+```
+
+## Replay a draft
+
+The seed is shown during the whole draft (**Copy**). In sealed, the same set and seed give every seat the same pool again (there is no pick log). The same seed with the same set and number of seats gives the same packs and the same AI picks – also on another computer with the same Forge version. What people picked is not random, so after the draft **Download pick log** saves a JSON file with seed, set, seats and every pick. Replay it with:
+
+```bash
+cd forge-table/apps/gateway
+mvn -q compile exec:exec@draft-replay -Ddraft.log=/path/to/draft-FDN-3F2A09C1D4E5B677.json 2>&1 | tail -60
+```
+
+It rebuilds the draft from the seed, applies the human picks, checks that every pick (the AI's too) comes out the same ("Replay: identical") and prints each seat's pool.

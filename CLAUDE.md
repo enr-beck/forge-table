@@ -18,6 +18,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 | `apps/web/e2e` | The Playwright smoke test. |
 | `scripts/` | `build-forge.sh`, `dev.sh`, `host.sh`; `lib.sh` = functions shared by the last two. |
 | `.claude/skills/` | Project skills: `ci-watch`, `new-phase`. |
+| `docs/` | User docs the README links to; `docs/images/` = its screenshots. |
 | `planning/` | Plan, phase files, backlog, learnings. |
 | `decks/` | Sample decks as text lists. |
 
@@ -73,7 +74,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 
 ## 9. Versions and documents
 - SemVer from 0.1.0, `CHANGELOG.md` (Keep a Changelog): every user-visible change, new setting or protocol version goes under `[Unreleased]` in the same commit series.
-- README: keep "Play in the browser" (how to play, colours), the commands and the troubleshooting table in step with behaviour changes.
+- Docs in step with behaviour changes: README (features, quick start, screenshots), `docs/playing.md` (how to play, colours, settings, draft), `docs/hosting.md` (settings, troubleshooting), `docs/development.md` (commands). Keep the README short.
 - Git tags only on explicit instruction.
 - Ask before pushing to `main` (and before merging into it). Since phase 006 work happens directly on `main`, so every push needs confirmation; after a push run `ci-watch`.
 
