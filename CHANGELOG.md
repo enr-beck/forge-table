@@ -22,13 +22,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - *Tip* button: in your own main phase, Forge's AI shows what it would play in your place, also in games against friends. Your opponent sees that you took a tip, not which one.
 - Setting `FT_TIP_TIMEOUT_MS` (default 2000): how long the AI may think about a tip.
 - Long choice lists (from 15 options, e.g. "choose a land card name" for *Petrified Hamlet*) have a search field: names starting with the text come first, at most 100 matches are drawn, and only the list scrolls (phase 023).
+- The large card preview at the table lists the card's keywords with Forge's short explanation (e.g. *Haste – This creature can attack and {T} as soon as it comes under your control.*), including keywords the card gained during the game (phase 025)
 
 ### Changed
 - The start page uses the width of large monitors: the deck on the left, the ways to play beside it
 - The table has no side bar any more and uses the full width: phases and their stops in the middle between the two halves, phase and active player in the header, Forge's prompt and buttons at the bottom right, the stack at the edge only while something is on it, *Concede* in the header
 - The name badge of the player with priority is marked
 - Setting *Side bar* is now *Stack*: the edge the stack is shown at
-- Protocol version 24 (new: `hasPriority` per player, `priority` in `prompt`, `shownCards` in `selection`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`, `aiLevel` in `createRoom`, `checkDeckFormats`/`deckLegality`)
+- Protocol version 25 (new: `keywords` per card, `hasPriority` per player, `priority` in `prompt`, `shownCards` in `selection`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`, `aiLevel` in `createRoom`, `checkDeckFormats`/`deckLegality`)
 - Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 

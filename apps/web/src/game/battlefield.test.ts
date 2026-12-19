@@ -35,6 +35,16 @@ describe("battlefieldRows", () => {
     expect(lands[2]!.width).toBe(CARD_RATIO);
   });
 
+  it("a creature with a granted keyword gets its own pile", () => {
+    const flying = bears.keywords.slice(0, 1);
+    const { creatures } = battlefieldRows(
+      [creature(1, { keywords: [] }), creature(2, { keywords: flying }), creature(3, { keywords: [] })],
+      NO_ROLES,
+    );
+    expect(ids(creatures)).toEqual([1, 3, 2]);
+    expect(creatures.map((s) => s.shift === null)).toEqual([true, false, true]);
+  });
+
   it("creatures in combat and face-down cards stand alone", () => {
     const { creatures } = battlefieldRows(
       [creature(1), creature(2), creature(3, { faceDown: true }), creature(4, { faceDown: true })],

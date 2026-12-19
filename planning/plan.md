@@ -45,6 +45,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 022 | [phase-022-library-choices.md](phase-022-library-choices.md) | Cards chosen from the library are shown and can be clicked | done |
 | 023 | [phase-023-choice-search.md](phase-023-choice-search.md) | Search field for long choice lists (e.g. "choose a land card name") | done |
 | 024 | [phase-024-deck-format-filter.md](phase-024-deck-format-filter.md) | My decks: the formats each deck is legal in, filter by format | done |
+| 025 | [phase-025-keyword-explanations.md](phase-025-keyword-explanations.md) | The card preview at the table explains the card's keywords | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

@@ -229,6 +229,7 @@
   "settings.backgrounds.off": "Aus",
   "settings.backgroundsHint": "In den Deckfarben hinter beiden Spielfeldhälften. Beim Gegner erscheinen nur Farben, die er schon gezeigt hat.",
   "preview.label": "Kartenvorschau",
+  "preview.keywords": "Schlüsselwörter",
   "start.draft": "Draft und Sealed",
   "start.draftHint": "Booster öffnen, Karten picken (oder bei Sealed aus sechs Boostern bauen), Deck bauen, Best-of-three spielen – mit Freunden und KI. Gleicher Seed, gleiche Booster.",
   "start.createDraft": "Draft eröffnen",

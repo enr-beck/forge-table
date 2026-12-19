@@ -1497,12 +1497,17 @@ button.mana-symbol {
   color: var(--color-text-muted);
 }
 /* Large preview on hover (CardImages.tsx) */
+.card-preview,
+.card-preview-keywords {
+  --preview-width: min(20rem, 40vw);
+  --preview-gap: 1rem;
+}
 .card-preview {
   position: fixed;
   z-index: 60;
   top: 50%;
   transform: translateY(-50%);
-  width: min(20rem, 40vw);
+  width: var(--preview-width);
   aspect-ratio: 63 / 88;
   pointer-events: none;
   border-radius: 0.9rem;
@@ -1511,10 +1516,55 @@ button.mana-symbol {
   background: var(--color-card-image-bg);
 }
 .card-preview--right {
-  right: 1rem;
+  right: var(--preview-gap);
 }
 .card-preview--left {
-  left: 1rem;
+  left: var(--preview-gap);
+}
+/* Keywords beside the preview, towards the middle of the screen, top edge level with the preview (phase 025) */
+.card-preview-keywords {
+  position: fixed;
+  z-index: 60;
+  top: max(var(--preview-gap), calc(50% - var(--preview-width) * 44 / 63));
+  width: min(18rem, calc(100vw - var(--preview-width) - 3 * var(--preview-gap)));
+  max-height: calc(100vh - 2 * var(--preview-gap));
+  overflow: hidden;
+  pointer-events: none;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 6px 24px var(--color-backdrop);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.card-preview-keywords--right {
+  right: calc(var(--preview-width) + 2 * var(--preview-gap));
+}
+.card-preview-keywords--left {
+  left: calc(var(--preview-width) + 2 * var(--preview-gap));
+}
+.card-preview-keywords__heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.card-preview-keywords__list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.card-preview-keywords__title {
+  font-weight: 600;
+}
+.card-preview-keywords__reminder {
+  margin: 0.1rem 0 0;
+  color: var(--color-text-muted);
 }
 .card-preview__image {
   position: absolute;
