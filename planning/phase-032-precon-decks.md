@@ -31,6 +31,7 @@ Out of scope: to be settled in *Decisions*.
   (chosen in the browser) or a text. Formats of saved decks: `checkDeckFormats` → `deckLegality` (phase 024).
 
 ## Decisions
+- **Sources (owner, 2026-12-19):** quest precons (505) and commander precons (184, `getCommanderPrecons()`). Until we have the Commander format, a commander precon plays as a 100-card constructed deck: its commander goes into the main deck. Quest opponents' decks and Forge's random decks stay in the backlog.
 - **Protocol:** version 28 (to renumber before merge if main moved on).
 
 ## Work packages
