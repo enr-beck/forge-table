@@ -1,4 +1,5 @@
 import type {
+  CardState,
   DraftCard,
   DraftLog,
   DraftPhase,
@@ -28,6 +29,8 @@ export type ConnectionStatus = "connecting" | "open" | "closed";
 export interface PromptState {
   readonly text: string;
   readonly cardId: number | null;
+  /** Forge's plain priority prompt; its text only repeats what the table shows. */
+  readonly priority: boolean;
 }
 
 export interface ButtonsState {
@@ -61,6 +64,7 @@ export interface SelectionState {
   readonly chosen: readonly EntityRef[];
   readonly actionableIds: readonly number[];
   readonly autoTapIds: readonly number[];
+  readonly shownCards: readonly CardState[];
 }
 
 /** An open question from Forge. `submitted` = reply sent, waiting to see whether it was accepted. */
@@ -368,7 +372,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       // A running game after a game over: the next game of the match has started.
       return { ...state, game: message.state, gameOver: message.state.gameOver ? state.gameOver : null };
     case "prompt":
-      return { ...state, prompt: { text: message.text, cardId: message.cardId } };
+      return { ...state, prompt: { text: message.text, cardId: message.cardId, priority: message.priority } };
     case "buttons":
       return {
         ...state,
@@ -396,6 +400,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           chosen: message.chosen,
           actionableIds: message.actionableIds,
           autoTapIds: message.autoTapIds,
+          shownCards: message.shownCards,
         },
       };
     case "request":

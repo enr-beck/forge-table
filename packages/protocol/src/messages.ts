@@ -88,6 +88,8 @@ export interface PlayerState {
   readonly exile: readonly CardState[];
   readonly command: readonly CardState[];
   readonly manaPool: Readonly<Record<ManaColor, number>>;
+  /** Whether this player has priority (Forge's PlayerView); nobody has it while a spell resolves or during the mulligan. */
+  readonly hasPriority: boolean;
   /**
    * Deck colours as letters in WUBRG order, for the table background only. You: your whole deck ("" = colourless).
    * Others: only the colours of their cards this player has been able to see so far ("" = none yet).
@@ -264,7 +266,13 @@ export interface SeatState {
 export type ServerMessage =
   | { readonly type: "welcome"; readonly protocolVersion: number }
   | { readonly type: "state"; readonly state: GameState }
-  | { readonly type: "prompt"; readonly text: string; readonly cardId: number | null }
+  | {
+      readonly type: "prompt";
+      readonly text: string;
+      readonly cardId: number | null;
+      /** Forge's plain priority prompt: the text only repeats priority, turn, phase and stack from the state. */
+      readonly priority: boolean;
+    }
   | {
       readonly type: "buttons";
       readonly okLabel: string | null;
@@ -300,6 +308,8 @@ export type ServerMessage =
    * cardIds: cards a click is accepted on (pick between min and max). targets: players / stack items a click is
    * accepted on. chosen: what is marked so far. actionableIds: cards with something to do now (while paying mana:
    * usable mana sources). autoTapIds: subset of actionableIds the Auto button would tap.
+   * shownCards: the cards of cardIds that are not in the state, because Forge shows them to this player only for
+   * this choice (e.g. the top cards of the library). Usually empty.
    */
   | {
       readonly type: "selection";
@@ -310,6 +320,7 @@ export type ServerMessage =
       readonly chosen: readonly EntityRef[];
       readonly actionableIds: readonly number[];
       readonly autoTapIds: readonly number[];
+      readonly shownCards: readonly CardState[];
     }
   | { readonly type: "request"; readonly requestId: number; readonly request: RequestPayload }
   | { readonly type: "requestCancelled"; readonly requestId: number }
@@ -661,13 +672,17 @@ export const ACTION_KINDS = [
   "nextGame",
 ] as const;
 
+/** How strong the AI opponent plays; the gateway maps it to one of Forge's AI profiles. */
+export type AiLevel = "normal" | "hard" | "hardest";
+
 export type ClientMessage =
-  /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default). */
+  /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default; `aiLevel: null` = Forge's default profile). */
   | {
       readonly type: "createRoom";
       readonly playerName: string;
       readonly opponent: SeatKind;
       readonly aiDeck: string | null;
+      readonly aiLevel: AiLevel | null;
     }
   /** Takes the free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }

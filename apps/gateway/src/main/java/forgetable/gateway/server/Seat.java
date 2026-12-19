@@ -141,6 +141,7 @@ final class Seat {
         } else if (message instanceof ServerMessage.Selection s) {
             lastSelection = s;
         } else if (message instanceof ServerMessage.GameOver) {
+            lastSelection = null; // nothing to choose any more; a reconnect must not bring it back
             room.onGameOver();
         }
         send(message);

@@ -41,7 +41,9 @@ export function DeckManager({
         deck={open}
         editor={editor}
         connected={connected}
-        onChange={(deck) => onDecks((all) => all.map((d) => (d.id === deck.id ? { ...deck, updatedAt: Date.now() } : d)))}
+        onChange={(deck) =>
+          onDecks((all) => all.map((d) => (d.id === deck.id ? { ...deck, updatedAt: Date.now() } : d)))
+        }
         onSend={onSend}
         onBack={() => setEditing(null)}
       />

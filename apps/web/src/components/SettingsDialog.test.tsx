@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ServerMessage } from "@forge-table/protocol";
 import { App } from "../App.tsx";
 import type { SocketLike } from "../net/useGateway.ts";
 import { AUTO_KEYS, loadAutoSettings } from "../game/autoSettings.ts";
 import { HAND_ZOOM_DEFAULT, loadHandZoom } from "../game/handZoom.ts";
-import { loadPanelSide } from "../game/panelSide.ts";
+import { loadStackSide } from "../game/stackSide.ts";
 import { fixture } from "../test/fixtures.ts";
 import { AUTO_PASS_DELAY_MS } from "./useAutoPass.ts";
 
@@ -35,7 +35,7 @@ function setup() {
     act(() => {
       socket.onmessage?.(new MessageEvent("message", { data: JSON.stringify(message) }));
     });
-  return { receive, oks: () => sent.filter((m) => m.includes('"kind":"ok"')).length };
+  return { receive, sent, oks: () => sent.filter((m) => m.includes('"kind":"ok"')).length };
 }
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Settings" }));
 const box = (name: RegExp) => screen.getByRole<HTMLInputElement>("checkbox", { name });
@@ -71,14 +71,39 @@ describe("settings popup", () => {
     expect(screen.getByRole("dialog", { name: "Einstellungen" })).toBeDefined();
   });
 
-  it("side bar: left by default, moves at once and is remembered", () => {
+  it("header of a game: phase, active player, and concede, which asks first", () => {
+    const { receive, sent } = setup();
+    expect(screen.queryByRole("button", { name: "Concede" })).toBeNull();
+    receive(fixture("state"));
+    const info = screen.getByRole("group", { name: "Phase and active player" });
+    expect(info.textContent).toContain("Main phase 1");
+    expect(info.textContent).toContain("You (you)");
+    const conceded = () => sent.filter((m) => m.includes('"kind":"concede"')).length;
+    fireEvent.click(screen.getByRole("button", { name: "Concede" }));
+    expect(conceded()).toBe(0);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /concede/i }));
+    expect(conceded()).toBe(1);
+  });
+
+  it("lists the auto-yields of the running game and takes one back", () => {
+    const { receive, sent } = setup();
+    const message = fixture("state");
+    receive({ ...message, state: { ...message.state, autoYields: [{ id: 7, text: "You gain 1 life." }] } });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Ask again: You gain 1 life." }));
+    expect(JSON.parse(sent.at(-1)!)).toEqual({ type: "action", action: { kind: "stopAutoYield", id: 7 } });
+    receive({ ...message, state: { ...message.state, autoYields: [] } });
+    expect(screen.queryByRole("heading", { name: /Always passing/ })).toBeNull();
+  });
+
+  it("stack: left by default, moves at once and is remembered", () => {
     const { receive } = setup();
     receive(fixture("state"));
-    expect(document.querySelector(".table--side-left")).not.toBeNull();
+    expect(document.querySelector(".table--stack-left")).not.toBeNull();
     open();
-    fireEvent.change(screen.getByRole("combobox", { name: "Side bar" }), { target: { value: "right" } });
-    expect(document.querySelector(".table--side-right")).not.toBeNull();
-    expect(loadPanelSide()).toBe("right");
+    fireEvent.change(screen.getByRole("combobox", { name: "Stack" }), { target: { value: "right" } });
+    expect(document.querySelector(".table--stack-right")).not.toBeNull();
+    expect(loadStackSide()).toBe("right");
   });
 
   it("enlarging hand cards: a percentage that counts at once and is remembered", () => {

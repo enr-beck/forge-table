@@ -30,7 +30,7 @@ class AutoPassTest {
         int port = server.start("127.0.0.1", 0);
         TestClient bot = TestClient.connect(port);
         try {
-            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
+            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null, "aiLevel", null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", DECK);
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
@@ -59,10 +59,17 @@ class AutoPassTest {
         // Forge sends a priority prompt as selection, prompt, buttons.
         JsonNode selection = null;
         String prompt = "";
+        JsonNode state = null;
         for (JsonNode m : List.copyOf(bot.received)) {
             switch (m.path("type").asText()) {
+                case "state" -> state = m.path("state");
                 case "selection" -> selection = m;
-                case "prompt" -> prompt = m.path("text").asText();
+                case "prompt" -> {
+                    prompt = m.path("text").asText();
+                    if (m.path("priority").asBoolean()) {
+                        assertEquals(List.of("Bot"), PhaseStopsTest.withPriority(state), "marked when Forge asks");
+                    }
+                }
                 case "buttons" -> {
                     boolean priority = prompt.startsWith("Priority: Bot")
                             && "OK".equals(m.path("okLabel").asText());

@@ -19,7 +19,7 @@ import { SettingsDialog } from "./components/SettingsDialog.tsx";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
-import { loadPanelSide, savePanelSide, type PanelSide } from "./game/panelSide.ts";
+import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import { loadBackgroundsSetting, saveBackgroundsSetting, type BackgroundStyle } from "./game/backgrounds.ts";
 import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
@@ -78,10 +78,10 @@ function Shell({
     saveAutoSetting(name, on);
     setAuto((s) => ({ ...s, [name]: on }));
   };
-  const [panelSide, setPanelSide] = useState(loadPanelSide);
-  const changePanelSide = (side: PanelSide) => {
-    savePanelSide(side);
-    setPanelSide(side);
+  const [stackSide, setStackSide] = useState(loadStackSide);
+  const changeStackSide = (side: StackSide) => {
+    saveStackSide(side);
+    setStackSide(side);
   };
   const [handZoom, setHandZoom] = useState(loadHandZoom);
   const changeHandZoom = (percent: number) => {
@@ -188,6 +188,9 @@ function Shell({
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  const activeId = state.game?.activePlayerId ?? null;
+  const activeName = state.game?.players.find((p) => p.id === activeId)?.name ?? null;
+  const phase = state.game?.phase ?? null;
   const away = disconnectedOpponents(state);
 
   let main;
@@ -202,7 +205,7 @@ function Shell({
         <GameTable
           backgrounds={backgrounds}
           auto={activeAuto}
-          panelSide={panelSide}
+          stackSide={stackSide}
           handZoom={handZoom}
           game={state.game}
           prompt={state.prompt}
@@ -211,7 +214,6 @@ function Shell({
           tip={state.tip}
           canTip={state.canTip}
           onAction={act}
-          onConcede={() => setConfirmConcede(true)}
         />
       </>
     );
@@ -262,7 +264,7 @@ function Shell({
     );
   } else {
     main = (
-      <>
+      <div className="start-page">
         <p className="muted">{t("app.tagline")}</p>
         <StartScreen
           connected={state.connection === "open"}
@@ -275,7 +277,7 @@ function Shell({
           }}
         />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
-      </>
+      </div>
     );
   }
 
@@ -283,6 +285,18 @@ function Shell({
     <div className={`app ${state.game ? "app--game" : ""}`}>
       <header className="app-header">
         <h1 className="app-header__title">{t("app.title")}</h1>
+        {state.game && (
+          <div className="turn-info" role="group" aria-label={t("table.turnInfo")}>
+            {phase !== null && <span className="turn-info__phase">{t.optional(`phase.${phase}`, phase)}</span>}
+            {activeName !== null && (
+              <span className="turn-info__active">
+                {t("table.activePlayer", {
+                  name: activeId === state.game.youId ? `${activeName} (${t("table.you")})` : activeName,
+                })}
+              </span>
+            )}
+          </div>
+        )}
         {state.room && <span className="app-header__room">{t("lobby.codeShort", { code: state.room.code })}</span>}
         {!state.room && state.draft?.info && (
           <span className="app-header__room">{t("draft.codeShort", { code: state.draft.info.code })}</span>
@@ -290,7 +304,16 @@ function Shell({
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
-        <button type="button" className="button app-header__settings" onClick={() => setSettingsOpen(true)}>
+        {state.game && !state.gameOver && (
+          <button
+            type="button"
+            className="button button--danger app-header__button"
+            onClick={() => setConfirmConcede(true)}
+          >
+            {t("actions.concede")}
+          </button>
+        )}
+        <button type="button" className="button app-header__button" onClick={() => setSettingsOpen(true)}>
           {t("settings.title")}
         </button>
       </header>
@@ -335,8 +358,10 @@ function Shell({
           onCardImages={onCardImages}
           backgrounds={backgrounds}
           onBackgrounds={changeBackgrounds}
-          panelSide={panelSide}
-          onPanelSide={changePanelSide}
+          stackSide={stackSide}
+          onStackSide={changeStackSide}
+          autoYields={state.gameOver ? [] : (state.game?.autoYields ?? [])}
+          onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
           handZoom={handZoom}
           onHandZoom={changeHandZoom}
           locale={locale}

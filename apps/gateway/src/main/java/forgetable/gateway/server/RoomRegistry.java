@@ -115,17 +115,18 @@ public final class RoomRegistry {
 
     // ------------------------------------------------------------------ create / join / resume
 
-    Membership create(String playerName, String opponent, String aiDeckText) {
+    Membership create(String playerName, String opponent, String aiDeckText, String aiLevel) {
         if (!Seat.HUMAN.equals(opponent) && !Seat.AI.equals(opponent)) {
             throw new RoomException("bad_message", "opponent must be \"human\" or \"ai\".");
         }
+        String aiProfile = AiLevels.profileOf(aiLevel);
         Deck aiDeck = null;
         if (Seat.AI.equals(opponent)) {
             aiDeck = loadAiDeck(aiDeckText);
         }
         Room room = newRoom(opponent);
         if (aiDeck != null) {
-            room.seatAi(aiDeck, AiNames.forDeck(aiDeck, random));
+            room.seatAi(aiDeck, AiNames.forDeck(aiDeck, random), aiProfile);
         }
         return takeSeat(room, playerName);
     }
@@ -171,7 +172,7 @@ public final class RoomRegistry {
         // starts with the decks as built ("new Deck(other)" copies all sections).
         room.configureMatch(type, bestOf, listener);
         if (b == null) {
-            room.seatAi(new Deck(deckB), nameB);
+            room.seatAi(new Deck(deckB), nameB, AiLevels.FORGE_DEFAULT);
         }
         Membership ma = takeSeat(room, nameA);
         room.presetDeck(ma.seat(), new Deck(deckA));

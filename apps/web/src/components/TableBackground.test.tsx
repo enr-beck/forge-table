@@ -20,9 +20,7 @@ const layers = (colors: string) =>
 
 describe("TableBackground", () => {
   it("uses the colours the gateway sent, for each half", () => {
-    const { container } = renderIn(
-      <GameTable game={fixtureState} prompt={null} buttons={null} onAction={() => {}} onConcede={() => {}} />,
-    );
+    const { container } = renderIn(<GameTable game={fixtureState} prompt={null} buttons={null} onAction={() => {}} />);
     const colors = (side: string) => container.querySelector(`.table-bg--${side}`)?.getAttribute("data-colors");
     expect(colors("you")).toBe("UR");
     expect(colors("opponent")).toBe("G");

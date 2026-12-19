@@ -59,6 +59,9 @@ final class Room {
     private final ImageRegistry images;
 
     private final Seat[] seats = new Seat[2];
+    /** Forge's AI profile of the AI seat (AiLevels). */
+    private String aiProfile = AiLevels.FORGE_DEFAULT;
+
     private Phase phase = Phase.LOBBY;
     private long lastActivityMillis = System.currentTimeMillis();
     private long finishedAtMillis;
@@ -87,8 +90,12 @@ final class Room {
 
     // ------------------------------------------------------------------ lobby
 
-    /** Fills seat 1 with the AI and its deck (vs AI rooms only). Name: see AiNames; in a draft "AI 3" (phase 010). */
-    synchronized void seatAi(Deck aiDeck, String name) {
+    /**
+     * Fills seat 1 with the AI and its deck (vs AI rooms only). Name: see AiNames; in a draft "AI 3"
+     * (phase 010). Profile: how Forge's AI plays, see AiLevels.
+     */
+    synchronized void seatAi(Deck aiDeck, String name, String profile) {
+        aiProfile = profile;
         Seat ai = seats[1];
         ai.name = name;
         ai.deck = aiDeck;
@@ -210,7 +217,7 @@ final class Room {
                                     Duration.ofMillis(settings.tipTimeoutMs()),
                                     images));
                 } else {
-                    rp.setPlayer(GamePlayerUtil.createAiPlayer(s.name, 1));
+                    rp.setPlayer(GamePlayerUtil.createAiPlayer(s.name, 1, aiProfile));
                 }
                 players.add(rp);
             }

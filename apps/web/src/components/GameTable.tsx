@@ -6,17 +6,17 @@ import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
 import { DragGhost } from "./DragGhost.tsx";
 import { seats } from "../game/display.ts";
-import { useT } from "../i18n/I18nContext.tsx";
 import { PlayerArea } from "./PlayerArea.tsx";
 import type { BackgroundStyle } from "../game/backgrounds.ts";
 import { TableBackground } from "./TableBackground.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
-import { PhaseStopsPanel } from "./PhaseStopsPanel.tsx";
+import { ShownCards } from "./ShownCards.tsx";
+import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
 import { useAutoPass } from "./useAutoPass.ts";
-import type { PanelSide } from "../game/panelSide.ts";
+import type { StackSide } from "../game/stackSide.ts";
 import { HAND_ZOOM_DEFAULT } from "../game/handZoom.ts";
 import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
 import {
@@ -29,8 +29,8 @@ import {
 } from "../game/dragPlay.ts";
 
 /**
- * The whole table, always as high as the window: opponent's half on top, yours below; on the right
- * turn info, stack, phase stops and – bottom right – Forge's prompt with its buttons.
+ * The whole table, always as high as the window: opponent's half on top, yours below, between them the phases;
+ * bottom right Forge's prompt with its buttons, at one edge the stack while something is on it.
  * Highlights and arrows show Forge's selection, combat and stack targets (game/marks.ts, game/arrows.ts).
  */
 export function GameTable({
@@ -42,10 +42,9 @@ export function GameTable({
   canTip = false,
   backgrounds = "landscapes",
   auto = AUTO_DEFAULTS,
-  panelSide = "left",
+  stackSide = "left",
   handZoom = HAND_ZOOM_DEFAULT,
   onAction,
-  onConcede,
 }: {
   game: GameState;
   prompt: PromptState | null;
@@ -58,14 +57,12 @@ export function GameTable({
   backgrounds?: BackgroundStyle;
   /** What is clicked for the player (settings popup). */
   auto?: AutoSettings;
-  /** Setting "Side bar": the edge it is on. */
-  panelSide?: PanelSide;
+  /** Setting "Stack": the edge it is shown at. */
+  stackSide?: StackSide;
   /** Setting "Enlarge hand cards" in percent. */
   handZoom?: number;
   onAction: (action: ClientAction) => void;
-  onConcede: () => void;
 }) {
-  const t = useT();
   const [tableElement, setTableElement] = useState<HTMLDivElement | null>(null);
   const marks = useMemo(() => withTip(selectionMarks(selection), tip?.cardId ?? null), [selection, tip]);
   const roles = useMemo(() => combatRoles(game.combat), [game.combat]);
@@ -90,8 +87,6 @@ export function GameTable({
   const selectCard = (card: CardState) => act({ kind: "selectCard", cardId: card.id });
   const selectPlayer = (playerId: number) => act({ kind: "selectPlayer", playerId });
   const playerName = (id: number | null) => game.players.find((p) => p.id === id)?.name ?? null;
-  const active = playerName(game.activePlayerId);
-  const phase = game.phase === null ? null : t.optional(`phase.${game.phase}`, game.phase);
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
   const [dragged, setDragged] = useState<CardState | null>(null);
@@ -143,11 +138,14 @@ export function GameTable({
 
   useAutoPay(auto.autoPay, buttons, act);
 
-  // Arrows are measured again when the state changes or the side bar moves.
-  const layoutKey = useMemo(() => ({ game, panelSide }), [game, panelSide]);
+  // Arrows are measured again when the state changes or the stack changes sides.
+  const layoutKey = useMemo(() => ({ game, stackSide }), [game, stackSide]);
 
   return (
-    <div className={`table table--side-${panelSide}`} ref={setTableElement}>
+    <div
+      className={`table table--stack-${stackSide} ${game.stack.length > 0 ? "table--stack-shown" : ""}`}
+      ref={setTableElement}
+    >
       {opponent && <TableBackground side="opponent" colors={opponent.colors} look={backgrounds} />}
       {me && <TableBackground side="you" colors={me.colors} look={backgrounds} />}
       {opponent && (
@@ -163,6 +161,13 @@ export function GameTable({
           drag={drag}
         />
       )}
+      <PhaseBar
+        turn={game.turn}
+        stops={stops}
+        currentPhase={game.phase}
+        yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
+        onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
+      />
       {me && (
         <PlayerArea
           player={me}
@@ -178,45 +183,25 @@ export function GameTable({
           drag={drag}
         />
       )}
-      <aside className="table__side">
-        <div className="turn-info" aria-label="turn">
-          <span className="turn-info__turn">{t("table.turn", { turn: game.turn })}</span>
-          {phase && <span className="turn-info__phase">{phase}</span>}
-          {active && (
-            <span className="turn-info__active">
-              {t("table.activePlayer", {
-                name: game.activePlayerId === game.youId ? `${active} (${t("table.you")})` : active,
-              })}
-            </span>
-          )}
-        </div>
-        <StackView
-          stack={game.stack}
-          playerName={playerName}
-          marks={marks}
-          onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}
-          onSelectStackItem={(stackId) => act({ kind: "selectStackItem", stackId })}
-          autoYields={game.autoYields}
-          onPassUntilEmpty={() => act({ kind: "passUntilStackEmpty" })}
-          onStartAutoYield={(stackId) => act({ kind: "startAutoYield", stackId })}
-          onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
-        />
-        <PhaseStopsPanel
-          stops={stops}
-          currentPhase={game.phase}
-          yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
-          onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
-        />
-        <PromptBar
-          prompt={prompt}
-          buttons={buttons}
-          tip={tip}
-          canTip={canTip}
-          phase={game.phase}
-          onAction={act}
-          onConcede={onConcede}
-        />
-      </aside>
+      <StackView
+        stack={game.stack}
+        playerName={playerName}
+        marks={marks}
+        onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}
+        onSelectStackItem={(stackId) => act({ kind: "selectStackItem", stackId })}
+        onPassUntilEmpty={() => act({ kind: "passUntilStackEmpty" })}
+        onStartAutoYield={(stackId) => act({ kind: "startAutoYield", stackId })}
+      />
+      <ShownCards cards={selection?.shownCards ?? []} marks={marks} onSelectCard={selectCard} />
+      <PromptBar
+        prompt={prompt}
+        buttons={buttons}
+        tip={tip}
+        canTip={canTip}
+        phase={game.phase}
+        hasPriority={me?.hasPriority ?? false}
+        onAction={act}
+      />
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
       {ghost && <DragGhost key={ghost.id} card={ghost} />}
     </div>

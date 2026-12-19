@@ -58,7 +58,6 @@ describe("LifeChanges", () => {
           prompt={null}
           buttons={null}
           onAction={() => {}}
-          onConcede={() => {}}
         />
       </LocaleProvider>
     );

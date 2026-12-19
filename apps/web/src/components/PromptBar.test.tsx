@@ -24,33 +24,21 @@ const buttons: ButtonsState = {
 
 function setup(b: ButtonsState | null = buttons) {
   const onAction = vi.fn<(a: ClientAction) => void>();
-  const onConcede = vi.fn();
   renderIn(
     <PromptBar
-      prompt={{ text: "Declare attackers.", cardId: null }}
+      prompt={{ text: "Declare attackers.", cardId: null, priority: false }}
       buttons={b}
       onAction={onAction}
-      onConcede={onConcede}
     />,
   );
-  return { onAction, onConcede };
+  return { onAction };
 }
 
 describe("PromptBar tip", () => {
   const spell: TipState = { kind: "spell", cardId: 101, cardName: "Shock", ability: null };
   const bar = (canTip: boolean, tip: TipState | null = null, phase = "MAIN2") => {
     const onAction = vi.fn<(a: ClientAction) => void>();
-    renderIn(
-      <PromptBar
-        prompt={null}
-        buttons={buttons}
-        tip={tip}
-        canTip={canTip}
-        phase={phase}
-        onAction={onAction}
-        onConcede={() => {}}
-      />,
-    );
+    renderIn(<PromptBar prompt={null} buttons={buttons} tip={tip} canTip={canTip} phase={phase} onAction={onAction} />);
     return { onAction, button: screen.getByRole<HTMLButtonElement>("button", { name: "Tip" }) };
   };
 
@@ -139,11 +127,24 @@ describe("PromptBar", () => {
     expect(screen.getAllByRole("button", { name: /undo/i })).toHaveLength(1);
   });
 
-  it("concede asks first", () => {
-    const { onAction, onConcede } = setup();
-    fireEvent.click(screen.getByRole("button", { name: "Concede" }));
-    expect(onConcede).toHaveBeenCalled();
-    expect(onAction).not.toHaveBeenCalledWith({ kind: "concede" });
+  it("Forge's plain priority prompt becomes a short sentence, its text the tooltip", () => {
+    const text = "Priority: Alex\nTurn: 3 (Alex)  [Night]\nPhase: Main phase\nStack: Empty";
+    const bar = (hasPriority: boolean) => (
+      <PromptBar
+        prompt={{ text, cardId: null, priority: true }}
+        buttons={buttons}
+        hasPriority={hasPriority}
+        onAction={() => {}}
+      />
+    );
+    renderIn(bar(true));
+    expect(screen.getByText("You have priority.").title).toBe(text);
+    expect(screen.queryByText(/Stack: Empty/)).toBeNull();
+    // Passed: Forge's prompt still stands, but it is the opponent's turn to act.
+    cleanup();
+    renderIn(bar(false));
+    expect(screen.queryByText("You have priority.")).toBeNull();
+    expect(screen.getByText("Waiting …")).toBeDefined();
   });
 });
 
@@ -182,10 +183,9 @@ describe("PromptBar mana symbols", () => {
   it("draws {…} in Forge's prompt as mana symbols", () => {
     renderIn(
       <PromptBar
-        prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7 }}
+        prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7, priority: false }}
         buttons={null}
         onAction={() => {}}
-        onConcede={() => {}}
       />,
     );
     expect(screen.getByText(/Pay Mana Cost:/)).toBeDefined();

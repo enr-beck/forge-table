@@ -3,6 +3,7 @@ package forgetable.gateway.forge;
 import com.google.common.collect.Multiset;
 import forge.card.ColorSet;
 import forge.card.MagicColor;
+import forge.game.Game;
 import forge.game.GameEntityView;
 import forge.game.GameView;
 import forge.game.card.CardView;
@@ -39,7 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Turns Forge's live view objects into protocol records for ONE player.
  *
  * Hidden information: whether a card's details may be sent is decided only by Forge
- * ({@code gui.mayView(card)}). We never send library contents, never a card's alternate
+ * ({@code gui.mayView(card)}). The state never contains library cards; the ones Forge lets this player
+ * choose from go into the selection, and only while it asks. We never send a card's alternate
  * (e.g. real face of a face-down) state, and for hidden cards only public facts. The same goes for
  * image ids (phase 009): only for cards this player may see, never for face-down cards.
  */
@@ -131,7 +133,14 @@ public final class ViewProjector {
                 cards(p.getCards(ZoneType.Exile)),
                 cards(p.getCards(ZoneType.Command)),
                 mana,
+                p.getHasPriority() && !resolving(),
                 colors(p)); // last: the zones above have just been noted in seenColors
+    }
+
+    /** While a spell or ability resolves nobody has priority, but Forge's flag stays with whoever passed last. */
+    private boolean resolving() {
+        Game game = gui.getGameView().getGame();
+        return game != null && game.getStack().isResolving();
     }
 
     /** Own deck: all colours. Other players: only what their visible cards have shown so far. */
@@ -304,13 +313,30 @@ public final class ViewProjector {
     /**
      * Forge's setSelection for this player. Forge lists a card twice in {@code actionable} when the
      * Auto button would tap it; we send it once in actionableIds and once more in autoTapIds.
+     * Cards to choose from that are not part of the state (library, sideboard) come with their details, if
+     * Forge shows them to this player: it does so only for the time of the choice (tempShowCards).
      */
     public ServerMessage.Selection selection(Selection s) {
-        List<Integer> cards = cardIds(s.cards());
+        List<Integer> cards = new ArrayList<>();
+        Map<Integer, CardState> shown = new LinkedHashMap<>();
+        for (CardView c : s.cards()) {
+            if (listed(c)) {
+                cards.add(c.getId());
+            } else if (gui.mayView(c)) {
+                cards.add(c.getId());
+                shown.put(c.getId(), card(c));
+            }
+        }
         List<EntityRef> targets = new ArrayList<>();
         addRefs(targets, s.targets());
         List<EntityRef> chosen = new ArrayList<>();
-        addRefs(chosen, s.chosen());
+        for (TrackableObject o : s.chosen()) {
+            boolean isShown = o instanceof CardView c && shown.containsKey(c.getId());
+            EntityRef r = isShown ? EntityRef.card(o.getId()) : ref(o);
+            if (r != null && !chosen.contains(r)) {
+                chosen.add(r);
+            }
+        }
         List<Integer> actionable = new ArrayList<>();
         List<Integer> autoTap = new ArrayList<>();
         for (Integer id : cardIds(s.actionable())) {
@@ -320,7 +346,8 @@ public final class ViewProjector {
                 autoTap.add(id);
             }
         }
-        return new ServerMessage.Selection(dedupe(cards), s.min(), s.max(), targets, chosen, actionable, autoTap);
+        return new ServerMessage.Selection(
+                dedupe(cards), s.min(), s.max(), targets, chosen, actionable, autoTap, List.copyOf(shown.values()));
     }
 
     private List<Integer> cardIds(Iterable<CardView> cards) {
@@ -365,6 +392,7 @@ public final class ViewProjector {
      * Whether this card's id is part of this player's state (see snapshot): public zones and the
      * stack always, hand cards only if Forge lets this player see them, library and others never.
      * Keeps selection, targets and combat from revealing ids of cards the player cannot know about.
+     * The one exception are the cards Forge shows for a choice, see selection.
      */
     private boolean listed(CardView c) {
         ZoneType z = c.getZone();
@@ -463,6 +491,12 @@ public final class ViewProjector {
                         return listed(c) || gui.mayView(c) ? c : null;
                     }
                 }
+            }
+        }
+        // Cards offered for the current choice from a zone not searched above, e.g. the sideboard.
+        for (CardView c : gui.getSelection().cards()) {
+            if (c.getId() == cardId && gui.mayView(c)) {
+                return c;
             }
         }
         if (game.getStack() != null) {

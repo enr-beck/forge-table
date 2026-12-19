@@ -36,7 +36,6 @@ function setup(initial = true) {
       buttons={buttons}
       auto={{ ...AUTO_DEFAULTS, autoPay }}
       onAction={onAction}
-      onConcede={() => {}}
     />
   );
   const view = renderIn(table(priority));

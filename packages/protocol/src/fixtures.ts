@@ -29,6 +29,18 @@ const bolt: CardState = {
   counters: {},
 };
 
+/** A card Forge shows only for a choice: not part of the state. */
+const libraryCard: CardState = {
+  ...bolt,
+  id: 130,
+  zone: "library",
+  name: "Opt",
+  manaCost: "{U}",
+  text: "Scry 1. Draw a card.",
+  setCode: "DOM",
+  imageKey: null,
+};
+
 const draftBear: DraftCard = {
   name: "Grizzly Bears",
   manaCost: "{1}{G}",
@@ -135,6 +147,7 @@ const state: GameState = {
       exile: [],
       command: [],
       manaPool: { W: 0, U: 0, B: 0, R: 1, G: 0, C: 0 },
+      hasPriority: true,
       colors: "UR",
     },
     {
@@ -150,6 +163,7 @@ const state: GameState = {
       exile: [],
       command: [],
       manaPool: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 },
+      hasPriority: false,
       colors: "G",
     },
   ],
@@ -186,7 +200,7 @@ const state: GameState = {
 export const serverMessages: readonly ServerMessage[] = [
   { type: "welcome", protocolVersion: 2 },
   { type: "state", state },
-  { type: "prompt", text: "Play a spell or pass priority.", cardId: null },
+  { type: "prompt", text: "Play a spell or pass priority.", cardId: null, priority: true },
   {
     type: "buttons",
     okLabel: "OK",
@@ -212,6 +226,21 @@ export const serverMessages: readonly ServerMessage[] = [
     chosen: [{ kind: "card", id: 101 }],
     actionableIds: [110, 111],
     autoTapIds: [110],
+    shownCards: [],
+  },
+  {
+    type: "selection",
+    cardIds: [130, 131],
+    min: 1,
+    max: 2,
+    targets: [],
+    chosen: [{ kind: "card", id: 131 }],
+    actionableIds: [],
+    autoTapIds: [],
+    shownCards: [
+      libraryCard,
+      { ...libraryCard, id: 131, name: "Island", manaCost: null, typeLine: "Basic Land - Island", text: "" },
+    ],
   },
   { type: "state", state: { ...state, stack: [], combat: null } },
   {
@@ -643,8 +672,8 @@ export const serverMessages: readonly ServerMessage[] = [
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
-  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: "20 Forest\n4 Grizzly Bears" },
+  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null },
+  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: "20 Forest\n4 Grizzly Bears", aiLevel: "hard" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
   { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
   { type: "setDeck", deck: "20 Mountain\n4 Lightning Bolt" },

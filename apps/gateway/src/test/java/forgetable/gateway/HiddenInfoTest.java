@@ -94,7 +94,7 @@ class HiddenInfoTest {
         TestClient alex = TestClient.connect(port);
         TestClient sam = TestClient.connect(port);
         try {
-            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null);
+            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
             String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
             sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
             sam.await("joined", m -> true, wait);
@@ -140,6 +140,104 @@ class HiddenInfoTest {
             sam.close();
             server.stop();
         }
+    }
+
+    /**
+     * Phase 022: the cards of a choice from the library go only to the player who chooses, only those Forge
+     * offers, and only in the selection. The opponent gets neither the cards nor their ids.
+     */
+    @Test
+    void cardsOfALibraryChoiceGoOnlyToThePlayerWhoChooses() throws Exception {
+        Duration wait = Duration.ofSeconds(60);
+        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
+        int port = server.start("127.0.0.1", 0);
+        TestClient alex = TestClient.connect(port);
+        TestClient sam = TestClient.connect(port);
+        try {
+            alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
+            String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
+            sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
+            sam.await("joined", m -> true, wait);
+            for (TestClient c : List.of(alex, sam)) {
+                String deck = c == alex ? "30 Island\n30 Sleight of Hand\n" : "60 Mountain\n";
+                c.msg("type", "setDeck", "deck", deck);
+                c.await("deckResult", m -> m.path("ok").asBoolean(), wait);
+                c.autoPlay = true;
+            }
+            alex.playCards = true;
+            alex.holdAtPrompt = text -> LibraryChoiceTest.isChoice(text, "Sleight of Hand");
+            alex.msg("type", "setReady", "ready", true);
+            sam.msg("type", "setReady", "ready", true);
+
+            JsonNode choice = alex.await("selection", m -> !m.path("shownCards").isEmpty(), wait);
+            List<Integer> offered = LibraryChoiceTest.ids(choice.path("shownCards"));
+            assertEquals(2, offered.size(), "Sleight of Hand looks at two cards: " + choice);
+            for (JsonNode card : choice.path("shownCards")) {
+                assertEquals("library", card.path("zone").asText(), "from the library: " + card);
+                assertFalse(card.path("hidden").asBoolean(), "with its details: " + card);
+            }
+            Thread.sleep(300); // Forge's prompt is up; also time for a message that must not come
+            assertNothingAbout(offered, sam);
+
+            alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + offered.get(0) + "}}");
+            alex.await("selection", m -> m != choice && isAfter(alex, m, choice), wait);
+            Thread.sleep(300);
+            assertNothingAbout(offered, sam);
+
+            for (TestClient c : List.of(alex, sam)) {
+                for (JsonNode m : c.ofType("state")) {
+                    assertFilteredFor(m.path("state"));
+                }
+            }
+            for (JsonNode m : alex.ofType("selection")) {
+                List<Integer> shown = LibraryChoiceTest.ids(m.path("shownCards"));
+                assertTrue(shown.isEmpty() || shown.equals(offered), "other library cards shown: " + m);
+            }
+            JsonNode last =
+                    alex.ofType("selection").get(alex.ofType("selection").size() - 1);
+            assertTrue(last.path("shownCards").isEmpty(), "still shown after the choice: " + last);
+        } finally {
+            alex.close();
+            sam.close();
+            server.stop();
+        }
+    }
+
+    private static boolean isAfter(TestClient client, JsonNode message, JsonNode earlier) {
+        for (JsonNode m : client.received) { // await holds the lock
+            if (m == earlier || m == message) {
+                return m == earlier;
+            }
+        }
+        return false;
+    }
+
+    /** No card with one of these ids, no reference to one and no shown cards at all in what the client received. */
+    private static void assertNothingAbout(List<Integer> cardIds, TestClient client) {
+        synchronized (client.received) {
+            for (JsonNode m : client.received) {
+                assertTrue(m.path("shownCards").isEmpty(), "shown to the opponent: " + m);
+                assertNoCardId(m, cardIds, m);
+            }
+        }
+    }
+
+    private static void assertNoCardId(JsonNode node, List<Integer> cardIds, JsonNode message) {
+        boolean isCard = node.has("zone") || "card".equals(node.path("kind").asText());
+        assertFalse(isCard && cardIds.contains(node.path("id").asInt()), "card of the choice leaked: " + message);
+        for (String field : new String[] {"cardId", "sourceCardId", "sourceId", "attackerId", "attachedToId"}) {
+            assertFalse(
+                    node.has(field)
+                            && node.path(field).isInt()
+                            && cardIds.contains(node.path(field).asInt()),
+                    "id of the choice leaked: " + message);
+        }
+        for (String field : new String[] {"cardIds", "actionableIds", "autoTapIds", "blockerIds"}) {
+            for (JsonNode id : node.path(field)) {
+                assertFalse(cardIds.contains(id.asInt()), "id of the choice leaked: " + message);
+            }
+        }
+        node.elements().forEachRemaining(n -> assertNoCardId(n, cardIds, message));
     }
 
     private static boolean showsCardOf(JsonNode state, int playerId) {

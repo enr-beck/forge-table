@@ -44,7 +44,7 @@ class RoomGameTest {
     /** Alex creates, Sam joins with the code, both set decks and get ready. Returns {alex, sam, token of alex}. */
     private Object[] startTwoHumanGame() throws Exception {
         TestClient alex = TestClient.connect(port);
-        alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null);
+        alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
         JsonNode joined = alex.await("joined", m -> true, SHORT);
         String code = joined.path("roomCode").asText();
         assertEquals(0, joined.path("seat").asInt());
@@ -153,6 +153,39 @@ class RoomGameTest {
         assertEquals(before + 1, priorityPrompts(alex).size(), "prompts: " + priorityPrompts(alex));
         alex.close();
         sam.close();
+    }
+
+    /** The name badge marks who has priority: both players see each change, not only the one Forge asks. */
+    @Test
+    void bothPlayersSeeWhoHasPriority() throws Exception {
+        Object[] game = startTwoHumanGame();
+        TestClient alex = (TestClient) game[0];
+        TestClient sam = (TestClient) game[1];
+        alex.holdAtPrompt =
+                text -> text.matches("(?s)Priority: Alex\\s+Turn: \\d+ \\(Alex\\)\\s+Phase: Main phase, precombat.*");
+        awaitHeld(alex);
+        assertMarked("Alex", alex, sam);
+
+        sam.holdAtPrompt = text -> text.contains("Priority: Sam");
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
+        awaitHeld(sam);
+        assertMarked("Sam", alex, sam);
+        alex.close();
+        sam.close();
+    }
+
+    private static void assertMarked(String name, TestClient... clients) throws InterruptedException {
+        long until = System.nanoTime() + Duration.ofSeconds(2).toNanos();
+        for (TestClient c : clients) {
+            List<String> marked = List.of();
+            while (!marked.equals(List.of(name)) && System.nanoTime() < until) {
+                Thread.sleep(20);
+                List<JsonNode> states = c.ofType("state");
+                marked = PhaseStopsTest.withPriority(
+                        states.get(states.size() - 1).path("state"));
+            }
+            assertEquals(List.of(name), marked, "player with priority");
+        }
     }
 
     /** Cancel without an open prompt ends auto-pass at once (Forge's "cancel yield"). */

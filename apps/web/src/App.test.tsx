@@ -149,6 +149,7 @@ describe("App", () => {
       playerName: "Enrico",
       opponent: "ai",
       aiDeck: null,
+      aiLevel: "normal",
     });
     expect(screen.getByText("Partie wird gestartet …")).toBeDefined();
 
@@ -158,6 +159,17 @@ describe("App", () => {
     current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
     expect(current().last("setReady")).toEqual({ type: "setReady", ready: true });
     expect(localStorage.getItem("forge-table.deck")).toContain("4 Chandra, Torch of Defiance");
+  });
+
+  it("vs AI: sends the chosen level and keeps it for the next visit", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.change(screen.getByLabelText("Spielstärke der KI"), { target: { value: "hardest" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    expect(current().last("createRoom")?.aiLevel).toBe("hardest");
+    cleanup();
+    setup();
+    expect(screen.getByLabelText<HTMLSelectElement>("Spielstärke der KI").value).toBe("hardest");
   });
 
   it("vs AI with a random deck: sends one of the sample decks without naming it", () => {
