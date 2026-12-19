@@ -157,6 +157,12 @@
 
 /* Setting "Side bar" = left: the same grid mirrored */
 .table--side-left { grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "side opponent" "side you"; padding-right: 0.5rem; }
+/* A yes/no question of Forge's in the middle of the two halves, beside the side bar (PromptBar.tsx) */
+.prompt-question { position: absolute; z-index: 20; inset: 0 15.5rem 0 0; margin: auto; width: fit-content; min-width: min(20rem, 80%); max-width: min(34rem, 80%); height: fit-content; max-height: 60%; overflow: auto; display: flex; flex-direction: column; gap: 0.9rem; padding: 1.2rem; background: var(--color-surface); border: 1px solid var(--color-accent); border-radius: 0.5rem; box-shadow: 0 6px 24px var(--color-backdrop); }
+.table--side-left .prompt-question { inset: 0 0 0 15.5rem; }
+.prompt-question__text { margin: 0; font-size: 1.05rem; text-align: center; white-space: pre-wrap; }
+.prompt-question__buttons { display: flex; gap: 0.6rem; justify-content: center; }
+.prompt-question__buttons .button { min-width: 7rem; }
 /* Table backgrounds (TableBackground): behind everything in the table, same grid cells as the player areas.
    "isolation" keeps their negative z-index inside the table. */
 .table { isolation: isolate; }

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Forge's yes/no questions (pay 2 life for an untapped land, play first, keep the hand …) are shown in the middle of the table instead of the side bar. Protocol version 14: `buttons.question`.
 - Settings popup (*Settings* in the header) with all settings: *Auto mana usage* and the auto-pass settings (until now in the prompt box), *Card images*, *Backgrounds* and the language (until now in the header). Nothing is passed automatically while it is open.
 - Setting *Side bar* (left or right, remembered by the browser): the edge of the table with turn, stack, stops and prompt. It is now on the left by default (was on the right).
 - Setting *End my main phase when I can't play anything else* (on by default, remembered by the browser): after you clicked a card in your main phase, it ends after one second once the stack is empty and Forge finds nothing more you could play or activate. Anything you do stops the wait, and after *Undo* it waits for you. Protocol version 13: `buttons.autoEndMain`.

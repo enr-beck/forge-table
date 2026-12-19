@@ -15,6 +15,9 @@ import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.game.phase.PhaseHandler;
 import forge.gamemodes.match.Selection;
+import forge.gamemodes.match.input.Input;
+import forge.gamemodes.match.input.InputConfirm;
+import forge.gamemodes.match.input.InputConfirmMulligan;
 import forge.gamemodes.match.input.InputPassPriority;
 import forge.gamemodes.match.input.PaymentInfo;
 import forge.gamemodes.net.IRemote;
@@ -104,7 +107,8 @@ public final class JsonGuiRemote implements IRemote {
             case updateButtons ->
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
                     out.send(new ServerMessage.Buttons((String) a[1], (String) a[2],
-                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5], isOwnManaCost(), nothingToRespond(), nothingToPlayInMain()));
+                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5], isOwnManaCost(), nothingToRespond(), nothingToPlayInMain(),
+                            isQuestion()));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
                     out.send(projector.selection((Selection) a[0]));
@@ -116,6 +120,15 @@ public final class JsonGuiRemote implements IRemote {
                 // Display-only calls without meaning for the protocol yet (overlays, highlights, ...).
             }
         }
+    }
+
+    /** Whether Forge's current prompt is a question with two answers (InputConfirm: yes/no, or keep/mulligan). */
+    private boolean isQuestion() {
+        if (!(gui.getGameController() instanceof PlayerControllerHuman controller)) {
+            return false;
+        }
+        Input input = controller.getInputQueue().getInput();
+        return input instanceof InputConfirm || input instanceof InputConfirmMulligan;
     }
 
     /** Whether Forge's current prompt asks for the mana of something this player is casting. */

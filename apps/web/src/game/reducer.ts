@@ -37,6 +37,8 @@ export interface ButtonsState {
   readonly autoPass: boolean;
   /** OK ends your main phase and Forge found nothing left to play; see useAutoPass. */
   readonly autoEndMain: boolean;
+  /** A yes/no question of Forge's: shown in the middle of the table (PromptBar). */
+  readonly question: boolean;
 }
 
 /**
@@ -297,6 +299,7 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
           autoPay: message.autoPay,
           autoPass: message.autoPass,
           autoEndMain: message.autoEndMain,
+          question: message.question,
         },
       };
     case "selection":

@@ -110,7 +110,8 @@ How to play:
 - **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
 - **End my main phase when I can't play anything else** (settings, on by default): once you have clicked a card in your main phase, the stack is empty and Forge finds nothing more you could play or activate, the phase ends after one second. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.
 - Click a mana symbol in your mana pool to spend floating mana.
-- Questions (mulligan, choices, numbers, ordering, damage split) open as dialogs.
+- Forge's yes/no questions (keep the hand, pay 2 life for an untapped land …) appear in the middle of the table.
+- Other questions (choices, numbers, ordering, damage split) open as dialogs.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 

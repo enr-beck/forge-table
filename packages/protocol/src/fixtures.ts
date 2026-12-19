@@ -169,7 +169,7 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "welcome", protocolVersion: 2 },
   { type: "state", state },
   { type: "prompt", text: "Play a spell or pass priority.", cardId: null },
-  { type: "buttons", okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false },
+  { type: "buttons", okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false, question: false },
   {
     type: "selection",
     cardIds: [203],

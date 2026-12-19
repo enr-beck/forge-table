@@ -194,7 +194,8 @@
     "focusOk": true,
     "autoPay": false,
     "autoPass": false,
-    "autoEndMain": false
+    "autoEndMain": false,
+    "question": false
   },
   {
     "type": "selection",

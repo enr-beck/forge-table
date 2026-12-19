@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { OK_LOCK_MS, PromptBar } from "./PromptBar.tsx";
 import { renderIn } from "../test/render.tsx";
@@ -10,7 +10,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const buttons: ButtonsState = { okLabel: "Attack", cancelLabel: "No attack", okEnabled: true, cancelEnabled: false, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false };
+const buttons: ButtonsState = { okLabel: "Attack", cancelLabel: "No attack", okEnabled: true, cancelEnabled: false, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false, question: false };
 
 function setup(b: ButtonsState | null = buttons) {
   const onAction = vi.fn<(a: ClientAction) => void>();
@@ -76,6 +76,30 @@ describe("PromptBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Concede" }));
     expect(onConcede).toHaveBeenCalled();
     expect(onAction).not.toHaveBeenCalledWith({ kind: "concede" });
+  });
+});
+
+describe("yes/no question (buttons.question)", () => {
+  const question: ButtonsState = { ...buttons, okLabel: "Yes", cancelLabel: "No", cancelEnabled: true, focusOk: false, question: true };
+
+  it("is asked in the middle of the table, not in the prompt box", () => {
+    const { onAction } = setup(question);
+    const dialog = screen.getByRole("dialog", { name: "Declare attackers." });
+    const box = screen.getByRole("region", { name: "prompt" });
+    expect(within(box).queryByText("Declare attackers.")).toBeNull();
+    expect(within(box).queryByRole("button", { name: "Yes" })).toBeNull();
+    expect(document.activeElement?.textContent).toBe("No"); // Forge's default answer
+    fireEvent.click(within(dialog).getByRole("button", { name: "No" }));
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "cancel" });
+  });
+
+  it("a click on Yes sends OK; other prompts open no dialog", () => {
+    const { onAction } = setup(question);
+    fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "ok" });
+    cleanup();
+    setup();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 

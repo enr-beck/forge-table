@@ -68,6 +68,7 @@
   "card.loyalty": "Loyalty {n}",
   "card.attacking": "Attacking",
   "card.blocking": "Blocking",
+  "prompt.question": "Answer the question in the middle of the table.",
   "prompt.waiting": "Waiting …",
   "prompt.ok": "OK",
   "prompt.cancel": "Cancel",

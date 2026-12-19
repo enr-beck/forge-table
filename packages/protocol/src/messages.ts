@@ -257,6 +257,11 @@ export type ServerMessage =
        * player could play, cast or activate.
        */
       readonly autoEndMain: boolean;
+      /**
+       * The buttons answer a question of Forge's with two answers (pay 2 life? play first? keep the hand?),
+       * OK = yes. The client shows it in the middle of the table. The question is the next `prompt`.
+       */
+      readonly question: boolean;
     }
   /**
    * What the current prompt accepts and marks, from Forge's setSelection. Replaces the previous selection.

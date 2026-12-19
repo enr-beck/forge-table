@@ -13,7 +13,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const priority: ButtonsState = { okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false };
+const priority: ButtonsState = { okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false, question: false };
 const pay: ButtonsState = { ...priority, okLabel: "Auto", cancelLabel: "Cancel", autoPay: true };
 
 function setup(initial = true) {

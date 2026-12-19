@@ -18,7 +18,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const canRespond: ButtonsState = { okLabel: "OK", cancelLabel: "Undo", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false };
+const canRespond: ButtonsState = { okLabel: "OK", cancelLabel: "Undo", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false, question: false };
 const cannotRespond: ButtonsState = { ...canRespond, autoPass: true };
 
 const nothingToPlay: ButtonsState = { ...canRespond, autoEndMain: true };

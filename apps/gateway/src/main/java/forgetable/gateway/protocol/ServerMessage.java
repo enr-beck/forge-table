@@ -45,9 +45,10 @@ public sealed interface ServerMessage {
      * autoPay: OK is Forge's Auto button for the mana of a spell or ability the player is casting (see PaymentInfo).
      * autoPass: OK passes priority with something on the stack and Forge found nothing this player could do.
      * autoEndMain: the same with an empty stack in this player's own main phase.
+     * question: the buttons answer a yes/no question of Forge's (pay 2 life? keep the hand?).
      */
     record Buttons(String okLabel, String cancelLabel, boolean okEnabled, boolean cancelEnabled, boolean focusOk,
-            boolean autoPay, boolean autoPass, boolean autoEndMain)
+            boolean autoPay, boolean autoPass, boolean autoEndMain, boolean question)
             implements ServerMessage {
     }
 
