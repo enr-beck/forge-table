@@ -9,7 +9,7 @@ When a player scries, Forge passes the whole library to the GUI. The client show
 Out of scope: surveil and "put the rest on the bottom"; Forge asks those with other questions.
 
 ## Decisions
-- **Protocol:** still version 23 (not pushed yet, additive): request `arrange` (`cards`, `toTop`, `toBottom`) and reply `arrangement` (`top`, `bottom` = indices into `cards`). The cards come with their details, as in `shownCards`, because library cards are not in the state.
+- **Protocol:** version 25 (23 was pushed during this phase, 24 is used by other open branches): request `arrange` (`cards`, `toTop`, `toBottom`) and reply `arrangement` (`top`, `bottom` = indices into `cards`). The cards come with their details, as in `shownCards`, because library cards are not in the state.
 - **Who sees them:** Forge's third argument (`manipulable`), and of those only what `mayView` allows. Neither the rest of the library nor its size is in the request.
 - **Order:** `PlayerControllerHuman.arrangeForMove` reads the movable cards at the start of the list as "top" and those at its end as "bottom". So the answer becomes: top cards, untouched library, bottom cards. The first top card is drawn next, the last bottom card is the very last of the library.
 - **No answer** (timeout, concede, room closed): the library stays as it is. `null` would crash Forge.
