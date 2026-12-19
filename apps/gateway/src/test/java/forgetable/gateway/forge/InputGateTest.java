@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -11,7 +12,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 
-/** The gate behind the PhaseStopsTest ConcurrentModificationException (phase 008): clicks and game thread never overlap. */
+/**
+ * The gate behind the PhaseStopsTest ConcurrentModificationException (phase 008): clicks and game thread never
+ * overlap. Since the end-of-game race (BestOfThreeTest, RoomGameTest): neither do a concede and "next game".
+ */
 class InputGateTest {
 
     @Test
@@ -125,6 +129,122 @@ class InputGateTest {
         });
         game.join(2000);
         assertEquals(List.of("no prompt open", "yield applied", "game resumed"), log);
+    }
+
+    @Test
+    void concedeWaitsUntilTheGameThreadWaitsAndHoldsItMeanwhile() throws Exception {
+        InputGate gate = new InputGate();
+        Object game = new Object();
+        List<String> log = new CopyOnWriteArrayList<>();
+        CountDownLatch input = new CountDownLatch(1);
+
+        Thread concede = new Thread(() -> concede(gate, game, Duration.ofSeconds(10), () -> {
+            log.add("concede");
+            input.countDown(); // like Forge releasing the inputs when the game is over
+            sleep(100);
+            log.add("concede done");
+        }));
+        concede.start();
+        concede.join(200);
+        assertTrue(concede.isAlive(), "the game thread is still running: the concede waits");
+
+        // the game thread parks for input (of any player of the room)
+        Thread gameThread = new Thread(() -> {
+            try {
+                gate.awaitInput(input);
+                log.add("game resumed");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        gameThread.start();
+        concede.join(2000);
+        gameThread.join(2000);
+        assertEquals(List.of("concede", "concede done", "game resumed"), log);
+    }
+
+    @Test
+    void concedeRunsWhileTheGameThreadWaitsForAnAnswer() throws Exception {
+        InputGate gate = new InputGate();
+        Object game = new Object();
+        List<String> log = new CopyOnWriteArrayList<>();
+        CountDownLatch answer = new CountDownLatch(1);
+
+        Thread gameThread = new Thread(() -> {
+            gate.questionAsked();
+            try {
+                answer.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            gate.questionAnswered();
+            log.add("game resumed");
+        });
+        gameThread.start();
+        concede(gate, game, Duration.ofSeconds(10), () -> {
+            answer.countDown(); // like cancelling the open questions
+            sleep(100);
+            log.add("concede done");
+        });
+        gameThread.join(2000);
+        assertEquals(List.of("concede done", "game resumed"), log);
+    }
+
+    @Test
+    void nextGameWaitsUntilTheGameThreadIsDoneWithTheGame() throws Exception {
+        InputGate gate = new InputGate();
+        Object first = new Object();
+        Object second = new Object();
+        List<String> log = new CopyOnWriteArrayList<>();
+
+        Thread next = new Thread(() -> {
+            try {
+                gate.awaitGameEnded(first, Duration.ofSeconds(10));
+                log.add("next game");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        next.start();
+        next.join(200);
+        assertTrue(next.isAlive(), "the game thread still sends the last events: next game waits");
+        log.add("game thread done");
+        gate.gameEnded(first);
+        next.join(2000);
+        assertEquals(List.of("game thread done", "next game"), log);
+
+        // a game that has ended needs no wait, a concede of it neither; the next game is a new one
+        concede(gate, first, Duration.ofSeconds(10), () -> log.add("late concede"));
+        long start = System.nanoTime();
+        gate.awaitGameEnded(second, Duration.ofMillis(300));
+        assertTrue(System.nanoTime() - start >= 250_000_000L, "waited for the second game up to the limit");
+        assertEquals(List.of("game thread done", "next game", "late concede"), log);
+    }
+
+    @Test
+    void concedeGoesAheadAfterTheLimitIfTheGameThreadNeverWaits() {
+        InputGate gate = new InputGate();
+        List<String> log = new CopyOnWriteArrayList<>();
+        long start = System.nanoTime();
+        concede(gate, new Object(), Duration.ofMillis(300), () -> log.add("concede"));
+        assertTrue(System.nanoTime() - start >= 250_000_000L);
+        assertEquals(List.of("concede"), log);
+    }
+
+    private static void concede(InputGate gate, Object game, Duration limit, Runnable action) {
+        try {
+            gate.runWhenGameWaits(game, limit, action);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private static void run(InputGate gate, Runnable action) {

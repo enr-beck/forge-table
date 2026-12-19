@@ -41,6 +41,12 @@ Tips (phase 020):
 |---|---|---|
 | `FT_TIP_TIMEOUT_MS` | `2000` | Milliseconds Forge's AI may think about a tip; the game waits meanwhile (normally well under 100 ms). |
 
+End of a game:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_GAME_THREAD_WAIT_SECONDS` | `10` | A concede waits until Forge waits for a player, and "next game" until Forge has finished the last game; after this many seconds it goes ahead anyway. Normally well under a second. |
+
 Booster draft (phase 010):
 
 | Setting | Default | Meaning |

@@ -10,6 +10,7 @@ import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.GamePlayerUtil;
 import forgetable.gateway.deck.ForgeDecks;
+import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.MatchScores;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.SeatState;
@@ -73,6 +74,8 @@ final class Room {
     private HostedMatch hostedMatch;
     /** Seat that left the match early (it loses the match); null = nobody. */
     private Integer quitter;
+    /** Between the seats' actions and Forge's game thread; one per room, because there is one game thread. */
+    private final InputGate inputGate = new InputGate();
 
     Room(
             String code,
@@ -228,9 +231,35 @@ final class Room {
         }
         // A player who quits the match (Forge's NextGameDecision.QUIT) ends it without another game over.
         match.setOnMatchOver(this::onGameOver);
+        // Runs on Forge's game thread when a game has ended (after its outcome and last events).
+        match.setEndGameHook(() -> gameThreadDone(match));
         // HostedMatch wires each GUI to its human's PlayerControllerHuman and runs the game on its own thread.
         // With several games per match it waits between games for every human's "next game" (Seat.nextGame).
         match.startMatch(rules, EnumSet.of(gameType), players, guis, null);
+    }
+
+    /**
+     * Forge's game thread, right after a game ended: sends the game's last events itself (Forge would do so
+     * next, as the last thing on that thread), then lets a waiting "next game" or quit through (InputGate).
+     * Not synchronized: the room's lock may be held by a thread that waits for this one.
+     */
+    private void gameThreadDone(HostedMatch match) {
+        GameView game = match.getGameView();
+        for (Seat s : seats) {
+            s.flushGameEvents();
+        }
+        if (game != null) {
+            inputGate.gameEnded(game);
+        }
+    }
+
+    InputGate inputGate() {
+        return inputGate;
+    }
+
+    /** How long a concede or "next game" waits for Forge's game thread (FT_GAME_THREAD_WAIT_SECONDS). */
+    Duration gameThreadWait() {
+        return Duration.ofSeconds(settings.gameThreadWaitSeconds());
     }
 
     /** A game ended. The room is finished when the match is (single game, match decided, or a player left). */

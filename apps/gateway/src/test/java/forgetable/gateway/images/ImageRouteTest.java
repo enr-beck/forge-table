@@ -45,6 +45,7 @@ class ImageRouteTest {
                 1800,
                 300,
                 2000,
+                10,
                 Path.of("no-deck.txt"),
                 Path.of("no-web-dir"));
         ImageCache cache = new ImageCache(dir, registry, new MinIntervalLimiter(0), fake, 60_000);

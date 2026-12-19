@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Drag and drop: a copy of the card follows the mouse pointer
 - *Tip* button: in your own main phase, Forge's AI shows what it would play in your place, also in games against friends. Your opponent sees that you took a tip, not which one.
 - Setting `FT_TIP_TIMEOUT_MS` (default 2000): how long the AI may think about a tip.
+- Setting `FT_GAME_THREAD_WAIT_SECONDS` (default 10): how long a concede or "next game" waits for Forge to stand still before it goes ahead anyway.
 - Long choice lists (from 15 options, e.g. "choose a land card name" for *Petrified Hamlet*) have a search field: names starting with the text come first, at most 100 matches are drawn, and only the list scrolls (phase 023).
 - The large card preview at the table lists the card's keywords with Forge's short explanation (e.g. *Haste – This creature can attack and {T} as soon as it comes under your control.*), including keywords the card gained during the game (phase 025)
 
@@ -42,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Scry: the dialog lists only the cards you look at, each goes to the top or the bottom of the library; before, it listed the whole library, and the unseen cards' internal numbers gave away its order
 - Best of three: after a game, the next game's end could go unreported, so the table did not show the result (rare, depended on timing)
 - Choosing cards from your library (e.g. *Sleight of Hand*, or searching for a land): the cards are now shown in the middle of the table and can be clicked; before, the game was stuck
+- Conceding while Forge was busy (e.g. right at the start of a game) could stop the game without an end, and in a best of three the next game sometimes never began; a game ended by a concede could also be reported without a winner (rare, depended on timing)
 
 ## [0.1.0] - 2026-12-19
 

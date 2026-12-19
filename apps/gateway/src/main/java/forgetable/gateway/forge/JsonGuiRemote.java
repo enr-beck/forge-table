@@ -1,5 +1,7 @@
 package forgetable.gateway.forge;
 
+import forge.LobbyPlayer;
+import forge.game.GameOutcome;
 import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.game.phase.PhaseHandler;
@@ -16,6 +18,7 @@ import forge.gamemodes.net.event.IdentifiableNetEvent;
 import forge.gamemodes.net.event.NetEvent;
 import forge.player.PlayerControllerHuman;
 import forge.util.Localizer;
+import forge.util.ThreadUtil;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.ServerMessage;
@@ -63,6 +66,8 @@ public final class JsonGuiRemote implements IRemote {
     private final AtomicReference<GameView> gameOverSentFor = new AtomicReference<>();
 
     private volatile boolean closed;
+    /** The room's gate (Seat sets it); the game thread counts as waiting while it waits for an answer here. */
+    private volatile InputGate gate;
 
     private final ImageRegistry images;
     private ProtocolGuiGame gui;
@@ -88,6 +93,11 @@ public final class JsonGuiRemote implements IRemote {
         this.gui = gui;
         this.projector = new ViewProjector(gui, images, deckColors);
         this.mapper = new RequestMapper(projector);
+    }
+
+    /** The room's input gate: a question the game thread waits for lets a concede in (see InputGate). */
+    public void useGate(InputGate gate) {
+        this.gate = gate;
     }
 
     public ViewProjector projector() {
@@ -232,6 +242,11 @@ public final class JsonGuiRemote implements IRemote {
         pending.put(id, p);
         sendState(); // the question may refer to cards that just changed
         out.send(new ServerMessage.Request(id, prepared.payload()));
+        // A question asked inside a click comes on the seat's action thread; only the game thread parks here.
+        InputGate parkedIn = ThreadUtil.isGameThread() ? gate : null;
+        if (parkedIn != null) {
+            parkedIn.questionAsked();
+        }
         try {
             return p.answer().get(replyTimeout.toSeconds(), TimeUnit.SECONDS);
         } catch (TimeoutException ex) {
@@ -245,6 +260,9 @@ public final class JsonGuiRemote implements IRemote {
         } finally {
             pending.remove(id);
             finishedRequests.incrementAndGet();
+            if (parkedIn != null) {
+                parkedIn.questionAnswered();
+            }
         }
     }
 
@@ -329,7 +347,21 @@ public final class JsonGuiRemote implements IRemote {
 
     /** gameOver with the match score when the match has several games (Forge's Match, same process). */
     private static ServerMessage.GameOver gameOver(GameView game) {
-        return new ServerMessage.GameOver(game.getWinningPlayerName(), MatchScores.info(game.getMatch()));
+        return new ServerMessage.GameOver(winner(game), MatchScores.info(game.getMatch()));
+    }
+
+    /**
+     * The winner's name from Forge's outcome of this game, null for a draw. Not GameView.getWinningPlayerName:
+     * Forge sets the view's game-over flag before the winner's name, so another thread sending in between
+     * would report a game without a winner (RoomGameTest, rarely). The outcome is complete before that flag.
+     */
+    static String winner(GameView game) {
+        GameOutcome outcome = game.getMatch() == null ? null : game.getMatch().getOutcomeById(game.getId());
+        if (outcome == null) {
+            return game.getWinningPlayerName();
+        }
+        LobbyPlayer winner = outcome.getWinningLobbyPlayer();
+        return winner == null ? null : winner.getName();
     }
 
     private void sendGameOver() {
