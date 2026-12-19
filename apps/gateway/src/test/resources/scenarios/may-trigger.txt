@@ -1,0 +1,11 @@
+# "may" trigger (confirmTrigger): Elvish Pioneer enters, Forest in hand.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Elvish Pioneer;Forest
+humanbattlefield=Forest
+humanlandsplayed=1
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

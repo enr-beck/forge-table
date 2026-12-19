@@ -1,0 +1,10 @@
+# Undo (undoLastAction): tapping a Mountain for mana can be taken back.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Lightning Bolt
+humanbattlefield=Mountain
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

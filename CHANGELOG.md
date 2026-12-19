@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - **Forge's decks:** the 505 preconstructed decks and 184 Commander decks that ship with Forge, in a dialog with search (name, set, description) and a format filter. Each deck shows its set and year, colours and the formats Forge finds it legal in. Play one yourself (**Forge's decks…** next to the deck list), give one to the AI or let the AI play a random one legal in a chosen format, or copy one into **My decks** to edit it (phase 033). Until we have the Commander format, a Commander deck plays as a 100-card deck with its commander in the main deck.
+- Scenario tests: gateway games that start from a Forge game state (puzzle format), one small test per Forge decision: modal spells, X costs, "may" triggers, kicker and buyback, colour, card name and creature type, sacrifice, coin flips, modal double-faced cards, flashback, counterspells, mana pool, undo, convoke, trigger order, attacking planeswalkers and battles (phase 034).
+- Setting `FT_START_STATE` (default empty; tests and visual checks only): every game starts from this Forge game-state file.
 - Regression tests from seeds: `AiVsAiGoldenTest` replays AI-vs-AI games for fixed seeds and compares them with checked-in game logs (phase 031).
 - AI-vs-AI simulator: `-Dsim.log=<file>` writes Forge's whole game log as JSON Lines; the same seed gives the same log (phase 030). CI keeps the log of its simulated game.
 - Replay a draft in the browser: open a downloaded pick log under **Replay a draft** and step through it pick by pick, with every seat's pack, picks and pool (phase 015).

@@ -1,0 +1,10 @@
+# Trigger order (orderAndPlaySimultaneousSa): Soul Warden and Impact Tremors both see Grizzly Bears enter.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Grizzly Bears
+humanbattlefield=Forest;Forest;Soul Warden;Impact Tremors
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

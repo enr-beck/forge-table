@@ -70,6 +70,15 @@ public final class Config {
         return Path.of(env("FT_WEB_DIR", "../web/dist")).toAbsolutePath().normalize();
     }
 
+    /**
+     * For tests and visual checks only: every game starts from this Forge game-state file (the format of
+     * Forge's puzzles: life, hand, battlefield, ... per player) instead of shuffled decks. Empty = normal games.
+     */
+    public static Path startState() {
+        String file = env("FT_START_STATE", "");
+        return file.isBlank() ? null : Path.of(file).toAbsolutePath().normalize();
+    }
+
     // ------------------------------------------------------------------ rooms (phase 005)
 
     /** How long a disconnected player's seat is kept during a game before Forge concedes for them. */

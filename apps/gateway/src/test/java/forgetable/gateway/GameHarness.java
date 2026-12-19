@@ -48,13 +48,18 @@ final class GameHarness {
 
     /** Settings for tests: same as production defaults, but with the given reconnect grace period. */
     static GatewaySettings settings(int graceSeconds) {
+        return settings(graceSeconds, 900);
+    }
+
+    /** Like settings(graceSeconds), with the given time for an answer before Forge gets the fallback. */
+    static GatewaySettings settings(int graceSeconds, int replyTimeoutSeconds) {
         return new GatewaySettings(
                 List.of(TestClient.ORIGIN),
                 65536,
                 200,
                 400,
                 45,
-                900,
+                replyTimeoutSeconds,
                 graceSeconds,
                 20,
                 1800,

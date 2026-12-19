@@ -58,6 +58,12 @@ Booster draft (phase 010):
 | `FT_MAX_DRAFT_REPLAYS` | `2` | Most draft replays (**Replay a draft**) running at the same time; more get `replay_busy`. |
 | `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one card search in the deck editor returns. |
 
+For tests and visual checks only:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_START_STATE` | empty | Path to a Forge game-state file (the format of Forge's puzzles, e.g. `src/test/resources/scenarios/modal-spell.txt`). Every game then starts from that board instead of shuffled decks. Leave it empty when you host for friends. |
+
 Each image is downloaded once and then served from the cache to every player. The gateway only fetches images of cards it has itself sent in a game state (no open proxy).
 
 ## Troubleshooting

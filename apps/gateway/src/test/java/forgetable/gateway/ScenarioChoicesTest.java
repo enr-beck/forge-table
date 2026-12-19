@@ -1,0 +1,145 @@
+package forgetable.gateway;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+/**
+ * Choices Forge asks while a spell or land resolves, each from a fixed board (Scenario): colour, card name,
+ * creature type, which creature to sacrifice, a coin flip call; and casting a modal double-faced card's land face
+ * and a spell with flashback from the graveyard.
+ */
+@ExtendWith(TestSeed.class)
+class ScenarioChoicesTest {
+
+    @Test
+    void chooseAColour() throws Exception {
+        try (Scenario s = Scenario.start("choose-color")) {
+            s.click(s.card("Painter's Servant"));
+            JsonNode colours = s.payAndResolve();
+            assertEquals("choose", colours.path("request").path("kind").asText(), colours.toString());
+            assertEquals(
+                    List.of("black", "blue", "green", "red", "white"),
+                    labels(colours).stream().map(String::toLowerCase).sorted().toList());
+            // Forge's own labels (upper case: WHITE, BLUE, ...)
+            s.choose(colours, Scenario.option(colours, "BLUE"));
+            s.passUntilStackEmpty();
+            assertTrue(Scenario.names(s.me(), "battlefield").contains("Painter's Servant"));
+        }
+    }
+
+    /** Forge offers every card name (thousands); the answer is one of them. */
+    @Test
+    void nameACard() throws Exception {
+        try (Scenario s = Scenario.start("card-name")) {
+            s.click(s.card("Pithing Needle"));
+            JsonNode names = s.payAndResolve();
+            assertEquals("choose", names.path("request").path("kind").asText(), names.toString());
+            List<String> labels = labels(names);
+            assertTrue(labels.size() > 1000, "every card name: " + labels.size());
+            s.choose(names, labels.indexOf("Llanowar Elves"));
+            s.passUntilStackEmpty();
+            assertTrue(Scenario.names(s.me(), "battlefield").contains("Pithing Needle"));
+        }
+    }
+
+    @Test
+    void chooseACreatureType() throws Exception {
+        try (Scenario s = Scenario.start("creature-type")) {
+            s.click(s.card("Cavern of Souls"));
+            JsonNode types = s.awaitRequest("choose");
+            List<String> labels = labels(types);
+            assertTrue(labels.contains("Elf") && labels.contains("Goblin"), labels.toString());
+            assertEquals(1, types.path("request").path("min").asInt());
+            s.choose(types, labels.indexOf("Elf"));
+            s.awaitState(st -> st.path("players").get(0).path("battlefield").size() == 1);
+            assertEquals(List.of("Cavern of Souls"), Scenario.names(s.me(), "battlefield"));
+        }
+    }
+
+    /** Each player sacrifices a creature: the bot picks which of its two, the AI loses its only one. */
+    @Test
+    void chooseWhatToSacrifice() throws Exception {
+        try (Scenario s = Scenario.start("sacrifice")) {
+            int elves = s.card("Llanowar Elves");
+            int bears = s.card("Grizzly Bears");
+            s.click(s.card("Innocent Blood"));
+            s.payAndResolve();
+            JsonNode selection = s.await("selection", m -> Scenario.offers(m, elves));
+            assertTrue(Scenario.offers(selection, bears), selection.toString());
+            assertEquals(2, selection.path("cardIds").size(), "only the bot's own creatures: " + selection);
+            s.click(elves);
+            s.passUntilStackEmpty();
+            assertEquals(List.of("Grizzly Bears", "Swamp"), sorted(Scenario.names(s.me(), "battlefield")));
+            assertEquals(List.of("Innocent Blood", "Llanowar Elves"), sorted(Scenario.names(s.me(), "graveyard")));
+            assertEquals(List.of("Hill Giant"), Scenario.names(s.opponent(), "graveyard"));
+        }
+    }
+
+    /**
+     * "Call the coin flip": a yes/no prompt with Forge's labels heads and tails. Who wins is up to the random
+     * numbers, so only the question is checked.
+     */
+    @Test
+    void callACoinFlip() throws Exception {
+        try (Scenario s = Scenario.start("coin-flip")) {
+            s.click(s.card("Stitch in Time"));
+            JsonNode call = s.payAndResolve();
+            assertTrue(call.path("text").asText().contains("Call coin flip"), call.toString());
+            JsonNode buttons = s.await("buttons", m -> m.path("question").asBoolean());
+            assertEquals("heads", buttons.path("okLabel").asText(), buttons.toString());
+            assertEquals("tails", buttons.path("cancelLabel").asText(), buttons.toString());
+            s.ok();
+            JsonNode after = s.passUntilStackEmpty();
+            assertTrue(after.path("priority").asBoolean(), "the game goes on: " + after);
+            assertEquals(List.of("Stitch in Time"), Scenario.names(s.me(), "graveyard"));
+        }
+    }
+
+    /** A modal double-faced card offers its spell and its land face; the land face goes to the battlefield. */
+    @Test
+    void playTheLandFaceOfAModalDoubleFacedCard() throws Exception {
+        try (Scenario s = Scenario.start("mdfc")) {
+            s.click(s.card("Shatterskull Smashing"));
+            JsonNode faces = s.awaitRequest("choose");
+            assertEquals(2, faces.path("request").path("options").size(), faces.toString());
+            s.choose(faces, Scenario.option(faces, "Play land"));
+            JsonNode payLife = s.passUntilStackEmpty();
+            assertTrue(payLife.path("text").asText().contains("pay 3 life"), payLife.toString());
+            s.cancel(); // no: the land enters tapped
+            s.awaitState(st -> st.path("players").get(0).path("battlefield").size() == 1);
+            JsonNode land = s.me().path("battlefield").get(0);
+            assertEquals("Shatterskull, the Hammer Pass", land.path("name").asText(), land.toString());
+            assertTrue(land.path("tapped").asBoolean());
+            assertEquals(20, s.me().path("life").asInt());
+        }
+    }
+
+    @Test
+    void castWithFlashbackFromTheGraveyard() throws Exception {
+        try (Scenario s = Scenario.start("flashback")) {
+            s.click(s.card("Think Twice"));
+            s.payAndResolve();
+            assertEquals(List.of("Island"), Scenario.names(s.me(), "hand"));
+            assertEquals(List.of("Think Twice"), Scenario.names(s.me(), "exile"));
+            assertEquals(List.of(), Scenario.names(s.me(), "graveyard"));
+        }
+    }
+
+    private static List<String> labels(JsonNode request) {
+        List<String> out = new ArrayList<>();
+        request.path("request")
+                .path("options")
+                .forEach(o -> out.add(o.path("label").asText()));
+        return out;
+    }
+
+    private static List<String> sorted(List<String> names) {
+        return names.stream().sorted().toList();
+    }
+}

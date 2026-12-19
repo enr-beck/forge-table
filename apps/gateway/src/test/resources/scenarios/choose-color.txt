@@ -1,0 +1,10 @@
+# Choose a colour (chooseColor): Painter's Servant enters, two Islands.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Painter's Servant
+humanbattlefield=Island;Island
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

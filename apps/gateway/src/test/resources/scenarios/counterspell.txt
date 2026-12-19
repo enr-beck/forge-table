@@ -1,0 +1,10 @@
+# Counterspell on a stack item (stack targets): the bot casts Divination, keeps priority and counters it.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Divination;Counterspell
+humanbattlefield=Island;Island;Island;Island;Island
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest
