@@ -28,7 +28,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 **D. Tests & quality**
 - [ ] **Tests for heartbeat close and rate-limit close** (phase 005): checked by reading the code only. Add if they ever misbehave.
 - [ ] **Play a whole game through the tunnel with friends** (phases 007, 008): manual check of drag & drop, stops and auto-pass over a real connection.
-- [ ] **Node.js 20 deprecation warning in CI** (owner, 2026-12-19): the `gateway` job warns that `actions/upload-artifact@v4` targets Node.js 20 and is forced to run on Node.js 24 ([GitHub changelog](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/)). Move it to a major version that targets Node.js 24, in both places in `.github/workflows/ci.yml` (the gateway job and the Playwright report upload); the other actions are on `@v5` and not named in the warning.
 
 ## Done and discarded
 - **Illegal combat damage split** (phase 003) → Phase 014: the gateway refuses what Forge's desktop dialog would refuse.
@@ -42,3 +41,4 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - **Combat badge covers card text** (phase 007) → Phase 007: badges moved into their own strip at the card bottom.
 - **Two *Undo* buttons** (phase 007) → Phase 007: own button removed; Forge's second button reads *Undo* exactly when undo is possible.
 - **Play against an AI with a random deck** (owner) → 2026-12-19, without a phase: choice on the start page, drawn from all `decks/*.txt` in the browser; the deck is not named, it shows at the table.
+- **Node.js 20 deprecation warning in CI** (owner) → 2026-12-19, without a phase: `actions/upload-artifact@v7` (v5 still ran on Node.js 20).
