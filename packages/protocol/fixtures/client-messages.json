@@ -302,5 +302,34 @@
         }
       ]
     }
+  },
+  {
+    "type": "searchCards",
+    "searchId": 7,
+    "query": "bolt",
+    "colors": "",
+    "format": null
+  },
+  {
+    "type": "searchCards",
+    "searchId": 8,
+    "query": "goblin",
+    "colors": "RC",
+    "format": "Modern"
+  },
+  {
+    "type": "getDeckFormats"
+  },
+  {
+    "type": "checkDeck",
+    "checkId": 3,
+    "deck": "4 Lightning Bolt\n20 Mountain",
+    "format": "Modern"
+  },
+  {
+    "type": "checkDeck",
+    "checkId": 4,
+    "deck": "1 Lightnig Bolt",
+    "format": null
   }
 ]

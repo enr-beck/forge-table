@@ -8,6 +8,8 @@ forge-table shows what the Forge engine offers; Forge decides every rule. If a c
 
 Enter your name and choose a **sample deck**, or paste your own list: one card per line, like `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard. The browser remembers your last deck.
 
+To keep decks, press **Manage decks** (see [My decks and the deck editor](#my-decks-and-the-deck-editor)); saved decks appear at the top of the deck list, for you and for the AI.
+
 - **Play vs AI:** choose what the AI plays (the default deck, a random sample deck – a new one each game, not named beforehand – or a deck you choose) and press **Play vs AI**. The game starts as soon as the gateway has accepted your deck. The AI is named after a random legendary creature or planeswalker in its deck's colours, e.g. *Krenko (AI)*.
 - **Play with a friend:** press **Create room**. The lobby shows a six-character invite code; send it to your friend. Your friend enters it under **Invite code** and presses **Join**. Each of you checks the deck (**Use this deck**, the gateway reports unknown card names) and presses **Ready**; the game starts when both are ready.
 
@@ -66,6 +68,16 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 - Each half of the table shows a landscape in its player's deck colours: plains, island, swamp, mountain or forest. Several colours share one landscape: sun and fields, mountains, a lake, firs and dead trees.
 - The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
 - **Backgrounds** in the settings chooses between *Landscapes*, *Large mana symbols* (one pale sign per colour), *Mana symbol pattern* (small signs of all colours mixed) and *Off*; the browser remembers the choice.
+
+## My decks and the deck editor
+
+**Manage decks** on the start page lists the decks saved in this browser. **New deck** starts an empty one, **Import text list** saves a pasted list, **Copy a sample deck…** starts from one of the sample decks. Each deck can be edited, duplicated, copied as text (to move it to another browser or send it to a friend) and deleted. Decks are stored only in this browser; clearing the site data deletes them.
+
+The editor saves every change at once:
+
+- **Name** and **Format**: Forge checks the deck for the format while you edit and shows the result above the cards: *Legal in Modern*, or Forge's reasons (too few cards, more than four copies, banned or not in the format's sets) and card names Forge does not know. Without a format Forge only checks the card names.
+- **Card search:** type at least two letters of a name, type (`goblin`, `equipment`) or rules text (`draw a card`), in English. The colour buttons limit the results to cards of those colours (C = colourless); **Only cards legal in the format** hides the rest. Click a card or **+ Deck** to add it to the main deck, **+ SB** for the sideboard. Hovering a card shows the large preview.
+- **List:** counts per card with **−**, **+** and **→SB** / **→MD** to move one copy between main deck and sideboard. **Text:** the deck as a text list to edit directly (comments are kept until you change the list with the buttons).
 
 ## Draft and sealed
 

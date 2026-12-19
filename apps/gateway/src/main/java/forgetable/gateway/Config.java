@@ -179,6 +179,13 @@ public final class Config {
         return positiveIntEnv("FT_MAX_DRAFT_REPLAYS", 2);
     }
 
+    // ------------------------------------------------------------------ deck editor (phase 016)
+
+    /** Most cards one search in the deck editor returns. */
+    public static int cardSearchLimit() {
+        return positiveIntEnv("FT_CARD_SEARCH_LIMIT", 60);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static String env(String name, String fallback) {

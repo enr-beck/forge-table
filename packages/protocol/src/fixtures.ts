@@ -607,6 +607,29 @@ export const serverMessages: readonly ServerMessage[] = [
       firstDifference: 0,
     },
   },
+  { type: "cardSearch", searchId: 7, cards: [draftBear, draftWalker], more: true },
+  { type: "cardSearch", searchId: 8, cards: [], more: false },
+  { type: "deckFormats", formats: ["Standard", "Pioneer", "Modern", "Legacy", "Vintage", "Pauper"] },
+  {
+    type: "deckCheck",
+    checkId: 3,
+    format: "Modern",
+    legal: false,
+    mainCount: 24,
+    sideboardCount: 0,
+    unknownCards: [],
+    problems: ["Not enough cards in deck (24, at least 60)."],
+  },
+  {
+    type: "deckCheck",
+    checkId: 4,
+    format: null,
+    legal: false,
+    mainCount: 0,
+    sideboardCount: 0,
+    unknownCards: ["Lightnig Bolt"],
+    problems: [],
+  },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
@@ -660,4 +683,9 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "chooseOpponent", seat: 1 },
   { type: "chooseOpponent", seat: null },
   { type: "replayDraft", log: draftLog },
+  { type: "searchCards", searchId: 7, query: "bolt", colors: "", format: null },
+  { type: "searchCards", searchId: 8, query: "goblin", colors: "RC", format: "Modern" },
+  { type: "getDeckFormats" },
+  { type: "checkDeck", checkId: 3, deck: "4 Lightning Bolt\n20 Mountain", format: "Modern" },
+  { type: "checkDeck", checkId: 4, deck: "1 Lightnig Bolt", format: null },
 ];

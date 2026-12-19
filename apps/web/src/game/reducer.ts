@@ -197,6 +197,17 @@ export interface ClientState {
   readonly draftEntering: boolean;
   /** The draft replay being watched; null = none. */
   readonly replay: ReplayState | null;
+  /** Forge's answers for the deck editor (phase 016); kept when going back to the start page. */
+  readonly deckEditor: DeckEditorState;
+}
+
+/** Last answers to getDeckFormats, searchCards and checkDeck. */
+export interface DeckEditorState {
+  readonly formats: readonly string[] | null;
+  readonly search: Omit<Extract<ServerMessage, { type: "cardSearch" }>, "type"> | null;
+  readonly check: Omit<Extract<ServerMessage, { type: "deckCheck" }>, "type"> | null;
+  /** Every card seen in a search so far, by lower-case name: mana cost and preview for deck rows. */
+  readonly known: Readonly<Record<string, DraftCard>>;
 }
 
 export type ClientEvent =
@@ -244,6 +255,7 @@ export const initialState: ClientState = {
   draft: null,
   draftEntering: false,
   replay: null,
+  deckEditor: { formats: null, search: null, check: null, known: {} },
 };
 
 /** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
@@ -288,6 +300,7 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
         connection: state.connection,
         nextNoticeId: state.nextNoticeId,
         draftSets: state.draftSets,
+        deckEditor: state.deckEditor,
       };
     case "draftEntering":
       return { ...state, draftEntering: true, sessionLost: null };
@@ -407,6 +420,7 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
           nextNoticeId: state.nextNoticeId,
           sessionLost: wasInRoom && state.draft === null ? lost : null,
           draftSets: state.draftSets,
+          deckEditor: state.deckEditor,
           draft: state.draft,
         };
       }
@@ -459,6 +473,18 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
     case "draftReplay":
       // Only the answer to our own request; a late one after closing is dropped.
       return state.replay ? { ...state, replay: { ...state.replay, replay: message.replay } } : state;
+    case "cardSearch": {
+      const { type: _type, ...search } = message;
+      const known = { ...state.deckEditor.known };
+      for (const card of message.cards) known[card.name.toLowerCase()] = card;
+      return { ...state, deckEditor: { ...state.deckEditor, search, known } };
+    }
+    case "deckFormats":
+      return { ...state, deckEditor: { ...state.deckEditor, formats: message.formats } };
+    case "deckCheck": {
+      const { type: _type, ...check } = message;
+      return { ...state, deckEditor: { ...state.deckEditor, check } };
+    }
   }
 }
 
