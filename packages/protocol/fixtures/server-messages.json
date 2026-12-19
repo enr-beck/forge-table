@@ -198,7 +198,8 @@
     "autoPay": false,
     "autoPass": false,
     "autoEndMain": false,
-    "question": false
+    "question": false,
+    "tip": true
   },
   {
     "type": "selection",
@@ -734,6 +735,24 @@
     "level": "error",
     "title": "Error",
     "text": "Something went wrong."
+  },
+  {
+    "type": "tip",
+    "kind": "spell",
+    "cardId": 101,
+    "cardName": "Lightning Bolt",
+    "ability": "Lightning Bolt deals 3 damage to any target."
+  },
+  {
+    "type": "tip",
+    "kind": "pass",
+    "cardId": null,
+    "cardName": null,
+    "ability": null
+  },
+  {
+    "type": "tipTaken",
+    "playerName": "Sam"
   },
   {
     "type": "gameOver",

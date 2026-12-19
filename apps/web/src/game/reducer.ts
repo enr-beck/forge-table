@@ -46,6 +46,9 @@ export interface ButtonsState {
   readonly question: boolean;
 }
 
+/** What Forge's AI would play in your place (server message `tip`), shown until anything in the game changes. */
+export type TipState = Omit<Extract<ServerMessage, { type: "tip" }>, "type">;
+
 /**
  * What Forge's current prompt accepts and marks (server message `selection`), stored as sent.
  * The client only displays it; see game/marks.ts.
@@ -175,6 +178,12 @@ export interface ClientState {
   readonly prompt: PromptState | null;
   readonly buttons: ButtonsState | null;
   readonly selection: SelectionState | null;
+  readonly tip: TipState | null;
+  /**
+   * A tip can be asked for now (action askTip). Not part of `buttons`: those stay as they are after a click until
+   * Forge asks again, and auto-pass acts on every new `buttons` object.
+   */
+  readonly canTip: boolean;
   readonly request: OpenRequest | null;
   readonly notices: readonly Notice[];
   readonly nextNoticeId: number;
@@ -216,6 +225,8 @@ export type ClientEvent =
   /** createRoom or joinRoom was sent. */
   | { readonly type: "entering" }
   | { readonly type: "replySent"; readonly requestId: number }
+  /** Forge's prompt was answered (ok, cancel, pass): no tips until it asks again. */
+  | { readonly type: "promptAnswered" }
   | { readonly type: "dismissNotice"; readonly id: number }
   /** Back to the start page (new game). */
   | { readonly type: "reset" }
@@ -246,6 +257,8 @@ export const initialState: ClientState = {
   prompt: null,
   buttons: null,
   selection: null,
+  tip: null,
+  canTip: false,
   request: null,
   notices: [],
   nextNoticeId: 1,
@@ -268,6 +281,8 @@ const NO_ROOM = {
   prompt: null,
   buttons: null,
   selection: null,
+  tip: null,
+  canTip: false,
   request: null,
   gameOver: null,
 } as const;
@@ -292,6 +307,8 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
         return state;
       }
       return { ...state, request: { ...state.request, submitted: true, error: null } };
+    case "promptAnswered":
+      return state.canTip || state.tip ? { ...state, canTip: false, tip: null } : state;
     case "dismissNotice":
       return { ...state, notices: state.notices.filter((n) => n.id !== event.id) };
     case "reset":
@@ -321,7 +338,18 @@ function updateDraft(state: ClientState, change: (d: DraftState) => DraftState):
   return state.draft ? { ...state, draft: change(state.draft) } : state;
 }
 
-function onServerMessage(state: ClientState, message: ServerMessage): ClientState {
+/** Messages after which a tip may be out of date. */
+const ENDS_TIP: ReadonlySet<ServerMessage["type"]> = new Set([
+  "state",
+  "prompt",
+  "buttons",
+  "selection",
+  "request",
+  "gameOver",
+]);
+
+function onServerMessage(before: ClientState, message: ServerMessage): ClientState {
+  const state = before.tip !== null && ENDS_TIP.has(message.type) ? { ...before, tip: null } : before;
   switch (message.type) {
     case "welcome": {
       const next = { ...state, serverProtocolVersion: message.protocolVersion };
@@ -355,6 +383,7 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
           autoEndMain: message.autoEndMain,
           question: message.question,
         },
+        canTip: message.tip,
       };
     case "selection":
       return {
@@ -383,6 +412,19 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
         title: message.title,
         text: message.text,
         code: null,
+      });
+    case "tip":
+      return {
+        ...state,
+        tip: { kind: message.kind, cardId: message.cardId, cardName: message.cardName, ability: message.ability },
+      };
+    case "tipTaken":
+      return addNotice(state, {
+        level: "info",
+        source: "client",
+        title: null,
+        text: message.playerName,
+        code: "tip_taken",
       });
     case "gameOver":
       return {

@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { CardState, ClientAction, GameState } from "@forge-table/protocol";
-import type { ButtonsState, PromptState, SelectionState } from "../game/reducer.ts";
-import { combatRoles, selectionMarks } from "../game/marks.ts";
+import type { ButtonsState, PromptState, SelectionState, TipState } from "../game/reducer.ts";
+import { combatRoles, selectionMarks, withTip } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
 import { DragGhost } from "./DragGhost.tsx";
@@ -38,6 +38,8 @@ export function GameTable({
   prompt,
   buttons,
   selection = null,
+  tip = null,
+  canTip = false,
   backgrounds = "landscapes",
   auto = AUTO_DEFAULTS,
   panelSide = "left",
@@ -49,6 +51,9 @@ export function GameTable({
   prompt: PromptState | null;
   buttons: ButtonsState | null;
   selection?: SelectionState | null;
+  /** The tip the player asked for. */
+  tip?: TipState | null;
+  canTip?: boolean;
   /** Setting "Backgrounds": what is drawn in the players' deck colours. */
   backgrounds?: BackgroundStyle;
   /** What is clicked for the player (settings popup). */
@@ -62,7 +67,7 @@ export function GameTable({
 }) {
   const t = useT();
   const [tableElement, setTableElement] = useState<HTMLDivElement | null>(null);
-  const marks = useMemo(() => selectionMarks(selection), [selection]);
+  const marks = useMemo(() => withTip(selectionMarks(selection), tip?.cardId ?? null), [selection, tip]);
   const roles = useMemo(() => combatRoles(game.combat), [game.combat]);
   const promptCardId = prompt?.cardId ?? null;
   const arrows = useMemo(() => tableArrows(game, selection, promptCardId), [game, selection, promptCardId]);
@@ -202,7 +207,15 @@ export function GameTable({
           yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
           onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
         />
-        <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} />
+        <PromptBar
+          prompt={prompt}
+          buttons={buttons}
+          tip={tip}
+          canTip={canTip}
+          phase={game.phase}
+          onAction={act}
+          onConcede={onConcede}
+        />
       </aside>
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
       {ghost && <DragGhost key={ghost.id} card={ghost} />}

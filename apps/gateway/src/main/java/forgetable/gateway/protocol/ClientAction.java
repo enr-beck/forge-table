@@ -20,6 +20,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientAction.PassUntilStackEmpty.class, name = "passUntilStackEmpty"),
     @JsonSubTypes.Type(value = ClientAction.StartAutoYield.class, name = "startAutoYield"),
     @JsonSubTypes.Type(value = ClientAction.StopAutoYield.class, name = "stopAutoYield"),
+    @JsonSubTypes.Type(value = ClientAction.AskTip.class, name = "askTip"),
     @JsonSubTypes.Type(value = ClientAction.NextGame.class, name = "nextGame"),
 })
 public sealed interface ClientAction {
@@ -55,6 +56,9 @@ public sealed interface ClientAction {
 
     /** Ask again; id from GameState.autoYields. */
     record StopAutoYield(int id) implements ClientAction {}
+
+    /** What would Forge's AI play now? Answer: ServerMessage.Tip (phase 020). */
+    record AskTip() implements ClientAction {}
 
     /** Between the games of a match: ready for the next game (Forge's NextGameDecision.CONTINUE). */
     record NextGame() implements ClientAction {}

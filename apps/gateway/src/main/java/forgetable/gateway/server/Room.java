@@ -203,7 +203,12 @@ final class Room {
                 RegisteredPlayer rp = new RegisteredPlayer(s.deck);
                 if (s.isHuman()) {
                     rp.setPlayer(GamePlayerUtil.getGuiPlayer(s.name, 0, 0, false));
-                    guis.put(rp, s.createGui(Duration.ofSeconds(settings.replyTimeoutSeconds()), images));
+                    guis.put(
+                            rp,
+                            s.createGui(
+                                    Duration.ofSeconds(settings.replyTimeoutSeconds()),
+                                    Duration.ofMillis(settings.tipTimeoutMs()),
+                                    images));
                 } else {
                     rp.setPlayer(GamePlayerUtil.createAiPlayer(s.name, 1));
                 }
@@ -253,6 +258,15 @@ final class Room {
             }
             broadcastRoom();
             reportResult();
+        }
+    }
+
+    /** Sends to everyone in the room except this seat. */
+    void tellOthers(Seat from, ServerMessage message) {
+        for (Seat s : seats) {
+            if (s != from) {
+                s.send(message);
+            }
         }
     }
 

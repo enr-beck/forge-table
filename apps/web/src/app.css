@@ -1489,6 +1489,15 @@ button.mana-symbol {
   line-height: 1.2rem;
   white-space: pre-wrap;
 }
+.prompt-bar__tip {
+  max-height: 7rem;
+  overflow: auto;
+  margin: 0;
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--color-mark-tip);
+  font-size: 0.85rem;
+  line-height: 1.2rem;
+}
 /* The main button is the lower one, always at the same spot. */
 .prompt-bar__buttons {
   display: flex;
@@ -1676,6 +1685,11 @@ button.mana-symbol {
 }
 .card--mark-chosen {
   box-shadow: 0 0 0 4px var(--color-mark-chosen);
+}
+.card--mark-tip {
+  box-shadow:
+    0 0 0 4px var(--color-mark-tip),
+    0 0 14px 4px var(--color-mark-tip);
 }
 .card--attacking {
   border-color: var(--color-arrow-attack);

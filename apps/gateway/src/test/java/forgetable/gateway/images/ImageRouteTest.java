@@ -34,7 +34,19 @@ class ImageRouteTest {
     @BeforeEach
     void start() {
         GatewaySettings settings = new GatewaySettings(
-                List.of(), 65536, 20, 40, 45, 900, 120, 20, 1800, 300, Path.of("no-deck.txt"), Path.of("no-web-dir"));
+                List.of(),
+                65536,
+                20,
+                40,
+                45,
+                900,
+                120,
+                20,
+                1800,
+                300,
+                2000,
+                Path.of("no-deck.txt"),
+                Path.of("no-web-dir"));
         ImageCache cache = new ImageCache(dir, registry, new MinIntervalLimiter(0), fake, 60_000);
         server = new GatewayServer(settings, new CardImages(registry, cache));
         port = server.start("127.0.0.1", 0);

@@ -17,9 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Auto-yield: *Always pass* on an ability on the stack lets Forge pass for it from then on; the list below the stack takes it back
 - *Pass until the stack is empty* below the stack; it stops if an opponent casts a spell or attacks you
 - Drag and drop: a copy of the card follows the mouse pointer
+- *Tip* button: in your own main phase, Forge's AI shows what it would play in your place, also in games against friends. Your opponent sees that you took a tip, not which one.
+- Setting `FT_TIP_TIMEOUT_MS` (default 2000): how long the AI may think about a tip.
 
 ### Changed
-- Protocol version 20 (new: `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`)
+- Protocol version 21 (new: `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`)
 - Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 

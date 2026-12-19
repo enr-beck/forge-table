@@ -28,6 +28,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 - **Green frame:** a card you can play or use right now. While paying mana: the mana sources you can tap; **light green** = what *Auto* would tap.
 - **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
 - **Pink frame:** chosen so far (targets picked, the player being attacked).
+- **Yellow glow:** the card of the tip you asked for.
 - **Arrows:** orange = a spell or ability on the stack and its targets; pink = targets picked while casting; red = attacker → defender; blue = blocker → attacker. Attacking and blocking cards carry a badge.
 - While paying, the prompt box shows the cost with mana symbols.
 
@@ -40,6 +41,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 - Click a mana symbol in your mana pool to spend floating mana.
 - Forge's yes/no questions (keep the hand, pay 2 life for an untapped land …) appear in the middle of the table.
 - Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature. For combat damage the dialog shows what is lethal for each creature and starts with Forge's automatic split: lethal damage in order, the rest to the last target. You can change it.
+- **Tip** (bottom of the side bar): not sure what to play? Forge's AI shows what it would do now in your place: the card glows yellow and a short text says what to do with it, or to play nothing. Nothing is played for you. It works in your own main phases while the stack is empty, also against friends, and disappears as soon as anything changes. In main phase 1 the AI often waits: ask again in main phase 2. It gives no advice on targets, attacks or blocks. Your opponent gets a short notice that you took a tip, but not which one.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* asks first.
 - After the game, *New game* leaves the room and returns to the start page.
 

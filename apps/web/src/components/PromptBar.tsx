@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ClientAction } from "@forge-table/protocol";
-import type { ButtonsState, PromptState } from "../game/reducer.ts";
-import { useT } from "../i18n/I18nContext.tsx";
+import type { ButtonsState, PromptState, TipState } from "../game/reducer.ts";
+import { useT, type Translator } from "../i18n/I18nContext.tsx";
 import { ManaText } from "./ManaCost.tsx";
 
 /**
@@ -19,11 +19,19 @@ export const OK_LOCK_MS = 300;
 export function PromptBar({
   prompt,
   buttons,
+  tip = null,
+  canTip = false,
+  phase = null,
   onAction,
   onConcede,
 }: {
   prompt: PromptState | null;
   buttons: ButtonsState | null;
+  /** The tip the player asked for, shown below Forge's text. */
+  tip?: TipState | null;
+  /** A tip can be asked for now. */
+  canTip?: boolean;
+  phase?: string | null;
   onAction: (action: ClientAction) => void;
   onConcede: () => void;
 }) {
@@ -77,8 +85,22 @@ export function PromptBar({
         <p className="prompt-bar__text" aria-live="polite">
           {question ? t("prompt.question") : text}
         </p>
+        {tip && (
+          <p className="prompt-bar__tip" role="status">
+            <ManaText text={tipText(t, tip, phase)} />
+          </p>
+        )}
         <div className="prompt-bar__buttons">{!question && answers}</div>
         <div className="prompt-bar__extra">
+          <button
+            type="button"
+            className="button"
+            title={t("tip.hint")}
+            disabled={!canTip || tip !== null}
+            onClick={() => onAction({ kind: "askTip" })}
+          >
+            {t("tip.ask")}
+          </button>
           <button
             type="button"
             className="button"
@@ -102,4 +124,14 @@ export function PromptBar({
       )}
     </>
   );
+}
+
+/** The tip as a sentence. Forge's AI often keeps creatures for the second main phase, so a pass in the first says so. */
+function tipText(t: Translator, tip: TipState, phase: string | null): string {
+  if (tip.kind === "none") return t("tip.none");
+  if (tip.kind === "pass") return t(phase === "MAIN1" ? "tip.passMain1" : "tip.pass");
+  const name = tip.cardName ?? "";
+  if (tip.kind === "land") return t("tip.land", { name });
+  if (tip.kind === "spell") return t("tip.spell", { name });
+  return t("tip.ability", { name, text: (tip.ability ?? "").trim() });
 }

@@ -15,6 +15,8 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.Request.class, name = "request"),
     @JsonSubTypes.Type(value = ServerMessage.RequestCancelled.class, name = "requestCancelled"),
     @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
+    @JsonSubTypes.Type(value = ServerMessage.Tip.class, name = "tip"),
+    @JsonSubTypes.Type(value = ServerMessage.TipTaken.class, name = "tipTaken"),
     @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
     @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
     @JsonSubTypes.Type(value = ServerMessage.Pong.class, name = "pong"),
@@ -46,6 +48,7 @@ public sealed interface ServerMessage {
      * autoPass: OK passes priority with something on the stack and Forge found nothing this player could do.
      * autoEndMain: the same with an empty stack in this player's own main phase.
      * question: the buttons answer a yes/no question of Forge's (pay 2 life? keep the hand?).
+     * tip: the player may ask for a tip now (ClientAction.AskTip).
      */
     record Buttons(
             String okLabel,
@@ -56,7 +59,8 @@ public sealed interface ServerMessage {
             boolean autoPay,
             boolean autoPass,
             boolean autoEndMain,
-            boolean question)
+            boolean question,
+            boolean tip)
             implements ServerMessage {}
 
     /**
@@ -79,6 +83,15 @@ public sealed interface ServerMessage {
 
     /** level is "info", "warning" or "error". */
     record Notice(String level, String title, String text) implements ServerMessage {}
+
+    /**
+     * Answer to askTip, only to the player who asked. kind is "land", "spell", "ability", "pass" or "none" (no
+     * answer in time); the other fields are null for the last two.
+     */
+    record Tip(String kind, Integer cardId, String cardName, String ability) implements ServerMessage {}
+
+    /** To the other players: somebody took a tip (not which one). */
+    record TipTaken(String playerName) implements ServerMessage {}
 
     /** winner = winner of this game (null = draw). match = score of a best-of match (phase 012), null for single games. */
     record GameOver(String winner, MatchInfo match) implements ServerMessage {}

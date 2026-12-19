@@ -91,6 +91,7 @@ class ConnectionLimitsTest {
                 20,
                 1800,
                 300,
+                2000,
                 Path.of("no-deck.txt"),
                 Path.of("no-web-dir"));
         server = new GatewayServer(settings);

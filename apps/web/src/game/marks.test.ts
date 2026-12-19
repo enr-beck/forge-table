@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { combatRoles, selectionMarks } from "./marks.ts";
+import { combatRoles, selectionMarks, withTip } from "./marks.ts";
 import type { SelectionState } from "./reducer.ts";
 import { fixture, fixtureState } from "../test/fixtures.ts";
 
 const { type: _type, ...fromFixture } = fixture("selection");
 const selection: SelectionState = fromFixture;
+
+describe("withTip", () => {
+  it("marks the card of the tip above everything else, and nothing without a card", () => {
+    const marks = withTip(selectionMarks(selection), 101);
+    expect(marks.card(101)).toBe("tip");
+    expect(marks.card(203)).toBe("selectable");
+    expect(withTip(selectionMarks(selection), null).card(101)).toBe("chosen");
+  });
+});
 
 describe("selectionMarks", () => {
   it("marks exactly what Forge reported", () => {
