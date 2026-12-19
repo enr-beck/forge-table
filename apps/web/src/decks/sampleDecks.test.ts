@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deckDisplayName, deckId, sampleDecks, toSampleDecks } from "./sampleDecks";
+import { deckDisplayName, deckId, randomSampleDeck, sampleDecks, toSampleDecks } from "./sampleDecks";
 
 describe("deckId", () => {
   it("strips folder and .txt", () => {
@@ -34,6 +34,19 @@ describe("toSampleDecks", () => {
 
   it("returns an empty list without files", () => {
     expect(toSampleDecks({})).toEqual([]);
+  });
+});
+
+describe("randomSampleDeck", () => {
+  const decks = toSampleDecks({ "a.txt": "20 Swamp", "b.txt": "20 Forest", "c.txt": "20 Island" });
+
+  it("can pick every deck, from the first to the last", () => {
+    const picks = [0, 0.5, 0.999].map((n) => randomSampleDeck(decks, () => n)?.id);
+    expect(picks).toEqual(["a", "b", "c"]);
+  });
+
+  it("returns undefined without decks", () => {
+    expect(randomSampleDeck([])).toBeUndefined();
   });
 });
 

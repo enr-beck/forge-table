@@ -6,13 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Play vs AI: the AI can play a random sample deck, a new one every game
 - **My decks:** save your own decks in the browser, then pick them on the start page for yourself or the AI. New, import from a text list or a sample deck, duplicate, delete, copy as text.
 - **Deck editor:** search Forge's card database by name, type or rules text, filter by colour and by format, add cards to the main deck or the sideboard, or edit the text list directly. Forge checks the deck for the chosen format (Standard, Pioneer, Modern, Legacy, Vintage, Pauper, …) while you edit.
 - Setting `FT_CARD_SEARCH_LIMIT` (default 60): most cards one card search returns.
 - Protocol version 16: `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`.
-
-### Changed
-- README shortened to features, screenshots and quick start; how to play, hosting and settings, and development are now in `docs/`.
 
 ## [0.1.0] - 2026-12-19
 

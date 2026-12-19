@@ -93,7 +93,7 @@ Read at the start of every session. Format: problem – cause – workaround.
 ## 2026-12-18 · CI did not run on Claude session branches
 - **Problem:** `ci-watch` found no run for a commit pushed to `claude/project-thread-…`.
 - **Cause:** `.github/workflows/ci.yml` only listed `main` and `phase-*` under `push.branches`.
-- **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push started two runs (push and `pull_request`); the `pull_request` trigger was therefore removed – the push run shows on the PR. Docs-only commits (`**.md`, `planning/**`) start no run at all (`paths-ignore`).
+- **Fix:** `claude/**` added to the push filter. With an open PR from such a branch, each push started two runs (push and `pull_request`); the `pull_request` trigger was therefore removed – the push run shows on the PR. Since 2026-12-19 the trigger is back for PRs from forks only (an `if` on each job; for PRs from our own branches the jobs are skipped). Docs-only commits (`**.md`, `planning/**`) start no run at all (`paths-ignore`).
 
 ## 2026-12-19 · Gateway game tests failed with some shuffles
 - **Problem:** `SelectionCombatTest.activeBotAttacks` failed with seed 617537993 ("the bot's attack never showed up as combat"), `BlockTest` with seed 202 ("stalled … waiting for 'prompt'"), `AutoPayTest` with seed 631278847 (loses before the echo cost is due). Every run had a random seed, so CI could fail at any time.
