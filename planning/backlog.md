@@ -26,6 +26,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 **B. Gateway & protocol**
 - [ ] **Explicit "reply accepted" message** (phase 004): the reply lifecycle relies on `invalid_reply` arriving before the next request. Only if dialogs flicker.
 - [ ] **Stop `HostedMatch` on room removal** (phase 005): only needed if rooms are ever removed while a game is running.
+- [ ] **State the minimum per target in `Distribute`** (phase 032): for Forge's `assignGenericAmount` with "at least one each" the gateway refuses amounts below 1 (`least` in `RequestMapper.distribute`), but the request does not say so; the client can only learn it from `invalid_reply`. Additive field `least`, protocol change.
 
 **C. Hosting & operations**
 - [ ] **Fixed address / own domain** (plan, phase 006 out of scope): named Cloudflare tunnel instead of a new `trycloudflare.com` address on every start.

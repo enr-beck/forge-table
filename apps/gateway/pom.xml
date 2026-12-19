@@ -27,6 +27,9 @@
         <junit.version>5.11.4</junit.version>
         <javalin.version>6.4.0</javalin.version>
         <jackson.version>2.18.2</jackson.version>
+        <!-- Surefire kills a hung test JVM after this many seconds (a full run takes ~6 min, the fuzz games
+             included). The nightly fuzz job plays many games in one JVM and raises it: -Dsurefire.timeout=... -->
+        <surefire.timeout>1200</surefire.timeout>
 
         <!-- Defaults for `mvn exec:exec@sim` (phase 002) and the heap size of both exec runs. -->
         <sim.deck1>../../decks/backup/red-aggro.txt</sim.deck1>
@@ -116,9 +119,9 @@
                 <configuration>
                     <!-- End-to-end tests load Forge (all card scripts) into memory. -->
                     <argLine>-Xmx2g</argLine>
-                    <!-- Safety net: kill a hung test JVM after 10 minutes (a full run takes ~2). A single hanging
+                    <!-- Safety net: kill a hung test JVM (property surefire.timeout above). A single hanging
                          test ends earlier, see src/test/resources/junit-platform.properties. -->
-                    <forkedProcessTimeoutInSeconds>600</forkedProcessTimeoutInSeconds>
+                    <forkedProcessTimeoutInSeconds>${surefire.timeout}</forkedProcessTimeoutInSeconds>
                 </configuration>
             </plugin>
             <!-- Starts a program in a separate JVM with enough heap. Two named "executions":

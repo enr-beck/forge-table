@@ -86,7 +86,23 @@ mvn -q compile exec:exec@sim -Dsim.seed=12345
 mvn -q compile exec:exec@sim -Dsim.seed=12345 -Dsim.log=target/sim-game.jsonl
 ```
 
-The same seed, decks and Forge version give the same game, entry for entry (checked by `AiVsAiDeterminismTest`), so two log files can be compared with `diff`. The log has one JSON object per line: first `"kind":"game"` (seed, deck names), then one `"kind":"log"` per entry of Forge's game log (`type` such as `TURN`, `LAND`, `STACK_ADD`, `COMBAT`, and Forge's English `message`), oldest first, last `"kind":"result"` (winner, turn, win condition, timeout). CI writes it for its AI-vs-AI game too (artifact `sim-game`). `AiVsAiGoldenTest` keeps such logs for a few seeds in `apps/gateway/src/test/resources/sim-golden/` and fails at the first line a game plays differently; after a Forge update or a deck change write them again with `mvn -q test -Dtest=AiVsAiGoldenTest -Dsim.golden.update=true` and look at the diff before committing. This holds only without people or bots at the table: in games with them, Forge's threads draw random numbers in an order that depends on timing.
+The same seed, decks and Forge version give the same game, entry for entry (checked by `AiVsAiDeterminismTest`), so two log files can be compared with `diff`. The log has one JSON object per line: first `"kind":"game"` (seed, deck names), then one `"kind":"log"` per entry of Forge's game log (`type` such as `TURN`, `LAND`, `STACK_ADD`, `COMBAT`, and Forge's English `message`), oldest first, last `"kind":"result"` (winner, turn, win condition, timeout). CI writes it for its AI-vs-AI game too (artifact `sim-game`). `AiVsAiGoldenTest` keeps such logs for a few seeds in `apps/gateway/src/test/resources/sim-golden/` and fails at the first line a game plays differently; after a Forge update or a deck change write them again with `mvn -q test -Dtest=AiVsAiGoldenTest -Dsim.golden.update=true` and look at the diff before committing. With a person at the table it does not hold, because people click at different moments; a bot that acts only when Forge waits for it does give the same game again (see *Fuzz test*).
+
+## Fuzz test
+
+`FuzzTest` lets a seeded random bot play games against Forge's AI through the gateway, with random sample decks on both sides and a random AI level. Whenever Forge waits for it, the bot picks one of the options the gateway offers (enabled buttons, cards and players the selection lists, request answers within the stated limits). A game fails if it stalls, gets a protocol error, makes Forge report a crash ("Report a Crash" in the output), runs out of time or ends without `gameOver`. Normal CI plays 3 games with a fixed seed; a nightly workflow (`.github/workflows/fuzz.yml`, also startable by hand under *Actions*) plays 100 with a new seed each night and uploads failed games as the artifact `fuzz-failures`.
+
+```bash
+cd apps/gateway
+# the 3 games of normal CI
+mvn -q test -Dtest=FuzzTest
+# more games, a new run seed (printed as "FUZZ seed ..."); a long run needs a longer JVM limit
+mvn -q test -Dtest=FuzzTest -Dfuzz.games=50 -Dfuzz.seed=random -Dsurefire.timeout=7200 2>&1 | grep -a "^FUZZ"
+# exactly one game again: the command each failure prints, e.g.
+mvn -q test -Dtest=FuzzTest -Dfuzz.gameSeed=804312428 -Dfuzz.botSeed=16115356 -Dfuzz.deck=bant.txt -Dfuzz.aiDeck=rakdos.txt -Dfuzz.aiLevel=normal
+```
+
+Other limits (defaults in `FuzzSettings`): `-Dfuzz.gameSeconds=240` (time per game), `-Dfuzz.maxTurns=30` (the bot concedes after this turn), `-Dfuzz.stallSeconds=15`. A failed game is written to `apps/gateway/target/fuzz/fuzz-<gameSeed>-<botSeed>.jsonl`: a first line with seeds, decks, outcome and the repeat command, then every message in order (the bot's own as `_sent`), then the bot's decisions (`_decision`). `target/fuzz/summary.txt` lists every game of the run. The same seeds give the same game (`FuzzRepeatTest`), as long as the Forge version and the decks are the same.
 
 ## Replay a draft
 

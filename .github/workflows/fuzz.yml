@@ -1,0 +1,62 @@
+name: Fuzz
+
+# Nightly fuzz run (phase 032): a seeded random bot plays many games against Forge's AI through the gateway
+# (FuzzTest). A new random run seed every night; every failed game prints the command that repeats exactly that
+# game, and its transcript is in the uploaded artifact. Normal CI plays only the 3 games of the fixed default seed.
+on:
+  schedule:
+    - cron: "23 2 * * *" # every night, 02:23 UTC
+  workflow_dispatch:
+    inputs:
+      games:
+        description: "Number of games"
+        default: "100"
+      seed:
+        description: "Run seed (a number, or random)"
+        default: "random"
+
+permissions:
+  contents: read
+
+env:
+  FT_IMAGES_ENABLED: "false"
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/fuzz.yml
+      - name: Install Forge modules into ~/.m2
+        run: ./scripts/build-forge.sh 2>&1 | tail -40
+      - name: Fuzz games
+        working-directory: apps/gateway
+        # surefire.timeout: the whole run is one test JVM; each game has its own limit (fuzz.gameSeconds)
+        run: >-
+          mkdir -p target;
+          mvn -q -B test -Dtest=FuzzTest -Dsurefire.failIfNoSpecifiedTests=false
+          -Dfuzz.games=${{ inputs.games || '100' }} -Dfuzz.seed=${{ inputs.seed || 'random' }}
+          -Dsurefire.timeout=17000 2>&1 | tee target/fuzz-tests.log | grep -a "^FUZZ" | tail -200;
+          exit ${PIPESTATUS[0]}
+      - name: Summary
+        if: always()
+        working-directory: apps/gateway
+        run: cat target/fuzz/summary.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: failure() || cancelled()
+        with:
+          name: fuzz-failures
+          path: |
+            apps/gateway/target/fuzz
+            apps/gateway/target/fuzz-tests.log
+          retention-days: 14

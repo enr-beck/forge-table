@@ -1,0 +1,61 @@
+# Phase 032 – Seeded fuzzing bot
+
+## Scope
+The game tests check chosen situations; nothing plays many varied games through the protocol and looks for the
+crashes and stalls nobody thought of. AI-vs-AI games repeat per seed (phases 030/031), and a measurement on
+2026-12-19 showed that in bot-vs-AI games random numbers are drawn only on Forge's game thread and its
+"Game AI Eval" threads, so a bot that acts only when Forge waits for it should make bot-vs-AI games repeatable too.
+
+- **Fuzz bot (test code):** plays one seat through the WebSocket like a browser. Whenever Forge waits for it, it
+  picks a random option from what the gateway offers (enabled buttons, cards and players the selection lists, stack
+  items offered as targets, request options and amounts within the stated limits), driven by its own seed.
+- **Runner:** a JUnit test plays N games bot vs AI with sample decks on both sides and reports every game that
+  stalls, throws (Forge's "Report a crash"), gets a protocol error, or ends without `gameOver`. A failure writes the
+  seeds, decks and transcript and prints the one command that repeats exactly that game.
+- **Repeatability check:** one game played twice must give the same decisions and states.
+- **Nightly CI job** with a larger count that uploads failures as an artifact.
+
+Out of scope: scenario tests for specific decisions (own phase: scenario tests from Forge game states); two fuzz
+bots against each other; draft/sealed and best-of-three.
+
+## Decisions
+- **When the bot acts:** only when Forge waits for it: an open request, or a prompt shown after its last action
+  (buttons with something enabled, or a selection with something to click). Forge's "waiting for the opponent"
+  display (both buttons disabled, no selection) is no prompt. A prompt's display is several messages without an end
+  marker, so the bot decides once nothing has come for `fuzz.quietMillis` (100 ms); while Forge waits for the
+  player its game thread is parked, so the wait only decides *when* the bot acts, never *what* it sees. A click Forge
+  ignores without sending anything is answered again after `fuzz.ignoredClickMillis` (1.5 s) without any message.
+  An explicit "Forge waits for you" message would remove both waits but changes the protocol; not done.
+- **Weights:** OK 5, Cancel 1, everything else together 4 (shared evenly). Cancel at priority is "End Turn"; with
+  even weights the bot skipped most of its turns and hardly played.
+- **Opponent and decks:** Forge's AI, random sample deck on each side (`decks/*.txt`, not `backup/`), random AI
+  level (default, normal, hard, hardest). The bot concedes after turn `fuzz.maxTurns` (30); a long game is no bug.
+- **Crashes:** Forge catches many exceptions and only reports them; `HeadlessGuiBase` now counts its crash reports,
+  and a game with a new one fails.
+- **What it may do:** only what the protocol offers; it never computes legality (CLAUDE.md section 1). Where the
+  protocol states limits (min/max, total, lethal, allowed places), the reply keeps them.
+- **Limits:** -D properties of the test (`fuzz.*`), defaults in one place (`FuzzSettings`). They are test parameters,
+  not operational limits of the gateway, so not in `Config`.
+- **Protocol:** unchanged.
+
+## Work packages
+- [x] Fuzz bot on the WebSocket (`FuzzBot`), own seed, options only from the protocol
+- [x] Runner `FuzzTest`: default 3 games in normal CI, `-Dfuzz.games=…`, failure report and repeat command
+- [x] Repeatability test `FuzzRepeatTest`: one game twice, same decisions and states
+- [ ] Nightly workflow `fuzz.yml` with 100 games, failures as artifact (written; runs only once on `main`)
+- [x] Larger run; fix gateway bugs with a regression test, Forge bugs into `backlog.md` with the repeat command
+- [x] `docs/development.md`: commands; `CHANGELOG.md`: nothing user-visible
+
+## Status log
+- 2026-12-19: Phase created.
+- 2026-12-19: Bot, runner, repeat test. 25 games with run seed 1 (first version of the bot): no failure. The bot
+  pressed Cancel ("End Turn") far too often, so weights were added; then 2 of 6 games stalled after the bot left
+  Forge's "which half of this card?" / "which mana ability?" choice empty: Forge keeps the old prompt open and sends
+  nothing new. Not a gateway bug (the web client keeps the old buttons), a gap of the bot: it now answers the old
+  prompt again. 6 games then clean, no protocol error, no crash report. `FuzzRepeatTest` identical on 2 CPUs
+  (`taskset -c 0,1`) after the AI's random name was also taken out of stack texts.
+
+## Open items
+- `Distribute` for `assignGenericAmount` does not say that Forge may want at least 1 per target (`least` in
+  `RequestMapper.distribute`); the bot gives at least 1 each when it can. Backlog B.
+- Nightly job: first runs after the merge; then look at the time per game on GitHub and adjust the count.

@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import org.jupnp.UpnpServiceConfiguration;
 
@@ -179,8 +180,20 @@ public final class HeadlessGuiBase implements IGuiBase {
         return false;
     }
 
+    /**
+     * How many crash reports Forge has made in this JVM (its BugReporter ends in showBugReportDialog). Forge
+     * catches many exceptions itself and only reports them, so a broken game can look fine from outside; the
+     * fuzz test (phase 032) counts reports per game. AtomicInteger = a counter several threads may raise safely.
+     */
+    private static final AtomicInteger bugReports = new AtomicInteger();
+
+    public static int bugReportCount() {
+        return bugReports.get();
+    }
+
     @Override
     public void showBugReportDialog(String title, String text, boolean showExitAppBtn) {
+        bugReports.incrementAndGet();
         System.err.println(title + ": " + text);
     }
 
