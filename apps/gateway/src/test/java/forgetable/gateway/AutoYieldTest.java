@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +26,12 @@ class AutoYieldTest {
 
     private static final Duration SHORT = Duration.ofSeconds(10);
     private static final String DECK = "26 Plains\n6 Soul Warden\n28 Savannah Lions\n";
+
+    /**
+     * Only lands: the AI never attacks, so the bot (which never blocks well) cannot lose before Forge has asked
+     * for Soul Warden twice, whatever the shuffle. With the default AI deck it died in turn 10 with some seeds.
+     */
+    private static final String HARMLESS_AI_DECK = "60 Forest\n";
 
     @Test
     void forgePassesForTheChosenAbilityUntilItIsTakenBack() throws Exception {
@@ -42,7 +49,7 @@ class AutoYieldTest {
                     + asked.path("id").asInt() + "}}");
             JsonNode chosen = waitForYields(bot, from, 1).path(0);
             assertEquals(asked.path("text").asText(), chosen.path("text").asText());
-            bot.autoPlay = true;
+            bot.resume(); // Forge may already have passed for the trigger and asked again while the bot held
 
             // The same card triggers again (another stack item): Forge passes without a prompt.
             bot.await(
@@ -135,9 +142,9 @@ class AutoYieldTest {
         }
     }
 
-    /** Against the AI; the bot plays its cards but never attacks, so the game lasts long enough. */
+    /** Against an AI with only lands; the bot plays its cards but never attacks, so the game lasts long enough. */
     private static void startGame(TestClient bot, String deck) throws Exception {
-        bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
+        bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", HARMLESS_AI_DECK);
         bot.await("joined", m -> true, SHORT);
         bot.msg("type", "setDeck", "deck", deck);
         bot.await("deckResult", m -> m.path("ok").asBoolean(), SHORT);
@@ -167,21 +174,29 @@ class AutoYieldTest {
     /** The bot plays inside await, so this waits for a message that never comes, in short pieces. */
     private static void waitForHold(TestClient bot) throws Exception {
         long until = System.nanoTime() + GameHarness.timeout().toNanos();
+        // What ended the bot's thread early (a stall, the game being over), so the test fails at once with it
+        // instead of waiting out the whole time limit with nobody playing.
+        AtomicReference<AssertionError> failure = new AtomicReference<>();
         Thread player = new Thread(() -> {
             try {
                 bot.await("never", m -> false, GameHarness.timeout());
-            } catch (InterruptedException | AssertionError e) {
+            } catch (InterruptedException e) {
                 // expected: the test goes on as soon as the bot holds
+            } catch (AssertionError e) {
+                failure.set(e);
             }
         });
         player.setDaemon(true);
         player.start();
-        while (bot.autoPlay && System.nanoTime() < until) {
+        while (bot.autoPlay && player.isAlive() && System.nanoTime() < until) {
             Thread.sleep(20);
         }
         player.interrupt();
         player.join();
-        assertFalse(bot.autoPlay, "Forge never asked for the ability");
+        if (bot.autoPlay && failure.get() != null) {
+            throw failure.get();
+        }
+        assertFalse(bot.autoPlay, "Forge never asked for the ability: " + bot.tail());
     }
 
     private static JsonNode waitForYields(TestClient bot, int from, int count) throws Exception {

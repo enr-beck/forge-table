@@ -23,6 +23,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
+### Fixed
+- Best of three: after a game, the next game's end could go unreported, so the table did not show the result (rare, depended on timing)
+
 ## [0.1.0] - 2026-12-19
 
 First release: play card games with your friends in the browser, using the Forge rules engine.

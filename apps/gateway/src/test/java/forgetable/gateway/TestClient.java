@@ -150,6 +150,24 @@ final class TestClient implements WebSocket.Listener {
         ws.abort();
     }
 
+    /**
+     * Switches autoPlay on again after a hold and also decides on the buttons that came while holding. Setting
+     * autoPlay alone misses them: if Forge sent its next prompt before the test switched autoPlay on, the bot
+     * waits for buttons that never come and the test stalls (AutoYieldTest, in full runs only, by timing).
+     * Only for a held prompt the test did not answer itself; a late duplicate click is dropped by the gateway.
+     */
+    synchronized void resume() {
+        autoPlay = true;
+        if (lastButtons == null) {
+            return;
+        }
+        if (playCards) {
+            decisionDue = true; // see actWhenQuiet
+        } else {
+            onButtons(lastButtons);
+        }
+    }
+
     // ------------------------------------------------------------------ waiting
 
     /** Waits until a message of this type matching the condition has been received (any time so far). */
