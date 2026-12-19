@@ -70,7 +70,8 @@ public sealed interface ServerMessage {
     record Notice(String level, String title, String text) implements ServerMessage {
     }
 
-    record GameOver(String winner) implements ServerMessage {
+    /** winner = winner of this game (null = draw). match = score of a best-of match (phase 012), null for single games. */
+    record GameOver(String winner, MatchInfo match) implements ServerMessage {
     }
 
     /** JSON type "error": something about the client's message was wrong. */
@@ -101,9 +102,13 @@ public sealed interface ServerMessage {
     record DraftJoined(String code, int seat, String token) implements ServerMessage {
     }
 
-    /** phase is "lobby", "drafting" or "building". round/pick are 1-based. timerSeconds 0 = no pick timer. */
-    record Draft(String code, String phase, int host, String setCode, String setName, String seed,
-            List<DraftSeatState> seats, int round, int pick, int rounds, int timerSeconds) implements ServerMessage {
+    /**
+     * phase is "lobby", "drafting" or "building". round/pick are 1-based. timerSeconds 0 = no pick timer.
+     * format "draft" or "sealed", bestOf = games per match (phase 012); results and standings of finished matches.
+     */
+    record Draft(String code, String phase, int host, String format, int bestOf, String setCode, String setName,
+            String seed, List<DraftSeatState> seats, int round, int pick, int rounds, int timerSeconds,
+            List<MatchResult> results, List<Standing> standings) implements ServerMessage {
     }
 
     /** The seat's current pack, only ever sent to that seat. cards empty = waiting for the others. */

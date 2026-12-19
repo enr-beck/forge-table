@@ -442,6 +442,14 @@ final class TestClient implements WebSocket.Listener {
                     amounts.add(i == 0 ? request.path("total").asInt() : 0);
                 }
             }
+            case "sideboard" -> {
+                // keep the deck as it is: the indices of the main deck
+                value.put("kind", "indices");
+                ArrayNode indices = value.putArray("indices");
+                for (int i = 0; i < request.path("main").size(); i++) {
+                    indices.add(i);
+                }
+            }
             default -> throw new IllegalStateException("unknown request kind " + request);
         }
         return reply;

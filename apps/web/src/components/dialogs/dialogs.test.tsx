@@ -221,3 +221,31 @@ describe("ability choice at the card (choose with sourceId)", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 });
+
+describe("sideboard (phase 012)", () => {
+  it("starts with the last deck, moves cards both ways and sends the new deck as indices", () => {
+    const { requestId, request } = requestFixture("sideboard");
+    const onSend = open(requestId, request);
+    expect(screen.getByRole("heading", { name: "Sideboard" })).toBeDefined();
+    expect(screen.queryByText("Game 2 of 3: change your deck")).toBeNull();
+    const deck = within(screen.getByRole("region", { name: "Deck" }));
+    const side = within(screen.getByRole("region", { name: "Sideboard" }));
+    expect(screen.getByRole("heading", { name: "Deck (2 cards)" })).toBeDefined();
+    expect(deck.getByText("×2")).toBeDefined();
+    fireEvent.click(side.getByRole("button", { name: "Liliana, Dreadhorde General" }));
+    fireEvent.click(deck.getByRole("button", { name: "Grizzly Bears" }));
+    expect(screen.getByRole("heading", { name: "Deck (2 cards)" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Play with this deck" }));
+    // main = [bear 0, bear 1], sideboard = [walker = index 2]; one bear went out, the walker came in.
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId, value: { kind: "indices", indices: [1, 2] } });
+    fireEvent.click(screen.getByRole("button", { name: "Undo changes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play with this deck" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId, value: { kind: "indices", indices: [0, 1] } });
+  });
+
+  it("without a title from Forge it has its own", () => {
+    const { requestId, request } = requestFixture("sideboard");
+    open(requestId, { ...request, title: null });
+    expect(screen.getByRole("heading", { name: "Sideboard for the next game" })).toBeDefined();
+  });
+});

@@ -6,6 +6,7 @@ import { readStored, writeStored } from "../../net/storage.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { CardStacks } from "./CardStacks.tsx";
 import { CopyValue } from "./DraftScreen.tsx";
+import { Standings } from "./Standings.tsx";
 
 interface DeckDraft {
   readonly main: readonly number[];
@@ -96,9 +97,11 @@ export function DeckBuilder({
         <h2>{t("draft.buildHeading")}</h2>
         <span className="muted">{info.setName}</span>
         <CopyValue label={t("draft.seed")} value={info.seed} />
-        <button type="button" className="button" disabled={!draft.log} onClick={download}>
-          {t("draft.downloadLog")}
-        </button>
+        {info.format === "draft" && (
+          <button type="button" className="button" disabled={!draft.log} onClick={download}>
+            {t("draft.downloadLog")}
+          </button>
+        )}
       </div>
 
       <section aria-label={t("draft.main")}>
@@ -149,6 +152,7 @@ export function DeckBuilder({
 
       <section aria-label={t("draft.opponents")}>
         <h3>{t("draft.opponents")}</h3>
+        <p className="muted">{t(`draft.matchLength.${info.bestOf === 1 ? "1" : "3"}`)}</p>
         <ul className="lobby__seats">
           {info.seats
             .filter((s) => s.seat !== draft.seat && s.name !== null)
@@ -194,6 +198,8 @@ export function DeckBuilder({
           </p>
         )}
       </section>
+
+      <Standings info={info} you={draft.seat} />
 
       <div className="lobby__buttons">
         <button type="button" className="button" onClick={onLeave}>

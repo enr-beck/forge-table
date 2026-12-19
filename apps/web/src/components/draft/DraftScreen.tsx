@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import type { ClientMessage, DraftCard, DraftSeatState, DraftSet } from "@forge-table/protocol";
+import type { ClientMessage, DraftCard, DraftSeatState, DraftSet, PodFormat } from "@forge-table/protocol";
+import { POD_FORMATS } from "@forge-table/protocol";
 import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
 import { draftCardState, secondsLeft, sortedPackIndices, sortedPoolIndices } from "../../game/draft.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
@@ -76,6 +77,8 @@ function DraftLobby({
   const [setCode, setSetCode] = useState(info.setCode);
   const [seed, setSeed] = useState(info.seed);
   const [seatCount, setSeatCount] = useState(info.seats.length);
+  const [format, setFormat] = useState<PodFormat>(info.format);
+  const [bestOf, setBestOf] = useState(info.bestOf);
 
   useEffect(() => {
     if (sets === null) onSend({ type: "getDraftSets" });
@@ -85,15 +88,17 @@ function DraftLobby({
     setSetCode(info.setCode);
     setSeed(info.seed);
     setSeatCount(info.seats.length);
-  }, [info.setCode, info.seed, info.seats.length]);
+    setFormat(info.format);
+    setBestOf(info.bestOf);
+  }, [info.setCode, info.seed, info.seats.length, info.format, info.bestOf]);
 
   const taken = info.seats.filter((s) => s.name !== null).length;
   const apply = (newSeed: string | null) =>
-    onSend({ type: "configureDraft", setCode, seed: newSeed, seats: seatCount });
+    onSend({ type: "configureDraft", format, bestOf, setCode, seed: newSeed, seats: seatCount });
 
   return (
     <div className="draft draft-lobby">
-      <h2>{t("draft.lobbyHeading")}</h2>
+      <h2>{t(`draft.lobbyHeading.${info.format}`)}</h2>
       <CopyValue label={t("lobby.code")} value={info.code} />
       <p className="muted">{t("draft.shareHint")}</p>
 
@@ -112,6 +117,27 @@ function DraftLobby({
 
       {isHost ? (
         <div className="draft-lobby__settings">
+          <label className="field">
+            <span className="field__label">{t("draft.format")}</span>
+            <select className="input" value={format} onChange={(e) => setFormat(e.target.value as PodFormat)}>
+              {POD_FORMATS.map((f) => (
+                <option key={f} value={f}>
+                  {t(`draft.format.${f}`)}
+                </option>
+              ))}
+            </select>
+            <span className="muted">{t(`draft.formatHint.${format}`)}</span>
+          </label>
+          <label className="field">
+            <span className="field__label">{t("draft.bestOf")}</span>
+            <select className="input" value={bestOf} onChange={(e) => setBestOf(Number(e.target.value))}>
+              {[1, 3].map((n) => (
+                <option key={n} value={n}>
+                  {t(n === 1 ? "draft.bestOf.1" : "draft.bestOf.3")}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="field">
             <span className="field__label">{t("draft.set")}</span>
             <select className="input" value={setCode} onChange={(e) => setSetCode(e.target.value)}>
@@ -155,7 +181,14 @@ function DraftLobby({
           </div>
         </div>
       ) : (
-        <p>{t("draft.settings", { set: info.setName, seats: info.seats.length })}</p>
+        <p>
+          {t("draft.settings", {
+            format: t(`draft.format.${info.format}`),
+            bestOf: t(info.bestOf === 1 ? "draft.bestOf.1" : "draft.bestOf.3"),
+            set: info.setName,
+            seats: info.seats.length,
+          })}
+        </p>
       )}
       <CopyValue label={t("draft.seed")} value={info.seed} />
 

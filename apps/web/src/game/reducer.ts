@@ -6,7 +6,11 @@ import type {
   DraftSet,
   EntityRef,
   GameState,
+  MatchInfo,
+  MatchResult,
+  PodFormat,
   RequestPayload,
+  Standing,
   RoomPhase,
   SeatState,
   ServerMessage,
@@ -93,6 +97,10 @@ export interface DraftInfo {
   readonly code: string;
   readonly phase: DraftPhase;
   readonly host: number;
+  /** draft or sealed (phase 012). */
+  readonly format: PodFormat;
+  /** Games per match: 1 or 3. */
+  readonly bestOf: number;
   readonly setCode: string;
   readonly setName: string;
   readonly seed: string;
@@ -101,6 +109,8 @@ export interface DraftInfo {
   readonly pick: number;
   readonly rounds: number;
   readonly timerSeconds: number;
+  readonly results: readonly MatchResult[];
+  readonly standings: readonly Standing[];
 }
 
 /** Your current pack. `receivedAt` (ms) lets the pick timer count down locally. */
@@ -160,8 +170,15 @@ export interface ClientState {
   readonly request: OpenRequest | null;
   readonly notices: readonly Notice[];
   readonly nextNoticeId: number;
-  /** Set by `gameOver`; `winner` null = draw / unknown. */
-  readonly gameOver: { readonly winner: string | null } | null;
+  /**
+   * Set by `gameOver`; `winner` null = draw / unknown, `match` = score of a match of several games.
+   * Cleared when the next game of the match starts. `nextGameSent`: this player is ready for it.
+   */
+  readonly gameOver: {
+    readonly winner: string | null;
+    readonly match: MatchInfo | null;
+    readonly nextGameSent: boolean;
+  } | null;
   /** The seat could not be kept (see SessionLost); shown as a dialog until reset. */
   readonly sessionLost: SessionLost | null;
   /** Sets a draft can use (answer to getDraftSets); null until asked. */
@@ -185,6 +202,8 @@ export type ClientEvent =
   | { readonly type: "draftEntering" }
   /** A drafted match is over: back to the draft, which stays. */
   | { readonly type: "leaveMatch" }
+  /** "Next game" was sent between the games of a match. */
+  | { readonly type: "nextGameSent" }
   /** Left the draft (or its seat was lost): back to the start page. */
   | { readonly type: "leaveDraft" };
 
@@ -259,6 +278,8 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
       return { ...state, draftEntering: true, sessionLost: null };
     case "leaveMatch":
       return { ...state, ...NO_ROOM, deckResult: null };
+    case "nextGameSent":
+      return state.gameOver ? { ...state, gameOver: { ...state.gameOver, nextGameSent: true } } : state;
     case "leaveDraft":
       return { ...state, draft: null, draftEntering: false, deckResult: null };
   }
@@ -284,7 +305,8 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
       return next;
     }
     case "state":
-      return { ...state, game: message.state };
+      // A running game after a game over: the next game of the match has started.
+      return { ...state, game: message.state, gameOver: message.state.gameOver ? state.gameOver : null };
     case "prompt":
       return { ...state, prompt: { text: message.text, cardId: message.cardId } };
     case "buttons":
@@ -331,7 +353,14 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
         code: null,
       });
     case "gameOver":
-      return { ...state, gameOver: { winner: message.winner }, request: null, prompt: null, buttons: null, selection: null };
+      return {
+        ...state,
+        gameOver: { winner: message.winner, match: message.match, nextGameSent: false },
+        request: null,
+        prompt: null,
+        buttons: null,
+        selection: null,
+      };
     case "error": {
       if (message.code === "invalid_reply" && state.request?.submitted) {
         return { ...state, request: { ...state.request, submitted: false, error: message.text } };

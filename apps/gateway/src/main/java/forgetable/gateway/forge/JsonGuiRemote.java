@@ -56,6 +56,8 @@ public final class JsonGuiRemote implements IRemote {
     /** Questions that are over: answered, cancelled or timed out. */
     private final AtomicInteger finishedRequests = new AtomicInteger();
     private final AtomicBoolean gameOverSent = new AtomicBoolean();
+    /** The game gameOverSent is about: the next game of a match (phase 012) comes with a new GameView. */
+    private volatile GameView currentGame;
     private volatile boolean closed;
 
     private final ImageRegistry images;
@@ -241,10 +243,11 @@ public final class JsonGuiRemote implements IRemote {
         if (closed || game == null || projector.you() == null) {
             return;
         }
+        noteGame(game);
         out.send(new ServerMessage.State(projector.snapshot()));
         if (game.isGameOver()) {
             gameOverSent.set(true);
-            out.send(new ServerMessage.GameOver(game.getWinningPlayerName()));
+            out.send(gameOver(game));
         }
         for (Map.Entry<Integer, Pending> e : new TreeMap<>(pending).entrySet()) {
             out.send(new ServerMessage.Request(e.getKey(), e.getValue().prepared().payload()));
@@ -269,15 +272,29 @@ public final class JsonGuiRemote implements IRemote {
         if (closed || game == null || projector.you() == null) {
             return;
         }
+        noteGame(game);
         out.send(new ServerMessage.State(projector.snapshot()));
         if (game.isGameOver() && gameOverSent.compareAndSet(false, true)) {
-            out.send(new ServerMessage.GameOver(game.getWinningPlayerName()));
+            out.send(gameOver(game));
         }
+    }
+
+    /** A new game of the same match: its game over has not been sent yet. */
+    private void noteGame(GameView game) {
+        if (game != currentGame) {
+            currentGame = game;
+            gameOverSent.set(false);
+        }
+    }
+
+    /** gameOver with the match score when the match has several games (Forge's Match, same process). */
+    private static ServerMessage.GameOver gameOver(GameView game) {
+        return new ServerMessage.GameOver(game.getWinningPlayerName(), MatchScores.info(game.getMatch()));
     }
 
     private void sendGameOver() {
         GameView game = gui == null ? null : gui.getGameView();
-        if (game != null && game.isGameOver() && !gameOverSent.get()) {
+        if (game != null && game.isGameOver() && (game != currentGame || !gameOverSent.get())) {
             sendState();
         }
     }

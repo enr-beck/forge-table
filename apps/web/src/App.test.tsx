@@ -278,6 +278,8 @@ describe("App", () => {
     expect(current().last("createDraft")).toEqual({
       type: "createDraft",
       playerName: "Enrico",
+      format: null,
+      bestOf: null,
       setCode: null,
       seed: null,
       seats: null,
@@ -293,7 +295,7 @@ describe("App", () => {
     // A drafted match: the usual room messages; afterwards back to the draft.
     startMatch(current());
     expect(screen.queryByText("Draft-Lobby")).toBeNull();
-    current().receive({ type: "gameOver", winner: "Enrico" });
+    current().receive({ type: "gameOver", winner: "Enrico", match: null });
     fireEvent.click(screen.getByRole("button", { name: "Zurück zum Draft" }));
     expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
     expect(screen.getByText("Draft-Lobby")).toBeDefined();

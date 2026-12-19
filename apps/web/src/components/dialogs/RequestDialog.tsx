@@ -8,6 +8,7 @@ import { ChooseDialog } from "./ChooseDialog.tsx";
 import { InputDialog } from "./InputDialog.tsx";
 import { OrderDialog } from "./OrderDialog.tsx";
 import { DistributeDialog } from "./DistributeDialog.tsx";
+import { SideboardDialog } from "./SideboardDialog.tsx";
 import { CardChoiceMenu, cardElement } from "./CardChoiceMenu.tsx";
 
 export interface DialogProps<R> {
@@ -46,9 +47,10 @@ export function RequestDialog({
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby={`request-${requestId}-title`}>
         <h2 id={`request-${requestId}-title`} className="modal__title">
-          {request.title ?? t("dialog.defaultTitle")}
+          {request.title ?? (request.kind === "sideboard" ? t("dialog.sideboard.title") : t("dialog.defaultTitle"))}
         </h2>
-        {request.text !== "" && <p className="modal__text">{request.text}</p>}
+        {/* Forge's text for the sideboard question is only the player's name. */}
+        {request.text !== "" && request.kind !== "sideboard" && <p className="modal__text">{request.text}</p>}
         {open.error !== null && (
           <p className="modal__error" role="alert">
             {t("dialog.invalid", { text: open.error })}
@@ -60,6 +62,7 @@ export function RequestDialog({
         {request.kind === "input" && <InputDialog key={requestId} request={request} {...common} />}
         {request.kind === "order" && <OrderDialog key={requestId} request={request} {...common} />}
         {request.kind === "distribute" && <DistributeDialog key={requestId} request={request} {...common} />}
+        {request.kind === "sideboard" && <SideboardDialog key={requestId} request={request} {...common} />}
       </div>
     </div>
   );
