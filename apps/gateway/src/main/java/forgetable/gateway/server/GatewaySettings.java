@@ -22,6 +22,7 @@ public record GatewaySettings(
         int roomIdleTimeoutSeconds,
         int roomFinishedTtlSeconds,
         int tipTimeoutMs,
+        int gameThreadWaitSeconds,
         Path aiDeckPath,
         Path webDir) {
 
@@ -38,6 +39,7 @@ public record GatewaySettings(
                 Config.roomIdleTimeoutSeconds(),
                 Config.roomFinishedTtlSeconds(),
                 Config.tipTimeoutMs(),
+                Config.gameThreadWaitSeconds(),
                 Config.aiDeckPath(),
                 Config.webDir());
     }

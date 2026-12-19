@@ -60,6 +60,7 @@ final class GameHarness {
                 1800,
                 300,
                 2000,
+                10,
                 Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
                 Path.of("no-web-dir"));
     }

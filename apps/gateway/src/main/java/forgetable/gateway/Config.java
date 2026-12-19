@@ -114,6 +114,17 @@ public final class Config {
         return positiveIntEnv("FT_TIP_TIMEOUT_MS", 2000);
     }
 
+    // ------------------------------------------------------------------ game thread
+
+    /**
+     * How long a concede or "next game" waits for Forge's game thread to stand still (waiting for a player)
+     * before it goes ahead anyway. Normally it waits well under a second; the limit only matters if the
+     * game thread never waits again (e.g. after a crash in Forge).
+     */
+    public static int gameThreadWaitSeconds() {
+        return positiveIntEnv("FT_GAME_THREAD_WAIT_SECONDS", 10);
+    }
+
     // ------------------------------------------------------------------ card images (phase 009)
 
     /** Card images from Scryfall through the gateway. false = clients get imageKey null and show text. */

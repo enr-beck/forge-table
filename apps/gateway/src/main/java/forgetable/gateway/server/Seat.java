@@ -12,6 +12,7 @@ import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.match.input.Input;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gui.FThreads;
+import forge.gui.control.GameEventForwarder;
 import forge.interfaces.IGameController;
 import forge.player.PlayerControllerHuman;
 import forgetable.gateway.forge.AiTips;
@@ -68,7 +69,8 @@ final class Seat {
     private JsonGuiRemote remote;
     private ProtocolGuiGame gui;
     private ExecutorService actions;
-    private final InputGate inputGate = new InputGate();
+    /** The room's gate between the players' actions and Forge's game thread (one per room, see InputGate). */
+    private final InputGate inputGate;
     /** Longest time for a tip (FT_TIP_TIMEOUT_MS). */
     private Duration tipLimit;
     /** The prompt for which the others were told about a tip, so that asking again does not tell them twice. */
@@ -78,6 +80,7 @@ final class Seat {
         this.room = room;
         this.index = index;
         this.kind = kind;
+        this.inputGate = room.inputGate();
     }
 
     boolean isHuman() {
@@ -120,12 +123,22 @@ final class Seat {
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck));
+        remote.useGate(inputGate);
         actions = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "seat-actions-" + room.code + "-" + index);
             t.setDaemon(true); // a daemon thread does not keep the JVM alive
             return t;
         });
         return gui;
+    }
+
+    /** Game thread, at the end of a game: sends this player's events Forge has collected but not sent yet. */
+    void flushGameEvents() {
+        ProtocolGuiGame g = gui;
+        GameEventForwarder forwarder = g == null ? null : g.getForwarder();
+        if (forwarder != null) {
+            forwarder.flush();
+        }
     }
 
     boolean hasGame() {
@@ -222,10 +235,28 @@ final class Seat {
             return;
         }
         actions.submit(() -> {
+            try {
+                concedeWhenGameWaits();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt(); // room shut down meanwhile
+            }
+        });
+    }
+
+    /**
+     * Action thread: Forge ends the game on this thread when a player concedes, so it must not run beside the
+     * game thread (see InputGate): it waits until the game thread waits for someone, then cancels every open
+     * question in the room so the game thread can finish.
+     */
+    private void concedeWhenGameWaits() throws InterruptedException {
+        GameView game = gui.getGameView();
+        if (game == null) {
+            room.cancelOpenRequests();
+            return;
+        }
+        inputGate.runWhenGameWaits(game, room.gameThreadWait(), () -> {
             IGameController controller = gui.getGameController();
-            if (controller != null
-                    && gui.getGameView() != null
-                    && !gui.getGameView().isGameOver()) {
+            if (controller != null && !game.isGameOver()) {
                 controller.concede();
             }
             room.cancelOpenRequests();
@@ -245,6 +276,14 @@ final class Seat {
             IGameController controller = gui.getGameController();
             GameView game = gui.getGameView();
             if (controller != null && game != null && game.isGameOver() && !game.isMatchOver()) {
+                try {
+                    // Forge ends the old game and starts the next one on this thread: not while the old
+                    // game thread still sends that game's last events (both would walk the game graph).
+                    inputGate.awaitGameEnded(game, room.gameThreadWait());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
                 controller.nextGameDecision(NextGameDecision.CONTINUE);
             }
         });
@@ -259,14 +298,20 @@ final class Seat {
             return;
         }
         actions.submit(() -> {
-            IGameController controller = gui.getGameController();
-            if (controller != null) {
-                if (gui.getGameView() != null && !gui.getGameView().isGameOver()) {
-                    controller.concede();
+            try {
+                concedeWhenGameWaits();
+                IGameController controller = gui.getGameController();
+                GameView game = gui.getGameView();
+                if (controller != null) {
+                    if (game != null) {
+                        inputGate.awaitGameEnded(game, room.gameThreadWait()); // as in nextGame
+                    }
+                    controller.nextGameDecision(NextGameDecision.QUIT);
                 }
-                controller.nextGameDecision(NextGameDecision.QUIT);
+                room.cancelOpenRequests();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
-            room.cancelOpenRequests();
         });
     }
 
