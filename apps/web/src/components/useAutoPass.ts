@@ -8,15 +8,16 @@ export const AUTO_PASS_DELAY_MS = 1000;
 
 /**
  * Presses OK for you when you cannot do anything. Forge decides when that is: buttons.autoPass (something is on
- * the stack and you cannot respond) and buttons.autoEndMain (your main phase, nothing left to play). The main
- * phase ends only after you clicked a card in it, so a turn never runs through before you saw your draw.
+ * the stack and you cannot respond) and buttons.autoEndMain (your main phase, nothing left to play). So that a
+ * turn never runs through before you saw your draw, main phase 1 ends only after you clicked a card in it, and
+ * main phase 2 only after you did anything since the upkeep of that turn (e.g. ended main phase 1 yourself).
  * Each prompt gets its own wait; new buttons or anything you do end it.
- * phaseKey: changes with every turn and phase.
  */
 export function useAutoPass(
   settings: AutoSettings,
   buttons: ButtonsState | null,
-  phaseKey: string,
+  turn: number,
+  phase: string | null,
   onAction: (action: ClientAction) => void,
 ) {
   const send = useRef(onAction);
@@ -26,16 +27,18 @@ export function useAutoPass(
   // just passed, and passing it again would undo the undo.
   const paused = useRef(false);
   const playedIn = useRef<string | null>(null);
+  const actedInTurn = useRef<number | null>(null);
+  const phaseKey = `${turn}:${phase}`;
   const { autoPass, autoEndMain } = settings;
 
   useEffect(() => {
     if (paused.current || buttons === null || !buttons.okEnabled) return;
-    const due =
-      (autoPass && buttons.autoPass) || (autoEndMain && buttons.autoEndMain && playedIn.current === phaseKey);
+    const sawDraw = playedIn.current === phaseKey || (phase === "MAIN2" && actedInTurn.current === turn);
+    const due = (autoPass && buttons.autoPass) || (autoEndMain && buttons.autoEndMain && sawDraw);
     if (!due) return;
     timer.current = setTimeout(() => send.current({ kind: "ok" }), AUTO_PASS_DELAY_MS);
     return () => clearTimeout(timer.current);
-  }, [autoPass, autoEndMain, buttons, phaseKey]);
+  }, [autoPass, autoEndMain, buttons, turn, phase, phaseKey]);
 
   return {
     /** Call for every action of the player: a pass still waiting must not hit the prompt that follows it. */
@@ -43,6 +46,8 @@ export function useAutoPass(
       clearTimeout(timer.current);
       paused.current = action.kind === "cancel" || action.kind === "undo";
       if (action.kind === "selectCard") playedIn.current = phaseKey;
+      // The stops are also sent when the table opens, without the player doing anything.
+      if (action.kind !== "setPhaseStops" && phase !== "UPKEEP") actedInTurn.current = turn;
     },
   };
 }

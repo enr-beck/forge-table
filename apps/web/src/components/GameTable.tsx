@@ -62,7 +62,7 @@ export function GameTable({
   const pendingTarget = useRef<PendingTarget | null>(null);
   // Everything the player does goes through here: the next action ends the wait for a dropped target,
   // otherwise the next spell would take it (the dropped one may not have had a target at all).
-  const autoPass = useAutoPass(auto, buttons, `${game.turn}:${game.phase}`, (action) => act(action));
+  const autoPass = useAutoPass(auto, buttons, game.turn, game.phase, (action) => act(action));
   const act = (action: ClientAction) => {
     pendingTarget.current = null;
     autoPass.noteAction(action);

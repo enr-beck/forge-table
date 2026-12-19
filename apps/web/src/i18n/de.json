@@ -147,7 +147,7 @@
   "settings.groupPlay": "Spiel",
   "settings.groupDisplay": "Anzeige",
   "settings.autoEndMain": "Hauptphase beenden, wenn ich nichts mehr spielen kann",
-  "settings.autoEndMainHint": "Hast du in deiner Hauptphase eine Karte angeklickt, ist der Stapel leer und findet Forge nichts mehr, was du spielen oder aktivieren könntest, endet die Phase nach einer Sekunde. Nach Angreifern wirst du trotzdem gefragt. Jede Aktion von dir hält das an, nach Undo wird auf dich gewartet. Der Gegner kann am Tempo erkennen, dass du nichts mehr hast.",
+  "settings.autoEndMainHint": "Ist der Stapel leer und findet Forge nichts mehr, was du spielen oder aktivieren könntest, endet deine Hauptphase nach einer Sekunde, auch wenn dort ein Stopp gesetzt ist. Hauptphase 1 endet erst, wenn du darin eine Karte angeklickt hast, Hauptphase 2, sobald du in diesem Zug schon etwas getan hast. Nach Angreifern wirst du trotzdem gefragt. Jede Aktion von dir hält das an, nach Undo wird auf dich gewartet. Der Gegner kann am Tempo erkennen, dass du nichts mehr hast.",
   "settings.handZoom": "Handkarten vergrößern",
   "settings.handZoomValue": "+{percent} %",
   "settings.handZoomHint": "So viel größer wird eine Karte in deiner Hand, wenn du mit der Maus darauf zeigst. 0 %: Sie wird nur angehoben.",

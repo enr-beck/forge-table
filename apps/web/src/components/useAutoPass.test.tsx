@@ -116,13 +116,39 @@ describe("end the main phase when nothing is left to play", () => {
     expect(onAction).toHaveBeenLastCalledWith(ok);
   });
 
-  it("a card played in main phase 1 does not end main phase 2", () => {
-    const { onAction, show, setPhase } = setup({ autoEndMain: true });
+  it("main phase 2 ends without a card click once you ended main phase 1 yourself", () => {
+    const { onAction, show, setPhase } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    onAction.mockClear();
+    setPhase("MAIN2");
+    show(nothingToPlay);
+    wait(AUTO_PASS_DELAY_MS - 1);
+    expect(onAction).not.toHaveBeenCalled();
+    wait(1);
+    expect(onAction).toHaveBeenCalledExactlyOnceWith(ok);
+  });
+
+  it("main phase 2 stays open while you can still play something", () => {
+    const { onAction, show, setPhase } = setup();
     clickCard();
+    setPhase("MAIN2");
+    show({ ...canRespond });
+    wait(AUTO_PASS_DELAY_MS * 2);
+    expect(onAction).not.toHaveBeenCalledWith(ok);
+  });
+
+  it.each(["nothing", "only something in the upkeep"])("main phase 2 waits for you if you did %s this turn", (did) => {
+    const { onAction, show, setPhase } = setup();
+    if (did !== "nothing") {
+      setPhase("UPKEEP");
+      show({ ...canRespond });
+      fireEvent.click(screen.getByRole("button", { name: "OK" }));
+      onAction.mockClear();
+    }
     setPhase("MAIN2");
     show(nothingToPlay);
     wait(AUTO_PASS_DELAY_MS * 2);
-    expect(onAction).not.toHaveBeenCalledWith(ok);
+    expect(onAction).not.toHaveBeenCalled();
   });
 
   it("after Undo it waits for you", () => {
