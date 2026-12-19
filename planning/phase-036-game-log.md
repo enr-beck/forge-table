@@ -26,7 +26,7 @@ Out of scope: choosing the log's detail level in the client, saving or exporting
 
 ## Status log
 - 2026-12-19: Phase created on the owner's request (backlog "Game log").
-- 2026-12-19: Gateway `GameLogFeed` + `gameLog` message, web panel `GameLogPanel` (button in the header, open state in localStorage). `GameLogTest` (scenario `game-log`: Lightning Bolt against a face-down Grizzly Bears, injected log lines about a hidden hand card, reconnect) green; `check.sh full` green in the cloud workspace (200 Java tests in 54 classes, 356 web/protocol tests). Browser check vs AI up to turn 5: the log reads well, turns as gold separators. Forge's undo (`GameLog.truncateTo`) sends a reset (not covered by a test of its own); `ScenarioStackTest#undoAManaAbility` still green.
+- 2026-12-19: Gateway `GameLogFeed` + `gameLog` message, web panel `GameLogPanel` (button in the header, open state in localStorage). `HiddenInfoTest#theLogShowsWhatHappenedAndNothingHidden` (scenario `game-log`: Lightning Bolt against a face-down Grizzly Bears, injected log lines about a hidden hand card, reconnect) green; `check.sh full` green in the cloud workspace (200 Java tests in 54 classes, 356 web/protocol tests). Browser check vs AI up to turn 5: the log reads well, turns as gold separators. Forge's undo (`GameLog.truncateTo`) sends a reset (not covered by a test of its own); `ScenarioStackTest#undoAManaAbility` still green.
 
 ## Open items
 - README screenshots: the table images (`combat`, `stack-and-preview`, `text-cards`) now miss the *Game log* button in the header, and `apps/web/src` changed a lot since `a539b65` anyway. Renewing needs card images from Scryfall, which the cloud workspace cannot reach: renew on the owner's machine with `browser-check --images`.
