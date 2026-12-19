@@ -20,13 +20,16 @@ class AutoPayTest {
 
     private static final String DECK = "26 Mountain\n34 Mogg War Marshal\n";
 
+    /** Only lands: the AI never attacks, so the bot cannot lose before it is asked for echo, whatever the shuffle. */
+    private static final String HARMLESS_AI_DECK = "60 Forest\n";
+
     @Test
     void onlyTheOwnSpellIsMarkedForAutoPay() throws Exception {
         GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
         int port = server.start("127.0.0.1", 0);
         TestClient bot = TestClient.connect(port);
         try {
-            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
+            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", HARMLESS_AI_DECK);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", DECK);
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
