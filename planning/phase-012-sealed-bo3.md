@@ -31,6 +31,7 @@ Out of scope: prerelease packs, cubes, multi-set blocks, Swiss pairing or rounds
 - 2026-12-19: Phase created (owner chose "Sealed and best-of-three" from the proposed packages).
 - 2026-12-19: Gateway done. `DraftPodTest` 10/10 (sealed lobby, hidden pools, same seed = same pool, standings order), `BestOfThreeTest` 2/2 (two games against the AI with *Next game*, sideboard swap, match result in the standings, fresh deck in the next match; leaving the room quits the match), full gateway suite green locally. Forge's `HostedMatch` handled the next game and the sideboard question through `ProtocolGuiGame` without changes.
 - 2026-12-19: Web done; Vitest 200/200. Browser check (temporary Playwright script, not committed): sealed lobby, deck building, game 1 conceded → score and *Next game*, sideboard dialog, game 2 → match lost, standings in the deck builder. Changed after the check: score reads "Alex: 0 · AI 1: 1" (names ending in a digit made "AI 1 1" ambiguous); 10 of each basic land in the sideboard, otherwise nobody could change colours between games.
+- 2026-12-19: CI green on `claude/project-thread-xij2ip` (run 50424881213): gateway (~90 s), AI vs AI, web, Playwright smoke test. PR against `main` opened, not merged.
 
 ## Open items
 - (none yet)
