@@ -10,7 +10,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const buttons: ButtonsState = { okLabel: "Attack", cancelLabel: "No attack", okEnabled: true, cancelEnabled: false, focusOk: true, autoPay: false };
+const buttons: ButtonsState = { okLabel: "Attack", cancelLabel: "No attack", okEnabled: true, cancelEnabled: false, focusOk: true, autoPay: false, autoPass: false };
 
 function setup(b: ButtonsState | null = buttons) {
   const onAction = vi.fn<(a: ClientAction) => void>();

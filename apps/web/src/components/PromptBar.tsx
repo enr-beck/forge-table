@@ -17,6 +17,7 @@ export function PromptBar({
   onAction,
   onConcede,
   autoPay = null,
+  autoPass = null,
 }: {
   prompt: PromptState | null;
   buttons: ButtonsState | null;
@@ -24,6 +25,8 @@ export function PromptBar({
   onConcede: () => void;
   /** The "auto mana usage" setting; null = no switch. */
   autoPay?: { readonly on: boolean; readonly onChange: (on: boolean) => void } | null;
+  /** The "auto-pass when I can't respond" setting; null = no switch. */
+  autoPass?: { readonly on: boolean; readonly onChange: (on: boolean) => void } | null;
 }) {
   const t = useT();
   const okRef = useRef<HTMLButtonElement>(null);
@@ -77,6 +80,12 @@ export function PromptBar({
         <label className="setting" title={t("settings.autoPayHint")}>
           <input type="checkbox" checked={autoPay.on} onChange={(e) => autoPay.onChange(e.target.checked)} />
           <span>{t("settings.autoPay")}</span>
+        </label>
+      )}
+      {autoPass && (
+        <label className="setting" title={t("settings.autoPassHint")}>
+          <input type="checkbox" checked={autoPass.on} onChange={(e) => autoPass.onChange(e.target.checked)} />
+          <span>{t("settings.autoPass")}</span>
         </label>
       )}
       <div className="prompt-bar__extra">

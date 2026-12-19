@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.gamemodes.match.Selection;
+import forge.gamemodes.match.input.InputPassPriority;
 import forge.gamemodes.match.input.PaymentInfo;
 import forge.gamemodes.net.IRemote;
 import forge.gamemodes.net.ProtocolGuiGame;
@@ -102,7 +103,7 @@ public final class JsonGuiRemote implements IRemote {
             case updateButtons ->
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
                     out.send(new ServerMessage.Buttons((String) a[1], (String) a[2],
-                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5], isOwnManaCost()));
+                            (Boolean) a[3], (Boolean) a[4], (Boolean) a[5], isOwnManaCost(), nothingToRespond()));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
                     out.send(projector.selection((Selection) a[0]));
@@ -120,6 +121,19 @@ public final class JsonGuiRemote implements IRemote {
     private boolean isOwnManaCost() {
         return gui.getGameController() instanceof PlayerControllerHuman controller
                 && PaymentInfo.isOwnManaCost(controller.getInputQueue().getInput());
+    }
+
+    /**
+     * Whether Forge asks for priority with something on the stack although this player cannot do anything.
+     * The answer is Forge's own (hasAvailableActions, from the same scan as the playable-card highlights, made
+     * just before each priority prompt). Forge's matching setting YIELD_AUTO_PASS_NO_ACTIONS is not used: it
+     * also passes with an empty stack and would skip the player's main phases.
+     */
+    private boolean nothingToRespond() {
+        return gui.getGameController() instanceof PlayerControllerHuman controller
+                && controller.getInputQueue().getInput() instanceof InputPassPriority
+                && !controller.getGame().getStack().isEmpty()
+                && !controller.getPlayer().getView().hasAvailableActions();
     }
 
     @Override
