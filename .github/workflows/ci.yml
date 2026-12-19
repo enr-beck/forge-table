@@ -5,8 +5,15 @@ on:
     branches: [main, "phase-*", "claude/**"]
     # Docs-only commits start no run (ci-watch then finds none: exit 2).
     paths-ignore: ["**.md", "planning/**"]
-  # No pull_request trigger: every PR here comes from one of the branches above, whose push run
-  # already shows on the PR; with both, each push to a PR branch ran twice.
+  # Only for PRs from forks, see the "if" of each job: a PR from a branch of this repository already
+  # shows that branch's push run, and with both, each push to it would run everything twice.
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**.md", "planning/**"]
+
+# Fork PRs run other people's code: read access only.
+permissions:
+  contents: read
 
 # A newer push to the same branch cancels the older, still running run.
 # On main every commit keeps its own run, so each one stays verified.
@@ -21,6 +28,7 @@ env:
 
 jobs:
   gateway:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -57,6 +65,7 @@ jobs:
         run: mvn -q -B compile exec:exec@sim 2>&1 | tail -40; exit ${PIPESTATUS[0]}
 
   web:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -74,6 +83,7 @@ jobs:
 
   # Playwright smoke test: two browsers play against each other through the real gateway (phase 005).
   e2e:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

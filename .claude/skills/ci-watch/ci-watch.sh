@@ -7,9 +7,10 @@ repo="enr-beck/forge-table"
 sha="$(git rev-parse HEAD)"
 max="${1:-900}"
 
+# Only push runs: a PR from a branch of this repository also gets a pull_request run with all jobs skipped.
 run=""
 for _ in $(seq 1 30); do
-    run="$(gh run list -R "$repo" --commit "$sha" --limit 1 --json databaseId -q '.[0].databaseId' 2>/dev/null)"
+    run="$(gh run list -R "$repo" --commit "$sha" --event push --limit 1 --json databaseId -q '.[0].databaseId' 2>/dev/null)"
     [ -n "$run" ] && break
     sleep 5
 done

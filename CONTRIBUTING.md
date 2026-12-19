@@ -14,7 +14,7 @@ First check [Troubleshooting](docs/hosting.md#troubleshooting). Then open an [is
 
 **Wrong card behaviour?** All rules and cards come from [Forge](https://github.com/Card-Forge/forge). If the same thing goes wrong in Forge itself, please report it there. If it works in Forge but not here, it is our bug.
 
-**Security problem**, for example a way to see an opponent's hidden cards? Please don't post the details publicly. Open an issue that only asks for a private contact.
+**Security problem**, for example a way to see an opponent's hidden cards? Please don't open a public issue. [Report it privately](https://github.com/enr-beck/forge-table/security/advisories/new) instead.
 
 ## Suggest a feature
 
@@ -51,7 +51,7 @@ Add user-visible changes, new settings and protocol versions to `CHANGELOG.md` u
 
 ### Checks
 
-Run these before you open a pull request. CI does not start by itself for pull requests from forks.
+Run these before you open a pull request. CI runs them again on the pull request; for your first one, a maintainer has to start it.
 
 ```bash
 # Web client and protocol (fix formatting with: npm run format)
