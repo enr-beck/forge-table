@@ -59,6 +59,37 @@ class HiddenInfoTest {
     }
 
     /**
+     * Phase 025: visible cards carry their keywords with Forge's explanation (the bot's red-aggro has haste
+     * creatures, Forge's green-stompy trample); hidden ones carry none (assertFilteredFor checks that on every state).
+     */
+    @Test
+    void visibleCardsExplainTheirKeywords() throws Exception {
+        GameHarness.Transcript t = GameHarness.playVsAi();
+        List<String> seen = new ArrayList<>();
+        for (JsonNode message : t.ofType("state")) {
+            collectKeywords(message.path("state"), seen);
+        }
+        assertFalse(seen.isEmpty(), "no visible card had a keyword");
+        for (String entry : seen) {
+            assertFalse(entry.startsWith("|"), "keyword without title: " + entry);
+        }
+        assertTrue(seen.stream().anyMatch(e -> e.matches("[^|]+\\|.+")), "no keyword with an explanation: " + seen);
+    }
+
+    private static void collectKeywords(JsonNode node, List<String> out) {
+        if (node.isObject()) {
+            if (node.has("hidden") && !node.path("hidden").asBoolean()) {
+                for (JsonNode k : node.path("keywords")) {
+                    out.add(k.path("title").asText() + "|" + k.path("reminder").asText());
+                }
+            }
+            node.elements().forEachRemaining(n -> collectKeywords(n, out));
+        } else if (node.isArray()) {
+            node.forEach(n -> collectKeywords(n, out));
+        }
+    }
+
+    /**
      * Phase 011: your own deck colours are there from the start; the opponent's only once one of their
      * cards was visible to you (Bot: red-aggro, AI: green-stompy).
      */
@@ -207,7 +238,7 @@ class HiddenInfoTest {
     }
 
     /**
-     * Phase 023: a scry asks only about the cards the player looks at; no id of another library card, and nothing
+     * Phase 026: a scry asks only about the cards the player looks at; no id of another library card, and nothing
      * about the question reaches the opponent, before and after the answer.
      */
     @Test
@@ -385,6 +416,7 @@ class HiddenInfoTest {
                     assertTrue(node.path(field).isNull(), "hidden card exposes " + field + ": " + node);
                 }
                 assertTrue(node.path("counters").isEmpty(), "hidden card exposes counters: " + node);
+                assertTrue(node.path("keywords").isEmpty(), "hidden card exposes keywords: " + node);
             }
             Iterator<JsonNode> it = node.elements();
             it.forEachRemaining(HiddenInfoTest::assertHiddenCardsHaveNoDetails);

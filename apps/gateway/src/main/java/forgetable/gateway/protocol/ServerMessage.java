@@ -34,6 +34,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.CardSearch.class, name = "cardSearch"),
     @JsonSubTypes.Type(value = ServerMessage.DeckFormats.class, name = "deckFormats"),
     @JsonSubTypes.Type(value = ServerMessage.DeckCheck.class, name = "deckCheck"),
+    @JsonSubTypes.Type(value = ServerMessage.DeckLegality.class, name = "deckLegality"),
 })
 public sealed interface ServerMessage {
 
@@ -176,4 +177,12 @@ public sealed interface ServerMessage {
             List<String> unknownCards,
             List<String> problems)
             implements ServerMessage {}
+
+    // ------------------------------------------------------------------ deck list format filter (phase 024)
+
+    /** formats = names from DeckFormats in which Forge finds no problem with the deck, in Forge's order. */
+    record LegalFormats(String id, List<String> formats) {}
+
+    /** Answer to CheckDeckFormats, one entry per deck in the order asked. */
+    record DeckLegality(List<LegalFormats> decks) implements ServerMessage {}
 }

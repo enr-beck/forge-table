@@ -1497,12 +1497,17 @@ button.mana-symbol {
   color: var(--color-text-muted);
 }
 /* Large preview on hover (CardImages.tsx) */
+.card-preview,
+.card-preview-keywords {
+  --preview-width: min(20rem, 40vw);
+  --preview-gap: 1rem;
+}
 .card-preview {
   position: fixed;
   z-index: 60;
   top: 50%;
   transform: translateY(-50%);
-  width: min(20rem, 40vw);
+  width: var(--preview-width);
   aspect-ratio: 63 / 88;
   pointer-events: none;
   border-radius: 0.9rem;
@@ -1511,10 +1516,55 @@ button.mana-symbol {
   background: var(--color-card-image-bg);
 }
 .card-preview--right {
-  right: 1rem;
+  right: var(--preview-gap);
 }
 .card-preview--left {
-  left: 1rem;
+  left: var(--preview-gap);
+}
+/* Keywords beside the preview, towards the middle of the screen, top edge level with the preview (phase 025) */
+.card-preview-keywords {
+  position: fixed;
+  z-index: 60;
+  top: max(var(--preview-gap), calc(50% - var(--preview-width) * 44 / 63));
+  width: min(18rem, calc(100vw - var(--preview-width) - 3 * var(--preview-gap)));
+  max-height: calc(100vh - 2 * var(--preview-gap));
+  overflow: hidden;
+  pointer-events: none;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 6px 24px var(--color-backdrop);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.card-preview-keywords--right {
+  right: calc(var(--preview-width) + 2 * var(--preview-gap));
+}
+.card-preview-keywords--left {
+  left: calc(var(--preview-width) + 2 * var(--preview-gap));
+}
+.card-preview-keywords__heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.card-preview-keywords__list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.card-preview-keywords__title {
+  font-weight: 600;
+}
+.card-preview-keywords__reminder {
+  margin: 0.1rem 0 0;
+  color: var(--color-text-muted);
 }
 .card-preview__image {
   position: absolute;
@@ -1727,6 +1777,20 @@ button.mana-symbol {
   border-radius: 0.35rem;
   padding: 0.35rem 0.6rem;
   cursor: pointer;
+}
+/* Long choice lists (ChooseDialog with search): only the list scrolls, the rest of the modal stays in place. */
+.choose-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-right: 0.2rem;
+}
+/* Full height from the start, so the title and the search field do not jump while the list gets shorter. */
+.modal:has(.choose-scroll) {
+  height: 86vh;
 }
 .option--selected {
   border-color: var(--color-accent);
@@ -2161,6 +2225,40 @@ button.mana-symbol {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+}
+.decks__filter {
+  margin-bottom: 0.6rem;
+}
+.decks__filter select {
+  width: auto;
+  min-width: 12rem;
+}
+.deck-chips {
+  list-style: none;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.deck-chip {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+.deck-chip--target {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.deck-chip--target-illegal {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+  text-decoration: line-through;
 }
 .decks__item-actions {
   display: flex;

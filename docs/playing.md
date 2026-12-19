@@ -46,6 +46,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 - Forge's yes/no questions (keep the hand, pay 2 life for an untapped land …) appear in the middle of the table.
 - **Scry:** a dialog shows the cards you look at (only you see them). Leave each one on top of the library or put it on the bottom, and change the order with ▲ and ▼. The card marked *drawn first* is your next draw.
 - Other questions (choices, numbers, ordering, damage split) open as dialogs. With trample, each blocker needs lethal damage before the player can get any; otherwise the dialog stays open and names the creature. For combat damage the dialog shows what is lethal for each creature and starts with Forge's automatic split: lethal damage in order, the rest to the last target. You can change it.
+- A dialog with a long list (15 options or more, e.g. "choose a land card name") has a search field: type part of the name, names that start with it come first. Only the first 100 matches are listed; type more to find the rest. A choice stays selected when the search hides it.
 - **Tip** (box at the bottom right): not sure what to play? Forge's AI shows what it would do now in your place: the card glows yellow and a short text says what to do with it, or to play nothing. Nothing is played for you. It works in your own main phases while the stack is empty, also against friends, and disappears as soon as anything changes. In main phase 1 the AI often waits: ask again in main phase 2. It gives no advice on targets, attacks or blocks. Your opponent gets a short notice that you took a tip, but not which one.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* (header) asks first.
 - After the game, *New game* leaves the room and returns to the start page.
@@ -68,6 +69,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 - Cards show their real image (from Scryfall, fetched and cached by the gateway); until an image has loaded, or when there is none, the card is shown as text. Hidden and face-down cards show forge-table's own card back.
 - Hover over a card (or focus it with the keyboard) to see it large; cards without an action of their own (e.g. in a dialog) also open the preview on click.
+- At the table, the preview lists the card's keywords beside it, each with Forge's short explanation in English, including keywords it gained during the game (e.g. trample from an aura).
 - **Card images** in the settings switches images off and back on; the browser remembers the choice. The gateway can switch them off for everybody with `FT_IMAGES_ENABLED=false`.
 
 ### Backgrounds
@@ -79,6 +81,8 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 ## My decks and the deck editor
 
 **Manage decks** on the start page lists the decks saved in this browser. **New deck** starts an empty one, **Import text list** saves a pasted list, **Copy a sample deck…** starts from one of the sample decks. Each deck can be edited, duplicated, copied as text (to move it to another browser or send it to a friend) and deleted. Decks are stored only in this browser; clearing the site data deletes them.
+
+Each deck shows the formats Forge finds it legal in, with the same checks as the editor (deck size, copies, sideboard, banned cards and the format's sets). The format set in the editor is highlighted, or struck through if the deck is not legal there. **Format** above the list shows only the decks legal in one format. Both need a connection to the server.
 
 The editor saves every change at once:
 

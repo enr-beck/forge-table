@@ -68,7 +68,7 @@ function rowOf(card: CardState): keyof BattlefieldRows {
 /** Cards with the same key look the same and share a pile; null = always on its own. */
 function pileKey(card: CardState): string | null {
   if (card.name === null || card.faceDown) return null;
-  const { name, typeLine, text, power, toughness, loyalty, tapped, sick, token, damage, counters } = card;
+  const { name, typeLine, text, power, toughness, loyalty, tapped, sick, token, damage, counters, keywords } = card;
   return JSON.stringify([
     name,
     typeLine,
@@ -81,6 +81,7 @@ function pileKey(card: CardState): string | null {
     token,
     damage,
     Object.entries(counters).sort(),
+    keywords,
   ]);
 }
 

@@ -11,6 +11,9 @@ import forge.game.card.CardView.CardStateView;
 import forge.game.card.CounterEnumType;
 import forge.game.card.CounterType;
 import forge.game.combat.CombatView;
+import forge.game.keyword.Keyword;
+import forge.game.keyword.KeywordCollectionView;
+import forge.game.keyword.KeywordView;
 import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbilityView;
 import forge.game.spellability.StackItemView;
@@ -26,14 +29,17 @@ import forgetable.gateway.protocol.ChoiceOption;
 import forgetable.gateway.protocol.CombatState;
 import forgetable.gateway.protocol.EntityRef;
 import forgetable.gateway.protocol.GameState;
+import forgetable.gateway.protocol.KeywordState;
 import forgetable.gateway.protocol.PlayerState;
 import forgetable.gateway.protocol.ServerMessage;
 import forgetable.gateway.protocol.StackItemState;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -209,7 +215,8 @@ public final class ViewProjector {
                     false,
                     0,
                     null,
-                    Map.of());
+                    Map.of(),
+                    List.of());
         }
         noteColors(c);
         CardStateView s = c.getCurrentState();
@@ -237,7 +244,27 @@ public final class ViewProjector {
                 c.isToken(),
                 c.getDamage(),
                 c.getAttachedTo() == null ? null : c.getAttachedTo().getId(),
-                counters(c.getCounters()));
+                counters(c.getCounters()),
+                keywords(s.getKeywords()));
+    }
+
+    /**
+     * The keywords of the shown face as Forge titles and explains them, in Forge's order. Skips keywords without
+     * a title (Forge's internal UNDEFINED ones) and lists the same title and text once (phase 025).
+     */
+    static List<KeywordState> keywords(KeywordCollectionView keywords) {
+        // LinkedHashSet: a set that keeps the order in which entries were added.
+        Set<KeywordState> out = new LinkedHashSet<>();
+        if (keywords != null) {
+            for (KeywordView k : keywords) {
+                String title = k.title();
+                if (k.keyword() != Keyword.UNDEFINED && title != null && !title.isBlank()) {
+                    String reminder = k.reminderText();
+                    out.add(new KeywordState(title.strip(), reminder == null ? "" : reminder.strip()));
+                }
+            }
+        }
+        return List.copyOf(out);
     }
 
     /**

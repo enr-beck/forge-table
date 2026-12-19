@@ -7,6 +7,8 @@ import forgetable.gateway.deck.DeckFormats;
 import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ServerMessage;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * One browser connection. It may be attached to a seat of a room (after createRoom, joinRoom or
@@ -209,6 +211,12 @@ public final class Session {
             send(new ServerMessage.DeckFormats(DeckFormats.names()));
         } else if (message instanceof ClientMessage.CheckDeck m) {
             send(DeckCheck.check(m.checkId(), m.deck(), m.format()));
+        } else if (message instanceof ClientMessage.CheckDeckFormats m) {
+            List<ServerMessage.LegalFormats> results = new ArrayList<>();
+            for (ClientMessage.DeckToCheck d : m.decks() == null ? List.<ClientMessage.DeckToCheck>of() : m.decks()) {
+                results.add(new ServerMessage.LegalFormats(d.id(), DeckCheck.legalFormats(d.deck())));
+            }
+            send(new ServerMessage.DeckLegality(results));
         } else {
             return false;
         }

@@ -214,13 +214,15 @@ export interface ClientState {
   readonly deckEditor: DeckEditorState;
 }
 
-/** Last answers to getDeckFormats, searchCards and checkDeck. */
+/** Last answers to getDeckFormats, searchCards, checkDeck and checkDeckFormats. */
 export interface DeckEditorState {
   readonly formats: readonly string[] | null;
   readonly search: Omit<Extract<ServerMessage, { type: "cardSearch" }>, "type"> | null;
   readonly check: Omit<Extract<ServerMessage, { type: "deckCheck" }>, "type"> | null;
   /** Every card seen in a search so far, by lower-case name: mana cost and preview for deck rows. */
   readonly known: Readonly<Record<string, DraftCard>>;
+  /** Formats each saved deck is legal in, by legalityKey (deck id + text fingerprint); kept until reload. */
+  readonly legality: Readonly<Record<string, readonly string[]>>;
 }
 
 export type ClientEvent =
@@ -272,7 +274,7 @@ export const initialState: ClientState = {
   draft: null,
   draftEntering: false,
   replay: null,
-  deckEditor: { formats: null, search: null, check: null, known: {} },
+  deckEditor: { formats: null, search: null, check: null, known: {}, legality: {} },
 };
 
 /** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
@@ -531,6 +533,11 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     case "deckCheck": {
       const { type: _type, ...check } = message;
       return { ...state, deckEditor: { ...state.deckEditor, check } };
+    }
+    case "deckLegality": {
+      const legality = { ...state.deckEditor.legality };
+      for (const d of message.decks) legality[d.id] = d.formats;
+      return { ...state, deckEditor: { ...state.deckEditor, legality } };
     }
   }
 }

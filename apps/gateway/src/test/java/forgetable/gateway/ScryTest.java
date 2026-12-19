@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * Phase 023: scry. The question lists only the looked-at cards; each one goes to the top or the bottom of the
+ * Phase 026: scry. The question lists only the looked-at cards; each one goes to the top or the bottom of the
  * library. Every test plays a real spell to the end and compares the next draw and Forge's own library.
  */
 @ExtendWith(TestSeed.class)

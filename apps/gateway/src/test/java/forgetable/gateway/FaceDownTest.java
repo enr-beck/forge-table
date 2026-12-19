@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import forgetable.gateway.server.GatewayServer;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -119,6 +120,8 @@ class FaceDownTest {
             bot.autoPlay = true;
             bot.playCards = true;
         }
+        // Sam keeps its Shocks: with some shuffles it cast them all before Alex had a face-down creature.
+        sam.onlyLands = true;
         sam.holdAtPrompt = text -> faceDownCard(zone) != null && prompt.test(text);
         alex.msg("type", "setReady", "ready", true);
         sam.msg("type", "setReady", "ready", true);
@@ -183,11 +186,45 @@ class FaceDownTest {
         sam.send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + cardId + "}}");
     }
 
+    /**
+     * Sam may learn the name only from a copy that lies face up in a public zone: with some shuffles Alex draws
+     * too few lands and discards one in the cleanup step, which is fine. Every other mention is a leak.
+     */
     private void assertNotNamed(String cardName) {
-        for (JsonNode m : sam.received) {
-            assertFalse(m.toString().contains(cardName), "Sam was told the face-down card: " + m);
+        boolean publicCopy = false; // in the last state Sam got
+        for (JsonNode m : List.copyOf(sam.received)) {
+            if ("state".equals(m.path("type").asText())) {
+                JsonNode state = m.path("state");
+                HiddenInfoTest.assertFilteredFor(state);
+                JsonNode rest = withoutPublicCopies(state, cardName);
+                publicCopy = !rest.equals(state);
+                assertFalse(rest.toString().contains(cardName), "Sam was told the face-down card: " + m);
+            } else if (!publicCopy) {
+                assertFalse(m.toString().contains(cardName), "Sam was told the face-down card: " + m);
+            }
         }
-        sam.ofType("state").forEach(m -> HiddenInfoTest.assertFilteredFor(m.path("state")));
+    }
+
+    /** A copy of the state without the face-up cards of this name in public zones. */
+    private static JsonNode withoutPublicCopies(JsonNode state, String cardName) {
+        JsonNode copy = state.deepCopy();
+        for (JsonNode player : copy.path("players")) {
+            for (String zone : List.of("battlefield", "graveyard", "exile", "command")) {
+                if (!player.path(zone).isArray()) {
+                    continue;
+                }
+                ArrayNode cards = (ArrayNode) player.path(zone);
+                for (int i = cards.size() - 1; i >= 0; i--) {
+                    JsonNode c = cards.get(i);
+                    if (cardName.equals(c.path("name").asText())
+                            && !c.path("faceDown").asBoolean()
+                            && !c.path("hidden").asBoolean()) {
+                        cards.remove(i);
+                    }
+                }
+            }
+        }
+        return copy;
     }
 
     private void assertNoErrors() {

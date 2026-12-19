@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { CardState } from "@forge-table/protocol";
+import type { CardState, KeywordState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { TextCardFace } from "./Card.tsx";
+import { ManaText } from "./ManaCost.tsx";
 
 /**
  * The "Card images" setting and the large card preview, shared by every card on the page.
@@ -105,21 +106,52 @@ function CardPreview({ target, side, enabled }: { target: PreviewTarget; side: "
   const imageReady = url !== null && loadedUrl === url;
   if (url === null && target.card === null) return null;
   return (
-    <div className={`card-preview card-preview--${side}`} role="tooltip" aria-label={t("preview.label")}>
-      {!imageReady && target.card && (
-        <div className="card card-preview__text">
-          <TextCardFace card={target.card} />
-        </div>
-      )}
-      {url !== null && (
-        <img
-          className={`card-preview__image ${imageReady ? "card-preview__image--ready" : ""}`}
-          src={url}
-          alt={target.card?.name ?? ""}
-          onLoad={() => setLoadedUrl(url)}
-          onError={() => setFailedUrl(url)}
-        />
-      )}
-    </div>
+    <>
+      <div className={`card-preview card-preview--${side}`} role="tooltip" aria-label={t("preview.label")}>
+        {!imageReady && target.card && (
+          <div className="card card-preview__text">
+            <TextCardFace card={target.card} />
+          </div>
+        )}
+        {url !== null && (
+          <img
+            className={`card-preview__image ${imageReady ? "card-preview__image--ready" : ""}`}
+            src={url}
+            alt={target.card?.name ?? ""}
+            onLoad={() => setLoadedUrl(url)}
+            onError={() => setFailedUrl(url)}
+          />
+        )}
+      </div>
+      <KeywordList keywords={target.card?.keywords ?? []} side={side} />
+    </>
+  );
+}
+
+/**
+ * The card's keywords beside the preview, on the side towards the middle of the screen (phase 025).
+ * Title and explanation are Forge's (English); only the heading is translated.
+ */
+function KeywordList({ keywords, side }: { keywords: readonly KeywordState[]; side: "left" | "right" }) {
+  const t = useT();
+  if (keywords.length === 0) return null;
+  return (
+    <section className={`card-preview-keywords card-preview-keywords--${side}`} aria-label={t("preview.keywords")}>
+      <h2 className="card-preview-keywords__heading">{t("preview.keywords")}</h2>
+      <dl className="card-preview-keywords__list">
+        {keywords.map((k) => (
+          <div key={k.title + "|" + k.reminder} className="card-preview-keywords__entry">
+            <dt className="card-preview-keywords__title">
+              <ManaText text={k.title} />
+            </dt>
+            {k.reminder !== "" && (
+              <dd className="card-preview-keywords__reminder">
+                <ManaText text={k.reminder} />
+              </dd>
+            )}
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

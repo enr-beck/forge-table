@@ -31,7 +31,7 @@ public sealed interface RequestPayload {
     record Order(String title, String text, int min, int max, List<ChoiceOption> items) implements RequestPayload {}
 
     /**
-     * Put cards back on the top or the bottom of the library (scry, phase 023). cards = only the ones the player
+     * Put cards back on the top or the bottom of the library (scry, phase 026). cards = only the ones the player
      * looks at, in library order; toTop / toBottom = the places Forge allows, at least one.
      */
     record Arrange(String title, String text, List<CardState> cards, boolean toTop, boolean toBottom)
