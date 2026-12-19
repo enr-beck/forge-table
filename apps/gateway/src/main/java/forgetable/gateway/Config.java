@@ -174,6 +174,11 @@ public final class Config {
         return positiveIntEnv("FT_MAX_DRAFTS", 4);
     }
 
+    /** Most draft replays (phase 015) running at the same time; each replays a whole draft with Forge. */
+    public static int maxDraftReplays() {
+        return positiveIntEnv("FT_MAX_DRAFT_REPLAYS", 2);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static String env(String name, String fallback) {

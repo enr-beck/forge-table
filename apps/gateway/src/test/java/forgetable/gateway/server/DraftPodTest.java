@@ -14,6 +14,8 @@ import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.DraftCard;
+import forgetable.gateway.protocol.DraftLog;
+import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftSeatState;
 import forgetable.gateway.protocol.MatchResult;
 import forgetable.gateway.protocol.ProtocolJson;
@@ -104,8 +106,8 @@ class DraftPodTest {
                 300,
                 Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
                 Path.of("no-web-dir"));
-        registry =
-                new RoomRegistry(settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4));
+        registry = new RoomRegistry(
+                settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4, 2));
         return registry;
     }
 
@@ -405,6 +407,57 @@ class DraftPodTest {
         assertEquals("playing", room.phase());
         assertEquals("AI 1", room.seats().get(1).name());
         assertEquals("building", pod.phase().json, "the draft stays for further matches");
+    }
+
+    /** Waits up to 60 s for a message of this type (replays run on a thread of their own). */
+    private static <T extends ServerMessage> T await(FakeBrowser b, Class<T> type) throws InterruptedException {
+        for (int i = 0; i < 600 && b.last(type) == null; i++) {
+            Thread.sleep(100);
+        }
+        return b.last(type);
+    }
+
+    @Test
+    void replayIsRefusedWhileTheDraftRunsAndShowsAllPacksAfterwards() throws InterruptedException {
+        Player[] p = lobby();
+        Player alex = p[0];
+        Player sam = p[1];
+        Player outsider = connect();
+        // Knowing the seed (shown in the lobby) must not show the packs of a draft that has not ended.
+        DraftLog guess = new DraftLog(
+                DraftLog.FORMAT,
+                Config.draftDefaultSet(),
+                "000000000000002A",
+                List.of(
+                        new DraftLogSeat(0, "human", "Alex"),
+                        new DraftLogSeat(1, "human", "Sam"),
+                        new DraftLogSeat(2, "ai", "x"),
+                        new DraftLogSeat(3, "ai", "y")),
+                List.of());
+        outsider.send(new ClientMessage.ReplayDraft(guess));
+        assertEquals("replay_running", outsider.browser.lastErrorCode());
+        alex.send(new ClientMessage.StartDraft());
+        outsider.send(new ClientMessage.ReplayDraft(guess));
+        assertEquals("replay_running", outsider.browser.lastErrorCode());
+        assertTrue(outsider.browser.all(ServerMessage.DraftReplayMessage.class).isEmpty());
+
+        DraftEngine engine = pod(alex).engine();
+        while (!engine.isFinished()) {
+            int step = engine.step();
+            sam.send(new ClientMessage.DraftPickMessage(step, 0));
+            alex.send(new ClientMessage.DraftPickMessage(step, 0));
+        }
+        DraftLog log = sam.browser.last(ServerMessage.DraftLogMessage.class).log();
+        outsider.send(new ClientMessage.ReplayDraft(log));
+        ServerMessage.DraftReplayMessage r = await(outsider.browser, ServerMessage.DraftReplayMessage.class);
+        assertNotNull(r, "no replay within 60 s");
+        assertNull(r.replay().firstDifference());
+        assertEquals(log.picks(), r.replay().picks());
+        assertEquals(engine.step(), r.replay().steps().size(), "one entry per step");
+
+        outsider.send(
+                new ClientMessage.ReplayDraft(new DraftLog(DraftLog.FORMAT, "NOPE", "2A", log.seats(), List.of())));
+        assertEquals("bad_set", outsider.browser.lastErrorCode());
     }
 
     @Test

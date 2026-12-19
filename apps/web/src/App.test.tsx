@@ -99,6 +99,31 @@ function startMatch(socket: FakeSocket) {
 }
 
 describe("App", () => {
+  it("draft replay: opens a pick log file, shows Forge's replay, and closes it", async () => {
+    const { current } = setup();
+    current().open();
+    const input = screen.getByLabelText("Pick-Log-Datei (.json)");
+    const log = fixture("draftLog").log;
+    const file = (text: string) => ({ text: () => Promise.resolve(text) });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file("kein Log")] } });
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("alert").textContent).toContain("kein Pick-Log");
+    expect(current().last("replayDraft")).toBeUndefined();
+
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file(JSON.stringify(log, null, 2))] } });
+      await Promise.resolve();
+    });
+    expect(current().last("replayDraft")).toEqual({ type: "replayDraft", log });
+    expect(screen.getByText("Forge spielt den Draft nach …")).toBeDefined();
+    current().receive(fixture("draftReplay"));
+    expect(screen.getByRole("heading", { name: "Draft-Replay: Foundations (FDN)" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Replay schließen" }));
+    expect(screen.getByLabelText("Pick-Log-Datei (.json)")).toBeDefined();
+  });
+
   it("connects to the default gateway URL and shows the status", () => {
     const { current } = setup();
     // Default: /ws on the page's own host (jsdom serves the page from http://localhost:3000).

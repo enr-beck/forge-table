@@ -191,7 +191,9 @@ public final class Session {
     }
 
     private void dispatchDraft(ClientMessage message) {
-        if (message instanceof ClientMessage.GetDraftSets) {
+        if (message instanceof ClientMessage.ReplayDraft m) {
+            registry.replays().start(m.log(), this::send);
+        } else if (message instanceof ClientMessage.GetDraftSets) {
             send(new ServerMessage.DraftSets(
                     DraftSets.cached(), registry.draftSettings().defaultSet()));
         } else if (message instanceof ClientMessage.CreateDraft m) {

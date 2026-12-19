@@ -35,6 +35,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 012 | [phase-012-sealed-bo3.md](phase-012-sealed-bo3.md) | Sealed pools, best-of-three matches with sideboarding, standings for draft and sealed pods | done |
 | 013 | [phase-013-stabilise.md](phase-013-stabilise.md) | Stabilise for release 0.1.0: lint and format checks, flaky tests, small bugs, release prep | done |
 | 014 | [phase-014-combat-damage.md](phase-014-combat-damage.md) | Combat damage with trample or several blockers: refuse splits the rules do not allow | done |
+| 015 | [phase-015-draft-replay.md](phase-015-draft-replay.md) | Replay a downloaded draft pick log in the browser, pick by pick with packs and pools | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

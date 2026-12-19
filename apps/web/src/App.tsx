@@ -14,6 +14,7 @@ import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
 import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
+import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadPanelSide, savePanelSide, type PanelSide } from "./game/panelSide.ts";
@@ -219,13 +220,28 @@ function Shell({
         onLeave={leaveDraft}
       />
     );
+  } else if (state.replay !== null) {
+    main = (
+      <ReplayScreen
+        log={state.replay.log}
+        replay={state.replay.replay}
+        onClose={() => dispatch({ type: "closeReplay" })}
+      />
+    );
   } else if (state.draftEntering) {
     main = <p className="muted">{t("draft.loading")}</p>;
   } else {
     main = (
       <>
         <p className="muted">{t("app.tagline")}</p>
-        <StartScreen connected={state.connection === "open"} onStart={enter} onDraft={send} />
+        <StartScreen
+          connected={state.connection === "open"}
+          onStart={enter}
+          onDraft={send}
+          onReplay={(log) => {
+            if (gateway.send({ type: "replayDraft", log })) dispatch({ type: "replayRequested", log });
+          }}
+        />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </>
     );
