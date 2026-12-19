@@ -35,6 +35,7 @@ Out of scope: to be settled in *Decisions*.
 - **Where (owner, 2026-12-19):** a searchable group of its own in the start page's deck choice (player and AI); in the deck manager a button copies a precon into "My decks", where the deck editor can change it. No precon section in "My decks" itself.
 - **AI deck (owner, 2026-12-19):** two new sources for the AI's deck: a chosen precon, or a random precon kept secret, drawn from the precons Forge finds legal in a chosen format (no format = all precons).
 - **Protocol shape (owner, 2026-12-19):** the client asks once per connection for the whole list with metadata (~110 KB) and searches it in the browser; the deck text is fetched on demand when a precon is picked.
+- **Formats (owner, 2026-12-19):** the gateway checks every precon once in the background at start-up with the same Forge checks as `DeckCheck.legalFormats` (phase 024) and caches the result; the list carries the legal formats, filter by format as for saved decks.
 - **Protocol:** version 28 (to renumber before merge if main moved on).
 
 ## Work packages
