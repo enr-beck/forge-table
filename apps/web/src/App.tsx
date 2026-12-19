@@ -282,6 +282,8 @@ function Shell({
         <StartScreen
           connected={state.connection === "open"}
           savedDecks={decks}
+          editor={state.deckEditor}
+          onSend={send}
           onManageDecks={() => setDecksOpen(true)}
           onStart={enter}
           onDraft={send}

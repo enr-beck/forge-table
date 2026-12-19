@@ -11,6 +11,7 @@ import type {
   MatchInfo,
   MatchResult,
   PodFormat,
+  Precon,
   RequestPayload,
   Standing,
   RoomPhase,
@@ -225,6 +226,10 @@ export interface DeckEditorState {
   readonly known: Readonly<Record<string, DraftCard>>;
   /** Formats each saved deck is legal in, by legalityKey (deck id + text fingerprint); kept until reload. */
   readonly legality: Readonly<Record<string, readonly string[]>>;
+  /** Forge's preconstructed decks (answer to getPrecons, phase 032); null until asked. */
+  readonly precons: readonly Precon[] | null;
+  /** Text lists of precons fetched so far (getPreconDeck), by precon id; null = the gateway does not know it. */
+  readonly preconTexts: Readonly<Record<string, string | null>>;
 }
 
 export type ClientEvent =
@@ -276,7 +281,7 @@ export const initialState: ClientState = {
   draft: null,
   draftEntering: false,
   replay: null,
-  deckEditor: { formats: null, search: null, check: null, known: {}, legality: {} },
+  deckEditor: { formats: null, search: null, check: null, known: {}, legality: {}, precons: null, preconTexts: {} },
 };
 
 /** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
@@ -541,6 +546,12 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       const legality = { ...state.deckEditor.legality };
       for (const d of message.decks) legality[d.id] = d.formats;
       return { ...state, deckEditor: { ...state.deckEditor, legality } };
+    }
+    case "precons":
+      return { ...state, deckEditor: { ...state.deckEditor, precons: message.decks } };
+    case "preconDeck": {
+      const preconTexts = { ...state.deckEditor.preconTexts, [message.id]: message.deck };
+      return { ...state, deckEditor: { ...state.deckEditor, preconTexts } };
     }
   }
 }

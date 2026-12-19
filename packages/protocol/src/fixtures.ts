@@ -719,6 +719,37 @@ export const serverMessages: readonly ServerMessage[] = [
       { id: "deck-2", formats: [] },
     ],
   },
+  {
+    type: "precons",
+    decks: [
+      {
+        id: "quest:Grave Power",
+        name: "Grave Power",
+        source: "quest",
+        set: "DKA",
+        setName: "Dark Ascension",
+        year: 2012,
+        colors: "UG",
+        formats: ["Modern", "Legacy", "Vintage"],
+        description: "Fill your graveyard with creatures and then reap the rewards on the battlefield.",
+        cards: 60,
+      },
+      {
+        id: "commander:Elven Empire [KHC] [2021]",
+        name: "Elven Empire [KHC] [2021]",
+        source: "commander",
+        set: null,
+        setName: null,
+        year: null,
+        colors: "BG",
+        formats: [],
+        description: null,
+        cards: 100,
+      },
+    ],
+  },
+  { type: "preconDeck", id: "quest:Grave Power", deck: "14 Forest\n10 Island\n3 Armored Skaab" },
+  { type: "preconDeck", id: "quest:Unknown", deck: null },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
@@ -786,4 +817,6 @@ export const clientMessages: readonly ClientMessage[] = [
       { id: "deck-2", deck: "1 Lightnig Bolt" },
     ],
   },
+  { type: "getPrecons" },
+  { type: "getPreconDeck", id: "quest:Grave Power" },
 ];

@@ -1,11 +1,15 @@
 import { useId, useState } from "react";
-import type { AiLevel, ClientMessage, DraftLog } from "@forge-table/protocol";
+import type { AiLevel, ClientMessage, DraftLog, Precon } from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/mono-red.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";
 import { parsePickLog } from "../game/replay.ts";
 import type { SavedDeck } from "../decks/deckStore.ts";
+import { randomPrecon } from "../decks/precons.ts";
+import type { DeckEditorState } from "../game/reducer.ts";
+import { PreconBrowser } from "./decks/PreconBrowser.tsx";
+import { usePrecons } from "./decks/usePrecons.ts";
 
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
@@ -79,8 +83,11 @@ function DeckSelect({
   );
 }
 
-/** Where the AI's deck comes from: the gateway's default, a random sample deck, or the player's text. */
-type AiDeckSource = "default" | "random" | "own";
+/**
+ * Where the AI's deck comes from: the gateway's default, a random sample deck, the player's text, one of Forge's
+ * precons picked by the player, or a random precon legal in a chosen format (phase 032).
+ */
+type AiDeckSource = "default" | "random" | "own" | "precon" | "randomPrecon";
 
 /** What the start page asks for: the room message plus the deck to send once the seat is ours. */
 export interface StartRequest {
@@ -97,6 +104,8 @@ export interface StartRequest {
 export function StartScreen({
   connected,
   savedDecks,
+  editor,
+  onSend,
   onManageDecks,
   onStart,
   onDraft,
@@ -105,6 +114,10 @@ export function StartScreen({
   connected: boolean;
   /** The player's decks saved in this browser (phase 016). */
   savedDecks: readonly SavedDeck[];
+  /** Forge's precons and formats as far as the gateway has sent them (phase 032). */
+  editor: DeckEditorState;
+  /** getPrecons, getDeckFormats and getPreconDeck. */
+  onSend: (message: ClientMessage) => void;
   onManageDecks: () => void;
   onStart: (request: StartRequest) => void;
   /** createDraft / joinDraft (phase 010). */
@@ -125,6 +138,14 @@ export function StartScreen({
   const [aiDeck, setAiDeck] = useState("");
   const [aiLevel, setAiLevel] = useState(storedAiLevel);
   const [code, setCode] = useState("");
+  const { needList, fetchText } = usePrecons(editor, connected, onSend);
+  /** Which deck the precon dialog is choosing; null = closed. */
+  const [browsing, setBrowsing] = useState<"player" | "ai" | null>(null);
+  const [aiPrecon, setAiPrecon] = useState<Precon | null>(null);
+  const [aiPreconFormat, setAiPreconFormat] = useState("");
+  /** A random precon was drawn and its text is on its way: the game starts when it arrives. */
+  const [drawing, setDrawing] = useState(false);
+  const [preconMissing, setPreconMissing] = useState(false);
 
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
@@ -135,11 +156,69 @@ export function StartScreen({
   /** The random deck is drawn per game and not shown: the AI's deck stays a surprise. */
   const chosenAiDeck = (): string | null => {
     if (aiDeckSource === "random") return randomSampleDeck()?.text ?? null;
-    return aiDeckSource === "own" ? aiDeck : null;
+    return aiDeckSource === "own" || aiDeckSource === "precon" ? aiDeck : null;
   };
+
+  const playAi = (deckText: string | null) => {
+    writeStored("local", AI_LEVEL_KEY, aiLevel);
+    start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: deckText, aiLevel }, true);
+  };
+
+  /** A random precon is drawn per game, like the random sample deck; which one stays a surprise. */
+  const playAiWithRandomPrecon = () => {
+    const precon = randomPrecon(editor.precons ?? [], aiPreconFormat);
+    if (precon === null) return;
+    setDrawing(true);
+    fetchText(precon.id, (text) => {
+      setDrawing(false);
+      if (text === null) setPreconMissing(true);
+      else playAi(text);
+    });
+  };
+
+  const pickPrecon = (precon: Precon) => {
+    const target = browsing;
+    setBrowsing(null);
+    setPreconMissing(false);
+    fetchText(precon.id, (text) => {
+      if (text === null) {
+        setPreconMissing(true);
+        return;
+      }
+      if (target === "player") {
+        setDeck(text);
+      } else {
+        setAiPrecon(precon);
+        setAiDeck(text);
+      }
+    });
+  };
+
+  const randomPool =
+    editor.precons === null
+      ? null
+      : aiPreconFormat === ""
+        ? editor.precons.length
+        : editor.precons.filter((p) => p.formats.includes(aiPreconFormat)).length;
+  const aiDeckMissing =
+    (aiDeckSource === "precon" && aiPrecon === null) ||
+    (aiDeckSource === "randomPrecon" && (randomPool === null || randomPool === 0 || drawing));
+
+  const browser =
+    browsing === null ? null : (
+      <PreconBrowser
+        precons={editor.precons}
+        formats={editor.formats}
+        title={t(browsing === "player" ? "precons.titlePlayer" : "precons.titleAi")}
+        action={t(browsing === "player" ? "precons.usePlayer" : "precons.useAi")}
+        onPick={pickPrecon}
+        onClose={() => setBrowsing(null)}
+      />
+    );
 
   return (
     <div className="start">
+      {browser}
       <h2>{t("start.heading")}</h2>
       <div className="start__columns">
         <div className="start__deck">
@@ -153,6 +232,17 @@ export function StartScreen({
             </label>
             <div className="start__deck-pick">
               <DeckSelect deck={deck} saved={savedDecks} onPick={setDeck} />
+              <button
+                type="button"
+                className="button"
+                disabled={!connected}
+                onClick={() => {
+                  needList();
+                  setBrowsing("player");
+                }}
+              >
+                {t("start.precons")}
+              </button>
               <button type="button" className="button" onClick={onManageDecks}>
                 {t("start.manageDecks")}
               </button>
@@ -225,14 +315,63 @@ export function StartScreen({
               <select
                 className="input"
                 value={aiDeckSource}
-                onChange={(e) => setAiDeckSource(e.target.value as AiDeckSource)}
+                onChange={(e) => {
+                  const source = e.target.value as AiDeckSource;
+                  setAiDeckSource(source);
+                  if (source === "precon" || source === "randomPrecon") needList();
+                }}
               >
                 <option value="default">{t("start.aiDeckSource.default")}</option>
                 <option value="random">{t("start.aiDeckSource.random")}</option>
                 <option value="own">{t("start.aiDeckSource.own")}</option>
+                <option value="precon">{t("start.aiDeckSource.precon")}</option>
+                <option value="randomPrecon">{t("start.aiDeckSource.randomPrecon")}</option>
               </select>
             </label>
-            {aiDeckSource === "own" ? (
+            {aiDeckSource === "precon" ? (
+              <div className="field start__ai-precon">
+                <span className="muted">
+                  {aiPrecon === null ? t("start.aiPreconNone") : t("start.aiPrecon", { name: aiPrecon.name })}
+                </span>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={!connected}
+                  onClick={() => {
+                    needList();
+                    setBrowsing("ai");
+                  }}
+                >
+                  {t("start.aiPreconChoose")}
+                </button>
+              </div>
+            ) : aiDeckSource === "randomPrecon" ? (
+              <>
+                <label className="field field--inline">
+                  <span className="field__label">{t("start.aiPreconFormat")}</span>
+                  <select
+                    className="input"
+                    value={aiPreconFormat}
+                    disabled={editor.formats === null}
+                    onChange={(e) => setAiPreconFormat(e.target.value)}
+                  >
+                    <option value="">{t("precons.allFormats")}</option>
+                    {(editor.formats ?? []).map((f) => (
+                      <option key={f} value={f}>
+                        {f}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="muted">
+                  {randomPool === null
+                    ? t("precons.loading")
+                    : randomPool === 0
+                      ? t("start.aiPreconRandomNone", { format: aiPreconFormat })
+                      : t("start.aiPreconRandom", { count: randomPool })}
+                </p>
+              </>
+            ) : aiDeckSource === "own" ? (
               <div className="field start__ai-deck">
                 <label className="field__label" htmlFor={`${id}-ai-deck`}>
                   {t("start.aiDeck")}
@@ -252,14 +391,12 @@ export function StartScreen({
             <button
               type="button"
               className="button button--primary button--large"
-              disabled={!connected}
-              onClick={() => {
-                writeStored("local", AI_LEVEL_KEY, aiLevel);
-                start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: chosenAiDeck(), aiLevel }, true);
-              }}
+              disabled={!connected || aiDeckMissing}
+              onClick={() => (aiDeckSource === "randomPrecon" ? playAiWithRandomPrecon() : playAi(chosenAiDeck()))}
             >
               {t("start.play")}
             </button>
+            {preconMissing && <p className="modal__error">{t("precons.missing")}</p>}
           </section>
           <section className="start__option">
             <h3>{t("start.draft")}</h3>

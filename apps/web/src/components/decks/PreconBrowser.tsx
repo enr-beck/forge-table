@@ -1,0 +1,148 @@
+import { useMemo, useState } from "react";
+import type { Precon } from "@forge-table/protocol";
+import { colorSymbols, searchPrecons, SHOWN_PRECONS } from "../../decks/precons.ts";
+import { useT } from "../../i18n/I18nContext.tsx";
+import { ManaCost } from "../ManaCost.tsx";
+import { LegalFormats } from "./DeckManager.tsx";
+
+/**
+ * Forge's preconstructed decks (phase 032) in a dialog: search in name, set and description, filter by a format
+ * Forge finds the deck legal in, pick one. Each row shows name, set and year, colours and formats; the picked row
+ * also Forge's description and the action button. Everything shown comes from the gateway's list.
+ */
+export function PreconBrowser({
+  precons,
+  formats,
+  title,
+  action,
+  onPick,
+  onClose,
+}: {
+  /** null = the list is still on its way. */
+  precons: readonly Precon[] | null;
+  formats: readonly string[] | null;
+  title: string;
+  /** Label of the button on the picked deck, e.g. "Play this deck". */
+  action: string;
+  onPick: (precon: Precon) => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const [query, setQuery] = useState("");
+  const [format, setFormat] = useState("");
+  const [picked, setPicked] = useState<string | null>(null);
+  const matches = useMemo(() => searchPrecons(precons ?? [], query, format), [precons, query, format]);
+  const shown = matches.slice(0, SHOWN_PRECONS);
+
+  return (
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="precons-title">
+        <h2 id="precons-title" className="modal__title">
+          {title}
+        </h2>
+        <div className="precons__filters">
+          <input
+            className="input"
+            type="search"
+            autoFocus
+            aria-label={t("precons.search")}
+            placeholder={t("precons.searchPlaceholder")}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select
+            className="input"
+            aria-label={t("decks.filter")}
+            value={format}
+            disabled={formats === null}
+            onChange={(e) => setFormat(e.target.value)}
+          >
+            <option value="">{t("precons.allFormats")}</option>
+            {(formats ?? []).map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </select>
+        </div>
+        {precons === null ? (
+          <p className="muted">{t("precons.loading")}</p>
+        ) : (
+          <>
+            <p className="muted small" aria-live="polite">
+              {matches.length > shown.length
+                ? t("precons.countMore", { shown: shown.length, total: matches.length })
+                : t("precons.count", { count: matches.length })}
+            </p>
+            <div className="choose-scroll">
+              <ul className="decks__list">
+                {shown.map((p) => (
+                  <PreconRow
+                    key={p.id}
+                    precon={p}
+                    picked={picked === p.id}
+                    action={action}
+                    onSelect={() => setPicked(picked === p.id ? null : p.id)}
+                    onPick={() => onPick(p)}
+                  />
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
+        <div className="modal__buttons">
+          <button type="button" className="button" onClick={onClose}>
+            {t("precons.close")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PreconRow({
+  precon,
+  picked,
+  action,
+  onSelect,
+  onPick,
+}: {
+  precon: Precon;
+  picked: boolean;
+  action: string;
+  onSelect: () => void;
+  onPick: () => void;
+}) {
+  const t = useT();
+  const set = precon.setName ?? precon.set;
+  const meta = [
+    set === null ? t("precons.noSet") : set,
+    precon.year === null ? null : String(precon.year),
+    t(`precons.source.${precon.source}`),
+    t("precons.cards", { count: precon.cards }),
+  ].filter((part) => part !== null);
+  return (
+    <li className={`decks__item precons__item ${picked ? "precons__item--picked" : ""}`}>
+      <button type="button" className="precons__select" aria-expanded={picked} onClick={onSelect}>
+        <span className="precons__name">
+          <strong>{precon.name}</strong>
+          {precon.colors === "" ? (
+            <span className="muted small">{t("precons.colorless")}</span>
+          ) : (
+            <ManaCost cost={colorSymbols(precon.colors)} />
+          )}
+        </span>
+        <span className="muted small">{meta.join(" · ")}</span>
+      </button>
+      <LegalFormats legal={precon.formats} target={null} />
+      {picked && (
+        <div className="precons__details">
+          {precon.description !== null && <p className="precons__description">{precon.description}</p>}
+          <button type="button" className="button button--primary button--small" onClick={onPick}>
+            {action}
+          </button>
+        </div>
+      )}
+    </li>
+  );
+}

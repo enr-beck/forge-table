@@ -33,6 +33,8 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.GetDeckFormats.class, name = "getDeckFormats"),
     @JsonSubTypes.Type(value = ClientMessage.CheckDeck.class, name = "checkDeck"),
     @JsonSubTypes.Type(value = ClientMessage.CheckDeckFormats.class, name = "checkDeckFormats"),
+    @JsonSubTypes.Type(value = ClientMessage.GetPrecons.class, name = "getPrecons"),
+    @JsonSubTypes.Type(value = ClientMessage.GetPreconDeck.class, name = "getPreconDeck"),
 })
 public sealed interface ClientMessage {
 
@@ -112,4 +114,12 @@ public sealed interface ClientMessage {
 
     /** Asks in which formats each deck is legal. Answered with DeckLegality. */
     record CheckDeckFormats(List<DeckToCheck> decks) implements ClientMessage {}
+
+    // ------------------------------------------------------------------ Forge's preconstructed decks (phase 032)
+
+    /** Asks for the list of Forge's preconstructed decks. Answered with Precons. */
+    record GetPrecons() implements ClientMessage {}
+
+    /** id = a Precon id from Precons. Answered with PreconDeck. */
+    record GetPreconDeck(String id) implements ClientMessage {}
 }

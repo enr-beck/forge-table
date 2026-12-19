@@ -365,5 +365,12 @@
         "deck": "1 Lightnig Bolt"
       }
     ]
+  },
+  {
+    "type": "getPrecons"
+  },
+  {
+    "type": "getPreconDeck",
+    "id": "quest:Grave Power"
   }
 ]
