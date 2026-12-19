@@ -27,4 +27,4 @@ Out of scope: watching AI-vs-AI games in the browser (spectators, backlog), reco
 - 2026-12-19: Phase created on the owner's request. Seed 4242: two simulator runs in separate JVMs gave identical 348-line logs; seed 4243 a different game. `AiVsAiDeterminismTest` green locally (also with `taskset -c 2`).
 
 ## Open items
-- Optional next step: turn interesting seeds into regression tests (seed, decks, expected outcome), or use Forge's game-state files for tests that need one exact situation (not checked yet).
+- None. Seeds as regression tests: phase 031.
