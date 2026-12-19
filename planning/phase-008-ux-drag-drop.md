@@ -65,6 +65,7 @@ Out of scope: touch/mobile (see Decisions), card images, own shortcuts or "smart
 
 ## Open items
 - `SelectionCombatTest.activeBotAttacks` depends on the shuffle: seed 617537993 fails before and after the auto-pay change (the bot never attacks in that game).
+- `AutoPayTest` depends on the shuffle too: with seed 631278847 the bot loses before it has to pay an echo cost and the test ends in a `STALL` (same before and after the AI names).
 - Gateway tests hung once in CI (run 50390860769, PR #2, cancelled after 5 min, no test output): cause unknown; if it happens again, read the `gateway-tests` artifact.
 - *Pass until the stack is empty* (`YieldUpdate.StackYield`) and per-card auto-yield: not built; add only if missed in play.
 - First upkeep of the game can still stop: the stops arrive with the first state, Forge may already sit in that phase.

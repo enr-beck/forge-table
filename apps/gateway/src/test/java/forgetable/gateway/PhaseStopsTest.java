@@ -26,7 +26,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class PhaseStopsTest {
 
     private static final Pattern PRIORITY = Pattern.compile(
-            "Priority: Bot\\s+Turn: (\\d+) \\((\\w+)\\)\\s+Phase: ([^\\n]+)\\s+Stack: Empty");
+            "Priority: Bot\\s+Turn: (\\d+) \\(([^\\n]+)\\)\\s+Phase: ([^\\n]+)\\s+Stack: Empty");
 
     /** One priority prompt with an empty stack: turn number, whose turn, phase text. */
     private record Stop(int turn, String turnOwner, String phase) {

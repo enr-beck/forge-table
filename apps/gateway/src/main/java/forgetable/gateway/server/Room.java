@@ -80,12 +80,7 @@ final class Room {
 
     // ------------------------------------------------------------------ lobby
 
-    /** Fills seat 1 with the AI and its deck (vs AI rooms only). */
-    synchronized void seatAi(Deck aiDeck) {
-        seatAi(aiDeck, "AI");
-    }
-
-    /** Same with a name, e.g. the AI drafter "AI 3" of a draft (phase 010). */
+    /** Fills seat 1 with the AI and its deck (vs AI rooms only). Name: see AiNames; in a draft "AI 3" (phase 010). */
     synchronized void seatAi(Deck aiDeck, String name) {
         Seat ai = seats[1];
         ai.name = name;

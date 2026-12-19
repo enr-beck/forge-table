@@ -117,7 +117,6 @@ function SeatRow({ seat, isMe }: { seat: SeatState; isMe: boolean }) {
       <span className="lobby__seat-name">
         {seat.name}
         {isMe && ` (${t("table.you")})`}
-        {seat.kind === "ai" && ` · ${t("lobby.ai")}`}
       </span>
       <span className="muted">{status}</span>
     </li>
