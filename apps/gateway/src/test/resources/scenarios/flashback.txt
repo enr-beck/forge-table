@@ -1,0 +1,10 @@
+# Flashback from the graveyard: Think Twice in the graveyard, three Islands.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humangraveyard=Think Twice
+humanbattlefield=Island;Island;Island
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

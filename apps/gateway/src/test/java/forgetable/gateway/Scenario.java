@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -17,11 +18,13 @@ import java.util.stream.Collectors;
  * A game that starts from a Forge game-state file (src/test/resources/scenarios/NAME.txt, the format of Forge's
  * puzzles) instead of shuffled decks: the bot is "human" in the file (seat 0), the AI is "ai". The bot does nothing by
  * itself; the test clicks and answers, and waits for what the gateway sends after its last action.
- * On close the transcript goes to target/scenario-NAME.jsonl (one message per line).
+ * On close the transcript goes to target/scenario-NAME-N.jsonl (one message per line, N counts up per JVM).
  */
 final class Scenario implements AutoCloseable {
 
     static final Duration WAIT = Duration.ofSeconds(20);
+    /** Numbers the transcripts: several tests may start from the same file. */
+    private static final AtomicInteger TRANSCRIPTS = new AtomicInteger();
 
     final String name;
     final TestClient bot;
@@ -54,7 +57,7 @@ final class Scenario implements AutoCloseable {
             bot.msg("type", "setReady", "ready", true);
             // The first prompt with priority comes after the state file was applied (Forge's start-game hook).
             bot.await("prompt", m -> m.path("priority").asBoolean(), WAIT);
-            Thread.sleep(200); // its selection and buttons
+            scenario.settle();
             return scenario;
         } catch (Throwable e) {
             scenario.close();
@@ -212,20 +215,21 @@ final class Scenario implements AutoCloseable {
     }
 
     /**
-     * Passes priority while something is on the stack. Returns at the first prompt with priority and an empty
-     * stack, or at the first prompt without priority (a question for the test, e.g. a "may" trigger).
+     * Passes priority while something is on the stack. Returns the first request (a question while something
+     * resolves), the first prompt without priority (e.g. a "may" trigger or "select a card"), or the first prompt with
+     * priority and an empty stack.
      */
     JsonNode passUntilStackEmpty() throws InterruptedException {
         for (int i = 0; i < 10; i++) {
-            JsonNode prompt = await("prompt", m -> true);
-            if (prompt.path("priority").asBoolean()
-                    && !prompt.path("text").asText().contains("Stack: Empty")) {
+            JsonNode next = await(m -> "prompt".equals(m.path("type").asText())
+                    || "request".equals(m.path("type").asText()));
+            if (next.path("priority").asBoolean() && !next.path("text").asText().contains("Stack: Empty")) {
                 await("buttons", m -> m.path("okEnabled").asBoolean());
                 ok();
                 continue;
             }
-            Thread.sleep(200); // the selection and buttons of this prompt
-            return prompt;
+            settle();
+            return next;
         }
         fail("the stack did not empty: " + bot.tail());
         return null;
@@ -233,21 +237,43 @@ final class Scenario implements AutoCloseable {
 
     // ------------------------------------------------------------------ waiting
 
+    /**
+     * Waits until the gateway has sent nothing for 300 ms (at most WAIT): Forge sends the prompt, selection, buttons
+     * and states of one moment in no fixed order, so a test reads the state only once they are all there.
+     */
+    void settle() throws InterruptedException {
+        long until = System.nanoTime() + WAIT.toNanos();
+        int seen = bot.received.size();
+        long quietSince = System.nanoTime();
+        while (System.nanoTime() - quietSince < 300_000_000L && System.nanoTime() < until) {
+            Thread.sleep(20);
+            if (bot.received.size() != seen) {
+                seen = bot.received.size();
+                quietSince = System.nanoTime();
+            }
+        }
+    }
+
     /** The first message of this type after the last action that matches. */
     JsonNode await(String type, Predicate<JsonNode> condition) throws InterruptedException {
+        return await(m -> type.equals(m.path("type").asText()) && condition.test(m));
+    }
+
+    /** The first message after the last action that matches. */
+    JsonNode await(Predicate<JsonNode> condition) throws InterruptedException {
         long until = System.nanoTime() + WAIT.toNanos();
         while (System.nanoTime() < until) {
             synchronized (bot.received) {
                 for (int i = mark; i < bot.received.size(); i++) {
                     JsonNode m = bot.received.get(i);
-                    if (type.equals(m.path("type").asText()) && condition.test(m)) {
+                    if (condition.test(m)) {
                         return m;
                     }
                 }
             }
             Thread.sleep(20);
         }
-        fail("no " + type + " after the last action (" + name + "); last messages:\n" + bot.tail());
+        fail("nothing expected after the last action (" + name + "); last messages:\n" + bot.tail());
         return null;
     }
 
@@ -282,7 +308,7 @@ final class Scenario implements AutoCloseable {
             bot.close();
             synchronized (bot.received) {
                 Files.writeString(
-                        Path.of("target", "scenario-" + name + ".jsonl"),
+                        Path.of("target", "scenario-" + name + "-" + TRANSCRIPTS.incrementAndGet() + ".jsonl"),
                         bot.received.stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
             }
         } finally {
