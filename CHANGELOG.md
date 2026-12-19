@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **My decks:** save your own decks in the browser, then pick them on the start page for yourself or the AI. New, import from a text list or a sample deck, duplicate, delete, copy as text.
 - **Deck editor:** search Forge's card database by name, type or rules text, filter by colour and by format, add cards to the main deck or the sideboard, or edit the text list directly. Forge checks the deck for the chosen format (Standard, Pioneer, Modern, Legacy, Vintage, Pauper, …) while you edit.
 - Setting `FT_CARD_SEARCH_LIMIT` (default 60): most cards one card search returns.
-- **My decks:** each deck shows the formats Forge finds it legal in, and the list can be filtered by format (phase 023).
+- **My decks:** each deck shows the formats Forge finds it legal in, and the list can be filtered by format (phase 024).
 - Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
 - Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
 - Auto-yield: *Always pass* on an ability on the stack lets Forge pass for it from then on; the list in the settings takes it back
@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Drag and drop: a copy of the card follows the mouse pointer
 - *Tip* button: in your own main phase, Forge's AI shows what it would play in your place, also in games against friends. Your opponent sees that you took a tip, not which one.
 - Setting `FT_TIP_TIMEOUT_MS` (default 2000): how long the AI may think about a tip.
+- Long choice lists (from 15 options, e.g. "choose a land card name" for *Petrified Hamlet*) have a search field: names starting with the text come first, at most 100 matches are drawn, and only the list scrolls (phase 023).
 
 ### Changed
 - The start page uses the width of large monitors: the deck on the left, the ways to play beside it

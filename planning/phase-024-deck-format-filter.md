@@ -1,4 +1,4 @@
-# Phase 023 – Filter saved decks by format
+# Phase 024 – Filter saved decks by format
 
 ## Scope
 The deck list only showed the format set by hand in the editor; whether a deck is legal anywhere else needed the editor and one format at a time.
@@ -30,4 +30,4 @@ Out of scope: Commander (own deck rules, see backlog *Commander with more than t
 - 2026-12-19: Implemented. `check.sh full` green (271 web, 136 Java tests); deck list looked at in the browser (`browser-check`). Screenshots current: no README image shows *My decks*.
 
 ## Open items
-- Protocol number may need renumbering before merge (parallel phases).
+- Protocol 24 is also claimed by the parallel keyword-explanations branch: renumber once just before merge (`protocol-change` skill). Phase renumbered 023 → 024 after PR 12 took 023.

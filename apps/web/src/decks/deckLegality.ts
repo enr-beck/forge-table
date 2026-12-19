@@ -2,7 +2,7 @@ import type { DeckToCheck } from "@forge-table/protocol";
 import type { SavedDeck } from "./deckStore.ts";
 
 /**
- * Deck text per checkDeckFormats message (phase 023). The gateway refuses messages over FT_MAX_MESSAGE_BYTES
+ * Deck text per checkDeckFormats message (phase 024). The gateway refuses messages over FT_MAX_MESSAGE_BYTES
  * (64 KiB by default); half of that leaves room for ids, JSON escapes and non-ASCII card names.
  */
 export const MAX_CHECK_CHARS = 32_000;

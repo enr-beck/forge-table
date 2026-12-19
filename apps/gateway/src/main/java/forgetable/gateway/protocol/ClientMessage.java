@@ -105,7 +105,7 @@ public sealed interface ClientMessage {
     /** deck = plain text list as in SetDeck; format null = only check the card names. Answered with DeckCheck. */
     record CheckDeck(int checkId, String deck, String format) implements ClientMessage {}
 
-    // ------------------------------------------------------------------ deck list format filter (phase 023)
+    // ------------------------------------------------------------------ deck list format filter (phase 024)
 
     /** id = the client's own deck id, sent back unchanged; deck = plain text list as in SetDeck. */
     record DeckToCheck(String id, String deck) {}

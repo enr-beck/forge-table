@@ -63,7 +63,7 @@ public final class DeckCheck {
     }
 
     /**
-     * The formats from {@link DeckFormats#names()} in which Forge finds no problem with the deck (phase 023):
+     * The formats from {@link DeckFormats#names()} in which Forge finds no problem with the deck (phase 024):
      * the same checks as {@link #check} with a format, so the deck list and the editor always agree.
      * Empty when the list cannot be read or has cards Forge does not know.
      */

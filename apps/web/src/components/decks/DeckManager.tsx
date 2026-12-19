@@ -12,7 +12,7 @@ import { DeckEditor } from "./DeckEditor.tsx";
 /**
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
  * copy as text, and open one in the editor. Storage is done by the caller (onDecks). Each row shows the formats
- * Forge finds the deck legal in, and the list can be filtered by one (phase 023).
+ * Forge finds the deck legal in, and the list can be filtered by one (phase 024).
  */
 export function DeckManager({
   decks,

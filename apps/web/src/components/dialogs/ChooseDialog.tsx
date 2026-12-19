@@ -1,15 +1,27 @@
-import { useState } from "react";
-import type { ChooseRequest } from "@forge-table/protocol";
-import { useT } from "../../i18n/I18nContext.tsx";
+import { useMemo, useState } from "react";
+import type { CardState, ChoiceOption, ChooseRequest } from "@forge-table/protocol";
+import { useT, type Translator } from "../../i18n/I18nContext.tsx";
 import { OptionLabel, OptionPreview, type DialogProps } from "./RequestDialog.tsx";
 
 /**
  * Pick between min and max options. With max 1 a click on an option answers directly;
  * otherwise options are toggled and confirmed. min/max come from the request (protocol), not from rules.
  */
+/** From this many options on the dialog has a search field (e.g. "choose a land card name" lists every land). */
+export const SEARCH_FROM = 15;
+/** At most this many matches are drawn; the rest is found by typing more. */
+export const SHOWN_MATCHES = 100;
+
 export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequest>) {
   const t = useT();
   const [selected, setSelected] = useState<number[]>([]);
+  const [query, setQuery] = useState("");
+  const searchable = request.options.length >= SEARCH_FROM;
+  const matches = useMemo(
+    () => (searchable ? searchOptions(request.options, cards, t, query) : request.options.map((_, i) => i)),
+    [searchable, request.options, cards, t, query],
+  );
+  const shown = searchable ? matches.slice(0, SHOWN_MATCHES) : matches;
   const single = request.max === 1 && request.min === 1;
   const countOk = selected.length >= request.min && selected.length <= request.max;
 
@@ -29,10 +41,12 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
     });
   };
 
-  return (
-    <>
-      <ul className="options">
-        {request.options.map((option, index) => (
+  const list = (
+    <ul className="options">
+      {shown.map((index) => {
+        const option = request.options[index];
+        if (option === undefined) return null;
+        return (
           <li key={index}>
             <button
               type="button"
@@ -46,8 +60,37 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
               </span>
             </button>
           </li>
-        ))}
-      </ul>
+        );
+      })}
+    </ul>
+  );
+
+  return (
+    <>
+      {searchable ? (
+        <>
+          <input
+            type="search"
+            className="input"
+            value={query}
+            placeholder={t("dialog.choose.search")}
+            aria-label={t("dialog.choose.search")}
+            // A long list is opened to look for one name: start typing right away.
+            autoFocus
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {/* Only the list scrolls; title, text, search field and buttons stay in place. */}
+          <div className="choose-scroll">
+            {list}
+            {matches.length === 0 && <p className="muted">{t("dialog.choose.noMatches")}</p>}
+            {matches.length > shown.length && (
+              <p className="muted">{t("dialog.choose.more", { shown: shown.length, total: matches.length })}</p>
+            )}
+          </div>
+        </>
+      ) : (
+        list
+      )}
       {!single && (
         <div className="modal__buttons">
           <span className="muted">
@@ -65,6 +108,35 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
       )}
     </>
   );
+}
+
+/**
+ * Indices of the options whose shown name contains the query (case ignored), names that start with it first,
+ * otherwise in Forge's order. Only a filter for the eye: every index still means Forge's option.
+ */
+export function searchOptions(
+  options: readonly ChoiceOption[],
+  cards: ReadonlyMap<number, CardState>,
+  t: Translator,
+  query: string,
+): number[] {
+  const q = query.trim().toLocaleLowerCase();
+  if (q === "") return options.map((_, i) => i);
+  const starts: number[] = [];
+  const contains: number[] = [];
+  options.forEach((option, i) => {
+    const name = optionText(option, cards, t).toLocaleLowerCase();
+    if (name.startsWith(q)) starts.push(i);
+    else if (name.includes(q)) contains.push(i);
+  });
+  return [...starts, ...contains];
+}
+
+/** The text `OptionLabel` shows for an option. */
+function optionText(option: ChoiceOption, cards: ReadonlyMap<number, CardState>, t: Translator): string {
+  if (option.label !== null) return option.label;
+  const card = option.ref?.kind === "card" ? cards.get(option.ref.id) : undefined;
+  return card?.name ?? t("dialog.hiddenOption");
 }
 
 /**

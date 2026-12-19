@@ -178,7 +178,7 @@ public sealed interface ServerMessage {
             List<String> problems)
             implements ServerMessage {}
 
-    // ------------------------------------------------------------------ deck list format filter (phase 023)
+    // ------------------------------------------------------------------ deck list format filter (phase 024)
 
     /** formats = names from DeckFormats in which Forge finds no problem with the deck, in Forge's order. */
     record LegalFormats(String id, List<String> formats) {}
