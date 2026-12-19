@@ -317,8 +317,10 @@ export const serverMessages: readonly ServerMessage[] = [
         { label: "AI", ref: { kind: "player", id: 2 } },
         { label: null, ref: { kind: "card", id: 202 } },
         { label: "Any color", ref: null },
+        { label: "Opt", ref: { kind: "card", id: 130 } },
       ],
       sourceId: null,
+      shownCards: [libraryCard],
     },
   },
   {
@@ -335,6 +337,7 @@ export const serverMessages: readonly ServerMessage[] = [
         { label: "Cycling {R}", ref: { kind: "card", id: 101 } },
       ],
       sourceId: 101,
+      shownCards: [],
     },
   },
   {
@@ -362,6 +365,7 @@ export const serverMessages: readonly ServerMessage[] = [
         { label: "Mountain", ref: { kind: "card", id: 110 } },
         { label: "Shock", ref: { kind: "card", id: 111 } },
       ],
+      shownCards: [],
     },
   },
   {

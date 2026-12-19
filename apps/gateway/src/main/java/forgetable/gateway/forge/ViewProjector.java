@@ -481,6 +481,21 @@ public final class ViewProjector {
         return new ChoiceOption(displayOverride != null ? displayOverride : String.valueOf(o), null);
     }
 
+    /**
+     * The details of the cards among a choice's options that are not part of the state (library, sideboard), if
+     * Forge shows them to this player: for a reveal it does so only for the time of the choice. Other options
+     * (players, abilities, texts, cards in the state or hidden) are skipped.
+     */
+    public List<CardState> shownCards(List<?> options) {
+        Map<Integer, CardState> shown = new LinkedHashMap<>();
+        for (Object o : options) {
+            if (o instanceof CardView c && !listed(c) && gui.mayView(c)) {
+                shown.putIfAbsent(c.getId(), card(c));
+            }
+        }
+        return List.copyOf(shown.values());
+    }
+
     /** Those of the cards this player may see (Forge's mayView). */
     public List<CardView> onlyVisible(Iterable<CardView> cards) {
         List<CardView> visible = new ArrayList<>();

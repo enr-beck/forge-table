@@ -76,7 +76,7 @@ final class RequestMapper {
                 }
                 int def = (Integer) a[4];
                 return new Prepared(
-                        new RequestPayload.Choose((String) a[1], text(a[0]), 1, 1, opts, null),
+                        new RequestPayload.Choose((String) a[1], text(a[0]), 1, 1, opts, null, List.of()),
                         reply -> indices(reply, options.size(), 1, 1).get(0),
                         def);
             }
@@ -297,7 +297,7 @@ final class RequestMapper {
             options.add(projector.option(o, display == null ? null : display.apply(o)));
         }
         return new Prepared(
-                new RequestPayload.Choose(title, text, min, max, options, sourceId),
+                new RequestPayload.Choose(title, text, min, max, options, sourceId, projector.shownCards(choices)),
                 reply -> {
                     List<Object> picked = new ArrayList<>();
                     for (int i : indices(reply, choices.size(), min, max)) {
@@ -315,7 +315,7 @@ final class RequestMapper {
             options.add(projector.option(o, null));
         }
         return new Prepared(
-                new RequestPayload.Order(title, text, min, max, options),
+                new RequestPayload.Order(title, text, min, max, options, projector.shownCards(items)),
                 reply -> {
                     List<Object> ordered = new ArrayList<>();
                     for (int i : indices(reply, items.size(), min, max)) {

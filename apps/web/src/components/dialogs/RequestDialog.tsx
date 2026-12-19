@@ -1,4 +1,4 @@
-import type { CardState, ChoiceOption, ClientMessage, ReplyValue } from "@forge-table/protocol";
+import type { CardState, ChoiceOption, ClientMessage, ReplyValue, RequestPayload } from "@forge-table/protocol";
 import { useLayoutEffect, useState } from "react";
 import type { OpenRequest } from "../../game/reducer.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
@@ -31,7 +31,9 @@ export function RequestDialog({
   const t = useT();
   const { request, requestId } = open;
   const onReply = (value: ReplyValue) => onSend({ type: "reply", requestId, value });
-  const common = { cards, onReply };
+  // Cards Forge shows only for this choice (a card revealed from a library) are not in the state: add them, so the
+  // options show the card with its preview like any other.
+  const common = { cards: withShownCards(cards, request), onReply };
   // "Which ability of this card?" → menu at the card, if the card is on screen; otherwise the modal.
   // The card is looked up after React has written the table to the DOM (layout effect, before paint);
   // until then (undefined) nothing is drawn, so the modal never flashes up.
@@ -71,6 +73,18 @@ export function RequestDialog({
 }
 
 /** Label of an option: Forge's text, the card's name, or "hidden card". */
+/** The state's cards plus the request's `shownCards` (choose and order only). */
+export function withShownCards(
+  cards: ReadonlyMap<number, CardState>,
+  request: RequestPayload,
+): ReadonlyMap<number, CardState> {
+  const shown = request.kind === "choose" || request.kind === "order" ? request.shownCards : [];
+  if (shown.length === 0) return cards;
+  const merged = new Map(cards);
+  for (const card of shown) merged.set(card.id, card);
+  return merged;
+}
+
 export function OptionLabel({ option, cards }: { option: ChoiceOption; cards: ReadonlyMap<number, CardState> }) {
   const t = useT();
   if (option.label !== null) return <>{option.label}</>;

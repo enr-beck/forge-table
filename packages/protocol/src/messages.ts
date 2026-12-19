@@ -188,6 +188,11 @@ export interface ChooseRequest {
    * whenever the player may not see the card.
    */
   readonly sourceId: number | null;
+  /**
+   * The cards of options that are not in the state, because Forge shows them to this player only for this choice
+   * (e.g. a card revealed from a library for explore). Usually empty.
+   */
+  readonly shownCards: readonly CardState[];
 }
 
 /** Free text or number. Reply: `{ kind: "text" }` (null = cancel). */
@@ -208,6 +213,8 @@ export interface OrderRequest {
   readonly min: number;
   readonly max: number;
   readonly items: readonly ChoiceOption[];
+  /** The cards of items that are not in the state but shown to this player for this choice, as in `choose`. */
+  readonly shownCards: readonly CardState[];
 }
 
 /**
