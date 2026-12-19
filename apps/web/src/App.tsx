@@ -15,6 +15,8 @@ import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./com
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
+import { DeckManager } from "./components/decks/DeckManager.tsx";
+import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadPanelSide, savePanelSide, type PanelSide } from "./game/panelSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
@@ -93,6 +95,16 @@ function Shell({
   // The start page's choice, kept until the seat is ours and the deck has been sent.
   const pending = useRef<StartRequest | null>(null);
   const [lobbyDeck, setLobbyDeck] = useState(() => storedDeck());
+  // Decks saved in this browser (phase 016) and whether the deck list is open instead of the start page.
+  const [decks, setDecks] = useState<readonly SavedDeck[]>(loadDecks);
+  const [decksOpen, setDecksOpen] = useState(false);
+  const changeDecks = useCallback((change: (all: readonly SavedDeck[]) => readonly SavedDeck[]) => {
+    setDecks((all) => {
+      const next = change(all);
+      saveDecks(next);
+      return next;
+    });
+  }, []);
 
   const onMessage = useCallback((message: ServerMessage, send: Gateway["send"]) => {
     if (message.type === "joined") writeStored("session", TOKEN_KEY, message.token);
@@ -221,11 +233,28 @@ function Shell({
     );
   } else if (state.draftEntering) {
     main = <p className="muted">{t("draft.loading")}</p>;
+  } else if (decksOpen) {
+    main = (
+      <DeckManager
+        decks={decks}
+        editor={state.deckEditor}
+        connected={state.connection === "open"}
+        onDecks={changeDecks}
+        onSend={send}
+        onClose={() => setDecksOpen(false)}
+      />
+    );
   } else {
     main = (
       <>
         <p className="muted">{t("app.tagline")}</p>
-        <StartScreen connected={state.connection === "open"} onStart={enter} onDraft={send} />
+        <StartScreen
+          connected={state.connection === "open"}
+          savedDecks={decks}
+          onManageDecks={() => setDecksOpen(true)}
+          onStart={enter}
+          onDraft={send}
+        />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </>
     );

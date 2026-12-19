@@ -1,0 +1,171 @@
+package forgetable.gateway.server;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import forgetable.gateway.Config;
+import forgetable.gateway.deck.CardSearch;
+import forgetable.gateway.deck.DeckCheck;
+import forgetable.gateway.deck.DeckFormats;
+import forgetable.gateway.forge.ForgeBootstrap;
+import forgetable.gateway.protocol.ClientMessage;
+import forgetable.gateway.protocol.DraftCard;
+import forgetable.gateway.protocol.ServerMessage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Deck editor (phase 016): card search in Forge's card database, Forge's formats and Forge's
+ * legality check, directly and through a Session without a room.
+ */
+class DeckEditorTest {
+
+    private RoomRegistry registry;
+
+    @BeforeAll
+    static void forge() {
+        ForgeBootstrap.init(Config.forgeAssetsDir());
+    }
+
+    @AfterEach
+    void shutdown() {
+        if (registry != null) {
+            registry.shutdown();
+        }
+    }
+
+    private static List<String> names(List<DraftCard> cards) {
+        return cards.stream().map(DraftCard::name).toList();
+    }
+
+    @Test
+    void searchFindsByNameAndPutsNameStartsFirst() {
+        CardSearch.Result r = CardSearch.search("lightning bolt", "", null, 60, null);
+        assertEquals("Lightning Bolt", r.cards().get(0).name(), names(r.cards()).toString());
+        DraftCard bolt = r.cards().get(0);
+        assertEquals("{R}", bolt.manaCost());
+        assertEquals("R", bolt.colors());
+        assertTrue(bolt.text().contains("3 damage"), bolt.text());
+    }
+
+    @Test
+    void searchFindsByTypeLineAndRulesText() {
+        assertTrue(
+                names(CardSearch.search("bear", "G", null, 500, null).cards()).contains("Grizzly Bears"));
+        List<String> flyers =
+                names(CardSearch.search("flying", "W", null, 20, null).cards());
+        assertEquals(20, flyers.size());
+    }
+
+    @Test
+    void searchHonoursLimitAndColours() {
+        CardSearch.Result r = CardSearch.search("goblin", "R", null, 5, null);
+        assertEquals(5, r.cards().size());
+        assertTrue(r.more());
+        for (DraftCard c : r.cards()) {
+            assertTrue(c.colors().contains("R"), c.name() + " " + c.colors());
+        }
+        for (DraftCard c : CardSearch.search("", "C", null, 30, null).cards()) {
+            assertEquals("", c.colors(), c.name());
+        }
+    }
+
+    @Test
+    void searchInAFormatLeavesOutCardsForgeDoesNotAllowThere() {
+        assertTrue(DeckFormats.names().contains("Modern"), DeckFormats.names().toString());
+        assertTrue(DeckFormats.names().contains("Pauper"));
+        // Black Lotus is in Forge's database, but not allowed in Modern. Other cards mention it in their text.
+        assertEquals(
+                "Black Lotus",
+                CardSearch.search("black lotus", "", null, 5, null)
+                        .cards()
+                        .get(0)
+                        .name());
+        assertFalse(
+                names(CardSearch.search("black lotus", "", "Modern", 5, null).cards())
+                        .contains("Black Lotus"));
+        assertFalse(CardSearch.search("lightning bolt", "", "Modern", 5, null)
+                .cards()
+                .isEmpty());
+    }
+
+    @Test
+    void checkUsesForgesVerdicts() throws Exception {
+        String red = Files.readString(Path.of("../../decks/red-aggro.txt"));
+        ServerMessage.DeckCheck casual = DeckCheck.check(1, red, null);
+        assertTrue(casual.legal(), casual.toString());
+        assertTrue(casual.mainCount() >= 60, casual.toString());
+
+        ServerMessage.DeckCheck short_ = DeckCheck.check(2, "4 Lightning Bolt\n20 Mountain", "Modern");
+        assertFalse(short_.legal());
+        assertEquals(24, short_.mainCount());
+        assertTrue(short_.problems().get(0).contains("60"), short_.problems().toString());
+
+        ServerMessage.DeckCheck copies = DeckCheck.check(3, "5 Lightning Bolt\n55 Mountain", "Modern");
+        assertFalse(copies.legal());
+        assertTrue(
+                String.join(" ", copies.problems()).contains("Lightning Bolt"),
+                copies.problems().toString());
+
+        ServerMessage.DeckCheck banned = DeckCheck.check(4, "1 Black Lotus\n59 Mountain", "Modern");
+        assertFalse(banned.legal());
+        assertTrue(
+                String.join(" ", banned.problems()).contains("Black Lotus"),
+                banned.problems().toString());
+
+        ServerMessage.DeckCheck fine =
+                DeckCheck.check(5, "4 Lightning Bolt\n56 Mountain\nSideboard\n2 Pyroblast", "Legacy");
+        assertTrue(fine.legal(), fine.toString());
+        assertEquals(2, fine.sideboardCount());
+
+        ServerMessage.DeckCheck typo = DeckCheck.check(6, "4 Lightnig Bolt\n56 Mountain", null);
+        assertFalse(typo.legal());
+        assertEquals(List.of("Lightnig Bolt"), typo.unknownCards());
+
+        ServerMessage.DeckCheck bad = DeckCheck.check(7, "4 Lightning Bolt\n0 Mountain", null);
+        assertFalse(bad.legal());
+        assertEquals(1, bad.problems().size());
+    }
+
+    @Test
+    void sessionAnswersWithoutARoom() {
+        GatewaySettings settings = new GatewaySettings(
+                List.of(),
+                65536,
+                1000,
+                1000,
+                45,
+                900,
+                120,
+                20,
+                1800,
+                300,
+                Path.of("../../decks/green-stompy.txt").toAbsolutePath().normalize(),
+                Path.of("no-web-dir"));
+        registry = new RoomRegistry(settings);
+        DraftPodTest.FakeBrowser browser = new DraftPodTest.FakeBrowser();
+        Session session = new Session(browser, registry, settings);
+
+        session.onMessage(new ClientMessage.GetDeckFormats());
+        assertNotNull(browser.last(ServerMessage.DeckFormats.class));
+
+        session.onMessage(new ClientMessage.SearchCards(9, "grizzly", "", "Modern"));
+        ServerMessage.CardSearch search = browser.last(ServerMessage.CardSearch.class);
+        assertEquals(9, search.searchId());
+        assertTrue(names(search.cards()).contains("Grizzly Bears"));
+
+        session.onMessage(new ClientMessage.CheckDeck(4, "1 Lightnig Bolt", null));
+        assertEquals(
+                List.of("Lightnig Bolt"),
+                browser.last(ServerMessage.DeckCheck.class).unknownCards());
+
+        session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format"));
+        assertEquals("unknown_format", browser.lastErrorCode());
+    }
+}

@@ -28,6 +28,9 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.SubmitDraftDeck.class, name = "submitDraftDeck"),
     @JsonSubTypes.Type(value = ClientMessage.SuggestLands.class, name = "suggestLands"),
     @JsonSubTypes.Type(value = ClientMessage.ChooseOpponent.class, name = "chooseOpponent"),
+    @JsonSubTypes.Type(value = ClientMessage.SearchCards.class, name = "searchCards"),
+    @JsonSubTypes.Type(value = ClientMessage.GetDeckFormats.class, name = "getDeckFormats"),
+    @JsonSubTypes.Type(value = ClientMessage.CheckDeck.class, name = "checkDeck"),
 })
 public sealed interface ClientMessage {
 
@@ -83,4 +86,14 @@ public sealed interface ClientMessage {
 
     /** seat null = no opponent chosen. */
     record ChooseOpponent(Integer seat) implements ClientMessage {}
+
+    // ------------------------------------------------------------------ deck editor (phase 016)
+
+    /** colors = letters of WUBRG and C ("" = all); format null = all cards. Answered with CardSearch. */
+    record SearchCards(int searchId, String query, String colors, String format) implements ClientMessage {}
+
+    record GetDeckFormats() implements ClientMessage {}
+
+    /** deck = plain text list as in SetDeck; format null = only check the card names. Answered with DeckCheck. */
+    record CheckDeck(int checkId, String deck, String format) implements ClientMessage {}
 }

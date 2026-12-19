@@ -28,6 +28,9 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.DraftPool.class, name = "draftPool"),
     @JsonSubTypes.Type(value = ServerMessage.SuggestedLands.class, name = "suggestedLands"),
     @JsonSubTypes.Type(value = ServerMessage.DraftLogMessage.class, name = "draftLog"),
+    @JsonSubTypes.Type(value = ServerMessage.CardSearch.class, name = "cardSearch"),
+    @JsonSubTypes.Type(value = ServerMessage.DeckFormats.class, name = "deckFormats"),
+    @JsonSubTypes.Type(value = ServerMessage.DeckCheck.class, name = "deckCheck"),
 })
 public sealed interface ServerMessage {
 
@@ -134,4 +137,23 @@ public sealed interface ServerMessage {
 
     /** JSON type "draftLog" (the name DraftLog is taken by the log itself). */
     record DraftLogMessage(DraftLog log) implements ServerMessage {}
+
+    // ------------------------------------------------------------------ deck editor (phase 016)
+
+    /** Answer to SearchCards: one printing per card name; more = Forge found more than were sent. */
+    record CardSearch(int searchId, List<DraftCard> cards, boolean more) implements ServerMessage {}
+
+    /** Forge's names of the formats a deck can be checked against. */
+    record DeckFormats(List<String> formats) implements ServerMessage {}
+
+    /** Answer to CheckDeck. problems = Forge's own texts; format null = only card names were checked. */
+    record DeckCheck(
+            int checkId,
+            String format,
+            boolean legal,
+            int mainCount,
+            int sideboardCount,
+            List<String> unknownCards,
+            List<String> problems)
+            implements ServerMessage {}
 }

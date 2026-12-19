@@ -1057,5 +1057,79 @@
         }
       ]
     }
+  },
+  {
+    "type": "cardSearch",
+    "searchId": 7,
+    "cards": [
+      {
+        "name": "Grizzly Bears",
+        "manaCost": "{1}{G}",
+        "typeLine": "Creature - Bear",
+        "text": "",
+        "power": "2",
+        "toughness": "2",
+        "loyalty": null,
+        "rarity": "C",
+        "colors": "G",
+        "setCode": "FDN",
+        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+      },
+      {
+        "name": "Liliana, Dreadhorde General",
+        "manaCost": "{4}{B}{B}",
+        "typeLine": "Legendary Planeswalker - Liliana",
+        "text": "Whenever a creature you control dies, draw a card.",
+        "power": null,
+        "toughness": null,
+        "loyalty": "6",
+        "rarity": "M",
+        "colors": "B",
+        "setCode": "FDN",
+        "imageKey": null
+      }
+    ],
+    "more": true
+  },
+  {
+    "type": "cardSearch",
+    "searchId": 8,
+    "cards": [],
+    "more": false
+  },
+  {
+    "type": "deckFormats",
+    "formats": [
+      "Standard",
+      "Pioneer",
+      "Modern",
+      "Legacy",
+      "Vintage",
+      "Pauper"
+    ]
+  },
+  {
+    "type": "deckCheck",
+    "checkId": 3,
+    "format": "Modern",
+    "legal": false,
+    "mainCount": 24,
+    "sideboardCount": 0,
+    "unknownCards": [],
+    "problems": [
+      "Not enough cards in deck (24, at least 60)."
+    ]
+  },
+  {
+    "type": "deckCheck",
+    "checkId": 4,
+    "format": null,
+    "legal": false,
+    "mainCount": 0,
+    "sideboardCount": 0,
+    "unknownCards": [
+      "Lightnig Bolt"
+    ],
+    "problems": []
   }
 ]

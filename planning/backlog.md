@@ -9,7 +9,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 **A. At the table (web client)**
 - [ ] **Timers / chess clock** (plan, phase 007 out of scope): optional time limit per player.
 - [ ] **Spectators** (plan): join a room read-only; needs its own hidden-info view (no hand of either player).
-- [ ] **Deck management** (plan): save and pick decks instead of pasting a text list each time. Partly covered → Phase 008: the start page offers the `decks/*.txt` files in a dropdown (player and AI); still open: saving own decks.
 - [ ] **Play against an AI with a random deck** (owner): option on the start page to give the AI a random deck from `decks/*.txt`. Today it plays either the fixed default (`FT_AI_DECK`) or a deck the player picks or pastes. Open: reveal the deck name before the game or only afterwards; pick from all decks or only one format (e.g. `standard-*`).
 - [ ] **Tips from the AI** (owner): a *Tip* button that shows what Forge's AI would do next, to help a friend who does not know the game well; so it must work in games against friends too, not only against the AI. Start small: on request, own main phase, without simulation; attacks, blocks and mulligan later. Starting point: `AiController.chooseSpellAbilityToPlay()` under a temporary AI controller (`Player.runWithController`, as in Forge's `AvailableActions`); the gateway passes on the choice, the client highlights the card. Check first in a gateway test that a tip leaves the game state unchanged. Hidden information: the AI works on the real game state (`GameCopier.PRUNE_HIDDEN_INFO` is `false`), so a tip could indirectly reveal opponents' cards. Open: who may use it (room option or per player, visible to the opponent?), time limit.
 - [ ] **Commander with more than two players** (plan, phase 007 out of scope): rooms with 3–4 seats, Commander format.
@@ -32,6 +31,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Node.js 20 deprecation warning in CI** (owner, 2026-12-19): the `gateway` job warns that `actions/upload-artifact@v4` targets Node.js 20 and is forced to run on Node.js 24 ([GitHub changelog](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/)). Move it to a major version that targets Node.js 24, in both places in `.github/workflows/ci.yml` (the gateway job and the Playwright report upload); the other actions are on `@v5` and not named in the warning.
 
 ## Done and discarded
+- **Deck management** (plan) → Phase 016: saved decks in the browser, editor with Forge card search and Forge format legality.
 - **Illegal combat damage split** (phase 003) → Phase 014: the gateway refuses what Forge's desktop dialog would refuse.
 - **Formatter and linter** (owner, phase 007) → Phase 013: ESLint, Prettier, `.editorconfig` and Spotless for Java.
 - **Opponent's face-down cards clickable** (phase 004) → Phase 013: creatures on the battlefield always worked; cards face down in exile were refused.

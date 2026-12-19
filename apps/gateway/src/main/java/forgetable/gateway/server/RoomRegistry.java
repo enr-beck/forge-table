@@ -88,6 +88,11 @@ public final class RoomRegistry {
         }
     }
 
+    /** Card image ids (phase 009); null = images switched off. */
+    ImageRegistry images() {
+        return images;
+    }
+
     DraftSettings draftSettings() {
         return draftSettings;
     }

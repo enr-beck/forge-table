@@ -17,7 +17,7 @@ forge-table is meant for private groups of friends, not as a public service.
 - Against a friend (room with an invite code) or against the Forge AI
 - Booster draft and sealed for up to 8 seats; the AI takes the empty ones
 - Deck building from your picks, best of three with sideboarding, standings
-- 26 Standard sample decks, or paste your own list
+- 26 Standard sample decks, or build and save your own: deck editor with card search and Forge's format check
 - Lost the connection or reloaded the page? You get your seat back
 
 **At the table**

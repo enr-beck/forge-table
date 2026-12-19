@@ -43,6 +43,7 @@ Booster draft (phase 010):
 | `FT_DRAFT_DEFAULT_SEATS` | `8` | Seats a new draft starts with (2–8); seats nobody takes become AI drafters. |
 | `FT_DRAFT_PICK_TIMER_SECONDS` | `0` | Seconds per pick before Forge's AI picks for a player; `0` = no timer. |
 | `FT_MAX_DRAFTS` | `4` | Most drafts at the same time. |
+| `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one card search in the deck editor returns. |
 
 Each image is downloaded once and then served from the cache to every player. The gateway only fetches images of cards it has itself sent in a game state (no open proxy).
 
