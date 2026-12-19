@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Forge's decks:** the 505 preconstructed decks and 184 Commander decks that ship with Forge, in a dialog with search (name, set, description) and a format filter. Each deck shows its set and year, colours and the formats Forge finds it legal in. Play one yourself (**Forge's decks…** next to the deck list), give one to the AI or let the AI play a random one legal in a chosen format, or copy one into **My decks** to edit it (phase 033). Until we have the Commander format, a Commander deck plays as a 100-card deck with its commander in the main deck.
 - Regression tests from seeds: `AiVsAiGoldenTest` replays AI-vs-AI games for fixed seeds and compares them with checked-in game logs (phase 031).
 - AI-vs-AI simulator: `-Dsim.log=<file>` writes Forge's whole game log as JSON Lines; the same seed gives the same log (phase 030). CI keeps the log of its simulated game.
 - Replay a draft in the browser: open a downloaded pick log under **Replay a draft** and step through it pick by pick, with every seat's pack, picks and pool (phase 015).
@@ -38,7 +39,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The table has no side bar any more and uses the full width: phases and their stops in the middle between the two halves, phase and active player in the header, Forge's prompt and buttons at the bottom right, the stack at the edge only while something is on it, *Concede* in the header
 - The name badge of the player with priority is marked
 - Setting *Side bar* is now *Stack*: the edge the stack is shown at
-- Protocol version 27 (new: `mulligan` in `buttons`, `keywords` per card, `hasPriority` per player, `priority` in `prompt`, `shownCards` in `selection`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `arrange` request with `arrangement` reply, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`, `aiLevel` in `createRoom`, `checkDeckFormats`/`deckLegality`)
+- Protocol version 28 (new: `mulligan` in `buttons`, `keywords` per card, `hasPriority` per player, `priority` in `prompt`, `shownCards` in `selection`, `askTip`/`tip`, `tipTaken`, `tip` in `buttons`, `arrange` request with `arrangement` reply, `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`, `aiLevel` in `createRoom`, `checkDeckFormats`/`deckLegality`, `getPrecons`/`precons`, `getPreconDeck`/`preconDeck`)
 - Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 

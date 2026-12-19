@@ -191,6 +191,43 @@ describe("App", () => {
     expect(current().last("createRoom")?.aiDeck).toBe("60 Island");
   });
 
+  it("vs AI with a random Forge deck: draws one legal in the chosen format and sends its text", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.change(screen.getByLabelText("Die KI spielt"), { target: { value: "randomPrecon" } });
+    expect(current().last("getPrecons")).toEqual({ type: "getPrecons" });
+    expect(current().last("getDeckFormats")).toEqual({ type: "getDeckFormats" });
+    const play = screen.getByRole<HTMLButtonElement>("button", { name: "Gegen KI spielen" });
+    expect(play.disabled).toBe(true);
+    current().receive(fixture("precons"));
+    current().receive(fixture("deckFormats"));
+    fireEvent.change(screen.getByLabelText("Legal in"), { target: { value: "Modern" } });
+    expect(screen.getByText(/aus 1 Forge-Decks/)).toBeDefined();
+    fireEvent.click(play);
+    expect(current().last("getPreconDeck")).toEqual({ type: "getPreconDeck", id: "quest:Grave Power" });
+    expect(current().last("createRoom")).toBeUndefined();
+    current().receive(fixture("preconDeck"));
+    expect(current().last("createRoom")?.aiDeck).toBe(fixture("preconDeck").deck);
+  });
+
+  it("your deck from Forge's decks: search, pick, and the text fills the deck field", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    expect(current().last("getPrecons")).toEqual({ type: "getPrecons" });
+    expect(screen.getByText("Forge-Decks werden geladen …")).toBeDefined();
+    current().receive(fixture("precons"));
+    expect(screen.getByText("Decks: 2")).toBeDefined();
+    fireEvent.change(screen.getByLabelText("Forge-Decks durchsuchen"), { target: { value: "dark ascension" } });
+    expect(screen.getByText("Decks: 1")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Grave Power/ }));
+    expect(screen.getByText(/reap the rewards/)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Dieses Deck spielen" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    current().receive(fixture("preconDeck"));
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Dein Deck (Textliste)").value).toBe(fixture("preconDeck").deck);
+  });
+
   it("plays through: state → request → reply → gameOver → new game leaves the room", () => {
     const { current, sockets } = setup();
     current().open();

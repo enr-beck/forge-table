@@ -8,11 +8,14 @@ import { sampleDecks } from "../../decks/sampleDecks.ts";
 import { copyText } from "../../game/clipboard.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { DeckEditor } from "./DeckEditor.tsx";
+import { PreconBrowser } from "./PreconBrowser.tsx";
+import { usePrecons } from "./usePrecons.ts";
 
 /**
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
  * copy as text, and open one in the editor. Storage is done by the caller (onDecks). Each row shows the formats
- * Forge finds the deck legal in, and the list can be filtered by one (phase 024).
+ * Forge finds the deck legal in, and the list can be filtered by one (phase 024). One of Forge's preconstructed decks
+ * can be copied in as a new deck (phase 033).
  */
 export function DeckManager({
   decks,
@@ -36,6 +39,9 @@ export function DeckManager({
   const [copied, setCopied] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [browsing, setBrowsing] = useState(false);
+  const [preconMissing, setPreconMissing] = useState(false);
+  const { needList, fetchText } = usePrecons(editor, connected, onSend);
 
   // The caller's onSend may be a new function on every render; asking must not restart then.
   const send = useRef(onSend);
@@ -118,7 +124,36 @@ export function DeckManager({
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          className="button"
+          disabled={!connected}
+          onClick={() => {
+            needList();
+            setPreconMissing(false);
+            setBrowsing(true);
+          }}
+        >
+          {t("decks.fromPrecon")}
+        </button>
       </div>
+      {preconMissing && <p className="modal__error">{t("precons.missing")}</p>}
+      {browsing && (
+        <PreconBrowser
+          precons={editor.precons}
+          formats={editor.formats}
+          title={t("precons.titleCopy")}
+          action={t("precons.copy")}
+          onPick={(precon) => {
+            setBrowsing(false);
+            fetchText(precon.id, (text) => {
+              if (text === null) setPreconMissing(true);
+              else create(newDeck(precon.name, text));
+            });
+          }}
+          onClose={() => setBrowsing(false)}
+        />
+      )}
       {importing && (
         <div className="field decks__import">
           <textarea
@@ -231,7 +266,7 @@ export function DeckManager({
 }
 
 /** The formats Forge finds the deck legal in as chips; the deck's own format (set in the editor) stands out. */
-function LegalFormats({ legal, target }: { legal: readonly string[]; target: string | null }) {
+export function LegalFormats({ legal, target }: { legal: readonly string[]; target: string | null }) {
   const t = useT();
   const targetMissing = target !== null && !legal.includes(target);
   if (legal.length === 0 && !targetMissing) {
