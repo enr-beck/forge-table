@@ -29,6 +29,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 **D. Tests & quality**
 - [ ] **Formatter and linter** (owner, phase 007): nothing in place yet – no Prettier, ESLint or `.editorconfig`, no Java formatter (e.g. Spotless with google-java-format) or Checkstyle. Add them, reformat the code base once in its own commit, and check them in CI (`npm run lint`, `npm run format:check`, Maven). Open: which rules (Prettier line width – the code uses ~120), how strict ESLint gets (`typescript-eslint` strict, `react-hooks`), whether Java gets a formatter at all or only `.editorconfig`.
 - [ ] **Tests for heartbeat close and rate-limit close** (phase 005): checked by reading the code only. Add if they ever misbehave.
+- [ ] **Node.js 20 deprecation warning in CI** (owner, 2026-12-19): the `gateway` job warns that `actions/upload-artifact@v4` targets Node.js 20 and is forced to run on Node.js 24 ([GitHub changelog](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/)). Move it to a major version that targets Node.js 24, in both places in `.github/workflows/ci.yml` (the gateway job and the Playwright report upload); the other actions are on `@v5` and not named in the warning.
 
 ## Done and discarded
 - **Sealed and best-of-three** (phase 010 open items) → Phase 012: sealed pods, matches of up to three games with sideboarding, standings.
