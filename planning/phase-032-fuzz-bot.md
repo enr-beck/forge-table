@@ -42,7 +42,7 @@ bots against each other; draft/sealed and best-of-three.
 - [x] Fuzz bot on the WebSocket (`FuzzBot`), own seed, options only from the protocol
 - [x] Runner `FuzzTest`: default 3 games in normal CI, `-Dfuzz.games=…`, failure report and repeat command
 - [x] Repeatability test `FuzzRepeatTest`: one game twice, same decisions and states
-- [ ] Nightly workflow `fuzz.yml` with 100 games, failures as artifact (written; runs only once on `main`)
+- [x] Nightly workflow `fuzz.yml` with 100 games, failures as artifact (tried on the branch with a temporary push trigger)
 - [x] Larger run; fix gateway bugs with a regression test, Forge bugs into `backlog.md` with the repeat command
 - [x] `CHANGELOG.md`: the stuck payment (Fixed)
 - [x] `docs/development.md`: commands
@@ -65,6 +65,11 @@ bots against each other; draft/sealed and best-of-three.
   (`-Dfuzz.gameSeed=8661876 -Dfuzz.botSeed=153869964 -Dfuzz.deck=izzet.txt -Dfuzz.aiDeck=mono-black.txt
   -Dfuzz.aiLevel=hard`) now ends with gameOver. Locally (JDK 21) the same seeds got stuck in turn 7 on another card,
   on GitHub (JDK 17) in turn 6: the game is the same per machine, not across JDKs (not looked into further).
+
+- 2026-12-19: CI green on f472ab4 (gateway tests 7 min 18 s with the 3 fuzz games and `FuzzRepeatTest`; job limit
+  raised to 30 min, surefire to 20 min). Second trial of the nightly workflow with the same run seed: 4 of 4 games
+  end with gameOver; the three games that were fine before played exactly as in the first trial (same turn and
+  number of decisions), so a repeat command works on GitHub. Trial trigger removed again.
 
 ## Open items
 - Repeat commands from the nightly job may play differently on another JDK (owner's machine and CI use 17).

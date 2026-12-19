@@ -4,8 +4,6 @@ name: Fuzz
 # (FuzzTest). A new random run seed every night; every failed game prints the command that repeats exactly that
 # game, and its transcript is in the uploaded artifact. Normal CI plays only the 3 games of the fixed default seed.
 on:
-  push: # TEMPORARY trial run on the phase branch, removed in the next commit
-    branches: [claude/project-thread-0kkr82]
   schedule:
     - cron: "23 2 * * *" # every night, 02:23 UTC
   workflow_dispatch:
@@ -47,7 +45,7 @@ jobs:
         run: >-
           mkdir -p target;
           mvn -q -B test -Dtest=FuzzTest -Dsurefire.failIfNoSpecifiedTests=false
-          -Dfuzz.games=${{ inputs.games || '4' }} -Dfuzz.seed=${{ inputs.seed || '39055492' }}
+          -Dfuzz.games=${{ inputs.games || '100' }} -Dfuzz.seed=${{ inputs.seed || 'random' }}
           -Dsurefire.timeout=17000 2>&1 | tee target/fuzz-tests.log | grep -a "^FUZZ" | tail -200;
           exit ${PIPESTATUS[0]}
       - name: Summary
