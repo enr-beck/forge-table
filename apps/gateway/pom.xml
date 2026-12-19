@@ -34,6 +34,8 @@
         <sim.xmx>2g</sim.xmx>
         <!-- Empty = a random seed, printed by the simulator. -->
         <sim.seed></sim.seed>
+        <!-- Empty = no log file; otherwise the JSONL file for Forge's whole game log (phase 030). -->
+        <sim.log></sim.log>
         <!-- Pick log for exec:exec@draft-replay (phase 010); set with -Ddraft.log=... -->
         <draft.log></draft.log>
     </properties>
@@ -149,6 +151,7 @@
                                 <argument>-classpath</argument>
                                 <classpath/>
                                 <argument>-Dsim.seed=${sim.seed}</argument>
+                                <argument>-Dsim.log=${sim.log}</argument>
                                 <argument>forgetable.gateway.sim.AiVsAiMain</argument>
                                 <argument>${sim.deck1}</argument>
                                 <argument>${sim.deck2}</argument>
