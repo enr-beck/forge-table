@@ -69,6 +69,62 @@ describe("choose", () => {
   });
 });
 
+describe("choose with a long list (search)", () => {
+  const names = (n: number) => Array.from({ length: n }, (_, i) => `Land ${String(i).padStart(3, "0")}`);
+  const longRequest = (labels: string[], min = 1, max = 1): RequestPayload => ({
+    kind: "choose",
+    title: "Choose a land card name",
+    text: "",
+    min,
+    max,
+    options: labels.map((label) => ({ label, ref: null })),
+    sourceId: null,
+  });
+  const optionButtons = () => within(screen.getByRole("list")).getAllByRole("button");
+
+  it("a short list has no search field", () => {
+    const { requestId, request } = requestFixture("choose");
+    open(requestId, request);
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("filters by name, names starting with the text first, and answers with Forge's index", () => {
+    const labels = [...names(20), "Base Camp", "Petrified Hamlet", "Academy Ruins", "Hamlet Glade"];
+    const onSend = open(9, longRequest(labels));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search by name" }), { target: { value: " HAMLET" } });
+    expect(optionButtons().map((b) => b.textContent)).toEqual(["Hamlet Glade", "Petrified Hamlet"]);
+    fireEvent.click(screen.getByRole("button", { name: "Petrified Hamlet" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId: 9, value: { kind: "indices", indices: [21] } });
+  });
+
+  it("draws only the first 100 matches and says how many there are", () => {
+    open(9, longRequest(names(250)));
+    expect(optionButtons()).toHaveLength(100);
+    expect(screen.getByText(/first 100 of 250 matches/)).toBeDefined();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Land 1" } });
+    expect(optionButtons()).toHaveLength(100);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Land 12" } });
+    expect(optionButtons()).toHaveLength(10);
+    expect(screen.queryByText(/matches –/)).toBeNull();
+  });
+
+  it("says when nothing matches", () => {
+    open(9, longRequest(names(20)));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Island" } });
+    expect(within(screen.getByRole("list")).queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getByText("No option matches the search.")).toBeDefined();
+  });
+
+  it("keeps a selection that the search hides", () => {
+    const onSend = open(9, longRequest(names(20), 1, 2));
+    fireEvent.click(screen.getByRole("button", { name: "Land 003" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Land 01" } });
+    fireEvent.click(screen.getByRole("button", { name: "Land 015" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId: 9, value: { kind: "indices", indices: [3, 15] } });
+  });
+});
+
 describe("input", () => {
   it("sends typed text", () => {
     const { requestId, request } = requestFixture("input");
