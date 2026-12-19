@@ -19,13 +19,14 @@ Out of scope: the format filter ("only cards from Standard") and merging names l
 - [x] Vitest: short list without search, order of matches and reply index, 100-match limit, no matches, hidden selection
 - [x] Looked at in the browser (Playwright on a scratch page with the real dialog and 700 options; no gateway: the Forge submodule is not built in the cloud workspace)
 - [x] `CHANGELOG.md`, `docs/playing.md`, backlog
-- [ ] Playwright smoke test still green (CI)
+- [x] Playwright smoke test still green (CI)
 - [x] README screenshots checked (`CLAUDE.md` section 9)
 
 ## Status log
 - 2026-12-19: Phase created and implemented; `check.sh web` green (dialog tests).
 - 2026-12-19: Looked at in Chromium with 700 options: the field has the focus, "ham" leaves *Petrified Hamlet*, "card" shows "first 100 of 685"; the dialog keeps its full height, so title and field do not jump while typing, and only the list scrolls.
 - 2026-12-19: README screenshots current as far as this phase goes: none of them shows a choice dialog. (Earlier client changes since the images were taken are not this phase's; not checked here.)
+- 2026-12-19: CI green (gateway, web, e2e); merged into main at the owner's request (PR 12). Phase done.
 
 ## Open items
 - Format filter and duplicate names: backlog (*Format filter for long choice lists*).
