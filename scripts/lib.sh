@@ -1,4 +1,4 @@
-# Shared functions for dev.sh and host.sh. Not a program of its own: used with ". lib.sh".
+# Shared functions for dev.sh, host.sh and the skills check and browser-check. Not a program of its own: used with ". lib.sh".
 
 # Major version of a java program, e.g. 17 (Java 8 reports "1.8" and gives 1); 0 if it does not run.
 java_major() {
@@ -69,4 +69,19 @@ stop_tree() {
 stop_port() {
     command -v powershell >/dev/null || return 0
     powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort $1 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id \$_.OwningProcess -Force }" >/dev/null 2>&1 || true
+}
+
+# Copies what the gateway needs to build and run into <dir>, without target/. For builds next to a running
+# gateway: that one runs from apps/gateway/target/classes, which a build in place would replace under it.
+copy_gateway() {
+    local repo="$1" dir="$2"
+    mkdir -p "$dir/apps/gateway" "$dir/packages/protocol/src"
+    cp -rp "$repo/apps/gateway/src" "$repo/apps/gateway/pom.xml" "$dir/apps/gateway/"
+    cp -rp "$repo/packages/protocol/src" "$repo/packages/protocol/fixtures" "$dir/packages/protocol/"
+    cp -rp "$repo/decks" "$repo/.env.example" "$dir/"
+}
+
+# An absolute path in the form Java and Node understand (C:/... on Windows).
+native_path() {
+    if command -v cygpath >/dev/null; then cygpath -m "$1"; else echo "$1"; fi
 }
