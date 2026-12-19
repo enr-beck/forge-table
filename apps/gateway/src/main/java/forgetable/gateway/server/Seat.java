@@ -383,6 +383,15 @@ final class Seat {
                 if (you != null) {
                     controller.sendYieldUpdate(new YieldUpdate.SetAutoPassUntilEndOfTurn(you, true));
                 }
+            } else if (action instanceof ClientAction.PassUntilStackEmpty) {
+                PlayerView you = remote.projector().you();
+                // The last item may have resolved since the click: then there is nothing to pass for.
+                if (you != null
+                        && gui.getGameView() != null
+                        && gui.getGameView().peekStack() != null) {
+                    // last argument: an opponent's spell or attack ends it (Forge's "Yield to stack")
+                    controller.sendYieldUpdate(new YieldUpdate.StackYield(you, true, true));
+                }
             } else if (action instanceof ClientAction.StartAutoYield a) {
                 StackItemView item = remote.projector().findStackItem(a.stackId());
                 // null = it has just resolved, nothing to do; the state shows whether it worked

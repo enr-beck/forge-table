@@ -109,6 +109,12 @@
   {
     "type": "action",
     "action": {
+      "kind": "passUntilStackEmpty"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
       "kind": "startAutoYield",
       "stackId": 303
     }

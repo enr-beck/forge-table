@@ -1107,6 +1107,11 @@ button.stack__item {
   color: var(--color-accent);
   font-weight: 600;
 }
+.stack__pass {
+  margin-top: 0.5rem;
+  width: 100%;
+  font-size: 0.85rem;
+}
 /* auto-yield (phase 018) */
 .stack__yield {
   flex: none;

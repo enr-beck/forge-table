@@ -607,6 +607,7 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "action", action: { kind: "nextGame" } },
   { type: "action", action: { kind: "setPhaseStops", ownTurn: ["MAIN1", "MAIN2"], opponentTurn: [] } },
   { type: "action", action: { kind: "passUntilEndOfTurn" } },
+  { type: "action", action: { kind: "passUntilStackEmpty" } },
   { type: "action", action: { kind: "startAutoYield", stackId: 303 } },
   { type: "action", action: { kind: "stopAutoYield", id: 1 } },
   { type: "reply", requestId: 1, value: { kind: "confirm", yes: true } },
