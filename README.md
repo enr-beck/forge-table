@@ -3,7 +3,7 @@
 Play card games with your friends in the browser, using the open-source [Forge](https://github.com/Card-Forge/forge) rules engine.
 forge-table is meant for private groups of friends, not as a public service.
 
-> **Status:** early (0.1.0, unreleased). You can play a whole game in the browser against the Forge AI or against a friend (rooms with invite codes, reconnect), also from other computers through a Cloudflare tunnel. You can also draft a set together. Cards show their images from Scryfall, or text. Roadmap: `planning/plan.md`, ideas: `planning/backlog.md`.
+> **Status:** early (0.1.0). You can play a whole game in the browser against the Forge AI or against a friend (rooms with invite codes, reconnect), also from other computers through a Cloudflare tunnel. You can also draft a set together. Cards show their images from Scryfall, or text. Roadmap: `planning/plan.md`, ideas: `planning/backlog.md`.
 
 ## Layout
 
