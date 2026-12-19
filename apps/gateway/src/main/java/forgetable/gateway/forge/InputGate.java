@@ -1,6 +1,8 @@
 package forgetable.gateway.forge;
 
 import java.time.Duration;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.BooleanSupplier;
 
@@ -31,8 +33,15 @@ public final class InputGate {
 
     /** Guards the fields below. Held only briefly, never while an action runs. */
     private final Object lock = new Object();
-    /** The latch the game thread is parked on, or null while it is running. */
-    private CountDownLatch pending;
+    /**
+     * The latches of the inputs Forge waits for, newest first; empty while it waits for none. Usually one, on the
+     * game thread. Forge can wait for a second input inside the first: paying mana with a land whose ability costs
+     * life (Great Hall of the Biblioplex) runs that ability on another game-pool thread, which asks "pay 1 life?"
+     * while the game thread stays parked on the payment. With a single field the answer to the question cleared it,
+     * the gate thought nobody waited, and every later click on the payment waited forever (phase 032, found by the
+     * fuzz test). Java note: a Deque used with push/peek/remove is a stack.
+     */
+    private final Deque<CountDownLatch> pending = new ArrayDeque<>();
     /** Questions the game thread waits for an answer to (it is parked meanwhile). */
     private int questions;
     /** The game (Forge's GameView) whose game thread is done with it; null before the first one ends. */
@@ -43,7 +52,7 @@ public final class InputGate {
     /** Game thread: wait for the player's input (Forge's IGuiGame.awaitInput). */
     public void awaitInput(CountDownLatch done) throws InterruptedException {
         synchronized (lock) {
-            pending = done;
+            pending.push(done);
             lock.notifyAll();
         }
         try {
@@ -54,9 +63,7 @@ public final class InputGate {
                 while (running > 0) {
                     lock.wait();
                 }
-                if (pending == done) {
-                    pending = null;
-                }
+                pending.remove(done); // the input below it, if any, is the current one again
                 lock.notifyAll(); // this input is over: a click waiting for it must notice
             }
         }
@@ -176,9 +183,10 @@ public final class InputGate {
         }
     }
 
-    /** Whether the game thread is parked on an input that is still open. Call with the lock held. */
+    /** Whether Forge is parked on its newest input and that input is still open. Call with the lock held. */
     private boolean parkedOnInput() {
-        return pending != null && pending.getCount() > 0;
+        CountDownLatch newest = pending.peek();
+        return newest != null && newest.getCount() > 0;
     }
 
     private void finish(Runnable action) {

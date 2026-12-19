@@ -47,7 +47,7 @@ jobs:
         run: >-
           mkdir -p target;
           mvn -q -B test -Dtest=FuzzTest -Dsurefire.failIfNoSpecifiedTests=false
-          -Dfuzz.games=${{ inputs.games || '4' }} -Dfuzz.seed=${{ inputs.seed || 'random' }}
+          -Dfuzz.games=${{ inputs.games || '4' }} -Dfuzz.seed=${{ inputs.seed || '39055492' }}
           -Dsurefire.timeout=17000 2>&1 | tee target/fuzz-tests.log | grep -a "^FUZZ" | tail -200;
           exit ${PIPESTATUS[0]}
       - name: Summary

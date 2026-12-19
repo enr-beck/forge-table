@@ -44,7 +44,8 @@ bots against each other; draft/sealed and best-of-three.
 - [x] Repeatability test `FuzzRepeatTest`: one game twice, same decisions and states
 - [ ] Nightly workflow `fuzz.yml` with 100 games, failures as artifact (written; runs only once on `main`)
 - [x] Larger run; fix gateway bugs with a regression test, Forge bugs into `backlog.md` with the repeat command
-- [x] `docs/development.md`: commands; `CHANGELOG.md`: nothing user-visible
+- [x] `CHANGELOG.md`: the stuck payment (Fixed)
+- [x] `docs/development.md`: commands
 
 ## Status log
 - 2026-12-19: Phase created.
@@ -55,7 +56,18 @@ bots against each other; draft/sealed and best-of-three.
   prompt again. 6 games then clean, no protocol error, no crash report. `FuzzRepeatTest` identical on 2 CPUs
   (`taskset -c 0,1`) after the AI's random name was also taken out of stack texts.
 
+- 2026-12-19: First trial of the nightly workflow on the branch (4 games, run seed 39055492): one game stuck in a
+  mana payment, every click ignored until the time limit. Cause in the gateway: paying with *Great Hall of the
+  Biblioplex* runs its mana ability on a second game-pool thread, which asks "pay 1 life?" while the game thread
+  stays parked on the payment; `InputGate` kept only one waiting input, so answering the question made it forget the
+  payment, and every later click on it waited forever. Fix: `InputGate` keeps a stack of waiting inputs; regression
+  test `InputGateTest.aClickGoesThroughAfterAnInputInsideAnotherInput` (fails without the fix). The repeat command
+  (`-Dfuzz.gameSeed=8661876 -Dfuzz.botSeed=153869964 -Dfuzz.deck=izzet.txt -Dfuzz.aiDeck=mono-black.txt
+  -Dfuzz.aiLevel=hard`) now ends with gameOver. Locally (JDK 21) the same seeds got stuck in turn 7 on another card,
+  on GitHub (JDK 17) in turn 6: the game is the same per machine, not across JDKs (not looked into further).
+
 ## Open items
+- Repeat commands from the nightly job may play differently on another JDK (owner's machine and CI use 17).
 - `Distribute` for `assignGenericAmount` does not say that Forge may want at least 1 per target (`least` in
   `RequestMapper.distribute`); the bot gives at least 1 each when it can. Backlog B.
 - Nightly job: first runs after the merge; then look at the time per game on GitHub and adjust the count.

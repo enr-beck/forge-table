@@ -102,7 +102,7 @@ mvn -q test -Dtest=FuzzTest -Dfuzz.games=50 -Dfuzz.seed=random -Dsurefire.timeou
 mvn -q test -Dtest=FuzzTest -Dfuzz.gameSeed=804312428 -Dfuzz.botSeed=16115356 -Dfuzz.deck=bant.txt -Dfuzz.aiDeck=rakdos.txt -Dfuzz.aiLevel=normal
 ```
 
-Other limits (defaults in `FuzzSettings`): `-Dfuzz.gameSeconds=240` (time per game), `-Dfuzz.maxTurns=30` (the bot concedes after this turn), `-Dfuzz.stallSeconds=15`. A failed game is written to `apps/gateway/target/fuzz/fuzz-<gameSeed>-<botSeed>.jsonl`: a first line with seeds, decks, outcome and the repeat command, then every message in order (the bot's own as `_sent`), then the bot's decisions (`_decision`). `target/fuzz/summary.txt` lists every game of the run. The same seeds give the same game (`FuzzRepeatTest`), as long as the Forge version and the decks are the same.
+Other limits (defaults in `FuzzSettings`): `-Dfuzz.gameSeconds=240` (time per game), `-Dfuzz.maxTurns=30` (the bot concedes after this turn), `-Dfuzz.stallSeconds=15`. A failed game is written to `apps/gateway/target/fuzz/fuzz-<gameSeed>-<botSeed>.jsonl`: a first line with seeds, decks, outcome and the repeat command, then every message in order (the bot's own as `_sent`), then the bot's decisions (`_decision`). `target/fuzz/summary.txt` lists every game of the run. The same seeds give the same game (`FuzzRepeatTest`), as long as the Forge version, the decks and the Java version are the same (CI uses Java 17).
 
 ## Replay a draft
 

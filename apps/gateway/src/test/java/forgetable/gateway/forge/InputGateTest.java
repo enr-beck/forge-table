@@ -247,6 +247,44 @@ class InputGateTest {
         }
     }
 
+    /**
+     * Forge waits for a second input inside the first (fuzz test, phase 032): paying with Great Hall of the
+     * Biblioplex runs its mana ability on another game-pool thread, which asks "pay 1 life?" while the game thread
+     * stays parked on the payment. Once the question is answered, a click on the payment must still go through.
+     */
+    @Test
+    void aClickGoesThroughAfterAnInputInsideAnotherInput() throws Exception {
+        InputGate gate = new InputGate();
+        CountDownLatch payment = new CountDownLatch(1);
+        CountDownLatch question = new CountDownLatch(1);
+        Thread game = new Thread(() -> await(gate, payment));
+        game.start();
+        Thread ability = new Thread(() -> await(gate, question));
+        ability.start();
+        Thread.sleep(100); // both parked
+
+        Thread answer = new Thread(() -> run(gate, question::countDown));
+        answer.start();
+        answer.join(2000);
+        ability.join(2000);
+        assertFalse(ability.isAlive(), "the question was answered");
+
+        Thread pay = new Thread(() -> run(gate, payment::countDown));
+        pay.start();
+        pay.join(2000);
+        game.join(2000);
+        assertFalse(pay.isAlive(), "the click on the payment must not wait forever");
+        assertFalse(game.isAlive());
+    }
+
+    private static void await(InputGate gate, CountDownLatch input) {
+        try {
+            gate.awaitInput(input);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     private static void run(InputGate gate, Runnable action) {
         try {
             gate.runWhenAwaitingInput(() -> true, action);
