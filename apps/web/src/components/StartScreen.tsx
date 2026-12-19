@@ -1,9 +1,11 @@
 import { useId, useState } from "react";
-import type { ClientMessage } from "@forge-table/protocol";
+import type { ClientMessage, DraftLog } from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/mono-red.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";
+import { parsePickLog } from "../game/replay.ts";
+import type { SavedDeck } from "../decks/deckStore.ts";
 
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
@@ -14,28 +16,56 @@ export function storedDeck(): string {
 }
 
 /**
- * Picks one of the sample decks from `decks/`: choosing one replaces the deck text, which stays
- * editable. Shows the matching deck while the text is unchanged, otherwise the neutral first entry.
+ * Picks one of the player's saved decks (phase 016) or a sample deck from `decks/`: choosing one
+ * replaces the deck text, which stays editable. Shows the matching deck while the text is unchanged,
+ * otherwise the neutral first entry.
  */
-function SampleDeckSelect({ deck, onPick }: { deck: string; onPick: (text: string) => void }) {
+function DeckSelect({
+  deck,
+  saved,
+  onPick,
+}: {
+  deck: string;
+  saved: readonly SavedDeck[];
+  onPick: (text: string) => void;
+}) {
   const t = useT();
-  const current = sampleDecks.find((d) => d.text === deck)?.id ?? "";
+  const options = [
+    ...saved.map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"), text: d.text })),
+    ...sampleDecks.map((d) => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
+  ];
+  const current = options.find((o) => o.text === deck)?.value ?? "";
   return (
     <select
       className="input deck-select"
       aria-label={t("start.sampleDeck")}
       value={current}
       onChange={(e) => {
-        const picked = sampleDecks.find((d) => d.id === e.target.value);
+        const picked = options.find((o) => o.value === e.target.value);
         if (picked) onPick(picked.text);
       }}
     >
       <option value="">{t("start.sampleDeckChoose")}</option>
-      {sampleDecks.map((d) => (
-        <option key={d.id} value={d.id}>
-          {d.name}
-        </option>
-      ))}
+      {saved.length > 0 && (
+        <optgroup label={t("start.myDecks")}>
+          {options
+            .filter((o) => o.value.startsWith("saved:"))
+            .map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.name}
+              </option>
+            ))}
+        </optgroup>
+      )}
+      <optgroup label={t("start.sampleDecks")}>
+        {options
+          .filter((o) => o.value.startsWith("sample:"))
+          .map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.name}
+            </option>
+          ))}
+      </optgroup>
     </select>
   );
 }
@@ -57,13 +87,21 @@ export interface StartRequest {
  */
 export function StartScreen({
   connected,
+  savedDecks,
+  onManageDecks,
   onStart,
   onDraft,
+  onReplay,
 }: {
   connected: boolean;
+  /** The player's decks saved in this browser (phase 016). */
+  savedDecks: readonly SavedDeck[];
+  onManageDecks: () => void;
   onStart: (request: StartRequest) => void;
   /** createDraft / joinDraft (phase 010). */
   onDraft: (message: Extract<ClientMessage, { type: "createDraft" | "joinDraft" }>) => void;
+  /** A pick log file was opened (phase 015). */
+  onReplay: (log: DraftLog) => void;
 }) {
   const t = useT();
   const id = useId();
@@ -101,7 +139,12 @@ export function StartScreen({
         <label className="field__label" htmlFor={`${id}-deck`}>
           {t("start.deck")}
         </label>
-        <SampleDeckSelect deck={deck} onPick={setDeck} />
+        <div className="start__deck-pick">
+          <DeckSelect deck={deck} saved={savedDecks} onPick={setDeck} />
+          <button type="button" className="button" onClick={onManageDecks}>
+            {t("start.manageDecks")}
+          </button>
+        </div>
         <textarea
           id={`${id}-deck`}
           className="input deck-input"
@@ -167,7 +210,7 @@ export function StartScreen({
             <label className="field__label" htmlFor={`${id}-ai-deck`}>
               {t("start.aiDeck")}
             </label>
-            <SampleDeckSelect deck={aiDeck} onPick={setAiDeck} />
+            <DeckSelect deck={aiDeck} saved={savedDecks} onPick={setAiDeck} />
             <textarea
               id={`${id}-ai-deck`}
               className="input deck-input"
@@ -249,7 +292,46 @@ export function StartScreen({
           </button>
         </div>
       </section>
+      <ReplayOption connected={connected} onReplay={onReplay} />
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
     </div>
+  );
+}
+
+/** Opens a downloaded pick log (phase 015). Only checks that the file is one; the gateway replays it. */
+function ReplayOption({ connected, onReplay }: { connected: boolean; onReplay: (log: DraftLog) => void }) {
+  const t = useT();
+  const id = useId();
+  const [wrongFile, setWrongFile] = useState(false);
+  const open = async (file: File | undefined) => {
+    if (!file) return;
+    const log = parsePickLog(await file.text());
+    setWrongFile(log === null);
+    if (log) onReplay(log);
+  };
+  return (
+    <section className="start__option">
+      <h3>{t("start.replay")}</h3>
+      <p className="muted" id={`${id}-hint`}>
+        {t("start.replayHint")}
+      </p>
+      <input
+        type="file"
+        className="start__file"
+        accept=".json,application/json"
+        disabled={!connected}
+        aria-label={t("start.replayFile")}
+        aria-describedby={`${id}-hint`}
+        onChange={(e) => {
+          void open(e.target.files?.[0]);
+          e.target.value = ""; // the same file can be opened again
+        }}
+      />
+      {wrongFile && (
+        <p className="muted" role="alert">
+          {t("start.replayWrongFile")}
+        </p>
+      )}
+    </section>
   );
 }

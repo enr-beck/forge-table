@@ -3,7 +3,7 @@
  * scripts/write-fixtures.ts; the Java ProtocolContractTest reads those JSON files.
  * Every message type, request kind, reply kind and action kind must appear at least once.
  */
-import type { CardState, ClientMessage, DraftCard, GameState, ServerMessage } from "./messages.ts";
+import type { CardState, ClientMessage, DraftCard, DraftLog, GameState, ServerMessage } from "./messages.ts";
 
 const bolt: CardState = {
   id: 101,
@@ -55,6 +55,21 @@ const draftWalker: DraftCard = {
   colors: "B",
   setCode: "FDN",
   imageKey: null,
+};
+
+const draftLog: DraftLog = {
+  format: 1,
+  setCode: "FDN",
+  seed: "3F2A09C1D4E5B677",
+  seats: [
+    { seat: 0, kind: "human", name: "Alex" },
+    { seat: 1, kind: "ai", name: "AI 2" },
+  ],
+  picks: [
+    { step: 1, seat: 0, index: 3, card: "Grizzly Bears", auto: false },
+    { step: 1, seat: 1, index: 0, card: "Liliana, Dreadhorde General", auto: false },
+    { step: 2, seat: 0, index: 7, card: "Llanowar Elves", auto: true },
+  ],
 };
 
 const hiddenCard: CardState = {
@@ -546,22 +561,74 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null },
   { type: "draftPool", cards: [draftWalker, draftBear] },
   { type: "suggestedLands", lands: [0, 0, 8, 0, 9] },
+  { type: "draftLog", log: draftLog },
   {
-    type: "draftLog",
-    log: {
-      format: 1,
+    type: "draftReplay",
+    replay: {
       setCode: "FDN",
+      setName: "Foundations",
       seed: "3F2A09C1D4E5B677",
-      seats: [
-        { seat: 0, kind: "human", name: "Alex" },
-        { seat: 1, kind: "ai", name: "AI 2" },
+      seats: draftLog.seats,
+      cards: [draftBear, draftWalker],
+      steps: [
+        {
+          step: 1,
+          round: 1,
+          pick: 1,
+          packs: [
+            { seat: 0, cards: [0, 1], picked: [0] },
+            { seat: 1, cards: [1, 0], picked: [0] },
+          ],
+        },
+        {
+          step: 2,
+          round: 1,
+          pick: 2,
+          packs: [
+            { seat: 0, cards: [0], picked: [0] },
+            { seat: 1, cards: [], picked: [] },
+          ],
+        },
       ],
-      picks: [
-        { step: 1, seat: 0, index: 3, card: "Grizzly Bears", auto: false },
-        { step: 1, seat: 1, index: 0, card: "Liliana, Dreadhorde General", auto: false },
-        { step: 2, seat: 0, index: 7, card: "Llanowar Elves", auto: true },
-      ],
+      picks: draftLog.picks,
+      firstDifference: null,
     },
+  },
+  {
+    type: "draftReplay",
+    replay: {
+      setCode: "FDN",
+      setName: "Foundations",
+      seed: "3F2A09C1D4E5B677",
+      seats: draftLog.seats,
+      cards: [],
+      steps: [],
+      picks: [],
+      firstDifference: 0,
+    },
+  },
+  { type: "cardSearch", searchId: 7, cards: [draftBear, draftWalker], more: true },
+  { type: "cardSearch", searchId: 8, cards: [], more: false },
+  { type: "deckFormats", formats: ["Standard", "Pioneer", "Modern", "Legacy", "Vintage", "Pauper"] },
+  {
+    type: "deckCheck",
+    checkId: 3,
+    format: "Modern",
+    legal: false,
+    mainCount: 24,
+    sideboardCount: 0,
+    unknownCards: [],
+    problems: ["Not enough cards in deck (24, at least 60)."],
+  },
+  {
+    type: "deckCheck",
+    checkId: 4,
+    format: null,
+    legal: false,
+    mainCount: 0,
+    sideboardCount: 0,
+    unknownCards: ["Lightnig Bolt"],
+    problems: [],
   },
 ];
 
@@ -615,4 +682,10 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "suggestLands", main: [0, 1, 5, 8] },
   { type: "chooseOpponent", seat: 1 },
   { type: "chooseOpponent", seat: null },
+  { type: "replayDraft", log: draftLog },
+  { type: "searchCards", searchId: 7, query: "bolt", colors: "", format: null },
+  { type: "searchCards", searchId: 8, query: "goblin", colors: "RC", format: "Modern" },
+  { type: "getDeckFormats" },
+  { type: "checkDeck", checkId: 3, deck: "4 Lightning Bolt\n20 Mountain", format: "Modern" },
+  { type: "checkDeck", checkId: 4, deck: "1 Lightnig Bolt", format: null },
 ];

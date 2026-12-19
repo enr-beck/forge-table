@@ -174,6 +174,18 @@ public final class Config {
         return positiveIntEnv("FT_MAX_DRAFTS", 4);
     }
 
+    /** Most draft replays (phase 015) running at the same time; each replays a whole draft with Forge. */
+    public static int maxDraftReplays() {
+        return positiveIntEnv("FT_MAX_DRAFT_REPLAYS", 2);
+    }
+
+    // ------------------------------------------------------------------ deck editor (phase 016)
+
+    /** Most cards one search in the deck editor returns. */
+    public static int cardSearchLimit() {
+        return positiveIntEnv("FT_CARD_SEARCH_LIMIT", 60);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static String env(String name, String fallback) {

@@ -6,7 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Replay a draft in the browser: open a downloaded pick log under **Replay a draft** and step through it pick by pick, with every seat's pack, picks and pool (phase 015).
+- Setting `FT_MAX_DRAFT_REPLAYS` (default 2): most draft replays running at the same time.
 - Play vs AI: the AI can play a random sample deck, a new one every game
+- **My decks:** save your own decks in the browser, then pick them on the start page for yourself or the AI. New, import from a text list or a sample deck, duplicate, delete, copy as text.
+- **Deck editor:** search Forge's card database by name, type or rules text, filter by colour and by format, add cards to the main deck or the sideboard, or edit the text list directly. Forge checks the deck for the chosen format (Standard, Pioneer, Modern, Legacy, Vintage, Pauper, …) while you edit.
+- Setting `FT_CARD_SEARCH_LIMIT` (default 60): most cards one card search returns.
 - Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
 - Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
 - Auto-yield: *Always pass* on an ability on the stack lets Forge pass for it from then on; the list below the stack takes it back
@@ -14,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Drag and drop: a copy of the card follows the mouse pointer
 
 ### Changed
-- Protocol version 18
+- Protocol version 20 (new: `replayDraft`/`draftReplay`, `searchCards`/`cardSearch`, `getDeckFormats`/`deckFormats`, `checkDeck`/`deckCheck`)
 - Sample decks are listed without "Standard" in the name; the simple Red Aggro and Green Stompy decks are no longer offered, the start page begins with Mono Red, and the default AI deck is Mono Green (`FT_AI_DECK`)
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
