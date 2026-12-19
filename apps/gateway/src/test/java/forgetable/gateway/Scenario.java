@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import forge.game.Game;
+import forgetable.gateway.server.ForgeAccess;
 import forgetable.gateway.server.GatewayServer;
 import forgetable.gateway.server.GatewaySettings;
 import java.nio.file.Files;
@@ -130,6 +132,12 @@ final class Scenario implements AutoCloseable {
             }
         }
         throw new AssertionError("no visible card " + cardName + " in " + state());
+    }
+
+    /** Forge's game behind the bot's seat, to look at or to add to it (e.g. a log line) from the test. */
+    Game game() throws InterruptedException {
+        String token = bot.await("joined", m -> true, WAIT).path("token").asText();
+        return ForgeAccess.human(server, token).getGame();
     }
 
     /** Names of the cards in one zone of a player ("hand", "battlefield", ...). */

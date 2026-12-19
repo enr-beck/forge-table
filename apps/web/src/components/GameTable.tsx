@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import type { CardState, ClientAction, GameState } from "@forge-table/protocol";
+import type { CardState, ClientAction, GameState, LogEntry } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, SelectionState, TipState } from "../game/reducer.ts";
 import { combatRoles, selectionMarks, withTip } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
@@ -13,6 +13,7 @@ import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
 import { ShownCards } from "./ShownCards.tsx";
 import { MulliganHand } from "./MulliganHand.tsx";
+import { GameLogPanel } from "./GameLogPanel.tsx";
 import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
@@ -46,6 +47,9 @@ export function GameTable({
   auto = AUTO_DEFAULTS,
   stackSide = "left",
   handZoom = HAND_ZOOM_DEFAULT,
+  gameLog = [],
+  logOpen = false,
+  onCloseLog = () => {},
   onAction,
 }: {
   game: GameState;
@@ -65,6 +69,11 @@ export function GameTable({
   stackSide?: StackSide;
   /** Setting "Enlarge hand cards" in percent. */
   handZoom?: number;
+  /** Forge's game log of this game (server message gameLog). */
+  gameLog?: readonly LogEntry[];
+  /** Whether the log panel is shown (button "Game log" in the header). */
+  logOpen?: boolean;
+  onCloseLog?: () => void;
   onAction: (action: ClientAction) => void;
 }) {
   const [tableElement, setTableElement] = useState<HTMLDivElement | null>(null);
@@ -212,6 +221,7 @@ export function GameTable({
         handView={mulligan ? <MulliganHand cards={me.hand} marks={marks} onSelectCard={selectCard} /> : null}
         onAction={act}
       />
+      {logOpen && <GameLogPanel entries={gameLog} game={game} onClose={onCloseLog} />}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
       {ghost && <DragGhost key={ghost.id} card={ghost} />}
     </div>

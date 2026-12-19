@@ -17,6 +17,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
     @JsonSubTypes.Type(value = ServerMessage.Tip.class, name = "tip"),
     @JsonSubTypes.Type(value = ServerMessage.TipTaken.class, name = "tipTaken"),
+    @JsonSubTypes.Type(value = ServerMessage.GameLogMessage.class, name = "gameLog"),
     @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
     @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
     @JsonSubTypes.Type(value = ServerMessage.Pong.class, name = "pong"),
@@ -101,6 +102,12 @@ public sealed interface ServerMessage {
 
     /** To the other players: somebody took a tip (not which one). */
     record TipTaken(String playerName) implements ServerMessage {}
+
+    /**
+     * JSON type "gameLog" (phase 036): Forge's game log, filtered for this player. entries = the lines since the last
+     * gameLog, oldest first; reset = drop the log shown so far first (new game, reconnect, Forge's undo).
+     */
+    record GameLogMessage(boolean reset, List<LogEntry> entries) implements ServerMessage {}
 
     /** winner = winner of this game (null = draw). match = score of a best-of match (phase 012), null for single games. */
     record GameOver(String winner, MatchInfo match) implements ServerMessage {}

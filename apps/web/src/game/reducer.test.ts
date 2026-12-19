@@ -56,6 +56,15 @@ describe("reducer: server messages", () => {
     expect(server(first, none).selection?.cardIds).toEqual([]);
   });
 
+  it("gameLog adds lines; reset starts the log again", () => {
+    const line = (text: string) => ({ kind: "stackAdd" as const, text, cardId: null });
+    let state = server(initialState, { type: "gameLog", reset: true, entries: [line("a")] });
+    state = server(state, { type: "gameLog", reset: false, entries: [line("b"), line("c")] });
+    expect(state.gameLog.map((e) => e.text)).toEqual(["a", "b", "c"]);
+    state = server(state, { type: "gameLog", reset: true, entries: [line("d")] });
+    expect(state.gameLog.map((e) => e.text)).toEqual(["d"]);
+  });
+
   it("gameOver clears the selection", () => {
     const s = server(server(initialState, fixture("selection")), fixture("gameOver"));
     expect(s.selection).toBeNull();
