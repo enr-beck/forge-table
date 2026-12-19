@@ -161,6 +161,7 @@ const state: GameState = {
       imageKey: "3f1c0a9e5b7d24c68e0f1a2b3c4d5e6f",
       controllerId: 1,
       targets: [{ kind: "card", id: 203 }],
+      autoYield: null,
     },
     {
       id: 302,
@@ -169,6 +170,7 @@ const state: GameState = {
       imageKey: null,
       controllerId: 2,
       targets: [{ kind: "stack", id: 301 }],
+      autoYield: null,
     },
   ],
   combat: {
@@ -177,6 +179,7 @@ const state: GameState = {
       { attackerId: 121, defender: null, blockerIds: [] },
     ],
   },
+  autoYields: [],
   gameOver: false,
 };
 
@@ -210,6 +213,25 @@ export const serverMessages: readonly ServerMessage[] = [
     autoTapIds: [110],
   },
   { type: "state", state: { ...state, stack: [], combat: null } },
+  {
+    type: "state",
+    state: {
+      ...state,
+      stack: [
+        {
+          id: 303,
+          text: "Whenever another creature enters, you gain 1 life.",
+          sourceCardId: 110,
+          imageKey: null,
+          controllerId: 1,
+          targets: [],
+          autoYield: false,
+        },
+      ],
+      combat: null,
+      autoYields: [{ id: 1, text: "At the beginning of your upkeep, scry 1." }],
+    },
+  },
   {
     type: "request",
     requestId: 1,
@@ -606,6 +628,9 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "action", action: { kind: "nextGame" } },
   { type: "action", action: { kind: "setPhaseStops", ownTurn: ["MAIN1", "MAIN2"], opponentTurn: [] } },
   { type: "action", action: { kind: "passUntilEndOfTurn" } },
+  { type: "action", action: { kind: "passUntilStackEmpty" } },
+  { type: "action", action: { kind: "startAutoYield", stackId: 303 } },
+  { type: "action", action: { kind: "stopAutoYield", id: 1 } },
   { type: "reply", requestId: 1, value: { kind: "confirm", yes: true } },
   { type: "reply", requestId: 2, value: { kind: "indices", indices: [0] } },
   { type: "reply", requestId: 3, value: { kind: "text", text: "2" } },

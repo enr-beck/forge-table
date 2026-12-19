@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, screen, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
 import { blockState, fixture, fixtureState } from "../test/fixtures.ts";
@@ -207,7 +207,13 @@ describe("GameTable drag & drop", () => {
   }
 
   // jsdom has no DataTransfer: a minimal stand-in.
-  const dataTransfer = () => ({ setData: () => {}, getData: () => "", dropEffect: "none", effectAllowed: "all" });
+  const dataTransfer = () => ({
+    setData: () => {},
+    setDragImage: () => {},
+    getData: () => "",
+    dropEffect: "none",
+    effectAllowed: "all",
+  });
 
   it("an actionable hand card dropped on your battlefield sends selectCard", () => {
     const { onAction, bolt, battlefield } = setupDrag(playable);
@@ -220,6 +226,27 @@ describe("GameTable drag & drop", () => {
     fireEvent.drop(battlefield, { dataTransfer: dt });
     expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "selectCard", cardId: 101 });
     expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
+  });
+
+  it("a copy of the dragged card follows the pointer until the drag ends", () => {
+    const { view, bolt, battlefield } = setupDrag(playable);
+    const ghost = () => view.container.querySelector<HTMLElement>(".drag-ghost");
+    const dt = dataTransfer();
+    fireEvent.dragStart(bolt, { dataTransfer: dt });
+    expect(ghost()).toBeNull(); // no pointer position yet
+    const moveTo = (clientX: number, clientY: number) => {
+      // jsdom has no DragEvent, so the position has to be set by hand.
+      const over = createEvent.dragOver(battlefield, { dataTransfer: dt });
+      Object.defineProperties(over, { clientX: { value: clientX }, clientY: { value: clientY } });
+      fireEvent(battlefield, over);
+    };
+    moveTo(100, 50);
+    expect(ghost()?.textContent).toContain("Lightning Bolt");
+    expect([ghost()?.style.left, ghost()?.style.top]).toEqual(["116px", "66px"]);
+    moveTo(200, 80);
+    expect([ghost()?.style.left, ghost()?.style.top]).toEqual(["216px", "96px"]);
+    fireEvent.dragEnd(bolt);
+    expect(ghost()).toBeNull();
   });
 
   it("a drag that ends elsewhere sends nothing", () => {
@@ -278,6 +305,31 @@ describe("GameTable phase stops and pass turn", () => {
     expect(onAction).toHaveBeenLastCalledWith({ kind: "setPhaseStops", ownTurn: ["MAIN1"], opponentTurn: [] });
   });
 
+  it("an ability on the stack offers auto-yield, a spell does not", () => {
+    const { view } = setup();
+    expect(screen.queryByRole("button", { name: "Always pass" })).toBeNull(); // the fixture's stack: two spells
+    view.unmount();
+    const ability = { ...fixtureState.stack[0]!, id: 303, text: "You gain 1 life.", autoYield: false };
+    const { onAction } = setup({ stack: [ability, { ...ability, id: 304, autoYield: true }] });
+    fireEvent.click(screen.getByRole("button", { name: "Always pass" })); // only one: 304 has it already
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "startAutoYield", stackId: 303 });
+  });
+
+  it("pass until the stack is empty: only with something on the stack", () => {
+    const { onAction, view } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Pass until the stack is empty" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "passUntilStackEmpty" });
+    view.unmount();
+    setup({ stack: [] });
+    expect(screen.queryByRole("button", { name: "Pass until the stack is empty" })).toBeNull();
+  });
+
+  it("lists the auto-yields, even with an empty stack, and takes one back", () => {
+    const { onAction } = setup({ stack: [], autoYields: [{ id: 7, text: "You gain 1 life." }] });
+    fireEvent.click(screen.getByRole("button", { name: "Ask again: You gain 1 life." }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "stopAutoYield", id: 7 });
+  });
+
   it("the pass button sends passUntilEndOfTurn", () => {
     const onAction = setupStops();
     fireEvent.click(screen.getByRole("button", { name: "Pass until end of turn" }));
@@ -295,7 +347,13 @@ describe("GameTable drag to target", () => {
     actionableIds: [101],
     autoTapIds: [],
   };
-  const dataTransfer = () => ({ setData: () => {}, getData: () => "", dropEffect: "none", effectAllowed: "all" });
+  const dataTransfer = () => ({
+    setData: () => {},
+    setDragImage: () => {},
+    getData: () => "",
+    dropEffect: "none",
+    effectAllowed: "all",
+  });
 
   it("dropping a spell on a card plays it, then picks that card when Forge offers it as target", () => {
     const onAction = vi.fn<(a: ClientAction) => void>();
@@ -430,7 +488,13 @@ describe("GameTable drag a blocker onto an attacker", () => {
       />,
     );
     onAction.mockClear();
-    const dt = { setData: () => {}, getData: () => "", dropEffect: "none", effectAllowed: "all" };
+    const dt = {
+      setData: () => {},
+      setDragImage: () => {},
+      getData: () => "",
+      dropEffect: "none",
+      effectAllowed: "all",
+    };
     const card = (id: number) => view.container.querySelector(`.battlefield [data-card-id="${id}"]`)!;
     expect(card(mine).getAttribute("draggable")).toBe("true");
     fireEvent.dragStart(card(mine), { dataTransfer: dt });

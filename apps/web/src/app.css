@@ -794,6 +794,16 @@
 .card--draggable {
   cursor: grab;
 }
+/* The copy of the dragged card beside the pointer (DragGhost.tsx); never in the way of a drop */
+.drag-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.drag-ghost .card {
+  box-shadow: 0 6px 24px var(--color-backdrop);
+}
 .battlefield {
   border: 2px dashed transparent;
   border-radius: 0.4rem;
@@ -1096,6 +1106,39 @@ button.stack__item {
 .stack__owner {
   color: var(--color-accent);
   font-weight: 600;
+}
+.stack__pass {
+  margin-top: 0.5rem;
+  width: 100%;
+  font-size: 0.85rem;
+}
+/* auto-yield (phase 018) */
+.stack__yield {
+  flex: none;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+}
+.stack__yields {
+  margin-top: 0.6rem;
+}
+.stack__yields-heading {
+  margin: 0 0 0.2rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.stack__yields-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.stack__yields-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
 }
 
 /* Mana */

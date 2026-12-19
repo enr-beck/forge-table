@@ -58,10 +58,17 @@ public final class ViewProjector {
      */
     private final Map<Integer, Integer> seenColors = new ConcurrentHashMap<>();
 
+    private final AutoYields autoYields;
+
     public ViewProjector(AbstractGuiGame gui, ImageRegistry images, String deckColors) {
         this.gui = gui;
         this.images = images;
         this.deckColors = deckColors;
+        this.autoYields = new AutoYields(gui);
+    }
+
+    public AutoYields autoYields() {
+        return autoYields;
     }
 
     /** Card image ids; null = images switched off. */
@@ -78,7 +85,7 @@ public final class ViewProjector {
         GameView game = gui.getGameView();
         PlayerView you = you();
         if (game == null) {
-            return new GameState(id(you), 0, null, null, List.of(), List.of(), null, false);
+            return new GameState(id(you), 0, null, null, List.of(), List.of(), null, List.of(), false);
         }
         List<StackItemState> stack = new ArrayList<>();
         if (game.getStack() != null) {
@@ -99,6 +106,7 @@ public final class ViewProjector {
                 players,
                 stack,
                 combat(game.getCombat()),
+                autoYields.list(),
                 game.isGameOver());
     }
 
@@ -246,7 +254,8 @@ public final class ViewProjector {
                 item.getSourceCard() == null ? null : item.getSourceCard().getId(),
                 imageKey(item.getSourceCard()),
                 id(item.getActivatingPlayer()),
-                stackTargets(item));
+                stackTargets(item),
+                autoYields.stateOf(item));
     }
 
     /** Targets as Forge's StackItemView reports them (cards, players, other stack items). */
