@@ -30,6 +30,10 @@ class CombatDamageTest {
         TestClient defender = TestClient.connect(port);
         try {
             startGame(attacker, defender);
+            // The attacker waits for a blocker: with some shuffles the defender draws its second land late,
+            // and attacks before that would end the game before any block.
+            defender.await("state", CombatDamageTest::hasUntappedCreature, Duration.ofSeconds(60));
+            attacker.attacks = true;
             defender.await("prompt", m -> m.path("text").asText().startsWith(BLOCK_PROMPT), Duration.ofSeconds(60));
             Thread.sleep(300); // the selection that belongs to the prompt
             List<JsonNode> selections = defender.ofType("selection");
@@ -52,6 +56,7 @@ class CombatDamageTest {
                     blocker,
                     request.path("targets").path(0).path("ref").path("id").asInt());
             int life = lifeOfOpponent(attacker);
+            int unblocked = unblockedPower(attacker); // the bot attacks with all its creatures
 
             split(attacker, id, 1, 2);
             JsonNode error = attacker.await("error", m -> true, SHORT);
@@ -63,7 +68,7 @@ class CombatDamageTest {
             while (lifeOfOpponent(attacker) == life && System.nanoTime() < until) {
                 Thread.sleep(20);
             }
-            assertEquals(life - 1, lifeOfOpponent(attacker));
+            assertEquals(life - 1 - unblocked, lifeOfOpponent(attacker));
         } finally {
             attacker.close();
             defender.close();
@@ -85,6 +90,7 @@ class CombatDamageTest {
             bot.playCards = true;
         }
         defender.attacks = false; // its creatures stay untapped to block
+        attacker.attacks = false; // until the defender has a blocker
         defender.holdAtPrompt = text -> text.startsWith(BLOCK_PROMPT);
         attacker.holdAtRequest = "distribute";
         attacker.msg("type", "setReady", "ready", true);
@@ -103,6 +109,46 @@ class CombatDamageTest {
         });
         thread.setDaemon(true); // ends with the test
         thread.start();
+    }
+
+    /** The receiver has an untapped creature on the battlefield. */
+    private static boolean hasUntappedCreature(JsonNode message) {
+        JsonNode state = message.path("state");
+        for (JsonNode p : state.path("players")) {
+            if (p.path("id").asInt() != state.path("youId").asInt()) {
+                continue;
+            }
+            for (JsonNode c : p.path("battlefield")) {
+                if (!c.path("power").isNull() && !c.path("tapped").asBoolean()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Power of the attackers nobody blocks, from the receiver's last state. */
+    private static int unblockedPower(TestClient bot) {
+        List<JsonNode> states = bot.ofType("state");
+        JsonNode state = states.get(states.size() - 1).path("state");
+        int sum = 0;
+        for (JsonNode a : state.path("combat").path("attackers")) {
+            if (a.path("blockerIds").isEmpty()) {
+                sum += power(state, a.path("attackerId").asInt());
+            }
+        }
+        return sum;
+    }
+
+    private static int power(JsonNode state, int cardId) {
+        for (JsonNode p : state.path("players")) {
+            for (JsonNode c : p.path("battlefield")) {
+                if (c.path("id").asInt() == cardId) {
+                    return c.path("power").asInt();
+                }
+            }
+        }
+        throw new AssertionError("attacker " + cardId + " not on the battlefield: " + state);
     }
 
     private static boolean isDistribute(JsonNode message) {

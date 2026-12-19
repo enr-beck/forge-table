@@ -43,6 +43,8 @@ final class TestClient implements WebSocket.Listener {
     volatile boolean playCards;
     /** With playCards: false = never attack, so this bot cannot win before the test has seen what it waits for. */
     volatile boolean attacks = true;
+    /** With playCards: true = play only lands, so the spells stay in the hand for the test to use. */
+    volatile boolean onlyLands;
     /**
      * Set = the first prompt whose text matches switches autoPlay off (and clears this), so a test can
      * act at exactly that prompt before the bot answers it; the test switches autoPlay on again.
@@ -353,7 +355,11 @@ final class TestClient implements WebSocket.Listener {
         int you = state.path("youId").asInt();
         for (JsonNode p : state.path("players")) {
             if (p.path("id").asInt() == you) {
-                p.path("hand").forEach(c -> hand.add(c.path("id").asInt()));
+                for (JsonNode c : p.path("hand")) {
+                    if (!onlyLands || c.path("typeLine").asText().contains("Land")) {
+                        hand.add(c.path("id").asInt());
+                    }
+                }
             }
         }
         for (JsonNode id : sel.path("actionableIds")) {

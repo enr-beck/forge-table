@@ -28,6 +28,12 @@ final class GameHarness {
     private static Transcript transcript;
     private static Transcript activeTranscript;
 
+    /**
+     * The active bot's deck: one-mana creatures with haste, so it attacks in its first turns whatever the
+     * shuffle. With red-aggro it sometimes drew only lands and burn and lost without ever attacking.
+     */
+    private static final String ACTIVE_DECK = "30 Mountain\n30 Raging Goblin\n";
+
     /** What the client received, in order, plus whether the game ended in time. */
     record Transcript(List<JsonNode> received, boolean finished) {
 
@@ -139,7 +145,7 @@ final class GameHarness {
             TestClient bot = TestClient.connect(port);
             bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
-            bot.msg("type", "setDeck", "deck", deck("red-aggro.txt"));
+            bot.msg("type", "setDeck", "deck", active ? ACTIVE_DECK : deck("red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
             bot.autoPlay = true;
             bot.playCards = active;
