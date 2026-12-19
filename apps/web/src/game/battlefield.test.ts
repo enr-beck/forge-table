@@ -38,14 +38,22 @@ describe("battlefieldRows", () => {
   it("creatures in combat and face-down cards stand alone", () => {
     const { creatures } = battlefieldRows(
       [creature(1), creature(2), creature(3, { faceDown: true }), creature(4, { faceDown: true })],
-      new Map([[1, "attacking"], [2, "attacking"]]),
+      new Map([
+        [1, "attacking"],
+        [2, "attacking"],
+      ]),
     );
     expect(creatures.every((s) => s.shift === null)).toBe(true);
   });
 
   it("attachments lie behind their host and follow it into its row", () => {
     const { creatures, others } = battlefieldRows(
-      [permanent(2, "Enchantment - Aura", { attachedToId: 1 }), creature(3), creature(1), permanent(4, "Enchantment - Aura", { attachedToId: 99 })],
+      [
+        permanent(2, "Enchantment - Aura", { attachedToId: 1 }),
+        creature(3),
+        creature(1),
+        permanent(4, "Enchantment - Aura", { attachedToId: 99 }),
+      ],
       NO_ROLES,
     );
     expect(ids(creatures)).toEqual([3, 2, 1]);
@@ -54,7 +62,10 @@ describe("battlefieldRows", () => {
   });
 
   it("cards shrink until the row fits", () => {
-    const { creatures } = battlefieldRows(Array.from({ length: 10 }, (_, i) => creature(i, { name: `C${i}` })), NO_ROLES);
+    const { creatures } = battlefieldRows(
+      Array.from({ length: 10 }, (_, i) => creature(i, { name: `C${i}` })),
+      NO_ROLES,
+    );
     expect(fitCardWidth(creatures.slice(0, 1), { width: 1000, height: 140 }, 10)).toBeCloseTo(140 / CARD_RATIO);
     expect(fitCardWidth(creatures, { width: 600, height: 140 }, 10)).toBe(50);
   });

@@ -86,7 +86,11 @@ function RevealList({ request, cards, onReply }: DialogProps<ChooseRequest>) {
         ))}
       </ul>
       <div className="modal__buttons">
-        <button type="button" className="button button--primary" onClick={() => onReply({ kind: "indices", indices: [] })}>
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={() => onReply({ kind: "indices", indices: [] })}
+        >
           {t("dialog.reveal.ok")}
         </button>
       </div>

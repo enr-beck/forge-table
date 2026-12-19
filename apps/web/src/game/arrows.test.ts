@@ -6,7 +6,8 @@ import { fixture, fixtureState } from "../test/fixtures.ts";
 const { type: _type, ...fromFixture } = fixture("selection");
 const selection: SelectionState = fromFixture;
 
-const keys = (arrows: ReturnType<typeof tableArrows>) => arrows.map((a) => `${a.kind} ${refKey(a.from)} -> ${refKey(a.to)}`);
+const keys = (arrows: ReturnType<typeof tableArrows>) =>
+  arrows.map((a) => `${a.kind} ${refKey(a.from)} -> ${refKey(a.to)}`);
 
 describe("tableArrows", () => {
   it("stack targets and combat from the state", () => {
@@ -24,7 +25,13 @@ describe("tableArrows", () => {
   });
 
   it("while a prompt points at a card: from that card to what is chosen so far", () => {
-    const withChosen: SelectionState = { ...selection, chosen: [{ kind: "card", id: 203 }, { kind: "player", id: 2 }] };
+    const withChosen: SelectionState = {
+      ...selection,
+      chosen: [
+        { kind: "card", id: 203 },
+        { kind: "player", id: 2 },
+      ],
+    };
     const targeting = keys(tableArrows(fixtureState, withChosen, 101)).filter((k) => k.startsWith("targeting"));
     expect(targeting).toEqual(["targeting card:101 -> card:203", "targeting card:101 -> player:2"]);
   });

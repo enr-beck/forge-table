@@ -6,7 +6,17 @@ import { LOCALES, type Locale } from "../i18n/index.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 
 /** A switch with its explanation below. */
-function Switch({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (on: boolean) => void }) {
+function Switch({
+  label,
+  hint,
+  on,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
   return (
     <div className="settings__item">
       <label className="setting">
@@ -73,7 +83,9 @@ export function SettingsDialog({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-        <h2 id="settings-title" className="modal__title">{t("settings.title")}</h2>
+        <h2 id="settings-title" className="modal__title">
+          {t("settings.title")}
+        </h2>
         <Group title={t("settings.groupPlay")}>
           {(["autoPay", "autoPass", "autoEndMain"] as const).map((name) => (
             <Switch
@@ -86,8 +98,18 @@ export function SettingsDialog({
           ))}
         </Group>
         <Group title={t("settings.groupDisplay")}>
-          <Switch label={t("settings.cardImages")} hint={t("settings.cardImagesHint")} on={cardImages} onChange={onCardImages} />
-          <Switch label={t("settings.backgrounds")} hint={t("settings.backgroundsHint")} on={backgrounds} onChange={onBackgrounds} />
+          <Switch
+            label={t("settings.cardImages")}
+            hint={t("settings.cardImagesHint")}
+            on={cardImages}
+            onChange={onCardImages}
+          />
+          <Switch
+            label={t("settings.backgrounds")}
+            hint={t("settings.backgroundsHint")}
+            on={backgrounds}
+            onChange={onBackgrounds}
+          />
           <div className="settings__item">
             <label className="setting">
               <span>{t("settings.handZoom")}</span>
@@ -100,7 +122,9 @@ export function SettingsDialog({
                 aria-valuetext={t("settings.handZoomValue", { percent: handZoom })}
                 onChange={(e) => onHandZoom(Number(e.target.value))}
               />
-              <span className="settings__value" aria-hidden="true">{t("settings.handZoomValue", { percent: handZoom })}</span>
+              <span className="settings__value" aria-hidden="true">
+                {t("settings.handZoomValue", { percent: handZoom })}
+              </span>
             </label>
             <p className="settings__hint">{t("settings.handZoomHint")}</p>
           </div>

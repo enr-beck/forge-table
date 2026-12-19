@@ -120,7 +120,8 @@ function Shell({
     if (status === "open") {
       // After a reload or a dropped connection: take our seat back.
       const draftToken = readStored("session", DRAFT_TOKEN_KEY);
-      if (draftToken && sendRef.current({ type: "resumeDraft", token: draftToken })) dispatch({ type: "draftEntering" });
+      if (draftToken && sendRef.current({ type: "resumeDraft", token: draftToken }))
+        dispatch({ type: "draftEntering" });
       const token = readStored("session", TOKEN_KEY);
       if (token && sendRef.current({ type: "resume", token })) dispatch({ type: "entering" });
     }

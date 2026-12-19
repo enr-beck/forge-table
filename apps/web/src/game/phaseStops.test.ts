@@ -13,7 +13,10 @@ describe("phase stops in browser storage", () => {
   });
 
   it("drops unknown phase names, keeps the rest", () => {
-    localStorage.setItem(PHASE_STOPS_KEY, JSON.stringify({ ownTurn: ["MAIN1", "TEATIME", 3], opponentTurn: ["END_OF_TURN"] }));
+    localStorage.setItem(
+      PHASE_STOPS_KEY,
+      JSON.stringify({ ownTurn: ["MAIN1", "TEATIME", 3], opponentTurn: ["END_OF_TURN"] }),
+    );
     expect(loadPhaseStops()).toEqual({ ownTurn: ["MAIN1"], opponentTurn: ["END_OF_TURN"] });
   });
 

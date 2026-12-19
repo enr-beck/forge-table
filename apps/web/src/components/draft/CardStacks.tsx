@@ -25,7 +25,12 @@ export function CardStacks({
         if (index === undefined || !card) return null;
         return (
           <div key={card.name} className="card-stack">
-            <Card card={draftCardState(card, index)} printed compact {...(onClick && { onClick: () => onClick(index) })} />
+            <Card
+              card={draftCardState(card, index)}
+              printed
+              compact
+              {...(onClick && { onClick: () => onClick(index) })}
+            />
             {copies.length > 1 && <span className="card-stack__count">{t("draft.copies", { n: copies.length })}</span>}
           </div>
         );

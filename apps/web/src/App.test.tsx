@@ -90,7 +90,10 @@ function startMatch(socket: FakeSocket) {
     type: "room",
     code: "P4HN8R",
     phase: "playing",
-    seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "AI 1", { kind: "ai", ready: true, deckOk: true })],
+    seats: [
+      seat(0, "Enrico", { ready: true, deckOk: true }),
+      seat(1, "AI 1", { kind: "ai", ready: true, deckOk: true }),
+    ],
   });
   socket.receive(fixture("state"));
 }
@@ -113,7 +116,12 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Enrico" } });
     expect((screen.getByLabelText("Dein Deck (Textliste)") as HTMLTextAreaElement).value).toContain("4 Goblin Guide");
     fireEvent.click(play);
-    expect(current().last("createRoom")).toEqual({ type: "createRoom", playerName: "Enrico", opponent: "ai", aiDeck: null });
+    expect(current().last("createRoom")).toEqual({
+      type: "createRoom",
+      playerName: "Enrico",
+      opponent: "ai",
+      aiDeck: null,
+    });
     expect(screen.getByText("Partie wird gestartet …")).toBeDefined();
 
     current().receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
@@ -241,7 +249,10 @@ describe("App", () => {
       type: "room",
       code: "P4HN8R",
       phase: "playing",
-      seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "Sam", { ready: true, deckOk: true, connected: false })],
+      seats: [
+        seat(0, "Enrico", { ready: true, deckOk: true }),
+        seat(1, "Sam", { ready: true, deckOk: true, connected: false }),
+      ],
     });
     expect(screen.getByText("Sam hat die Verbindung verloren. Die Partie wartet kurz auf die Rückkehr.")).toBeDefined();
   });
@@ -298,7 +309,6 @@ describe("App", () => {
     expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
     expect(screen.getByText("Draft-Lobby")).toBeDefined();
     expect(sessionStorage.getItem(DRAFT_TOKEN_KEY)).toBe("draft-tok");
-
   });
 
   it("a stored draft token is resumed after loading the page; leaving forgets it", () => {

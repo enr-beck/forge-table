@@ -10,12 +10,29 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const buttons: ButtonsState = { okLabel: "Attack", cancelLabel: "No attack", okEnabled: true, cancelEnabled: false, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false, question: false };
+const buttons: ButtonsState = {
+  okLabel: "Attack",
+  cancelLabel: "No attack",
+  okEnabled: true,
+  cancelEnabled: false,
+  focusOk: true,
+  autoPay: false,
+  autoPass: false,
+  autoEndMain: false,
+  question: false,
+};
 
 function setup(b: ButtonsState | null = buttons) {
   const onAction = vi.fn<(a: ClientAction) => void>();
   const onConcede = vi.fn();
-  renderIn(<PromptBar prompt={{ text: "Declare attackers.", cardId: null }} buttons={b} onAction={onAction} onConcede={onConcede} />);
+  renderIn(
+    <PromptBar
+      prompt={{ text: "Declare attackers.", cardId: null }}
+      buttons={b}
+      onAction={onAction}
+      onConcede={onConcede}
+    />,
+  );
   return { onAction, onConcede };
 }
 
@@ -80,7 +97,14 @@ describe("PromptBar", () => {
 });
 
 describe("yes/no question (buttons.question)", () => {
-  const question: ButtonsState = { ...buttons, okLabel: "Yes", cancelLabel: "No", cancelEnabled: true, focusOk: false, question: true };
+  const question: ButtonsState = {
+    ...buttons,
+    okLabel: "Yes",
+    cancelLabel: "No",
+    cancelEnabled: true,
+    focusOk: false,
+    question: true,
+  };
 
   it("is asked in the middle of the table, not in the prompt box", () => {
     const { onAction } = setup(question);
@@ -106,7 +130,12 @@ describe("yes/no question (buttons.question)", () => {
 describe("PromptBar mana symbols", () => {
   it("draws {…} in Forge's prompt as mana symbols", () => {
     renderIn(
-      <PromptBar prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7 }} buttons={null} onAction={() => {}} onConcede={() => {}} />,
+      <PromptBar
+        prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7 }}
+        buttons={null}
+        onAction={() => {}}
+        onConcede={() => {}}
+      />,
     );
     expect(screen.getByText(/Pay Mana Cost:/)).toBeDefined();
     const generic = screen.getByLabelText("{1}");
@@ -114,4 +143,3 @@ describe("PromptBar mana symbols", () => {
     expect(screen.getByLabelText("{R}").classList.contains("mana-symbol--r")).toBe(true);
   });
 });
-

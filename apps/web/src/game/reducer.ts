@@ -331,7 +331,14 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
         code: null,
       });
     case "gameOver":
-      return { ...state, gameOver: { winner: message.winner }, request: null, prompt: null, buttons: null, selection: null };
+      return {
+        ...state,
+        gameOver: { winner: message.winner },
+        request: null,
+        prompt: null,
+        buttons: null,
+        selection: null,
+      };
     case "error": {
       if (message.code === "invalid_reply" && state.request?.submitted) {
         return { ...state, request: { ...state.request, submitted: false, error: message.text } };
@@ -362,13 +369,16 @@ function onServerMessage(state: ClientState, message: ServerMessage): ClientStat
           draft: state.draft,
         };
       }
-      return addNotice({ ...state, entering: false, draftEntering: false }, {
-        level: "error",
-        source: "gateway",
-        title: null,
-        text: message.text,
-        code: message.code,
-      });
+      return addNotice(
+        { ...state, entering: false, draftEntering: false },
+        {
+          level: "error",
+          source: "gateway",
+          title: null,
+          text: message.text,
+          code: message.code,
+        },
+      );
     }
     case "pong":
       return state;

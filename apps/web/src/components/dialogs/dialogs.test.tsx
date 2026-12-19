@@ -162,10 +162,9 @@ describe("distribute shows its source card", () => {
     if (request.kind !== "distribute") throw new Error("fixture");
     open(requestId, { ...request, sourceId: 203 });
     expect(screen.getByText("Source")).toBeDefined();
-    expect(document.querySelector(".distribute-source [data-card-id=\"203\"]")).not.toBeNull();
+    expect(document.querySelector('.distribute-source [data-card-id="203"]')).not.toBeNull();
   });
 });
-
 
 describe("ability choice at the card (choose with sourceId)", () => {
   const abilityRequest = (min: number): RequestPayload => ({
@@ -206,7 +205,11 @@ describe("ability choice at the card (choose with sourceId)", () => {
     expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId: 7, value: { kind: "indices", indices: [] } });
     onSend.mockClear();
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(onSend).toHaveBeenCalledExactlyOnceWith({ type: "reply", requestId: 7, value: { kind: "indices", indices: [] } });
+    expect(onSend).toHaveBeenCalledExactlyOnceWith({
+      type: "reply",
+      requestId: 7,
+      value: { kind: "indices", indices: [] },
+    });
   });
 
   it("with min 1 there is no cancel entry", () => {

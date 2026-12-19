@@ -17,7 +17,11 @@ export function GameOverDialog({
 }) {
   const t = useT();
   const text =
-    winner === null ? t("gameOver.draw") : winner === youName ? t("gameOver.youWon") : t("gameOver.otherWon", { name: winner });
+    winner === null
+      ? t("gameOver.draw")
+      : winner === youName
+        ? t("gameOver.youWon")
+        : t("gameOver.otherWon", { name: winner });
   return (
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
@@ -114,7 +118,12 @@ function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: num
         {title && <strong className="notice__title">{title}</strong>}
         <span className="notice__text">{text}</span>
       </div>
-      <button type="button" className="notice__close" aria-label={t("notice.close")} onClick={() => onDismiss(notice.id)}>
+      <button
+        type="button"
+        className="notice__close"
+        aria-label={t("notice.close")}
+        onClick={() => onDismiss(notice.id)}
+      >
         ×
       </button>
     </div>

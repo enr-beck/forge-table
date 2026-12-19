@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { DraftCard } from "@forge-table/protocol";
-import { deckCount, draftCardState, pickLogFileName, secondsLeft, sortedPackIndices, sortedPoolIndices, stackCopies } from "./draft.ts";
+import {
+  deckCount,
+  draftCardState,
+  pickLogFileName,
+  secondsLeft,
+  sortedPackIndices,
+  sortedPoolIndices,
+  stackCopies,
+} from "./draft.ts";
 import { fixture } from "../test/fixtures.ts";
 
 const card = (name: string, colors: string): DraftCard => ({

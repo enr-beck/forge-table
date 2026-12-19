@@ -25,8 +25,12 @@ export function PhaseStopsPanel({
     <section className="phase-stops" aria-label={t("stops.title")}>
       <div className="phase-stops__head">
         <span className="phase-stops__title">{t("stops.title")}</span>
-        <span className={`phase-stops__col ${yourTurn === true ? "phase-stops__col--active" : ""}`}>{t("stops.own")}</span>
-        <span className={`phase-stops__col ${yourTurn === false ? "phase-stops__col--active" : ""}`}>{t("stops.opponent")}</span>
+        <span className={`phase-stops__col ${yourTurn === true ? "phase-stops__col--active" : ""}`}>
+          {t("stops.own")}
+        </span>
+        <span className={`phase-stops__col ${yourTurn === false ? "phase-stops__col--active" : ""}`}>
+          {t("stops.opponent")}
+        </span>
       </div>
       {STOP_PHASES.map((phase) => {
         const name = t.optional(`phase.${phase}`, phase);

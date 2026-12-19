@@ -40,7 +40,13 @@ export function OrderDialog({ request, cards, onReply }: DialogProps<OrderReques
               <span className="option__label">
                 <OptionLabel option={item} cards={cards} />
               </span>
-              <button type="button" className="button" aria-label={t("dialog.order.up")} disabled={pos === 0} onClick={() => move(pos, -1)}>
+              <button
+                type="button"
+                className="button"
+                aria-label={t("dialog.order.up")}
+                disabled={pos === 0}
+                onClick={() => move(pos, -1)}
+              >
                 ▲
               </button>
               <button

@@ -22,7 +22,11 @@ function info(phase: "lobby" | "drafting" | "building", host = 0): DraftInfo {
   return { ...rest, phase, host };
 }
 
-function draftState(seat: number, phase: "lobby" | "drafting" | "building", extra: Partial<DraftState> = {}): DraftState {
+function draftState(
+  seat: number,
+  phase: "lobby" | "drafting" | "building",
+  extra: Partial<DraftState> = {},
+): DraftState {
   return { seat, info: info(phase), pack: null, pool, log: null, suggestedLands: null, ...extra };
 }
 
@@ -34,7 +38,13 @@ function renderDraft(draft: DraftState) {
   renderIn(
     <DraftScreen
       draft={draft}
-      sets={{ sets: [{ code: "FDN", name: "Foundations" }, { code: "M21", name: "Core Set 2021" }], defaultSet: "FDN" }}
+      sets={{
+        sets: [
+          { code: "FDN", name: "Foundations" },
+          { code: "M21", name: "Core Set 2021" },
+        ],
+        defaultSet: "FDN",
+      }}
       deckResult={null}
       onSend={onSend}
       onLeave={() => {}}

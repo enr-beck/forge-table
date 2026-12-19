@@ -45,6 +45,8 @@ export function savePhaseStops(stops: PhaseStops): void {
 /** Switches the stop for one phase on one side; keeps turn order. */
 export function togglePhaseStop(stops: PhaseStops, side: TurnSide, phase: Phase): PhaseStops {
   const current = stops[side];
-  const next = current.includes(phase) ? current.filter((p) => p !== phase) : PHASES.filter((p) => p === phase || current.includes(p));
+  const next = current.includes(phase)
+    ? current.filter((p) => p !== phase)
+    : PHASES.filter((p) => p === phase || current.includes(p));
   return { ...stops, [side]: next };
 }

@@ -26,10 +26,7 @@ export interface BattlefieldRows {
   readonly others: readonly Slot[];
 }
 
-export function battlefieldRows(
-  cards: readonly CardState[],
-  roles: ReadonlyMap<number, CombatRole>,
-): BattlefieldRows {
+export function battlefieldRows(cards: readonly CardState[], roles: ReadonlyMap<number, CombatRole>): BattlefieldRows {
   const ids = new Set(cards.map((c) => c.id));
   const byHost = new Map<number, CardState[]>();
   for (const c of cards) {
@@ -72,7 +69,19 @@ function rowOf(card: CardState): keyof BattlefieldRows {
 function pileKey(card: CardState): string | null {
   if (card.name === null || card.faceDown) return null;
   const { name, typeLine, text, power, toughness, loyalty, tapped, sick, token, damage, counters } = card;
-  return JSON.stringify([name, typeLine, text, power, toughness, loyalty, tapped, sick, token, damage, Object.entries(counters).sort()]);
+  return JSON.stringify([
+    name,
+    typeLine,
+    text,
+    power,
+    toughness,
+    loyalty,
+    tapped,
+    sick,
+    token,
+    damage,
+    Object.entries(counters).sort(),
+  ]);
 }
 
 function slots(piles: readonly (readonly CardState[])[]): Slot[] {

@@ -17,7 +17,14 @@ import { useAutoPass } from "./useAutoPass.ts";
 import type { PanelSide } from "../game/panelSide.ts";
 import { HAND_ZOOM_DEFAULT } from "../game/handZoom.ts";
 import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
-import { blockActions, blockerCandidates, PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
+import {
+  blockActions,
+  blockerCandidates,
+  PENDING_TARGET_MS,
+  resolvePendingTarget,
+  type DragPlay,
+  type PendingTarget,
+} from "../game/dragPlay.ts";
 
 /**
  * The whole table, always as high as the window: opponent's half on top, yours below; on the right
@@ -164,7 +171,9 @@ export function GameTable({
           {phase && <span className="turn-info__phase">{phase}</span>}
           {active && (
             <span className="turn-info__active">
-              {t("table.activePlayer", { name: game.activePlayerId === game.youId ? `${active} (${t("table.you")})` : active })}
+              {t("table.activePlayer", {
+                name: game.activePlayerId === game.youId ? `${active} (${t("table.you")})` : active,
+              })}
             </span>
           )}
         </div>

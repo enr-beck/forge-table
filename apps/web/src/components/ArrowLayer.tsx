@@ -47,7 +47,12 @@ export function ArrowLayer({
         const el = root.querySelector<HTMLElement>(`[data-ref="${key}"]`);
         if (!el) return null;
         const r = el.getBoundingClientRect();
-        return { x: r.left - origin.left + r.width / 2, y: r.top - origin.top + r.height / 2, hw: r.width / 2, hh: r.height / 2 };
+        return {
+          x: r.left - origin.left + r.width / 2,
+          y: r.top - origin.top + r.height / 2,
+          hw: r.width / 2,
+          hh: r.height / 2,
+        };
       };
       const next: Line[] = [];
       arrows.forEach((arrow, index) => {
@@ -88,7 +93,12 @@ export function ArrowLayer({
         ))}
       </defs>
       {lines.map((line) => (
-        <path key={line.key} className={`arrow arrow--${line.kind}`} d={line.d} markerEnd={`url(#arrowhead-${line.kind})`} />
+        <path
+          key={line.key}
+          className={`arrow arrow--${line.kind}`}
+          d={line.d}
+          markerEnd={`url(#arrowhead-${line.kind})`}
+        />
       ))}
     </svg>
   );

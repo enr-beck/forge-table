@@ -281,7 +281,12 @@ export type ServerMessage =
     }
   | { readonly type: "request"; readonly requestId: number; readonly request: RequestPayload }
   | { readonly type: "requestCancelled"; readonly requestId: number }
-  | { readonly type: "notice"; readonly level: "info" | "warning" | "error"; readonly title: string | null; readonly text: string }
+  | {
+      readonly type: "notice";
+      readonly level: "info" | "warning" | "error";
+      readonly title: string | null;
+      readonly text: string;
+    }
   | { readonly type: "gameOver"; readonly winner: string | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
   | { readonly type: "pong" }
@@ -458,11 +463,27 @@ export type ClientAction =
   | { readonly kind: "passUntilEndOfTurn" }
   | { readonly kind: "undo" }
   | { readonly kind: "concede" };
-export const ACTION_KINDS = ["selectCard", "selectPlayer", "selectStackItem", "ok", "cancel", "useMana", "undo", "concede", "setPhaseStops", "passUntilEndOfTurn"] as const;
+export const ACTION_KINDS = [
+  "selectCard",
+  "selectPlayer",
+  "selectStackItem",
+  "ok",
+  "cancel",
+  "useMana",
+  "undo",
+  "concede",
+  "setPhaseStops",
+  "passUntilEndOfTurn",
+] as const;
 
 export type ClientMessage =
   /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default). */
-  | { readonly type: "createRoom"; readonly playerName: string; readonly opponent: SeatKind; readonly aiDeck: string | null }
+  | {
+      readonly type: "createRoom";
+      readonly playerName: string;
+      readonly opponent: SeatKind;
+      readonly aiDeck: string | null;
+    }
   /** Takes the free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
   /** Re-attaches this connection to the seat the token was issued for. */

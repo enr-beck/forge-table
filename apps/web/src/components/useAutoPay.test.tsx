@@ -13,14 +13,31 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const priority: ButtonsState = { okLabel: "OK", cancelLabel: "End Turn", okEnabled: true, cancelEnabled: true, focusOk: true, autoPay: false, autoPass: false, autoEndMain: false, question: false };
+const priority: ButtonsState = {
+  okLabel: "OK",
+  cancelLabel: "End Turn",
+  okEnabled: true,
+  cancelEnabled: true,
+  focusOk: true,
+  autoPay: false,
+  autoPass: false,
+  autoEndMain: false,
+  question: false,
+};
 const pay: ButtonsState = { ...priority, okLabel: "Auto", cancelLabel: "Cancel", autoPay: true };
 
 function setup(initial = true) {
   let autoPay = initial;
   const onAction = vi.fn<(a: ClientAction) => void>();
   const table = (buttons: ButtonsState) => (
-    <GameTable game={fixtureState} prompt={null} buttons={buttons} auto={{ ...AUTO_DEFAULTS, autoPay }} onAction={onAction} onConcede={() => {}} />
+    <GameTable
+      game={fixtureState}
+      prompt={null}
+      buttons={buttons}
+      auto={{ ...AUTO_DEFAULTS, autoPay }}
+      onAction={onAction}
+      onConcede={() => {}}
+    />
   );
   const view = renderIn(table(priority));
   onAction.mockClear(); // the table sends the phase stops when it opens

@@ -1,13 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { clientMessages, serverMessages } from "./fixtures.ts";
-import {
-  ACTION_KINDS,
-  CLIENT_MESSAGE_TYPES,
-  REPLY_KINDS,
-  REQUEST_KINDS,
-  SERVER_MESSAGE_TYPES,
-} from "./messages.ts";
+import { ACTION_KINDS, CLIENT_MESSAGE_TYPES, REPLY_KINDS, REQUEST_KINDS, SERVER_MESSAGE_TYPES } from "./messages.ts";
 import { renderFixtures } from "./render-fixtures.ts";
 
 describe("protocol fixtures", () => {

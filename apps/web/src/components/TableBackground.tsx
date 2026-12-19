@@ -7,7 +7,15 @@ import { sceneSlots } from "../game/backgrounds.ts";
  * A colour that appears during the game fades in while the others move over (CSS transitions, so every
  * landscape is keyed by its colour).
  */
-export function TableBackground({ side, colors, enabled }: { side: "you" | "opponent"; colors: string; enabled: boolean }) {
+export function TableBackground({
+  side,
+  colors,
+  enabled,
+}: {
+  side: "you" | "opponent";
+  colors: string;
+  enabled: boolean;
+}) {
   return (
     <div className={`table-bg table-bg--${side}`} data-colors={enabled ? colors : undefined} aria-hidden="true">
       {enabled &&
@@ -54,7 +62,10 @@ const SCENES: Record<ManaColor, ReactNode> = {
       <path className="scene__far" d="M0 190Q90 150 190 178T390 170T600 182V300H0z" />
       <path className="scene__mid" d="M0 222Q130 180 280 212T600 200V300H0z" />
       <path className="scene__near" d="M0 262Q170 222 330 250T600 238V300H0z" />
-      <path className="scene__line" d="M40 300Q170 250 320 262M150 300Q250 266 400 258M290 300Q370 270 490 250M430 300Q490 276 580 254" />
+      <path
+        className="scene__line"
+        d="M40 300Q170 250 320 262M150 300Q250 266 400 258M290 300Q370 270 490 250M430 300Q490 276 580 254"
+      />
     </>
   ),
   // Island: moon over the sea, rocks on the horizon
@@ -64,7 +75,10 @@ const SCENES: Record<ManaColor, ReactNode> = {
       <circle className="scene__light" cx="300" cy="85" r="28" />
       <path className="scene__far" d="M90 180l28-42 18 14 26-46 34 40 20-12 40 46zM440 180l22-26 16 10 18-20 34 36z" />
       <path className="scene__mid" d="M0 178H600V300H0z" />
-      <path className="scene__line" d="M260 192h80M240 204h110M272 216h62M248 230h96M60 206h70M190 222h60M500 212h60M480 238h84M110 244h90" />
+      <path
+        className="scene__line"
+        d="M260 192h80M240 204h110M272 216h62M248 230h96M60 206h70M190 222h60M500 212h60M480 238h84M110 244h90"
+      />
       <path className="scene__near" d="M0 256q38-18 75 0t75 0t75 0t75 0t75 0t75 0t75 0t75 0V300H0z" />
     </>
   ),
@@ -74,10 +88,16 @@ const SCENES: Record<ManaColor, ReactNode> = {
       <circle className="scene__glow" cx="300" cy="78" r="80" />
       <circle className="scene__light" cx="300" cy="78" r="24" />
       <path className="scene__far" d="M0 200Q70 178 150 194T320 184T470 196T600 182V300H0z" />
-      <path className="scene__branch scene__branch--far" d="M262 230V128M262 176l-24-28M262 160l22-26M262 142l-12-22M374 230V142M374 184l24-26M374 168l-18-22" />
+      <path
+        className="scene__branch scene__branch--far"
+        d="M262 230V128M262 176l-24-28M262 160l22-26M262 142l-12-22M374 230V142M374 184l24-26M374 168l-18-22"
+      />
       <path className="scene__mid" d="M0 226Q120 210 240 224T460 218T600 226V300H0z" />
       <path className="scene__line" d="M30 238h130M210 246h110M390 240h150M90 258h90M330 262h130" />
-      <path className="scene__branch" d="M112 280Q118 200 106 96M111 190Q80 168 66 128M84 158l-28-4M110 160Q138 138 146 100M141 118l24-14M107 124l-18-30M492 284Q482 210 498 112M488 206Q520 180 530 140M522 164l28-8M490 176Q462 156 452 122M456 138l-22-8M497 132l16-32" />
+      <path
+        className="scene__branch"
+        d="M112 280Q118 200 106 96M111 190Q80 168 66 128M84 158l-28-4M110 160Q138 138 146 100M141 118l24-14M107 124l-18-30M492 284Q482 210 498 112M488 206Q520 180 530 140M522 164l28-8M490 176Q462 156 452 122M456 138l-22-8M497 132l16-32"
+      />
       <path className="scene__near" d="M0 274Q110 256 220 272T430 268T600 276V300H0z" />
     </>
   ),
@@ -98,7 +118,10 @@ const SCENES: Record<ManaColor, ReactNode> = {
       <circle className="scene__light" cx="300" cy="100" r="26" />
       <path className="scene__far" d={`M0 200Q150 180 300 196T600 188V300H0z${firs(202, 70, 21)}`} />
       <path className="scene__mid" d={`M0 236Q150 222 300 234T600 228V300H0z${firs(238, 100, 37)}`} />
-      <path className="scene__near" d={`M0 276Q150 264 300 274T600 268V300H0z${fir(40, 282, 190)}${fir(104, 286, 130)}${fir(486, 284, 140)}${fir(556, 282, 205)}`} />
+      <path
+        className="scene__near"
+        d={`M0 276Q150 264 300 274T600 268V300H0z${fir(40, 282, 190)}${fir(104, 286, 130)}${fir(486, 284, 140)}${fir(556, 282, 205)}`}
+      />
     </>
   ),
   // Colourless, or nothing seen yet: standing stones on a bare plain
@@ -106,7 +129,10 @@ const SCENES: Record<ManaColor, ReactNode> = {
     <>
       <circle className="scene__glow" cx="300" cy="170" r="110" />
       <path className="scene__far" d="M0 206Q160 190 310 202T600 196V300H0z" />
-      <path className="scene__mid" d="M196 236l6-84 22-8 8 92zM262 232l4-112 26-10 10 122zM334 234l8-96 24 6 2 90zM404 238l4-62 20-6 8 68z" />
+      <path
+        className="scene__mid"
+        d="M196 236l6-84 22-8 8 92zM262 232l4-112 26-10 10 122zM334 234l8-96 24 6 2 90zM404 238l4-62 20-6 8 68z"
+      />
       <path className="scene__near" d="M0 238Q150 222 300 234T600 230V300H0z" />
     </>
   ),

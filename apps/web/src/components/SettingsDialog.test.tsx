@@ -22,7 +22,11 @@ afterEach(() => {
 function setup() {
   const sent: string[] = [];
   const socket: SocketLike = {
-    readyState: 1, onopen: null, onclose: null, onerror: null, onmessage: null,
+    readyState: 1,
+    onopen: null,
+    onclose: null,
+    onerror: null,
+    onmessage: null,
     send: (data: string) => void sent.push(data),
     close: () => {},
   };
@@ -78,7 +82,8 @@ describe("settings popup", () => {
   it("enlarging hand cards: a percentage that counts at once and is remembered", () => {
     const { receive } = setup();
     receive(fixture("state"));
-    const zoom = () => document.querySelector<HTMLElement>(".player-area--you .hand")!.style.getPropertyValue("--hand-zoom");
+    const zoom = () =>
+      document.querySelector<HTMLElement>(".player-area--you .hand")!.style.getPropertyValue("--hand-zoom");
     expect(zoom()).toBe(String(HAND_ZOOM_DEFAULT / 100));
     open();
     fireEvent.change(screen.getByRole("slider", { name: /Enlarge hand cards/ }), { target: { value: "80" } });
