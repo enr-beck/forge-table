@@ -67,7 +67,15 @@ jobs:
         working-directory: apps/gateway
         env:
           FT_SIM_TIMEOUT_SECONDS: "300"
-        run: mvn -q -B compile exec:exec@sim 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+        # the seed is in the output; the game log (phase 030) is uploaded, so a strange game can be read and repeated
+        run: mvn -q -B compile exec:exec@sim -Dsim.log=target/sim-game.jsonl 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sim-game
+          path: apps/gateway/target/sim-game.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
 
   web:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository

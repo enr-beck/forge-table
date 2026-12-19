@@ -82,7 +82,11 @@ mvn -q compile exec:exec@sim
 mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/backup/red-aggro.txt -Dsim.deck2=/path/to/my-deck.txt
 # the same game again: use the seed the simulator printed (without it every game is random)
 mvn -q compile exec:exec@sim -Dsim.seed=12345
+# also write Forge's whole game log (JSON Lines, one entry per line)
+mvn -q compile exec:exec@sim -Dsim.seed=12345 -Dsim.log=target/sim-game.jsonl
 ```
+
+The same seed, decks and Forge version give the same game, entry for entry (checked by `AiVsAiDeterminismTest`), so two log files can be compared with `diff`. The log has one JSON object per line: first `"kind":"game"` (seed, deck names), then one `"kind":"log"` per entry of Forge's game log (`type` such as `TURN`, `LAND`, `STACK_ADD`, `COMBAT`, and Forge's English `message`), oldest first, last `"kind":"result"` (winner, turn, win condition, timeout). CI writes it for its AI-vs-AI game too (artifact `sim-game`). `AiVsAiGoldenTest` keeps such logs for a few seeds in `apps/gateway/src/test/resources/sim-golden/` and fails at the first line a game plays differently; after a Forge update or a deck change write them again with `mvn -q test -Dtest=AiVsAiGoldenTest -Dsim.golden.update=true` and look at the diff before committing. This holds only without people or bots at the table: in games with them, Forge's threads draw random numbers in an order that depends on timing.
 
 ## Bot run with the sample decks
 
