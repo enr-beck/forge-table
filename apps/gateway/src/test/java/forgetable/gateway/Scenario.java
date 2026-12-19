@@ -255,6 +255,23 @@ final class Scenario implements AutoCloseable {
         return null;
     }
 
+    /** Passes priority (OK at each prompt with priority) until a state matches, e.g. through combat steps. */
+    JsonNode passUntil(Predicate<JsonNode> condition) throws InterruptedException {
+        for (int i = 0; i < 10; i++) {
+            JsonNode next = await(m -> ("state".equals(m.path("type").asText()) && condition.test(m.path("state")))
+                    || ("prompt".equals(m.path("type").asText())
+                            && m.path("priority").asBoolean()));
+            if ("state".equals(next.path("type").asText())) {
+                settle();
+                return next.path("state");
+            }
+            await("buttons", m -> m.path("okEnabled").asBoolean());
+            ok();
+        }
+        fail("the state was not reached: " + bot.tail());
+        return null;
+    }
+
     // ------------------------------------------------------------------ waiting
 
     /**
