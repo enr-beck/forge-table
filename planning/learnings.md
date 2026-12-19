@@ -109,3 +109,8 @@ Read at the start of every session. Format: problem – cause – workaround.
 - **Problem:** typescript-eslint accepts TypeScript below 6.1 only; the repo compiles with 7.
 - **Cause:** TypeScript 7 is the native compiler, without the JavaScript API that typescript-eslint uses.
 - **Workaround:** both side by side, as Microsoft describes: the package name `typescript` is TypeScript 6 (`npm:@typescript/typescript6`, its command is `tsc6`), `@typescript/native` is TypeScript 7 (command `tsc`, used by `typecheck` and `build`). Back to one package once typescript-eslint supports 7.
+
+## 2026-12-19 · CI: "No plugin found for prefix 'spotless'"
+- **Problem:** the gateway job failed in the formatting step after 6 minutes without output (run 50435038952), although the plugin is in `apps/gateway/pom.xml` and the formatting was not the problem.
+- **Cause:** Maven could not load the plugin, most likely a network problem with Maven Central (`-q` hides the details). It had to download it in every run despite a cache hit: the gateway and e2e jobs had the same cache key, e2e ended first and saved its cache without Spotless, and the gateway job's save was refused ("Unable to reserve cache").
+- **Fix:** the gateway job has its own key (`cache-dependency-path` in `ci.yml`). If it happens again, rerun the job: `gh run rerun <run> --failed`.
