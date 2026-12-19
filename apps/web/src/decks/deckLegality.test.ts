@@ -7,7 +7,8 @@ const deck = (id: string, text: string): SavedDeck => ({ id, name: id, text, for
 describe("deck legality", () => {
   it("keys a deck by id and text, so only a changed list is asked again", () => {
     const a = deck("a", "4 Lightning Bolt\n56 Mountain");
-    expect(legalityKey(a)).toBe(legalityKey({ ...a, name: "renamed", format: "Modern" }));
+    const renamed: SavedDeck = { ...a, name: "renamed", format: "Modern" };
+    expect(legalityKey(a)).toBe(legalityKey(renamed));
     expect(legalityKey(a)).not.toBe(legalityKey({ ...a, text: "4 Lightning Bolt\n55 Mountain" }));
     expect(legalityKey(a)).not.toBe(legalityKey({ ...a, id: "b" }));
   });

@@ -71,11 +71,22 @@ public final class DeckCheck {
      * Empty when the list cannot be read or has cards Forge does not know.
      */
     public static List<String> legalFormats(String text) {
+        return legality(text).formats();
+    }
+
+    /**
+     * Legal formats plus Forge's reasons for the others (phase 038), the same checks as {@link #check}.
+     * formats = legal formats in Forge's order; unknownCards = names Forge does not know; problems = what fails in
+     * every format (unreadable list, deck size, copies, sideboard size: DeckFormat.Constructed); formatProblems =
+     * GameFormat's text for each format whose own rules fail (sets, banned and restricted cards), checked with the
+     * cards Forge knows. A format is legal only when none of the three name a problem for it.
+     */
+    public static Legality legality(String text) {
         DeckText.Parsed parsed;
         try {
             parsed = DeckText.parse(text == null ? "" : text);
         } catch (IllegalArgumentException e) {
-            return List.of();
+            return new Legality(List.of(), List.of(), List.of(e.getMessage()), List.of());
         }
         List<String> unknown = new ArrayList<>();
         Deck deck = new Deck("deck");
@@ -84,18 +95,35 @@ public final class DeckCheck {
             addKnown(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
         }
         // Deck size, copies and sideboard size are the same for every format: check them once.
-        if (!unknown.isEmpty() || DeckFormat.Constructed.getDeckConformanceProblem(deck) != null) {
-            return List.of();
+        List<String> problems = new ArrayList<>();
+        String size = DeckFormat.Constructed.getDeckConformanceProblem(deck);
+        if (size != null) {
+            problems.add("The deck " + size);
         }
+        boolean deckFine = unknown.isEmpty() && problems.isEmpty();
         List<String> legal = new ArrayList<>();
+        List<ServerMessage.FormatProblem> formatProblems = new ArrayList<>();
         for (String name : DeckFormats.names()) {
             GameFormat gameFormat = DeckFormats.find(name);
-            if (gameFormat != null && gameFormat.getDeckConformanceProblem(deck) == null) {
+            if (gameFormat == null) {
+                continue;
+            }
+            String problem = gameFormat.getDeckConformanceProblem(deck);
+            if (problem != null) {
+                formatProblems.add(new ServerMessage.FormatProblem(name, problem));
+            } else if (deckFine) {
                 legal.add(name);
             }
         }
-        return legal;
+        return new Legality(legal, unknown, problems, formatProblems);
     }
+
+    /** Result of {@link #legality}; the fields as in ServerMessage.LegalFormats. */
+    public record Legality(
+            List<String> formats,
+            List<String> unknownCards,
+            List<String> problems,
+            List<ServerMessage.FormatProblem> formatProblems) {}
 
     /**
      * The deck's colours as letters of WUBRG (phase 035), from Forge's DeckProxy as in Forge's deck lists and in

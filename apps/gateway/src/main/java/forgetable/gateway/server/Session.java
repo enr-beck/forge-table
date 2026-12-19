@@ -215,8 +215,14 @@ public final class Session {
         } else if (message instanceof ClientMessage.CheckDeckFormats m) {
             List<ServerMessage.LegalFormats> results = new ArrayList<>();
             for (ClientMessage.DeckToCheck d : m.decks() == null ? List.<ClientMessage.DeckToCheck>of() : m.decks()) {
+                DeckCheck.Legality legality = DeckCheck.legality(d.deck());
                 results.add(new ServerMessage.LegalFormats(
-                        d.id(), DeckCheck.legalFormats(d.deck()), DeckCheck.colors(d.deck())));
+                        d.id(),
+                        legality.formats(),
+                        DeckCheck.colors(d.deck()),
+                        legality.unknownCards(),
+                        legality.problems(),
+                        legality.formatProblems()));
             }
             send(new ServerMessage.DeckLegality(results));
         } else if (message instanceof ClientMessage.GetPrecons) {

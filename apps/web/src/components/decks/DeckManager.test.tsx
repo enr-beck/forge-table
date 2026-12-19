@@ -33,8 +33,23 @@ const answered: DeckEditorState = {
   ...initialState.deckEditor,
   formats: ["Pioneer", "Modern", "Legacy", "Vintage"],
   legality: {
-    [legalityKey(burn)]: { formats: ["Modern", "Legacy", "Vintage"], colors: "R" },
-    [legalityKey(lotus)]: { formats: ["Vintage"], colors: "" },
+    [legalityKey(burn)]: {
+      formats: ["Modern", "Legacy", "Vintage"],
+      colors: "R",
+      unknownCards: [],
+      problems: [],
+      formatProblems: [
+        { format: "Standard", problem: "The following cards are not legal:\n\nLightning Bolt" },
+        { format: "Pioneer", problem: "The following cards are not legal:\n\nLightning Bolt\nMountain" },
+      ],
+    },
+    [legalityKey(lotus)]: {
+      formats: ["Vintage"],
+      colors: "",
+      unknownCards: [],
+      problems: [],
+      formatProblems: [{ format: "Legacy", problem: "Banned:\nBlack Lotus" }],
+    },
   },
 };
 
@@ -80,6 +95,26 @@ describe("DeckManager", () => {
     fireEvent.click(screen.getByRole("button", { name: "C" }));
     expect(screen.getByText("Lotus")).toBeTruthy();
     expect(screen.queryByText("Burn")).toBeNull();
+  });
+
+  it("says why a deck is not legal in the other formats, its own format first", () => {
+    renderManager(answered);
+    const burnRow = screen.getByText("Burn").closest("li")!;
+    const why = within(burnRow).getByText("Why not in the other formats?").closest("details")!;
+    const items = within(why).getAllByRole("listitem").map((li) => li.textContent);
+    expect(items).toEqual([
+      "Pioneer: The following cards are not legal: Lightning Bolt, Mountain",
+      "Standard: The following cards are not legal: Lightning Bolt",
+    ]);
+  });
+
+  it("copies a sample deck from the list with its colours and formats", () => {
+    const sent = renderManager(answered);
+    fireEvent.click(screen.getByRole("button", { name: "Copy a sample deck…" }));
+    const dialog = screen.getByRole("dialog", { name: "Sample decks" });
+    const asked = sent.find((m) => m.type === "checkDeckFormats");
+    expect(asked?.type === "checkDeckFormats" && asked.decks.every((d) => d.id.startsWith("sample:"))).toBe(true);
+    expect(within(dialog).getAllByRole("button", { name: "Copy to my decks" }).length).toBeGreaterThan(0);
   });
 
   it("has no filter without a connection", () => {
@@ -143,13 +178,15 @@ describe("reducer: precons", () => {
 describe("reducer: deckLegality", () => {
   it("remembers the formats per deck key and keeps earlier answers", () => {
     const first = reducer(initialState, { type: "server", message: fixture("deckLegality") });
-    expect(first.deckEditor.legality).toEqual({
-      "deck-1": { formats: ["Modern", "Legacy", "Vintage"], colors: "R" },
-      "deck-2": { formats: [], colors: "" },
-    });
+    expect(Object.keys(first.deckEditor.legality)).toEqual(["deck-1", "deck-2"]);
+    expect(first.deckEditor.legality["deck-1"]).toMatchObject({ formats: ["Modern", "Legacy", "Vintage"], colors: "R" });
+    expect(first.deckEditor.legality["deck-2"]).toMatchObject({ formats: [], unknownCards: ["Lightnig Bolt"] });
     const second = reducer(first, {
       type: "server",
-      message: { type: "deckLegality", decks: [{ id: "deck-3", formats: ["Pauper"], colors: "W" }] },
+      message: { type: "deckLegality", decks: [
+          { id: "deck-3", formats: ["Pauper"], colors: "W", unknownCards: [], problems: [], formatProblems: [] },
+        ],
+      },
     });
     expect(Object.keys(second.deckEditor.legality)).toEqual(["deck-1", "deck-2", "deck-3"]);
   });

@@ -194,9 +194,20 @@ public sealed interface ServerMessage {
 
     /**
      * formats = names from DeckFormats in which Forge finds no problem with the deck, in Forge's order; colors =
-     * letters of WUBRG of the deck as Forge's deck lists show them, "" = colourless (phase 035).
+     * letters of WUBRG of the deck as Forge's deck lists show them, "" = colourless (phase 035). Why the deck is not
+     * legal elsewhere (phase 038): unknownCards = names Forge does not know; problems = what fails in every format
+     * (unreadable list, deck size, copies, sideboard); formatProblems = Forge's text per format whose own rules fail.
      */
-    record LegalFormats(String id, List<String> formats, String colors) {}
+    record LegalFormats(
+            String id,
+            List<String> formats,
+            String colors,
+            List<String> unknownCards,
+            List<String> problems,
+            List<FormatProblem> formatProblems) {}
+
+    /** Forge's reason why a deck is not legal in one format, e.g. the banned cards it contains (phase 038). */
+    record FormatProblem(String format, String problem) {}
 
     /** Answer to CheckDeckFormats, one entry per deck in the order asked. */
     record DeckLegality(List<LegalFormats> decks) implements ServerMessage {}

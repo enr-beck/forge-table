@@ -152,6 +152,39 @@ class DeckEditorTest {
     }
 
     @Test
+    void legalityNamesForgesReasonsForTheOtherFormats() {
+        DeckCheck.Legality lotus = DeckCheck.legality("1 Black Lotus\n59 Mountain");
+        assertTrue(lotus.formats().contains("Vintage"), lotus.toString());
+        assertEquals(List.of(), lotus.unknownCards());
+        assertEquals(List.of(), lotus.problems());
+        // Every format is either legal or has Forge's reason, never both.
+        for (String format : DeckFormats.names()) {
+            boolean hasProblem =
+                    lotus.formatProblems().stream().anyMatch(p -> p.format().equals(format));
+            assertTrue(hasProblem != lotus.formats().contains(format), format + " " + lotus);
+        }
+        String legacy = lotus.formatProblems().stream()
+                .filter(p -> p.format().equals("Legacy"))
+                .findFirst()
+                .orElseThrow()
+                .problem();
+        assertTrue(legacy.contains("Black Lotus"), legacy);
+
+        DeckCheck.Legality small = DeckCheck.legality("4 Lightning Bolt\n20 Mountain");
+        assertEquals(List.of(), small.formats());
+        assertEquals(1, small.problems().size(), small.toString());
+        assertTrue(small.problems().get(0).contains("60"), small.toString());
+
+        DeckCheck.Legality typo = DeckCheck.legality("4 Lightnig Bolt\n56 Mountain");
+        assertEquals(List.of(), typo.formats());
+        assertEquals(List.of("Lightnig Bolt"), typo.unknownCards());
+
+        DeckCheck.Legality unreadable = DeckCheck.legality("4 Lightning Bolt\n0 Mountain");
+        assertEquals(List.of(), unreadable.formats());
+        assertEquals(1, unreadable.problems().size());
+    }
+
+    @Test
     void deckColorsComeFromTheMainDeck() {
         assertEquals("R", DeckCheck.colors("4 Lightning Bolt\n56 Mountain"));
         // WUBRG order, whatever the order in the list; the sideboard does not count.
@@ -207,6 +240,9 @@ class DeckEditorTest {
         assertTrue(legality.get(0).formats().contains("Modern"), legality.toString());
         assertEquals(List.of(), legality.get(1).formats());
         assertEquals("R", legality.get(0).colors());
+        assertEquals(List.of("Lightnig Bolt"), legality.get(1).unknownCards());
+        assertTrue(legality.get(0).formatProblems().stream()
+                .noneMatch(p -> p.format().equals("Modern")));
         assertEquals("", legality.get(1).colors());
 
         session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format"));

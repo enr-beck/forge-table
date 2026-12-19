@@ -10,6 +10,7 @@ import { randomPrecon } from "../decks/precons.ts";
 import type { DeckEditorState } from "../game/reducer.ts";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { usePrecons } from "./decks/usePrecons.ts";
+import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
@@ -255,6 +256,7 @@ export function StartScreen({
               aria-describedby={`${id}-deck-hint`}
               onChange={(e) => setDeck(e.target.value)}
             />
+            <DeckTextFacts scope="player" text={deck} editor={editor} connected={connected} onSend={onSend} />
             <span id={`${id}-deck-hint`} className="muted">
               {t("start.deckHint")}
             </span>
@@ -384,6 +386,7 @@ export function StartScreen({
                   value={aiDeck}
                   onChange={(e) => setAiDeck(e.target.value)}
                 />
+                <DeckTextFacts scope="ai" text={aiDeck} editor={editor} connected={connected} onSend={onSend} />
               </div>
             ) : (
               <p className="muted">{t(aiDeckSource === "random" ? "start.aiDeckRandom" : "start.aiDeckDefault")}</p>

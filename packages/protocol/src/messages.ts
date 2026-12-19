@@ -509,11 +509,23 @@ export interface Precon {
 /**
  * Formats one saved deck is legal in (phase 023). id = the client's deck id from checkDeckFormats. colors = Forge's
  * colours of the main deck's cards as letters of WUBRG, as for Precon ("" = colourless or unreadable; phase 035).
+ * Why the deck is not legal elsewhere (phase 038), all of it Forge's verdict: unknownCards = names Forge does not
+ * know; problems = what fails in every format (unreadable list, deck size, copies, sideboard size); formatProblems =
+ * Forge's text for each format whose own rules fail (sets, banned or restricted cards), may span several lines.
  */
 export interface LegalFormats {
   readonly id: string;
   readonly formats: readonly string[];
   readonly colors: string;
+  readonly unknownCards: readonly string[];
+  readonly problems: readonly string[];
+  readonly formatProblems: readonly FormatProblem[];
+}
+
+/** Forge's reason why a deck is not legal in one format, e.g. the banned cards it contains (phase 038). */
+export interface FormatProblem {
+  readonly format: string;
+  readonly problem: string;
 }
 
 /** A saved deck to check (phase 023): the client's own id, sent back unchanged, and the text list. */
