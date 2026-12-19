@@ -22,11 +22,12 @@ import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import {
+  SAMPLE_COLORS,
   loadBackgroundsSetting,
   loadBrightness,
   saveBackgroundsSetting,
   saveBrightness,
-  type BackgroundStyle,
+  type BackgroundLook,
 } from "./game/backgrounds.ts";
 import { loadCardImagesSetting, saveCardImagesSetting } from "./game/cardImages.ts";
 
@@ -75,9 +76,9 @@ function Shell({
   const t = useT();
   const [state, dispatch] = useReducer(reducer, initialState);
   const [backgrounds, setBackgrounds] = useState(loadBackgroundsSetting);
-  const changeBackgrounds = (style: BackgroundStyle) => {
-    saveBackgroundsSetting(style);
-    setBackgrounds(style);
+  const changeBackgrounds = (look: BackgroundLook) => {
+    saveBackgroundsSetting(look);
+    setBackgrounds(look);
   };
   const [brightness, setBrightness] = useState(loadBrightness);
   const changeBrightness = (percent: number) => {
@@ -369,6 +370,7 @@ function Shell({
           cardImages={cardImages}
           onCardImages={onCardImages}
           backgrounds={backgrounds}
+          previewColors={state.game?.players.find((p) => p.id === state.game?.youId)?.colors ?? SAMPLE_COLORS}
           brightness={brightness}
           onBackgrounds={changeBackgrounds}
           onBrightness={changeBrightness}

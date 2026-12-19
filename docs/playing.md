@@ -60,7 +60,7 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 ## Settings
 
-- **Settings** (header) opens a popup with the settings below, *Card images*, *Backgrounds*, *Background brightness*, *Enlarge hand cards*, the edge for the *Stack* and the language. The browser remembers them; nothing is passed automatically while the popup is open.
+- **Settings** (header) opens a popup with the settings below, *Card images*, *Background motif*, *Background style*, *Background brightness*, *Enlarge hand cards*, the edge for the *Stack* and the language. The browser remembers them; nothing is passed automatically while the popup is open.
 - **Auto mana usage** (settings, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
 - **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
 - **End my main phase when I can't play anything else** (settings, on by default): when the stack is empty and Forge finds nothing more you could play or activate, your main phase ends after one second, even with a stop set there. Main phase 1 ends only after you clicked a card in it (so you always see your draw first), main phase 2 once you have done anything since your upkeep, such as ending main phase 1. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.
@@ -76,10 +76,12 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 - Each half of the table shows a landscape in its player's deck colours: plains, island, swamp, mountain or forest. Several colours share one landscape: sun and fields, mountains, a lake, firs and dead trees.
 - The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
-- **Backgrounds** in the settings chooses what is drawn; the browser remembers the choice:
-  - the landscape as plain *Landscapes*, *Woodblock print* (Japanese style), *Pixel art* or *Stained glass*
-  - *Old map*: seen from above, with a region per colour
-  - *Large mana symbols* (one pale sign per colour) or *Mana symbol pattern* (small signs of all colours mixed)
+- **Background motif** in the settings chooses what is drawn: the *Landscape*, *Large mana symbols* (one sign per colour) or a *Mana symbol pattern* (small signs of all colours mixed).
+- **Background style** chooses how it is drawn, with a small picture of each style (during a game in your deck's colours). Every motif comes in every style; the browser remembers both choices:
+  - *Plain*, *Woodblock print* (Japanese style), *Pixel art*, *Stained glass* or *Paper cut* (stacked layers of paper)
+  - *Old map*: as a landscape seen from above, with a region per colour
+  - *Star chart*: a dark night sky with a nebula and a constellation per colour
+  - *Illuminated manuscript*: a page of a medieval book, its frame of vines and gold in the deck colours
   - *Off*
 - **Background brightness** makes the picture darker or brighter; 50% is normal.
 

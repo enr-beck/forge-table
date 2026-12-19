@@ -1,6 +1,8 @@
 import { useId, type ReactNode } from "react";
 import { H, INK, W, WHITE, colorList, mix, shade, skyAt, tone } from "./paint.ts";
 import { landscape, polygon, random, type Part, type Point, type Scene } from "./shapes.ts";
+import { PlacedSigns, SignPicture } from "./PlacedSigns.tsx";
+import { placeSigns, signPath, type SignProps } from "./signs.ts";
 
 /** The landscape as a church window: panes of coloured glass between dark strips of lead. */
 export function StainedGlass({ colors }: { colors: string }) {
@@ -152,4 +154,49 @@ function nearerTo(a: Point, b: Point, points: readonly Point[]): Point[] {
     }
     return kept;
   });
+}
+
+/** Mana signs of bright glass in a window of plain panes. */
+export function GlassSigns({ colors, motif }: SignProps) {
+  const id = useId();
+  const list = colorList(colors);
+  const large = motif === "large";
+  return (
+    <SignPicture>
+      <g stroke={INK} strokeWidth="2.5">
+        {panes(0, 0, W, H, 104, 11).map(({ center: [x, y], points, chance }, i) => (
+          <path
+            key={i}
+            d={polygon(points)}
+            fill={shade(skyAt(list, x, Math.min(1, Math.max(0, y / 300))), (chance - 0.4) * 0.4)}
+          />
+        ))}
+        <g opacity={large ? 0.92 : 0.7}>
+          <PlacedSigns
+            id={id}
+            signs={placeSigns(list, motif)}
+            draw={({ color, size }) => {
+              const d = signPath(color, size);
+              const glass = mix(tone(color, "light"), tone(color, "low"), 0.4);
+              return (
+                <g strokeLinejoin="round">
+                  <clipPath id={`${id}${color}`}>
+                    <path d={d} clipRule="evenodd" />
+                  </clipPath>
+                  <g clipPath={`url(#${id}${color})`} strokeWidth={large ? 2.5 : 1.4}>
+                    {panes(-size / 2, -size / 2, size / 2, size / 2, size * (large ? 0.3 : 0.75), 5).map(
+                      ({ points, chance }, i) => (
+                        <path key={i} d={polygon(points)} fill={shade(glass, (chance - 0.4) * 0.6)} />
+                      ),
+                    )}
+                  </g>
+                  <path d={d} fill="none" strokeWidth={large ? 5 : 2.4} />
+                </g>
+              );
+            }}
+          />
+        </g>
+      </g>
+    </SignPicture>
+  );
 }

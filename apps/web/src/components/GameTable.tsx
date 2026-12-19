@@ -7,7 +7,7 @@ import { ArrowLayer } from "./ArrowLayer.tsx";
 import { DragGhost } from "./DragGhost.tsx";
 import { seats } from "../game/display.ts";
 import { PlayerArea } from "./PlayerArea.tsx";
-import { BRIGHTNESS_DEFAULT, type BackgroundStyle } from "../game/backgrounds.ts";
+import { BRIGHTNESS_DEFAULT, DEFAULT_LOOK, type BackgroundLook } from "../game/backgrounds.ts";
 import { TableBackground } from "./TableBackground.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
@@ -40,7 +40,7 @@ export function GameTable({
   selection = null,
   tip = null,
   canTip = false,
-  backgrounds = "landscapes",
+  backgrounds = DEFAULT_LOOK,
   brightness = BRIGHTNESS_DEFAULT,
   auto = AUTO_DEFAULTS,
   stackSide = "left",
@@ -55,7 +55,7 @@ export function GameTable({
   tip?: TipState | null;
   canTip?: boolean;
   /** Setting "Backgrounds": what is drawn in the players' deck colours. */
-  backgrounds?: BackgroundStyle;
+  backgrounds?: BackgroundLook;
   /** Setting "Background brightness", in percent. */
   brightness?: number;
   /** What is clicked for the player (settings popup). */
@@ -150,9 +150,9 @@ export function GameTable({
       ref={setTableElement}
     >
       {opponent && (
-        <TableBackground side="opponent" colors={opponent.colors} look={backgrounds} brightness={brightness} />
+        <TableBackground side="opponent" colors={opponent.colors} {...backgrounds} brightness={brightness} />
       )}
-      {me && <TableBackground side="you" colors={me.colors} look={backgrounds} brightness={brightness} />}
+      {me && <TableBackground side="you" colors={me.colors} {...backgrounds} brightness={brightness} />}
       {opponent && (
         <PlayerArea
           player={opponent}

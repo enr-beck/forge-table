@@ -7,30 +7,52 @@ import { readStored, writeStored } from "../net/storage.ts";
  */
 
 export const BACKGROUND_STYLES = [
-  "landscapes",
+  "plain",
   "woodblock",
   "pixels",
   "map",
   "glass",
-  "symbols",
-  "pattern",
+  "stars",
+  "papercut",
+  "manuscript",
   "off",
 ] as const;
 export type BackgroundStyle = (typeof BACKGROUND_STYLES)[number];
 
-/** localStorage key of the "Backgrounds" setting. Missing, or "on" from 0.1.0 = landscapes. */
+/** What is drawn, in any of the styles: a landscape, one large mana sign per colour, or many small ones. */
+export const BACKGROUND_MOTIFS = ["landscape", "large", "pattern"] as const;
+export type BackgroundMotif = (typeof BACKGROUND_MOTIFS)[number];
+export type SignMotif = Exclude<BackgroundMotif, "landscape">;
+
+export interface BackgroundLook {
+  readonly style: BackgroundStyle;
+  readonly motif: BackgroundMotif;
+}
+export const DEFAULT_LOOK: BackgroundLook = { style: "plain", motif: "landscape" };
+
+/** Colours of the small pictures in the settings while there is no own deck on the table. */
+export const SAMPLE_COLORS = "UR";
+
+/** localStorage keys of the settings "Background style" and "Background motif". */
 export const BACKGROUNDS_KEY = "forge-table.backgrounds";
+export const BACKGROUND_MOTIF_KEY = "forge-table.backgroundMotif";
 
-export function parseBackgroundStyle(value: string | null): BackgroundStyle {
-  return BACKGROUND_STYLES.find((s) => s === value) ?? "landscapes";
+/** Until phase 028 one value held both: these two were motifs in the plain style. */
+const OLD_MOTIFS: Readonly<Record<string, BackgroundMotif>> = { symbols: "large", pattern: "pattern" };
+
+/** Anything missing or unknown (also "on" and "landscapes" from before) = the default. */
+export function loadBackgroundsSetting(): BackgroundLook {
+  const style = readStored("local", BACKGROUNDS_KEY);
+  const motif = readStored("local", BACKGROUND_MOTIF_KEY);
+  return {
+    style: BACKGROUND_STYLES.find((s) => s === style) ?? DEFAULT_LOOK.style,
+    motif: BACKGROUND_MOTIFS.find((m) => m === motif) ?? OLD_MOTIFS[style ?? ""] ?? DEFAULT_LOOK.motif,
+  };
 }
 
-export function loadBackgroundsSetting(): BackgroundStyle {
-  return parseBackgroundStyle(readStored("local", BACKGROUNDS_KEY));
-}
-
-export function saveBackgroundsSetting(style: BackgroundStyle): void {
+export function saveBackgroundsSetting({ style, motif }: BackgroundLook): void {
   writeStored("local", BACKGROUNDS_KEY, style);
+  writeStored("local", BACKGROUND_MOTIF_KEY, motif);
 }
 
 /** Setting "Background brightness" in percent: in the middle the normal shade lies over the picture, at 100 none. */

@@ -48,6 +48,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 025 | [phase-025-keyword-explanations.md](phase-025-keyword-explanations.md) | The card preview at the table explains the card's keywords | in progress |
 | 026 | [phase-026-scry.md](phase-026-scry.md) | Scry: only the looked-at cards, each to the top or the bottom of the library | done |
 | 027 | [phase-027-background-styles.md](phase-027-background-styles.md) | Backgrounds in four more styles (woodblock print, pixel art, old map, stained glass), brightness slider | done |
+| 028 | [phase-028-more-background-styles.md](phase-028-more-background-styles.md) | Three more background styles (star chart, paper cut, illuminated manuscript), mana symbols in every style, previews instead of the list | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

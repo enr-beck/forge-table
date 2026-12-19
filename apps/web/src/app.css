@@ -1002,6 +1002,15 @@
     0 0 4px var(--color-bg),
     0 0 6px var(--color-bg);
 }
+/* On the bright page of the manuscript and on mana signs the edge is not enough: a dark plate below the text. */
+.table:has([data-style="manuscript"], [data-motif="large"], [data-motif="pattern"])
+  :is(.player-area__stats, .zone-counter__label) {
+  width: fit-content;
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  color: var(--color-text);
+}
 /* A layer of its own: the detailed drawings are not painted again when a card in front of them changes. */
 .art {
   will-change: transform;
@@ -1522,6 +1531,81 @@ button.mana-symbol {
   margin: 0.1rem 0 0 1.4rem;
   font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+/* Setting "Backgrounds": a small picture per style (BackgroundPicker.tsx) */
+.bg-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.7rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bg-motifs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  border: 0;
+}
+.bg-motifs:disabled {
+  opacity: 0.5;
+}
+.bg-picker__title {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.95rem;
+}
+.bg-picker__item {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.bg-picker__item input {
+  position: absolute;
+  opacity: 0;
+}
+.bg-picker__picture {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 6;
+  border-radius: 0.4rem;
+  background: var(--color-surface-raised);
+  outline: 2px solid var(--color-border);
+}
+.bg-picker__picture .table-bg {
+  position: absolute;
+  inset: 0;
+}
+.bg-picker__picture .table-bg * {
+  animation: none;
+}
+/* The signs of the pattern have a fixed size: draw a larger piece and shrink it. */
+.bg-picker__picture .mana-pattern {
+  width: 400%;
+  height: 400%;
+  transform: scale(0.25);
+  transform-origin: 0 0;
+}
+.bg-picker + .settings__hint {
+  margin-top: 0.5rem;
+}
+.bg-picker__item:hover .bg-picker__picture {
+  outline-color: var(--color-text-muted);
+}
+.bg-picker__item input:checked ~ .bg-picker__picture {
+  outline: 3px solid var(--color-accent);
+}
+.bg-picker__item input:checked ~ span {
+  color: var(--color-accent);
+}
+.bg-picker__item input:focus-visible ~ .bg-picker__picture {
+  box-shadow: 0 0 0 6px var(--color-highlight);
 }
 /* Large preview on hover (CardImages.tsx) */
 .card-preview,

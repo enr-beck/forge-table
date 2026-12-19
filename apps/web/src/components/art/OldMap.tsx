@@ -1,7 +1,9 @@
 import { useId, type ReactNode } from "react";
 import type { ManaColor } from "@forge-table/protocol";
-import { H, PAPER, W, colorList } from "./paint.ts";
+import { H, PAPER, W, colorList, mix } from "./paint.ts";
 import { deadTree, polygon, random, round, type Point } from "./shapes.ts";
+import { PlacedSigns, SignPicture } from "./PlacedSigns.tsx";
+import { placeSigns, signPath, type SignProps } from "./signs.ts";
 
 const INK = "var(--color-map-ink)";
 
@@ -230,5 +232,63 @@ function Compass() {
         );
       })}
     </g>
+  );
+}
+
+/** Mana signs drawn in ink and hatched like the mountains of a map. */
+export function MapSigns({ colors, motif }: SignProps) {
+  const id = useId();
+  const list = colorList(colors);
+  const share = W / list.length;
+  const large = motif === "large";
+  return (
+    <SignPicture>
+      <rect width={W} height={H} fill="var(--color-map-ground)" />
+      <linearGradient id={`${id}ground`}>
+        {list.map((color, i) => (
+          <stop key={color} offset={((i + 0.5) * share) / W} stopColor={`var(--color-map-${color.toLowerCase()})`} />
+        ))}
+      </linearGradient>
+      <rect width={W} height={H} fill={`url(#${id}ground)`} opacity="0.7" />
+      <Stains />
+      <path
+        d="M0 75H1200M0 150H1200M0 225H1200M200 0V300M400 0V300M600 0V300M800 0V300M1000 0V300"
+        stroke={INK}
+        strokeWidth="0.8"
+        opacity="0.22"
+      />
+      <g opacity={large ? 0.9 : 0.62}>
+        <PlacedSigns
+          id={id}
+          signs={placeSigns(list, motif)}
+          draw={({ color, size }) => {
+            const d = signPath(color, size);
+            const gap = large ? 6 : 4;
+            const hatch = Array.from(
+              { length: Math.ceil(size / gap) },
+              (_, i) => `M${-size / 2} ${round(i * gap - size / 2)}h${size}`,
+            );
+            return (
+              <g fillRule="evenodd" stroke={INK} strokeLinejoin="round">
+                <clipPath id={`${id}${color}`}>
+                  <path d={d} clipRule="evenodd" />
+                </clipPath>
+                {large && <path d={d} fill="none" strokeWidth="22" opacity="0.1" />}
+                {large && <path d={d} fill="none" strokeWidth="12" opacity="0.14" />}
+                <path
+                  d={d}
+                  fill={mix(`var(--color-map-${color.toLowerCase()})`, PAPER, 0.4)}
+                  strokeWidth={large ? 2.6 : 1.5}
+                />
+                <g clipPath={`url(#${id}${color})`}>
+                  <path d={hatch.join("")} strokeWidth="0.9" opacity="0.4" />
+                  {large && <path d={d} fill="none" strokeWidth="14" opacity="0.14" />}
+                </g>
+              </g>
+            );
+          }}
+        />
+      </g>
+    </SignPicture>
   );
 }

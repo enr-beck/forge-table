@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   BACKGROUNDS_KEY,
+  DEFAULT_LOOK,
   BRIGHTNESS_DEFAULT,
   BRIGHTNESS_KEY,
   brightnessShades,
@@ -75,15 +76,20 @@ describe("patternTile", () => {
 
 describe("setting", () => {
   it("is landscapes by default and remembered", () => {
-    expect(loadBackgroundsSetting()).toBe("landscapes");
-    saveBackgroundsSetting("symbols");
-    expect(loadBackgroundsSetting()).toBe("symbols");
+    expect(loadBackgroundsSetting()).toEqual(DEFAULT_LOOK);
+    saveBackgroundsSetting({ style: "glass", motif: "pattern" });
+    expect(loadBackgroundsSetting()).toEqual({ style: "glass", motif: "pattern" });
   });
 
   it("understands the on / off of 0.1.0", () => {
     localStorage.setItem(BACKGROUNDS_KEY, "on");
-    expect(loadBackgroundsSetting()).toBe("landscapes");
+    expect(loadBackgroundsSetting()).toEqual(DEFAULT_LOOK);
     localStorage.setItem(BACKGROUNDS_KEY, "off");
-    expect(loadBackgroundsSetting()).toBe("off");
+    expect(loadBackgroundsSetting().style).toBe("off");
+    localStorage.clear();
+    localStorage.setItem(BACKGROUNDS_KEY, "symbols");
+    expect(loadBackgroundsSetting()).toEqual({ style: "plain", motif: "large" });
+    localStorage.setItem(BACKGROUNDS_KEY, "pattern");
+    expect(loadBackgroundsSetting()).toEqual({ style: "plain", motif: "pattern" });
   });
 });

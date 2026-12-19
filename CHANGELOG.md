@@ -14,8 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Deck editor:** search Forge's card database by name, type or rules text, filter by colour and by format, add cards to the main deck or the sideboard, or edit the text list directly. Forge checks the deck for the chosen format (Standard, Pioneer, Modern, Legacy, Vintage, Pauper, …) while you edit.
 - Setting `FT_CARD_SEARCH_LIMIT` (default 60): most cards one card search returns.
 - **My decks:** each deck shows the formats Forge finds it legal in, and the list can be filtered by format (phase 024).
-- Backgrounds can show mana symbols instead of landscapes, large or as a pattern (*Backgrounds* in the settings)
+- Backgrounds can show mana symbols instead of landscapes, large or as a pattern, in every style (*Background motif* in the settings)
 - Four more background styles: *Woodblock print*, *Pixel art*, *Old map* and *Stained glass* (phase 027)
+- Three more background styles: *Star chart*, *Paper cut* and *Illuminated manuscript* (phase 028)
+- The settings show the background styles as small pictures in your deck's colours (phase 028)
 - Setting *Background brightness*
 - Combat damage: the dialog shows the lethal damage for each creature and starts with Forge's automatic split
 - Auto-yield: *Always pass* on an ability on the stack lets Forge pass for it from then on; the list in the settings takes it back

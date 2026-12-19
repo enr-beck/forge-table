@@ -1,75 +1,99 @@
 import { memo, type ComponentType, type CSSProperties } from "react";
-import { BRIGHTNESS_DEFAULT, brightnessShades, colorSlots, type BackgroundStyle } from "../game/backgrounds.ts";
-import { OldMap } from "./art/OldMap.tsx";
-import { PixelArt } from "./art/PixelArt.tsx";
-import { StainedGlass } from "./art/StainedGlass.tsx";
-import { Woodblock } from "./art/Woodblock.tsx";
+import {
+  BRIGHTNESS_DEFAULT,
+  brightnessShades,
+  colorSlots,
+  type BackgroundMotif,
+  type BackgroundStyle,
+} from "../game/backgrounds.ts";
+import { Illuminated, IlluminatedSigns } from "./art/Illuminated.tsx";
+import { MapSigns, OldMap } from "./art/OldMap.tsx";
+import { PaperCut, PaperCutSigns } from "./art/PaperCut.tsx";
+import { PixelArt, PixelSigns } from "./art/PixelArt.tsx";
+import type { SignProps } from "./art/signs.ts";
+import { GlassSigns, StainedGlass } from "./art/StainedGlass.tsx";
+import { StarChart, StarSigns } from "./art/StarChart.tsx";
+import { Woodblock, WoodblockSigns } from "./art/Woodblock.tsx";
 import { CombinedLandscape } from "./CombinedLandscape.tsx";
 import { ManaPattern } from "./ManaPattern.tsx";
 import { ManaShape } from "./ManaShape.tsx";
 import { SingleLandscape } from "./SingleLandscape.tsx";
 
+interface Art {
+  readonly Landscape: ComponentType<{ colors: string }>;
+  readonly Signs: ComponentType<SignProps>;
+}
+
 /** The drawn styles. memo: they consist of many shapes and only change with the colours. */
-const ART: Partial<Record<BackgroundStyle, ComponentType<{ colors: string }>>> = {
-  woodblock: memo(Woodblock),
-  pixels: memo(PixelArt),
-  map: memo(OldMap),
-  glass: memo(StainedGlass),
+const ART: Record<Exclude<BackgroundStyle, "plain" | "off">, Art> = {
+  woodblock: { Landscape: memo(Woodblock), Signs: memo(WoodblockSigns) },
+  pixels: { Landscape: memo(PixelArt), Signs: memo(PixelSigns) },
+  map: { Landscape: memo(OldMap), Signs: memo(MapSigns) },
+  glass: { Landscape: memo(StainedGlass), Signs: memo(GlassSigns) },
+  stars: { Landscape: memo(StarChart), Signs: memo(StarSigns) },
+  papercut: { Landscape: memo(PaperCut), Signs: memo(PaperCutSigns) },
+  manuscript: { Landscape: memo(Illuminated), Signs: memo(IlluminatedSigns) },
 };
 
 /**
- * Background of one half of the table in the deck's colours: a landscape in one of several styles, or mana
- * symbols. Decoration only.
- * Everything is keyed by its colour, so a colour that appears during the game fades in (CSS); the pattern
- * is mixed anew and fades in as a whole.
+ * Background of one half of the table in the deck's colours: a landscape or mana signs, in one of several
+ * styles. Decoration only.
  */
 export function TableBackground({
   side,
   colors,
-  look,
+  style,
+  motif,
   brightness = BRIGHTNESS_DEFAULT,
 }: {
   side: "you" | "opponent";
   colors: string;
-  look: BackgroundStyle;
+  style: BackgroundStyle;
+  motif: BackgroundMotif;
   /** Setting "Background brightness", in percent. */
   brightness?: number;
 }) {
-  const on = look !== "off";
   const { shade, dim } = brightnessShades(brightness);
-  const Art = ART[look];
   return (
     <div
       className={`table-bg table-bg--${side}`}
-      data-colors={on ? colors : undefined}
+      data-colors={style === "off" ? undefined : colors}
+      data-style={style}
+      data-motif={style === "off" ? undefined : motif}
       style={{ "--bg-shade": shade, "--bg-dim": dim } as CSSProperties}
       aria-hidden="true"
     >
-      {Art && <Art key={colors} colors={colors} />}
-      {look === "symbols" && (
-        <>
-          <Sky colors={colors} />
-          {colorSlots(colors).map(({ color, center }) => (
-            <ManaShape key={color} color={color} center={center} />
-          ))}
-        </>
-      )}
-      {look === "pattern" && (
-        <>
-          <Sky colors={colors} />
-          <ManaPattern key={colors} colors={colors} />
-        </>
-      )}
-      {look === "landscapes" &&
-        (colors.length > 1 ? (
-          <>
-            <Sky colors={colors} />
-            <CombinedLandscape colors={colors} />
-          </>
-        ) : (
-          <SingleLandscape key={colors} color={colorSlots(colors)[0]?.color ?? "C"} />
-        ))}
+      {style === "plain" && <Plain colors={colors} motif={motif} />}
+      {style !== "plain" && style !== "off" && <Drawn art={ART[style]} colors={colors} motif={motif} />}
     </div>
+  );
+}
+
+/** The key draws the picture anew when the colours change, so it fades in as a whole. */
+function Drawn({ art: { Landscape, Signs }, colors, motif }: { art: Art; colors: string; motif: BackgroundMotif }) {
+  return motif === "landscape" ? (
+    <Landscape key={colors} colors={colors} />
+  ) : (
+    <Signs key={colors} colors={colors} motif={motif} />
+  );
+}
+
+/**
+ * Everything is keyed by its colour, so a colour that appears during the game fades in (CSS); the pattern
+ * is mixed anew and fades in as a whole.
+ */
+function Plain({ colors, motif }: { colors: string; motif: BackgroundMotif }) {
+  if (motif === "landscape" && colors.length <= 1) {
+    return <SingleLandscape key={colors} color={colorSlots(colors)[0]?.color ?? "C"} />;
+  }
+  return (
+    <>
+      <Sky colors={colors} />
+      {motif === "landscape" && <CombinedLandscape colors={colors} />}
+      {motif === "large" &&
+        colorSlots(colors).map(({ color, center }) => <ManaShape key={color} color={color} center={center} />)}
+      {motif === "pattern" && <ManaPattern key={colors} colors={colors} />}
+    </>
   );
 }
 

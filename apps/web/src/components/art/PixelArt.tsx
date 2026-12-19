@@ -1,6 +1,7 @@
 import type { ManaColor } from "@forge-table/protocol";
 import { H, W, WHITE, colorList, mix, shade, skyAt, tone } from "./paint.ts";
 import { landscape, random, type Part, type Scene } from "./shapes.ts";
+import { placeSigns, signOutline, type SignProps } from "./signs.ts";
 
 /** Size of a pixel in the units of the landscape, and the picture's size in pixels. */
 const CELL = 4;
@@ -169,4 +170,59 @@ function pixelColor({ kind, color, tone: t, axis }: Part, x: number, y: number, 
       if (depth < 6 && limit < (6 - depth) / 6) return low(0.35);
       return axis !== undefined && limit < 0.3 ? shade(base, -0.2) : base;
   }
+}
+
+/** Mana signs in coarse pixels. */
+export function PixelSigns({ colors, motif }: SignProps) {
+  const list = colorList(colors);
+  const pixels = sky(list);
+  addStars(pixels);
+  for (const { color, x, y, size: normal } of placeSigns(list, motif)) {
+    // Small signs need a few more pixels, and the drop is clearer without its highlight.
+    const size = motif === "large" ? normal : 52;
+    const outline = signOutline(color, size);
+    const rings = (motif === "pattern" && color === "U" ? outline.slice(0, 1) : outline).map((ring) =>
+      ring.map(([px, py]) => [(px + x) / CELL, (py + y) / CELL] as const),
+    );
+    const inside = (column: number, row: number) => {
+      let odd = false;
+      const [cx, cy] = [column + 0.5, row + 0.5];
+      for (const ring of rings) {
+        ring.forEach(([x1, y1], i) => {
+          const [x2, y2] = ring[(i + 1) % ring.length] ?? [x1, y1];
+          if (y1 <= cy !== y2 <= cy && cx < x1 + ((cy - y1) / (y2 - y1)) * (x2 - x1)) odd = !odd;
+        });
+      }
+      return odd;
+    };
+    const half = size / CELL / 2 + 1;
+    const [cx, cy] = [x / CELL, y / CELL];
+    const strength = motif === "large" ? 0.75 : 0.5;
+    for (let row = Math.max(0, Math.floor(cy - half)); row < Math.min(ROWS, cy + half); row++) {
+      for (let column = Math.max(0, Math.floor(cx - half)); column < Math.min(COLUMNS, cx + half); column++) {
+        if (!inside(column, row)) continue;
+        const down = (row - cy + half) / (2 * half);
+        const rim = motif === "large" && (!inside(column + 1, row) || !inside(column, row + 1));
+        const dark = down > 0.35 + threshold(column, row) * 0.7;
+        const fill = rim
+          ? tone(color, "mid")
+          : dark
+            ? mix(tone(color, "light"), tone(color, "low"), 0.6)
+            : tone(color, "light");
+        blend(pixels, column, row, fill, strength);
+      }
+    }
+  }
+  return (
+    <svg
+      className="art"
+      viewBox={`0 0 ${COLUMNS} ${ROWS}`}
+      preserveAspectRatio="xMidYMid slice"
+      shapeRendering="crispEdges"
+    >
+      {[...runs(pixels)].map(([color, d]) => (
+        <path key={color} d={d} fill={color} />
+      ))}
+    </svg>
+  );
 }

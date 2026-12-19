@@ -2,6 +2,8 @@ import { useId } from "react";
 import type { ManaColor } from "@forge-table/protocol";
 import { H, INK, PAPER, W, colorList, mix, skyAt, tone } from "./paint.ts";
 import { deadTree, ground, polygon, random, round, wave } from "./shapes.ts";
+import { PlacedSigns, SignPicture } from "./PlacedSigns.tsx";
+import { placeSigns, signPath, type SignProps } from "./signs.ts";
 
 /** The landscape in the manner of a Japanese woodblock print: graded colours, dark outlines, patterned waves. */
 export function Woodblock({ colors }: { colors: string }) {
@@ -315,4 +317,44 @@ function Grain() {
   let d = "";
   for (let y = 4; y < H; y += 7) d += `M0 ${round(y + r() * 3)}q300 ${round(r() * 8 - 4)} 600 0t600 0`;
   return <path d={d} fill="none" stroke={PAPER} opacity="0.07" />;
+}
+
+/** Mana signs as prints in flat steps of colour. */
+export function WoodblockSigns({ colors, motif }: SignProps) {
+  const id = useId();
+  const list = colorList(colors);
+  const large = motif === "large";
+  const cloud = mix(skyAt(list, W / 2, 1), PAPER, 0.6);
+  return (
+    <SignPicture>
+      <Sky id={id} colors={list} />
+      {large && <Cloud x={200} y={62} width={230} fill={cloud} />}
+      {large && <Cloud x={790} y={44} width={220} fill={cloud} />}
+      {large && <Cloud x={480} y={246} width={250} fill={cloud} />}
+      <g opacity={large ? 0.85 : 0.6}>
+        <PlacedSigns
+          id={id}
+          signs={placeSigns(list, motif)}
+          draw={({ color, size }) => {
+            const d = signPath(color, size);
+            return (
+              <g fillRule="evenodd" strokeLinejoin="round">
+                <linearGradient id={`${id}${color}`} x1="0" y1="0" x2="0" y2="1">
+                  {[0, 1, 2, 3, 4].flatMap((i) => {
+                    const step = mix(mix(tone(color, "light"), PAPER, 0.3), tone(color, "low"), i / 4.5);
+                    return [
+                      <stop key={`${i}a`} offset={i / 5} stopColor={step} />,
+                      <stop key={`${i}b`} offset={(i + 1) / 5} stopColor={step} />,
+                    ];
+                  })}
+                </linearGradient>
+                <path d={d} fill={`url(#${id}${color})`} stroke={INK} strokeWidth={large ? 3 : 1.6} />
+              </g>
+            );
+          }}
+        />
+      </g>
+      <Grain />
+    </SignPicture>
+  );
 }

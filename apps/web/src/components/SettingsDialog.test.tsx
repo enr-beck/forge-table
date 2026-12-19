@@ -4,7 +4,7 @@ import type { ServerMessage } from "@forge-table/protocol";
 import { App } from "../App.tsx";
 import type { SocketLike } from "../net/useGateway.ts";
 import { AUTO_KEYS, loadAutoSettings } from "../game/autoSettings.ts";
-import { loadBrightness } from "../game/backgrounds.ts";
+import { BACKGROUND_STYLES, loadBackgroundsSetting, loadBrightness } from "../game/backgrounds.ts";
 import { HAND_ZOOM_DEFAULT, loadHandZoom } from "../game/handZoom.ts";
 import { loadStackSide } from "../game/stackSide.ts";
 import { fixture } from "../test/fixtures.ts";
@@ -119,6 +119,26 @@ describe("settings popup", () => {
     expect(loadHandZoom()).toBe(80);
   });
 
+  it("backgrounds: the popup is there first, then a small picture per style in the own deck's colours", () => {
+    const { receive } = setup();
+    receive(fixture("state"));
+    open();
+    const picker = within(screen.getByRole("group", { name: "Background style" }));
+    expect(picker.getAllByRole("radio")).toHaveLength(BACKGROUND_STYLES.length);
+    expect(picker.getByRole<HTMLInputElement>("radio", { name: "Plain" }).checked).toBe(true);
+    const pictures = () => [...document.querySelectorAll(".bg-picker .table-bg[data-colors]")];
+    expect(pictures()).toHaveLength(0);
+    for (let i = 0; i < BACKGROUND_STYLES.length; i++) act(() => void vi.advanceTimersByTime(20));
+    // All but "Off".
+    expect(pictures().map((p) => p.getAttribute("data-colors"))).toEqual(BACKGROUND_STYLES.slice(1).map(() => "UR"));
+    fireEvent.click(picker.getByRole("radio", { name: "Star chart" }));
+    expect(document.querySelector(".table-bg--you [data-sign='U']")).not.toBeNull();
+    expect(loadBackgroundsSetting()).toEqual({ style: "stars", motif: "landscape" });
+    fireEvent.click(screen.getByRole("radio", { name: "Mana symbol pattern" }));
+    expect(document.querySelectorAll(".table-bg--you [data-sign='U']").length).toBeGreaterThan(20);
+    expect(loadBackgroundsSetting()).toEqual({ style: "stars", motif: "pattern" });
+  });
+
   it("background brightness: counts at once, is remembered, and has no use without backgrounds", () => {
     const { receive } = setup();
     receive(fixture("state"));
@@ -129,7 +149,7 @@ describe("settings popup", () => {
     fireEvent.change(slider, { target: { value: "75" } });
     expect(shade()).toBe("0.5");
     expect(loadBrightness()).toBe(75);
-    fireEvent.change(screen.getByRole("combobox", { name: "Backgrounds" }), { target: { value: "off" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
     expect(slider.disabled).toBe(true);
   });
 

@@ -1,17 +1,12 @@
 import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import type { AutoYieldState } from "@forge-table/protocol";
 import type { AutoSettings } from "../game/autoSettings.ts";
-import {
-  BACKGROUND_STYLES,
-  BRIGHTNESS_MAX,
-  BRIGHTNESS_STEP,
-  parseBackgroundStyle,
-  type BackgroundStyle,
-} from "../game/backgrounds.ts";
+import { BRIGHTNESS_MAX, BRIGHTNESS_STEP, type BackgroundLook } from "../game/backgrounds.ts";
 import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
 import type { StackSide } from "../game/stackSide.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import { BackgroundPicker } from "./BackgroundPicker.tsx";
 
 /** A switch with its explanation below. */
 function Switch({
@@ -52,6 +47,7 @@ export function SettingsDialog({
   cardImages,
   onCardImages,
   backgrounds,
+  previewColors,
   onBackgrounds,
   brightness,
   onBrightness,
@@ -69,8 +65,10 @@ export function SettingsDialog({
   onAuto: (name: keyof AutoSettings, on: boolean) => void;
   cardImages: boolean;
   onCardImages: (on: boolean) => void;
-  backgrounds: BackgroundStyle;
-  onBackgrounds: (style: BackgroundStyle) => void;
+  backgrounds: BackgroundLook;
+  /** Colours of the small pictures of the backgrounds. */
+  previewColors: string;
+  onBackgrounds: (look: BackgroundLook) => void;
   brightness: number;
   onBrightness: (percent: number) => void;
   stackSide: StackSide;
@@ -140,16 +138,7 @@ export function SettingsDialog({
             onChange={onCardImages}
           />
           <div className="settings__item">
-            <label className="lang">
-              <span className="lang__label">{t("settings.backgrounds")}</span>
-              <select value={backgrounds} onChange={(e) => onBackgrounds(parseBackgroundStyle(e.target.value))}>
-                {BACKGROUND_STYLES.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`settings.backgrounds.${s}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <BackgroundPicker value={backgrounds} colors={previewColors} onChange={onBackgrounds} />
             <p className="settings__hint">{t("settings.backgroundsHint")}</p>
           </div>
           <div className="settings__item">
@@ -161,7 +150,7 @@ export function SettingsDialog({
                 max={BRIGHTNESS_MAX}
                 step={BRIGHTNESS_STEP}
                 value={brightness}
-                disabled={backgrounds === "off"}
+                disabled={backgrounds.style === "off"}
                 aria-valuetext={t("settings.brightnessValue", { percent: brightness })}
                 onChange={(e) => onBrightness(Number(e.target.value))}
               />
