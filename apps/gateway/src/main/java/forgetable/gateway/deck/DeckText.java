@@ -11,15 +11,20 @@ import java.util.regex.Pattern;
  *
  * Accepted lines: "4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt" (= 1),
  * an optional trailing "(SET) 123" is ignored. Empty lines and lines starting with
- * '#' or '//' are skipped. A line "Sideboard" (or "Sideboard:") switches to the sideboard;
- * "Deck"/"Main"/"Mainboard" switches back.
+ * '#' or '//' are skipped. A line "Sideboard" (or "Sideboard:") switches to the sideboard, a line "Commander"
+ * to the commander section (phase 039); "Deck"/"Main"/"Mainboard" switches back to the main deck.
  */
 public final class DeckText {
 
     /** One parsed line. A Java "record" is a small immutable data class with generated getters. */
     public record Entry(int count, String name) {}
 
-    public record Parsed(List<Entry> main, List<Entry> sideboard) {}
+    /** commander = the deck's commander (or two partners); empty for a deck that is not a Commander deck. */
+    public record Parsed(List<Entry> main, List<Entry> sideboard, List<Entry> commander) {
+        public boolean isCommanderDeck() {
+            return !commander.isEmpty();
+        }
+    }
 
     private static final Pattern LINE =
             Pattern.compile("^(?:(\\d+)\\s*[xX]?\\s+)?(.+?)(?:\\s+\\([A-Za-z0-9]{2,6}\\)(?:\\s+\\S+)?)?$");
@@ -29,6 +34,7 @@ public final class DeckText {
     public static Parsed parse(String text) {
         List<Entry> main = new ArrayList<>();
         List<Entry> side = new ArrayList<>();
+        List<Entry> commander = new ArrayList<>();
         List<Entry> current = main;
         int lineNo = 0;
         for (String raw : text.split("\\R")) {
@@ -41,6 +47,10 @@ public final class DeckText {
                     line.endsWith(":") ? line.substring(0, line.length() - 1).strip() : line;
             if (header.equalsIgnoreCase("sideboard")) {
                 current = side;
+                continue;
+            }
+            if (header.equalsIgnoreCase("commander")) {
+                current = commander;
                 continue;
             }
             if (header.equalsIgnoreCase("deck")
@@ -59,6 +69,6 @@ public final class DeckText {
             }
             current.add(new Entry(count, m.group(2).strip()));
         }
-        return new Parsed(List.copyOf(main), List.copyOf(side));
+        return new Parsed(List.copyOf(main), List.copyOf(side), List.copyOf(commander));
     }
 }

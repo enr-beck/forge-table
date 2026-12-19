@@ -121,7 +121,8 @@ public sealed interface ServerMessage {
     record Joined(String roomCode, int seat, String token) implements ServerMessage {}
 
     /** phase is "lobby", "playing" or "finished". */
-    record Room(String code, String phase, List<SeatState> seats) implements ServerMessage {}
+    /** mode: the room's game mode, "constructed" or "commander" (phase 039). */
+    record Room(String code, String phase, List<SeatState> seats, String mode) implements ServerMessage {}
 
     /** Answer to setDeck; text = reason when not ok. */
     record DeckResult(boolean ok, int cardCount, String text) implements ServerMessage {}
@@ -230,7 +231,8 @@ public sealed interface ServerMessage {
             String colors,
             List<String> formats,
             String description,
-            int cards) {}
+            int cards,
+            boolean commander) {}
 
     /** Answer to GetPrecons: all of Forge's preconstructed decks, sorted by name. */
     record Precons(List<Precon> decks) implements ServerMessage {}

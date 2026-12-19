@@ -77,6 +77,17 @@ public final class PreconDecks {
         return null;
     }
 
+    /** Text lists of the commander precons Forge finds legal in Commander (phase 039): the AI's default there. */
+    public static List<String> commanderTexts() {
+        List<String> texts = new ArrayList<>();
+        for (Entry e : all()) {
+            if (e.info().formats().contains(DeckFormats.COMMANDER)) {
+                texts.add(e.text());
+            }
+        }
+        return texts;
+    }
+
     private static List<Entry> load() {
         List<Entry> entries = new ArrayList<>();
         for (PreconDeck p : QuestController.getPrecons()) {
@@ -123,7 +134,8 @@ public final class PreconDecks {
                 CardColors.letters(new DeckProxy(deck, "Precon", GameType.Constructed, null).getColor()),
                 DeckCheck.legalFormats(text),
                 description == null || description.isBlank() ? null : description.strip(),
-                countMain(deck));
+                countMain(deck),
+                GameModes.hasCommander(deck));
         entries.add(new Entry(info, text));
     }
 
@@ -143,12 +155,11 @@ public final class PreconDecks {
     }
 
     /**
-     * The deck as a text list in DeckText's format. We have no commander format yet, so the commander is part of the
-     * main deck; other sections (planes, schemes, …) are left out.
+     * The deck as a text list in DeckText's format: main deck, sideboard, and the commander in its own section
+     * (phase 039; before, it was part of the main deck); other sections (planes, schemes, …) are left out.
      */
     static String toText(Deck deck) {
         Map<String, Integer> main = new LinkedHashMap<>();
-        addCounts(main, deck.get(DeckSection.Commander));
         addCounts(main, deck.getMain());
         Map<String, Integer> side = new LinkedHashMap<>();
         addCounts(side, deck.get(DeckSection.Sideboard));
@@ -157,6 +168,12 @@ public final class PreconDecks {
         if (!side.isEmpty()) {
             sb.append("Sideboard\n");
             side.forEach((name, n) -> sb.append(n).append(' ').append(name).append('\n'));
+        }
+        Map<String, Integer> commander = new LinkedHashMap<>();
+        addCounts(commander, deck.get(DeckSection.Commander));
+        if (!commander.isEmpty()) {
+            sb.append("Commander\n");
+            commander.forEach((name, n) -> sb.append(n).append(' ').append(name).append('\n'));
         }
         return sb.toString();
     }

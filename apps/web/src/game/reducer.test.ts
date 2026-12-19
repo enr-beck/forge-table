@@ -229,7 +229,7 @@ describe("reducer: rooms", () => {
   it("room and deckResult are stored as sent", () => {
     const room = fixture("room");
     const s = server(server(initialState, room), fixture("deckResult"));
-    expect(s.room).toEqual({ code: room.code, phase: room.phase, seats: room.seats });
+    expect(s.room).toEqual({ code: room.code, phase: room.phase, seats: room.seats, mode: room.mode });
     expect(s.deckResult).toEqual({ ok: true, cardCount: 60, text: null });
   });
 
@@ -265,6 +265,7 @@ describe("reducer: rooms", () => {
     const playing = (connected0: boolean) =>
       server(base, {
         type: "room",
+        mode: "constructed",
         code: "K7QX2M",
         phase: "playing",
         seats: [

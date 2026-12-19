@@ -13,6 +13,7 @@ const precon = (name: string, extra: Partial<Precon> = {}): Precon => ({
   formats: [],
   description: null,
   cards: 60,
+  commander: false,
   ...extra,
 });
 

@@ -57,7 +57,19 @@ class SurveilTest {
         int port = server.start("127.0.0.1", 0);
         TestClient bot = TestClient.connect(port);
         try {
-            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null, "aiLevel", null);
+            bot.msg(
+                    "type",
+                    "createRoom",
+                    "playerName",
+                    "Bot",
+                    "opponent",
+                    "ai",
+                    "aiDeck",
+                    null,
+                    "aiLevel",
+                    null,
+                    "mode",
+                    "constructed");
             String token = bot.await("joined", m -> true, WAIT).path("token").asText();
             bot.msg("type", "setDeck", "deck", CURATE);
             bot.await("deckResult", m -> m.path("ok").asBoolean(), WAIT);

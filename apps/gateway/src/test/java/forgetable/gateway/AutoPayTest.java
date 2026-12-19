@@ -39,7 +39,9 @@ class AutoPayTest {
                     "aiDeck",
                     HARMLESS_AI_DECK,
                     "aiLevel",
-                    null);
+                    null,
+                    "mode",
+                    "constructed");
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", DECK);
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));

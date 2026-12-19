@@ -57,7 +57,15 @@
             "C": 0
           },
           "hasPriority": true,
-          "colors": "UR"
+          "colors": "UR",
+          "commanders": [],
+          "commanderDamage": [
+            {
+              "commander": "Lathril, Blade of the Elves",
+              "ownerId": 2,
+              "damage": 4
+            }
+          ]
         },
         {
           "id": 2,
@@ -141,7 +149,14 @@
             "C": 0
           },
           "hasPriority": false,
-          "colors": "G"
+          "colors": "G",
+          "commanders": [
+            {
+              "name": "Lathril, Blade of the Elves",
+              "casts": 1
+            }
+          ],
+          "commanderDamage": []
         }
       ],
       "stack": [
@@ -385,7 +400,15 @@
             "C": 0
           },
           "hasPriority": true,
-          "colors": "UR"
+          "colors": "UR",
+          "commanders": [],
+          "commanderDamage": [
+            {
+              "commander": "Lathril, Blade of the Elves",
+              "ownerId": 2,
+              "damage": 4
+            }
+          ]
         },
         {
           "id": 2,
@@ -469,7 +492,14 @@
             "C": 0
           },
           "hasPriority": false,
-          "colors": "G"
+          "colors": "G",
+          "commanders": [
+            {
+              "name": "Lathril, Blade of the Elves",
+              "casts": 1
+            }
+          ],
+          "commanderDamage": []
         }
       ],
       "stack": [],
@@ -532,7 +562,15 @@
             "C": 0
           },
           "hasPriority": true,
-          "colors": "UR"
+          "colors": "UR",
+          "commanders": [],
+          "commanderDamage": [
+            {
+              "commander": "Lathril, Blade of the Elves",
+              "ownerId": 2,
+              "damage": 4
+            }
+          ]
         },
         {
           "id": 2,
@@ -616,7 +654,14 @@
             "C": 0
           },
           "hasPriority": false,
-          "colors": "G"
+          "colors": "G",
+          "commanders": [
+            {
+              "name": "Lathril, Blade of the Elves",
+              "casts": 1
+            }
+          ],
+          "commanderDamage": []
         }
       ],
       "stack": [
@@ -1089,7 +1134,8 @@
         "connected": false,
         "deckOk": false
       }
-    ]
+    ],
+    "mode": "commander"
   },
   {
     "type": "room",
@@ -1112,7 +1158,8 @@
         "connected": true,
         "deckOk": true
       }
-    ]
+    ],
+    "mode": "constructed"
   },
   {
     "type": "deckResult",
@@ -1763,7 +1810,8 @@
           "Vintage"
         ],
         "description": "Fill your graveyard with creatures and then reap the rewards on the battlefield.",
-        "cards": 60
+        "cards": 60,
+        "commander": false
       },
       {
         "id": "commander:Elven Empire [KHC] [2021]",
@@ -1773,9 +1821,12 @@
         "setName": null,
         "year": null,
         "colors": "BG",
-        "formats": [],
+        "formats": [
+          "Commander"
+        ],
         "description": null,
-        "cards": 100
+        "cards": 100,
+        "commander": true
       }
     ]
   },

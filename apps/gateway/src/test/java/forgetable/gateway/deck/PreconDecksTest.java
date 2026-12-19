@@ -1,6 +1,7 @@
 package forgetable.gateway.deck;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -69,15 +70,36 @@ class PreconDecksTest {
     }
 
     @Test
-    void aCommanderPreconPlaysWithItsCommanderInTheMainDeck() {
+    void aCommanderPreconKeepsItsCommanderInTheCommanderSection() {
         ServerMessage.Precon elves = find("commander:Elven Empire [KHC] [2021]");
         assertEquals(100, elves.cards());
         assertEquals("KHC", elves.set());
         assertNull(elves.description());
+        // Phase 039: played only as a Commander deck.
+        assertEquals(List.of("Commander"), elves.formats());
         String text = PreconDecks.text(elves.id());
-        assertTrue(text.startsWith("1 Lathril, Blade of the Elves\n"), text);
+        assertTrue(text.endsWith("Commander\n1 Lathril, Blade of the Elves\n"), text);
         Deck deck = ForgeDecks.fromText("elves", text);
-        assertEquals(100, deck.getMain().countAll());
+        assertEquals(99, deck.getMain().countAll());
+        assertEquals("Lathril, Blade of the Elves", deck.getCommanders().get(0).getName());
+        assertTrue(PreconDecks.commanderTexts().contains(text));
+    }
+
+    @Test
+    void mostCommanderDecksAreLegalInCommanderAndNoneInAConstructedFormat() {
+        long legal = 0;
+        for (ServerMessage.Precon p : PreconDecks.infos()) {
+            // A few quest precons are Commander decks too (Forge keeps some commander products there).
+            assertTrue(!p.source().equals("commander") || p.commander(), p.id());
+            if (p.commander()) {
+                assertTrue(
+                        p.formats().isEmpty() || p.formats().equals(List.of("Commander")), p.id() + " " + p.formats());
+                legal += p.formats().isEmpty() ? 0 : 1;
+            } else {
+                assertFalse(p.formats().contains("Commander"), p.id());
+            }
+        }
+        assertTrue(legal > 150, "commander precons legal in Commander: " + legal);
     }
 
     @Test
@@ -87,7 +109,7 @@ class PreconDecksTest {
             assertNotNull(text, p.id());
             // fromText throws on a card name Forge does not know.
             Deck deck = ForgeDecks.fromText(p.name(), text);
-            assertEquals(p.cards(), deck.getMain().countAll(), p.id());
+            assertEquals(p.cards(), GameModes.cardCount(deck), p.id());
         }
     }
 

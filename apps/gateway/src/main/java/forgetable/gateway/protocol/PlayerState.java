@@ -17,4 +17,6 @@ public record PlayerState(
         List<CardState> command,
         Map<String, Integer> manaPool,
         boolean hasPriority,
-        String colors) {}
+        String colors,
+        List<CommanderState> commanders,
+        List<CommanderDamage> commanderDamage) {}

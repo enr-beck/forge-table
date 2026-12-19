@@ -59,6 +59,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 036 | [phase-036-game-log.md](phase-036-game-log.md) | Game log at the table: Forge's log, filtered per player, in a panel to show and hide | in progress |
 | 037 | [phase-037-fuzz-bot.md](phase-037-fuzz-bot.md) | Seeded fuzzing bot: many bot-vs-AI games through the protocol, reports crashes and stalls | in progress |
 | 038 | [phase-038-deck-legality-reasons.md](phase-038-deck-legality-reasons.md) | Why a deck is not legal in a format; sample decks with colours and formats; decks checked while typing | in progress |
+| 039 | [phase-039-commander.md](phase-039-commander.md) | Commander for two players: game mode per room, commander precons only there, commander damage and tax | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
