@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ClientMessage, DraftCard } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { draftCardState } from "../../game/draft.ts";
+import { COLOR_LETTERS, toggleColor } from "../../decks/colorFilter.ts";
 import {
   changeCount,
   countCards,
@@ -20,8 +21,6 @@ import { ManaCost } from "../ManaCost.tsx";
 export const SEARCH_DELAY_MS = 300;
 export const CHECK_DELAY_MS = 500;
 
-/** Colour filter buttons, in Forge's letters (C = colourless). */
-const COLOR_LETTERS = ["W", "U", "B", "R", "G", "C"] as const;
 
 type View = "list" | "text";
 
@@ -102,10 +101,6 @@ export function DeckEditor({
   const check = editor.check?.checkId === checkId ? editor.check : null;
 
   const add = (name: string, section: DeckSection) => setList(changeCount(list, section, name, 1));
-  const toggleColor = (letter: string) =>
-    setColors((c) =>
-      c.includes(letter) ? c.replace(letter, "") : COLOR_LETTERS.filter((l) => l === letter || c.includes(l)).join(""),
-    );
 
   return (
     <div className="deck-editor">
@@ -165,7 +160,7 @@ export function DeckEditor({
                   className={`mana-toggle mana-toggle--${letter.toLowerCase()}`}
                   aria-pressed={colors.includes(letter)}
                   title={t(`decks.color.${letter}`)}
-                  onClick={() => toggleColor(letter)}
+                  onClick={() => setColors((c) => toggleColor(c, letter))}
                 >
                   {letter}
                 </button>

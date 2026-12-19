@@ -4,10 +4,14 @@ import type { DeckEditorState } from "../../game/reducer.ts";
 import { countCards, parseDeckText } from "../../decks/deckText.ts";
 import { newDeck, type SavedDeck } from "../../decks/deckStore.ts";
 import { legalityBatches, legalityKey } from "../../decks/deckLegality.ts";
+import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
+import { colorSymbols } from "../../decks/precons.ts";
 import { sampleDecks } from "../../decks/sampleDecks.ts";
 import { copyText } from "../../game/clipboard.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
+import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckEditor } from "./DeckEditor.tsx";
+import { ManaCost } from "../ManaCost.tsx";
 import { PreconBrowser } from "./PreconBrowser.tsx";
 import { usePrecons } from "./usePrecons.ts";
 
@@ -15,7 +19,8 @@ import { usePrecons } from "./usePrecons.ts";
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
  * copy as text, and open one in the editor. Storage is done by the caller (onDecks). Each row shows the formats
  * Forge finds the deck legal in, and the list can be filtered by one (phase 024). One of Forge's preconstructed decks
- * can be copied in as a new deck (phase 033).
+ * can be copied in as a new deck (phase 033). Each row shows Forge's colours of the deck, and the list can be filtered
+ * by them (phase 035).
  */
 export function DeckManager({
   decks,
@@ -39,6 +44,7 @@ export function DeckManager({
   const [copied, setCopied] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [colorFilter, setColorFilter] = useState(NO_COLOR_FILTER);
   const [browsing, setBrowsing] = useState(false);
   const [preconMissing, setPreconMissing] = useState(false);
   const { needList, fetchText } = usePrecons(editor, connected, onSend);
@@ -83,9 +89,19 @@ export function DeckManager({
     );
   }
 
-  const legalOf = (d: SavedDeck) => (connected ? editor.legality[legalityKey(d)] : undefined);
+  const factsOf = (d: SavedDeck) => (connected ? editor.legality[legalityKey(d)] : undefined);
   // Without a connection there is no filter; a deck not answered yet is hidden while filtering.
-  const shown = connected && filter !== "" ? decks.filter((d) => legalOf(d)?.includes(filter)) : decks;
+  const filtering = connected && (filter !== "" || colorFilter.colors !== "");
+  const shown = filtering
+    ? decks.filter((d) => {
+        const facts = factsOf(d);
+        return (
+          facts !== undefined &&
+          (filter === "" || facts.formats.includes(filter)) &&
+          matchesColors(facts.colors, colorFilter)
+        );
+      })
+    : decks;
 
   const create = (deck: SavedDeck) => {
     onDecks((all) => [deck, ...all]);
@@ -179,6 +195,7 @@ export function DeckManager({
         </div>
       )}
       {decks.length > 0 && (
+        <div className="decks__filters">
         <label className="field field--inline decks__filter">
           <span className="field__label">{t("decks.filter")}</span>
           <select
@@ -195,21 +212,34 @@ export function DeckManager({
             ))}
           </select>
         </label>
+        <ColorFilter value={colorFilter} disabled={!connected} onChange={setColorFilter} />
+        </div>
       )}
       {decks.length > 0 && !connected && <p className="muted small">{t("decks.filterOffline")}</p>}
       {decks.length === 0 ? (
         <p className="muted">{t("decks.none")}</p>
       ) : shown.length === 0 ? (
-        <p className="muted">{t("decks.noneInFormat", { format: filter })}</p>
+        <p className="muted">
+          {colorFilter.colors === "" ? t("decks.noneInFormat", { format: filter }) : t("decks.noneMatch")}
+        </p>
       ) : (
         <ul className="decks__list">
           {shown.map((d) => {
             const list = parseDeckText(d.text);
-            const legal = legalOf(d);
+            const facts = factsOf(d);
+            const legal = facts?.formats;
             return (
               <li key={d.id} className="decks__item">
                 <div className="decks__item-info">
-                  <strong>{d.name || t("decks.unnamed")}</strong>
+                  <span className="precons__name">
+                    <strong>{d.name || t("decks.unnamed")}</strong>
+                    {facts !== undefined &&
+                      (facts.colors === "" ? (
+                        <span className="muted small">{t("precons.colorless")}</span>
+                      ) : (
+                        <ManaCost cost={colorSymbols(facts.colors)} />
+                      ))}
+                  </span>
                   <span className="muted small">
                     {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
                     {legal === undefined && d.format ? ` · ${d.format}` : ""}

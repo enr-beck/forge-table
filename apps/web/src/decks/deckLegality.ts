@@ -28,7 +28,7 @@ export function legalityKey(deck: SavedDeck): string {
  */
 export function legalityBatches(
   decks: readonly SavedDeck[],
-  answered: Readonly<Record<string, readonly string[]>>,
+  answered: Readonly<Record<string, unknown>>,
   asked: ReadonlySet<string>,
 ): DeckToCheck[][] {
   const batches: DeckToCheck[][] = [];

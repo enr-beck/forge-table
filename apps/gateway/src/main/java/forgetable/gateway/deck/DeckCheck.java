@@ -4,8 +4,11 @@ import forge.StaticData;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
+import forge.deck.DeckProxy;
 import forge.deck.DeckSection;
 import forge.game.GameFormat;
+import forge.game.GameType;
+import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.protocol.ServerMessage;
 import java.util.ArrayList;
 import java.util.List;
@@ -92,6 +95,22 @@ public final class DeckCheck {
             }
         }
         return legal;
+    }
+
+    /**
+     * The deck's colours as letters of WUBRG (phase 035), from Forge's DeckProxy as in Forge's deck lists and in
+     * PreconDecks: the colours of the main deck's cards Forge knows. "" = colourless or the list cannot be read.
+     */
+    public static String colors(String text) {
+        DeckText.Parsed parsed;
+        try {
+            parsed = DeckText.parse(text == null ? "" : text);
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
+        Deck deck = new Deck("deck");
+        addKnown(deck.getMain(), parsed.main(), new ArrayList<>());
+        return CardColors.letters(new DeckProxy(deck, "Deck", GameType.Constructed, null).getColor());
     }
 
     private static void addKnown(CardPool pool, List<DeckText.Entry> entries, List<String> unknown) {

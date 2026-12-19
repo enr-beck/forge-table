@@ -443,6 +443,8 @@
   "decks.color.R": "Rot",
   "decks.color.G": "Grün",
   "decks.color.C": "Farblos",
+  "decks.colorsExact": "Genau diese Farben",
+  "decks.noneMatch": "Kein gespeichertes Deck passt zum Filter.",
   "decks.legalOnly": "Nur im Format legale Karten",
   "decks.noResults": "Keine Karten gefunden.",
   "decks.moreResults": "Es passen noch mehr Karten – tippe mehr, um die Suche einzugrenzen.",
