@@ -27,6 +27,8 @@ import forgetable.gateway.protocol.AttackerState;
 import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ChoiceOption;
 import forgetable.gateway.protocol.CombatState;
+import forgetable.gateway.protocol.CommanderDamage;
+import forgetable.gateway.protocol.CommanderState;
 import forgetable.gateway.protocol.EntityRef;
 import forgetable.gateway.protocol.GameState;
 import forgetable.gateway.protocol.KeywordState;
@@ -140,7 +142,47 @@ public final class ViewProjector {
                 cards(p.getCards(ZoneType.Command)),
                 mana,
                 p.getHasPriority() && !resolving(),
-                colors(p)); // last: the zones above have just been noted in seenColors
+                colors(p), // last: the zones above have just been noted in seenColors
+                commanders(p),
+                commanderDamage(p));
+    }
+
+    /**
+     * The player's commanders and how often each was cast from the command zone (phase 039). Commanders are public
+     * from the start of a game: Forge's own match screen shows every player's commanders with their casts
+     * (PlayerView.getPlayerCommanderInfo), so no mayView here.
+     */
+    private static List<CommanderState> commanders(PlayerView p) {
+        List<CommanderState> out = new ArrayList<>();
+        List<CardView> commanders = p.getCommanders();
+        if (commanders != null) {
+            for (CardView c : commanders) {
+                out.add(new CommanderState(c.getName(), p.getCommanderCast(c)));
+            }
+        }
+        return out;
+    }
+
+    /** Combat damage this player has taken from each opponent's commander (phase 039); only commanders with some. */
+    private static List<CommanderDamage> commanderDamage(PlayerView p) {
+        List<CommanderDamage> out = new ArrayList<>();
+        List<PlayerView> opponents = p.getOpponents();
+        if (opponents == null) {
+            return out;
+        }
+        for (PlayerView opponent : opponents) {
+            List<CardView> commanders = opponent.getCommanders();
+            if (commanders == null) {
+                continue;
+            }
+            for (CardView c : commanders) {
+                int damage = p.getCommanderDamage(c);
+                if (damage > 0) {
+                    out.add(new CommanderDamage(c.getName(), opponent.getId(), damage));
+                }
+            }
+        }
+        return out;
     }
 
     /** While a spell or ability resolves nobody has priority, but Forge's flag stays with whoever passed last. */

@@ -162,6 +162,8 @@ const state: GameState = {
       manaPool: { W: 0, U: 0, B: 0, R: 1, G: 0, C: 0 },
       hasPriority: true,
       colors: "UR",
+      commanders: [],
+      commanderDamage: [{ commander: "Lathril, Blade of the Elves", ownerId: 2, damage: 4 }],
     },
     {
       id: 2,
@@ -178,6 +180,8 @@ const state: GameState = {
       manaPool: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 },
       hasPriority: false,
       colors: "G",
+      commanders: [{ name: "Lathril, Blade of the Elves", casts: 1 }],
+      commanderDamage: [],
     },
   ],
   stack: [
@@ -477,6 +481,7 @@ export const serverMessages: readonly ServerMessage[] = [
       { seat: 0, kind: "human", name: "Alex", ready: true, connected: true, deckOk: true },
       { seat: 1, kind: "human", name: null, ready: false, connected: false, deckOk: false },
     ],
+    mode: "commander",
   },
   {
     type: "room",
@@ -486,6 +491,7 @@ export const serverMessages: readonly ServerMessage[] = [
       { seat: 0, kind: "human", name: "Alex", ready: true, connected: false, deckOk: true },
       { seat: 1, kind: "ai", name: "AI", ready: true, connected: true, deckOk: true },
     ],
+    mode: "constructed",
   },
   { type: "deckResult", ok: true, cardCount: 60, text: null },
   { type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards in deck 'player': Lightnig Bolt" },
@@ -765,6 +771,7 @@ export const serverMessages: readonly ServerMessage[] = [
         formats: ["Modern", "Legacy", "Vintage"],
         description: "Fill your graveyard with creatures and then reap the rewards on the battlefield.",
         cards: 60,
+        commander: false,
       },
       {
         id: "commander:Elven Empire [KHC] [2021]",
@@ -774,9 +781,10 @@ export const serverMessages: readonly ServerMessage[] = [
         setName: null,
         year: null,
         colors: "BG",
-        formats: [],
+        formats: ["Commander"],
         description: null,
         cards: 100,
+        commander: true,
       },
     ],
   },
@@ -785,8 +793,16 @@ export const serverMessages: readonly ServerMessage[] = [
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
-  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: "20 Forest\n4 Grizzly Bears", aiLevel: "hard" },
+  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null, mode: "constructed" },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "ai",
+    aiDeck: "20 Forest\n4 Grizzly Bears",
+    aiLevel: "hard",
+    mode: "constructed",
+  },
+  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "commander" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
   { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
   { type: "setDeck", deck: "20 Mountain\n4 Lightning Bolt" },

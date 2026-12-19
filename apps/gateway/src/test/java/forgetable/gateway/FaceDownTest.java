@@ -109,7 +109,19 @@ class FaceDownTest {
 
     /** Both bots play until Sam gets a matching prompt while Alex has a face-down card in this zone. */
     private void playUntilSamHolds(String alexDeck, String zone, Predicate<String> prompt) throws Exception {
-        alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
+        alex.msg(
+                "type",
+                "createRoom",
+                "playerName",
+                "Alex",
+                "opponent",
+                "human",
+                "aiDeck",
+                null,
+                "aiLevel",
+                null,
+                "mode",
+                "constructed");
         String code = alex.await("joined", m -> true, SHORT).path("roomCode").asText();
         sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
         sam.await("joined", m -> true, SHORT);

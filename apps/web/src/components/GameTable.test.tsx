@@ -48,6 +48,9 @@ describe("GameTable from the state fixture", () => {
     expect(within(bears).getByText("+1/+1 ×1")).toBeDefined();
     expect(within(bears).getByText("Summoning sick")).toBeDefined();
     expect(within(bears).getByText("2/2")).toBeDefined();
+    // Commander (phase 039): casts of the AI's commander, commander damage you have taken.
+    expect(screen.getByTitle("Lathril, Blade of the Elves: cast from the command zone 1×")).toBeDefined();
+    expect(screen.getByTitle("4 combat damage from Lathril, Blade of the Elves")).toBeDefined();
   });
 
   it("badges sit in their own strip after the card face, only when there are any", () => {

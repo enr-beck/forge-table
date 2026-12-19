@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import type { AiLevel, ClientMessage, DraftLog, Precon } from "@forge-table/protocol";
+import type { AiLevel, ClientMessage, DraftLog, GameMode, Precon } from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/mono-red.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
@@ -7,6 +7,7 @@ import { readStored, writeStored } from "../net/storage.ts";
 import { parsePickLog } from "../game/replay.ts";
 import type { SavedDeck } from "../decks/deckStore.ts";
 import { randomPrecon } from "../decks/precons.ts";
+import { isCommanderDeck } from "../decks/deckText.ts";
 import type { DeckEditorState } from "../game/reducer.ts";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { usePrecons } from "./decks/usePrecons.ts";
@@ -15,6 +16,16 @@ import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
 const AI_LEVEL_KEY = "forge-table.aiLevel";
+const MODE_KEY = "forge-table.mode";
+const MODES: readonly GameMode[] = ["constructed", "commander"];
+/** Forge's Commander rules, as the gateway names them in the format lists (DeckFormats.COMMANDER). */
+const COMMANDER_FORMAT = "Commander";
+
+/** The game mode used last time in this browser (phase 039). */
+function storedMode(): GameMode {
+  const stored = readStored("local", MODE_KEY);
+  return MODES.find((mode) => mode === stored) ?? "constructed";
+}
 
 const AI_LEVELS: readonly AiLevel[] = ["normal", "hard", "hardest"];
 
@@ -32,21 +43,27 @@ export function storedDeck(): string {
 /**
  * Picks one of the player's saved decks (phase 016) or a sample deck from `decks/`: choosing one
  * replaces the deck text, which stays editable. Shows the matching deck while the text is unchanged,
- * otherwise the neutral first entry.
+ * otherwise the neutral first entry. Only decks of the game mode (phase 039): Commander decks (with a Commander
+ * section) for Commander, the others and the sample decks for Constructed.
  */
 function DeckSelect({
   deck,
   saved,
+  mode,
   onPick,
 }: {
   deck: string;
   saved: readonly SavedDeck[];
+  mode: GameMode;
   onPick: (text: string) => void;
 }) {
   const t = useT();
+  const commander = mode === "commander";
+  const mine = saved.filter((d) => isCommanderDeck(d.text) === commander);
+  const samples = commander ? [] : sampleDecks;
   const options = [
-    ...saved.map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"), text: d.text })),
-    ...sampleDecks.map((d) => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
+    ...mine.map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"), text: d.text })),
+    ...samples.map((d) => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
   ];
   const current = options.find((o) => o.text === deck)?.value ?? "";
   return (
@@ -60,7 +77,7 @@ function DeckSelect({
       }}
     >
       <option value="">{t("start.sampleDeckChoose")}</option>
-      {saved.length > 0 && (
+      {mine.length > 0 && (
         <optgroup label={t("start.myDecks")}>
           {options
             .filter((o) => o.value.startsWith("saved:"))
@@ -71,15 +88,17 @@ function DeckSelect({
             ))}
         </optgroup>
       )}
-      <optgroup label={t("start.sampleDecks")}>
-        {options
-          .filter((o) => o.value.startsWith("sample:"))
-          .map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.name}
-            </option>
-          ))}
-      </optgroup>
+      {samples.length > 0 && (
+        <optgroup label={t("start.sampleDecks")}>
+          {options
+            .filter((o) => o.value.startsWith("sample:"))
+            .map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.name}
+              </option>
+            ))}
+        </optgroup>
+      )}
     </select>
   );
 }
@@ -135,6 +154,8 @@ export function StartScreen({
     onDraft(message);
   };
   const [deck, setDeck] = useState(storedDeck);
+  const [mode, setMode] = useState(storedMode);
+  const commander = mode === "commander";
   const [aiDeckSource, setAiDeckSource] = useState<AiDeckSource>("default");
   const [aiDeck, setAiDeck] = useState("");
   const [aiLevel, setAiLevel] = useState(storedAiLevel);
@@ -150,24 +171,25 @@ export function StartScreen({
 
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
+    writeStored("local", MODE_KEY, mode);
     writeStored("local", DECK_KEY, deck);
     onStart({ message, deck, autoReady });
   };
 
   /** The random deck is drawn per game and not shown: the AI's deck stays a surprise. */
   const chosenAiDeck = (): string | null => {
-    if (aiDeckSource === "random") return randomSampleDeck()?.text ?? null;
+    if (aiDeckSource === "random") return commander ? null : (randomSampleDeck()?.text ?? null);
     return aiDeckSource === "own" || aiDeckSource === "precon" ? aiDeck : null;
   };
 
   const playAi = (deckText: string | null) => {
     writeStored("local", AI_LEVEL_KEY, aiLevel);
-    start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: deckText, aiLevel }, true);
+    start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: deckText, aiLevel, mode }, true);
   };
 
   /** A random precon is drawn per game, like the random sample deck; which one stays a surprise. */
   const playAiWithRandomPrecon = () => {
-    const precon = randomPrecon(editor.precons ?? [], aiPreconFormat);
+    const precon = randomPrecon(modePrecons ?? [], randomFormat);
     if (precon === null) return;
     setDrawing(true);
     fetchText(precon.id, (text) => {
@@ -195,12 +217,16 @@ export function StartScreen({
     });
   };
 
+  /** Forge's decks for this mode (phase 039): only Commander decks in Commander, none of them in Constructed. */
+  const modePrecons = editor.precons === null ? null : editor.precons.filter((p) => p.commander === commander);
+  /** In Commander the random deck is one Forge finds legal there; no other format to choose. */
+  const randomFormat = commander ? COMMANDER_FORMAT : aiPreconFormat;
   const randomPool =
-    editor.precons === null
+    modePrecons === null
       ? null
-      : aiPreconFormat === ""
-        ? editor.precons.length
-        : editor.precons.filter((p) => p.formats.includes(aiPreconFormat)).length;
+      : randomFormat === ""
+        ? modePrecons.length
+        : modePrecons.filter((p) => p.formats.includes(randomFormat)).length;
   const aiDeckMissing =
     (aiDeckSource === "precon" && aiPrecon === null) ||
     (aiDeckSource === "randomPrecon" && (randomPool === null || randomPool === 0 || drawing));
@@ -208,7 +234,7 @@ export function StartScreen({
   const browser =
     browsing === null ? null : (
       <PreconBrowser
-        precons={editor.precons}
+        precons={modePrecons}
         formats={editor.formats}
         title={t(browsing === "player" ? "precons.titlePlayer" : "precons.titleAi")}
         action={t(browsing === "player" ? "precons.usePlayer" : "precons.useAi")}
@@ -227,12 +253,36 @@ export function StartScreen({
             <span className="field__label">{t("start.name")}</span>
             <input className="input" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} />
           </label>
+          <div className="field start__mode" role="radiogroup" aria-labelledby={`${id}-mode`}>
+            <span id={`${id}-mode`} className="field__label">
+              {t("mode.label")}
+            </span>
+            <div className="start__mode-options">
+              {MODES.map((m) => (
+                <label key={m} className="start__mode-option">
+                  <input
+                    type="radio"
+                    name={`${id}-mode`}
+                    value={m}
+                    checked={mode === m}
+                    onChange={() => {
+                      setMode(m);
+                      // No sample deck is a Commander deck: the gateway picks one of Forge's commander decks instead.
+                      if (m === "commander" && aiDeckSource === "random") setAiDeckSource("default");
+                    }}
+                  />
+                  <span>{t(`mode.${m}`)}</span>
+                </label>
+              ))}
+            </div>
+            <span className="muted small">{t(commander ? "mode.commanderHint" : "mode.constructedHint")}</span>
+          </div>
           <div className="field start__deck-text">
             <label className="field__label" htmlFor={`${id}-deck`}>
               {t("start.deck")}
             </label>
             <div className="start__deck-pick">
-              <DeckSelect deck={deck} saved={savedDecks} onPick={setDeck} />
+              <DeckSelect deck={deck} saved={savedDecks} mode={mode} onPick={setDeck} />
               <button
                 type="button"
                 className="button"
@@ -271,7 +321,10 @@ export function StartScreen({
               className="button button--primary"
               disabled={!connected}
               onClick={() =>
-                start({ type: "createRoom", playerName: name, opponent: "human", aiDeck: null, aiLevel: null }, false)
+                start(
+                  { type: "createRoom", playerName: name, opponent: "human", aiDeck: null, aiLevel: null, mode },
+                  false,
+                )
               }
             >
               {t("start.createRoom")}
@@ -324,7 +377,7 @@ export function StartScreen({
                 }}
               >
                 <option value="default">{t("start.aiDeckSource.default")}</option>
-                <option value="random">{t("start.aiDeckSource.random")}</option>
+                {!commander && <option value="random">{t("start.aiDeckSource.random")}</option>}
                 <option value="own">{t("start.aiDeckSource.own")}</option>
                 <option value="precon">{t("start.aiDeckSource.precon")}</option>
                 <option value="randomPrecon">{t("start.aiDeckSource.randomPrecon")}</option>
@@ -349,27 +402,29 @@ export function StartScreen({
               </div>
             ) : aiDeckSource === "randomPrecon" ? (
               <>
-                <label className="field field--inline">
-                  <span className="field__label">{t("start.aiPreconFormat")}</span>
-                  <select
-                    className="input"
-                    value={aiPreconFormat}
-                    disabled={editor.formats === null}
-                    onChange={(e) => setAiPreconFormat(e.target.value)}
-                  >
-                    <option value="">{t("precons.allFormats")}</option>
-                    {(editor.formats ?? []).map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {!commander && (
+                  <label className="field field--inline">
+                    <span className="field__label">{t("start.aiPreconFormat")}</span>
+                    <select
+                      className="input"
+                      value={aiPreconFormat}
+                      disabled={editor.formats === null}
+                      onChange={(e) => setAiPreconFormat(e.target.value)}
+                    >
+                      <option value="">{t("precons.allFormats")}</option>
+                      {(editor.formats ?? []).map((f) => (
+                        <option key={f} value={f}>
+                          {f}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <p className="muted">
                   {randomPool === null
                     ? t("precons.loading")
                     : randomPool === 0
-                      ? t("start.aiPreconRandomNone", { format: aiPreconFormat })
+                      ? t("start.aiPreconRandomNone", { format: randomFormat })
                       : t("start.aiPreconRandom", { count: randomPool })}
                 </p>
               </>
@@ -378,7 +433,7 @@ export function StartScreen({
                 <label className="field__label" htmlFor={`${id}-ai-deck`}>
                   {t("start.aiDeck")}
                 </label>
-                <DeckSelect deck={aiDeck} saved={savedDecks} onPick={setAiDeck} />
+                <DeckSelect deck={aiDeck} saved={savedDecks} mode={mode} onPick={setAiDeck} />
                 <textarea
                   id={`${id}-ai-deck`}
                   className="input deck-input"
@@ -389,7 +444,15 @@ export function StartScreen({
                 <DeckTextFacts scope="ai" text={aiDeck} editor={editor} connected={connected} onSend={onSend} />
               </div>
             ) : (
-              <p className="muted">{t(aiDeckSource === "random" ? "start.aiDeckRandom" : "start.aiDeckDefault")}</p>
+              <p className="muted">
+                {t(
+                  commander
+                    ? "start.aiDeckDefaultCommander"
+                    : aiDeckSource === "random"
+                      ? "start.aiDeckRandom"
+                      : "start.aiDeckDefault",
+                )}
+              </p>
             )}
             <button
               type="button"

@@ -1,11 +1,11 @@
 /**
- * The deck editor's view of a deck text list: card names with counts, main deck and sideboard.
+ * The deck editor's view of a deck text list: card names with counts, main deck, sideboard and commander.
  * Same line format the gateway reads ("4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt",
- * an optional "(SET) 123" at the end, a "Sideboard" line). Only text handling: whether a card
+ * an optional "(SET) 123" at the end, a "Sideboard" line, a "Commander" line (phase 039)). Only text handling: whether a card
  * exists or is legal is Forge's answer (checkDeck), never decided here.
  */
 
-export type DeckSection = "main" | "sideboard";
+export type DeckSection = "main" | "sideboard" | "commander";
 
 export interface DeckEntry {
   readonly name: string;
@@ -15,15 +15,18 @@ export interface DeckEntry {
 export interface DeckList {
   readonly main: readonly DeckEntry[];
   readonly sideboard: readonly DeckEntry[];
+  /** The commander (or two partners); empty for a deck that is not a Commander deck. */
+  readonly commander: readonly DeckEntry[];
 }
 
-export const EMPTY_DECK: DeckList = { main: [], sideboard: [] };
+export const EMPTY_DECK: DeckList = { main: [], sideboard: [], commander: [] };
 
 const LINE = /^(?:(\d+)\s*[xX]?\s+)?(.+?)(?:\s+\([A-Za-z0-9]{2,6}\)(?:\s+\S+)?)?$/;
 
 function header(line: string): DeckSection | null {
   const word = (line.endsWith(":") ? line.slice(0, -1) : line).trim().toLowerCase();
   if (word === "sideboard") return "sideboard";
+  if (word === "commander") return "commander";
   if (word === "deck" || word === "main" || word === "mainboard") return "main";
   return null;
 }
@@ -33,7 +36,7 @@ function header(line: string): DeckSection | null {
  * name twice in a section is added up. Never throws: the gateway reports what it cannot read.
  */
 export function parseDeckText(text: string): DeckList {
-  const sections: Record<DeckSection, DeckEntry[]> = { main: [], sideboard: [] };
+  const sections: Record<DeckSection, DeckEntry[]> = { main: [], sideboard: [], commander: [] };
   let current: DeckSection = "main";
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -53,14 +56,25 @@ export function parseDeckText(text: string): DeckList {
   return sections;
 }
 
-/** The text list for a deck: main deck lines, then "Sideboard" and its lines (if any). */
+/** The text list for a deck: main deck lines, then "Sideboard" and "Commander" with their lines (if any). */
 export function deckToText(deck: DeckList): string {
   const lines = deck.main.map((e) => `${e.count} ${e.name}`);
-  if (deck.sideboard.length > 0) {
+  const section = (heading: string, entries: readonly DeckEntry[]) => {
+    if (entries.length === 0) return;
     if (lines.length > 0) lines.push("");
-    lines.push("Sideboard", ...deck.sideboard.map((e) => `${e.count} ${e.name}`));
-  }
+    lines.push(heading, ...entries.map((e) => `${e.count} ${e.name}`));
+  };
+  section("Sideboard", deck.sideboard);
+  section("Commander", deck.commander);
   return lines.length > 0 ? `${lines.join("\n")}\n` : "";
+}
+
+/**
+ * Whether the text has a Commander section with cards (phase 039): such a deck is offered only for Commander rooms.
+ * Only the text's layout; whether the deck is legal in Commander is Forge's answer.
+ */
+export function isCommanderDeck(text: string): boolean {
+  return parseDeckText(text).commander.length > 0;
 }
 
 function addTo(entries: readonly DeckEntry[], name: string, delta: number): DeckEntry[] {
@@ -78,11 +92,11 @@ export function changeCount(deck: DeckList, section: DeckSection, name: string, 
   return { ...deck, [section]: addTo(deck[section], name, delta) };
 }
 
-/** Moves one copy between main deck and sideboard. */
-export function moveOne(deck: DeckList, from: DeckSection, name: string): DeckList {
-  const to: DeckSection = from === "main" ? "sideboard" : "main";
+/** Moves one copy to another section; without `to` between main deck and sideboard (commander → main deck). */
+export function moveOne(deck: DeckList, from: DeckSection, name: string, to?: DeckSection): DeckList {
+  const target: DeckSection = to ?? (from === "main" ? "sideboard" : "main");
   if (!deck[from].some((e) => e.name.toLowerCase() === name.toLowerCase())) return deck;
-  return changeCount(changeCount(deck, from, name, -1), to, name, 1);
+  return changeCount(changeCount(deck, from, name, -1), target, name, 1);
 }
 
 /** Copies in one section. */

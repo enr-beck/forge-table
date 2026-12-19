@@ -11,6 +11,7 @@ import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.GamePlayerUtil;
 import forgetable.gateway.deck.ForgeDecks;
+import forgetable.gateway.deck.GameModes;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.MatchScores;
 import forgetable.gateway.images.ImageRegistry;
@@ -73,6 +74,8 @@ final class Room {
     private long finishedAtMillis;
     /** Forge's game type and games per match; pods (phase 012) play limited matches of up to three games. */
     private GameType gameType = GameType.Constructed;
+    /** Commander room (phase 039): every deck needs a commander and passes Forge's Commander check. */
+    private final boolean commander;
 
     private int bestOf = 1;
     private ResultListener resultListener;
@@ -85,10 +88,15 @@ final class Room {
     Room(
             String code,
             String opponentKind,
+            boolean commander,
             GatewaySettings settings,
             ScheduledExecutorService timers,
             ImageRegistry images) {
         this.code = code;
+        this.commander = commander;
+        if (commander) {
+            gameType = GameType.Commander;
+        }
         this.settings = settings;
         this.images = images;
         this.timers = timers;
@@ -156,7 +164,14 @@ final class Room {
             broadcastRoom();
             return new ServerMessage.DeckResult(false, 0, e.getMessage());
         }
-        int count = deck.getMain().countAll();
+        int count = GameModes.cardCount(deck);
+        String modeProblem = count == 0 ? null : GameModes.deckProblem(deck, commander);
+        if (modeProblem != null) {
+            seat.deck = null;
+            seat.ready = false;
+            broadcastRoom();
+            return new ServerMessage.DeckResult(false, 0, modeProblem);
+        }
         if (count == 0) {
             seat.deck = null;
             seat.ready = false;
@@ -220,7 +235,10 @@ final class Room {
             // Forge's game type Puzzle skips the mulligan and lets seat 0 begin, like Forge's own puzzle mode.
             type = start == null ? gameType : GameType.Puzzle;
             for (Seat s : seats) {
-                RegisteredPlayer rp = new RegisteredPlayer(s.deck);
+                // forCommander puts the deck's commanders into the command zone (Forge's GameType.Commander).
+                RegisteredPlayer rp = type == GameType.Commander
+                        ? RegisteredPlayer.forCommander(s.deck)
+                        : new RegisteredPlayer(s.deck);
                 if (start != null) {
                     rp.setStartingHand(0); // the state file decides every zone
                 }
@@ -484,7 +502,7 @@ final class Room {
         for (Seat s : seats) {
             list.add(s.view());
         }
-        return new ServerMessage.Room(code, phase.json, list);
+        return new ServerMessage.Room(code, phase.json, list, commander ? GameModes.COMMANDER : GameModes.CONSTRUCTED);
     }
 
     synchronized Phase phase() {

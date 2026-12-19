@@ -152,13 +152,40 @@ class DeckEditorTest {
     }
 
     @Test
+    void aCommanderDeckIsCheckedOnlyForCommander() {
+        String krenko = "99 Mountain\nCommander\n1 Krenko, Mob Boss";
+        assertEquals(List.of("Commander"), DeckCheck.legalFormats(krenko));
+        for (String format : DeckFormats.names()) {
+            assertEquals(
+                    format.equals("Commander"),
+                    DeckCheck.check(1, krenko, format).legal(),
+                    format);
+        }
+        assertFalse(DeckCheck.check(1, "60 Mountain", "Commander").legal());
+
+        // Forge's reason names the card outside the commander's colour identity.
+        DeckCheck.Legality wrongColour =
+                DeckCheck.legality("98 Mountain\n1 Llanowar Elves\nCommander\n1 Krenko, Mob Boss");
+        assertEquals(List.of(), wrongColour.formats());
+        assertEquals(1, wrongColour.formatProblems().size(), wrongColour.toString());
+        assertEquals("Commander", wrongColour.formatProblems().get(0).format());
+        assertTrue(wrongColour.formatProblems().get(0).problem().contains("Llanowar Elves"), wrongColour.toString());
+        assertEquals("R", DeckCheck.colors(krenko));
+    }
+
+    @Test
     void legalityNamesForgesReasonsForTheOtherFormats() {
         DeckCheck.Legality lotus = DeckCheck.legality("1 Black Lotus\n59 Mountain");
         assertTrue(lotus.formats().contains("Vintage"), lotus.toString());
         assertEquals(List.of(), lotus.unknownCards());
         assertEquals(List.of(), lotus.problems());
-        // Every format is either legal or has Forge's reason, never both.
+        // Every constructed format is either legal or has Forge's reason, never both. Commander applies only to decks
+        // with a Commander section (phase 039).
         for (String format : DeckFormats.names()) {
+            if (format.equals(DeckFormats.COMMANDER)) {
+                assertFalse(lotus.formats().contains(format));
+                continue;
+            }
             boolean hasProblem =
                     lotus.formatProblems().stream().anyMatch(p -> p.format().equals(format));
             assertTrue(hasProblem != lotus.formats().contains(format), format + " " + lotus);

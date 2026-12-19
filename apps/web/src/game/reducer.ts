@@ -7,6 +7,7 @@ import type {
   DraftSeatState,
   DraftSet,
   EntityRef,
+  GameMode,
   GameState,
   LegalFormats,
   LogEntry,
@@ -97,6 +98,8 @@ export interface RoomInfo {
   readonly code: string;
   readonly phase: RoomPhase;
   readonly seats: readonly SeatState[];
+  /** Constructed or Commander (phase 039), chosen by the room's creator. */
+  readonly mode: GameMode;
 }
 
 export interface DeckCheck {
@@ -509,7 +512,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     case "joined":
       return { ...state, entering: false, seat: message.seat, sessionLost: null };
     case "room":
-      return { ...state, room: { code: message.code, phase: message.phase, seats: message.seats } };
+      return { ...state, room: { code: message.code, phase: message.phase, seats: message.seats, mode: message.mode } };
     case "deckResult":
       return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
     case "draftSets":

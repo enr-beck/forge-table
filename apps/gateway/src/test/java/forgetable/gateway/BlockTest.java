@@ -32,7 +32,18 @@ class BlockTest {
         TestClient defender = TestClient.connect(port);
         try {
             attacker.msg(
-                    "type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
+                    "type",
+                    "createRoom",
+                    "playerName",
+                    "Alex",
+                    "opponent",
+                    "human",
+                    "aiDeck",
+                    null,
+                    "aiLevel",
+                    null,
+                    "mode",
+                    "constructed");
             String code =
                     attacker.await("joined", m -> true, SHORT).path("roomCode").asText();
             defender.msg("type", "joinRoom", "code", code, "playerName", "Sam");

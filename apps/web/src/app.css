@@ -516,6 +516,7 @@
 }
 .player-area__name-row {
   display: flex;
+  flex-wrap: wrap; /* longer stats (commander damage) go below the name instead of squeezing it */
   align-items: center;
   gap: 0.5rem;
 }
@@ -2795,4 +2796,28 @@ button.mana-symbol {
 }
 .deck-text-facts--stale {
   opacity: 0.45;
+}
+
+/* Game mode on the start page and in the lobby (phase 039) */
+.start__mode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.start__mode-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+.start__mode-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+.lobby__mode {
+  margin: 0;
+}
+.stat {
+  white-space: nowrap;
 }

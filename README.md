@@ -16,7 +16,7 @@ forge-table is meant for private groups of friends, not as a public service.
 ## Features
 
 **Play**
-- Against a friend (room with an invite code) or against the Forge AI
+- Against a friend (room with an invite code) or against the Forge AI, in Constructed or Commander (one against one)
 - Booster draft and sealed for up to 8 seats; the AI takes the empty ones
 - Replay a past draft pick by pick: every pack, every pick, every pool
 - Deck building from your picks, best of three with sideboarding, standings

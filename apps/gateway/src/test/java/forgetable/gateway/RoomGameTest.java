@@ -44,7 +44,19 @@ class RoomGameTest {
     /** Alex creates, Sam joins with the code, both set decks and get ready. Returns {alex, sam, token of alex}. */
     private Object[] startTwoHumanGame() throws Exception {
         TestClient alex = TestClient.connect(port);
-        alex.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
+        alex.msg(
+                "type",
+                "createRoom",
+                "playerName",
+                "Alex",
+                "opponent",
+                "human",
+                "aiDeck",
+                null,
+                "aiLevel",
+                null,
+                "mode",
+                "constructed");
         JsonNode joined = alex.await("joined", m -> true, SHORT);
         String code = joined.path("roomCode").asText();
         assertEquals(0, joined.path("seat").asInt());

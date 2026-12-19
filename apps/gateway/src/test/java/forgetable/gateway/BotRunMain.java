@@ -97,7 +97,9 @@ final class BotRunMain {
                     "aiDeck",
                     HARMLESS.equals(aiDeck) ? HARMLESS_DECK : GameHarness.deck(aiDeck + ".txt"),
                     "aiLevel",
-                    null);
+                    null,
+                    "mode",
+                    "constructed");
             client.await("joined", m -> true, Duration.ofSeconds(10));
             client.msg("type", "setDeck", "deck", GameHarness.deck(deck + ".txt"));
             client.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));

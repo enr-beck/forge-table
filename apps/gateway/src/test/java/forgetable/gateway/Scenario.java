@@ -63,7 +63,19 @@ final class Scenario implements AutoCloseable {
         TestClient bot = TestClient.connect(port);
         Scenario scenario = new Scenario(name, server, port, bot);
         try {
-            bot.msg("type", "createRoom", "playerName", "Bot", "opponent", "ai", "aiDeck", null, "aiLevel", null);
+            bot.msg(
+                    "type",
+                    "createRoom",
+                    "playerName",
+                    "Bot",
+                    "opponent",
+                    "ai",
+                    "aiDeck",
+                    null,
+                    "aiLevel",
+                    null,
+                    "mode",
+                    "constructed");
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             // Any legal deck: the state file replaces every zone.
             bot.msg("type", "setDeck", "deck", "60 Island\n");

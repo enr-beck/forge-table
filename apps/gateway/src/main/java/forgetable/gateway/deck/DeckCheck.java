@@ -17,6 +17,8 @@ import java.util.List;
  * Legality of a deck text list for the deck editor (phase 016). Every verdict is Forge's:
  * card names from Forge's card database, deck size, copies and sideboard size from
  * DeckFormat.Constructed, sets and banned/restricted cards from the format (GameFormat).
+ * A deck with a Commander section (phase 039) is checked only against DeckFormat.Commander, and
+ * a deck without one only against the constructed formats: Commander decks are played only as such.
  * Requires ForgeBootstrap.init().
  */
 public final class DeckCheck {
@@ -34,15 +36,18 @@ public final class DeckCheck {
             return new ServerMessage.DeckCheck(checkId, format, false, 0, 0, List.of(), problems);
         }
         List<String> unknown = new ArrayList<>();
-        Deck deck = new Deck("deck");
-        addKnown(deck.getMain(), parsed.main(), unknown);
-        if (!parsed.sideboard().isEmpty()) {
-            addKnown(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
-        }
-        if (format != null) {
+        Deck deck = knownCards(parsed, unknown);
+        if (DeckFormats.COMMANDER.equals(format)) {
+            String problem = commanderProblem(parsed, deck);
+            if (problem != null) {
+                problems.add(problem);
+            }
+        } else if (format != null) {
             GameFormat gameFormat = DeckFormats.find(format);
             if (gameFormat == null) {
                 problems.add("Unknown format: " + format);
+            } else if (parsed.isCommanderDeck()) {
+                problems.add(COMMANDER_ONLY);
             } else {
                 // DeckFormat answers with the end of a sentence ("should have at least 60 cards").
                 String size = DeckFormat.Constructed.getDeckConformanceProblem(deck);
@@ -79,7 +84,8 @@ public final class DeckCheck {
      * formats = legal formats in Forge's order; unknownCards = names Forge does not know; problems = what fails in
      * every format (unreadable list, deck size, copies, sideboard size: DeckFormat.Constructed); formatProblems =
      * GameFormat's text for each format whose own rules fail (sets, banned and restricted cards), checked with the
-     * cards Forge knows. A format is legal only when none of the three name a problem for it.
+     * cards Forge knows. A format is legal only when none of the three name a problem for it. A Commander deck
+     * (phase 039) has only Commander: legal, or Forge's Commander problem in formatProblems.
      */
     public static Legality legality(String text) {
         DeckText.Parsed parsed;
@@ -89,10 +95,19 @@ public final class DeckCheck {
             return new Legality(List.of(), List.of(), List.of(e.getMessage()), List.of());
         }
         List<String> unknown = new ArrayList<>();
-        Deck deck = new Deck("deck");
-        addKnown(deck.getMain(), parsed.main(), unknown);
-        if (!parsed.sideboard().isEmpty()) {
-            addKnown(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
+        Deck deck = knownCards(parsed, unknown);
+        if (parsed.isCommanderDeck()) {
+            // Only Commander applies (see the class comment); its deck size is part of Forge's Commander check.
+            String problem = commanderProblem(parsed, deck);
+            if (problem == null) {
+                return new Legality(
+                        unknown.isEmpty() ? List.of(DeckFormats.COMMANDER) : List.of(), unknown, List.of(), List.of());
+            }
+            return new Legality(
+                    List.of(),
+                    unknown,
+                    List.of(),
+                    List.of(new ServerMessage.FormatProblem(DeckFormats.COMMANDER, problem)));
         }
         // Deck size, copies and sideboard size are the same for every format: check them once.
         List<String> problems = new ArrayList<>();
@@ -106,7 +121,7 @@ public final class DeckCheck {
         for (String name : DeckFormats.names()) {
             GameFormat gameFormat = DeckFormats.find(name);
             if (gameFormat == null) {
-                continue;
+                continue; // Commander: only for decks with a commander
             }
             String problem = gameFormat.getDeckConformanceProblem(deck);
             if (problem != null) {
@@ -136,9 +151,37 @@ public final class DeckCheck {
         } catch (IllegalArgumentException e) {
             return "";
         }
-        Deck deck = new Deck("deck");
-        addKnown(deck.getMain(), parsed.main(), new ArrayList<>());
+        Deck deck = knownCards(parsed, new ArrayList<>());
         return CardColors.letters(new DeckProxy(deck, "Deck", GameType.Constructed, null).getColor());
+    }
+
+    /** Forge's answer for a constructed format when the deck has a commander (phase 039). */
+    static final String COMMANDER_ONLY = "A deck with a commander is played only in Commander.";
+
+    /**
+     * Forge's Commander check (DeckFormat.Commander: 99 cards plus the commander, singleton, colour identity, banned
+     * cards and commanders), or null when the deck passes. Forge's text is the end of a sentence like DeckFormat's
+     * size problem for constructed decks.
+     */
+    private static String commanderProblem(DeckText.Parsed parsed, Deck deck) {
+        if (!parsed.isCommanderDeck()) {
+            return "The deck has no Commander section.";
+        }
+        String problem = DeckFormat.Commander.getDeckConformanceProblem(deck);
+        return problem == null ? null : "The deck " + problem;
+    }
+
+    /** The parsed list as a Forge deck of the cards Forge knows; the names it does not know go to unknown. */
+    private static Deck knownCards(DeckText.Parsed parsed, List<String> unknown) {
+        Deck deck = new Deck("deck");
+        addKnown(deck.getMain(), parsed.main(), unknown);
+        if (!parsed.sideboard().isEmpty()) {
+            addKnown(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
+        }
+        if (parsed.isCommanderDeck()) {
+            addKnown(deck.getOrCreate(DeckSection.Commander), parsed.commander(), unknown);
+        }
+        return deck;
     }
 
     private static void addKnown(CardPool pool, List<DeckText.Entry> entries, List<String> unknown) {

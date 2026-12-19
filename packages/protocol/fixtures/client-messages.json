@@ -4,14 +4,24 @@
     "playerName": "Alex",
     "opponent": "human",
     "aiDeck": null,
-    "aiLevel": null
+    "aiLevel": null,
+    "mode": "constructed"
   },
   {
     "type": "createRoom",
     "playerName": "Alex",
     "opponent": "ai",
     "aiDeck": "20 Forest\n4 Grizzly Bears",
-    "aiLevel": "hard"
+    "aiLevel": "hard",
+    "mode": "constructed"
+  },
+  {
+    "type": "createRoom",
+    "playerName": "Alex",
+    "opponent": "ai",
+    "aiDeck": null,
+    "aiLevel": null,
+    "mode": "commander"
   },
   {
     "type": "joinRoom",
