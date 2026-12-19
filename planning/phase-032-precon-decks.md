@@ -34,6 +34,7 @@ Out of scope: to be settled in *Decisions*.
 - **Sources (owner, 2026-12-19):** quest precons (505) and commander precons (184, `getCommanderPrecons()`). Until we have the Commander format, a commander precon plays as a 100-card constructed deck: its commander goes into the main deck. Quest opponents' decks and Forge's random decks stay in the backlog.
 - **Where (owner, 2026-12-19):** a searchable group of its own in the start page's deck choice (player and AI); in the deck manager a button copies a precon into "My decks", where the deck editor can change it. No precon section in "My decks" itself.
 - **AI deck (owner, 2026-12-19):** two new sources for the AI's deck: a chosen precon, or a random precon kept secret, drawn from the precons Forge finds legal in a chosen format (no format = all precons).
+- **Protocol shape (owner, 2026-12-19):** the client asks once per connection for the whole list with metadata (~110 KB) and searches it in the browser; the deck text is fetched on demand when a precon is picked.
 - **Protocol:** version 28 (to renumber before merge if main moved on).
 
 ## Work packages
