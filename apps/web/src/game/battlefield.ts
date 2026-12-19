@@ -11,10 +11,16 @@ export const CARD_RATIO = 88 / 63;
 /** Visible strip of a covered card, in card widths. */
 const PILE_STRIP = 0.22;
 const ATTACHED_STRIP = 0.3;
+/** How far a tapped card is turned, in degrees. Must match `.card--tapped` in app.css. */
+export const TAP_ANGLE = 15;
+const TAP_RAD = (TAP_ANGLE * Math.PI) / 180;
+/** Width and height (in card widths) of the box a tapped card takes when turned by TAP_ANGLE. */
+const TAPPED_WIDTH = Math.cos(TAP_RAD) + CARD_RATIO * Math.sin(TAP_RAD);
+const TAPPED_HEIGHT = Math.sin(TAP_RAD) + CARD_RATIO * Math.cos(TAP_RAD);
 
 export interface Slot {
   readonly card: CardState;
-  /** Room the card takes, in card widths: a tapped card lies on its side. */
+  /** Room the card takes, in card widths: a tapped card is turned slightly and needs a little more. */
   readonly width: number;
   /** Distance to the end of the previous slot in card widths (negative = covers it); null = a new pile starts. */
   readonly shift: number | null;
@@ -98,13 +104,13 @@ function slots(piles: readonly (readonly CardState[])[]): Slot[] {
 }
 
 function slotWidth(card: CardState): number {
-  return card.tapped ? CARD_RATIO : 1;
+  return card.tapped ? TAPPED_WIDTH : 1;
 }
 
 /** Widest card (px) with which all slots fit into the given space. */
 export function fitCardWidth(slots: readonly Slot[], space: { width: number; height: number }, gap: number): number {
   const units = slots.reduce((sum, s) => sum + s.width + (s.shift ?? 0), 0);
   const gaps = slots.filter((s) => s.shift === null).length * gap;
-  const byHeight = space.height / CARD_RATIO;
+  const byHeight = space.height / (slots.some((s) => s.card.tapped) ? TAPPED_HEIGHT : CARD_RATIO);
   return units === 0 ? byHeight : Math.min(byHeight, (space.width - gaps) / units);
 }

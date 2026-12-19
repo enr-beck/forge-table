@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The large card preview at the table lists the card's keywords with Forge's short explanation (e.g. *Haste – This creature can attack and {T} as soon as it comes under your control.*), including keywords the card gained during the game (phase 025)
 
 ### Changed
+- Tapped cards are turned slightly (15°) instead of lying on their side, so they take less room and stay readable
 - The start page uses the width of large monitors: the deck on the left, the ways to play beside it
 - The table has no side bar any more and uses the full width: phases and their stops in the middle between the two halves, phase and active player in the header, Forge's prompt and buttons at the bottom right, the stack at the edge only while something is on it, *Concede* in the header
 - The name badge of the player with priority is marked

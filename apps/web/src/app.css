@@ -1356,8 +1356,9 @@ button.mana-symbol {
 .card--clickable:hover {
   border-color: var(--color-highlight);
 }
+/* Tapped: turned slightly, not on its side; the angle is TAP_ANGLE in game/battlefield.ts. */
 .card--tapped {
-  transform: rotate(90deg);
+  transform: rotate(15deg);
 }
 .card--highlighted {
   border-color: var(--color-accent);
@@ -1465,14 +1466,9 @@ button.mana-symbol {
   margin: 0;
   border-top: none;
 }
-/* Tapped image: the card turns like a real card, but its badges stay level and readable. */
+/* Tapped image: the card turns, but its badges stay level and readable. */
 .card--tapped.card--image .card__overlays {
-  top: 50%;
-  left: 50%;
-  right: auto;
-  width: 130%;
-  justify-content: center;
-  transform: translate(-50%, -50%) rotate(-90deg);
+  transform: rotate(-15deg);
 }
 .card__stats {
   position: absolute;
