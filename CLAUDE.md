@@ -75,6 +75,11 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ## 9. Versions and documents
 - SemVer from 0.1.0, `CHANGELOG.md` (Keep a Changelog): every user-visible change, new setting or protocol version goes under `[Unreleased]` in the same commit series.
 - Docs in step with behaviour changes: README (features, quick start, screenshots), `docs/playing.md` (how to play, colours, settings, draft), `docs/hosting.md` (settings, troubleshooting), `docs/development.md` (commands). Keep the README short.
+- **README screenshots (`docs/images/`) – check at the end of every phase or fix that changes the web client, and again before every tag:**
+  1. What changed since they were taken: `git diff --stat $(git log -1 --format=%h -- docs/images) -- apps/web/src` (includes uncommitted work). No output → they are current.
+  2. Otherwise look at the images whose view is affected and compare them with the client. Renew an image if it shows something that now looks different or is gone, or if a new feature belongs in the picture; invisible changes are no reason.
+  3. Renew with a temporary `tmp-*.spec.ts` (section 8, card images on), same file name, scene and size; look at the result before committing and adjust caption and alt text in the README.
+  4. Report the result in the closing message and the phase's status log: "screenshots current" or which ones were renewed. If renewing has to wait, put it under the phase's open items.
 - Git tags only on explicit instruction.
 - Ask before pushing to `main` (and before merging into it). Since phase 006 work happens directly on `main`, so every push needs confirmation; after a push run `ci-watch`.
 

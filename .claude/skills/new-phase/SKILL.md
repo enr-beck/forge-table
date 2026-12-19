@@ -37,6 +37,7 @@ Out of scope: <deliberately left out>.
 - [ ] Web: <view>, texts in `i18n/de.json` and `en.json`, colours via `theme.css`
 - [ ] Playwright smoke test still green
 - [ ] Version, `CHANGELOG.md`
+- [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
 
 ## Status log
 - YYYY-MM-DD: Phase created.
