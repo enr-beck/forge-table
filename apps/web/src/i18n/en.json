@@ -143,6 +143,8 @@
   "stops.hint": "Forge still stops when you must decide something or the stack is not empty.",
   "settings.autoPay": "Auto mana usage",
   "settings.autoPayHint": "Forge picks the mana for your spells and abilities and pays at once. Off: you are asked each time. Optional costs (e.g. echo, \"unless you pay\") and Phyrexian mana are always asked.",
+  "settings.autoPass": "Auto-pass when I can't respond",
+  "settings.autoPassHint": "When something is on the stack and Forge finds nothing you could cast or activate, priority is passed after one second. Anything you do stops it. Off: you are asked each time (which also hides that you have no response).",
   "settings.cardImages": "Card images",
   "settings.cardImagesHint": "Show card images (from Scryfall, through the gateway). Off: cards as text.",
   "preview.label": "Card preview",

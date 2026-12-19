@@ -143,6 +143,8 @@
   "stops.hint": "Forge hält trotzdem an, wenn du etwas entscheiden musst oder etwas auf dem Stapel liegt.",
   "settings.autoPay": "Mana automatisch zahlen",
   "settings.autoPayHint": "Forge wählt das Mana für deine Zauber und Fähigkeiten und zahlt sofort. Aus: Du wirst jedes Mal gefragt. Freiwillige Kosten (z. B. Echo, „es sei denn, du zahlst“) und phyrexianisches Mana werden immer abgefragt.",
+  "settings.autoPass": "Automatisch passen, wenn ich nicht reagieren kann",
+  "settings.autoPassHint": "Liegt etwas auf dem Stapel und Forge findet nichts, was du wirken oder aktivieren könntest, wird nach einer Sekunde gepasst. Jede Aktion von dir hält das an. Aus: Du wirst jedes Mal gefragt (so verrätst du auch nicht, dass du keine Antwort hast).",
   "settings.cardImages": "Kartenbilder",
   "settings.cardImagesHint": "Kartenbilder anzeigen (von Scryfall, über das Gateway). Aus: Karten als Text.",
   "preview.label": "Kartenvorschau",

@@ -12,6 +12,7 @@ import { PromptBar } from "./PromptBar.tsx";
 import { PhaseStopsPanel } from "./PhaseStopsPanel.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
+import { useAutoPass } from "./useAutoPass.ts";
 import { PENDING_TARGET_MS, resolvePendingTarget, type DragPlay, type PendingTarget } from "../game/dragPlay.ts";
 
 /**
@@ -45,8 +46,10 @@ export function GameTable({
   const pendingTarget = useRef<PendingTarget | null>(null);
   // Everything the player does goes through here: the next action ends the wait for a dropped target,
   // otherwise the next spell would take it (the dropped one may not have had a target at all).
+  const autoPass = useAutoPass(buttons, (action) => act(action));
   const act = (action: ClientAction) => {
     pendingTarget.current = null;
+    autoPass.noteAction(action);
     onAction(action);
   };
   const selectCard = (card: CardState) => act({ kind: "selectCard", cardId: card.id });
@@ -144,7 +147,7 @@ export function GameTable({
           yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
           onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
         />
-        <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} autoPay={autoPay} />
+        <PromptBar prompt={prompt} buttons={buttons} onAction={act} onConcede={onConcede} autoPay={autoPay} autoPass={autoPass} />
       </aside>
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={game} />
     </div>

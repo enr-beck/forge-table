@@ -242,6 +242,11 @@ export type ServerMessage =
        * False for costs asked while something resolves (there Cancel = "do not pay") and for Phyrexian mana.
        */
       readonly autoPay: boolean;
+      /**
+       * OK passes priority while something is on the stack, and Forge found nothing this player could cast or
+       * activate in response. Never true with an empty stack.
+       */
+      readonly autoPass: boolean;
     }
   /**
    * What the current prompt accepts and marks, from Forge's setSelection. Replaces the previous selection.

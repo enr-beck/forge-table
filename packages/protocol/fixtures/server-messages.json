@@ -190,7 +190,8 @@
     "okEnabled": true,
     "cancelEnabled": true,
     "focusOk": true,
-    "autoPay": false
+    "autoPay": false,
+    "autoPass": false
   },
   {
     "type": "selection",
