@@ -141,6 +141,22 @@ mvn -q test-compile exec:exec@bot-run -Dbot.decks=izzet-control,golgari-midrange
 
 `TOO_LONG` (conceded after turn 40) is no error. `TO CHECK` needs a look: most opposing hand cards were revealed by an effect. Games with findings leave all messages (`.jsonl`) and the output (`.log`) in `apps/gateway/target/bot-run/`. Faster: several runs at the same time with different decks (2 GB of memory each).
 
+## Add a sample deck
+
+The sample decks are the `decks/*.txt` files (not `decks/backup/`); each needs a guide in `apps/web/src/i18n/en.json` and `de.json` (`samples.guide.<id>.plan|cards|tips`). Claude does this with the skill `add-sample-deck` from a deck list; its helper also works by hand:
+
+```bash
+cd forge-table
+# Forge's verdict (formats, unknown cards, colours), similar sample decks, the cards' texts
+.claude/skills/add-sample-deck/sample-deck.sh check /path/to/list.txt
+# write decks/<id>.txt in the common pattern
+.claude/skills/add-sample-deck/sample-deck.sh add /path/to/list.txt mono-white-auras Standard "https://…"
+# header, guide texts, README count; 2 bot games; Forge's AI against all other sample decks (3 games each)
+.claude/skills/add-sample-deck/sample-deck.sh verify mono-white-auras
+.claude/skills/add-sample-deck/sample-deck.sh play mono-white-auras
+.claude/skills/add-sample-deck/sample-deck.sh winrate mono-white-auras
+```
+
 ## Replay a draft
 
 The seed is shown during the whole draft (**Copy**). In sealed, the same set and seed give every seat the same pool again (there is no pick log). The same seed with the same set and number of seats gives the same packs and the same AI picks – also on another computer with the same Forge version. What people picked is not random, so after the draft **Download pick log** saves a JSON file with seed, set, seats and every pick. Replay it with:
