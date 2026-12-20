@@ -61,6 +61,20 @@ final class Scenario implements AutoCloseable {
 
     /** Like start(name), with other settings (e.g. a short reply timeout). */
     static Scenario start(String name, GatewaySettings settings) throws Exception {
+        // Any legal deck: the state file replaces every zone.
+        return start(name, settings, "constructed", null, "60 Island\n");
+    }
+
+    /**
+     * A Commander room with this many seats (phase 048): the bot is p0, Forge's AI takes every other seat. The state
+     * file names the players p0, p1, ... in seat order.
+     */
+    static Scenario startCommander(String name, int seats) throws Exception {
+        return start(name, GameHarness.settings(120), "commander", seats, "99 Mountain\nCommander\n1 Krenko, Mob Boss");
+    }
+
+    private static Scenario start(String name, GatewaySettings settings, String mode, Integer seats, String deck)
+            throws Exception {
         GatewayServer server = GameHarness.startServer(settings.withStartState(file(name)));
         int port = server.start("127.0.0.1", 0);
         TestClient bot = TestClient.connect(port);
@@ -78,12 +92,11 @@ final class Scenario implements AutoCloseable {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed",
+                    mode,
                     "seats",
-                    null);
+                    seats);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
-            // Any legal deck: the state file replaces every zone.
-            bot.msg("type", "setDeck", "deck", "60 Island\n");
+            bot.msg("type", "setDeck", "deck", deck);
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
             bot.msg("type", "setReady", "ready", true);
             // The first prompt with priority comes after the state file was applied (Forge's start-game hook).
@@ -96,7 +109,11 @@ final class Scenario implements AutoCloseable {
                 int n = first.path("request")
                         .path("order".equals(kind) ? "items" : "options")
                         .size();
-                int[] picks = new int["order".equals(kind) ? n : 1];
+                // A notice such as Forge's "AI can't play these cards well" takes no option (max 0).
+                int[] picks = new int
+                        ["order".equals(kind)
+                                ? n
+                                : Math.min(1, first.path("request").path("max").asInt(1))];
                 for (int i = 0; i < picks.length; i++) {
                     picks[i] = i;
                 }

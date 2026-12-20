@@ -28,6 +28,8 @@ import { TABLE_OPTION_DEFAULTS, type TableOptions } from "../game/tableOptions.t
 import { addSkipped, NO_SKIPPED, onlySkippedLeft, removeSkipped, skipOffers, skippedNow } from "../game/skipCards.ts";
 import {
   acceptsDrop,
+  attackActions,
+  attackerCandidates,
   blockActions,
   blockerCandidates,
   PENDING_TARGET_MS,
@@ -165,7 +167,7 @@ export function GameTable({
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
   const [dragged, setDragged] = useState<CardState | null>(null);
-  const [draggedBlocker, setDraggedBlocker] = useState<CardState | null>(null);
+  const [draggedCreature, setDraggedCreature] = useState<CardState | null>(null);
   const [grab, setGrab] = useState<Grab>({ x: 0.5, y: 0.5 });
   // The card leaves its place one tick after the drag starts: hidden at once, some browsers would cancel the drag.
   const [liftedId, setLiftedId] = useState<number | null>(null);
@@ -174,6 +176,8 @@ export function GameTable({
     window.setTimeout(() => setLiftedId(card.id), 0);
   };
   const blockers = useMemo(() => blockerCandidates(game, selection, prompt), [game, selection, prompt]);
+  const attack = buttons?.attack ?? false;
+  const attackers = useMemo(() => attackerCandidates(game, selection, attack), [game, selection, attack]);
   const drag: DragPlay = {
     dragged,
     start: (card, at) => {
@@ -182,19 +186,24 @@ export function GameTable({
     },
     end: () => {
       setDragged(null);
-      setDraggedBlocker(null);
+      setDraggedCreature(null);
       setLiftedId(null);
     },
     blockers,
-    draggedBlocker,
-    startBlock: (card, at) => {
-      setDraggedBlocker(card);
+    attackers,
+    draggedCreature,
+    startCreatureDrag: (card, at) => {
+      setDraggedCreature(card);
       lift(card, at);
     },
-    liftedId: dragged !== null || draggedBlocker !== null ? liftedId : null,
+    liftedId: dragged !== null || draggedCreature !== null ? liftedId : null,
     dropOnAttacker: (attackerId) => {
-      if (draggedBlocker !== null) blockActions(game, draggedBlocker.id, attackerId).forEach(act);
-      setDraggedBlocker(null);
+      if (draggedCreature !== null) blockActions(game, draggedCreature.id, attackerId).forEach(act);
+      setDraggedCreature(null);
+    },
+    dropOnDefender: (defender) => {
+      if (draggedCreature !== null) attackActions(game, draggedCreature.id, defender).forEach(act);
+      setDraggedCreature(null);
     },
     dropOnBattlefield: () => {
       if (dragged !== null) selectCard(dragged);
@@ -211,7 +220,7 @@ export function GameTable({
   };
   // Only while the card is still where it was: a card that leaves during the drag never reports the drag's end.
   const ghost =
-    me?.hand.find((c) => c.id === dragged?.id) ?? me?.battlefield.find((c) => c.id === draggedBlocker?.id) ?? null;
+    me?.hand.find((c) => c.id === dragged?.id) ?? me?.battlefield.find((c) => c.id === draggedCreature?.id) ?? null;
   useEffect(() => {
     const pending = pendingTarget.current;
     if (pending === null) return;

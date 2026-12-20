@@ -66,16 +66,28 @@ export function PlayerArea(props: PlayerAreaProps) {
     drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id) && drag.accepts(target)
       ? () => drag.dropOnTarget(target)
       : undefined;
-  // Declaring blockers: your creatures can be dragged onto an attacker.
-  const blockHandlers = drag ? { onStart: drag.startBlock, onEnd: drag.end } : undefined;
+  // Declaring blockers: your creatures can be dragged onto an attacker. Declaring attackers (phase 048): onto an
+  // opponent or one of their planeswalkers or battles; Forge decides whether it may be attacked.
+  const attacking = drag !== undefined && drag.draggedCreature !== null && drag.attackers.has(drag.draggedCreature.id);
+  const blockHandlers = drag ? { onStart: drag.startCreatureDrag, onEnd: drag.end } : undefined;
   const dropOnCard = (card: CardState) =>
-    drag && drag.draggedBlocker !== null
-      ? roles.get(card.id) === "attacking"
-        ? () => drag.dropOnAttacker(card.id)
-        : undefined
+    drag && drag.draggedCreature !== null
+      ? attacking
+        ? !isYou && isDefenderCard(card)
+          ? () => drag.dropOnDefender({ kind: "card", id: card.id })
+          : undefined
+        : roles.get(card.id) === "attacking"
+          ? () => drag.dropOnAttacker(card.id)
+          : undefined
       : dropOn({ kind: "card", id: card.id });
   const battlefieldDrop = useDropZone(isYou && drag && dragged !== null ? drag.dropOnBattlefield : undefined);
-  const avatarDrop = useDropZone(dropOn({ kind: "player", id: player.id }));
+  const avatarDrop = useDropZone(
+    attacking
+      ? isYou
+        ? undefined
+        : () => drag.dropOnDefender({ kind: "player", id: player.id })
+      : dropOn({ kind: "player", id: player.id }),
+  );
   const battlefieldClass = [
     "battlefield",
     isYou && dragged !== null ? "battlefield--drop-target" : "",
@@ -99,7 +111,7 @@ export function PlayerArea(props: PlayerAreaProps) {
       mark={marks.card(card.id)}
       combatRole={roles.get(card.id) ?? null}
       onClick={onSelectCard}
-      drag={isYou && drag?.blockers.has(card.id) ? blockHandlers : undefined}
+      drag={isYou && (drag?.blockers.has(card.id) || drag?.attackers.has(card.id)) ? blockHandlers : undefined}
       lifted={isYou && drag?.liftedId === card.id}
       onDropHere={dropOnCard(card)}
     />
@@ -340,4 +352,9 @@ export function ManaPool({
       })}
     </span>
   );
+}
+
+/** A card that can be attacked: a planeswalker or battle (by its type line). Forge still decides whether it may be. */
+function isDefenderCard(card: CardState): boolean {
+  return /\b(Planeswalker|Battle)\b/.test(card.typeLine ?? "");
 }

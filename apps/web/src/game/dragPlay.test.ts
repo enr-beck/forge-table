@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   acceptsDrop,
+  attackActions,
+  attackerCandidates,
   blockActions,
   blockerCandidates,
   grabPoint,
@@ -81,6 +83,32 @@ describe("declaring blockers by drag & drop", () => {
     ]);
     const blocked = { ...blockState, combat: { attackers: [{ attackerId: 203, defender: null, blockerIds: [120] }] } };
     expect(blockActions(blocked, 120, 203)).toEqual([]);
+  });
+});
+
+describe("declaring attackers by drag & drop (phase 048)", () => {
+  const attackState = { ...blockState, phase: "COMBAT_DECLARE_ATTACKERS", activePlayerId: 1, combat: null };
+  it("offers Forge's actionable creatures on your battlefield, only while the buttons say attack", () => {
+    const selection = sel({ actionableIds: [120, 203] });
+    expect([...attackerCandidates(attackState, selection, true)]).toEqual([120]);
+    expect(attackerCandidates(attackState, selection, false).size).toBe(0);
+    expect(attackerCandidates(attackState, null, true).size).toBe(0);
+  });
+  it("picks the defender first, then the creature; nothing if it already attacks that defender", () => {
+    expect(attackActions(attackState, 120, { kind: "player", id: 3 })).toEqual([
+      { kind: "selectPlayer", playerId: 3 },
+      { kind: "selectCard", cardId: 120 },
+    ]);
+    expect(attackActions(attackState, 120, { kind: "card", id: 301 })).toEqual([
+      { kind: "selectCard", cardId: 301 },
+      { kind: "selectCard", cardId: 120 },
+    ]);
+    const attacking = {
+      ...attackState,
+      combat: { attackers: [{ attackerId: 120, defender: { kind: "player" as const, id: 3 }, blockerIds: [] }] },
+    };
+    expect(attackActions(attacking, 120, { kind: "player", id: 3 })).toEqual([]);
+    expect(attackActions(attacking, 120, { kind: "player", id: 4 })).toHaveLength(2);
   });
 });
 
