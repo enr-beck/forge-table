@@ -227,7 +227,7 @@
   "Elven Council": {
     "plan": "Spiel jeden Zug Elfen, lass die Spieler abstimmen und zieh Karten, egal wie es ausgeht.",
     "cards": "Galadriel lässt in jedem deiner Kämpfe abstimmen, wenn in diesem Zug ein anderer Elf ins Spiel kam: Du ziehst eine Karte, oder der Ring führt dich in Versuchung und eine deiner Kreaturen wächst. Erestor zieht nach jeder Abstimmung eine Karte. Elrond nimmt den anderen Spielern Kreaturen ab oder macht deine größer, Plea for Power bringt einen Extrazug oder drei Karten. Elvish Archdruid macht viel Mana, Overwhelming Stampede beendet das Spiel.",
-    "tips": "Behalte Länder und einen Elfen, der Mana macht. Wirke Elfen vor dem Kampf, sonst lässt Galadriel nicht abstimmen. Bei Galadriel und Plea for Power stimmst du zuerst ab, und ein Gleichstand bringt dir Karten. Zu zweit kann dein Gegner immer einen Gleichstand erzwingen. Nenne bei Raise the Palisade den Typ Elf, dann bleiben deine Elfen liegen."
+    "tips": "Behalte Länder und einen Elfen, der Mana macht. Wirke Elfen vor dem Kampf, sonst lässt Galadriel nicht abstimmen. Bei Galadriel und Plea for Power stimmst du zuerst ab, und ein Gleichstand bringt dir Karten. Zu zweit kann dein Gegner immer einen Gleichstand erzwingen. Nenne bei Raise the Palisade den Typ Elf, dann bleiben deine Elfen auf dem Spielfeld."
   },
   "Elven Empire": {
     "plan": "Füll das Spielfeld mit Elfen und gewinne dann mit einem riesigen Angriff oder indem du zehn von ihnen tappst.",
@@ -293,5 +293,95 @@
     "plan": "Greif mit vielen kleinen Feen in der Luft an und spiel deine Karten in den Zügen deiner Gegner.",
     "cards": "Tegwyll gibt deinen anderen Feen +1/+1 und zieht eine Karte, wenn eine von ihnen stirbt. Alela macht mit deinem ersten Zauberspruch im Zug jedes Gegners eine neue Fee, Nymris sucht dir dafür eine Karte. Obyra nimmt jedem Gegner für jede neue Fee 1 Leben. Scion of Oona und Glen Elendra Liege machen das Team größer, Reconnaissance Mission zieht für jede Kreatur, die einen Spieler trifft, eine Karte.",
     "tips": "Behalte Länder beider Farben und billige Feen. Gib deinen Zug mit offenem Mana ab: Viele Kreaturen haben Aufblitzen, zum Beispiel Scion of Oona, Obyra und Nymris. Verteil deine Zaubersprüche auf mehrere Züge, denn im Zug jedes Gegners zählt nur der erste. Nenne bei Kindred Dominance und Distant Melody den Typ Fee."
+  },
+  "Family Matters": {
+    "plan": "Spiel Kreaturen, die beim Ausspielen etwas bewirken, und zahl zwei Mana mehr, um jede doppelt zu bekommen.",
+    "cards": "Zinnia gibt deinen Kreaturenzaubern Nachwuchs: Für zwei Mana mehr bekommst du zusätzlich eine 1/1-Kopie, die dieselbe Fähigkeit auslöst. Am meisten bringt das bei Siege-Gang Commander, Cloudblazer und Inferno Titan. Zinnia wächst mit jeder Kreatur, die Grundstärke 1 hat. Tetsuko Umezawa macht alle diese kleinen Kreaturen unblockbar, Agate Instigator fügt jedem Gegner für jede neue Kreatur 1 Schaden zu.",
+    "tips": "Behalte Länder und eine billige Kreatur. Ist Zinnia da, warte lieber einen Zug, als eine starke Kreatur ohne Kopie zu spielen. Die Kopien sind so gut wie große Kreaturen, solange sie nur ins Spiel kommen oder angreifen müssen. Dusk // Dawn zerstört Kreaturen ab Stärke 3 und verschont deine kleinen."
+  },
+  "Federation Fleet": {
+    "plan": "Zieh in jedem Zug eine zweite Karte: Das löst deine ganze Crew aus und lädt deine Raumschiffe auf.",
+    "cards": "Jean-Luc Picard zieht eine Karte für jede andere historische Karte (Artefakt, legendär oder Saga) ab Manabetrag 3, die ins Spiel kommt. Deine zweite Karte in einem Zug lädt ein Raumschiff auf und löst die anderen aus: Worf macht eine Kreatur, Data spielt einen Zauberspruch kostenlos, Tom Paris gibt deinem Team Flugfähigkeit und Doppelschlag. Howling Mine bringt jeden Zug die zweite Karte. U.S.S. Prometheus und U.S.S. Stargazer greifen in der Luft an.",
+    "tips": "Behalte Länder in zwei Farben und etwas, das früh Karten zieht. Tappe Kreaturen, um ein Raumschiff aufzuladen, auch gerade gekommene, die noch nicht angreifen dürfen. U.S.S. Enterprise-E zerstört alle getappten Kreaturen: Spiel es, wenn deine Gegner angegriffen haben und bevor du deine eigenen tappst. Howling Mine hilft auch deinen Gegnern."
+  },
+  "Feline Ferocity": {
+    "plan": "Spiel früh Katzen, rüste sie aus und greif jeden Zug mit einer an, die zum Blocken viel zu groß ist.",
+    "cards": "Arahbo gibt in jedem deiner Kämpfe einer anderen Katze +3/+3, sogar aus der Kommandozone. Auf dem Spielfeld kann er für drei Mana die Stärke einer angreifenden Katze verdoppeln und gibt ihr Trampelschaden. Kemba macht jeden Zug für jede Ausrüstung, die sie trägt, eine 2/2-Katze, Balan nimmt für zwei Mana alle Ausrüstungen an sich. Nazahn sucht eine Ausrüstung.",
+    "tips": "Behalte Länder und eine Katze für Zug zwei oder drei, denn Arahbo hilft von Anfang an. Ihn zu wirken eilt nicht. Skullclamp, Swiftfoot Boots und Loxodon Warhammer sind die besten frühen Ausrüstungen. Greif mit Mirri an: Jeder Gegner kann dann nur mit einer Kreatur blocken, und solange sie getappt ist, kann dich nur eine angreifen. Argentum Armor zerstört mit jedem Angriff eine bleibende Karte."
+  },
+  "First Flight": {
+    "plan": "Bau ein Team aus fliegenden Kreaturen auf, mach es größer und gewinne in der Luft, während Isperia Angreifer fernhält.",
+    "cards": "Isperia zieht dir für jede Kreatur, die dich angreift, eine Karte, deshalb überlegen Gegner es sich zweimal. Empyrean Eagle, Favorable Winds und Thunderclap Wyvern machen alle deine Flieger größer. Kangee und Steel-Plume Marshal verstärken den ganzen Angriff. Windreader Sphinx zieht für jeden fliegenden Angreifer eine Karte. Sephara macht deine anderen Flieger unzerstörbar, Emeria Angel bringt mit jedem Land einen Vogel.",
+    "tips": "Behalte Länder und einen Flieger für Zug zwei oder drei. Sephara kannst du mit einem Mana und vier ungetappten Fliegern bezahlen, auch mit gerade gekommenen. Danach schaden dir Time Wipe und Cleansing Nova kaum noch: Nur Sephara selbst ist nicht geschützt. Gravitational Shift macht auch die Flieger deiner Gegner stärker."
+  },
+  "Food and Fellowship": {
+    "plan": "Mach jeden Zug Speisen, iss sie für Lebenspunkte und mach daraus Karten und Schaden.",
+    "cards": "Du hast zwei Commander: Sam macht in jedem deiner Kämpfe eine Speise und das Essen billiger, bei Frodo führt dich der Ring in Versuchung, wenn er angreift und du in diesem Zug 3 Leben gewonnen hast. Ab dem zweiten Mal zieht er auch eine Karte. The Gaffer zieht in jedem Zug, in dem du 3 Leben gewinnst, eine Karte. Sanguine Bond lässt einen Gegner so viel Leben verlieren, wie du gewinnst, Well of Lost Dreams macht Karten daraus.",
+    "tips": "Behalte Länder in zwei Farben und etwas, das früh Speisen macht, etwa Gilded Goose. Iss eine Speise für ein Mana, bevor du mit Frodo angreifst, und wähle ihn als Ringträger. Iss eine weitere im Zug eines Gegners, denn The Gaffer zählt in jedem Zug. Heb ein paar Speisen für Pippin auf, der für vier davon das ganze Team viel größer macht."
+  },
+  "Forces of the Imperium": {
+    "plan": "Füll das Spielfeld mit Soldaten und Kriegern, zieh dafür Karten und greif jeden Zug mit der ganzen Armee an.",
+    "cards": "Inquisitor Greyfax gibt deinen anderen Kreaturen +1/+0 und Wachsamkeit, sie greifen also an und können trotzdem blocken. Sie kann auch eine Kreatur tappen und einen Hinweis bringen. Marneus Calgar zieht eine Karte, sobald Spielsteine ins Spiel kommen, auch bei Hinweisen. Company Commander und Defenders of Humanity bringen neue Truppen. Commissar Severina Raine nimmt beim Angriff jedem Gegner Leben.",
+    "tips": "Behalte Länder in zwei Farben und eine billige Kreatur oder ein Manaartefakt. Leg Skullclamp an 1/1-Spielsteine: Sie sterben sofort und bringen zwei Karten. Hour of Reckoning zerstört nur Kreaturen, die keine Spielsteine sind, und deine Spielsteine helfen beim Bezahlen. Exterminatus trifft auch deine Karten, spar es auf, bis du zurückliegst."
+  },
+  "Forged in Stone": {
+    "plan": "Mach kleine Kreaturen, gib ihnen mit Nahiri starke Ausrüstung und gewinne mit einem breiten, gut bewaffneten Team.",
+    "cards": "Nahiri ist dein Commander und ein Planeswalker: Mit +2 macht sie einen 1/1-Soldaten und gibt ihm kostenlos eine Ausrüstung, mit -2 bringt sie eine Ausrüstung aus deiner Hand oder deinem Friedhof auf das Spielfeld. Am besten geht das mit Argentum Armor, die mit jedem Angriff eine bleibende Karte zerstört. Cathars' Crusade macht für jede neue Kreatur dein ganzes Team größer, Nomads' Assembly verdoppelt es zweimal.",
+    "tips": "Behalte Länder und ein billiges Manaartefakt oder eine Ausrüstung. Nahiri braucht Blocker, spiel also vorher Kreaturen. Leg Skullclamp an einen 1/1-Spielstein: Er stirbt und bringt zwei Karten. Mach mit Mobilization oder White Sun's Zenith Spielsteine am Ende des Zuges eines Gegners, dann greifen sie gleich an."
+  },
+  "From Cute to Brute": {
+    "plan": "Spiel Karten mit zwei Seiten: Sie fangen klein und nützlich an und werden später gefährlich.",
+    "cards": "Esika macht Mana jeder Farbe und lässt deine anderen legendären Kreaturen das auch tun. Für fünf Mana aller Farben kannst du stattdessen ihre andere Seite wirken, die jeden Zug eine Kreatur oder einen Planeswalker aus deiner Bibliothek auf das Spielfeld bringt. Sisay findet legendäre Karten, Beast Whisperer und Guardian Project ziehen Karten für Kreaturen. Nicol Bolas, Nissa und Jace werden zu Planeswalkern.",
+    "tips": "Behalte Länder mehrerer Farben und billige Beschleuniger. Wirke Esika früh als Kreatur für drei Mana, später ihre andere Seite. Bei Ländern mit zwei Seiten wählst du die Farbe beim Ausspielen. Urza's Ruinous Blast schickt alles ins Exil, was nicht legendär ist, viele deiner Karten bleiben also."
+  },
+  "Goblin Storm": {
+    "plan": "Sammle viele Goblins und wirke dann billige Zaubersprüche auf Zada, die für das ganze Team kopiert werden.",
+    "cards": "Hat ein Spontanzauber oder eine Hexerei nur Zada als Ziel, bekommt jede andere deiner Kreaturen eine Kopie. Expedite, Crimson Wisps und Renegade Tactics ziehen dann für ein Mana eine Karte pro Kreatur. Krenko, Dragon Fodder und Siege-Gang Commander bringen die Goblins, Brightstone Ritual und Battle Hymn viel Mana. Storm-Kiln Artist macht für jede Kopie einen Schatz, Impact Tremors richtet für jede neue Kreatur 1 Schaden an.",
+    "tips": "Behalte Länder und billige Karten, die Goblins machen. Heb die Zaubersprüche für ein Mana auf, bis Zada und mindestens drei oder vier Kreaturen da sind. Beginne den großen Zug mit Zaubersprüchen, die Karten ziehen, und mach danach Mana. Empty the Warrens und Grapeshot zählen die in diesem Zug gewirkten Zaubersprüche, Kopien zählen nicht."
+  },
+  "Grand Larceny": {
+    "plan": "Greif mit Kreaturen an, die schwer zu blocken sind, nimm Karten aus den Bibliotheken deiner Gegner und spiel sie selbst.",
+    "cards": "Fügen deine Kreaturen einem Spieler Kampfschaden zu, schickt Gonti die oberste Karte seiner Bibliothek ins Exil. Du darfst sie spielen, solange sie dort liegt, mit beliebigem Mana und für ein Mana weniger. Slither Blade, Triton Shorestalker und Ukkima sind unblockbar. Thief of Sanity sucht aus drei Karten aus, Edric und Ohran Frostfang ziehen für jeden Treffer eine Karte, Felix Five-Boots löst all das doppelt aus.",
+    "tips": "Behalte Länder in zwei Farben und eine billige unblockbare Kreatur. Gonti zählt einmal pro getroffenem Spieler: Verteil deine Angreifer auf mehrere Gegner. Zu zweit reicht eine ungeblockte Kreatur. Tausche mit Ninjutsu eine ungeblockte Slither Blade gegen Fallen Shinobi oder Silent-Blade Oni."
+  },
+  "Grave Danger": {
+    "plan": "Füll deinen Friedhof mit Zombies und wirke sie von dort noch einmal, bis deine Horde nicht mehr aufzuhalten ist.",
+    "cards": "Gisa and Geralf legen vier Karten in deinen Friedhof und lassen dich in jedem deiner Züge einen Zombie von dort wirken. Lord of the Accursed, Cemetery Reaper und Diregraf Captain machen alle Zombies größer. Gray Merchant of Asphodel nimmt jedem Gegner Leben, Vengeful Dead tut das für jeden sterbenden Zombie. Army of the Damned bringt dreizehn Zombies, und aus dem Friedhof noch einmal.",
+    "tips": "Behalte Länder beider Farben und billige Zombies. Kreaturen zu verlieren ist nicht schlimm: Gray Merchant of Asphodel und Fleshbag Marauder sind beim zweiten Mal noch mehr wert. Zombie Apocalypse holt alle Zombies auf einmal zurück, zerstört aber Gisa and Geralf, weil sie Menschen sind. Nenne bei Crippling Fear und Distant Melody den Typ Zombie."
+  },
+  "Graveyard Overdrive": {
+    "plan": "Wirf Lhurgoyfs in deinen Friedhof: Disa bringt sie direkt auf das Spielfeld, und volle Friedhöfe machen sie riesig.",
+    "cards": "Disa bringt jede Lhurgoyf-Karte, die aus deiner Hand oder Bibliothek in deinen Friedhof kommt, auf das Spielfeld und macht einen Tarmogoyf, wenn deine Kreaturen einen Spieler treffen. Faithless Looting, Grisly Salvage und Stitcher's Supplier füllen den Friedhof. Pyrogoyf richtet für jeden neuen Lhurgoyf Schaden in Höhe seiner Stärke an, Barrowgoyf bringt Leben und Kreaturen.",
+    "tips": "Behalte Länder in zwei Farben und eine Karte, die den Friedhof füllt. Wirf Lhurgoyfs ab, statt sie zu bezahlen; das geht auch mit Altar of the Goyf und Tarmogoyf Nest. Mit Maskwood Nexus zählt jede Kreaturenkarte als Lhurgoyf, sogar Archon of Cruelty. Die meisten zählen Kartentypen in allen Friedhöfen, verschiedene Typen bringen also mehr als viele Karten."
+  },
+  "Growing Threat": {
+    "plan": "Wirke Phyrexianer und Artefaktkreaturen: Jede hinterlässt ein Ei, aus dem eine weitere Kreatur schlüpft.",
+    "cards": "Brimaz macht für jeden Phyrexianer und jede Artefaktkreatur, die du wirkst, einen Inkubator mit so vielen +1/+1-Marken wie der Manabetrag. Für zwei Mana wird daraus eine Kreatur dieser Größe. Stirbt einer deiner Phyrexianer, bekommt alles, was Marken hat, eine dazu. Moira and Teshar holen mit jedem historischen Zauberspruch für einen Zug eine Karte aus dem Friedhof. Massacre Wurm räumt kleine Kreaturen ab.",
+    "tips": "Behalte Länder und billige Manaartefakte. Spiel Brimaz vor deinen teuren Kreaturen: Meteor Golem bringt dann noch eine 7/7 mit. Ein Inkubator ist erst eine Kreatur, wenn du ihn umdrehst, er übersteht also Phyrexian Rebirth und andere Massenzerstörung. Lass ein paar geschlossen und öffne sie am Ende des Zuges eines Gegners."
+  },
+  "Guided by Nature": {
+    "plan": "Spiel Elfen, die Mana machen, füll das Spielfeld und gewinne mit einem Angriff, der sie alle riesig macht.",
+    "cards": "Freyalise ist dein Commander und ein Planeswalker: Mit +2 macht sie einen Elfen, der Mana gibt, mit -2 zerstört sie ein Artefakt oder eine Verzauberung, mit -6 zieht sie für jede grüne Kreatur eine Karte. Priest of Titania und Elvish Archdruid geben ein Mana pro Elf. Ezuri gibt allen Elfen für fünf Mana +3/+3 und Trampelschaden, so oft du bezahlen kannst. Lys Alana Huntmaster bringt zu jedem gewirkten Elfen einen weiteren.",
+    "tips": "Behalte Länder und einen Elfen für Zug eins oder zwei. Nutze zuerst Freyalises +2: Der Elf schützt sie, und in ihrem dritten Zug kannst du die Karten ziehen. Greif nicht mit einzelnen Elfen an, sondern warte auf Ezuri, Overrun oder Overwhelming Stampede. Könnte ein Gegner alle Kreaturen zerstören, halte ein paar Elfen zurück."
+  },
+  "Hail, Caesar": {
+    "plan": "Greif jeden Zug an, opfere eine kleine Kreatur und bekomm dafür Soldaten, Karten und Schaden.",
+    "cards": "Immer wenn du angreifst, darfst du für Caesar eine andere Kreatur opfern und zwei Dinge wählen: zwei angreifende Soldaten, eine Karte oder Schaden in Höhe der Zahl deiner Spielsteinkreaturen. Assemble the Legion bringt jeden Zug mehr Soldaten, Intangible Virtue macht sie größer. Bastion of Remembrance nimmt jedem Gegner Leben, wenn eine deiner Kreaturen stirbt, Pitiless Plunderer macht einen Schatz.",
+    "tips": "Behalte Länder in zwei Farben und billige Karten, die Kreaturen machen. Caesar muss nicht selbst angreifen, ein anderer Angreifer reicht. Wählst du Soldaten und Schaden, zählen die neuen Soldaten schon mit. Opfere einen Spielstein oder eine Kreatur, die ihre Arbeit getan hat, etwa Wasteland Raider. Leg vorher Skullclamp an: Das bringt zwei Karten mehr."
+  },
+  "Hatsune Miku": {
+    "plan": "Mach große Spielsteinkreaturen, kopiere sie immer wieder und gewinne so viel Leben, dass niemand mehr mitkommt.",
+    "cards": "Trostani gibt dir für jede neue Kreatur Leben in Höhe ihrer Widerstandskraft und kopiert für drei Mana eine deiner Spielsteinkreaturen. Growing Ranks tut das jeden Zug, Song of the Worldsoul mit jedem Zauberspruch. Gute Vorlagen sind das 5/5-Pferd von Crested Sunmare, der 4/4-Engel von Resplendent Angel und die 8/8 von Grove of the Guardian. Archangel of Thune macht das ganze Team größer, sobald du Leben gewinnst.",
+    "tips": "Behalte Länder und eine frühe Kreatur, am besten Soul Warden oder einen Manaelfen. Mach zuerst einen guten Spielstein und kopiere ihn dann: Die Kopien sind nur so stark wie die Vorlage. Bezahl für Phyrexian Processor ruhig viel Leben, die großen Kreaturen daraus bringen es zurück. Aetherflux Reservoir macht aus 50 Leben 50 Schaden."
+  },
+  "Heads I Win, Tails You Lose": {
+    "plan": "Wirf Münzen: Mit etwas Glück ziehst du die halbe Bibliothek und gewinnst mit einem einzigen riesigen Treffer.",
+    "cards": "Du hast zwei Commander, die beide zu Beginn deines Kampfes Münzen werfen, bis sie verlieren. Für jeden gewonnenen Wurf verdoppelt Okaun seine Stärke und Widerstandskraft und zieht Zndrsplt eine Karte, egal wer geworfen hat. Mit Krark's Thumb wirfst du zwei Münzen und ignorierst eine. Tavern Scoundrel macht für jeden Gewinn zwei Schätze, Chance Encounter gewinnt mit zehn davon das Spiel.",
+    "tips": "Behalte Länder beider Farben und billige Artefakte. Such mit Fabricate oder Tribute Mage nach Krark's Thumb, sie macht den größten Unterschied. Okaun muss durchkommen: Whispersilk Cloak macht ihn unblockbar, nach den Würfen auch Slip Through Space. Chandra's Ignition macht in der zweiten Hauptphase aus seiner Größe Schaden an jedem Gegner."
+  },
+  "Heavenly Inferno": {
+    "plan": "Greif mit Kaalia an und bring riesige Engel, Dämonen und Drachen auf das Spielfeld, ohne sie zu bezahlen.",
+    "cards": "Immer wenn Kaalia einen Gegner angreift, darfst du einen Engel, Dämon oder Drachen aus deiner Hand direkt angreifend auf das Spielfeld bringen. Angel of Despair zerstört dabei eine bleibende Karte, Akroma trifft für 6 mit Flugfähigkeit und Trampelschaden. Lightning Greaves schützen Kaalia und lassen sie sofort angreifen, auch Mother of Runes schützt sie.",
+    "tips": "Behalte Länder mehrerer Farben, mindestens eine große Kreatur und möglichst Schutz für Kaalia. Sie ist nur eine 2/2, und alle werden auf sie zielen: Wirke sie nicht zu früh ohne Schutz. Reiver Demon und Dread Cacodemon zerstören Kreaturen nur, wenn du sie aus der Hand wirkst, spar also Mana für sie. Bei Malfegor wirfst du deine Hand ab, auch wenn Kaalia ihn bringt."
   }
 }

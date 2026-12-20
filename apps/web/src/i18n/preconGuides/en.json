@@ -293,5 +293,95 @@
     "plan": "Attack in the air with many small Faeries and play your cards on your opponents' turns.",
     "cards": "Tegwyll gives your other Faeries +1/+1 and draws a card when one of them dies. Alela makes a new Faerie with your first spell on each opponent's turn, Nymris finds you a card for it. Obyra takes 1 life from every opponent for each new Faerie. Scion of Oona and Glen Elendra Liege make the team bigger, Reconnaissance Mission draws a card for each creature that hits a player.",
     "tips": "Keep lands of both colours and cheap Faeries. Pass your turn with mana open: many creatures have flash, for example Scion of Oona, Obyra and Nymris. Spread your spells over several turns, since only the first one on each opponent's turn counts. Choose Faerie for Kindred Dominance and Distant Melody."
+  },
+  "Family Matters": {
+    "plan": "Play creatures that do something when they enter, and pay two more mana to get each of them twice.",
+    "cards": "Zinnia gives your creature spells offspring: for two extra mana you also get a 1/1 copy, which sets off the same ability. Siege-Gang Commander, Cloudblazer and Inferno Titan gain the most from this. Zinnia grows with every creature that has base power 1. Tetsuko Umezawa makes all these small creatures unblockable, Agate Instigator deals 1 damage to every opponent for each new creature.",
+    "tips": "Keep lands and a cheap creature. Once Zinnia is there, rather wait a turn than play a strong creature without its copy. The copies are as good as large creatures as long as they only need to enter or attack. Dusk // Dawn destroys creatures with power 3 or more and leaves your small ones alone."
+  },
+  "Federation Fleet": {
+    "plan": "Draw a second card every turn: that sets off your whole crew and charges your starships.",
+    "cards": "Jean-Luc Picard draws a card for each other historic permanent (artifact, legendary or Saga) with mana value 3 or more that enters. Your second card in a turn charges a Spacecraft and sets off the others: Worf makes a creature, Data plays a spell for free, Tom Paris gives your team flying and double strike. Howling Mine brings the second card every turn. U.S.S. Prometheus and U.S.S. Stargazer attack in the air.",
+    "tips": "Keep lands of two colours and an early way to draw. Tap creatures to charge a Spacecraft, even ones that have just arrived and cannot attack yet. U.S.S. Enterprise-E destroys all tapped creatures: play it when your opponents have attacked and before you tap your own. Howling Mine also helps your opponents."
+  },
+  "Feline Ferocity": {
+    "plan": "Play Cats early, give them equipment and attack every turn with one that is far too big to block well.",
+    "cards": "Arahbo gives another Cat +3/+3 in each of your combats, even from the command zone. On the battlefield he can double an attacking Cat's power for three mana and gives it trample. Kemba makes a 2/2 Cat each turn for every Equipment she carries, Balan takes all Equipment for two mana. Nazahn finds an Equipment.",
+    "tips": "Keep lands and a Cat for turn two or three, because Arahbo helps from the start. There is no hurry to cast him. Skullclamp, Swiftfoot Boots and Loxodon Warhammer are the best early Equipment. Attack with Mirri: each opponent can then block with only one creature, and while she is tapped only one creature can attack you. Argentum Armor destroys a permanent with every attack."
+  },
+  "First Flight": {
+    "plan": "Build a team of flying creatures, make it bigger and win in the air while Isperia keeps attackers away.",
+    "cards": "Isperia draws you a card for each creature that attacks you, so opponents think twice. Empyrean Eagle, Favorable Winds and Thunderclap Wyvern make all your flyers bigger. Kangee and Steel-Plume Marshal strengthen the whole attack. Windreader Sphinx draws a card for each flying attacker. Sephara makes your other flyers indestructible, Emeria Angel brings a Bird with every land.",
+    "tips": "Keep lands and a flyer for turn two or three. You can pay for Sephara with one mana and four untapped flyers, even ones that have just arrived. After that Time Wipe and Cleansing Nova hardly hurt you: only Sephara herself is not protected. Gravitational Shift also makes your opponents' flyers stronger."
+  },
+  "Food and Fellowship": {
+    "plan": "Make Food every turn, eat it for life and turn that life into cards and damage.",
+    "cards": "You have two commanders: Sam makes a Food in each of your combats and makes eating cheaper, Frodo lets the Ring tempt you when he attacks and you have gained 3 life this turn. From the second time on he also draws a card. The Gaffer draws a card in every turn in which you gain 3 life. Sanguine Bond makes an opponent lose as much life as you gain, Well of Lost Dreams turns it into cards.",
+    "tips": "Keep lands of two colours and something that makes Food early, such as Gilded Goose. Eat a Food for one mana before you attack with Frodo, and choose him as your Ring-bearer. Use another one on an opponent's turn, because The Gaffer counts every turn. Keep some Food for Pippin, who makes the whole team much bigger for four of them."
+  },
+  "Forces of the Imperium": {
+    "plan": "Fill the battlefield with Soldiers and Warriors, draw cards for them and attack with the whole army every turn.",
+    "cards": "Inquisitor Greyfax gives your other creatures +1/+0 and vigilance, so that they attack and still block. She can also tap a creature and bring a Clue. Marneus Calgar draws a card whenever tokens enter, and Clues count too. Company Commander and Defenders of Humanity bring new troops. Commissar Severina Raine takes life from every opponent when you attack.",
+    "tips": "Keep lands of two colours and a cheap creature or mana artifact. Put Skullclamp on 1/1 tokens: they die at once and bring two cards. Hour of Reckoning destroys only creatures that are not tokens, and your tokens can help to pay for it. Exterminatus hits your own cards too, so keep it for when you are behind."
+  },
+  "Forged in Stone": {
+    "plan": "Make small creatures, hand them strong Equipment through Nahiri and win with a wide, well-armed team.",
+    "cards": "Nahiri is your commander and a planeswalker: with +2 she makes a 1/1 Soldier and gives it an Equipment for free, with -2 she puts an Equipment from your hand or graveyard onto the battlefield. This works best with Argentum Armor, which destroys a permanent with every attack. Cathars' Crusade makes all your creatures bigger for each new one, Nomads' Assembly doubles them twice.",
+    "tips": "Keep lands and a cheap mana artifact or Equipment. Nahiri needs blockers, so play creatures before her. Put Skullclamp on a 1/1 token: it dies and brings two cards. Make tokens with Mobilization or White Sun's Zenith at the end of an opponent's turn, then they can attack right away."
+  },
+  "From Cute to Brute": {
+    "plan": "Play cards with two sides: they start small and useful, and turn into something dangerous later.",
+    "cards": "Esika makes mana of any colour and lets your other legendary creatures do the same. For five mana of all colours you can cast her other side instead, which puts a creature or planeswalker from your library onto the battlefield every turn. Sisay finds legendary cards, Beast Whisperer and Guardian Project draw cards for creatures. Nicol Bolas, Nissa and Jace turn into planeswalkers.",
+    "tips": "Keep lands of several colours and cheap ramp. In the early game cast Esika as a creature for three mana, later her other side. Lands with two sides let you choose the colour when you play them. Urza's Ruinous Blast exiles everything that is not legendary, so many of your cards stay."
+  },
+  "Goblin Storm": {
+    "plan": "Collect many Goblins, then cast cheap spells on Zada that are copied for the whole team.",
+    "cards": "If an instant or sorcery targets only Zada, every other creature you control gets a copy. Expedite, Crimson Wisps and Renegade Tactics then draw a card for each creature for one mana. Krenko, Dragon Fodder and Siege-Gang Commander bring the Goblins, Brightstone Ritual and Battle Hymn a lot of mana. Storm-Kiln Artist makes a Treasure for every copy, Impact Tremors deals 1 damage for each new creature.",
+    "tips": "Keep lands and cheap cards that make Goblins. Hold your one-mana spells back until Zada and at least three or four creatures are there. Start the big turn with the spells that draw cards, then make mana. Empty the Warrens and Grapeshot count the spells you have cast this turn, copies do not count."
+  },
+  "Grand Larceny": {
+    "plan": "Attack with creatures that are hard to block, take cards from your opponents' libraries and play them yourself.",
+    "cards": "When your creatures deal combat damage to a player, Gonti exiles the top card of that player's library. You may play it for as long as it stays exiled, with any mana and for one mana less. Slither Blade, Triton Shorestalker and Ukkima cannot be blocked. Thief of Sanity picks from three cards, Edric and Ohran Frostfang draw cards for every hit, Felix Five-Boots sets off all of these twice.",
+    "tips": "Keep lands of two colours and a cheap creature that cannot be blocked. Gonti counts once per player hit: spread your attackers over several opponents. With only two players one unblocked creature is enough. Use ninjutsu to swap an unblocked Slither Blade for Fallen Shinobi or Silent-Blade Oni."
+  },
+  "Grave Danger": {
+    "plan": "Fill your graveyard with Zombies and cast them again from there, until your horde is too big to stop.",
+    "cards": "Gisa and Geralf put four cards into your graveyard and let you cast one Zombie from there in each of your turns. Lord of the Accursed, Cemetery Reaper and Diregraf Captain make all Zombies bigger. Gray Merchant of Asphodel takes life from every opponent, Vengeful Dead does so for each Zombie that dies. Army of the Damned brings thirteen Zombies, and a second time from the graveyard.",
+    "tips": "Keep lands of both colours and cheap Zombies. Losing creatures is not bad: Gray Merchant of Asphodel and Fleshbag Marauder are worth even more the second time. Zombie Apocalypse returns all Zombies at once, but destroys Gisa and Geralf because they are Humans. Choose Zombie for Crippling Fear and Distant Melody."
+  },
+  "Graveyard Overdrive": {
+    "plan": "Throw Lhurgoyfs into your graveyard: Disa puts them straight onto the battlefield, and full graveyards make them huge.",
+    "cards": "Disa puts every Lhurgoyf card that reaches your graveyard from your hand or library onto the battlefield, and makes a Tarmogoyf when your creatures hit a player. Faithless Looting, Grisly Salvage and Stitcher's Supplier fill the graveyard. Pyrogoyf deals damage equal to the power of each new Lhurgoyf, Barrowgoyf gives you life and creatures.",
+    "tips": "Keep lands of two colours and a card that fills your graveyard. Discard Lhurgoyfs instead of paying for them; this also works with Altar of the Goyf and Tarmogoyf Nest. With Maskwood Nexus every creature card counts as a Lhurgoyf, even Archon of Cruelty. Most of them count card types in all graveyards, so different types help more than many cards."
+  },
+  "Growing Threat": {
+    "plan": "Cast Phyrexians and artifact creatures: each one leaves an egg behind that hatches into another creature.",
+    "cards": "Brimaz makes an Incubator with +1/+1 counters equal to the spell's mana value for each Phyrexian or artifact creature you cast. For two mana it turns into a creature of that size. If one of your Phyrexians dies, he adds another counter to everything that has one. Moira and Teshar return a card from the graveyard for one turn with each historic spell. Massacre Wurm clears away small creatures.",
+    "tips": "Keep lands and cheap mana artifacts. Play Brimaz before your expensive creatures: Meteor Golem then brings a 7/7 as well. An Incubator is not a creature until you turn it over, so it survives Phyrexian Rebirth and other mass destruction. Leave a few closed and open them at the end of an opponent's turn."
+  },
+  "Guided by Nature": {
+    "plan": "Play Elves that make mana, fill the battlefield and win with one attack that makes all of them huge.",
+    "cards": "Freyalise is your commander and a planeswalker: with +2 she makes an Elf that gives mana, with -2 she destroys an artifact or enchantment, with -6 she draws a card for each green creature. Priest of Titania and Elvish Archdruid give one mana per Elf. Ezuri gives all Elves +3/+3 and trample for five mana, as often as you can pay. Lys Alana Huntmaster brings another Elf with each Elf you cast.",
+    "tips": "Keep lands and an Elf for turn one or two. Use Freyalise's +2 first: the Elf protects her, and on her third turn you can draw the cards. Do not attack with single Elves, wait for Ezuri, Overrun or Overwhelming Stampede. If an opponent could destroy all creatures, keep a few Elves back."
+  },
+  "Hail, Caesar": {
+    "plan": "Attack every turn, sacrifice a small creature and get soldiers, cards and damage in return.",
+    "cards": "Whenever you attack, you may sacrifice another creature for Caesar and choose two: two attacking Soldiers, a card, or damage equal to the number of your creature tokens. Assemble the Legion brings more Soldiers every turn, Intangible Virtue makes them bigger. Bastion of Remembrance takes life from every opponent for each creature that dies, Pitiless Plunderer makes a Treasure.",
+    "tips": "Keep lands of two colours and cheap cards that make creatures. Caesar does not have to attack himself, one other attacker is enough. If you choose Soldiers and damage, the new Soldiers already count. Sacrifice a token or a creature whose work is done, such as Wasteland Raider. Put Skullclamp on the one you want to sacrifice: it brings two cards more."
+  },
+  "Hatsune Miku": {
+    "plan": "Make large creature tokens, copy them again and again and gain so much life that nobody can catch up.",
+    "cards": "Trostani gives you life equal to the toughness of each new creature and copies one of your creature tokens for three mana. Growing Ranks does this every turn, Song of the Worldsoul with every spell. Good tokens to copy are the 5/5 Horse from Crested Sunmare, the 4/4 Angel from Resplendent Angel and the 8/8 from Grove of the Guardian. Archangel of Thune makes the whole team bigger whenever you gain life.",
+    "tips": "Keep lands and an early creature, best of all Soul Warden or a mana Elf. Make one good token first, then copy it: the copies are only as strong as the original. Pay a lot of life for Phyrexian Processor, you get it back with the large creatures it makes. Aetherflux Reservoir deals 50 damage for 50 life."
+  },
+  "Heads I Win, Tails You Lose": {
+    "plan": "Flip coins: with a little luck you draw half your library and win with a single enormous hit.",
+    "cards": "You have two commanders that both flip coins at the start of your combat until they lose. For every flip won, Okaun doubles his power and toughness and Zndrsplt draws a card, whoever flipped the coin. Krark's Thumb lets you flip two coins and ignore one. Tavern Scoundrel makes two Treasures for each win, Chance Encounter wins the game with ten of them.",
+    "tips": "Keep lands of both colours and cheap artifacts. Look for Krark's Thumb with Fabricate or Tribute Mage, it makes the most difference. Okaun must get through: Whispersilk Cloak makes him unblockable, as does Slip Through Space once the coins have been flipped. Chandra's Ignition in the second main phase turns his size into damage to every opponent."
+  },
+  "Heavenly Inferno": {
+    "plan": "Attack with Kaalia and put huge Angels, Demons and Dragons onto the battlefield without paying for them.",
+    "cards": "Whenever Kaalia attacks an opponent, you may put an Angel, Demon or Dragon from your hand onto the battlefield, already attacking. Angel of Despair destroys a permanent as it arrives, Akroma hits for 6 with flying and trample. Lightning Greaves protect Kaalia and let her attack at once, Mother of Runes protects her too.",
+    "tips": "Keep lands of several colours, at least one large creature and, if possible, protection for Kaalia. She is only a 2/2 and everyone will aim at her: do not cast her too early without a way to protect her. Reiver Demon and Dread Cacodemon destroy creatures only if you cast them from your hand, so save up mana for them. Malfegor makes you discard your hand, even if Kaalia brings him."
   }
 }
