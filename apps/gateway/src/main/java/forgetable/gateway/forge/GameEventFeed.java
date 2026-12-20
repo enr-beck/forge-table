@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Turns a batch of Forge's game events into the server message "gameEvents" for sounds (phase 048). Only what Forge's
+ * Turns a batch of Forge's game events into the server message "gameEvents" for sounds (phase 049). Only what Forge's
  * events say, no rules of our own, and only the kind and the player, never a card (hidden information).
  * <ul>
  *   <li>draw: a card went from a library to a hand, as in Forge's own sounds (forge.sound.EventVisualizer)</li>

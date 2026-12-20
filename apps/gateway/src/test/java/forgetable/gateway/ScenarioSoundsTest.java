@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * The game events for sounds (phase 048, server message gameEvents) from fixed boards: a countered spell, damage by a
+ * The game events for sounds (phase 049, server message gameEvents) from fixed boards: a countered spell, damage by a
  * spell, combat damage and a draw. Only kind and player are sent, never a card.
  */
 @ExtendWith(TestSeed.class)

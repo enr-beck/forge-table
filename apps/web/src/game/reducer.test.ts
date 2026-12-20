@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION, SERVER_MESSAGE_TYPES, type ServerMessage } from "@forge-table/protocol";
-import { disconnectedOpponents, initialState, MAX_NOTICES, reducer, type ClientState } from "./reducer.ts";
+import {
+  disconnectedOpponents,
+  drawOfferToAnswer,
+  initialState,
+  MAX_NOTICES,
+  reducer,
+  type ClientState,
+} from "./reducer.ts";
 import { fixture, fixtureState, requestFixture, serverMessages } from "../test/fixtures.ts";
 
 const server = (state: ClientState, message: ServerMessage) => reducer(state, { type: "server", message });
@@ -65,6 +72,26 @@ describe("reducer: server messages", () => {
       dropTargets: [],
     } as const;
     expect(server(first, none).selection?.cardIds).toEqual([]);
+  });
+
+  it("drawOffer is kept until the game is over or the next game starts (phase 048)", () => {
+    const playing = server(initialState, fixture("state"));
+    const offered = server(playing, {
+      type: "drawOffer",
+      offererId: 2,
+      votes: [{ playerId: 1, vote: "pending" }],
+      result: null,
+    });
+    expect(drawOfferToAnswer(offered.drawOffer, 1)).toBe(true);
+    expect(drawOfferToAnswer(offered.drawOffer, 2)).toBe(false);
+    expect(offered.notices).toHaveLength(0); // someone else's offer: the dialog asks, no notice
+    const over = server(offered, { type: "gameOver", winner: null, match: null });
+    expect(over.drawOffer).toBeNull();
+
+    const declined = server(playing, { type: "drawOffer", offererId: 2, votes: [], result: "declined" });
+    expect(declined.notices).toHaveLength(0); // not your offer
+    const ended = { ...declined, gameOver: { winner: null, match: null, nextGameSent: true } };
+    expect(server(ended, fixture("state")).drawOffer).toBeNull(); // the next game of the match
   });
 
   it("gameLog adds lines; reset starts the log again", () => {

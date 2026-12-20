@@ -3079,6 +3079,91 @@ button.mana-symbol {
   margin-top: 0.5rem;
 }
 
+/* The card large in an overlay, opened by right-click (CardImages.tsx, phase 048) */
+.card-overlay-backdrop {
+  z-index: 70;
+}
+.card-overlay {
+  position: relative;
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+  max-width: 94vw;
+  max-height: 92vh;
+  padding: 1.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 6px 24px var(--color-backdrop);
+}
+.card-overlay__card {
+  flex: none;
+  width: min(26rem, 46vw, calc((92vh - 2.4rem) * 63 / 88));
+  aspect-ratio: 63 / 88;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: var(--color-card-image-bg);
+}
+.card-overlay__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.card-overlay__text-face {
+  width: 100%;
+  height: 100%;
+  font-size: 1.1rem;
+}
+.card-overlay__info {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  width: min(22rem, 40vw);
+  max-height: calc(92vh - 2.4rem);
+  overflow: auto;
+  padding-right: 0.3rem;
+  user-select: text;
+  line-height: 1.4;
+}
+.card-overlay__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+}
+.card-overlay__type {
+  margin: 0 0 0.6rem;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+.card-overlay__rules {
+  margin: 0 0 0.6rem;
+  white-space: pre-line;
+}
+.card-overlay__stats {
+  margin: 0 0 0.8rem;
+  font-weight: 700;
+}
+.card-overlay__info .modal__buttons {
+  margin-top: auto;
+  padding-top: 0.8rem;
+}
+@media (max-width: 40rem) {
+  .card-overlay {
+    flex-direction: column;
+    align-items: center;
+    overflow: auto;
+  }
+  .card-overlay__card,
+  .card-overlay__info {
+    width: min(22rem, 86vw);
+  }
+}
+
 /* Coin flips Forge shows: the coin spins and lands on heads or tails. */
 .coin-flip {
   position: absolute;

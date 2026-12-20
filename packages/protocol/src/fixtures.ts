@@ -500,6 +500,18 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "coinFlip", playerId: 2, heads: false, startingToss: false },
   { type: "tipTaken", playerName: "Sam" },
   {
+    type: "drawOffer",
+    offererId: 1,
+    votes: [{ playerId: 2, vote: "pending" }],
+    result: null,
+  },
+  {
+    type: "drawOffer",
+    offererId: 1,
+    votes: [{ playerId: 2, vote: "declined" }],
+    result: "declined",
+  },
+  {
     type: "gameLog",
     reset: true,
     entries: [
@@ -943,6 +955,9 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "action", action: { kind: "startAutoYield", stackId: 303 } },
   { type: "action", action: { kind: "stopAutoYield", id: 1 } },
   { type: "action", action: { kind: "askTip" } },
+  { type: "action", action: { kind: "offerDraw" } },
+  { type: "action", action: { kind: "answerDraw", accept: true } },
+  { type: "action", action: { kind: "reorderHand", cardId: 101, index: 0 } },
   { type: "reply", requestId: 1, value: { kind: "confirm", yes: true } },
   { type: "reply", requestId: 2, value: { kind: "indices", indices: [0] } },
   { type: "reply", requestId: 3, value: { kind: "text", text: "2" } },

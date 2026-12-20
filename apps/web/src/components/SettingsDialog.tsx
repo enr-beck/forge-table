@@ -104,7 +104,7 @@ export function SettingsDialog({
   /** Log order and pile order (phase 047). */
   tableOptions: TableOptions;
   onTableOption: (name: keyof TableOptions, on: boolean) => void;
-  /** Sounds at the table (phase 048). */
+  /** Sounds at the table (phase 049). */
   sound: SoundSettings;
   onSound: (sound: SoundSettings) => void;
   onClose: () => void;

@@ -1210,6 +1210,28 @@
     "playerName": "Sam"
   },
   {
+    "type": "drawOffer",
+    "offererId": 1,
+    "votes": [
+      {
+        "playerId": 2,
+        "vote": "pending"
+      }
+    ],
+    "result": null
+  },
+  {
+    "type": "drawOffer",
+    "offererId": 1,
+    "votes": [
+      {
+        "playerId": 2,
+        "vote": "declined"
+      }
+    ],
+    "result": "declined"
+  },
+  {
     "type": "gameLog",
     "reset": true,
     "entries": [

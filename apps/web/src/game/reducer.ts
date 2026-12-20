@@ -21,6 +21,7 @@ import type {
   SeatState,
   ServerMessage,
   DropTargets,
+  DrawVote,
 } from "@forge-table/protocol";
 import { PROTOCOL_VERSION } from "@forge-table/protocol";
 
@@ -227,6 +228,11 @@ export interface ClientState {
     readonly match: MatchInfo | null;
     readonly nextGameSent: boolean;
   } | null;
+  /**
+   * The last draw offer of the current game (server message drawOffer, phase 048). Cleared with the game over and
+   * when a new game starts; a declined one stays until then, so the offerer's button stays as it is.
+   */
+  readonly drawOffer: DrawOfferState | null;
   /** The seat could not be kept (see SessionLost); shown as a dialog until reset. */
   readonly sessionLost: SessionLost | null;
   /** Sets a draft can use (answer to getDraftSets); null until asked. */
@@ -239,6 +245,20 @@ export interface ClientState {
   readonly replay: ReplayState | null;
   /** Forge's answers for the deck editor (phase 016); kept when going back to the start page. */
   readonly deckEditor: DeckEditorState;
+}
+
+/** A draw offer as the gateway sent it last (server message drawOffer). */
+export interface DrawOfferState {
+  readonly offererId: number;
+  readonly votes: readonly DrawVote[];
+  readonly result: "accepted" | "declined" | null;
+}
+
+/** Whether you still have to answer this draw offer. */
+export function drawOfferToAnswer(offer: DrawOfferState | null, youId: number | null): boolean {
+  return (
+    offer !== null && offer.result === null && offer.votes.some((v) => v.playerId === youId && v.vote === "pending")
+  );
 }
 
 /** What Forge says about one saved deck (answer to checkDeckFormats): legal formats and colours. */
@@ -307,6 +327,7 @@ export const initialState: ClientState = {
   notices: [],
   nextNoticeId: 1,
   gameOver: null,
+  drawOffer: null,
   sessionLost: null,
   draftSets: null,
   draft: null,
@@ -340,6 +361,7 @@ const NO_ROOM = {
   gameLog: [],
   request: null,
   gameOver: null,
+  drawOffer: null,
 } as const;
 
 export function reducer(state: ClientState, event: ClientEvent): ClientState {
@@ -421,7 +443,13 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     }
     case "state":
       // A running game after a game over: the next game of the match has started.
-      return { ...state, game: message.state, gameOver: message.state.gameOver ? state.gameOver : null };
+      return {
+        ...state,
+        game: message.state,
+        gameOver: message.state.gameOver ? state.gameOver : null,
+        // A new game of the match has started: an offer from the last one is over.
+        drawOffer: state.gameOver !== null && !message.state.gameOver ? null : state.drawOffer,
+      };
     case "prompt":
       return {
         ...state,
@@ -506,12 +534,24 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       });
     case "gameEvents":
       return state; // sounds only (App, game/sounds.ts)
+    case "drawOffer": {
+      const next = {
+        ...state,
+        drawOffer: { offererId: message.offererId, votes: message.votes, result: message.result },
+      };
+      // Your own offer was turned down: say so once (an accepted one ends the game, gameOver tells).
+      if (message.result === "declined" && message.offererId === state.game?.youId) {
+        return addNotice(next, { level: "info", source: "client", title: null, text: "", code: "draw_declined" });
+      }
+      return next;
+    }
     case "gameLog":
       return { ...state, gameLog: message.reset ? message.entries : [...state.gameLog, ...message.entries] };
     case "gameOver":
       return {
         ...state,
         gameOver: { winner: message.winner, match: message.match, nextGameSent: false },
+        drawOffer: null,
         coinFlip: null,
         request: null,
         prompt: null,

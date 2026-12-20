@@ -3,7 +3,7 @@ import { readStored, writeStored } from "../net/storage.ts";
 import type { ButtonsState, OpenRequest } from "./reducer.ts";
 
 /**
- * Sounds at the table (phase 048). The client only decides which sound belongs to what it was told: Forge's game
+ * Sounds at the table (phase 049). The client only decides which sound belongs to what it was told: Forge's game
  * events (server message gameEvents) and today's messages (turn, prompts, questions, game over).
  */
 export type SoundKind =

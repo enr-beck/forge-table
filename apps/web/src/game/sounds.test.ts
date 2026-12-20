@@ -41,7 +41,7 @@ function withPriority(game: GameState, playerId: number): GameState {
   return { ...game, players: game.players.map((p) => ({ ...p, hasPriority: p.id === playerId })) };
 }
 
-describe("soundsForEvents (phase 048)", () => {
+describe("soundsForEvents (phase 049)", () => {
   it("one sound per kind, damage and combat damage by whom it hit", () => {
     expect(
       soundsForEvents(

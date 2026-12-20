@@ -11,7 +11,7 @@ export const ENGAGED_MS = 4000;
 const AFTER_TURN_SOUND_MS = 1500;
 
 /**
- * The sounds that follow from today's messages (phase 048): the turn passing, Forge waiting for you, the end of a
+ * The sounds that follow from today's messages (phase 049): the turn passing, Forge waiting for you, the end of a
  * game. Each plays once per occasion; the first state of a game this tab sees (e.g. after a reload) plays nothing.
  * The attention sound is for a player who is not looking: the tab is in the background, or nothing was clicked or
  * typed for a few seconds. In a background tab the title shows that it is your move until the tab is looked at.

@@ -18,6 +18,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.CoinFlip.class, name = "coinFlip"),
     @JsonSubTypes.Type(value = ServerMessage.Tip.class, name = "tip"),
     @JsonSubTypes.Type(value = ServerMessage.TipTaken.class, name = "tipTaken"),
+    @JsonSubTypes.Type(value = ServerMessage.DrawOffer.class, name = "drawOffer"),
     @JsonSubTypes.Type(value = ServerMessage.GameLogMessage.class, name = "gameLog"),
     @JsonSubTypes.Type(value = ServerMessage.GameEvents.class, name = "gameEvents"),
     @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
@@ -124,13 +125,23 @@ public sealed interface ServerMessage {
     record TipTaken(String playerName) implements ServerMessage {}
 
     /**
+     * A draw offer (phase 048), from Forge's updateDrawOffer: offererId = the player who offered; votes = every other
+     * player's answer, vote "pending", "accepted" or "declined"; result = null while voting, then "accepted" or
+     * "declined".
+     */
+    record DrawOffer(int offererId, List<DrawVote> votes, String result) implements ServerMessage {}
+
+    /** One player's answer to a draw offer. */
+    record DrawVote(int playerId, String vote) {}
+
+    /**
      * JSON type "gameLog" (phase 036): Forge's game log, filtered for this player. entries = the lines since the last
      * gameLog, oldest first; reset = drop the log shown so far first (new game, reconnect, Forge's undo).
      */
     record GameLogMessage(boolean reset, List<LogEntry> entries) implements ServerMessage {}
 
     /**
-     * JSON type "gameEvents" (phase 048): what just happened in the game, for sounds; one message per batch of Forge's
+     * JSON type "gameEvents" (phase 049): what just happened in the game, for sounds; one message per batch of Forge's
      * game events, to every player. Never sent again after a reconnect: a sound belongs to its moment.
      */
     record GameEvents(List<GameEventEntry> events) implements ServerMessage {}

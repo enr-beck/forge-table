@@ -1,7 +1,7 @@
 import { SOUND_DEFAULTS, SoundMerger, type SoundKind, type SoundSettings } from "../game/sounds.ts";
 
 /**
- * Plays the table's sounds (phase 048). Every sound is made here with the Web Audio API: a few tones and short noise
+ * Plays the table's sounds (phase 049). Every sound is made here with the Web Audio API: a few tones and short noise
  * bursts, no sound files. Browsers let a page play sound only after a click or a key press in it, so the audio
  * context is created and started on the first one (unlock); until then nothing plays and nothing is queued.
  */
