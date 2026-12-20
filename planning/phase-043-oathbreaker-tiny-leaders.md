@@ -44,7 +44,7 @@ Forge*.
   Tiny Leaders, 0 of 30 Brawl), so `RoomRegistry.generatedDeck` builds up to 10 decks until one passes Forge's check.
 - **Formats:** a deck with a commander is checked for Commander, Brawl, Oathbreaker and Tiny Leaders;
   `DeckFormats.names()` ends with those four.
-- **Protocol:** version 35: `GameMode` gets `"oathbreaker"` and `"tinyLeaders"` (createRoom, room). No new fields.
+- **Protocol:** version 36 (35 went to PR 32, View cards): `GameMode` gets `"oathbreaker"` and `"tinyLeaders"` (createRoom, room). No new fields.
 
 ## Work packages
 - [x] Gateway: `GameModes` (both modes, `COMMANDER_TYPES`, card pool per type), `DeckFormats.WITH_COMMANDER`,
@@ -52,7 +52,7 @@ Forge*.
   for every type with a commander), `RoomRegistry` (generated AI deck with retries), test console buttons. Tests:
   `OathbreakerTinyLeadersGameTest` (both over the wire vs AI: life, command zone, deck size), `RoomRegistryTest`,
   `DeckEditorTest`, `DeckTextTest`
-- [x] Protocol 35: both modes in `GameMode`, fixtures, contract test
+- [x] Protocol 36: both modes in `GameMode`, fixtures, contract test
 - [x] Web: both modes on the start page (hints, AI default texts), Forge's decks dialog per format, `deckText.ts`
   `signature` section, deck editor *Signature spell* section with **→S**, `de.json`/`en.json`. Vitest: `App.test.tsx`,
   `deckText.test.ts`, `DeckEditor.test.tsx`

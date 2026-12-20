@@ -227,13 +227,15 @@ export interface ClientState {
 /** What Forge says about one saved deck (answer to checkDeckFormats): legal formats and colours. */
 export type DeckFacts = Omit<LegalFormats, "id">;
 
-/** Last answers to getDeckFormats, searchCards, checkDeck and checkDeckFormats. */
+/** Last answers to getDeckFormats, searchCards, checkDeck, checkDeckFormats and lookupCards. */
 export interface DeckEditorState {
   readonly formats: readonly string[] | null;
   readonly search: Omit<Extract<ServerMessage, { type: "cardSearch" }>, "type"> | null;
   readonly check: Omit<Extract<ServerMessage, { type: "deckCheck" }>, "type"> | null;
   /** Every card seen in a search so far, by lower-case name: mana cost and preview for deck rows. */
   readonly known: Readonly<Record<string, DraftCard>>;
+  /** Names Forge does not know (answer to lookupCards, phase 041), lower-case. */
+  readonly unknown: Readonly<Record<string, true>>;
   /** Formats each saved deck is legal in and its colours, by legalityKey (deck id + text fingerprint); kept until reload. */
   readonly legality: Readonly<Record<string, DeckFacts>>;
   /** Forge's preconstructed decks (answer to getPrecons, phase 033); null until asked. */
@@ -292,7 +294,16 @@ export const initialState: ClientState = {
   draft: null,
   draftEntering: false,
   replay: null,
-  deckEditor: { formats: null, search: null, check: null, known: {}, legality: {}, precons: null, preconTexts: {} },
+  deckEditor: {
+    formats: null,
+    search: null,
+    check: null,
+    known: {},
+    unknown: {},
+    legality: {},
+    precons: null,
+    preconTexts: {},
+  },
 };
 
 /** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
@@ -549,6 +560,19 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       const known = { ...state.deckEditor.known };
       for (const card of message.cards) known[card.name.toLowerCase()] = card;
       return { ...state, deckEditor: { ...state.deckEditor, search, known } };
+    }
+    case "cardLookup": {
+      const known = { ...state.deckEditor.known };
+      const unknown = { ...state.deckEditor.unknown };
+      for (const { name, card } of message.cards) {
+        if (card === null) {
+          unknown[name.toLowerCase()] = true;
+        } else {
+          known[name.toLowerCase()] = card;
+          known[card.name.toLowerCase()] = card;
+        }
+      }
+      return { ...state, deckEditor: { ...state.deckEditor, known, unknown } };
     }
     case "deckFormats":
       return { ...state, deckEditor: { ...state.deckEditor, formats: message.formats } };

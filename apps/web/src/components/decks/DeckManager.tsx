@@ -13,6 +13,8 @@ import { usePrecons } from "./usePrecons.ts";
 import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
 import { SampleDeckBrowser } from "./SampleDeckBrowser.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
+import { DeckCardsDialog } from "./DeckCardsDialog.tsx";
+import { useDeckViewer } from "./useDeckViewer.ts";
 
 /**
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
@@ -49,6 +51,7 @@ export function DeckManager({
   const [browsingSamples, setBrowsingSamples] = useState(false);
   const [preconMissing, setPreconMissing] = useState(false);
   const { needList, fetchText } = usePrecons(editor, connected, onSend);
+  const viewer = useDeckViewer(fetchText);
 
   // The caller's onSend may be a new function on every render; asking must not restart then.
   const send = useRef(onSend);
@@ -143,6 +146,7 @@ export function DeckManager({
               else create(newDeck(precon.name, text));
             });
           }}
+          onShowCards={viewer.showPrecon}
           onClose={() => setBrowsing(false)}
         />
       )}
@@ -155,7 +159,18 @@ export function DeckManager({
             setBrowsingSamples(false);
             create(newDeck(sample.name, sample.text));
           }}
+          onShowCards={(sample) => viewer.showText(sample.name, sample.text)}
           onClose={() => setBrowsingSamples(false)}
+        />
+      )}
+      {viewer.viewing && (
+        <DeckCardsDialog
+          title={viewer.viewing.title}
+          text={viewer.viewing.text}
+          editor={editor}
+          connected={connected}
+          onSend={onSend}
+          onClose={viewer.close}
         />
       )}
       {importing && (
@@ -237,6 +252,13 @@ export function DeckManager({
                 <div className="decks__item-actions">
                   <button type="button" className="button button--small" onClick={() => setEditing(d.id)}>
                     {t("decks.edit")}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button--small"
+                    onClick={() => viewer.showText(d.name || t("decks.unnamed"), d.text)}
+                  >
+                    {t("deckCards.show")}
                   </button>
                   <button
                     type="button"

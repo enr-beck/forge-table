@@ -14,6 +14,8 @@ import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { usePrecons } from "./decks/usePrecons.ts";
 import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
+import { DeckCardsDialog } from "./decks/DeckCardsDialog.tsx";
+import { useDeckViewer } from "./decks/useDeckViewer.ts";
 
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
@@ -184,6 +186,7 @@ export function StartScreen({
   const [aiLevel, setAiLevel] = useState(storedAiLevel);
   const [code, setCode] = useState("");
   const { needList, fetchText } = usePrecons(editor, connected, onSend);
+  const viewer = useDeckViewer(fetchText);
   /** Which deck the precon dialog is choosing; null = closed. */
   const [browsing, setBrowsing] = useState<"player" | "ai" | null>(null);
   const [aiPrecon, setAiPrecon] = useState<Precon | null>(null);
@@ -275,6 +278,7 @@ export function StartScreen({
         title={t(browsing === "player" ? "precons.titlePlayer" : "precons.titleAi")}
         action={t(browsing === "player" ? "precons.usePlayer" : "precons.useAi")}
         onPick={pickPrecon}
+        onShowCards={viewer.showPrecon}
         onClose={() => setBrowsing(null)}
       />
     );
@@ -282,6 +286,16 @@ export function StartScreen({
   return (
     <div className="start">
       {browser}
+      {viewer.viewing && (
+        <DeckCardsDialog
+          title={viewer.viewing.title}
+          text={viewer.viewing.text}
+          editor={editor}
+          connected={connected}
+          onSend={onSend}
+          onClose={viewer.close}
+        />
+      )}
       <h2>{t("start.heading")}</h2>
       <div className="start__columns">
         <div className="start__deck">
@@ -319,6 +333,13 @@ export function StartScreen({
             </label>
             <div className="start__deck-pick">
               <DeckSelect deck={deck} saved={savedDecks} mode={mode} onPick={setDeck} />
+              <button
+                type="button"
+                className="button"
+                onClick={() => viewer.showText(t("deckCards.titlePlayer"), deck)}
+              >
+                {t("deckCards.show")}
+              </button>
               <button
                 type="button"
                 className="button"

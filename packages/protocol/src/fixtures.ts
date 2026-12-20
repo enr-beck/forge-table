@@ -790,6 +790,13 @@ export const serverMessages: readonly ServerMessage[] = [
   },
   { type: "preconDeck", id: "quest:Grave Power", deck: "14 Forest\n10 Island\n3 Armored Skaab" },
   { type: "preconDeck", id: "quest:Unknown", deck: null },
+  {
+    type: "cardLookup",
+    cards: [
+      { name: "Grizzly Bears", card: draftBear },
+      { name: "Lightnig Bolt", card: null },
+    ],
+  },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
@@ -870,4 +877,5 @@ export const clientMessages: readonly ClientMessage[] = [
   },
   { type: "getPrecons" },
   { type: "getPreconDeck", id: "quest:Grave Power" },
+  { type: "lookupCards", names: ["Grizzly Bears", "Lightnig Bolt"] },
 ];
