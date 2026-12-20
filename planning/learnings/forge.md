@@ -19,7 +19,7 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Workaround:** `HeadlessGuiBase` runs one dedicated daemon thread as GUI thread, with the same semantics as `forge.GuiDesktop` (`invokeInEdtNow` = run here, `invokeInEdtLater` = queue, `invokeInEdtAndWait` = queue and wait, `isGuiThread` = "am I that thread").
 
 ## 2026-12-18 · Pinning Forge to a release tag
-- **New release?** `./scripts/check-forge-release.sh`; the workflow `forge-release.yml` runs it every Monday and opens one issue per new tag. GitHub switches scheduled workflows off after 60 days without repository activity (Actions tab → enable again).
+- **New release?** `./scripts/check-forge-release.sh`; the workflow `forge-release.yml` runs it every day and opens one issue per new tag. GitHub switches scheduled workflows off after 60 days without repository activity (Actions tab → enable again).
 - **Update the submodule:** `cd vendor/forge && git fetch --depth 1 origin tag forge-X.Y.Z && git checkout forge-X.Y.Z`, then set `forge.version` in `apps/gateway/pom.xml` to `X.Y.Z` and run `./scripts/build-forge.sh`. List tags without a full fetch: `git ls-remote --tags --refs https://github.com/Card-Forge/forge.git | sort -t/ -k3 -V | tail -3`. Do not run `git fetch --tags` in the shallow submodule: it pulls history and hangs for minutes.
 - **Version:** a release tag has the literal version (`2.0.16`) in all POMs, not `${revision}`; `build-forge.sh` handles both.
 - **Behaviour difference 2.0.16 vs. master (Dec 2026):** `ProtocolGuiGame.setGameView` sends the view immediately, and `HostedMatch` calls it before `setOriginalGameController`. So the GUI has no current player yet; the gateway skips that push (`JsonGuiRemote`: no `state` while `projector.you()` is null).
