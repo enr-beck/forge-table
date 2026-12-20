@@ -20,6 +20,11 @@ permissions:
 
 env:
   FT_IMAGES_ENABLED: "false"
+  # Maven Central sometimes answers 429 (too many requests). Maven retries 3 times within 30 s by default;
+  # here 6 times with growing pauses (20 s, 40 s, …), about 7 minutes in all.
+  MAVEN_OPTS: >-
+    -Daether.transport.http.retryHandler.count=6
+    -Daether.transport.http.retryHandler.interval=20000
 
 jobs:
   fuzz:
@@ -33,10 +38,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: maven
-          cache-dependency-path: |
-            **/pom.xml
-            .github/workflows/fuzz.yml
+      # The Maven cache of ci.yml's gateway job, read only: setup-java saves its cache only after a green job, so a
+      # fuzz run with failures would never get one. Path and key must be exactly those of setup-java in ci.yml;
+      # if there is none for this key, the newest Maven cache is used.
+      - uses: actions/cache/restore@v6
+        with:
+          path: /home/runner/.m2/repository
+          key: setup-java-Linux-x64-maven-${{ hashFiles('**/pom.xml', '.github/workflows/ci.yml') }}
+          restore-keys: setup-java-Linux-x64-maven-
       - name: Install Forge modules into ~/.m2
         run: ./scripts/build-forge.sh 2>&1 | tail -40
       - name: Fuzz games
