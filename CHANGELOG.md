@@ -43,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Mulligan: your opening hand lies large in the middle of the table, with Forge's question (who goes first) and the buttons *Keep* and *Mulligan*; after a mulligan you also choose the cards for the bottom of your library there (phase 029)
 
 ### Changed
+- **Sample decks named after their play style:** e.g. *Izzet Control* instead of *Izzet*, *Rakdos Lizards* instead of *Rakdos*. The files in `decks/` are renamed too: if you set `FT_AI_DECK` to one of them, adjust the path (the default is now `mono-green-landfall.txt`).
 - Tapped cards are turned slightly (15°) instead of lying on their side, so they take less room and stay readable
 - The start page uses the width of large monitors: the deck on the left, the ways to play beside it
 - The table has no side bar any more and uses the full width: phases and their stops in the middle between the two halves, phase and active player in the header, Forge's prompt and buttons at the bottom right, the stack at the edge only while something is on it, *Concede* in the header

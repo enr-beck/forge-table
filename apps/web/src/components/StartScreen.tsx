@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { AiLevel, ClientMessage, DraftLog, Precon } from "@forge-table/protocol";
-import defaultDeck from "../../../../decks/mono-red.txt?raw";
+import defaultDeck from "../../../../decks/mono-red-ramp.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";

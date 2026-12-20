@@ -1,4 +1,4 @@
-# Gruul - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Gruul Stompy - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/gruul-1443033
 3 Ambitious Augmenter
 2 Gallia, the Merrymaker

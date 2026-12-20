@@ -1,4 +1,4 @@
-# Orzhov - Standard BO1, 6.95% of the meta, 20 wins / 11 losses (30 days up to 2026-12-18)
+# Orzhov Lifegain - Standard BO1, 6.95% of the meta, 20 wins / 11 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/esper-1441584
 4 Amalia Benavides Aguirre
 2 Aunt May

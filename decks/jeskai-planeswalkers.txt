@@ -1,4 +1,4 @@
-# Jeskai - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Jeskai Planeswalkers - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/jeskai-1442835
 4 Authority of the Consuls
 2 Ill-Timed Explosion

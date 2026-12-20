@@ -1,4 +1,4 @@
-# Four Color - Standard BO1, 4.63% of the meta, 21 wins / 10 losses (30 days up to 2026-12-18)
+# Four Color Reanimator - Standard BO1, 4.63% of the meta, 21 wins / 10 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/four-color-1441588
 2 Ardyn, the Usurper
 4 Bringer of the Last Gift
