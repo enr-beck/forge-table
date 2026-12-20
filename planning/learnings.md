@@ -32,6 +32,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - **Hanging gateway tests:** `STALL`, transcripts in `target/*.jsonl`, clicks racing Forge's threads (`InputGate`)
 - A game test fails with another seed: usually the draw, not a bug
 - Fails by timing only: a bot with `playCards` clicks twice after a hold (`answerHeld`); "cannot create profile directory" with several JVMs
+- `CommanderGameTest` 98 instead of 99 cards: the AI's random precon had two commanders (partners); count them, never assume one
 - Tests hung in CI (run 50390860769): the time limits now in place
 - End of a game: concede and "next game" raced Forge's game thread (Bo3 stuck, no winner); reproduce on 2 CPUs with `taskset`
 - Bot run (`exec:exec@bot-run`): which findings are Forge's own or harmless

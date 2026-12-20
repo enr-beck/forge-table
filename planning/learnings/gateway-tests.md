@@ -21,6 +21,11 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **`AiTipsTest` stops at `assertTrue(AiTips.mayAsk(human))`** (also once in phase 032). Cause: `TestClient` with `playCards` kept a due decision from before the hold (`decisionDue`); switched on again, it clicked from the old display in addition to the test's own answer. Usually the gateway drops that click, but if Forge's next prompt is already open, it answers that one and the game moves on. Reproduced with a pause of 10 or 40 ms before the bot's click. Fix: `TestClient.answerHeld` (answer a held prompt and resume in one step); use it whenever a test answers for a bot with `playCards`.
 - **`cannot create profile directory: …/.forge/preferences/`**: several test JVMs start on a fresh machine at the same time; Forge (`FModel.initialize`) checks for a folder, creates it, and fails if another process was faster. Fix: `ForgeBootstrap` creates the folders first with `Files.createDirectories`, which accepts existing ones. Never seen on the owner's machine, where the folders exist.
 
+## 2026-12-20 · `CommanderGameTest` failed with some AI decks (run 50651238165)
+- **Problem:** "expected 99 but was 98" cards in library and hand, on a commit that had changed nothing in the gateway.
+- **Cause:** without an AI deck Forge picks one of its commander precons at random, and some have two commanders (partners, here *Zndrsplt* and *Okaun*). The test expected exactly one.
+- **Fix:** count the player's `commanders` (100 minus their number is library plus hand), as the Brawl and Tiny Leaders tests already did; a second test gives the AI a partner deck on purpose.
+
 ## 2026-12-19 · The gateway tests that hung in CI (run 50390860769)
 - **Problem:** the step ran for almost 5 minutes without output until it was cancelled (normal then: 40 to 60 s).
 - **Findings:** not reproduced: 8 full runs of that commit, limited to 2 CPUs, all ended (3 failed in `MinIntervalLimiterTest`, fixed later in 94b0d6b). That commit had the first `InputGate`, in which a late click blocked the seat's later actions, also a concede (fixed in ec6099c and 957e6b2). This fits a test waiting for its time limit, but is not proven. No hang in CI since.

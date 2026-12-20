@@ -299,6 +299,8 @@ export function GameTable({
         skipped={offers.filter((c) => skippedIds.has(c.id))}
         onSkip={(cardId) => setSkipped((s) => addSkipped(s, game.turn, cardId))}
         onUnskip={(cardId) => setSkipped((s) => removeSkipped(s, game.turn, cardId))}
+        attackers={game.combat?.attackers.length ?? 0}
+        blockers={new Set(game.combat?.attackers.flatMap((a) => a.blockerIds)).size}
         handView={mulligan ? <MulliganHand cards={me.hand} marks={marks} onSelectCard={selectCard} /> : null}
         onAction={act}
       />

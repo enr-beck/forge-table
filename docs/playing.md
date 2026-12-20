@@ -6,6 +6,8 @@ forge-table shows what the Forge engine offers; Forge decides every rule. If a c
 
 ## Start a game
 
+![The start page: name, game mode and deck on the left, friends, AI and draft on the right](images/start.webp)
+
 Enter your name and choose a **sample deck** (its plan appears below; *How to play it* opens the key cards and tips), or paste your own list: one card per line, like `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard and a `Commander` line the Commander section (see [Commander](#commander)), a `Signature Spell` line an Oathbreaker deck's signature spell (see [Oathbreaker](#oathbreaker)). The browser remembers your last deck. Below the list, a moment after you stop typing, Forge shows the deck's colours as mana symbols, the formats it is legal in and, under *Why not in the other formats?*, its reason for each of the others (needs a connection to the server). **View cards** shows the cards of the list in the deck field: commander, main deck by card type, sideboard, each card once with its number of copies; hover a card for the large view.
 
 **Forge's decks…** opens the decks that ship with Forge: 505 preconstructed decks from 1995 to 2020 and 184 Commander decks. Search by name, set or description, filter by a format or by colours, click a deck for its description and **Play this deck** puts its list into the deck field; **View cards** shows its cards first. The colour buttons (W, U, B, R, G, C = colourless) show only decks with all the chosen colours, or with **Exactly these colours** only decks with those colours and no others; the colours are Forge's, from the deck list. Each row shows the set and year, the deck's colours and the formats Forge finds it legal in (most older decks are legal only in Modern, Legacy or Vintage; decks under 60 cards in none). In **Constructed** the dialog leaves out the Commander decks, in **Commander** it shows only those, in **Brawl**, **Oathbreaker** and **Tiny Leaders** only decks Forge finds legal there (none so far).
@@ -41,15 +43,35 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 
 ## The table
 
-- The table: the opponent's half on top, yours below. Creatures stand next to the middle, lands (left) and other permanents (right) behind them; equal cards share a pile. On a crowded battlefield the creatures take up to three rows, the other permanents a row of their own and the lands, outermost, one or two. Your hand is at the bottom edge; the card you point at is enlarged (*Settings*: by how much). Graveyard, library and exile are small piles (*Settings*: *Graveyard before the library*; off puts the library first); click graveyard or exile to see the cards.
+![The table with numbered areas, explained below](images/table-overview.webp)
+
+1. **Header:** phase, active player and room code; *Game log*, *Concede* and *Settings*
+2. **Opponent:** life, name and number of hand cards
+3. **The opponent's hand**, face down
+4. **The opponent's piles:** graveyard, library, exile (and the command zone, when there is something in it)
+5. **Phases:** the opponent's turn above, yours below; click an icon to set a [stop](#stops-and-passing)
+6. **Your lands**
+7. **Your creatures**
+8. **Your other permanents:** artifacts, enchantments, planeswalkers
+9. **Stack:** spells and abilities waiting to resolve, the next one on top; the arrow points to the target
+10. **You:** life and name; turquoise means you have priority
+11. **Your piles**; click graveyard or exile to see the cards
+12. **Your hand:** a green glow marks what you can play now
+13. **Prompt:** what Forge wants to know, and the buttons to answer or pass
+
+- The table: the opponent's half on top, yours below. While only a few cards are on a battlefield, they lie in a single row and are shown large enough to read: lands left, creatures in the middle, other permanents right. With more cards, creatures stand next to the middle, lands (left) and other permanents (right) behind them. Equal cards share a pile. On a crowded battlefield the creatures take up to three rows, the other permanents a row of their own and the lands, outermost, one or two. Your hand is at the bottom edge; the card you point at is enlarged (*Settings*: by how much). Graveyard, library and exile are small piles (*Settings*: *Graveyard before the library*; off puts the library first); click graveyard or exile to see the cards.
 - Emblems (e.g. from a planeswalker's ultimate) lie with your other permanents on the battlefield, with their text; the command zone pile keeps the commander and Forge's other effects.
 - When a player's life total changes, the difference (red *-3*, green *+2*) pops up next to it for a moment.
 - The strip in the middle shows the phases of the turn: the opponent's above the line, yours below it. The current phase has a golden frame; the turn number is at the edge. The header names the phase and the active player.
-- The box at the bottom right shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*). While somebody else has priority it shows only *Waiting …*. When your turn begins, or an opponent's spell or ability gives you priority, a short banner says so in the middle of the table; it disappears after a moment or with your next action.
+- The box at the bottom right shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*). While somebody else has priority it shows only *Waiting …* and *Pass until end of turn*. When your turn begins, or an opponent's spell or ability gives you priority, a short banner says so in the middle of the table; it disappears after a moment or with your next action.
 - While something is on the stack, it appears at the left edge; *Settings* can move it to the right. When only your own spells and abilities are on it, it shows just a small header *Stack (n, all yours)*; click it to open the list (e.g. for *Always pass*).
 - Missed what happened? **Game log** in the header opens Forge's log of the game in a corner of the table: spells cast, attacks and blocks, damage, cards dying, turn by turn, newest at the top (*Settings*: *Game log: newest entries at the top*; off puts the newest at the bottom). It shows only what you may know (no names of the opponent's hidden cards). Point at a line about a card to see the card. Forge writes the log in English, also with the German interface; the button closes it again, and the browser remembers whether it is open.
 
 ## What the colours mean
+
+![A fight with an answer on the stack: green glow, red, blue and orange arrows](images/colours.webp)
+
+Sam (gold border: their turn) attacks with two creatures (red arrows); one is blocked (blue arrow). Sam's Burst Lightning is aimed at the blocker (orange arrow). Alex has priority (turquoise) and could respond with the cards that glow green.
 
 - **Green glow** (pulsing slowly): a card you can play or use right now. While paying mana: the mana sources you can tap; **light green frame** = what *Auto* would tap. While Forge marks cards like this, your other hand cards are dimmed, and the usable ones stick out a little further (*Settings*: *Lift playable hand cards*). With "reduce motion" switched on in the system, the glow does not pulse.
 - **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
@@ -63,7 +85,8 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 
 - Click cards to play them, attack, block, pick targets or discard; click a player's name badge to target that player. The client sends every click to Forge, which decides what it means.
 - **Drag & drop** (mouse): drag a glowing card from your hand onto your battlefield to play it; the card leaves its place (the gap stays) and hangs half transparent under the pointer, where you grabbed it. Drop it on a card or a player's name badge instead to play it with that target: only the cards and players Forge would accept as targets of that card light up and take it (a creature spell takes only your battlefield). If Forge then asks for a target and offers exactly that one, it is picked for you; otherwise Forge's normal prompt appears. A drag that ends elsewhere does nothing.
-- **Blocking:** when the opponent attacks, Forge asks for blockers. Drag one of your glowing creatures onto the attacker it should block (it leaves its place like a hand card), or click the attacker and then your creature; a blue arrow shows the block. Click the creature again (while its attacker is selected) to take the block back; *OK* confirms. The opponent sees your blocks only after *OK*.
+- **Attacking:** click the creatures that should attack (click again to take one back). The buttons say what happens: *Don't attack* goes on without an attack; with creatures chosen it becomes *Attack (2)*. *Attack with everything* chooses all that can attack, *Take all back* removes them again.
+- **Blocking:** when the opponent attacks, Forge asks for blockers. Drag one of your glowing creatures onto the attacker it should block (it leaves its place like a hand card), or click the attacker and then your creature; a blue arrow shows the block. Click the creature again (while its attacker is selected) to take the block back. *Don't block* goes on without a block; with blocks chosen it becomes *Block (1)* and confirms them. The opponent sees your blocks only once you confirm them.
 - When a card can be used in more than one way (play the land or cycle it, one side or the other …), Forge's options open as a small menu right at the card; *Cancel* or Escape closes it when Forge allows that.
 - Click a mana symbol in your mana pool to spend floating mana.
 - Cards to choose from your library (the top cards, or a search) appear in the middle of the table: click the ones you want. Only you see them.
@@ -78,8 +101,10 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 
 ## Stops and passing
 
+![The phase strip: stops in your two main phases, and in the opponent's declare attackers and end step](images/stops.webp)
+
 - **Stops** (strip in the middle): click a phase to switch its stop on or off. The icons (coloured = on, grey = off) set where Forge stops for you while the stack is empty, for your turn (*You*, lower row) and the opponent's (*Opp.*, upper row). Default: only your own main phases. Forge still stops whenever you have to decide something (attackers, blockers, targets) or something is on the stack. The settings are kept in your browser.
-- **Pass until end of turn** (box at the bottom right) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early.
+- **Pass until end of turn** (box at the bottom right) lets Forge pass for you until the turn ends; Forge's *Cancel* button stops it early. While you declare attackers or blockers it goes on without an attack or block. It is grey while Forge asks you something else, or once you have chosen attackers or blockers: answer that first.
 - **Pass until the stack is empty** (below the stack): Forge passes for you until everything on the stack has resolved. It stops early if an opponent casts a spell or attacks you, or with Forge's *Cancel* button; next time it asks again.
 - **Skip this turn** (box at the bottom right): when a card on your battlefield can always be activated (e.g. *Case of the Uneaten Feast*), Forge stops for you at every step. *Skip this turn: <card>* ignores that card until the turn ends: when only skipped cards could do something, priority is passed for you, as with *Auto-pass when I can't respond* and *End my main phase …* (those settings must be on). The skipped cards are listed below; click one to stop for it again.
 - **Always pass** (on an ability on the stack): Forge passes for you whenever this ability of this card is on top of the stack, until the game ends – handy for triggers that come up every turn. *Settings* lists the chosen ones during the game; *Ask again* takes one back. Choices of your own abilities (targets, "you may") are still asked.
@@ -102,6 +127,8 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 - **Standard card art** in the settings shows every card in a regular printing instead of a Secret Lair, promo, showcase or borderless version: the newest released printing from a core, expansion or reprint set, as Forge picks it. Only the picture changes, the card stays the same, and the other player keeps their own choice. Basic lands and tokens keep their art. Forge counts Universes Beyond sets (*Final Fantasy*, *Spider-Man*, *Star Trek* …) as ordinary expansions, so their printings count as regular too. Off by default.
 
 ### Backgrounds
+
+![Four backgrounds for the same table: pixel art, old map, illuminated manuscript, mana symbol pattern](images/backgrounds.webp)
 
 - Each half of the table shows its player's own choice of background (below), in their deck colours; a player who chose none is drawn with your choice. With *Off* you switch both halves off for yourself.
 - The landscape is drawn in the deck colours: plains, island, swamp, mountain or forest. Several colours share one landscape: sun and fields, mountains, a lake, firs and dead trees.

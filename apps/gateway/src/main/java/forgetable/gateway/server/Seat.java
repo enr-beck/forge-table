@@ -10,6 +10,8 @@ import forge.game.spellability.StackItemView;
 import forge.gamemodes.match.NextGameDecision;
 import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.match.input.Input;
+import forge.gamemodes.match.input.InputAttack;
+import forge.gamemodes.match.input.InputBlock;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gui.FThreads;
 import forge.gui.control.GameEventForwarder;
@@ -376,7 +378,7 @@ final class Seat {
             dispatch(action);
         };
         try {
-            if (!answersPrompt(action)) {
+            if (!answersPrompt(action, prompt)) {
                 inputGate.runWithoutWaiting(afterGuiThread);
             } else if (prompt != null) {
                 inputGate.runWhenAwaitingInput(() -> openPrompt() == prompt, afterGuiThread);
@@ -389,8 +391,10 @@ final class Seat {
     }
 
     /** Clicks that answer Forge's current input; they go through the input gate. */
-    private static boolean answersPrompt(ClientAction action) {
-        return action instanceof ClientAction.SelectCard
+    private static boolean answersPrompt(ClientAction action, Input prompt) {
+        // Passing the turn also ends the attack or block declaration (see dispatch).
+        return action instanceof ClientAction.PassUntilEndOfTurn && isCombatDeclaration(prompt)
+                || action instanceof ClientAction.SelectCard
                 || action instanceof ClientAction.SelectPlayer
                 || action instanceof ClientAction.SelectStackItem
                 || action instanceof ClientAction.Ok
@@ -398,6 +402,10 @@ final class Seat {
                 || action instanceof ClientAction.UseMana
                 || action instanceof ClientAction.AskTip // does not answer it, but needs the game to stand still
                 || action instanceof ClientAction.Undo;
+    }
+
+    private static boolean isCombatDeclaration(Input prompt) {
+        return prompt instanceof InputAttack || prompt instanceof InputBlock;
     }
 
     private void dispatch(ClientAction action) {
@@ -449,6 +457,12 @@ final class Seat {
                 PlayerView you = remote.projector().you();
                 if (you != null) {
                     controller.sendYieldUpdate(new YieldUpdate.SetAutoPassUntilEndOfTurn(you, true));
+                    // Forge answers only an open priority prompt by itself. An open attack or block declaration
+                    // would keep waiting, so confirm it as it stands; Forge asks again if a creature must attack
+                    // or block.
+                    if (isCombatDeclaration(openPrompt())) {
+                        controller.selectButtonOk();
+                    }
                 }
             } else if (action instanceof ClientAction.PassUntilStackEmpty) {
                 PlayerView you = remote.projector().you();

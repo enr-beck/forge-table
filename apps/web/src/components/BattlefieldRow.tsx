@@ -8,7 +8,14 @@ import {
   type ReactNode,
 } from "react";
 import type { CardState } from "@forge-table/protocol";
-import { battlefieldLines, fitCardWidth, type BattlefieldRows, type Line, type Slot } from "../game/battlefield.ts";
+import {
+  battlefieldLines,
+  fitCardWidth,
+  MAX_CARD,
+  type BattlefieldRows,
+  type Line,
+  type Slot,
+} from "../game/battlefield.ts";
 
 /** Space between two piles (px); same as --pile-gap in app.css. */
 const GAP = 10;
@@ -24,8 +31,8 @@ interface Space {
 }
 
 /**
- * One player's battlefield, cut into lines (game/battlefield.ts): creatures next to the middle, behind them
- * lands and other permanents; on a crowded board more lines. The lines are planned from the battlefield's
+ * One player's battlefield, cut into lines (game/battlefield.ts): a single one for few cards, then creatures next to
+ * the middle, behind them lands and other permanents; on a crowded board more lines. The lines are planned from the battlefield's
  * size, kept in state and measured again only when it changes, so a new game state is laid out in the same
  * render (ArrowLayer measures the cards right after it).
  */
@@ -65,8 +72,8 @@ export function Battlefield({
   const lines: Line[] = space
     ? battlefieldLines(rows, { ...space, gap: GAP, frame: FRAME, minCard: MIN_CARD })
     : [
-        { kind: "front", groups: [rows.creatures], height: 0 },
-        { kind: "back", groups: [rows.lands, rows.others], height: 0 },
+        { kind: "front", groups: [rows.creatures], height: 0, maxCard: MAX_CARD },
+        { kind: "back", groups: [rows.lands, rows.others], height: 0, maxCard: MAX_CARD },
       ];
   return (
     <div ref={ref} {...props}>
@@ -76,6 +83,7 @@ export function Battlefield({
           className={`battle-row--${line.kind} ${i === lines.length - 1 ? "battle-row--outer" : ""}`}
           groups={line.groups}
           height={line.height}
+          maxCard={line.maxCard}
         >
           {children}
         </BattlefieldRow>
@@ -95,12 +103,15 @@ export function BattlefieldRow({
   className,
   groups,
   height,
+  maxCard,
   children,
 }: {
   className: string;
   groups: readonly (readonly Slot[])[];
   /** Height the line asks for (px, from battlefieldLines); spare height is shared out evenly. 0 = an even share. */
   height: number;
+  /** Largest card width (px), also if there is room for more. */
+  maxCard: number;
   children: (card: CardState) => ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -110,8 +121,9 @@ export function BattlefieldRow({
     const fit = () => {
       if (row.clientWidth === 0) return; // no layout (tests)
       const covered = spacerMin(row, "::before") + spacerMin(row, "::after");
-      const space = { width: row.clientWidth - covered - GAP, height: row.clientHeight - FRAME };
-      const width = fitCardWidth(groups.flat(), space, GAP);
+      const between = [...row.querySelectorAll(".battle-row__gap")].reduce((sum, gap) => sum + spacerMin(gap), 0);
+      const space = { width: row.clientWidth - covered - between - GAP, height: row.clientHeight - FRAME };
+      const width = Math.min(maxCard, fitCardWidth(groups.flat(), space, GAP));
       row.style.setProperty("--card-w", `${Math.floor(Math.max(width, MIN_CARD))}px`);
       row.classList.toggle("battle-row--scroll", width < MIN_CARD);
     };
@@ -143,7 +155,7 @@ export function BattlefieldRow({
   );
 }
 
-/** Minimum width (px) of the row's outer spacer. */
-function spacerMin(row: Element, side: "::before" | "::after"): number {
-  return parseFloat(getComputedStyle(row, side).minWidth) || 0;
+/** Minimum width (px) of a spacer: an element, or one of the row's outer ones. */
+function spacerMin(element: Element, side?: "::before" | "::after"): number {
+  return parseFloat(getComputedStyle(element, side).minWidth) || 0;
 }

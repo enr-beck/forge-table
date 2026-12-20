@@ -402,6 +402,13 @@ export type ServerMessage =
        * `selectCard` (Serum Powder, choosing a card for the bottom).
        */
       readonly mulligan: "keep" | "bottom" | null;
+      /**
+       * Forge asks this player to declare attackers: OK confirms the attackers chosen so far (none = no attack),
+       * Cancel attacks with everything, or takes all attackers back once there are some.
+       */
+      readonly attack: boolean;
+      /** Forge asks this player to declare blockers: OK confirms the blocks chosen so far (none = no block). */
+      readonly block: boolean;
       /** The player may ask for a tip now (action askTip): own main phase, empty stack, Forge waits for a play. */
       readonly tip: boolean;
     }

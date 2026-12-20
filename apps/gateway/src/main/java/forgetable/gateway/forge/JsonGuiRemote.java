@@ -7,6 +7,8 @@ import forge.game.card.CardView;
 import forge.game.phase.PhaseHandler;
 import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.input.Input;
+import forge.gamemodes.match.input.InputAttack;
+import forge.gamemodes.match.input.InputBlock;
 import forge.gamemodes.match.input.InputConfirm;
 import forge.gamemodes.match.input.InputConfirmMulligan;
 import forge.gamemodes.match.input.InputLondonMulligan;
@@ -145,6 +147,8 @@ public final class JsonGuiRemote implements IRemote {
                         nothingToPlayInMain(),
                         isQuestion(),
                         mulliganStep(),
+                        isAttackDeclaration(),
+                        isBlockDeclaration(),
                         AiTips.mayAsk(gui.getGameController())));
             case setSelection ->
                 // (Selection selection) – what the current prompt accepts and marks
@@ -211,6 +215,18 @@ public final class JsonGuiRemote implements IRemote {
             return "keep";
         }
         return input instanceof InputLondonMulligan ? "bottom" : null;
+    }
+
+    /** Whether Forge's current prompt asks this player to declare attackers. */
+    private boolean isAttackDeclaration() {
+        return gui.getGameController() instanceof PlayerControllerHuman controller
+                && controller.getInputQueue().getInput() instanceof InputAttack;
+    }
+
+    /** Whether Forge's current prompt asks this player to declare blockers. */
+    private boolean isBlockDeclaration() {
+        return gui.getGameController() instanceof PlayerControllerHuman controller
+                && controller.getInputQueue().getInput() instanceof InputBlock;
     }
 
     /**

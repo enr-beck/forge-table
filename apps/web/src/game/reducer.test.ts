@@ -124,6 +124,8 @@ describe("reducer: server messages", () => {
       autoEndMain: false,
       question: false,
       mulligan: null,
+      attack: false,
+      block: false,
     });
   });
 

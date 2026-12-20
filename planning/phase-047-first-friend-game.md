@@ -12,7 +12,7 @@ library and graveyard.
 - **Drag targets:** only Forge's possible targets of the dragged card light up and accept it; elsewhere nothing happens.
 - **Room:** change the deck there like on the start page (own decks, sample decks); Constructed rooms check Forge's deck rules (60 cards, 4 copies).
 - **Mulligan and questions:** the box closes once answered.
-- **Waiting:** the prompt box shows no buttons while the opponent has priority.
+- **Waiting:** the prompt box shows no OK/Cancel buttons while the opponent has priority.
 - **Game log:** newest entry first, as a setting (owner, during the phase).
 - **Backgrounds per player:** each player's choice is drawn on their half, for everyone.
 - **Stack:** a stack with only your own spells and abilities stays collapsed.
@@ -29,11 +29,11 @@ Out of scope: skipping for more than one turn (Forge's auto-yield covers stack i
 - **Constructed deck size:** the minimum of Forge's Constructed deck format (60) in `GameModes.deckProblem`. Only the size: Forge's full check also limits copies to four, which the gateway's test decks ("30 Mountain, 30 Raging Goblin") and casual decks use on purpose. The room sends a typed or picked deck by itself once the text rests (800 ms), so the verdict shows without a button; the start page already shows Forge's format reasons ("too few cards") below the deck text (phase 038).
 - **Background per player:** `SeatState.background` (`style`, `motif`), set with `setBackground` like the card back (phase 045); brightness stays a local setting. The client draws each half with its owner's choice; seats without one use the viewer's own setting.
 - **Room deck:** `DeckSelect` moved out of the start page into `components/decks/` and is used in the lobby too; the *Use this deck* button is gone.
-- **Answered questions:** `PromptBar` remembers the buttons object a question was answered with and keeps the box closed until Forge sends new buttons (a new object). While the priority prompt stands and somebody else has priority, the bar shows only *Waiting …*.
+- **Answered questions:** `PromptBar` remembers the buttons object a question was answered with and keeps the box closed until Forge sends new buttons (a new object). While the priority prompt stands and somebody else has priority, the bar shows only *Waiting …* and, since the merge with the attack/block buttons, *Pass until end of turn* (main made it count while waiting).
 - **Notices:** `game/notices.ts` decides once per occasion (turn number, stack item id); not while the client is about to auto-pass.
 - **Table options:** log order and pile order in `game/tableOptions.ts` (localStorage, on by default); the pile order counts for both players.
 - **Own stack collapsed:** while every item on the stack is the player's own and nothing on it is offered as a target, the stack shows only a small header that opens it; auto-yield stays reachable there.
-- **Protocol:** version 39: `dropTargets` in `selection`, `background` in `SeatState`, client message `setBackground`.
+- **Protocol:** version 40 (39 went to the attack/block buttons, merged to main first): `dropTargets` in `selection`, `background` in `SeatState`, client message `setBackground`.
 
 ## Work packages
 - [x] Gateway: `DropTargetFinder`, Constructed deck size, `setBackground` + `ScenarioDropTargetsTest`, `RoomRegistryTest`

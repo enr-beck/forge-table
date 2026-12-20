@@ -19,9 +19,12 @@ export const OK_LOCK_MS = 300;
  * A yes/no question (buttons.question) is shown in the middle of the table instead; no backdrop, so the cards stay
  * readable. During the mulligan (buttons.mulligan: keep the hand? which cards go to the bottom?) the box fills the
  * table and holds the hand (handView) between Forge's text and the buttons.
+ * While you declare attackers (buttons.attack) the buttons say what they do instead of Forge's "OK" / "Alpha Strike",
+ * and OK while you declare blockers (buttons.block).
  * Phase 047: Forge leaves an answered question standing until its next prompt (e.g. while the opponent still decides
  * on their mulligan), so the box closes on your answer and comes back only with new buttons. While Forge's priority
- * prompt stands but somebody else has priority, the bar shows only its text: there is nothing to press.
+ * prompt stands but somebody else has priority, the bar shows only its text and *Pass until end of turn* (it counts
+ * for later): there is nothing else to press.
  */
 export function PromptBar({
   prompt,
@@ -30,6 +33,8 @@ export function PromptBar({
   canTip = false,
   phase = null,
   hasPriority = false,
+  attackers = 0,
+  blockers = 0,
   handView = null,
   skipOffers = [],
   skipped = [],
@@ -46,6 +51,10 @@ export function PromptBar({
   phase?: string | null;
   /** Whether you have priority now (GameState). */
   hasPriority?: boolean;
+  /** How many creatures attack so far. */
+  attackers?: number;
+  /** How many creatures block so far. */
+  blockers?: number;
   /** Your hand, large; shown in the question box during the mulligan. */
   handView?: ReactNode;
   /** Actionable cards that can be skipped for the rest of the turn (game/skipCards.ts), and the skipped ones. */
@@ -92,6 +101,24 @@ export function PromptBar({
   ) : (
     t("prompt.waiting")
   );
+  const attack = buttons?.attack === true;
+  const block = buttons?.block === true;
+  const okLabel = attack
+    ? attackers > 0
+      ? t("attack.confirm", { n: attackers })
+      : t("attack.none")
+    : block
+      ? blockers > 0
+        ? t("block.confirm", { n: blockers })
+        : t("block.none")
+      : (buttons?.okLabel ?? t("prompt.ok"));
+  const cancelLabel = attack
+    ? t(attackers > 0 ? "attack.callBack" : "attack.all")
+    : (buttons?.cancelLabel ?? t("prompt.cancel"));
+  // Forge passes only for a priority prompt, the gateway also ends an attack or block declaration without any, and while
+  // Forge waits for somebody else (no button on) it counts for later. At any other question a click would do nothing.
+  const noButtonOn = !buttons || (!buttons.okEnabled && !buttons.cancelEnabled);
+  const canPassTurn = noButtonOn || waiting || priority || (attack && attackers === 0) || (block && blockers === 0);
   const answers = buttons && (
     <>
       <button
@@ -101,7 +128,7 @@ export function PromptBar({
         disabled={!buttons.okEnabled}
         onClick={clickOk}
       >
-        {buttons.okLabel ?? t("prompt.ok")}
+        {okLabel}
       </button>
       <button
         ref={cancelRef}
@@ -113,7 +140,7 @@ export function PromptBar({
           onAction({ kind: "cancel" });
         }}
       >
-        {buttons.cancelLabel ?? t("prompt.cancel")}
+        {cancelLabel}
       </button>
     </>
   );
@@ -157,8 +184,8 @@ export function PromptBar({
           </div>
         )}
         {!waiting && <div className="prompt-bar__buttons">{!question && answers}</div>}
-        {!waiting && (
-          <div className="prompt-bar__extra">
+        <div className="prompt-bar__extra">
+          {!waiting && (
             <button
               type="button"
               className="button"
@@ -168,16 +195,17 @@ export function PromptBar({
             >
               {t("tip.ask")}
             </button>
-            <button
-              type="button"
-              className="button"
-              title={t("actions.passTurnHint")}
-              onClick={() => onAction({ kind: "passUntilEndOfTurn" })}
-            >
-              {t("actions.passTurn")}
-            </button>
-          </div>
-        )}
+          )}
+          <button
+            type="button"
+            className="button"
+            title={t("actions.passTurnHint")}
+            disabled={!canPassTurn}
+            onClick={() => onAction({ kind: "passUntilEndOfTurn" })}
+          >
+            {t("actions.passTurn")}
+          </button>
+        </div>
       </div>
       {question && (
         <div

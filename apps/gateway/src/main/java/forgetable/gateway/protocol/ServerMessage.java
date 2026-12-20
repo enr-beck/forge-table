@@ -60,6 +60,8 @@ public sealed interface ServerMessage {
      * question: the buttons answer a yes/no question of Forge's (pay 2 life? keep the hand?).
      * mulligan: the step of the mulligan the buttons answer: "keep" (keep the opening hand? question is true too) or
      * "bottom" (choose the cards for the bottom of the library); null otherwise.
+     * attack: Forge asks this player to declare attackers (InputAttack); OK confirms those chosen so far.
+     * block: Forge asks this player to declare blockers (InputBlock); OK confirms those chosen so far.
      * tip: the player may ask for a tip now (ClientAction.AskTip).
      */
     record Buttons(
@@ -73,6 +75,8 @@ public sealed interface ServerMessage {
             boolean autoEndMain,
             boolean question,
             String mulligan,
+            boolean attack,
+            boolean block,
             boolean tip)
             implements ServerMessage {}
 

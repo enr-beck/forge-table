@@ -6,12 +6,13 @@ Play card games with your friends in the browser, using the open-source [Forge](
 
 forge-table is meant for private groups of friends, not as a public service.
 
-![Blocking against the AI: red arrows show what attacks, a green glow shows who can block](docs/images/combat.webp)
+![Blocking a friend's attack: red arrows show what attacks, blue arrows who blocks, a green glow who still can](docs/images/combat.webp)
 
 | | |
 |---|---|
 | ![The stack at the left, a card shown large, playable hand cards glowing green](docs/images/stack-and-preview.webp) The stack, and any card shown large | ![First pick of a draft](docs/images/draft.webp) Draft with friends and AI players |
-| ![Deck builder after the draft](docs/images/deck-builder.webp) Build your deck from your picks | ![A table with text cards and the open game log](docs/images/text-cards.webp) Works without card images too; here with the game log open |
+| ![A Commander game with the commander in the command zone](docs/images/commander.webp) Commander, here with a stained-glass background | ![Deck builder after the draft](docs/images/deck-builder.webp) Build your deck from your picks |
+| ![The start page with a sample deck chosen](docs/images/start.webp) Choose a deck, then play a friend or the AI | ![A table with text cards and the open game log](docs/images/text-cards.webp) Works without card images too; here with the game log open |
 
 ## Features
 
@@ -20,7 +21,7 @@ forge-table is meant for private groups of friends, not as a public service.
 - Booster draft and sealed for up to 8 seats; the AI takes the empty ones
 - Replay a past draft pick by pick: every pack, every pick, every pool
 - Deck building from your picks, best of three with sideboarding, standings
-- 26 Standard sample decks, or build and save your own: deck editor with card search and Forge's format check
+- 29 Standard sample decks, or build and save your own: deck editor with card search and Forge's format check
 - Lost the connection or reloaded the page? You get your seat back
 
 **At the table**
@@ -85,4 +86,4 @@ GPL-3.0-or-later, because forge-table embeds Forge (GPL-3.0). See `LICENSE`.
 ## Fan content notice
 
 forge-table is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. It is not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
-forge-table ships no card images; only the screenshots in this README show some. The gateway fetches card images from [Scryfall](https://scryfall.com) at run time and caches them locally on the hosting machine; cards are shown as text from Forge's card data when images are off or unavailable. Card images are shown whole, not cropped or altered: the artist name and copyright line stay visible (Scryfall's image guidelines). Card images and data courtesy of Scryfall; forge-table is not produced by or endorsed by Scryfall.
+forge-table ships no card images; only the screenshots in this README and in the guide show some. The gateway fetches card images from [Scryfall](https://scryfall.com) at run time and caches them locally on the hosting machine; cards are shown as text from Forge's card data when images are off or unavailable. Card images are shown whole, not cropped or altered: the artist name and copyright line stay visible (Scryfall's image guidelines). Card images and data courtesy of Scryfall; forge-table is not produced by or endorsed by Scryfall.

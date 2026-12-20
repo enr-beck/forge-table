@@ -56,6 +56,10 @@ export interface ButtonsState {
   readonly question: boolean;
   /** A step of the mulligan: shown with the hand large in the middle (MulliganHand). See the server message. */
   readonly mulligan: "keep" | "bottom" | null;
+  /** Forge asks you to declare attackers; OK confirms those chosen so far. */
+  readonly attack: boolean;
+  /** Forge asks you to declare blockers; OK confirms those chosen so far. */
+  readonly block: boolean;
 }
 
 /** What Forge's AI would play in your place (server message `tip`), shown until anything in the game changes. */
@@ -432,6 +436,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           autoEndMain: message.autoEndMain,
           question: message.question,
           mulligan: message.mulligan,
+          attack: message.attack,
+          block: message.block,
         },
         canTip: message.tip,
       };

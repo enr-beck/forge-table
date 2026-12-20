@@ -23,6 +23,8 @@ const buttons: ButtonsState = {
   autoEndMain: false,
   question: false,
   mulligan: null,
+  attack: false,
+  block: false,
 };
 
 function setup(b: ButtonsState | null = buttons) {
@@ -151,6 +153,73 @@ describe("PromptBar", () => {
   });
 });
 
+describe("declaring attackers (buttons.attack)", () => {
+  const attack: ButtonsState = {
+    ...buttons,
+    okLabel: "OK",
+    cancelLabel: "Alpha Strike",
+    cancelEnabled: true,
+    attack: true,
+  };
+  const bar = (b: ButtonsState, attackers: number, priority = false) => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(
+      <PromptBar
+        prompt={{ text: "Select creatures to attack.", cardId: null, priority, shownCard: null }}
+        buttons={b}
+        attackers={attackers}
+        onAction={onAction}
+      />,
+    );
+    return onAction;
+  };
+  const passTurn = () => screen.getByRole<HTMLButtonElement>("button", { name: "Pass until end of turn" });
+
+  it("without attackers: OK means no attack, and the turn can be passed", () => {
+    const onAction = bar(attack, 0);
+    fireEvent.click(screen.getByRole("button", { name: "Don't attack" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "ok" });
+    fireEvent.click(screen.getByRole("button", { name: "Attack with everything" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "cancel" });
+    fireEvent.click(passTurn());
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "passUntilEndOfTurn" });
+  });
+
+  it("with attackers: OK attacks with them, Cancel takes them back", () => {
+    bar(attack, 2);
+    expect(screen.getByRole("button", { name: "Attack (2)" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Take all back" })).toBeDefined();
+    expect(passTurn().disabled).toBe(true);
+  });
+
+  it("declaring blockers: OK says whether you block", () => {
+    const block: ButtonsState = { ...attack, cancelLabel: "Cancel", cancelEnabled: false, attack: false, block: true };
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const bar = (blockers: number) => (
+      <PromptBar prompt={null} buttons={block} blockers={blockers} onAction={onAction} />
+    );
+    renderIn(bar(0));
+    fireEvent.click(screen.getByRole("button", { name: "Don't block" }));
+    expect(onAction).toHaveBeenLastCalledWith({ kind: "ok" });
+    expect(passTurn().disabled).toBe(false);
+    cleanup();
+    renderIn(bar(1));
+    expect(screen.getByRole("button", { name: "Block (1)" })).toBeDefined();
+    expect(passTurn().disabled).toBe(true);
+  });
+
+  it("passing the turn is off at other questions, on with priority and while waiting", () => {
+    bar({ ...attack, attack: false }, 0);
+    expect(passTurn().disabled).toBe(true);
+    cleanup();
+    bar({ ...attack, attack: false }, 0, true);
+    expect(passTurn().disabled).toBe(false);
+    cleanup();
+    bar({ ...attack, attack: false, okEnabled: false, cancelEnabled: false }, 0);
+    expect(passTurn().disabled).toBe(false);
+  });
+});
+
 describe("yes/no question (buttons.question)", () => {
   const question: ButtonsState = {
     ...buttons,
@@ -225,10 +294,11 @@ describe("PromptBar phase 047", () => {
   const priorityPrompt = { text: "Priority: you", cardId: null, priority: true, shownCard: null };
   const passButtons: ButtonsState = { ...buttons, okLabel: "OK", cancelLabel: "End turn", cancelEnabled: true };
 
-  it("shows no buttons while somebody else has priority", () => {
+  it("shows only Pass until end of turn while somebody else has priority", () => {
     renderIn(<PromptBar prompt={priorityPrompt} buttons={passButtons} hasPriority={false} onAction={() => {}} />);
     expect(screen.queryByRole("button", { name: "OK" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Pass until end of turn" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tip" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Pass until end of turn" })).toBeDefined();
   });
 
   it("offers to skip a card for this turn and lists the skipped ones", () => {
