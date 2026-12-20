@@ -17,7 +17,7 @@ function setup(game: Partial<typeof fixtureState> = {}) {
   const view = renderIn(
     <GameTable
       game={{ ...fixtureState, ...game }}
-      prompt={{ text: "Play a spell", cardId: 203, priority: false }}
+      prompt={{ text: "Play a spell", cardId: 203, priority: false, shownCard: null }}
       buttons={null}
       onAction={onAction}
     />,
@@ -35,6 +35,15 @@ describe("GameTable from the state fixture", () => {
     expect(hidden?.getAttribute("aria-label")).toBe("Hidden card");
     // the hidden hand card is not clickable (rendered as a div, not a button)
     expect(hidden?.tagName).toBe("DIV");
+  });
+
+  it("shows an emblem with your permanents, not in the command zone pile (phase 046)", () => {
+    const { view } = setup();
+    const yours = view.container.querySelector(".player-area--you")!;
+    const emblem = yours.querySelector('.battlefield [data-card-id="140"]');
+    expect(emblem).not.toBeNull();
+    expect(emblem?.textContent).toContain("Whenever you gain life, target opponent loses that much life.");
+    expect(within(yours as HTMLElement).queryByRole("button", { name: /^Command zone/ })).toBeNull();
   });
 
   it("shows players, turn, stack and card details", () => {
@@ -367,7 +376,7 @@ describe("GameTable with cards to choose that are not on the table", () => {
   const table = (sel: SelectionState, onAction: (a: ClientAction) => void) => (
     <GameTable
       game={fixtureState}
-      prompt={{ text: "Choose", cardId: 203, priority: false }}
+      prompt={{ text: "Choose", cardId: 203, priority: false, shownCard: null }}
       buttons={null}
       selection={sel}
       onAction={onAction}
@@ -554,7 +563,12 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     renderIn(
       <GameTable
         game={fixtureState}
-        prompt={{ text: "AI is going first.\nDo you want to keep your hand?", cardId: null, priority: false }}
+        prompt={{
+          text: "AI is going first.\nDo you want to keep your hand?",
+          cardId: null,
+          priority: false,
+          shownCard: null,
+        }}
         buttons={{ ...question, mulligan: mulligan ? "keep" : null }}
         onAction={onAction}
       />,
@@ -597,7 +611,12 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     const { container } = renderIn(
       <GameTable
         game={fixtureState}
-        prompt={{ text: "Return 1 card(s) to the bottom of your library", cardId: null, priority: false }}
+        prompt={{
+          text: "Return 1 card(s) to the bottom of your library",
+          cardId: null,
+          priority: false,
+          shownCard: null,
+        }}
         buttons={{ ...question, okLabel: "OK", cancelLabel: "Auto", question: false, mulligan: "bottom" }}
         selection={{
           cardIds: [],

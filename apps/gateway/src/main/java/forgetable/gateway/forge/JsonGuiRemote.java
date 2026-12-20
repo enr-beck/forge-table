@@ -21,9 +21,11 @@ import forge.player.PlayerControllerHuman;
 import forge.util.Localizer;
 import forge.util.ThreadUtil;
 import forgetable.gateway.images.ImageRegistry;
+import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.ServerMessage;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
@@ -122,8 +124,13 @@ public final class JsonGuiRemote implements IRemote {
                 // (PlayerView player, String message, CardView card)
                 CardView card = (CardView) a[2];
                 String text = text(a[1]);
+                boolean visible = card != null && gui.mayView(card);
+                List<CardState> shown = visible ? projector.shownCards(List.of(card)) : List.of();
                 out.send(new ServerMessage.Prompt(
-                        text, card == null || !gui.mayView(card) ? null : card.getId(), isPriorityPrompt(text)));
+                        text,
+                        visible ? card.getId() : null,
+                        isPriorityPrompt(text),
+                        shown.isEmpty() ? null : shown.get(0)));
             }
             case updateButtons ->
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)

@@ -66,6 +66,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 043 | [phase-043-oathbreaker-tiny-leaders.md](phase-043-oathbreaker-tiny-leaders.md) | Oathbreaker and Tiny Leaders for two players: two more room modes with Forge's rules, Signature Spell section, AI deck built by Forge | in progress |
 | 044 | [phase-044-deck-guides.md](phase-044-deck-guides.md) | Notes on own decks; guides on how to play Forge's Commander decks | done |
 | 045 | [phase-045-small-ui.md](phase-045-small-ui.md) | Favourite decks, dragging the card itself, choosable card backs shown like sleeves | done |
+| 046 | [phase-046-test-game-fixes.md](phase-046-test-game-fixes.md) | Fixes from a test game: ability words, emblems, explore questions show the card, trigger order setting, larger life totals | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

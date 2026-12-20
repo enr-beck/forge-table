@@ -3,6 +3,7 @@ package forgetable.gateway.forge;
 import forge.deck.CardPool;
 import forge.game.GameEntityView;
 import forge.game.card.CardView;
+import forge.game.spellability.SpellAbilityView;
 import forge.gamemodes.net.ProtocolMethod;
 import forge.gui.interfaces.IGuiGame;
 import forge.item.PaperCard;
@@ -139,7 +140,7 @@ final class RequestMapper {
             }
             case order: {
                 // (String title, String top, int remainingMin, int remainingMax, List source, List dest,
-                //  CardView reference, boolean sideboarding, boolean ...)
+                //  CardView reference, boolean sideboarding, boolean showRememberCheckbox)
                 List<Object> items = new ArrayList<>((List<Object>) a[4]);
                 if (a[5] != null) {
                     items.addAll((List<Object>) a[5]);
@@ -149,12 +150,19 @@ final class RequestMapper {
                 int remainingMax = (Integer) a[3] < 0 ? items.size() : (Integer) a[3];
                 int min = Math.max(0, items.size() - remainingMax);
                 int max = Math.max(min, items.size() - remainingMin);
+                // Forge offers "remember this order" only for simultaneous triggers (orderSimultaneousSa) and
+                // replacement effects; only the first come as abilities (SpellAbilityView).
+                boolean simultaneous = a.length > 8
+                        && Boolean.TRUE.equals(a[8])
+                        && !items.isEmpty()
+                        && items.stream().allMatch(i -> i instanceof SpellAbilityView);
                 return order(
                         (String) a[0],
                         text(a[1]),
                         min,
                         max,
                         items,
+                        simultaneous,
                         ordered -> new IGuiGame.OrderResult<>(ordered, false));
             }
             case manipulateCardList: {
@@ -317,13 +325,19 @@ final class RequestMapper {
     }
 
     private Prepared order(
-            String title, String text, int min, int max, List<Object> items, Function<List<Object>, Object> result) {
+            String title,
+            String text,
+            int min,
+            int max,
+            List<Object> items,
+            boolean simultaneous,
+            Function<List<Object>, Object> result) {
         List<ChoiceOption> options = new ArrayList<>();
         for (Object o : items) {
             options.add(projector.option(o, null));
         }
         return new Prepared(
-                new RequestPayload.Order(title, text, min, max, options, projector.shownCards(items)),
+                new RequestPayload.Order(title, text, min, max, options, projector.shownCards(items), simultaneous),
                 reply -> {
                     List<Object> ordered = new ArrayList<>();
                     for (int i : indices(reply, items.size(), min, max)) {

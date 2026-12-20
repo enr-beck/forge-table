@@ -1,0 +1,10 @@
+# Professor Dellian Fel's emblem and Amalia Benavides Aguirre both trigger on each life gain.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Grizzly Bears
+humanbattlefield=Forest;Forest;Soul Warden;Essence Warden;Amalia Benavides Aguirre;Professor Dellian Fel|Counters:LOYALTY=6
+humanlibrary=Opt;Shock;Duress;Negate;Ponder;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

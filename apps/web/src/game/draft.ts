@@ -35,6 +35,7 @@ export function draftCardState(card: DraftCard, id: number): CardState {
     attachedToId: null,
     counters: {},
     keywords: [],
+    emblem: false,
   };
 }
 

@@ -4,6 +4,7 @@ import type { ClientAction } from "@forge-table/protocol";
 import { OK_LOCK_MS, PromptBar } from "./PromptBar.tsx";
 import { renderIn } from "../test/render.tsx";
 import type { ButtonsState, TipState } from "../game/reducer.ts";
+import { fixtureState } from "../test/fixtures.ts";
 
 afterEach(() => {
   cleanup();
@@ -27,7 +28,7 @@ function setup(b: ButtonsState | null = buttons) {
   const onAction = vi.fn<(a: ClientAction) => void>();
   renderIn(
     <PromptBar
-      prompt={{ text: "Declare attackers.", cardId: null, priority: false }}
+      prompt={{ text: "Declare attackers.", cardId: null, priority: false, shownCard: null }}
       buttons={b}
       onAction={onAction}
     />,
@@ -132,7 +133,7 @@ describe("PromptBar", () => {
     const text = "Priority: Alex\nTurn: 3 (Alex)  [Night]\nPhase: Main phase\nStack: Empty";
     const bar = (hasPriority: boolean) => (
       <PromptBar
-        prompt={{ text, cardId: null, priority: true }}
+        prompt={{ text, cardId: null, priority: true, shownCard: null }}
         buttons={buttons}
         hasPriority={hasPriority}
         onAction={() => {}}
@@ -185,7 +186,7 @@ describe("PromptBar mana symbols", () => {
   it("draws {…} in Forge's prompt as mana symbols", () => {
     renderIn(
       <PromptBar
-        prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7, priority: false }}
+        prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7, priority: false, shownCard: null }}
         buttons={null}
         onAction={() => {}}
       />,
@@ -194,5 +195,27 @@ describe("PromptBar mana symbols", () => {
     const generic = screen.getByLabelText("{1}");
     expect(generic.classList.contains("mana-symbol--generic")).toBe(true);
     expect(screen.getByLabelText("{R}").classList.contains("mana-symbol--r")).toBe(true);
+  });
+});
+
+describe("PromptBar question about a card that is not on the table", () => {
+  it("shows the card in the question box, e.g. the card an explore revealed (phase 046)", () => {
+    const opt = {
+      ...fixtureState.players[0]!.hand[0]!,
+      id: 130,
+      zone: "library" as const,
+      name: "Opt",
+      text: "Scry 1. Draw a card.",
+    };
+    renderIn(
+      <PromptBar
+        prompt={{ text: "[Explore] Put Opt in your graveyard?", cardId: 130, priority: false, shownCard: opt }}
+        buttons={{ ...buttons, okLabel: "Yes", cancelLabel: "No", cancelEnabled: true, question: true }}
+        onAction={() => {}}
+      />,
+    );
+    const box = screen.getByRole("dialog");
+    expect(within(box).getByText("[Explore] Put Opt in your graveyard?")).toBeDefined();
+    expect(box.querySelector('.prompt-question__card [data-card-id="130"]')).not.toBeNull();
   });
 });

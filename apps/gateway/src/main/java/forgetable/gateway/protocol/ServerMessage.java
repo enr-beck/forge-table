@@ -46,8 +46,12 @@ public sealed interface ServerMessage {
 
     record State(GameState state) implements ServerMessage {}
 
-    /** priority: Forge's plain priority prompt, its text only repeats what the state says. */
-    record Prompt(String text, Integer cardId, boolean priority) implements ServerMessage {}
+    /**
+     * priority: Forge's plain priority prompt, its text only repeats what the state says. shownCard: the card of
+     * cardId when it is not in the state but Forge shows it to this player with the prompt (phase 046), e.g. the
+     * card an explore revealed; otherwise null.
+     */
+    record Prompt(String text, Integer cardId, boolean priority, CardState shownCard) implements ServerMessage {}
 
     /**
      * autoPay: OK is Forge's Auto button for the mana of a spell or ability the player is casting (see PaymentInfo).
