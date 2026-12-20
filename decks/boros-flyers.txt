@@ -1,4 +1,4 @@
-# Boros - Standard BO1, 1.16% of the meta, 19 wins / 12 losses (30 days up to 2026-12-18)
+# Boros Flyers - Standard BO1, 1.16% of the meta, 19 wins / 12 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/boros-1439892
 4 Momo, Friendly Flier
 2 Cosmogrand Zenith

@@ -1,4 +1,4 @@
-# Dimir - Standard BO1, 1.16% of the meta, 35 wins / 27 losses (30 days up to 2026-12-18)
+# Dimir Midrange - Standard BO1, 1.16% of the meta, 35 wins / 27 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/dimir-1439840
 2 Bitter Triumph
 1 Day of Black Sun

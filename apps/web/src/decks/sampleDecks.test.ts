@@ -52,8 +52,8 @@ describe("randomSampleDeck", () => {
 
 describe("sampleDecks", () => {
   it("bundles the decks folder, including the mono red default", () => {
-    const red = sampleDecks.find((d) => d.id === "mono-red");
-    expect(red?.name).toBe("Mono Red");
+    const red = sampleDecks.find((d) => d.id === "mono-red-ramp");
+    expect(red?.name).toBe("Mono Red Ramp");
     expect(red?.text.length).toBeGreaterThan(0);
   });
 

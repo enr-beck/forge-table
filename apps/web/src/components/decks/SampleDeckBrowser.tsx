@@ -7,6 +7,7 @@ import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
+import { SampleDeckGuide } from "./SampleDeckGuide.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
 
 /** Sample decks are checked under their own ids, so they never meet a saved deck's answer. */
@@ -17,7 +18,7 @@ export function sampleCheckable(deck: SampleDeck): { id: string; text: string } 
 /**
  * The sample decks from `decks/` in a dialog (phase 038): each with Forge's colours as mana symbols, the formats
  * Forge finds it legal in and why not in the others, filters by format and colour, and a button to copy it into
- * My decks. Without a connection only names and card counts are shown.
+ * My decks. Below the name: how to play the deck. Without a connection colours and formats are missing.
  */
 export function SampleDeckBrowser({
   decks = sampleDecks,
@@ -94,6 +95,7 @@ export function SampleDeckBrowser({
                       <span className="muted small">
                         {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
                       </span>
+                      <SampleDeckGuide id={d.id} />
                       {facts !== undefined && (
                         <>
                           <LegalFormats legal={facts.formats} target={null} />

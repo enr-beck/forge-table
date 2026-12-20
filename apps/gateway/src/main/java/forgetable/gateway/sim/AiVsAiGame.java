@@ -23,7 +23,7 @@ import java.util.concurrent.TimeoutException;
 
 /**
  * One constructed game, AI vs AI, no GUI (phase 002; log since phase 030). Modelled on
- * forge.view.SimulateMatch (forge-gui-desktop). Used by {@link AiVsAiMain} and the determinism test.
+ * forge.view.SimulateMatch (forge-gui-desktop). Used by {@link AiVsAiMain}, the tournament (phase 042) and tests.
  *
  * Forge must be initialised first (ForgeBootstrap.init). Forge has one random generator per JVM, so only
  * one game may run at a time.
@@ -37,6 +37,8 @@ public final class AiVsAiGame {
      * How the game ended.
      *
      * @param winner name of the winning AI, null for a draw
+     * @param winnerSeat 1 or 2, 0 for a draw
+     * @param firstSeat who had the first turn: 1 or 2, 0 if the game never started
      * @param turn last turn number (0 if the game never started)
      * @param winCondition Forge's reason, e.g. "Damage"; null for a draw
      * @param timedOut true if the game was stopped after the time limit
@@ -45,6 +47,8 @@ public final class AiVsAiGame {
     public record Result(
             long seed,
             String winner,
+            int winnerSeat,
+            int firstSeat,
             int turn,
             String winCondition,
             boolean timedOut,
@@ -53,8 +57,17 @@ public final class AiVsAiGame {
 
     private AiVsAiGame() {}
 
-    /** Seeds Forge's random numbers, plays one game and returns once it is over or the time limit has passed. */
+    /** Forge's AI profile for the level "normal" (files in forge-gui/res/ai). */
+    static final String DEFAULT_AI = "Default";
+
+    /** Both sides with Forge's default AI. */
     public static Result play(Deck deck1, Deck deck2, long seed, int timeoutSeconds) throws Exception {
+        return play(deck1, DEFAULT_AI, deck2, DEFAULT_AI, seed, timeoutSeconds);
+    }
+
+    /** Seeds Forge's random numbers, plays one game and returns once it is over or the time limit has passed. */
+    public static Result play(Deck deck1, String ai1, Deck deck2, String ai2, long seed, int timeoutSeconds)
+            throws Exception {
         GameSeed.apply(seed);
 
         GameRules rules = new GameRules(GameType.Constructed);
@@ -62,8 +75,8 @@ public final class AiVsAiGame {
         rules.setGamesPerMatch(1);
 
         List<RegisteredPlayer> players = new ArrayList<>();
-        players.add(aiPlayer(deck1, "AI 1 (" + deck1.getName() + ")", 0));
-        players.add(aiPlayer(deck2, "AI 2 (" + deck2.getName() + ")", 1));
+        players.add(aiPlayer(deck1, "AI 1 (" + deck1.getName() + ")", 0, ai1));
+        players.add(aiPlayer(deck2, "AI 2 (" + deck2.getName() + ")", 1, ai2));
 
         Match match = new Match(rules, players, "forge-table simulation");
         Game game = match.createGame();
@@ -98,11 +111,13 @@ public final class AiVsAiGame {
         GameOutcome outcome = game.getOutcome();
         if (outcome == null || outcome.isDraw()) {
             int turn = outcome == null ? 0 : outcome.getLastTurnNumber();
-            return new Result(seed, null, turn, null, timedOut, millis, log);
+            return new Result(seed, null, 0, firstSeat(log), turn, null, timedOut, millis, log);
         }
         return new Result(
                 seed,
                 outcome.getWinningLobbyPlayer().getName(),
+                players.indexOf(outcome.getWinningPlayer()) + 1,
+                firstSeat(log),
                 outcome.getLastTurnNumber(),
                 String.valueOf(outcome.getWinCondition()),
                 timedOut,
@@ -110,9 +125,19 @@ public final class AiVsAiGame {
                 log);
     }
 
-    private static RegisteredPlayer aiPlayer(Deck deck, String name, int avatar) {
+    /** Forge flips a coin for the first turn; its log names the player ("Turn 1 (AI 2 (green-stompy))"). */
+    private static int firstSeat(List<LogLine> log) {
+        for (LogLine line : log) {
+            if (line.type().equals("TURN")) {
+                return line.message().contains("(AI 1 (") ? 1 : 2;
+            }
+        }
+        return 0;
+    }
+
+    private static RegisteredPlayer aiPlayer(Deck deck, String name, int avatar, String profile) {
         RegisteredPlayer rp = new RegisteredPlayer(deck);
-        rp.setPlayer(GamePlayerUtil.createAiPlayer(name, avatar));
+        rp.setPlayer(GamePlayerUtil.createAiPlayer(name, avatar, profile));
         return rp;
     }
 }

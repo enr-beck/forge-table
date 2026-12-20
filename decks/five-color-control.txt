@@ -1,4 +1,4 @@
-# Five Color - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Five Color Control - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/five-color-1443141
 3 Deadly Cover-Up
 4 Ill-Timed Explosion

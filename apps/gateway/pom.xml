@@ -43,6 +43,19 @@
         <sim.seed></sim.seed>
         <!-- Empty = no log file; otherwise the JSONL file for Forge's whole game log (phase 030). -->
         <sim.log></sim.log>
+        <!-- AI tournament (phase 042): decks folder, games per pairing, first seed, processes at the same time
+             (each needs its own heap), folder for results and report. -->
+        <tour.decks>../../decks</tour.decks>
+        <tour.games>10</tour.games>
+        <tour.seed>1</tour.seed>
+        <tour.jobs>4</tour.jobs>
+        <tour.out>target/tournament</tour.out>
+        <!-- A deck name: only the games of this deck. -->
+        <tour.deck>all</tour.deck>
+        <!-- Forge's AI profile (Default, Hard, Hardest, ...) for all decks, and for tour.deck only. -->
+        <tour.ai>Default</tour.ai>
+        <tour.deckAi>same</tour.deckAi>
+        <tour.xmx>1500m</tour.xmx>
         <!-- Pick log for exec:exec@draft-replay (phase 010); set with -Ddraft.log=... -->
         <draft.log></draft.log>
     </properties>
@@ -162,6 +175,28 @@
                                 <argument>forgetable.gateway.sim.AiVsAiMain</argument>
                                 <argument>${sim.deck1}</argument>
                                 <argument>${sim.deck2}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <!-- Every deck against every other one, AI vs AI; starts its own worker processes (phase 042). -->
+                    <execution>
+                        <id>tournament</id>
+                        <configuration>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-Xmx256m</argument>
+                                <argument>-classpath</argument>
+                                <classpath/>
+                                <argument>forgetable.gateway.sim.TournamentMain</argument>
+                                <argument>${tour.decks}</argument>
+                                <argument>${tour.games}</argument>
+                                <argument>${tour.seed}</argument>
+                                <argument>${tour.jobs}</argument>
+                                <argument>${tour.out}</argument>
+                                <argument>${tour.xmx}</argument>
+                                <argument>${tour.deck}</argument>
+                                <argument>${tour.ai}</argument>
+                                <argument>${tour.deckAi}</argument>
                             </arguments>
                         </configuration>
                     </execution>

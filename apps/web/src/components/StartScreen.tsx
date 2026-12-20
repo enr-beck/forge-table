@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { AiLevel, ClientMessage, DraftLog, GameMode, Precon } from "@forge-table/protocol";
-import defaultDeck from "../../../../decks/mono-red.txt?raw";
+import defaultDeck from "../../../../decks/mono-red-ramp.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { readStored, writeStored } from "../net/storage.ts";
@@ -11,6 +11,7 @@ import { isCommanderDeck } from "../decks/deckText.ts";
 import type { DeckEditorState } from "../game/reducer.ts";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { usePrecons } from "./decks/usePrecons.ts";
+import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 import { DeckCardsDialog } from "./decks/DeckCardsDialog.tsx";
 import { useDeckViewer } from "./decks/useDeckViewer.ts";
@@ -176,6 +177,9 @@ export function StartScreen({
   const [drawing, setDrawing] = useState(false);
   const [preconMissing, setPreconMissing] = useState(false);
 
+  /** The sample deck in the deck field, as long as its text is unchanged. */
+  const sample = sampleDecks.find((d) => d.text === deck);
+
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
     writeStored("local", MODE_KEY, mode);
@@ -331,6 +335,7 @@ export function StartScreen({
                 {t("start.manageDecks")}
               </button>
             </div>
+            {sample && <SampleDeckGuide id={sample.id} />}
             <textarea
               id={`${id}-deck`}
               className="input deck-input"

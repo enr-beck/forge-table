@@ -1,4 +1,4 @@
-# Abzan - Standard BO1, 0.77% of the meta, 99 wins / 87 losses (30 days up to 2026-12-18)
+# Abzan Lifegain - Standard BO1, 0.77% of the meta, 99 wins / 87 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/abzan-1443282
 4 Amalia Benavides Aguirre
 4 Essence Channeler

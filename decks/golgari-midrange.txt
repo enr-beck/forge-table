@@ -1,4 +1,4 @@
-# Golgari - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Golgari Midrange - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/golgari-1439804
 4 Llanowar Elves
 3 Salt Vampire

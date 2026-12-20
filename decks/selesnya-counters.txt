@@ -1,4 +1,4 @@
-# Selesnya - Standard BO1, 1.54% of the meta, 21 wins / 10 losses (30 days up to 2026-12-18)
+# Selesnya Counters - Standard BO1, 1.54% of the meta, 21 wins / 10 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/selesnya-1440286
 4 Bejeweled Warg
 4 Gene Pollinator

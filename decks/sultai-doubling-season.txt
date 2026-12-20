@@ -1,4 +1,4 @@
-# Sultai - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Sultai Doubling Season - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/sultai-1442840
 2 The Soul Stone
 4 Ancient Cornucopia
