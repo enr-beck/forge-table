@@ -33,5 +33,5 @@ Out of scope: look and handling of the client (afterwards a few games with `brow
 - 2026-12-19: Third run, 54 games with other seeds: no hang; the one stuck game was the bot, which never took a refused block back (fixed, replayed). browser-check: surveil 2 and paying by hand with *Starting Town* (question, rest of the cost, *Cancel*) work in the client. `check.sh full`: web green (333 tests); Java once 158 of 159 (see open items), then 159 of 159. Screenshots current for this phase: no README image shows the order dialog.
 
 ## Open items
-- `AiTipsTest.aTipChangesNothingAndTheGameGoesOn` failed once in a full run (4 JVMs at once), then passed 3 of 3 alone with these changes, 3 of 3 without them, and in a second full run. It stopped at `assertTrue(AiTips.mayAsk(human))`: Forge was no longer at the own main phase prompt when the test asked; why is not known.
+- `AiTipsTest.aTipChangesNothingAndTheGameGoesOn` failed once in a full run (4 JVMs at once), then passed 3 of 3 alone with these changes, 3 of 3 without them, and in a second full run. It stopped at `assertTrue(AiTips.mayAsk(human))`: Forge was no longer at the own main phase prompt when the test asked; solved on 2026-12-20, see `learnings/gateway-tests.md`.
 - Forge's own errors (AI simulation, very many tokens) are not reported to the Forge project.

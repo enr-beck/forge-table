@@ -258,7 +258,8 @@ public final class ViewProjector {
                     0,
                     null,
                     Map.of(),
-                    List.of());
+                    List.of(),
+                    false);
         }
         noteColors(c);
         CardStateView s = c.getCurrentState();
@@ -274,7 +275,7 @@ public final class ViewProjector {
                 s.getName(),
                 s.getManaCost() == null ? null : s.getManaCost().toString(),
                 s.getType() == null ? null : s.getType().toString(),
-                s.getOracleText(),
+                text(c, s),
                 creature ? s.getPower() : null,
                 creature ? s.getToughness() : null,
                 planeswalker ? s.getLoyalty() : null,
@@ -287,7 +288,21 @@ public final class ViewProjector {
                 c.getDamage(),
                 c.getAttachedTo() == null ? null : c.getAttachedTo().getId(),
                 counters(c.getCounters()),
-                keywords(s.getKeywords()));
+                keywords(s.getKeywords()),
+                c.isEmblem());
+    }
+
+    /**
+     * The card's rules text: Forge's Oracle text. Emblems and other effects in the command zone have none; for
+     * them it is the text Forge's own card view composes from their abilities (phase 046).
+     */
+    private static String text(CardView c, CardStateView s) {
+        String oracle = s.getOracleText();
+        if ((oracle == null || oracle.isBlank()) && c.getZone() == ZoneType.Command) {
+            String composed = c.getText();
+            return composed == null ? oracle : composed.strip();
+        }
+        return oracle;
     }
 
     /**

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Is there a newer Forge release tag than the pinned one (forge.version in apps/gateway/pom.xml)?
 # Only prints the answer; with --issue it also opens a GitHub issue, once per tag (a closed one counts:
-# closing the issue means "skip this release"). Run weekly by .github/workflows/forge-release.yml.
+# closing the issue means "skip this release"). Run daily by .github/workflows/forge-release.yml.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

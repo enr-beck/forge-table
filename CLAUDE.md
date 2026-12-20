@@ -3,7 +3,7 @@
 Browser client for the Forge engine so a group of friends can play each other online. Private groups only, not a public service.
 The owner knows TypeScript/React well and Java hardly at all (last used at university). That shapes how Java code is written and explained.
 
-**Language:** everything in the project is English – code, comments, docs, planning, skills, commit messages. The only exception is the German UI translation `apps/web/src/i18n/de.json`. Chat with the owner may be in German.
+**Language:** everything in the project is English – code, comments, docs, planning, skills, commit messages. The only exceptions are the German UI translations `apps/web/src/i18n/de.json` and `apps/web/src/i18n/preconGuides/de.json`. Chat with the owner may be in German.
 
 **At the start of every session:** read `planning/learnings.md` (index; its topic files only when needed), then the current phase file in `planning/` (index in `planning/plan.md`). They hold the decisions and the environment problems that are not visible in the code.
 
@@ -29,7 +29,7 @@ Only Forge knows the game rules; everything else would drift from it.
 ## 4. Code
 - TypeScript `strict`; `any` only with a comment giving the reason. ESLint, Prettier and Spotless (Java) are enforced by `scripts/check.sh` and CI; switch a rule off only in `eslint.config.mjs`, with the reason.
 - Colours only via CSS variables in `apps/web/src/theme.css` (`:root`), so themes keep working.
-- Visible UI texts only via `apps/web/src/i18n/de.json` and `en.json`. Card texts come from Forge.
+- Visible UI texts only via `apps/web/src/i18n/de.json` and `en.json` (guides for Forge's Commander decks: `i18n/preconGuides/`, loaded on demand). Card texts come from Forge.
 - Images we create are WebP.
 
 ## 5. Java for beginners
@@ -68,6 +68,19 @@ Only Forge knows the game rules; everything else would drift from it.
 ## 10. Licence and name
 - GPL-3.0 (embeds Forge).
 - No "Magic: The Gathering" branding, no Wizards of the Coast logos in name, texts or assets. The README carries the Fan Content Policy notice.
+
+## 11. Pull Requests
+- Every pull request gets at least one matching label when it is created: `gh pr create --label <label> …`.
+- The label follows the kind of change; mixed changes get several labels:
+  - `bug`: bug fix
+  - `enhancement`: new feature or improvement
+  - `documentation`: documentation changes only
+  - `refactor`: restructuring without behaviour change
+  - `test`: tests only, no change to the product (with a fix or feature in the same pull request: in addition to its label)
+  - `dependencies`: dependency updates
+  - `chore`: maintenance, build, CI, configuration
+- Use only labels that exist in the repository; check with `gh label list` first. If no label fits, ask the owner instead of inventing one.
+- If setting the labels fails (e.g. missing permissions), create the pull request anyway and tell the owner.
 
 ## Commands (quick reference for the owner)
 

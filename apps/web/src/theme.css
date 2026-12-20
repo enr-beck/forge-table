@@ -23,6 +23,27 @@
   --color-card-back: #5b3a24;
   --color-card-back-pattern: #7a5235;
   --color-card-back-emblem: #c9a227;
+  /* Card back designs (phase 045): frame, ground and pattern of each */
+  --color-back-wood-frame: #2b1a10;
+  --color-back-wood: #4a2e1c;
+  --color-back-wood-grain: #5d3b25;
+  --color-back-wood-cut: #2b1a10;
+  --color-back-stars-frame: #0d1430;
+  --color-back-stars: #16224a;
+  --color-back-stars-glow: #2a3d7a;
+  --color-back-stars-dot: #e9ecff;
+  --color-back-stars-ring: #9fb4ff;
+  --color-back-parchment-frame: #6b4a2a;
+  --color-back-parchment: #e9dcbc;
+  --color-back-parchment-shade: #d3c196;
+  --color-back-parchment-line: #8b2f23;
+  --color-back-parchment-gold: #b8891c;
+  --color-back-five-frame: #1b1a1f;
+  --color-back-five: #2c2a33;
+  --color-back-five-ring: #8e8a99;
+  --color-back-plain-frame: #23303a;
+  --color-back-plain: #34495a;
+  --color-back-plain-line: #5f7a8f;
   --color-card-image-bg: #0b0b0c;
 
   /* Badges on cards */
@@ -56,6 +77,9 @@
   --color-phase-main: #e0c04a;
   --color-phase-combat: #e8685f;
   --color-phase-end: #a996e0;
+
+  /* Ring around the life total */
+  --color-life-ring: #e0574f;
 
   /* Name badge of the player with priority */
   --color-priority: #7fd6c2;

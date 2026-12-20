@@ -5,12 +5,16 @@ import { useT } from "../../i18n/I18nContext.tsx";
 import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { ManaCost } from "../ManaCost.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
+import { PreconGuide } from "./PreconGuide.tsx";
 import { LegalFormats } from "./DeckFacts.tsx";
+import { FavouriteStar } from "./FavouriteStar.tsx";
+import { favouritesFirst, preconKey, useFavourites } from "../../decks/favourites.ts";
 
 /**
  * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
  * Forge finds the deck legal in and by colours (phase 035), pick one. Each row shows name, set and year, colours and formats; the picked row
- * also Forge's description and the action button. Everything shown comes from the gateway's list.
+ * also Forge's description, our guide for a Commander deck (phase 044) and the action button. Everything else shown
+ * comes from the gateway's list.
  */
 export function PreconBrowser({
   precons,
@@ -37,9 +41,15 @@ export function PreconBrowser({
   const [format, setFormat] = useState("");
   const [colors, setColors] = useState(NO_COLOR_FILTER);
   const [picked, setPicked] = useState<string | null>(null);
+  const favourites = useFavourites();
+  const { keys } = favourites;
   const matches = useMemo(
-    () => searchPrecons(precons ?? [], query, format).filter((p) => matchesColors(p.colors, colors)),
-    [precons, query, format, colors],
+    () =>
+      favouritesFirst(
+        searchPrecons(precons ?? [], query, format).filter((p) => matchesColors(p.colors, colors)),
+        (p) => keys.has(preconKey(p.id)),
+      ),
+    [precons, query, format, colors, keys],
   );
   const shown = matches.slice(0, SHOWN_PRECONS);
 
@@ -136,7 +146,9 @@ function PreconRow({
   ].filter((part) => part !== null);
   return (
     <li className={`decks__item precons__item ${picked ? "precons__item--picked" : ""}`}>
-      <button type="button" className="precons__select" aria-expanded={picked} onClick={onSelect}>
+      <div className="precons__row">
+        <FavouriteStar favourite={preconKey(precon.id)} name={precon.name} />
+        <button type="button" className="precons__select" aria-expanded={picked} onClick={onSelect}>
         <span className="precons__name">
           <strong>{precon.name}</strong>
           {precon.colors === "" ? (
@@ -146,11 +158,13 @@ function PreconRow({
           )}
         </span>
         <span className="muted small">{meta.join(" · ")}</span>
-      </button>
+        </button>
+      </div>
       <LegalFormats legal={precon.formats} target={null} />
       {picked && (
         <div className="precons__details">
           {precon.description !== null && <p className="precons__description">{precon.description}</p>}
+          <PreconGuide precon={precon} />
           <button type="button" className="button button--primary button--small" onClick={onPick}>
             {action}
           </button>

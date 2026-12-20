@@ -19,6 +19,7 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Problem:** `npx playwright test` fails with `Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1260/…`.
 - **Cause:** the repo pins a newer Playwright than the Chromium pre-installed in the cloud workspace (build 1243).
 - **Workaround:** a temporary config next to `playwright.config.ts` that sets `use.launchOptions.executablePath: "/opt/pw-browsers/chromium"` (`import base from "./playwright.config.ts"; export default { ...base, use: { ...base.use, launchOptions: { executablePath: "/opt/pw-browsers/chromium" } } };`), run with `-c`, delete afterwards. Do not run `playwright install`.
+- **Scenes of `browser-check`** (2026-12-20): export `FT_CHROMIUM=/opt/pw-browsers/chromium` before `browser-check.sh`; `e2e/scene.config.ts` then launches that browser. No temporary config needed.
 
 ## 2026-12-20 · Whole gateway suite takes ~10 minutes in the cloud workspace
 - **Problem:** `check.sh full` took 11.5 min from a cold start (Java tests alone 587 s), too slow for the Stop hook that runs `scripts/check.sh` at every turn end.

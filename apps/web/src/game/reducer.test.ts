@@ -101,7 +101,7 @@ describe("reducer: server messages", () => {
 
   it("prompt and buttons are stored as sent", () => {
     const s = server(server(initialState, fixture("prompt")), fixture("buttons"));
-    expect(s.prompt).toEqual({ text: "Play a spell or pass priority.", cardId: null, priority: true });
+    expect(s.prompt).toEqual({ text: "Play a spell or pass priority.", cardId: null, priority: true, shownCard: null });
     expect(s.buttons).toEqual({
       okLabel: "OK",
       cancelLabel: "End Turn",
@@ -269,8 +269,8 @@ describe("reducer: rooms", () => {
         code: "K7QX2M",
         phase: "playing",
         seats: [
-          { seat: 0, kind: "human", name: "Alex", ready: true, connected: connected0, deckOk: true },
-          { seat: 1, kind: "human", name: "Sam", ready: true, connected: true, deckOk: true },
+          { seat: 0, kind: "human", name: "Alex", ready: true, connected: connected0, deckOk: true, cardBack: null },
+          { seat: 1, kind: "human", name: "Sam", ready: true, connected: true, deckOk: true, cardBack: null },
         ],
       });
     expect(disconnectedOpponents(playing(false)).map((s) => s.name)).toEqual(["Alex"]);

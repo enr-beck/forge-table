@@ -35,6 +35,8 @@ export interface PromptState {
   readonly cardId: number | null;
   /** Forge's plain priority prompt; its text only repeats what the table shows. */
   readonly priority: boolean;
+  /** The card Forge shows with the prompt when it is not on the table (a card an explore revealed). */
+  readonly shownCard: CardState | null;
 }
 
 export interface ButtonsState {
@@ -404,7 +406,15 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       // A running game after a game over: the next game of the match has started.
       return { ...state, game: message.state, gameOver: message.state.gameOver ? state.gameOver : null };
     case "prompt":
-      return { ...state, prompt: { text: message.text, cardId: message.cardId, priority: message.priority } };
+      return {
+        ...state,
+        prompt: {
+          text: message.text,
+          cardId: message.cardId,
+          priority: message.priority,
+          shownCard: message.shownCard,
+        },
+      };
     case "buttons":
       return {
         ...state,

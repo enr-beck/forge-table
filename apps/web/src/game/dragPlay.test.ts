@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockActions, blockerCandidates, resolvePendingTarget, type PendingTarget } from "./dragPlay.ts";
+import { blockActions, blockerCandidates, grabPoint, resolvePendingTarget, type PendingTarget } from "./dragPlay.ts";
 import type { SelectionState } from "./reducer.ts";
 import { blockState } from "../test/fixtures.ts";
 
@@ -52,7 +52,9 @@ describe("declaring blockers by drag & drop", () => {
   const asking = sel({ chosen: [{ kind: "card", id: 203 }], actionableIds: [120] });
 
   it("offers the creatures Forge marks while it asks for blocks", () => {
-    expect([...blockerCandidates(blockState, asking, { text: "", cardId: null, priority: false })]).toEqual([120]);
+    expect([
+      ...blockerCandidates(blockState, asking, { text: "", cardId: null, priority: false, shownCard: null }),
+    ]).toEqual([120]);
   });
 
   it("offers none at priority, while targeting, in other phases and on your own turn", () => {
@@ -60,7 +62,7 @@ describe("declaring blockers by drag & drop", () => {
     none(blockState, null, null);
     none(blockState, sel({ actionableIds: [120] }), null);
     none(blockState, { ...asking, cardIds: [203] }, null);
-    none(blockState, asking, { text: "", cardId: 101, priority: false });
+    none(blockState, asking, { text: "", cardId: 101, priority: false, shownCard: null });
     none({ ...blockState, phase: "COMBAT_DAMAGE" }, asking, null);
     none({ ...blockState, activePlayerId: 1 }, asking, null);
   });
@@ -72,5 +74,14 @@ describe("declaring blockers by drag & drop", () => {
     ]);
     const blocked = { ...blockState, combat: { attackers: [{ attackerId: 203, defender: null, blockerIds: [120] }] } };
     expect(blockActions(blocked, 120, 203)).toEqual([]);
+  });
+});
+
+describe("grabPoint", () => {
+  it("gives the grabbed spot as a share of the card, kept inside it", () => {
+    const rect = { left: 100, top: 200, width: 80, height: 120 };
+    expect(grabPoint(rect, 120, 230)).toEqual({ x: 0.25, y: 0.25 });
+    expect(grabPoint(rect, 90, 400)).toEqual({ x: 0, y: 1 });
+    expect(grabPoint({ left: 0, top: 0, width: 0, height: 0 }, 5, 5)).toEqual({ x: 0.5, y: 0.5 });
   });
 });

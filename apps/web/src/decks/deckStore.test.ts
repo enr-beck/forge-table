@@ -20,6 +20,11 @@ describe("deck store", () => {
     expect(removeDeck(decks, a.id).map((d) => d.name)).toEqual(["Elves"]);
   });
 
+  it("keeps the notes, and loads decks saved without any", () => {
+    saveDecks([{ ...newDeck("Burn", "", null, 2000), notes: "Aim for the face." }, newDeck("Elves", "", null, 1000)]);
+    expect(loadDecks().map((d) => d.notes)).toEqual(["Aim for the face.", undefined]);
+  });
+
   it("survives broken storage", () => {
     localStorage.setItem(DECKS_KEY, "not json");
     expect(loadDecks()).toEqual([]);

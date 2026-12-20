@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 /**
  * One match for two seats, from lobby to game over.
@@ -38,6 +39,9 @@ import java.util.concurrent.TimeUnit;
  * us (starting the match, conceding) run outside the lock or on a seat's action thread.
  */
 final class Room {
+
+    /** Shape of a card back id (phase 045): short, safe to put into a CSS class name. */
+    static final Pattern CARD_BACK = Pattern.compile("[a-z0-9-]{1,32}");
 
     enum Phase {
         LOBBY("lobby"),
@@ -183,6 +187,19 @@ final class Room {
         seat.ready = false; // a changed deck has to be confirmed again
         broadcastRoom();
         return new ServerMessage.DeckResult(true, count, null);
+    }
+
+    /**
+     * The card back a player chose (phase 045); allowed in the lobby and during the game. Only the shape of the id is
+     * checked: the client knows the designs and draws an unknown one as its default back.
+     */
+    synchronized void setCardBack(Seat seat, String cardBack) {
+        if (cardBack == null || !CARD_BACK.matcher(cardBack).matches()) {
+            throw new RoomException("bad_card_back", "A card back is 1 to 32 lower-case letters, digits or dashes.");
+        }
+        touch();
+        seat.cardBack = cardBack;
+        broadcastRoom();
     }
 
     /** Returns true if this made every seat ready: the caller then starts the game (outside the lock). */
@@ -459,6 +476,7 @@ final class Room {
         if (phase == Phase.LOBBY) {
             seat.name = null;
             seat.deck = null;
+            seat.cardBack = null;
             seat.ready = false;
         } else if (phase == Phase.PLAYING) {
             quitMatch(seat);

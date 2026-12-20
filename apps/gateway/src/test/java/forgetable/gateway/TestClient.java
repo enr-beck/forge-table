@@ -168,6 +168,21 @@ final class TestClient implements WebSocket.Listener {
         }
     }
 
+    /**
+     * Answers the held prompt with this message and switches autoPlay on again, until the next prompt matching
+     * {@code nextHold}. For an active bot (playCards): it must not also decide from the display of the prompt just
+     * answered, because that second click can reach Forge's next prompt (AiTipsTest, in full runs only, by
+     * timing). If Forge ignores the answer, the bot decides by itself after a while (nudgeIfIgnored).
+     */
+    synchronized void answerHeld(String json, Predicate<String> nextHold) {
+        decisionDue = false;
+        awaitingResponse = true;
+        lastActionNanos = System.nanoTime();
+        holdAtPrompt = nextHold;
+        autoPlay = true;
+        send(json);
+    }
+
     // ------------------------------------------------------------------ waiting
 
     /** Waits until a message of this type matching the condition has been received (any time so far). */
@@ -273,6 +288,9 @@ final class TestClient implements WebSocket.Listener {
             return;
         }
         synchronized (this) {
+            if (!autoPlay || !decisionDue) {
+                return; // a message came in between and held the bot
+            }
             decisionDue = false;
             lastActionNanos = System.nanoTime();
             Integer target = opponentTarget();

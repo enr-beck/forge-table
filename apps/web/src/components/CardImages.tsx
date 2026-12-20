@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CardState, KeywordState } from "@forge-table/protocol";
+import { abilityWords, type AbilityWord } from "../game/abilityWords.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { TextCardFace } from "./Card.tsx";
 import { ManaText } from "./ManaCost.tsx";
@@ -137,18 +138,27 @@ function CardPreview({ target, side, enabled }: { target: PreviewTarget; side: "
           />
         )}
       </div>
-      <KeywordList keywords={target.card?.keywords ?? []} side={side} />
+      <KeywordList keywords={target.card?.keywords ?? []} words={abilityWords(target.card?.text ?? null)} side={side} />
     </>
   );
 }
 
 /**
  * The card's keywords beside the preview, on the side towards the middle of the screen (phase 025).
- * Title and explanation are Forge's (English); only the heading is translated.
+ * Title and explanation are Forge's (English); only the heading is translated. After them the ability words of
+ * the card's text (phase 046), explained from the language files.
  */
-function KeywordList({ keywords, side }: { keywords: readonly KeywordState[]; side: "left" | "right" }) {
+function KeywordList({
+  keywords,
+  words,
+  side,
+}: {
+  keywords: readonly KeywordState[];
+  words: readonly AbilityWord[];
+  side: "left" | "right";
+}) {
   const t = useT();
-  if (keywords.length === 0) return null;
+  if (keywords.length === 0 && words.length === 0) return null;
   return (
     <section className={`card-preview-keywords card-preview-keywords--${side}`} aria-label={t("preview.keywords")}>
       <h2 className="card-preview-keywords__heading">{t("preview.keywords")}</h2>
@@ -163,6 +173,14 @@ function KeywordList({ keywords, side }: { keywords: readonly KeywordState[]; si
                 <ManaText text={k.reminder} />
               </dd>
             )}
+          </div>
+        ))}
+        {words.map((w) => (
+          <div key={w.id} className="card-preview-keywords__entry">
+            <dt className="card-preview-keywords__title">
+              {w.title} <span className="card-preview-keywords__kind">{t("preview.abilityWord")}</span>
+            </dt>
+            <dd className="card-preview-keywords__reminder">{t(`abilityWord.${w.id}`)}</dd>
           </div>
         ))}
       </dl>

@@ -74,6 +74,8 @@ export interface CardState {
   readonly counters: Readonly<Record<string, number>>;
   /** Current keywords of the shown face, including granted ones (phase 025); empty when hidden. */
   readonly keywords: readonly KeywordState[];
+  /** An emblem in the command zone (phase 046); false when hidden. The client shows emblems on the battlefield. */
+  readonly emblem: boolean;
 }
 
 /** A keyword ability as Forge names and explains it (phase 025). Forge's English texts, not translated. */
@@ -233,6 +235,12 @@ export interface OrderRequest {
   readonly items: readonly ChoiceOption[];
   /** The cards of items that are not in the state but shown to this player for this choice, as in `choose`. */
   readonly shownCards: readonly CardState[];
+  /**
+   * The order in which this player's abilities that triggered at the same time go on the stack (Forge's
+   * orderSimultaneousSa, phase 046). With the setting "Order simultaneous triggers" off, the client answers it
+   * by itself with Forge's order as given.
+   */
+  readonly simultaneousAbilities: boolean;
 }
 
 /**
@@ -316,6 +324,11 @@ export interface SeatState {
   readonly connected: boolean;
   /** true once a deck was accepted for this seat. */
   readonly deckOk: boolean;
+  /**
+   * The design of this player's card backs (phase 045), shown on their hidden cards to everyone like sleeves; null =
+   * none chosen (always for the AI). The client draws an id it does not know as its default back.
+   */
+  readonly cardBack: string | null;
 }
 
 // ---------------------------------------------------------------- server -> client
@@ -329,6 +342,11 @@ export type ServerMessage =
       readonly cardId: number | null;
       /** Forge's plain priority prompt: the text only repeats priority, turn, phase and stack from the state. */
       readonly priority: boolean;
+      /**
+       * The card of `cardId` when it is not in the state but Forge shows it to you with this prompt (phase 046),
+       * e.g. the card an explore revealed ("Put Opt in your graveyard?"); otherwise null.
+       */
+      readonly shownCard: CardState | null;
     }
   | {
       readonly type: "buttons";
@@ -885,6 +903,11 @@ export type ClientMessage =
   | { readonly type: "setDeck"; readonly deck: string }
   /** The game starts when every seat is ready. Only in the lobby. */
   | { readonly type: "setReady"; readonly ready: boolean }
+  /**
+   * The design of the own card backs (phase 045), in the lobby and during the game; answered with room. 1-32
+   * characters a-z, 0-9 and "-" (otherwise error bad_card_back).
+   */
+  | { readonly type: "setCardBack"; readonly cardBack: string }
   /** Gives up the seat (concedes a running game). */
   | { readonly type: "leaveRoom" }
   | { readonly type: "action"; readonly action: ClientAction }
@@ -972,6 +995,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "resume",
   "setDeck",
   "setReady",
+  "setCardBack",
   "leaveRoom",
   "action",
   "reply",

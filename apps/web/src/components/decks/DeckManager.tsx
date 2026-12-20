@@ -13,8 +13,11 @@ import { usePrecons } from "./usePrecons.ts";
 import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
 import { SampleDeckBrowser } from "./SampleDeckBrowser.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
+import { DeckNotes } from "./DeckNotes.tsx";
 import { DeckCardsDialog } from "./DeckCardsDialog.tsx";
 import { useDeckViewer } from "./useDeckViewer.ts";
+import { FavouriteStar } from "./FavouriteStar.tsx";
+import { favouritesFirst, savedKey, useFavourites } from "../../decks/favourites.ts";
 
 /**
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
@@ -52,6 +55,7 @@ export function DeckManager({
   const [preconMissing, setPreconMissing] = useState(false);
   const { needList, fetchText } = usePrecons(editor, connected, onSend);
   const viewer = useDeckViewer(fetchText);
+  const favourites = useFavourites();
 
   // The caller's onSend may be a new function on every render; asking must not restart then.
   const send = useRef(onSend);
@@ -84,7 +88,7 @@ export function DeckManager({
 
   // Without a connection there is no filter; a deck not answered yet is hidden while filtering.
   const filtering = connected && (filter !== "" || colorFilter.colors !== "");
-  const shown = filtering
+  const filtered = filtering
     ? decks.filter((d) => {
         const facts = factsOf(d);
         return (
@@ -94,6 +98,7 @@ export function DeckManager({
         );
       })
     : decks;
+  const shown = favouritesFirst(filtered, (d) => favourites.has(savedKey(d.id)));
 
   const create = (deck: SavedDeck) => {
     onDecks((all) => [deck, ...all]);
@@ -235,6 +240,7 @@ export function DeckManager({
               <li key={d.id} className="decks__item">
                 <div className="decks__item-info">
                   <span className="precons__name">
+                    <FavouriteStar favourite={savedKey(d.id)} name={d.name || t("decks.unnamed")} />
                     <strong>{d.name || t("decks.unnamed")}</strong>
                     {facts !== undefined && <DeckColors colors={facts.colors} />}
                   </span>
@@ -248,6 +254,7 @@ export function DeckManager({
                       <WhyNotLegal facts={facts} target={d.format} />
                     </>
                   )}
+                  <DeckNotes deck={d} />
                 </div>
                 <div className="decks__item-actions">
                   <button type="button" className="button button--small" onClick={() => setEditing(d.id)}>
@@ -263,7 +270,12 @@ export function DeckManager({
                   <button
                     type="button"
                     className="button button--small"
-                    onClick={() => create(newDeck(t("decks.copyName", { name: d.name }), d.text, d.format))}
+                    onClick={() =>
+                      create({
+                        ...newDeck(t("decks.copyName", { name: d.name }), d.text, d.format),
+                        ...(d.notes !== undefined && { notes: d.notes }),
+                      })
+                    }
                   >
                     {t("decks.duplicate")}
                   </button>
@@ -281,6 +293,7 @@ export function DeckManager({
                         className="button button--small button--danger"
                         onClick={() => {
                           onDecks((all) => all.filter((x) => x.id !== d.id));
+                          favourites.remove(savedKey(d.id));
                           setConfirmDelete(null);
                         }}
                       >

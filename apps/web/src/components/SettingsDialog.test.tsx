@@ -60,10 +60,12 @@ describe("settings popup", () => {
     expect(box(/Auto mana usage/).checked).toBe(true);
     expect(box(/can't respond/).checked).toBe(true);
     expect(box(/End my main phase/).checked).toBe(true);
+    expect(box(/Order simultaneous triggers/).checked).toBe(true);
     fireEvent.click(box(/End my main phase/));
     fireEvent.click(box(/Auto mana usage/));
+    fireEvent.click(box(/Order simultaneous triggers/));
     expect(localStorage.getItem(AUTO_KEYS.autoEndMain)).toBe("off");
-    expect(loadAutoSettings()).toEqual({ autoPay: false, autoPass: true, autoEndMain: false });
+    expect(loadAutoSettings()).toEqual({ autoPay: false, autoPass: true, autoEndMain: false, orderTriggers: false });
   });
 
   it("changes the language at once", () => {

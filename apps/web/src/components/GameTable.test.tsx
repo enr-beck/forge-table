@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, createEvent, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
 import { blockState, fixture, fixtureState, serverMessages } from "../test/fixtures.ts";
@@ -17,7 +17,7 @@ function setup(game: Partial<typeof fixtureState> = {}) {
   const view = renderIn(
     <GameTable
       game={{ ...fixtureState, ...game }}
-      prompt={{ text: "Play a spell", cardId: 203, priority: false }}
+      prompt={{ text: "Play a spell", cardId: 203, priority: false, shownCard: null }}
       buttons={null}
       onAction={onAction}
     />,
@@ -35,6 +35,15 @@ describe("GameTable from the state fixture", () => {
     expect(hidden?.getAttribute("aria-label")).toBe("Hidden card");
     // the hidden hand card is not clickable (rendered as a div, not a button)
     expect(hidden?.tagName).toBe("DIV");
+  });
+
+  it("shows an emblem with your permanents, not in the command zone pile (phase 046)", () => {
+    const { view } = setup();
+    const yours = view.container.querySelector(".player-area--you")!;
+    const emblem = yours.querySelector('.battlefield [data-card-id="140"]');
+    expect(emblem).not.toBeNull();
+    expect(emblem?.textContent).toContain("Whenever you gain life, target opponent loses that much life.");
+    expect(within(yours as HTMLElement).queryByRole("button", { name: /^Command zone/ })).toBeNull();
   });
 
   it("shows players, turn, stack and card details", () => {
@@ -250,7 +259,7 @@ describe("GameTable drag & drop", () => {
     expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
   });
 
-  it("a copy of the dragged card follows the pointer until the drag ends", () => {
+  it("the dragged card leaves its place and follows the pointer where it was grabbed until the drag ends", async () => {
     const { view, bolt, battlefield } = setupDrag(playable);
     const ghost = () => view.container.querySelector<HTMLElement>(".drag-ghost");
     const dt = dataTransfer();
@@ -264,11 +273,18 @@ describe("GameTable drag & drop", () => {
     };
     moveTo(100, 50);
     expect(ghost()?.textContent).toContain("Lightning Bolt");
-    expect([ghost()?.style.left, ghost()?.style.top]).toEqual(["116px", "66px"]);
+    // jsdom draws the card without a size: grabbed in the middle.
+    expect([ghost()?.style.left, ghost()?.style.top, ghost()?.style.transform]).toEqual([
+      "100px",
+      "50px",
+      "translate(-50%, -50%)",
+    ]);
     moveTo(200, 80);
-    expect([ghost()?.style.left, ghost()?.style.top]).toEqual(["216px", "96px"]);
+    expect([ghost()?.style.left, ghost()?.style.top]).toEqual(["200px", "80px"]);
+    await waitFor(() => expect(bolt.classList.contains("card--lifted")).toBe(true));
     fireEvent.dragEnd(bolt);
     expect(ghost()).toBeNull();
+    expect(bolt.classList.contains("card--lifted")).toBe(false);
   });
 
   it("a drag that ends elsewhere sends nothing", () => {
@@ -360,7 +376,7 @@ describe("GameTable with cards to choose that are not on the table", () => {
   const table = (sel: SelectionState, onAction: (a: ClientAction) => void) => (
     <GameTable
       game={fixtureState}
-      prompt={{ text: "Choose", cardId: 203, priority: false }}
+      prompt={{ text: "Choose", cardId: 203, priority: false, shownCard: null }}
       buttons={null}
       selection={sel}
       onAction={onAction}
@@ -547,7 +563,12 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     renderIn(
       <GameTable
         game={fixtureState}
-        prompt={{ text: "AI is going first.\nDo you want to keep your hand?", cardId: null, priority: false }}
+        prompt={{
+          text: "AI is going first.\nDo you want to keep your hand?",
+          cardId: null,
+          priority: false,
+          shownCard: null,
+        }}
         buttons={{ ...question, mulligan: mulligan ? "keep" : null }}
         onAction={onAction}
       />,
@@ -590,7 +611,12 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     const { container } = renderIn(
       <GameTable
         game={fixtureState}
-        prompt={{ text: "Return 1 card(s) to the bottom of your library", cardId: null, priority: false }}
+        prompt={{
+          text: "Return 1 card(s) to the bottom of your library",
+          cardId: null,
+          priority: false,
+          shownCard: null,
+        }}
         buttons={{ ...question, okLabel: "OK", cancelLabel: "Auto", question: false, mulligan: "bottom" }}
         selection={{
           cardIds: [],

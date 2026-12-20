@@ -19,5 +19,7 @@ export default defineConfig({
     baseURL: process.env.FT_SCENE_URL,
     locale: "en-US",
     viewport: { width: 1280, height: 800 },
+    // Claude cloud workspace: its pre-installed Chromium is older than the pinned Playwright (planning/learnings).
+    ...(process.env.FT_CHROMIUM ? { launchOptions: { executablePath: process.env.FT_CHROMIUM } } : {}),
   },
 });
