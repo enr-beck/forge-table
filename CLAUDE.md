@@ -88,7 +88,9 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - GPL-3.0 (embeds Forge).
 - No "Magic: The Gathering" branding, no Wizards of the Coast logos in name, texts or assets. The README carries the Fan Content Policy notice.
 
-## Commands (quick reference)
+## Commands (quick reference for the owner)
+
+Claude runs tests, typecheck, lint, formatting and fixtures with the skill `check` and the smoke test with `browser-check`, not with the raw commands below: raw Maven builds in place and would disturb a running gateway. The other commands are for both.
 
 ```bash
 # Once, and after every submodule update: install Forge modules into the local Maven repo (~/.m2)
