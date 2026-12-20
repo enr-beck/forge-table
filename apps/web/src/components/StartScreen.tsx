@@ -17,9 +17,12 @@ const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
 const AI_LEVEL_KEY = "forge-table.aiLevel";
 const MODE_KEY = "forge-table.mode";
-const MODES: readonly GameMode[] = ["constructed", "commander"];
-/** Forge's Commander rules, as the gateway names them in the format lists (DeckFormats.COMMANDER). */
-const COMMANDER_FORMAT = "Commander";
+const MODES: readonly GameMode[] = ["constructed", "commander", "brawl"];
+/**
+ * Forge's Commander and Brawl rules, as the gateway names them in the format lists (DeckFormats.COMMANDER, BRAWL):
+ * the format a deck of that mode must be legal in.
+ */
+const MODE_FORMAT: Record<Exclude<GameMode, "constructed">, string> = { commander: "Commander", brawl: "Brawl" };
 
 /** The game mode used last time in this browser (phase 039). */
 function storedMode(): GameMode {
@@ -43,8 +46,8 @@ export function storedDeck(): string {
 /**
  * Picks one of the player's saved decks (phase 016) or a sample deck from `decks/`: choosing one
  * replaces the deck text, which stays editable. Shows the matching deck while the text is unchanged,
- * otherwise the neutral first entry. Only decks of the game mode (phase 039): Commander decks (with a Commander
- * section) for Commander, the others and the sample decks for Constructed.
+ * otherwise the neutral first entry. Only decks of the game mode (phase 039): decks with a Commander section for
+ * Commander and Brawl (phase 040), the others and the sample decks for Constructed.
  */
 function DeckSelect({
   deck,
@@ -58,9 +61,9 @@ function DeckSelect({
   onPick: (text: string) => void;
 }) {
   const t = useT();
-  const commander = mode === "commander";
-  const mine = saved.filter((d) => isCommanderDeck(d.text) === commander);
-  const samples = commander ? [] : sampleDecks;
+  const withCommander = mode !== "constructed";
+  const mine = saved.filter((d) => isCommanderDeck(d.text) === withCommander);
+  const samples = withCommander ? [] : sampleDecks;
   const options = [
     ...mine.map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"), text: d.text })),
     ...samples.map((d) => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
@@ -155,7 +158,8 @@ export function StartScreen({
   };
   const [deck, setDeck] = useState(storedDeck);
   const [mode, setMode] = useState(storedMode);
-  const commander = mode === "commander";
+  /** Commander or Brawl: decks with a commander, the format Forge checks them against. */
+  const modeFormat = mode === "constructed" ? null : MODE_FORMAT[mode];
   const [aiDeckSource, setAiDeckSource] = useState<AiDeckSource>("default");
   const [aiDeck, setAiDeck] = useState("");
   const [aiLevel, setAiLevel] = useState(storedAiLevel);
@@ -178,7 +182,7 @@ export function StartScreen({
 
   /** The random deck is drawn per game and not shown: the AI's deck stays a surprise. */
   const chosenAiDeck = (): string | null => {
-    if (aiDeckSource === "random") return commander ? null : (randomSampleDeck()?.text ?? null);
+    if (aiDeckSource === "random") return modeFormat !== null ? null : (randomSampleDeck()?.text ?? null);
     return aiDeckSource === "own" || aiDeckSource === "precon" ? aiDeck : null;
   };
 
@@ -217,10 +221,18 @@ export function StartScreen({
     });
   };
 
-  /** Forge's decks for this mode (phase 039): only Commander decks in Commander, none of them in Constructed. */
-  const modePrecons = editor.precons === null ? null : editor.precons.filter((p) => p.commander === commander);
-  /** In Commander the random deck is one Forge finds legal there; no other format to choose. */
-  const randomFormat = commander ? COMMANDER_FORMAT : aiPreconFormat;
+  /**
+   * Forge's decks for this mode (phase 039): those with a commander in Commander, the others in Constructed; in Brawl
+   * (phase 040) those Forge finds legal there (none in Forge 2.0.16).
+   */
+  const modePrecons =
+    editor.precons === null
+      ? null
+      : editor.precons.filter((p) =>
+          mode === "brawl" ? p.formats.includes("Brawl") : p.commander === (mode === "commander"),
+        );
+  /** In Commander and Brawl the random deck is one Forge finds legal there; no other format to choose. */
+  const randomFormat = modeFormat ?? aiPreconFormat;
   const randomPool =
     modePrecons === null
       ? null
@@ -267,15 +279,15 @@ export function StartScreen({
                     checked={mode === m}
                     onChange={() => {
                       setMode(m);
-                      // No sample deck is a Commander deck: the gateway picks one of Forge's commander decks instead.
-                      if (m === "commander" && aiDeckSource === "random") setAiDeckSource("default");
+                      // No sample deck has a commander: the gateway picks a Commander or Brawl deck instead.
+                      if (m !== "constructed" && aiDeckSource === "random") setAiDeckSource("default");
                     }}
                   />
                   <span>{t(`mode.${m}`)}</span>
                 </label>
               ))}
             </div>
-            <span className="muted small">{t(commander ? "mode.commanderHint" : "mode.constructedHint")}</span>
+            <span className="muted small">{t(`mode.${mode}Hint`)}</span>
           </div>
           <div className="field start__deck-text">
             <label className="field__label" htmlFor={`${id}-deck`}>
@@ -377,7 +389,7 @@ export function StartScreen({
                 }}
               >
                 <option value="default">{t("start.aiDeckSource.default")}</option>
-                {!commander && <option value="random">{t("start.aiDeckSource.random")}</option>}
+                {modeFormat === null && <option value="random">{t("start.aiDeckSource.random")}</option>}
                 <option value="own">{t("start.aiDeckSource.own")}</option>
                 <option value="precon">{t("start.aiDeckSource.precon")}</option>
                 <option value="randomPrecon">{t("start.aiDeckSource.randomPrecon")}</option>
@@ -402,7 +414,7 @@ export function StartScreen({
               </div>
             ) : aiDeckSource === "randomPrecon" ? (
               <>
-                {!commander && (
+                {modeFormat === null && (
                   <label className="field field--inline">
                     <span className="field__label">{t("start.aiPreconFormat")}</span>
                     <select
@@ -446,11 +458,13 @@ export function StartScreen({
             ) : (
               <p className="muted">
                 {t(
-                  commander
+                  mode === "commander"
                     ? "start.aiDeckDefaultCommander"
-                    : aiDeckSource === "random"
-                      ? "start.aiDeckRandom"
-                      : "start.aiDeckDefault",
+                    : mode === "brawl"
+                      ? "start.aiDeckDefaultBrawl"
+                      : aiDeckSource === "random"
+                        ? "start.aiDeckRandom"
+                        : "start.aiDeckDefault",
                 )}
               </p>
             )}
