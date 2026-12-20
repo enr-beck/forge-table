@@ -88,6 +88,24 @@ mvn -q compile exec:exec@sim -Dsim.seed=12345 -Dsim.log=target/sim-game.jsonl
 
 The same seed, decks and Forge version give the same game, entry for entry (checked by `AiVsAiDeterminismTest`), so two log files can be compared with `diff`. The log has one JSON object per line: first `"kind":"game"` (seed, deck names), then one `"kind":"log"` per entry of Forge's game log (`type` such as `TURN`, `LAND`, `STACK_ADD`, `COMBAT`, and Forge's English `message`), oldest first, last `"kind":"result"` (winner, turn, win condition, timeout). CI writes it for its AI-vs-AI game too (artifact `sim-game`). `AiVsAiGoldenTest` keeps such logs for a few seeds in `apps/gateway/src/test/resources/sim-golden/` and fails at the first line a game plays differently; after a Forge update or a deck change write them again with `mvn -q test -Dtest=AiVsAiGoldenTest -Dsim.golden.update=true` and look at the diff before committing. With a person at the table it does not hold, because people click at different moments; a bot that acts only when Forge waits for it does give the same game again (see *Fuzz test*).
 
+## AI tournament
+
+Forge's AI plays every deck of a folder against every other one. The result says which deck the AI plays best, not which deck is best.
+
+```bash
+cd forge-table/apps/gateway
+# all sample decks, 10 games per pairing (3250 games), 4 processes with up to 1.5 GB of memory each
+mvn -q compile exec:exec@tournament
+# a smaller one: own folder with deck lists (*.txt), 2 games per pairing
+mvn -q compile exec:exec@tournament -Dtour.decks=/path/to/decks -Dtour.games=2 -Dtour.out=target/tournament-small
+# only the games of one deck (they count for the whole tournament later)
+mvn -q compile exec:exec@tournament -Dtour.deck=izzet-control
+# the same with a stronger AI for this deck only (Forge's AI profiles: Default, Hard, Hardest, ...; -Dtour.ai sets it for all)
+mvn -q compile exec:exec@tournament -Dtour.deck=izzet-control -Dtour.deckAi=Hardest
+```
+
+The output folder (`-Dtour.out`, default `target/tournament`; `mvn clean` deletes it) gets `report.md` (ranking), `matrix.csv` (won:lost, row against column), `games-N.jsonl` (one line per game) and `worker-N.log`. Stopped with Ctrl+C, the same command plays on where it was; a higher `-Dtour.games` adds games, and after a deck change only that deck's games are played again. After a Forge update use a new folder. Games stopped after `FT_SIM_TIMEOUT_SECONDS` are listed as timeouts and do not count for the win rate. More processes (`-Dtour.jobs`) are faster, but the AI thinks within a time limit: on an overloaded machine it plays worse.
+
 ## Fuzz test
 
 `FuzzTest` lets a seeded random bot play games against Forge's AI through the gateway, with random sample decks on both sides and a random AI level. Whenever Forge waits for it, the bot picks one of the options the gateway offers (enabled buttons, cards and players the selection lists, request answers within the stated limits). A game fails if it stalls, gets a protocol error, makes Forge report a crash ("Report a Crash" in the output), runs out of time or ends without `gameOver`. Normal CI plays 3 games with a fixed seed; a nightly workflow (`.github/workflows/fuzz.yml`, also startable by hand under *Actions*) plays 100 with a new seed each night and uploads failed games as the artifact `fuzz-failures`.
