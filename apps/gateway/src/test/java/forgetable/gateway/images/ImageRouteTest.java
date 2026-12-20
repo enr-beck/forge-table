@@ -84,7 +84,10 @@ class ImageRouteTest {
         String promo = registry.idFor(PROMO);
         HttpResponse<byte[]> res = get("/img/" + promo + "?art=standard");
         assertEquals(200, res.statusCode());
-        assertTrue(res.headers().firstValue("Cache-Control").orElse("").contains("immutable"));
+        // Kept a day only: which printing is the standard one may change with a gateway or Forge update.
+        assertEquals(
+                "public, max-age=86400",
+                res.headers().firstValue("Cache-Control").orElse(""));
         assertEquals(List.of(KEY_URL), fake.urls, "the regular printing is fetched, not the promo");
 
         assertEquals(200, get("/img/" + promo).statusCode());

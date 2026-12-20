@@ -24,6 +24,7 @@ Out of scope: sorting by mana value, deck statistics (curve, colours per card), 
 
 ## Status log
 - 2026-12-20: Phase created and implemented. `check.sh protocol`, `java DeckEditorTest`, web tests of `components/decks` green; browser check shows the dialog for the izzet sample deck and *Abzan Siege* (text cards, no Scryfall in the cloud workspace).
+- 2026-12-20: Owner: with *Standard card art* on, the dialog still showed special versions. Cause in `StandardArt.keyFor` (also at the table): it looked only at the first art of the newest core/expansion/reprint set (`getCardFromEditionsReleasedBefore`, art index 0); when that was a special version, it kept the original art. Now the newest regular printing among all of the card's printings. `?art=standard` answers are cached a day instead of a year, and the client adds `rev=2` to skip the year-long cache. Left as it is: Forge marks Universes Beyond sets as `Expansion`, so their printings count as regular (no marker in Forge's edition files).
 
 ## Open items
 - Look at the dialog with real card images on the owner's machine.

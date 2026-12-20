@@ -45,7 +45,7 @@ describe("card image URL", () => {
   });
 
   it("asks the gateway for a regular printing with the standard art setting", () => {
-    expect(cardImageUrl(bolt, true)).toBe(`${cardImageUrl(bolt) ?? ""}?art=standard`);
+    expect(cardImageUrl(bolt, true)).toBe(`${cardImageUrl(bolt) ?? ""}?art=standard&rev=2`);
     expect(cardImageUrl(hidden, true)).toBeNull();
   });
 
