@@ -97,6 +97,9 @@ bots against each other; draft/sealed and best-of-three.
   tapped; Forge ignores that, the gateway repeats the same state, and the bot took it for an answer. The same state
   sent again no longer counts. All 6 games now end with gameOver on the owner's machine (same seeds); with the old bot
   two of them, tried as a check, failed there in the same turn as on GitHub. `FuzzRepeatTest` green.
+- 2026-12-20: Manual run on main 6f2ed3a (run 50616199670, after the bot fixes): 99 of 100 games green. The one
+  timeout (azorius-control vs izzet-control, AI hardest, game seed 139398013, bot seed 474013980) is the known Forge
+  2.0.16 bug with the card *Flashback* in the AI's simulation (see phase 042), not ours. Phase done (owner agreed).
 
 ## Open items
 - Two random bots now: `RandomBot`/`BotRunMain` (phase 032, by hand) and `FuzzBot`/`FuzzTest` (CI, nightly). To
@@ -105,3 +108,4 @@ bots against each other; draft/sealed and best-of-three.
 - `Distribute` for `assignGenericAmount` does not say that Forge may want at least 1 per target (`least` in
   `RequestMapper.distribute`); the bot gives at least 1 each when it can. Backlog B.
 - Nightly job: 100 games took 62 min on GitHub (2026-12-20, incl. 3 timeouts of 4 min each); adjust the count if wanted.
+- Games with the card *Flashback* in the AI's deck (izzet-control) may time out until the Forge update (phase 042).
