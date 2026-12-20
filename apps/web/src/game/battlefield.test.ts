@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardState } from "@forge-table/protocol";
-import { battlefieldLines, battlefieldRows, CARD_RATIO, fitCardWidth, type Slot } from "./battlefield.ts";
+import { battlefieldLines, battlefieldRows, CARD_RATIO, fitCardWidth, MAX_CARD, type Slot } from "./battlefield.ts";
 import { fixtureState } from "../test/fixtures.ts";
 
 const bears: CardState = { ...fixtureState.players[1]!.battlefield[0]!, tapped: false };
@@ -95,6 +95,39 @@ describe("battlefieldLines", () => {
     expect(kinds(lines)).toEqual(["front", "back"]);
     expect(lines[1]!.groups.map((g) => g.length)).toEqual([5, 3]);
     expect(lines.reduce((sum, l) => sum + l.height, 0)).toBeLessThanOrEqual(space.height + 0.01);
+  });
+
+  it("few cards lie in a single line and are clearly larger", () => {
+    const board = [...someCreatures.slice(0, 2), ...named(2, 100, "Land"), ...named(1, 200, "Artifact")];
+    const lines = battlefieldLines(battlefieldRows(board, NO_ROLES), space);
+    expect(kinds(lines)).toEqual(["single"]);
+    expect(lines[0]!.groups.map(ids)).toEqual([[100, 101], [0, 1], [200]]);
+    // Two lines would leave each card at most half the height.
+    expect(lines[0]!.maxCard).toBeGreaterThan((1.2 * space.height) / 2 / CARD_RATIO);
+  });
+
+  it("a single line stays one, with the same largest card, while cards are tapped or attack", () => {
+    const board = (tapped: number) =>
+      [creature(1), creature(2), permanent(3, "Land"), permanent(4, "Land"), permanent(5, "Artifact")].map((c, i) => ({
+        ...c,
+        tapped: i < tapped,
+      }));
+    const plan = (tapped: number, roles: Parameters<typeof battlefieldRows>[1] = NO_ROLES) =>
+      battlefieldLines(battlefieldRows(board(tapped), roles), space).map((l) => [l.kind, l.maxCard]);
+    const before = plan(0);
+    expect(before.map(([kind]) => kind)).toEqual(["single"]);
+    for (let tapped = 1; tapped <= 5; tapped++) expect(plan(tapped)).toEqual(before);
+    expect(plan(1, new Map([[1, "attacking"]]))).toEqual(before);
+  });
+
+  it("a first card does not fill a large table", () => {
+    const lines = battlefieldLines(battlefieldRows(named(1, 100, "Land"), NO_ROLES), { ...space, height: 900 });
+    expect(lines.map((l) => l.maxCard)).toEqual([MAX_CARD]);
+  });
+
+  it("a battlefield without creatures keeps no empty line for them", () => {
+    const lines = battlefieldLines(battlefieldRows(named(12, 100, "Land"), NO_ROLES), space);
+    expect(lines.every((l) => l.groups.flat().length > 0)).toBe(true);
   });
 
   it("many lands and permanents get a line each, lands outermost", () => {

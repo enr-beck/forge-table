@@ -11,6 +11,7 @@ triggers, and life totals that are easy to miss.
 - **Explore questions:** the question comes with the revealed card.
 - **Setting *Order simultaneous triggers myself*.**
 - **Life totals:** larger.
+- **Larger cards on a battlefield with few cards** (added later the same day): readable without enlarging them.
 
 Out of scope: a different tap angle (see open items).
 
@@ -21,6 +22,7 @@ Out of scope: a different tap angle (see open items).
 - **Explore questions:** in the gateway and in the browser the questions came one after another, each after its reveal (scenario `explore-emblem`, browser scene). What could not be told apart: the question in the middle of the table named the card only in its text, the card itself was only in the reveal dialog before. `prompt.shownCard` now carries a card Forge shows with a prompt when it is not in the state (same visibility as `shownCards`), and the question box shows it.
 - **Trigger order:** the gateway marks Forge's `orderSimultaneousSa` question (`order` with the remember checkbox and only abilities as items) as `simultaneousAbilities`. With the setting off, the client answers it with Forge's order as given, like the other automatic answers (auto mana usage). Gateway unchanged otherwise.
 - **Tapped attacker:** not reproduced. In the gateway scenarios (own and AI attackers) and in the browser the attacker is `tapped` right after attackers are declared and shows turned by 15° with a *Tapped* badge. Left as is; asked the owner for the card and situation.
+- **Single row for few cards:** two rows limit a card to half the height of a player's half, even if one row is empty. `battlefieldLines` now puts lands, creatures and other permanents side by side in one row as long as the cards are at least 10 % larger that way, and leaves out empty rows. The number of rows is decided for the widest the cards get (all tapped, every creature alone), so tapping and combat never change it; a card is at most 240 px wide (`MAX_CARD`).
 - **Protocol:** version 38 (37 is phase 045, merged first): `emblem` per card, `simultaneousAbilities` in `order`, `shownCard` in `prompt`.
 
 ## Work packages
@@ -34,6 +36,8 @@ Out of scope: a different tap angle (see open items).
 ## Status log
 - 2026-12-20: Phase created and implemented (first as 045, renumbered to 046 because PR 37 had claimed 045 and protocol 37). Full check green (406 web and protocol, 239 Java tests); landfall preview, emblem, explore questions with the card, attack and life totals looked at in the browser (scene from a game state). Screenshots: outdated (life totals), see open items.
 - 2026-12-20: Merged to main (PR 39). README screenshots `combat`, `stack-and-preview` and `text-cards` renewed on the owner's machine with the same decks and styles; `draft` and `deck-builder` are current.
+- 2026-12-20: Single row for few cards implemented; looked at in the browser at 1440 × 900 with 3 boards (cards 173 px wide early in the game, before about 75–100 px).
 
 ## Open items
+- README screenshots `combat`, `stack-and-preview` and `text-cards` show the old two rows with few cards: renew once the owner has approved the single row.
 - Tapped attacker that looked untapped: waiting for the owner's card and situation. If 15° is too subtle, a larger `TAP_ANGLE` (`game/battlefield.ts` and `.card--tapped`) is a one-line change each.
