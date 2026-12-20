@@ -2,6 +2,7 @@ package forgetable.gateway.deck;
 
 import forge.deck.CardPool;
 import forge.deck.Deck;
+import forge.deck.DeckFormat;
 import forge.deck.DeckSection;
 import forge.game.GameFormat;
 import forge.game.GameType;
@@ -82,13 +83,27 @@ public final class GameModes {
         if (!isCommanderType(type)) {
             return hasCommander(deck)
                     ? "A deck with a commander is played only in Commander, Brawl, Oathbreaker or Tiny Leaders."
-                    : null;
+                    : constructedSizeProblem(deck, type);
         }
         if (!hasCommander(deck)) {
             return "A " + DeckFormats.nameOf(type) + " room needs a deck with a Commander section.";
         }
         String problem = commanderFormatProblem(deck, type);
         return problem == null ? null : "The deck " + problem;
+    }
+
+    /**
+     * Too few cards for a Constructed room (phase 047): the minimum of Forge's Constructed deck format (60). Only the
+     * size: Forge's full check would also refuse more than four copies, which the gateway's test decks and casual
+     * decks ("30 Mountain, 30 Raging Goblin") use on purpose. Other game types (sealed, draft) are not checked here.
+     */
+    static String constructedSizeProblem(Deck deck, GameType type) {
+        if (type != GameType.Constructed) {
+            return null;
+        }
+        int min = DeckFormat.Constructed.getMainRange().getMinimum();
+        int size = deck.getMain().countAll();
+        return size < min ? "A Constructed deck needs at least " + min + " cards; this one has " + size + "." : null;
     }
 
     /**

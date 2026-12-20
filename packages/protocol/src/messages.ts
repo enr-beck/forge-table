@@ -329,6 +329,26 @@ export interface SeatState {
    * none chosen (always for the AI). The client draws an id it does not know as its default back.
    */
   readonly cardBack: string | null;
+  /**
+   * This player's table background (phase 047), drawn on their half for everyone; null = none chosen (always for
+   * the AI). Ids as the client's settings name them; the client draws an id it does not know as its default.
+   */
+  readonly background: SeatBackground | null;
+}
+
+/** A table background: drawing style and motif (phase 047). */
+export interface SeatBackground {
+  readonly style: string;
+  readonly motif: string;
+}
+
+/**
+ * The possible targets of one hand card's spells (phase 047), from Forge (TargetRestrictions.getAllCandidates for
+ * the card's spell abilities and their sub-abilities). Empty = the spells have no targets.
+ */
+export interface DropTargets {
+  readonly cardId: number;
+  readonly targets: readonly EntityRef[];
 }
 
 // ---------------------------------------------------------------- server -> client
@@ -399,6 +419,9 @@ export type ServerMessage =
    * usable mana sources). autoTapIds: subset of actionableIds the Auto button would tap.
    * shownCards: the cards of cardIds that are not in the state, because Forge shows them to this player only for
    * this choice (e.g. the top cards of the library). Usually empty.
+   * dropTargets (phase 047): while Forge waits for priority, the possible targets of actionable hand cards, for
+   * dropping a dragged card on. A hand card without an entry may be dropped on any card or player (modal spells,
+   * or Forge could not tell).
    */
   | {
       readonly type: "selection";
@@ -410,6 +433,7 @@ export type ServerMessage =
       readonly actionableIds: readonly number[];
       readonly autoTapIds: readonly number[];
       readonly shownCards: readonly CardState[];
+      readonly dropTargets: readonly DropTargets[];
     }
   | { readonly type: "request"; readonly requestId: number; readonly request: RequestPayload }
   | { readonly type: "requestCancelled"; readonly requestId: number }
@@ -915,6 +939,11 @@ export type ClientMessage =
    * characters a-z, 0-9 and "-" (otherwise error bad_card_back).
    */
   | { readonly type: "setCardBack"; readonly cardBack: string }
+  /**
+   * The own table background (phase 047), in the lobby and during the game; answered with room. style and motif
+   * are 1-32 characters a-z, 0-9 and "-" each (otherwise error bad_background).
+   */
+  | { readonly type: "setBackground"; readonly style: string; readonly motif: string }
   /** Gives up the seat (concedes a running game). */
   | { readonly type: "leaveRoom" }
   | { readonly type: "action"; readonly action: ClientAction }
@@ -1003,6 +1032,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "setDeck",
   "setReady",
   "setCardBack",
+  "setBackground",
   "leaveRoom",
   "action",
   "reply",

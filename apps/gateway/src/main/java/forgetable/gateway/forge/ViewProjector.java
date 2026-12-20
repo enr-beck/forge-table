@@ -399,6 +399,7 @@ public final class ViewProjector {
      * Auto button would tap it; we send it once in actionableIds and once more in autoTapIds.
      * Cards to choose from that are not part of the state (library, sideboard) come with their details, if
      * Forge shows them to this player: it does so only for the time of the choice (tempShowCards).
+     * dropTargets: the possible targets of the actionable hand cards, see DropTargetFinder.
      */
     public ServerMessage.Selection selection(Selection s) {
         List<Integer> cards = new ArrayList<>();
@@ -431,7 +432,15 @@ public final class ViewProjector {
             }
         }
         return new ServerMessage.Selection(
-                dedupe(cards), s.min(), s.max(), targets, chosen, actionable, autoTap, List.copyOf(shown.values()));
+                dedupe(cards),
+                s.min(),
+                s.max(),
+                targets,
+                chosen,
+                actionable,
+                autoTap,
+                List.copyOf(shown.values()),
+                DropTargetFinder.find(gui.getGameController(), actionable, this::ref));
     }
 
     private List<Integer> cardIds(Iterable<CardView> cards) {

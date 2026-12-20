@@ -19,6 +19,8 @@ export function useAutoPass(
   turn: number,
   phase: string | null,
   onAction: (action: ClientAction) => void,
+  /** Pass as for autoPass / autoEndMain although Forge did not say so: only skipped cards are left (phase 047). */
+  skipped: { readonly pass: boolean; readonly endMain: boolean } = { pass: false, endMain: false },
 ) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // After Cancel / Undo nothing is passed until your next action: Undo can lead back to the prompt that was
@@ -28,6 +30,7 @@ export function useAutoPass(
   const actedInTurn = useRef<number | null>(null);
   const phaseKey = `${turn}:${phase}`;
   const { autoPass, autoEndMain } = settings;
+  const { pass: skippedPass, endMain: skippedEndMain } = skipped;
 
   const noteAction = (action: ClientAction) => {
     clearTimeout(timer.current);
@@ -44,11 +47,13 @@ export function useAutoPass(
   useEffect(() => {
     if (paused.current || buttons === null || !buttons.okEnabled) return;
     const sawDraw = playedIn.current === phaseKey || (phase === "MAIN2" && actedInTurn.current === turn);
-    const due = (autoPass && buttons.autoPass) || (autoEndMain && buttons.autoEndMain && sawDraw);
+    const due =
+      (autoPass && (buttons.autoPass || skippedPass)) ||
+      (autoEndMain && (buttons.autoEndMain || skippedEndMain) && sawDraw);
     if (!due) return;
     timer.current = setTimeout(() => pass(), AUTO_PASS_DELAY_MS);
     return () => clearTimeout(timer.current);
-  }, [autoPass, autoEndMain, buttons, turn, phase, phaseKey]);
+  }, [autoPass, autoEndMain, buttons, turn, phase, phaseKey, skippedPass, skippedEndMain]);
 
   return {
     /** Call for every action of the player: a pass still waiting must not hit the prompt that follows it. */

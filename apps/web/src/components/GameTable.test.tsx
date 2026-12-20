@@ -349,6 +349,10 @@ describe("GameTable phase stops and pass turn", () => {
     view.unmount();
     const ability = { ...fixtureState.stack[0]!, id: 303, text: "You gain 1 life.", autoYield: false };
     const { onAction } = setup({ stack: [ability, { ...ability, id: 304, autoYield: true }] });
+    // Only your own abilities (phase 047): the stack starts closed.
+    if (ability.controllerId === fixtureState.youId) {
+      fireEvent.click(screen.getByRole("button", { name: "Stack (2, all yours) ▸" }));
+    }
     fireEvent.click(screen.getByRole("button", { name: "Always pass" })); // only one: 304 has it already
     expect(onAction).toHaveBeenLastCalledWith({ kind: "startAutoYield", stackId: 303 });
   });
@@ -594,8 +598,12 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     const dialog = screen.getByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Lightning Bolt" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Keep" }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Mulligan" }));
-    expect(onAction.mock.calls.map(([a]) => a)).toEqual([
+    // Answered (phase 047): the box closes until Forge sends new buttons.
+    expect(screen.queryByRole("dialog")).toBeNull();
+    cleanup();
+    table(true, onAction);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Mulligan" }));
+    expect(onAction.mock.calls.map(([a]) => a).filter((a) => a.kind !== "setPhaseStops")).toEqual([
       { kind: "selectCard", cardId: 101 },
       { kind: "ok" },
       { kind: "cancel" },
@@ -671,9 +679,10 @@ describe("game log (phase 036)", () => {
       />,
     );
     const log = screen.getByRole("region", { name: "Game log" });
+    // Newest first by default (setting, phase 047).
     expect([...log.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
-      "Turn 3 (Sam)",
       "Sam cast Grizzly Bears",
+      "Turn 3 (Sam)",
     ]);
     fireEvent.click(within(log).getByRole("button", { name: "Close the game log" }));
     expect(onCloseLog).toHaveBeenCalledOnce();

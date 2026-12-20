@@ -14,6 +14,8 @@ import { PromptBar } from "./PromptBar.tsx";
 import { ShownCards } from "./ShownCards.tsx";
 import { MulliganHand } from "./MulliganHand.tsx";
 import { GameLogPanel } from "./GameLogPanel.tsx";
+import { TurnNotice } from "./TurnNotice.tsx";
+import { NOTICE_MS, noticeFor, type NoticeKind } from "../game/notices.ts";
 import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
@@ -21,7 +23,10 @@ import { useAutoPass } from "./useAutoPass.ts";
 import type { StackSide } from "../game/stackSide.ts";
 import { HAND_ZOOM_DEFAULT } from "../game/handZoom.ts";
 import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
+import { TABLE_OPTION_DEFAULTS, type TableOptions } from "../game/tableOptions.ts";
+import { addSkipped, NO_SKIPPED, onlySkippedLeft, removeSkipped, skipOffers, skippedNow } from "../game/skipCards.ts";
 import {
+  acceptsDrop,
   blockActions,
   blockerCandidates,
   PENDING_TARGET_MS,
@@ -44,11 +49,13 @@ export function GameTable({
   tip = null,
   canTip = false,
   backgrounds = DEFAULT_LOOK,
+  opponentBackground = backgrounds,
   brightness = BRIGHTNESS_DEFAULT,
   auto = AUTO_DEFAULTS,
   stackSide = "left",
   handZoom = HAND_ZOOM_DEFAULT,
   liftPlayable = true,
+  tableOptions = TABLE_OPTION_DEFAULTS,
   gameLog = [],
   logOpen = false,
   onCloseLog = () => {},
@@ -63,6 +70,8 @@ export function GameTable({
   canTip?: boolean;
   /** Setting "Backgrounds": what is drawn in the players' deck colours. */
   backgrounds?: BackgroundLook;
+  /** What the opponent chose for their half (phase 047, game/backgrounds.ts seatLook); default: ours. */
+  opponentBackground?: BackgroundLook;
   /** Setting "Background brightness", in percent. */
   brightness?: number;
   /** What is clicked for the player (settings popup). */
@@ -73,6 +82,8 @@ export function GameTable({
   handZoom?: number;
   /** Setting "Lift playable hand cards". */
   liftPlayable?: boolean;
+  /** Log order and pile order (phase 047). */
+  tableOptions?: TableOptions;
   /** Forge's game log of this game (server message gameLog). */
   gameLog?: readonly LogEntry[];
   /** Whether the log panel is shown (button "Game log" in the header). */
@@ -94,8 +105,42 @@ export function GameTable({
     pendingTarget.current = null;
     onAction(action);
   };
-  const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform);
+  // Cards skipped for this turn (phase 047): when only they are left to do something, pass as for autoPass /
+  // autoEndMain.
+  const [skipped, setSkipped] = useState(NO_SKIPPED);
+  const skippedIds = skippedNow(skipped, game.turn);
+  const hasPriority = me?.hasPriority ?? false;
+  const actionable = selection?.actionableIds ?? [];
+  const skippedOnly = prompt?.priority === true && hasPriority && onlySkippedLeft(actionable, skippedIds);
+  const ownMain = game.activePlayerId === game.youId && (game.phase === "MAIN1" || game.phase === "MAIN2");
+  const extraPass = skippedOnly && game.stack.length > 0;
+  const extraEndMain = skippedOnly && game.stack.length === 0 && ownMain;
+  const offers = skipOffers(game, actionable);
+
+  // Notices (phase 047): "your turn" and "you have priority" after an opponent's spell or ability; each once per
+  // occasion, gone after a moment or with the next action. Not when the client is about to pass anyway.
+  const [notice, setNotice] = useState<{ kind: NoticeKind; detail: string | null } | null>(null);
+  const autoPassing = buttons !== null && auto.autoPass && (buttons.autoPass || extraPass) && buttons.okEnabled;
+  const due = noticeFor(game, hasPriority, autoPassing);
+  const dueKey = due?.key ?? null;
+  const shownKey = useRef<string | null>(null);
+  const noticeDetail = due?.kind === "respond" ? (game.stack[0]?.text ?? null) : null;
+  const showNotice = useEffectEvent(() => {
+    if (due !== null) setNotice({ kind: due.kind, detail: noticeDetail });
+  });
+  useEffect(() => {
+    if (dueKey === null || dueKey === shownKey.current) return;
+    shownKey.current = dueKey;
+    showNotice();
+    const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [dueKey]);
+  const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform, {
+    pass: extraPass,
+    endMain: extraEndMain,
+  });
   const act = (action: ClientAction) => {
+    setNotice(null);
     noteAction(action);
     perform(action);
   };
@@ -144,6 +189,7 @@ export function GameTable({
       if (dragged !== null) selectCard(dragged);
       setDragged(null);
     },
+    accepts: (target) => dragged !== null && acceptsDrop(selection, dragged.id, target),
     dropOnTarget: (target) => {
       if (dragged !== null) {
         selectCard(dragged); // first: it forgets an older target
@@ -172,6 +218,13 @@ export function GameTable({
 
   useAutoPay(auto.autoPay, buttons, act);
 
+  // Only your own spells and abilities on the stack, none of them offered as a target: the stack starts closed
+  // (phase 047). Opened again by the next stack that holds something else (key).
+  const ownStack =
+    game.stack.length > 0 &&
+    game.stack.every((s) => s.controllerId === game.youId) &&
+    !(selection?.targets ?? []).some((r) => r.kind === "stack");
+
   // Arrows are measured again when the state changes or the stack changes sides.
   const layoutKey = useMemo(() => ({ game, stackSide }), [game, stackSide]);
 
@@ -181,13 +234,14 @@ export function GameTable({
       ref={setTableElement}
     >
       {opponent && (
-        <TableBackground side="opponent" colors={opponent.colors} {...backgrounds} brightness={brightness} />
+        <TableBackground side="opponent" colors={opponent.colors} {...opponentBackground} brightness={brightness} />
       )}
       {me && <TableBackground side="you" colors={me.colors} {...backgrounds} brightness={brightness} />}
       {opponent && (
         <PlayerArea
           player={opponent}
           isYou={false}
+          graveyardFirst={tableOptions.graveyardFirst}
           isActive={opponent.id === game.activePlayerId}
           highlightCardId={highlight}
           onSelectCard={selectCard}
@@ -217,11 +271,14 @@ export function GameTable({
           onUseMana={(color) => act({ kind: "useMana", color })}
           handZoom={handZoom}
           liftPlayable={liftPlayable}
+          graveyardFirst={tableOptions.graveyardFirst}
           handHidden={mulligan}
           drag={drag}
         />
       )}
       <StackView
+        key={ownStack ? "own" : "all"}
+        collapsed={ownStack}
         stack={game.stack}
         playerName={playerName}
         marks={marks}
@@ -237,13 +294,20 @@ export function GameTable({
         tip={tip}
         canTip={canTip}
         phase={game.phase}
-        hasPriority={me?.hasPriority ?? false}
+        hasPriority={hasPriority}
+        skipOffers={offers.filter((c) => !skippedIds.has(c.id))}
+        skipped={offers.filter((c) => skippedIds.has(c.id))}
+        onSkip={(cardId) => setSkipped((s) => addSkipped(s, game.turn, cardId))}
+        onUnskip={(cardId) => setSkipped((s) => removeSkipped(s, game.turn, cardId))}
         attackers={game.combat?.attackers.length ?? 0}
         blockers={new Set(game.combat?.attackers.flatMap((a) => a.blockerIds)).size}
         handView={mulligan ? <MulliganHand cards={me.hand} marks={marks} onSelectCard={selectCard} /> : null}
         onAction={act}
       />
-      {logOpen && <GameLogPanel entries={gameLog} game={game} onClose={onCloseLog} />}
+      {logOpen && (
+        <GameLogPanel entries={gameLog} game={game} newestFirst={tableOptions.logNewestFirst} onClose={onCloseLog} />
+      )}
+      {notice && !mulligan && <TurnNotice kind={notice.kind} detail={notice.detail} />}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
       {ghost && <DragGhost key={ghost.id} card={ghost} grab={grab} />}
     </div>

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { blockActions, blockerCandidates, grabPoint, resolvePendingTarget, type PendingTarget } from "./dragPlay.ts";
+import {
+  acceptsDrop,
+  blockActions,
+  blockerCandidates,
+  grabPoint,
+  resolvePendingTarget,
+  type PendingTarget,
+} from "./dragPlay.ts";
 import type { SelectionState } from "./reducer.ts";
 import { blockState } from "../test/fixtures.ts";
 
@@ -83,5 +90,32 @@ describe("grabPoint", () => {
     expect(grabPoint(rect, 120, 230)).toEqual({ x: 0.25, y: 0.25 });
     expect(grabPoint(rect, 90, 400)).toEqual({ x: 0, y: 1 });
     expect(grabPoint({ left: 0, top: 0, width: 0, height: 0 }, 5, 5)).toEqual({ x: 0.5, y: 0.5 });
+  });
+});
+
+describe("acceptsDrop (phase 047): only Forge's targets of the dragged card", () => {
+  const selection = sel({
+    actionableIds: [101, 102],
+    dropTargets: [
+      { cardId: 101, targets: [{ kind: "card", id: 203 }] },
+      { cardId: 102, targets: [] },
+    ],
+  });
+
+  it("a spell with targets takes only those", () => {
+    expect(acceptsDrop(selection, 101, { kind: "card", id: 203 })).toBe(true);
+    expect(acceptsDrop(selection, 101, { kind: "card", id: 204 })).toBe(false);
+    expect(acceptsDrop(selection, 101, { kind: "player", id: 2 })).toBe(false);
+  });
+
+  it("a spell without targets (a creature) takes no card or player", () => {
+    expect(acceptsDrop(selection, 102, { kind: "card", id: 203 })).toBe(false);
+    expect(acceptsDrop(selection, 102, { kind: "player", id: 2 })).toBe(false);
+  });
+
+  it("a card Forge named nothing for takes anything, as before", () => {
+    expect(acceptsDrop(selection, 105, { kind: "player", id: 2 })).toBe(true);
+    expect(acceptsDrop(sel({}), 101, { kind: "card", id: 204 })).toBe(true);
+    expect(acceptsDrop(null, 101, { kind: "card", id: 204 })).toBe(true);
   });
 });

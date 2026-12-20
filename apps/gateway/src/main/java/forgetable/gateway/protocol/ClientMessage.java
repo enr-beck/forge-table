@@ -13,6 +13,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.SetDeck.class, name = "setDeck"),
     @JsonSubTypes.Type(value = ClientMessage.SetReady.class, name = "setReady"),
     @JsonSubTypes.Type(value = ClientMessage.SetCardBack.class, name = "setCardBack"),
+    @JsonSubTypes.Type(value = ClientMessage.SetBackground.class, name = "setBackground"),
     @JsonSubTypes.Type(value = ClientMessage.LeaveRoom.class, name = "leaveRoom"),
     @JsonSubTypes.Type(value = ClientMessage.Action.class, name = "action"),
     @JsonSubTypes.Type(value = ClientMessage.Reply.class, name = "reply"),
@@ -65,6 +66,12 @@ public sealed interface ClientMessage {
      * checks only the shape of the id (Room.CARD_BACK); which designs exist is up to the client.
      */
     record SetCardBack(String cardBack) implements ClientMessage {}
+
+    /**
+     * This player's table background (phase 047), drawn on their half for everyone. Like the card back, only the
+     * shape of the ids is checked (Room.CARD_BACK).
+     */
+    record SetBackground(String style, String motif) implements ClientMessage {}
 
     record LeaveRoom() implements ClientMessage {}
 

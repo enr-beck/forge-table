@@ -75,6 +75,7 @@ function seat(seat: number, name: string | null, extra: Partial<SeatState> = {})
     connected: name !== null,
     deckOk: false,
     cardBack: "classic",
+    background: { style: "plain", motif: "landscape" },
     ...extra,
   };
 }

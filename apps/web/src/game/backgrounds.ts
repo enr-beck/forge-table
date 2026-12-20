@@ -50,6 +50,21 @@ export function loadBackgroundsSetting(): BackgroundLook {
   };
 }
 
+/**
+ * The background another player chose (phase 047, SeatState.background) as the viewer draws it: the viewer's own
+ * setting when that is "off" (decoration switched off counts for the whole table), when the player chose none, or
+ * when this client does not know the style or motif.
+ */
+export function seatLook(
+  background: { readonly style: string; readonly motif: string } | null | undefined,
+  own: BackgroundLook,
+): BackgroundLook {
+  if (own.style === "off" || !background) return own;
+  const style = BACKGROUND_STYLES.find((s) => s === background.style);
+  const motif = BACKGROUND_MOTIFS.find((m) => m === background.motif);
+  return style && motif ? { style, motif } : own;
+}
+
 export function saveBackgroundsSetting({ style, motif }: BackgroundLook): void {
   writeStored("local", BACKGROUNDS_KEY, style);
   writeStored("local", BACKGROUND_MOTIF_KEY, motif);

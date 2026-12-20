@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import type { ClientAction } from "@forge-table/protocol";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { CardState, ClientAction } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, TipState } from "../game/reducer.ts";
 import { useT, type Translator } from "../i18n/I18nContext.tsx";
 import { ManaText } from "./ManaCost.tsx";
@@ -21,6 +21,10 @@ export const OK_LOCK_MS = 300;
  * table and holds the hand (handView) between Forge's text and the buttons.
  * While you declare attackers (buttons.attack) the buttons say what they do instead of Forge's "OK" / "Alpha Strike",
  * and OK while you declare blockers (buttons.block).
+ * Phase 047: Forge leaves an answered question standing until its next prompt (e.g. while the opponent still decides
+ * on their mulligan), so the box closes on your answer and comes back only with new buttons. While Forge's priority
+ * prompt stands but somebody else has priority, the bar shows only its text and *Pass until end of turn* (it counts
+ * for later): there is nothing else to press.
  */
 export function PromptBar({
   prompt,
@@ -32,6 +36,10 @@ export function PromptBar({
   attackers = 0,
   blockers = 0,
   handView = null,
+  skipOffers = [],
+  skipped = [],
+  onSkip = () => {},
+  onUnskip = () => {},
   onAction,
 }: {
   prompt: PromptState | null;
@@ -49,18 +57,26 @@ export function PromptBar({
   blockers?: number;
   /** Your hand, large; shown in the question box during the mulligan. */
   handView?: ReactNode;
+  /** Actionable cards that can be skipped for the rest of the turn (game/skipCards.ts), and the skipped ones. */
+  skipOffers?: readonly CardState[];
+  skipped?: readonly CardState[];
+  onSkip?: (cardId: number) => void;
+  onUnskip?: (cardId: number) => void;
   onAction: (action: ClientAction) => void;
 }) {
   const t = useT();
   const okRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const lastOk = useRef(-Infinity);
+  /** The buttons a question was answered with: the box stays closed until Forge sends new ones. */
+  const [answered, setAnswered] = useState<ButtonsState | null>(null);
 
   // Ignored, not disabled: a disabled button would lose the keyboard focus.
   const clickOk = () => {
     const now = performance.now();
     if (now - lastOk.current < OK_LOCK_MS) return;
     lastOk.current = now;
+    if (question) setAnswered(buttons);
     onAction({ kind: "ok" });
   };
 
@@ -71,9 +87,14 @@ export function PromptBar({
   }, [buttons]);
 
   const mulligan = (buttons?.mulligan ?? null) !== null && handView !== null;
-  const question = buttons?.question === true || mulligan;
+  const canAnswer = buttons !== null && (buttons.okEnabled || buttons.cancelEnabled) && buttons !== answered;
+  const question = (buttons?.question === true || mulligan) && canAnswer;
   const priority = prompt?.priority === true;
-  const text = priority ? (
+  const stale = buttons !== null && buttons === answered;
+  const waiting = (priority && !hasPriority) || stale;
+  const text = stale ? (
+    t("prompt.waiting")
+  ) : priority ? (
     t(hasPriority ? "prompt.priority" : "prompt.waiting")
   ) : prompt && prompt.text !== "" ? (
     <ManaText text={prompt.text} />
@@ -96,8 +117,8 @@ export function PromptBar({
     : (buttons?.cancelLabel ?? t("prompt.cancel"));
   // Forge passes only for a priority prompt, the gateway also ends an attack or block declaration without any, and while
   // Forge waits for somebody else (no button on) it counts for later. At any other question a click would do nothing.
-  const waiting = !buttons || (!buttons.okEnabled && !buttons.cancelEnabled);
-  const canPassTurn = waiting || priority || (attack && attackers === 0) || (block && blockers === 0);
+  const noButtonOn = !buttons || (!buttons.okEnabled && !buttons.cancelEnabled);
+  const canPassTurn = noButtonOn || waiting || priority || (attack && attackers === 0) || (block && blockers === 0);
   const answers = buttons && (
     <>
       <button
@@ -114,7 +135,10 @@ export function PromptBar({
         type="button"
         className="button"
         disabled={!buttons.cancelEnabled}
-        onClick={() => onAction({ kind: "cancel" })}
+        onClick={() => {
+          if (question) setAnswered(buttons);
+          onAction({ kind: "cancel" });
+        }}
       >
         {cancelLabel}
       </button>
@@ -132,17 +156,46 @@ export function PromptBar({
             <ManaText text={tipText(t, tip, phase)} />
           </p>
         )}
-        <div className="prompt-bar__buttons">{!question && answers}</div>
+        {!waiting && priority && (skipOffers.length > 0 || skipped.length > 0) && (
+          <div className="prompt-bar__skips">
+            {skipOffers.map((card) => (
+              <button
+                key={card.id}
+                type="button"
+                className="button prompt-bar__skip"
+                title={t("prompt.skipCardHint")}
+                onClick={() => onSkip(card.id)}
+              >
+                {t("prompt.skipCard", { name: card.name ?? "" })}
+              </button>
+            ))}
+            {skipped.map((card) => (
+              <button
+                key={card.id}
+                type="button"
+                className="button prompt-bar__skip prompt-bar__skip--on"
+                aria-label={t("prompt.unskip", { name: card.name ?? "" })}
+                title={t("prompt.unskip", { name: card.name ?? "" })}
+                onClick={() => onUnskip(card.id)}
+              >
+                {t("prompt.skipped", { name: card.name ?? "" })} ×
+              </button>
+            ))}
+          </div>
+        )}
+        {!waiting && <div className="prompt-bar__buttons">{!question && answers}</div>}
         <div className="prompt-bar__extra">
-          <button
-            type="button"
-            className="button"
-            title={t("tip.hint")}
-            disabled={!canTip || tip !== null}
-            onClick={() => onAction({ kind: "askTip" })}
-          >
-            {t("tip.ask")}
-          </button>
+          {!waiting && (
+            <button
+              type="button"
+              className="button"
+              title={t("tip.hint")}
+              disabled={!canTip || tip !== null}
+              onClick={() => onAction({ kind: "askTip" })}
+            >
+              {t("tip.ask")}
+            </button>
+          )}
           <button
             type="button"
             className="button"
