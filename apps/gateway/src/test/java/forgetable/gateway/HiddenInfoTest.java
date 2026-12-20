@@ -144,7 +144,9 @@ class HiddenInfoTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
             sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
             sam.await("joined", m -> true, wait);
@@ -216,7 +218,9 @@ class HiddenInfoTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
             sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
             sam.await("joined", m -> true, wait);
@@ -289,7 +293,9 @@ class HiddenInfoTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             JsonNode joined = alex.await("joined", m -> true, wait);
             sam.msg("type", "joinRoom", "code", joined.path("roomCode").asText(), "playerName", "Sam");
             sam.await("joined", m -> true, wait);

@@ -78,7 +78,9 @@ final class Scenario implements AutoCloseable {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             // Any legal deck: the state file replaces every zone.
             bot.msg("type", "setDeck", "deck", "60 Island\n");

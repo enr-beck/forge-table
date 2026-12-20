@@ -61,7 +61,9 @@ class PreconGameTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", mine);
             JsonNode result = bot.await("deckResult", m -> true, Duration.ofSeconds(10));

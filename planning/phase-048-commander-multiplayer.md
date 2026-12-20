@@ -38,11 +38,18 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   notice and may leave at any time without affecting the game; the result shows when the game ends.
 - **Phase stops (owner, 2026-12-20):** keep "own turn / opponent's turn"; "opponent's turn" applies to every
   opponent. Forge's own stops (attacked, spell cast) stay.
-- **Protocol:** version raised once (skill `protocol-change`): seat count when creating a room, "fill with AI" at the
-  start, current defender during the attack prompt, "out of the game" per player. Details settled in WP 2.
+- **Protocol:** version 40 (skill `protocol-change`): `seats` in `createRoom`, new `fillWithAi` (WP 1); "out of the
+  game" per player follows in WP 2/5 within the same unpushed version. No field for the current defender: Forge's
+  `InputAttack.getSelection()` already puts it into `selection.chosen` (found in WP 1).
+- **Who starts (found in WP 1):** with more than two players Forge does not ask "play first?" but lets the coin toss
+  winner click a player ("Who would you like to start this game? (Click on the portrait.)"): a `selection` with all
+  players as `targets` and no button enabled. The web client must let players be clicked there (check in WP 3).
+- **AI seats of a vs AI room:** with `opponent: "ai"` every other seat is an AI; the first gets `aiDeck`, the others a
+  random deck of Forge for the mode (Commander: a random commander precon). AI names are made unique per room.
 
 ## Work packages
-- [ ] **WP 1 – Gateway rooms/seats:** `Room` with 2–4 seats (allowed only for Commander/Brawl/Oathbreaker), host fills
+- [x] **WP 1 – Gateway rooms/seats** (with the room part of the protocol, since the game tests drive rooms over the
+  wire): `Room` with 2–4 seats (allowed only for Commander/Brawl/Oathbreaker), host fills
   empty seats with AI, single games for more than two seats, `forVariants(seats.length, …)` unchanged otherwise;
   limits via `Config`/`FT_` if a new one is needed. JUnit test: 4-player game (bots and/or AI, `TestSeed`, any draw,
   time limits as in the other game tests).
@@ -63,6 +70,14 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
 ## Status log
 - 2026-12-20: Phase created; decisions settled with the owner (see Decisions). Next: WP 1, starting with what
   `Room.startGame` passes to Forge (`GameType`, `RegisteredPlayer.forVariants`, `GameRules`).
+- 2026-12-20: WP 1 done. Gateway → Forge needed no change: `startGame` already registers every seat with
+  `forVariants(seats.length, …)` and `GameRules(type)`; only the seat count, AI seats and validation are new
+  (`Room`, `RoomRegistry.create/fillWithAi`, `GameModes.allowsMultiplayer`). Protocol 40: `seats`, `fillWithAi`; the
+  start screen sends `seats: null` until WP 3. Tests: `RoomRegistryTest` (+3), new `MultiplayerCommanderGameTest`
+  (2 bots + 2 AI via fillWithAi, 40 life, commanders, every player gets a turn, a concede leaves the game running;
+  ~18 s, green with seeds 101, 202, 303, random). `TestClient` answers a player choice with no button (who starts).
+  `scripts/check.sh` green.
 
 ## Open items
-- <none yet>
+- Forge removes a player who lost from `game.getPlayers()` (moved to `getLostPlayers()`), so today such a player
+  disappears from every state, including their own (`youId` then names no listed player). WP 5 must list them.

@@ -155,7 +155,7 @@ export function StartScreen({
 
   const playAi = (deckText: string | null) => {
     writeStored("local", AI_LEVEL_KEY, aiLevel);
-    start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: deckText, aiLevel, mode }, true);
+    start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: deckText, aiLevel, mode, seats: null }, true);
   };
 
   /** A random precon is drawn per game, like the random sample deck; which one stays a surprise. */
@@ -350,7 +350,15 @@ export function StartScreen({
               disabled={!connected}
               onClick={() =>
                 start(
-                  { type: "createRoom", playerName: name, opponent: "human", aiDeck: null, aiLevel: null, mode },
+                  {
+                    type: "createRoom",
+                    playerName: name,
+                    opponent: "human",
+                    aiDeck: null,
+                    aiLevel: null,
+                    mode,
+                    seats: null,
+                  },
                   false,
                 )
               }

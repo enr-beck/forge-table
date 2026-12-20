@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /**
- * One match for two seats, from lobby to game over.
+ * One match, from lobby to game over. Two seats, or 2 to 4 in Commander, Brawl and Oathbreaker (phase 047).
  *
  * Locking: every method that reads or changes seats is "synchronized" (only one thread at a time
  * may run any of them on the same room). Calls into Forge that may take long or call back into
@@ -70,9 +70,13 @@ final class Room {
     /** Card image ids for the states; null = images switched off. */
     private final ImageRegistry images;
 
-    private final Seat[] seats = new Seat[2];
-    /** Forge's AI profile of the AI seat (AiLevels). */
-    private String aiProfile = AiLevels.FORGE_DEFAULT;
+    /** Most seats a room can have (phase 047: Commander, Brawl and Oathbreaker with up to four players). */
+    static final int MAX_SEATS = 4;
+
+    /** Seat 0 is the creator (the host); length 2 to MAX_SEATS. */
+    private final Seat[] seats;
+    /** Forge's AI profile of every AI seat (AiLevels), as chosen when the room was created. */
+    private String aiProfile;
 
     private Phase phase = Phase.LOBBY;
     private long lastActivityMillis = System.currentTimeMillis();
@@ -96,6 +100,8 @@ final class Room {
     Room(
             String code,
             String opponentKind,
+            int seatCount,
+            String aiProfile,
             GameType mode,
             GatewaySettings settings,
             ScheduledExecutorService timers,
@@ -103,25 +109,73 @@ final class Room {
         this.code = code;
         this.mode = mode;
         gameType = mode;
+        this.aiProfile = aiProfile;
         this.settings = settings;
         this.images = images;
         this.timers = timers;
+        seats = new Seat[seatCount];
         seats[0] = new Seat(this, 0, Seat.HUMAN);
-        seats[1] = new Seat(this, 1, opponentKind);
+        for (int i = 1; i < seatCount; i++) {
+            seats[i] = new Seat(this, i, opponentKind);
+        }
     }
 
     // ------------------------------------------------------------------ lobby
 
     /**
-     * Fills seat 1 with the AI and its deck (vs AI rooms only). Name: see AiNames; in a draft "AI 3"
-     * (phase 010). Profile: how Forge's AI plays, see AiLevels.
+     * Fills seat 1 with the AI and its deck (draft matches, phase 010: name "AI 3"). Profile: how Forge's AI plays, see
+     * AiLevels.
      */
     synchronized void seatAi(Deck aiDeck, String name, String profile) {
         aiProfile = profile;
-        Seat ai = seats[1];
-        ai.name = name;
+        seatAi(seats[1], aiDeck, name);
+    }
+
+    /** An AI seat of a vs AI room gets its deck. Name: see AiNames; made unique within the room. */
+    synchronized void seatAi(int index, Deck aiDeck, String name) {
+        seatAi(seats[index], aiDeck, name);
+    }
+
+    private void seatAi(Seat ai, Deck aiDeck, String name) {
+        ai.kind = Seat.AI;
+        ai.name = uniqueName(name);
         ai.deck = aiDeck;
         ai.ready = true;
+    }
+
+    /** Number of seats; the room's view lists them all. */
+    int seatCount() {
+        return seats.length;
+    }
+
+    /** Human seats nobody has taken yet: what "fill with AI" would fill. */
+    synchronized int freeSeats() {
+        int free = 0;
+        for (Seat s : seats) {
+            free += s.isHuman() && !s.isTaken() ? 1 : 0;
+        }
+        return free;
+    }
+
+    /**
+     * The host fills every still-free seat with Forge's AI (phase 047, like a draft pod's AI drafters). names and decks
+     * are one per free seat as freeSeats() counted them; if someone took a seat in between, the extra ones are dropped.
+     * Returns true if this made every seat ready: the caller then starts the game (outside the lock).
+     */
+    synchronized boolean fillWithAi(Seat host, List<Deck> decks, List<String> names) {
+        requireLobby();
+        if (host.index != 0) {
+            throw new RoomException("not_host", "Only the player who created the room can fill seats with the AI.");
+        }
+        int next = 0;
+        for (Seat s : seats) {
+            if (s.isHuman() && !s.isTaken() && next < decks.size()) {
+                seatAi(s, decks.get(next), names.get(next));
+                next++;
+            }
+        }
+        touch();
+        return checkAllReady();
     }
 
     /**
@@ -228,6 +282,11 @@ final class Room {
             throw new RoomException("no_deck", "Set a valid deck first.");
         }
         seat.ready = ready;
+        return checkAllReady();
+    }
+
+    /** Starts the game phase once every seat is taken, has a deck and is ready; tells everyone the room's state. */
+    private boolean checkAllReady() {
         boolean all = true;
         for (Seat s : seats) {
             all &= s.isTaken() && s.ready && s.deck != null;
@@ -543,6 +602,10 @@ final class Room {
             list.add(s.view());
         }
         return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode));
+    }
+
+    GameType mode() {
+        return mode;
     }
 
     synchronized Phase phase() {
