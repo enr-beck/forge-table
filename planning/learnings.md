@@ -27,6 +27,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - `Could not find artifact forge:forge:pom:${revision}`: run `build-forge.sh`
 - Game freezes at the first question: Forge needs a real GUI thread
 - **Pinning Forge to a release tag** (updating the submodule; always `mvn clean test` afterwards)
+- `PlayerView.getHasPriority` lags: false for everybody before the first pass; use `PhaseHandler.getPriorityPlayer`
 
 ## Gateway tests → [gateway-tests.md](learnings/gateway-tests.md)
 - **Hanging gateway tests:** `STALL`, transcripts in `target/*.jsonl`, clicks racing Forge's threads (`InputGate`)
