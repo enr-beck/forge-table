@@ -7,6 +7,9 @@ import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { ManaCost } from "./ManaCost.tsx";
 import type { CardMark, CombatRole } from "../game/marks.ts";
 import { useDropZone } from "./useDropZone.ts";
+import { useCardBackOf } from "./CardBacks.tsx";
+import type { CardBackDesign } from "../game/cardBacks.ts";
+import { grabPoint, type Grab } from "../game/dragPlay.ts";
 
 /** A transparent pixel instead of the browser's drag image. Created early: it must be loaded when a drag starts. */
 const NO_DRAG_IMAGE = new Image();
@@ -26,7 +29,9 @@ interface CardProps {
   /** Attacking or blocking, from Forge's combat view. */
   readonly combatRole?: CombatRole | null;
   /** Set = the card can be dragged (native HTML drag & drop); called when a drag starts and ends. */
-  readonly drag?: { readonly onStart: (card: CardState) => void; readonly onEnd: () => void } | undefined;
+  readonly drag?: { readonly onStart: (card: CardState, grab: Grab) => void; readonly onEnd: () => void } | undefined;
+  /** The card is being dragged (phase 045): hidden here while DragGhost carries it, its place stays free. */
+  readonly lifted?: boolean;
   /** Set = a dragged hand card may be dropped on this card (as its target). */
   readonly onDropHere?: (() => void) | undefined;
   /** A printed card outside a game (draft pack or pool): no badges for current P/T or loyalty. */
@@ -50,6 +55,7 @@ export function Card({
   drag,
   onDropHere,
   printed = false,
+  lifted = false,
 }: CardProps) {
   const t = useT();
   const drop = useDropZone(onDropHere);
@@ -74,6 +80,7 @@ export function Card({
     combatRole ? `card--${combatRole}` : "",
     drag ? "card--draggable" : "",
     drop.hover ? "card--drop-hover" : "",
+    lifted ? "card--lifted" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -110,7 +117,7 @@ export function Card({
   const content = (
     <>
       {showBack ? (
-        <CardBack />
+        <CardBack ownerId={card.ownerId} />
       ) : (
         <>
           {!imageReady && <TextCardFace card={card} />}
@@ -181,7 +188,7 @@ export function Card({
             e.dataTransfer.effectAllowed = "move";
             e.dataTransfer.setDragImage(NO_DRAG_IMAGE, 0, 0); // DragGhost shows the card instead
             images.preview(null);
-            drag.onStart(card);
+            drag.onStart(card, grabPoint(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY));
           })
         }
         onDragEnd={drag && (() => drag.onEnd())}
@@ -207,8 +214,13 @@ export function Card({
   );
 }
 
-export function CardBack() {
-  return <div className="card__back" aria-hidden="true" />;
+/**
+ * Our own card back, in the design the card's owner chose (phase 045). `design` draws one regardless of the table,
+ * for the pictures in the settings.
+ */
+export function CardBack({ ownerId, design }: { ownerId?: number | null; design?: CardBackDesign }) {
+  const backOf = useCardBackOf();
+  return <div className={`card__back card__back--${design ?? backOf(ownerId)}`} aria-hidden="true" />;
 }
 
 export function TextCardFace({ card }: { card: CardState }) {

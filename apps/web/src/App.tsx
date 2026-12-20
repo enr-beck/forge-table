@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { PROTOCOL_VERSION, type ClientAction, type ClientMessage, type ServerMessage } from "@forge-table/protocol";
 import { config } from "./config.ts";
 import { disconnectedOpponents, initialState, reducer, type ConnectionStatus } from "./game/reducer.ts";
@@ -13,6 +13,8 @@ import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
 import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
 import { CardImagesProvider } from "./components/CardImages.tsx";
+import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
+import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
@@ -123,6 +125,12 @@ function Shell({
     saveLiftPlayable(on);
     setLiftPlayable(on);
   };
+  // Our card back (phase 045): the gateway shows it to everybody at the table.
+  const [cardBack, setCardBack] = useState(loadCardBack);
+  const changeCardBack = (design: CardBackDesign) => {
+    saveCardBack(design);
+    setCardBack(design);
+  };
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Forge's game log at the table (phase 036): open or closed, kept in this browser.
   const [logOpen, setLogOpen] = useState(loadGameLogOpen);
@@ -226,6 +234,20 @@ function Shell({
     writeStored("session", DRAFT_TOKEN_KEY, null);
     dispatch({ type: "leaveDraft" });
   };
+
+  // The gateway learns our card back as soon as we have a seat (also after a resume and in a drafted match), and again
+  // when it changes; the room message brings back what it stored.
+  const ownSeat = state.room?.seats.find((s) => s.seat === state.seat) ?? null;
+  const storedBack = ownSeat === null ? undefined : ownSeat.cardBack;
+  useEffect(() => {
+    if (storedBack !== undefined && storedBack !== cardBack) gateway.send({ type: "setCardBack", cardBack });
+  }, [storedBack, cardBack, gateway]);
+  const opponentBack = cardBackDesign(state.room?.seats.find((s) => s.seat !== state.seat)?.cardBack);
+  const youId = state.game?.youId ?? null;
+  const cardBackOf = useCallback<CardBackOf>(
+    (playerId) => (playerId !== null && playerId !== undefined && playerId === youId ? cardBack : opponentBack),
+    [youId, cardBack, opponentBack],
+  );
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
@@ -378,7 +400,9 @@ function Shell({
 
       <Notices notices={state.notices} onDismiss={(id) => dispatch({ type: "dismissNotice", id })} />
 
-      <main className="app-main">{main}</main>
+      <main className="app-main">
+        <CardBacksProvider value={cardBackOf}>{main}</CardBacksProvider>
+      </main>
 
       {state.request && !state.request.submitted && (!state.gameOver || state.request.request.kind === "sideboard") && (
         <RequestDialog open={state.request} cards={cards} onSend={send} />
@@ -431,6 +455,8 @@ function Shell({
           onLiftPlayable={changeLiftPlayable}
           locale={locale}
           onLocale={onLocale}
+          cardBack={cardBack}
+          onCardBack={changeCardBack}
           onClose={() => setSettingsOpen(false)}
         />
       )}

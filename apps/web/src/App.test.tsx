@@ -67,7 +67,16 @@ function setup() {
 const TOKEN = "tok-123";
 
 function seat(seat: number, name: string | null, extra: Partial<SeatState> = {}): SeatState {
-  return { seat, kind: "human", name, ready: false, connected: name !== null, deckOk: false, ...extra };
+  return {
+    seat,
+    kind: "human",
+    name,
+    ready: false,
+    connected: name !== null,
+    deckOk: false,
+    cardBack: "classic",
+    ...extra,
+  };
 }
 
 /** Clicks "play vs AI" and answers like the gateway until the game state arrives. */
@@ -195,7 +204,7 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
     current().receive(fixture("precons"));
     expect(screen.getByText("Decks: 1")).toBeDefined();
-    expect(screen.getByRole("button", { name: /Elven Empire/ })).toBeDefined();
+    expect(screen.getByRole("button", { name: /^Elven Empire/ })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
     fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
     expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "commander" });
@@ -211,7 +220,7 @@ describe("App", () => {
     // The fixture's commander precon is legal only in Commander, so Forge's decks dialog has nothing for Brawl.
     fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
     current().receive(fixture("precons"));
-    expect(screen.queryByRole("button", { name: /Elven Empire/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Elven Empire/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
     expect(screen.getByText("Ein Deck, das Forge um einen zufälligen Brawl-Commander baut.")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
@@ -280,7 +289,7 @@ describe("App", () => {
     expect(screen.getByText("Decks: 1")).toBeDefined();
     fireEvent.change(screen.getByLabelText("Forge-Decks durchsuchen"), { target: { value: "dark ascension" } });
     expect(screen.getByText("Decks: 1")).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: /Grave Power/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Grave Power/ }));
     expect(screen.getByText(/reap the rewards/)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Dieses Deck spielen" }));
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -419,6 +428,33 @@ describe("App", () => {
       ],
     });
     expect(screen.getByText("Sam hat die Verbindung verloren. Die Partie wartet kurz auf die Rückkehr.")).toBeDefined();
+  });
+
+  it("card backs (phase 045): sends ours once seated, and each player's hidden cards show their own", () => {
+    localStorage.setItem("forge-table.cardBack", "stars");
+    const { current } = setup();
+    current().open();
+    startVsAi(current());
+    expect(current().last("setCardBack")).toEqual({ type: "setCardBack", cardBack: "stars" });
+    current().receive({
+      type: "room",
+      mode: "constructed",
+      code: "P4HN8R",
+      phase: "playing",
+      seats: [
+        seat(0, "Enrico", { ready: true, deckOk: true, cardBack: "stars" }),
+        seat(1, "AI", { kind: "ai", ready: true, deckOk: true, cardBack: "woodblock" }),
+      ],
+    });
+    const backs = (selector: string) =>
+      [...document.querySelectorAll(`${selector} .card__back`)].map((b) => b.className.replace("card__back ", ""));
+    expect(new Set(backs(".player-area--you .zone-pile"))).toEqual(new Set(["card__back--stars"]));
+    expect(new Set(backs(".hand--others"))).toEqual(new Set(["card__back--woodblock"]));
+    // Changed in the settings: sent again at once.
+    fireEvent.click(screen.getByRole("button", { name: "Einstellungen" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Einfarbig" }));
+    expect(current().last("setCardBack")).toEqual({ type: "setCardBack", cardBack: "plain" });
+    expect(localStorage.getItem("forge-table.cardBack")).toBe("plain");
   });
 
   it("concede asks for confirmation first", () => {
