@@ -30,9 +30,38 @@ export interface BattlefieldRows {
   readonly creatures: readonly Slot[];
   readonly lands: readonly Slot[];
   readonly others: readonly Slot[];
+  /**
+   * The lands as they take the most room while being tapped one by one. battlefieldLines chooses the number of
+   * lines with them, so that tapping lands for mana never moves the cards to other lines.
+   */
+  readonly landsWidest: readonly Slot[];
 }
 
 export function battlefieldRows(cards: readonly CardState[], roles: ReadonlyMap<number, CombatRole>): BattlefieldRows {
+  return { ...rowsOf(cards, roles), landsWidest: rowsOf(widestLands(cards), roles).lands };
+}
+
+/**
+ * All lands tapped (a tapped card is wider), except one of each kind that is there more than once: a pile of equal
+ * lands lies as two piles while only some of them are tapped. Does not depend on which lands are tapped now.
+ */
+function widestLands(cards: readonly CardState[]): CardState[] {
+  const count = new Map<string, number>();
+  return cards.map((c) => {
+    if (rowOf(c) !== "lands") return c;
+    const tapped = { ...c, tapped: true };
+    const key = pileKey(tapped);
+    if (key === null) return tapped;
+    const n = (count.get(key) ?? 0) + 1;
+    count.set(key, n);
+    return n === 2 ? { ...c, tapped: false } : tapped;
+  });
+}
+
+function rowsOf(
+  cards: readonly CardState[],
+  roles: ReadonlyMap<number, CombatRole>,
+): Omit<BattlefieldRows, "landsWidest"> {
   const ids = new Set(cards.map((c) => c.id));
   const byHost = new Map<number, CardState[]>();
   for (const c of cards) {
@@ -46,7 +75,7 @@ export function battlefieldRows(cards: readonly CardState[], roles: ReadonlyMap<
       ? [card]
       : [...(byHost.get(card.id) ?? []).flatMap((c) => withAttachments(c, depth + 1)), card];
 
-  const piles = { creatures: [], lands: [], others: [] } as Record<keyof BattlefieldRows, CardState[][]>;
+  const piles: Record<RowName, CardState[][]> = { creatures: [], lands: [], others: [] };
   const pileByKey = new Map<string, CardState[]>();
   for (const card of cards) {
     if (card.attachedToId !== null && ids.has(card.attachedToId)) continue; // shown with its host
@@ -64,7 +93,9 @@ export function battlefieldRows(cards: readonly CardState[], roles: ReadonlyMap<
   return { creatures: slots(piles.creatures), lands: slots(piles.lands), others: slots(piles.others) };
 }
 
-function rowOf(card: CardState): keyof BattlefieldRows {
+type RowName = "creatures" | "lands" | "others";
+
+function rowOf(card: CardState): RowName {
   // The gateway sends power only for creatures; a face-down permanent we may not see has no type at all.
   if (card.power !== null || card.typeLine === null) return "creatures";
   const types = card.typeLine.split(" - ")[0] ?? "";
@@ -140,7 +171,7 @@ export interface LineSpace {
 /** Front lines get this much more height than back lines while both are short of height. */
 const FRONT_WEIGHT = 1.15;
 /** More lines only while the smallest cards of fewer lines would be narrower than this (px): above it, two lines read better. */
-const COMFORTABLE_CARD = 50;
+const COMFORTABLE_CARD = 46;
 /** A layout with more lines is taken only if its smallest cards are at least this much larger. */
 const MORE_LINES_GAIN = 1.1;
 const MAX_FRONT_LINES = 3;
@@ -149,33 +180,32 @@ const MAX_FRONT_LINES = 3;
  * Splits a battlefield into lines, from the middle of the table outwards. Normally two: creatures, then
  * lands and other permanents side by side. On a crowded board the creatures can take more lines and the
  * other permanents and lands one line each (lands outermost), if the smallest card would otherwise be
- * narrower than COMFORTABLE_CARD and gets clearly larger that way. Display only.
+ * narrower than COMFORTABLE_CARD and gets clearly larger that way. The split is chosen for the widest the lands
+ * get while they are tapped, the sizes are those of the cards as they lie. Display only.
  */
 export function battlefieldLines(rows: BattlefieldRows, space: LineSpace): Line[] {
-  const frontPiles = piles(rows.creatures);
-  const frontOptions: Slot[][][] = [];
-  for (let n = 1; n <= Math.max(1, Math.min(MAX_FRONT_LINES, frontPiles.length)); n++) {
-    frontOptions.push(splitPiles(frontPiles, n));
-  }
-  const backOptions: (readonly (readonly Slot[])[])[][] = [[[rows.lands, rows.others]]];
-  if (rows.lands.length > 0 && rows.others.length > 0) backOptions.push([[rows.others], [rows.lands]]);
-  const landPiles = piles(rows.lands);
-  if (landPiles.length > 1) {
-    const landLines = splitPiles(landPiles, 2).map((slots) => [slots]);
-    backOptions.push(rows.others.length > 0 ? [[rows.others], ...landLines] : landLines);
-  }
+  const { front, landLines } = chooseSplit(rows, space);
+  return sizeLines(splitRows(rows.creatures, rows.lands, rows.others, front, landLines), space).lines;
+}
 
-  let best: { lines: Line[]; score: number } = { lines: [], score: -1 };
-  for (const front of frontOptions) {
-    for (const back of backOptions) {
-      const plan = sizeLines(
-        [
-          ...front.map((slots) => ({ kind: "front" as const, groups: [slots] })),
-          ...back.map((groups) => ({ kind: "back" as const, groups })),
-        ],
-        space,
-      );
-      const more = plan.lines.length - best.lines.length;
+/** How a battlefield is cut: lines of creatures, and lines of lands (0 = one line together with the others). */
+interface Split {
+  readonly front: number;
+  readonly landLines: number;
+}
+
+function chooseSplit(rows: BattlefieldRows, space: LineSpace): Split {
+  const lands = rows.landsWidest;
+  const frontMax = Math.max(1, Math.min(MAX_FRONT_LINES, piles(rows.creatures).length));
+  const landOptions = [0];
+  if (lands.length > 0 && rows.others.length > 0) landOptions.push(1);
+  if (piles(lands).length > 1) landOptions.push(2);
+
+  let best: Split & { count: number; score: number } = { front: 1, landLines: 0, count: 0, score: -1 };
+  for (let front = 1; front <= frontMax; front++) {
+    for (const landLines of landOptions) {
+      const plan = sizeLines(splitRows(rows.creatures, lands, rows.others, front, landLines), space);
+      const more = plan.lines.length - best.count;
       const better =
         best.score < 0 ||
         // Below the smallest size every gain counts: the line would scroll otherwise.
@@ -185,20 +215,34 @@ export function battlefieldLines(rows: BattlefieldRows, space: LineSpace): Line[
           : more < 0
             ? plan.score >= COMFORTABLE_CARD || plan.score * MORE_LINES_GAIN >= best.score
             : plan.score > best.score);
-      if (better) best = plan;
+      if (better) best = { front, landLines, count: plan.lines.length, score: plan.score };
     }
   }
-  return best.lines;
+  return best;
+}
+
+type Cut = Omit<Line, "height">;
+
+/** The rows cut into lines, from the middle of the table outwards (lands outermost). */
+function splitRows(
+  creatures: readonly Slot[],
+  lands: readonly Slot[],
+  others: readonly Slot[],
+  front: number,
+  landLines: number,
+): Cut[] {
+  const lines: Cut[] = splitPiles(piles(creatures), front).map((slots) => ({ kind: "front", groups: [slots] }));
+  if (landLines === 0) return [...lines, { kind: "back", groups: [lands, others] }];
+  if (others.length > 0) lines.push({ kind: "back", groups: [others] });
+  for (const slots of splitPiles(piles(lands), landLines)) lines.push({ kind: "back", groups: [slots] });
+  return lines;
 }
 
 /**
  * Heights for the given lines: lines whose width limits their cards take only the height they need, the
  * others share the rest (front lines a little more). Score = width of the smallest cards.
  */
-function sizeLines(
-  lines: readonly { kind: "front" | "back"; groups: readonly (readonly Slot[])[] }[],
-  space: LineSpace,
-): { lines: Line[]; score: number } {
+function sizeLines(lines: readonly Cut[], space: LineSpace): { lines: Line[]; score: number } {
   const info = lines.map((line, i) => {
     const slots = line.groups.flat();
     const cover = i === lines.length - 1 ? space.outerCover : 0;

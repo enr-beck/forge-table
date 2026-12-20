@@ -125,6 +125,35 @@ describe("battlefieldLines", () => {
     expect(ids(front.flatMap((l) => l.groups.flat()))).toEqual(ids(rows.creatures));
   });
 
+  it("tapping lands never moves cards to other lines", () => {
+    const split = (tapped: number, size: { width: number; height: number }, lands: CardState[], others: number) => {
+      const board = [
+        ...Array.from({ length: 8 }, (_, i) => creature(i, { name: `C${i}` })),
+        ...lands.map((c, i) => ({ ...c, tapped: i < tapped })),
+        ...named(others, 200, "Artifact"),
+      ];
+      return kinds(battlefieldLines(battlefieldRows(board, NO_ROLES), { ...space, ...size })).join(" ");
+    };
+    const sizes = [
+      { width: 1264, height: 200 },
+      { width: 1424, height: 295 },
+      { width: 1904, height: 390 },
+    ];
+    // All different, and piles of equal lands, which tapping splits.
+    const different = named(12, 100, "Land");
+    const equal = Array.from({ length: 12 }, (_, i) => permanent(100 + i, "Land", { name: `L${i % 4}` }));
+    for (const size of sizes) {
+      for (const lands of [different, equal]) {
+        for (let others = 0; others <= 12; others++) {
+          const before = split(0, size, lands, others);
+          for (let tapped = 1; tapped <= lands.length; tapped++) {
+            expect(split(tapped, size, lands, others)).toBe(before);
+          }
+        }
+      }
+    }
+  });
+
   it("piles are never split across lines", () => {
     const crowd = Array.from({ length: 30 }, (_, i) => creature(i, { name: `C${i % 10}` }));
     const lines = battlefieldLines(battlefieldRows(crowd, NO_ROLES), { ...space, width: 500, height: 600 });

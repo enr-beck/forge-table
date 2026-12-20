@@ -41,7 +41,7 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 
 ## The table
 
-- The table: the opponent's half on top, yours below. Creatures stand next to the middle, lands (left) and other permanents (right) behind them; equal cards share a pile. On a crowded battlefield the creatures take more rows and the other permanents and lands a row each, lands outermost. Your hand is at the bottom edge; the card you point at is enlarged (*Settings*: by how much). Library, graveyard and exile are small piles; click graveyard or exile to see the cards.
+- The table: the opponent's half on top, yours below. Creatures stand next to the middle, lands (left) and other permanents (right) behind them; equal cards share a pile. On a crowded battlefield the creatures take up to three rows, the other permanents a row of their own and the lands, outermost, one or two. Your hand is at the bottom edge; the card you point at is enlarged (*Settings*: by how much). Library, graveyard and exile are small piles; click graveyard or exile to see the cards.
 - Emblems (e.g. from a planeswalker's ultimate) lie with your other permanents on the battlefield, with their text; the command zone pile keeps the commander and Forge's other effects.
 - When a player's life total changes, the difference (red *-3*, green *+2*) pops up next to it for a moment.
 - The strip in the middle shows the phases of the turn: the opponent's above the line, yours below it. The current phase has a golden frame; the turn number is at the edge. The header names the phase and the active player.
