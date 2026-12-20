@@ -295,13 +295,48 @@ describe("GameTable drag & drop", () => {
     expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
   });
 
-  it("cards Forge does not mark actionable are not draggable, the opponent's battlefield is no drop zone", () => {
-    const { onAction, view, bolt } = setupDrag(null);
-    expect(bolt.hasAttribute("draggable")).toBe(false);
-    expect(view.container.querySelectorAll('[draggable="true"]')).toHaveLength(0);
+  it("a hand card Forge does not mark actionable can only be moved within the hand (phase 048)", () => {
+    const { onAction, view, bolt, battlefield } = setupDrag(null);
+    expect(bolt.getAttribute("draggable")).toBe("true");
+    // only own hand cards: nothing on the battlefields
+    expect(view.container.querySelectorAll('.battlefield [draggable="true"]')).toHaveLength(0);
+    const dt = dataTransfer();
+    fireEvent.dragStart(bolt, { dataTransfer: dt });
+    expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
+    fireEvent.drop(battlefield, { dataTransfer: dt });
     const opponentField = view.container.querySelector(".player-area--opponent .battlefield")!;
-    fireEvent.drop(opponentField, { dataTransfer: dataTransfer() });
+    fireEvent.drop(opponentField, { dataTransfer: dt });
     expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("a hand card dropped on another hand card takes its place (reorderHand, phase 048)", () => {
+    const me = fixtureState.players[0]!;
+    const second = { ...me.hand[0]!, id: 150, name: "Shock" };
+    const game = {
+      ...fixtureState,
+      players: [{ ...me, hand: [...me.hand, second] }, ...fixtureState.players.slice(1)],
+    };
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const view = renderIn(
+      <GameTable game={game} prompt={null} buttons={null} selection={playable} onAction={onAction} />,
+    );
+    onAction.mockClear();
+    const card = (id: number) => view.container.querySelector(`.player-area--you .hand [data-card-id="${id}"]`)!;
+    const dt = dataTransfer();
+    fireEvent.dragStart(card(101), { dataTransfer: dt });
+    fireEvent.dragOver(card(150), { dataTransfer: dt });
+    expect(card(150).classList.contains("card--drop-hover")).toBe(true);
+    fireEvent.drop(card(150), { dataTransfer: dt });
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "reorderHand", cardId: 101, index: 1 });
+  });
+
+  it("right-click on the table opens no browser menu, but text fields keep it", () => {
+    const { view } = setupDrag(null);
+    const table = view.container.querySelector(".table")!;
+    expect(fireEvent.contextMenu(table)).toBe(false); // false = default prevented
+    const input = document.createElement("input");
+    table.appendChild(input);
+    expect(fireEvent.contextMenu(input)).toBe(true);
   });
 });
 

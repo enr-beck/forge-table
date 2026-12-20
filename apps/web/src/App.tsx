@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { PROTOCOL_VERSION, type ClientAction, type ClientMessage, type ServerMessage } from "@forge-table/protocol";
 import { config } from "./config.ts";
-import { disconnectedOpponents, initialState, reducer, type ConnectionStatus } from "./game/reducer.ts";
+import {
+  disconnectedOpponents,
+  drawOfferToAnswer,
+  initialState,
+  reducer,
+  type ConnectionStatus,
+} from "./game/reducer.ts";
 import { cardIndex, seats } from "./game/display.ts";
 import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.ts";
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, writeStored } from "./net/storage.ts";
@@ -11,7 +17,7 @@ import { StartScreen, storedDeck, type StartRequest } from "./components/StartSc
 import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
-import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
+import { ConcedeDialog, DrawOfferDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
 import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
@@ -269,6 +275,8 @@ function Shell({
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  const ownDrawOfferOpen =
+    state.drawOffer !== null && state.drawOffer.result === null && state.drawOffer.offererId === state.game?.youId;
   const activeId = state.game?.activePlayerId ?? null;
   const activeName = state.game?.players.find((p) => p.id === activeId)?.name ?? null;
   const phase = state.game?.phase ?? null;
@@ -407,6 +415,17 @@ function Shell({
           </button>
         )}
         {state.game && !state.gameOver && (
+          // Draw offer (phase 048): greyed while your own offer waits for an answer.
+          <button
+            type="button"
+            className="button app-header__button"
+            disabled={ownDrawOfferOpen}
+            onClick={() => act({ kind: "offerDraw" })}
+          >
+            {ownDrawOfferOpen ? t("draw.offered") : t("draw.offer")}
+          </button>
+        )}
+        {state.game && !state.gameOver && (
           <button
             type="button"
             className="button button--danger app-header__button"
@@ -439,6 +458,12 @@ function Shell({
             act({ kind: "concede" });
           }}
           onBack={() => setConfirmConcede(false)}
+        />
+      )}
+      {state.game && !state.gameOver && drawOfferToAnswer(state.drawOffer, state.game.youId) && (
+        <DrawOfferDialog
+          offerer={state.game.players.find((p) => p.id === state.drawOffer?.offererId)?.name ?? ""}
+          onAnswer={(accept) => act({ kind: "answerDraw", accept })}
         />
       )}
       {state.gameOver && (

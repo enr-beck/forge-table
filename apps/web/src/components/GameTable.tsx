@@ -170,6 +170,7 @@ export function GameTable({
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
   const [dragged, setDragged] = useState<CardState | null>(null);
+  const [reorderOnly, setReorderOnly] = useState(false);
   const [draggedBlocker, setDraggedBlocker] = useState<CardState | null>(null);
   const [grab, setGrab] = useState<Grab>({ x: 0.5, y: 0.5 });
   // The card leaves its place one tick after the drag starts: hidden at once, some browsers would cancel the drag.
@@ -183,7 +184,19 @@ export function GameTable({
     dragged,
     start: (card, at) => {
       setDragged(card);
+      setReorderOnly(false);
       lift(card, at);
+    },
+    startReorder: (card, at) => {
+      setDragged(card);
+      setReorderOnly(true);
+      lift(card, at);
+    },
+    reorderOnly,
+    dropInHand: (index) => {
+      // Only the order of your own hand: not something the player does in the game, so no auto-pass bookkeeping.
+      if (dragged !== null) onAction({ kind: "reorderHand", cardId: dragged.id, index });
+      setDragged(null);
     },
     end: () => {
       setDragged(null);
@@ -205,7 +218,7 @@ export function GameTable({
       if (dragged !== null) selectCard(dragged);
       setDragged(null);
     },
-    accepts: (target) => dragged !== null && acceptsDrop(selection, dragged.id, target),
+    accepts: (target) => dragged !== null && !reorderOnly && acceptsDrop(selection, dragged.id, target),
     dropOnTarget: (target) => {
       if (dragged !== null) {
         selectCard(dragged); // first: it forgets an older target
@@ -248,6 +261,11 @@ export function GameTable({
     <div
       className={`table table--stack-${stackSide} ${game.stack.length > 0 ? "table--stack-shown" : ""}`}
       ref={setTableElement}
+      onContextMenu={(e) => {
+        // Right-click opens a card large (Card); elsewhere on the table no browser menu either, text fields keep it.
+        if (!(e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]")))
+          e.preventDefault();
+      }}
     >
       {opponent && (
         <TableBackground side="opponent" colors={opponent.colors} {...opponentBackground} brightness={brightness} />
