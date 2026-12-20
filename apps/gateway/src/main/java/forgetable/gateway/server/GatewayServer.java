@@ -135,7 +135,11 @@ public final class GatewayServer {
             ctx.result("No image");
             return;
         }
-        ctx.header("Cache-Control", sure ? "public, max-age=31536000, immutable" : "no-store");
+        // The image of an id never changes; which printing is the standard art may (a better choice in StandardArt,
+        // a Forge update), so browsers keep that answer for a day only.
+        String cache =
+                !sure ? "no-store" : art == null ? "public, max-age=31536000, immutable" : "public, max-age=86400";
+        ctx.header("Cache-Control", cache);
         ctx.contentType(image.contentType());
         ctx.result(image.bytes());
     }

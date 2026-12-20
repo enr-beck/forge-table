@@ -52,6 +52,19 @@ class StandardArtTest {
     }
 
     @Test
+    void aRegularPrintingIsFoundWhenTheNewestSetsFirstArtIsSpecial() {
+        // Forge 2.0.16: the newest regular set of Opt has a special version as its first art, so until phase 041
+        // Opt kept the art of Tarkir Dragonstorm Commander.
+        for (String name : new String[] {"Opt", "Spell Pierce", "Stock Up"}) {
+            String special = specialPrinting(name).getImageKey(false);
+            PaperCard card = ImageUtil.getPaperCardFromImageKey(StandardArt.keyFor(special));
+            assertNotNull(card, name);
+            assertTrue(regularSet(card), card.toString());
+            assertTrue(StaticData.instance().getCommonCards().isTraditionalFramePrint(card), card.toString());
+        }
+    }
+
+    @Test
     void theFaceSuffixIsKept() {
         String special = specialPrinting("Llanowar Elves").getImageKey(false);
         String standard = StandardArt.keyFor(special + ImageKeys.BACKFACE_POSTFIX);

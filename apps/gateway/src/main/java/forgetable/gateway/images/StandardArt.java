@@ -55,16 +55,41 @@ public final class StandardArt {
             // Basic lands keep their art: full-art and other basics are part of regular sets too.
             return key;
         }
-        CardDb db = StaticData.instance().getCommonCards();
         // Released sets only: Forge also knows sets that are announced but not out yet.
-        PaperCard regular = db.getCardFromEditionsReleasedBefore(card.getName(), PREFERENCE, 0, new Date(), null);
+        PaperCard regular = newestRegular(card.getName(), true);
         if (regular == null) {
-            regular = db.getCardFromEditions(card.getName(), PREFERENCE, 0, null);
+            regular = newestRegular(card.getName(), false);
         }
-        if (regular == null || !isRegular(regular)) {
+        if (regular == null) {
             return key; // e.g. a card that only ever appeared in special products
         }
         return regular.getImageKey(false) + suffix;
+    }
+
+    /**
+     * The regular printing (see {@link #isRegular}) from the newest set, lowest art index first; null if there is none.
+     * Every printing is looked at, not only the first art of the newest set (CardDb.getCardFromEditions): in many sets
+     * that one is a showcase or borderless version, and then an older regular printing was never found.
+     */
+    private static PaperCard newestRegular(String name, boolean releasedOnly) {
+        Date now = new Date();
+        PaperCard best = null;
+        Date bestDate = null;
+        for (PaperCard print : StaticData.instance().getCommonCards().getAllCards(name)) {
+            CardEdition edition = StaticData.instance().getEditions().get(print.getEdition());
+            if (edition == null || (releasedOnly && edition.getDate().after(now)) || !isRegular(print)) {
+                continue;
+            }
+            Date date = edition.getDate();
+            boolean newer = best == null
+                    || date.after(bestDate)
+                    || (date.equals(bestDate) && print.getArtIndex() < best.getArtIndex());
+            if (newer) {
+                best = print;
+                bestDate = date;
+            }
+        }
+        return best;
     }
 
     /**

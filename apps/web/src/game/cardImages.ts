@@ -49,9 +49,16 @@ export function imageBaseUrl(gatewayUrl: string): string {
 
 const BASE = imageBaseUrl(config.gatewayUrl);
 
+/**
+ * Bypasses the browser's cache of standard art: until phase 041 the gateway let browsers keep it for a year, some of
+ * it the special version (fixed there). The gateway ignores the parameter. Raise it if that ever happens again.
+ */
+const STANDARD_ART_REVISION = 2;
+
 /** URL of an image id from the gateway; standardArt asks for a regular printing of the same card. */
 export function imageUrl(imageKey: string, standardArt = false): string {
-  return `${BASE}/img/${encodeURIComponent(imageKey)}${standardArt ? "?art=standard" : ""}`;
+  const query = standardArt ? `?art=standard&rev=${STANDARD_ART_REVISION}` : "";
+  return `${BASE}/img/${encodeURIComponent(imageKey)}${query}`;
 }
 
 /** Image URL of a card, or null to draw a text card (hidden, face down, or no image known). */

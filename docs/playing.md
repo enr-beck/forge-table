@@ -85,7 +85,7 @@ A Commander deck has its commander (or two partners) in a section of its own: th
 - Hover over a card (or focus it with the keyboard) to see it large; cards without an action of their own (e.g. in a dialog) also open the preview on click.
 - At the table, the preview lists the card's keywords beside it, each with Forge's short explanation in English, including keywords it gained during the game (e.g. trample from an aura).
 - **Card images** in the settings switches images off and back on; the browser remembers the choice. The gateway can switch them off for everybody with `FT_IMAGES_ENABLED=false`.
-- **Standard card art** in the settings shows every card in a regular printing instead of a Secret Lair, promo, showcase or borderless version: the newest released printing from a core, expansion or reprint set, as Forge picks it. Only the picture changes, the card stays the same, and the other player keeps their own choice. Basic lands and tokens keep their art. Off by default.
+- **Standard card art** in the settings shows every card in a regular printing instead of a Secret Lair, promo, showcase or borderless version: the newest released printing from a core, expansion or reprint set, as Forge picks it. Only the picture changes, the card stays the same, and the other player keeps their own choice. Basic lands and tokens keep their art. Forge counts Universes Beyond sets (*Final Fantasy*, *Spider-Man*, *Star Trek* …) as ordinary expansions, so their printings count as regular too. Off by default.
 
 ### Backgrounds
 
