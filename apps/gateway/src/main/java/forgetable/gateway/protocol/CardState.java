@@ -9,6 +9,7 @@ import java.util.Map;
  * imageKey: opaque id for GET /img/{imageKey} (phase 009); null when hidden, face down, unknown
  * to Scryfall or images are switched off.
  * keywords: the current keywords of the shown face (phase 025); empty when hidden.
+ * emblem: an emblem in the command zone (Forge's CardView.isEmblem, phase 045); false when hidden.
  */
 public record CardState(
         int id,
@@ -32,4 +33,5 @@ public record CardState(
         int damage,
         Integer attachedToId,
         Map<String, Integer> counters,
-        List<KeywordState> keywords) {}
+        List<KeywordState> keywords,
+        boolean emblem) {}

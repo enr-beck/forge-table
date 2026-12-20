@@ -42,6 +42,7 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 ## The table
 
 - The table: the opponent's half on top, yours below. Creatures stand next to the middle, lands (left) and other permanents (right) behind them; equal cards share a pile. Your hand is at the bottom edge; the card you point at is enlarged (*Settings*: by how much). Library, graveyard and exile are small piles; click graveyard or exile to see the cards.
+- Emblems (e.g. from a planeswalker's ultimate) lie with your other permanents on the battlefield, with their text; the command zone pile keeps the commander and Forge's other effects.
 - When a player's life total changes, the difference (red *-3*, green *+2*) pops up next to it for a moment.
 - The strip in the middle shows the phases of the turn: the opponent's above the line, yours below it. The current phase has a golden frame; the turn number is at the edge. The header names the phase and the active player.
 - The box at the bottom right shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*).
@@ -88,12 +89,13 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 - **Auto mana usage** (settings, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
 - **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
 - **End my main phase when I can't play anything else** (settings, on by default): when the stack is empty and Forge finds nothing more you could play or activate, your main phase ends after one second, even with a stop set there. Main phase 1 ends only after you clicked a card in it (so you always see your draw first), main phase 2 once you have done anything since your upkeep, such as ending main phase 1. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.
+- **Order simultaneous triggers myself** (settings, on by default): when several of your abilities trigger at the same time, Forge asks in which order they go on the stack. Off: they go on the stack in the order Forge lists them, without asking. Other order questions (cards on top of your library, damage order) are still asked.
 
 ### Card images
 
 - Cards show their real image (from Scryfall, fetched and cached by the gateway); until an image has loaded, or when there is none, the card is shown as text. Hidden and face-down cards show forge-table's own card back.
 - Hover over a card (or focus it with the keyboard) to see it large; cards without an action of their own (e.g. in a dialog) also open the preview on click.
-- At the table, the preview lists the card's keywords beside it, each with Forge's short explanation in English, including keywords it gained during the game (e.g. trample from an aura).
+- At the table, the preview lists the card's keywords beside it, each with Forge's short explanation in English, including keywords it gained during the game (e.g. trample from an aura). Ability words such as *Landfall* or *Threshold* follow, explained in your language: they have no rules meaning of their own and only name what the ability reacts to.
 - **Card images** in the settings switches images off and back on; the browser remembers the choice. The gateway can switch them off for everybody with `FT_IMAGES_ENABLED=false`.
 - **Standard card art** in the settings shows every card in a regular printing instead of a Secret Lair, promo, showcase or borderless version: the newest released printing from a core, expansion or reprint set, as Forge picks it. Only the picture changes, the card stays the same, and the other player keeps their own choice. Basic lands and tokens keep their art. Forge counts Universes Beyond sets (*Final Fantasy*, *Spider-Man*, *Star Trek* …) as ordinary expansions, so their printings count as regular too. Off by default.
 

@@ -195,6 +195,25 @@ describe("large preview", () => {
     expect(list.querySelector("dt .mana-symbol")?.getAttribute("aria-label")).toBe("{2}");
   });
 
+  it("explains an ability word of the card's text after Forge's keywords (phase 045)", () => {
+    vi.useFakeTimers();
+    const chocobo: CardState = {
+      ...bears,
+      name: "Sazh's Chocobo",
+      text: "Landfall — Whenever a land you control enters, put a +1/+1 counter on this creature.",
+    };
+    const view = renderCard(chocobo);
+    fireEvent.mouseEnter(view.container.querySelector(".card")!, { clientX: 10 });
+    act(() => void vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10));
+    const list = screen.getByRole("region", { name: "Keywords" });
+    expect([...list.querySelectorAll("dt")].map((d) => d.textContent)).toEqual([
+      "Flying",
+      "Ward 2",
+      "Landfall ability word",
+    ]);
+    expect([...list.querySelectorAll("dd")].at(-1)?.textContent).toBe("Triggers whenever a land you control enters.");
+  });
+
   it("shows no keyword list for a card without keywords", () => {
     vi.useFakeTimers();
     const view = renderCard(bolt);

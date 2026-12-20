@@ -23,6 +23,7 @@ import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadLiftPlayable, saveLiftPlayable } from "./game/liftPlayable.ts";
 import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
+import { answersOrderItself, useAutoOrder } from "./components/useAutoOrder.ts";
 import {
   SAMPLE_COLORS,
   loadBackgroundsSetting,
@@ -196,6 +197,7 @@ function Shell({
     },
     [gateway],
   );
+  useAutoOrder(auto.orderTriggers, state.request, send);
   const act = (action: ClientAction) => {
     send({ type: "action", action });
     if (ANSWERS_PROMPT.has(action.kind)) dispatch({ type: "promptAnswered" });
@@ -380,9 +382,12 @@ function Shell({
 
       <main className="app-main">{main}</main>
 
-      {state.request && !state.request.submitted && (!state.gameOver || state.request.request.kind === "sideboard") && (
-        <RequestDialog open={state.request} cards={cards} onSend={send} />
-      )}
+      {state.request &&
+        !state.request.submitted &&
+        !answersOrderItself(auto.orderTriggers, state.request) &&
+        (!state.gameOver || state.request.request.kind === "sideboard") && (
+          <RequestDialog open={state.request} cards={cards} onSend={send} />
+        )}
       {confirmConcede && !state.gameOver && (
         <ConcedeDialog
           onConfirm={() => {

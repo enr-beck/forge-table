@@ -39,8 +39,18 @@ public sealed interface RequestPayload {
     record Input(String title, String text, String initial, boolean numeric, List<String> suggestions)
             implements RequestPayload {}
 
-    /** shownCards: as in {@link Choose}. */
-    record Order(String title, String text, int min, int max, List<ChoiceOption> items, List<CardState> shownCards)
+    /**
+     * shownCards: as in {@link Choose}. simultaneousAbilities: the order in which this player's abilities that
+     * triggered at the same time go on the stack (phase 045); the client may answer it by itself.
+     */
+    record Order(
+            String title,
+            String text,
+            int min,
+            int max,
+            List<ChoiceOption> items,
+            List<CardState> shownCards,
+            boolean simultaneousAbilities)
             implements RequestPayload {}
 
     /**

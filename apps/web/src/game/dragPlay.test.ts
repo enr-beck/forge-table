@@ -52,7 +52,9 @@ describe("declaring blockers by drag & drop", () => {
   const asking = sel({ chosen: [{ kind: "card", id: 203 }], actionableIds: [120] });
 
   it("offers the creatures Forge marks while it asks for blocks", () => {
-    expect([...blockerCandidates(blockState, asking, { text: "", cardId: null, priority: false })]).toEqual([120]);
+    expect([
+      ...blockerCandidates(blockState, asking, { text: "", cardId: null, priority: false, shownCard: null }),
+    ]).toEqual([120]);
   });
 
   it("offers none at priority, while targeting, in other phases and on your own turn", () => {
@@ -60,7 +62,7 @@ describe("declaring blockers by drag & drop", () => {
     none(blockState, null, null);
     none(blockState, sel({ actionableIds: [120] }), null);
     none(blockState, { ...asking, cardIds: [203] }, null);
-    none(blockState, asking, { text: "", cardId: 101, priority: false });
+    none(blockState, asking, { text: "", cardId: 101, priority: false, shownCard: null });
     none({ ...blockState, phase: "COMBAT_DAMAGE" }, asking, null);
     none({ ...blockState, activePlayerId: 1 }, asking, null);
   });

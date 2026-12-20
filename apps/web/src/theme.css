@@ -57,6 +57,9 @@
   --color-phase-combat: #e8685f;
   --color-phase-end: #a996e0;
 
+  /* Ring around the life total */
+  --color-life-ring: #e0574f;
+
   /* Name badge of the player with priority */
   --color-priority: #7fd6c2;
   --color-priority-bg: #1f5a50;

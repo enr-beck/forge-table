@@ -78,7 +78,11 @@ export function PlayerArea(props: PlayerAreaProps) {
   ]
     .filter(Boolean)
     .join(" ");
-  const rows = battlefieldRows(player.battlefield, roles);
+  // Emblems stay in Forge's command zone, but are shown with the other permanents (phase 045): a pile at the
+  // edge would hide them. The command zone pile keeps the commander and Forge's other effects.
+  const emblems = player.command.filter((c) => c.emblem);
+  const command = player.command.filter((c) => !c.emblem);
+  const rows = battlefieldRows([...player.battlefield, ...emblems], roles);
   // Your hand cards without a mark are dimmed while Forge marks others, so the usable ones stand out. Not the
   // battlefield: Forge does not mark lands and mana creatures at priority, dimmed they would look unusable,
   // and the board must stay easy to read. Never the opponent's cards.
@@ -150,8 +154,8 @@ export function PlayerArea(props: PlayerAreaProps) {
       </div>
       <ZoneCounter labelKey="player.graveyard" cards={player.graveyard} onSelectCard={onSelectCard} marks={marks} />
       <ZoneCounter labelKey="player.exile" cards={player.exile} onSelectCard={onSelectCard} marks={marks} />
-      {player.command.length > 0 && (
-        <ZoneCounter labelKey="player.command" cards={player.command} onSelectCard={onSelectCard} marks={marks} />
+      {command.length > 0 && (
+        <ZoneCounter labelKey="player.command" cards={command} onSelectCard={onSelectCard} marks={marks} />
       )}
     </div>
   );

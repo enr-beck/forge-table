@@ -109,7 +109,7 @@ export function SettingsDialog({
           {t("settings.title")}
         </h2>
         <Group title={t("settings.groupPlay")}>
-          {(["autoPay", "autoPass", "autoEndMain"] as const).map((name) => (
+          {(["autoPay", "autoPass", "autoEndMain", "orderTriggers"] as const).map((name) => (
             <Switch
               key={name}
               label={t(`settings.${name}`)}

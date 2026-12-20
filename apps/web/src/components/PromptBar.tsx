@@ -3,6 +3,7 @@ import type { ClientAction } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, TipState } from "../game/reducer.ts";
 import { useT, type Translator } from "../i18n/I18nContext.tsx";
 import { ManaText } from "./ManaCost.tsx";
+import { Card } from "./Card.tsx";
 
 /**
  * After a click on OK, further OK clicks are ignored for this long. Forge often shows the next prompt
@@ -135,6 +136,12 @@ export function PromptBar({
           <p id="prompt-question-text" className="prompt-question__text">
             {text}
           </p>
+          {/* The card the question is about, when it is not on the table: e.g. the card an explore revealed. */}
+          {prompt?.shownCard && !mulligan && (
+            <div className="prompt-question__card">
+              <Card card={prompt.shownCard} />
+            </div>
+          )}
           {mulligan && handView}
           <div className="prompt-question__buttons">{answers}</div>
         </div>

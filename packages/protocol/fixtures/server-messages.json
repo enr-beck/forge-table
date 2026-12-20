@@ -41,13 +41,40 @@
               "damage": 0,
               "attachedToId": null,
               "counters": {},
-              "keywords": []
+              "keywords": [],
+              "emblem": false
             }
           ],
           "battlefield": [],
           "graveyard": [],
           "exile": [],
-          "command": [],
+          "command": [
+            {
+              "id": 140,
+              "hidden": false,
+              "zone": "command",
+              "ownerId": 1,
+              "controllerId": 1,
+              "name": "Emblem — Professor Dellian Fel",
+              "manaCost": "no cost",
+              "typeLine": "",
+              "text": "Whenever you gain life, target opponent loses that much life.",
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": "SOS",
+              "imageKey": null,
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": true
+            }
+          ],
           "manaPool": {
             "W": 0,
             "U": 0,
@@ -97,7 +124,8 @@
               "damage": 0,
               "attachedToId": null,
               "counters": {},
-              "keywords": []
+              "keywords": [],
+              "emblem": false
             }
           ],
           "battlefield": [
@@ -134,7 +162,8 @@
                   "title": "Ward {2}",
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
-              ]
+              ],
+              "emblem": false
             }
           ],
           "graveyard": [],
@@ -216,7 +245,39 @@
     "type": "prompt",
     "text": "Play a spell or pass priority.",
     "cardId": null,
-    "priority": true
+    "priority": true,
+    "shownCard": null
+  },
+  {
+    "type": "prompt",
+    "text": "Amalia Benavides Aguirre (135)\n\n[Explore] Put Opt in your graveyard?",
+    "cardId": 130,
+    "priority": false,
+    "shownCard": {
+      "id": 130,
+      "hidden": false,
+      "zone": "library",
+      "ownerId": 1,
+      "controllerId": 1,
+      "name": "Opt",
+      "manaCost": "{U}",
+      "typeLine": "Instant",
+      "text": "Scry 1. Draw a card.",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "setCode": "DOM",
+      "imageKey": null,
+      "tapped": false,
+      "faceDown": false,
+      "sick": false,
+      "token": false,
+      "damage": 0,
+      "attachedToId": null,
+      "counters": {},
+      "keywords": [],
+      "emblem": false
+    }
   },
   {
     "type": "buttons",
@@ -318,7 +379,8 @@
         "damage": 0,
         "attachedToId": null,
         "counters": {},
-        "keywords": []
+        "keywords": [],
+        "emblem": false
       },
       {
         "id": 131,
@@ -342,7 +404,8 @@
         "damage": 0,
         "attachedToId": null,
         "counters": {},
-        "keywords": []
+        "keywords": [],
+        "emblem": false
       }
     ]
   },
@@ -384,13 +447,40 @@
               "damage": 0,
               "attachedToId": null,
               "counters": {},
-              "keywords": []
+              "keywords": [],
+              "emblem": false
             }
           ],
           "battlefield": [],
           "graveyard": [],
           "exile": [],
-          "command": [],
+          "command": [
+            {
+              "id": 140,
+              "hidden": false,
+              "zone": "command",
+              "ownerId": 1,
+              "controllerId": 1,
+              "name": "Emblem — Professor Dellian Fel",
+              "manaCost": "no cost",
+              "typeLine": "",
+              "text": "Whenever you gain life, target opponent loses that much life.",
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": "SOS",
+              "imageKey": null,
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": true
+            }
+          ],
           "manaPool": {
             "W": 0,
             "U": 0,
@@ -440,7 +530,8 @@
               "damage": 0,
               "attachedToId": null,
               "counters": {},
-              "keywords": []
+              "keywords": [],
+              "emblem": false
             }
           ],
           "battlefield": [
@@ -477,7 +568,8 @@
                   "title": "Ward {2}",
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
-              ]
+              ],
+              "emblem": false
             }
           ],
           "graveyard": [],
@@ -546,13 +638,40 @@
               "damage": 0,
               "attachedToId": null,
               "counters": {},
-              "keywords": []
+              "keywords": [],
+              "emblem": false
             }
           ],
           "battlefield": [],
           "graveyard": [],
           "exile": [],
-          "command": [],
+          "command": [
+            {
+              "id": 140,
+              "hidden": false,
+              "zone": "command",
+              "ownerId": 1,
+              "controllerId": 1,
+              "name": "Emblem — Professor Dellian Fel",
+              "manaCost": "no cost",
+              "typeLine": "",
+              "text": "Whenever you gain life, target opponent loses that much life.",
+              "power": null,
+              "toughness": null,
+              "loyalty": null,
+              "setCode": "SOS",
+              "imageKey": null,
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": true
+            }
+          ],
           "manaPool": {
             "W": 0,
             "U": 0,
@@ -602,7 +721,8 @@
               "damage": 0,
               "attachedToId": null,
               "counters": {},
-              "keywords": []
+              "keywords": [],
+              "emblem": false
             }
           ],
           "battlefield": [
@@ -639,7 +759,8 @@
                   "title": "Ward {2}",
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
-              ]
+              ],
+              "emblem": false
             }
           ],
           "graveyard": [],
@@ -767,7 +888,8 @@
           "damage": 0,
           "attachedToId": null,
           "counters": {},
-          "keywords": []
+          "keywords": [],
+          "emblem": false
         }
       ]
     }
@@ -842,7 +964,8 @@
           }
         }
       ],
-      "shownCards": []
+      "shownCards": [],
+      "simultaneousAbilities": false
     }
   },
   {
@@ -875,7 +998,8 @@
           "damage": 0,
           "attachedToId": null,
           "counters": {},
-          "keywords": []
+          "keywords": [],
+          "emblem": false
         },
         {
           "id": 131,
@@ -899,7 +1023,8 @@
           "damage": 0,
           "attachedToId": null,
           "counters": {},
-          "keywords": []
+          "keywords": [],
+          "emblem": false
         }
       ],
       "toTop": true,

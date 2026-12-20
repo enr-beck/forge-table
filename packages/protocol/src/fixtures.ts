@@ -28,6 +28,7 @@ const bolt: CardState = {
   attachedToId: null,
   counters: {},
   keywords: [],
+  emblem: false,
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -108,6 +109,21 @@ const hiddenCard: CardState = {
   attachedToId: null,
   counters: {},
   keywords: [],
+  emblem: false,
+};
+
+/** An emblem in the command zone (phase 045). */
+const emblem: CardState = {
+  ...bolt,
+  id: 140,
+  zone: "command",
+  name: "Emblem — Professor Dellian Fel",
+  manaCost: "no cost",
+  typeLine: "",
+  text: "Whenever you gain life, target opponent loses that much life.",
+  setCode: "SOS",
+  imageKey: null,
+  emblem: true,
 };
 
 const bears: CardState = {
@@ -158,7 +174,7 @@ const state: GameState = {
       battlefield: [],
       graveyard: [],
       exile: [],
-      command: [],
+      command: [emblem],
       manaPool: { W: 0, U: 0, B: 0, R: 1, G: 0, C: 0 },
       hasPriority: true,
       colors: "UR",
@@ -217,7 +233,14 @@ const state: GameState = {
 export const serverMessages: readonly ServerMessage[] = [
   { type: "welcome", protocolVersion: 2 },
   { type: "state", state },
-  { type: "prompt", text: "Play a spell or pass priority.", cardId: null, priority: true },
+  { type: "prompt", text: "Play a spell or pass priority.", cardId: null, priority: true, shownCard: null },
+  {
+    type: "prompt",
+    text: "Amalia Benavides Aguirre (135)\n\n[Explore] Put Opt in your graveyard?",
+    cardId: 130,
+    priority: false,
+    shownCard: libraryCard,
+  },
   {
     type: "buttons",
     okLabel: "OK",
@@ -370,6 +393,7 @@ export const serverMessages: readonly ServerMessage[] = [
         { label: "Shock", ref: { kind: "card", id: 111 } },
       ],
       shownCards: [],
+      simultaneousAbilities: false,
     },
   },
   {
