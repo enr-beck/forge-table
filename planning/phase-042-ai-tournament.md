@@ -28,7 +28,12 @@ Out of scope: showing results in the web client, Forge's preconstructed decks, b
 - 2026-12-19: Phase created on the owner's request. `TournamentTest` and the simulator tests green.
 - 2026-12-19: Trial with 6 decks, 30 games, 4 jobs: 230 s, no timeout or error; median 3 s per game, mean 11 s, longest 178 s (five-color against izzet, 51 turns, 31 MB of log from Forge's caught `StackOverflowError`; stack traces are now cut to 20 lines). Estimate for 3250 games with 4 jobs: 1 to 3 hours. Timeout, restart and continuing checked with a 2 s limit.
 - 2026-12-20: Renumbered from 039 to 042: `main` took 039 (Commander) and 040 (Brawl) meanwhile, 041 (deck cards) is in progress on a branch.
+- 2026-12-20: `tour.deck` (games of one deck), `tour.ai` and `tour.deckAi` (Forge's AI profile, also in the results). Izzet against the 25 others, 10 games each, with the lists before their renaming: 32:215 (13.0%, 3 timeouts) with AI `Default`, 33:216 (13.3%, 1 timeout) with `Hardest` for Izzet only. A better AI level does not help this deck.
+- 2026-12-20: **Forge bug (2.0.16):** the card *Flashback* makes the AI's simulation run into `StackOverflowError` (caught, the AI then decides without it). `ComputerUtil.targetPlayableSpellCard` asks for every card in the graveyard whether the AI would play it; for a *Flashback* in the graveyard that starts the same question again, without end. Check: 25 games without *Flashback*: 0 errors; with it: errors in 3 of 6 games.
+- 2026-12-20: Izzet with 2 *Stock Up* and 2 *Essence Burn* instead of 4 *Flashback*, AI `Default`: 42:208 (16.8%), no `StackOverflowError`, no timeout, 2.9 s per game instead of 19.1 s. The difference to 13.0% is within chance (95% ranges 13-22% and 9-18%): the bug costs time, the weak result comes mostly from the AI playing a deck without creatures.
 
 ## Open items
+- Renaming a deck or changing its comment lines gives its games new seeds and names, so old results no longer count: use only the cards?
+- Report the *Flashback* recursion to the Forge project (owner decides).
 - `check.sh full` at the end of the phase.
 - Full tournament: wait for the owner's go-ahead (running time).
