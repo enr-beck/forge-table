@@ -12,7 +12,7 @@ Out of scope: sorting by mana value, deck statistics (curve, colours per card), 
 - **Cards from Forge:** the gateway looks up each name with `CardDb.getCard(name)`, the lookup Forge uses when it loads a deck and that `DeckCheck` uses to tell known from unknown names, and sends a `DraftCard` (the type the deck editor's search already uses). The client never guesses a card.
 - **Groups:** by the first word of creature, planeswalker, battle, instant, sorcery, artifact, enchantment, land found in Forge's type line (display only); cards still on their way or unknown go to "other". Within a group by name.
 - **No new limit:** a lookup is one hash lookup per name; the message size limit (`FT_MAX_MESSAGE_BYTES`) already bounds a request.
-- **Protocol:** version 35 (34 is taken by the Brawl branch): `lookupCards { names }` → `cardLookup { cards: FoundCard[] }`, `FoundCard = { name (as asked), card: DraftCard | null }`. No hidden information: only names the client sent, no game state.
+- **Protocol:** version 35 (34 = Brawl, phase 040): `lookupCards { names }` → `cardLookup { cards: FoundCard[] }`, `FoundCard = { name (as asked), card: DraftCard | null }`. No hidden information: only names the client sent, no game state.
 
 ## Work packages
 - [x] Gateway: `deck/CardLookup`, `Session` answers without a room + JUnit (`DeckEditorTest`)

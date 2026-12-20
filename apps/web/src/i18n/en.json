@@ -482,11 +482,11 @@
   "mode.label": "Game mode",
   "mode.constructed": "Constructed",
   "mode.commander": "Commander",
-  "mode.constructedHint": "Your decks without a commander and the sample decks. Commander decks are played only in Commander.",
+  "mode.constructedHint": "Your decks without a commander and the sample decks. Decks with a commander are played only in Commander or Brawl.",
   "mode.commanderHint": "One against one, only decks with a “Commander” section (the commander below that line). Forge checks the deck.",
   "start.aiDeckDefaultCommander": "A random Commander deck from Forge.",
   "decks.commander": "Commander ({n})",
-  "decks.commanderEmpty": "No commander, so this is not a Commander deck. →C moves a card from the main deck here.",
+  "decks.commanderEmpty": "No commander, so this is not a Commander or Brawl deck. →C moves a card from the main deck here.",
   "decks.toCommander": "Make {name} the commander",
   "decks.toCommanderShort": "To the Commander section",
   "player.commanderCasts": "Cmdr cast",
@@ -511,5 +511,8 @@
   "deckCards.group.enchantment": "Enchantments ({n})",
   "deckCards.group.land": "Lands ({n})",
   "deckCards.group.other": "Other ({n})",
-  "deckCards.titlePlayer": "Your deck"
+  "deckCards.titlePlayer": "Your deck",
+  "mode.brawl": "Brawl",
+  "mode.brawlHint": "One against one, 25 life, no commander damage. Only decks with a “Commander” section whose cards are all in Forge’s Brawl card pool (100 cards, singleton). Forge checks the deck.",
+  "start.aiDeckDefaultBrawl": "A deck Forge builds around a random Brawl commander."
 }

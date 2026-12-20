@@ -201,6 +201,23 @@ describe("App", () => {
     expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "commander" });
   });
 
+  it("Brawl (phase 040): only decks Forge finds legal in Brawl, the room asks for Brawl, the gateway builds the AI deck", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.click(screen.getByRole("radio", { name: "Brawl" }));
+    expect(screen.getByText(/25 Leben/)).toBeDefined();
+    expect(screen.queryByRole("group", { name: "Beispieldecks" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "ein zufälliges Beispieldeck" })).toBeNull();
+    // The fixture's commander precon is legal only in Commander, so Forge's decks dialog has nothing for Brawl.
+    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    current().receive(fixture("precons"));
+    expect(screen.queryByRole("button", { name: /Elven Empire/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
+    expect(screen.getByText("Ein Deck, das Forge um einen zufälligen Brawl-Commander baut.")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "brawl" });
+  });
+
   it("vs AI with a chosen deck: sends the text from the AI deck field", () => {
     const { current } = setup();
     current().open();

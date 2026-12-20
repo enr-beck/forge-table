@@ -2,6 +2,7 @@ package forgetable.gateway.server;
 
 import forge.card.CardEdition;
 import forge.deck.Deck;
+import forge.deck.DeckgenUtil;
 import forge.game.GameType;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
@@ -121,29 +122,29 @@ public final class RoomRegistry {
         if (!Seat.HUMAN.equals(opponent) && !Seat.AI.equals(opponent)) {
             throw new RoomException("bad_message", "opponent must be \"human\" or \"ai\".");
         }
-        boolean commander;
+        GameType type;
         try {
-            commander = GameModes.isCommander(mode);
+            type = GameModes.gameType(mode);
         } catch (IllegalArgumentException e) {
             throw new RoomException("bad_message", e.getMessage());
         }
         String aiProfile = AiLevels.profileOf(aiLevel);
         Deck aiDeck = null;
         if (Seat.AI.equals(opponent)) {
-            aiDeck = loadAiDeck(aiDeckText, commander);
+            aiDeck = loadAiDeck(aiDeckText, type);
         }
-        Room room = newRoom(opponent, commander);
+        Room room = newRoom(opponent, type);
         if (aiDeck != null) {
             room.seatAi(aiDeck, AiNames.forDeck(aiDeck, random), aiProfile);
         }
         return takeSeat(room, playerName);
     }
 
-    private synchronized Room newRoom(String opponent, boolean commander) {
+    private synchronized Room newRoom(String opponent, GameType mode) {
         if (rooms.size() >= settings.maxRooms()) {
             throw new RoomException("too_many_rooms", "The gateway has no room left. Try again later.");
         }
-        Room room = new Room(freeCode(), opponent, commander, settings, timers, images);
+        Room room = new Room(freeCode(), opponent, mode, settings, timers, images);
         rooms.put(room.code, room);
         return room;
     }
@@ -175,7 +176,7 @@ public final class RoomRegistry {
         if (a == null) {
             throw new RoomException("not_connected", "The player is not connected.");
         }
-        Room room = newRoom(b == null ? Seat.AI : Seat.HUMAN, false);
+        Room room = newRoom(b == null ? Seat.AI : Seat.HUMAN, GameType.Constructed);
         // Phase 012: Forge changes the Deck object when someone sideboards, so every match gets copies and
         // starts with the decks as built ("new Deck(other)" copies all sections).
         room.configureMatch(type, bestOf, listener);
@@ -357,22 +358,28 @@ public final class RoomRegistry {
         }
     }
 
-    /** The AI's deck: the text, or the gateway's default (FT_AI_DECK; in Commander a random commander precon). */
-    private Deck loadAiDeck(String aiDeckText, boolean commander) {
+    /**
+     * The AI's deck: the text, or the gateway's default (FT_AI_DECK; in Commander a random commander precon; in Brawl
+     * a deck Forge builds around a random Brawl commander, as its own "random deck" does, since Forge has no Brawl
+     * precons).
+     */
+    private Deck loadAiDeck(String aiDeckText, GameType mode) {
         try {
             Deck deck;
             if (aiDeckText != null) {
                 deck = ForgeDecks.fromText("AI", aiDeckText);
-            } else if (commander) {
+            } else if (mode == GameType.Commander) {
                 List<String> precons = PreconDecks.commanderTexts();
                 deck = ForgeDecks.fromText("AI", precons.get(random.nextInt(precons.size())));
+            } else if (mode == GameType.Brawl) {
+                deck = DeckgenUtil.generateCommanderDeck(true, GameType.Brawl);
             } else {
                 deck = ForgeDecks.fromFile(settings.aiDeckPath());
             }
             if (deck.getMain().countAll() == 0) {
                 throw new RoomException("invalid_deck", "The AI deck is empty.");
             }
-            String problem = GameModes.deckProblem(deck, commander);
+            String problem = GameModes.deckProblem(deck, mode);
             if (problem != null) {
                 throw new RoomException("invalid_deck", "AI deck: " + problem);
             }

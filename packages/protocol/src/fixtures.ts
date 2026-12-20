@@ -810,6 +810,7 @@ export const clientMessages: readonly ClientMessage[] = [
     mode: "constructed",
   },
   { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "commander" },
+  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "brawl" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
   { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
   { type: "setDeck", deck: "20 Mountain\n4 Lightning Bolt" },

@@ -24,6 +24,14 @@
     "mode": "commander"
   },
   {
+    "type": "createRoom",
+    "playerName": "Alex",
+    "opponent": "ai",
+    "aiDeck": null,
+    "aiLevel": null,
+    "mode": "brawl"
+  },
+  {
     "type": "joinRoom",
     "code": "k7qx2m",
     "playerName": "Sam"

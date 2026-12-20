@@ -43,7 +43,7 @@ public sealed interface ClientMessage {
      * opponent is "human" or "ai"; aiDeck (plain text list) null = gateway default (FT_AI_DECK);
      * aiLevel is "normal", "hard" or "hardest", null = Forge's default profile.
      */
-    /** mode: "constructed" or "commander" (phase 039); null = constructed. */
+    /** mode: "constructed", "commander" (phase 039) or "brawl" (phase 040); null = constructed. */
     record CreateRoom(String playerName, String opponent, String aiDeck, String aiLevel, String mode)
             implements ClientMessage {}
 

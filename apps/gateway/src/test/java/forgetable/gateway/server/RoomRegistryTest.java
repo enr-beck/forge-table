@@ -111,7 +111,7 @@ class RoomRegistryTest {
         assertCode("invalid_deck", () -> r.create("A", "ai", "4 No Such Card", null, null));
         assertCode("bad_message", () -> r.create("A", "robot", null, null, null));
         assertCode("bad_message", () -> r.create("A", "ai", null, "godlike", null));
-        assertCode("bad_message", () -> r.create("A", "human", null, null, "brawl"));
+        assertCode("bad_message", () -> r.create("A", "human", null, null, "oathbreaker"));
         // Phase 039: a constructed deck does not fit a Commander room, a Commander deck not a constructed one.
         assertCode("invalid_deck", () -> r.create("A", "ai", "4 Lightning Bolt\n56 Mountain", null, "commander"));
         assertCode("invalid_deck", () -> r.create("A", "ai", "99 Mountain\nCommander\n1 Krenko, Mob Boss", null, null));
@@ -169,6 +169,34 @@ class RoomRegistryTest {
         assertEquals(
                 "commander",
                 r.create("Lee", "ai", null, null, "commander").room().view().mode());
+    }
+
+    @Test
+    void brawlRoomTakesOnlyDecksThatPassForgesBrawlCheck() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "human", null, null, "brawl");
+        Room room = m.room();
+        assertEquals("brawl", room.view().mode());
+
+        ServerMessage.DeckResult constructed = room.setDeck(m.seat(), DECK);
+        assertFalse(constructed.ok());
+        assertTrue(constructed.text().contains("Commander section"), constructed.text());
+
+        // Legal in Commander, but Goblin Guide is not in Forge's Brawl card pool.
+        String goblinGuide = "98 Mountain\n1 Goblin Guide\nCommander\n1 Krenko, Tin Street Kingpin";
+        ServerMessage.DeckResult notInPool = room.setDeck(m.seat(), goblinGuide);
+        assertFalse(notInPool.ok(), notInPool.toString());
+        assertTrue(notInPool.text().contains("Goblin Guide"), notInPool.text());
+
+        ServerMessage.DeckResult krenko =
+                room.setDeck(m.seat(), "99 Mountain\nCommander\n1 Krenko, Tin Street Kingpin");
+        assertTrue(krenko.ok(), krenko.toString());
+        assertEquals(100, krenko.cardCount());
+
+        // No AI deck in a Brawl room: Forge builds one around a random Brawl commander.
+        assertEquals(
+                "brawl",
+                r.create("Lee", "ai", null, null, "brawl").room().view().mode());
     }
 
     @Test

@@ -299,8 +299,11 @@ export type SeatKind = "human" | "ai";
 /** lobby = waiting for decks/ready, playing = Forge runs the game, finished = game over. */
 export type RoomPhase = "lobby" | "playing" | "finished";
 
-/** Forge's game type of a room (phase 039): constructed decks, or Commander decks with a Commander section. */
-export type GameMode = "constructed" | "commander";
+/**
+ * Forge's game type of a room: constructed decks, or decks with a Commander section for Commander (phase 039) or
+ * Brawl (phase 040).
+ */
+export type GameMode = "constructed" | "commander" | "brawl";
 
 export interface SeatState {
   /** 0 = room creator, 1 = second player. */
@@ -862,8 +865,9 @@ export type AiLevel = "normal" | "hard" | "hardest";
 export type ClientMessage =
   /**
    * Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the
-   * Forge AI (`aiDeck: null` = gateway default, in Commander a random commander precon; `aiLevel: null` = Forge's
-   * default profile). `mode` (phase 039): every deck of the room must fit it.
+   * Forge AI (`aiDeck: null` = gateway default, in Commander a random commander precon, in Brawl a deck Forge builds
+   * around a random Brawl commander; `aiLevel: null` = Forge's default profile). `mode` (phase 039): every deck of
+   * the room must fit it.
    */
   | {
       readonly type: "createRoom";
