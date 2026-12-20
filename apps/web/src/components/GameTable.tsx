@@ -39,7 +39,7 @@ import {
 
 /**
  * The whole table, always as high as the window: the opponents' half on top, yours below, between them the phases;
- * with several opponents (phase 047) they sit side by side in turn order, one of them large (game/display.ts);
+ * with several opponents (phase 048) they sit side by side in turn order, one of them large (game/display.ts);
  * bottom right Forge's prompt with its buttons, at one edge the stack while something is on it.
  * Highlights and arrows show Forge's selection, combat and stack targets (game/marks.ts, game/arrows.ts).
  */
@@ -73,7 +73,7 @@ export function GameTable({
   /** Setting "Backgrounds": what is drawn in the players' deck colours. */
   backgrounds?: BackgroundLook;
   /**
-   * What an opponent chose for their half (phase 047, game/backgrounds.ts seatLook), by player id; default: ours.
+   * What an opponent chose for their half (phase 048, game/backgrounds.ts seatLook), by player id; default: ours.
    */
   backgroundOf?: (playerId: number) => BackgroundLook;
   /** Setting "Background brightness", in percent. */
@@ -101,7 +101,7 @@ export function GameTable({
   const promptCardId = prompt?.cardId ?? null;
   const arrows = useMemo(() => tableArrows(game, selection, promptCardId), [game, selection, promptCardId]);
   const { me, opponents } = seats(game);
-  // Several opponents (phase 047): one is large, the others small beside it. A click on a small one pins it.
+  // Several opponents (phase 048): one is large, the others small beside it. A click on a small one pins it.
   const [pinnedId, setPinnedId] = useState<number | null>(null);
   const [shownId, setShownId] = useState<number | null>(null);
   const chosenPlayer = selection?.chosen.find((r) => r.kind === "player" && r.id !== game.youId)?.id ?? null;
@@ -348,7 +348,7 @@ export function GameTable({
 }
 
 /**
- * One opponent's column (phase 047). With several opponents the button above it makes it large (pinned) or lets the
+ * One opponent's column (phase 048). With several opponents the button above it makes it large (pinned) or lets the
  * table choose again; the small ones keep everything visible, just with smaller cards. Display only.
  */
 function OpponentSlot({

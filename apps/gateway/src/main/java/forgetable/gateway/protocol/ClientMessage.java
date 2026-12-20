@@ -48,13 +48,13 @@ public sealed interface ClientMessage {
      */
     /**
      * mode: "constructed", "commander" (phase 039), "brawl" (phase 040), "oathbreaker" or "tinyLeaders" (phase 043);
-     * null = constructed. seats (phase 047): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2.
+     * null = constructed. seats (phase 048): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2.
      * Against the AI every seat but the creator's is an AI player.
      */
     record CreateRoom(String playerName, String opponent, String aiDeck, String aiLevel, String mode, Integer seats)
             implements ClientMessage {}
 
-    /** The room's creator fills every free seat with Forge's AI (phase 047); only in the lobby. */
+    /** The room's creator fills every free seat with Forge's AI (phase 048); only in the lobby. */
     record FillWithAi() implements ClientMessage {}
 
     /** code is case-insensitive. */

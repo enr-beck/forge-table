@@ -15,7 +15,7 @@ describe("display helpers", () => {
   });
 });
 
-describe("seats (phase 047)", () => {
+describe("seats (phase 048)", () => {
   it("two players: you and the one opponent", () => {
     const { me, opponents } = seats(fixtureState);
     expect(me?.id).toBe(fixtureState.youId);
@@ -29,7 +29,7 @@ describe("seats (phase 047)", () => {
   });
 });
 
-describe("focusedOpponent (phase 047)", () => {
+describe("focusedOpponent (phase 048)", () => {
   const { opponents } = seats(fourPlayerState);
   const out = opponents.map((p) => (p.id === 3 ? { ...p, out: true } : p));
 

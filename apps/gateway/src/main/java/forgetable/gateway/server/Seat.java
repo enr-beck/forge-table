@@ -53,7 +53,7 @@ final class Seat {
     static final String AI = "ai";
 
     final int index;
-    /** "human" or "ai"; a free human seat becomes "ai" when the host fills it (phase 047). Changed under the room's lock. */
+    /** "human" or "ai"; a free human seat becomes "ai" when the host fills it (phase 048). Changed under the room's lock. */
     String kind;
 
     private final Room room;

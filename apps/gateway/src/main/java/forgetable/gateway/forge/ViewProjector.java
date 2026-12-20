@@ -146,7 +146,7 @@ public final class ViewProjector {
                 colors(p), // last: the zones above have just been noted in seenColors
                 commanders(p),
                 commanderDamage(p),
-                // Phase 047: Forge keeps a player who lost in the view's player list and marks them; the game goes on
+                // Phase 048: Forge keeps a player who lost in the view's player list and marks them; the game goes on
                 // for the others when more than two play.
                 p.getHasLost());
     }
@@ -294,7 +294,7 @@ public final class ViewProjector {
                 creature ? s.getPower() : null,
                 creature ? s.getToughness() : null,
                 planeswalker ? s.getLoyalty() : null,
-                // A face-down card's set would hint at the card below (phase 047), like its image; the owner does not
+                // A face-down card's set would hint at the card below (phase 048), like its image; the owner does not
                 // need it either.
                 c.isFaceDown() ? null : s.getSetCode(),
                 imageKey(c),

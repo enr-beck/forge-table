@@ -370,7 +370,7 @@
 .player-area--you {
   grid-area: you;
 }
-/* The opponents' half (phase 047): one opponent fills it; several sit side by side in turn order, one of them large */
+/* The opponents' half (phase 048): one opponent fills it; several sit side by side in turn order, one of them large */
 .opponents {
   grid-area: opponent;
   min-height: 0;

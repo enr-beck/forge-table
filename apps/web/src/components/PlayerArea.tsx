@@ -35,7 +35,7 @@ interface PlayerAreaProps {
   readonly liftPlayable?: boolean;
   /** Setting "Graveyard before the library" (phase 047), for both players. */
   readonly graveyardFirst?: boolean;
-  /** An opponent shown small beside the large one (phase 047): same content, smaller cards, a narrower edge. */
+  /** An opponent shown small beside the large one (phase 048): same content, smaller cards, a narrower edge. */
   readonly compact?: boolean;
 }
 
@@ -208,7 +208,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         {avatar}
         {stats}
       </div>
-      {/* Small (phase 047): the hand only as "Hand N" beside the name, unless Forge shows one of its cards. */}
+      {/* Small (phase 048): the hand only as "Hand N" beside the name, unless Forge shows one of its cards. */}
       {(!props.compact || player.hand.length > 0) && (
         <OpponentHand
           cards={player.hand}

@@ -46,7 +46,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Generate the last two README screenshots** (owner; after phase 020): all pictures in `docs/images/` except `draft` and `deck-builder` come from fixed boards since phase 046 (`apps/web/e2e/doc-images.ts`, skill `browser-check`). Open: scenes for these two, and a comparison that shows which views changed. The draft needs: a way to seed the server (today only tests and simulator use `GameSeed`; one generator per JVM is fine for a single game), fixed game steps, repeatable draft boosters and AI picks (not checked yet), no random or animated parts in the client. Before each photo the script checks that the expected cards are on the table and otherwise fails, because a Forge update or changed deck list can change the game; then pick another seed. Card images from the local cache, so it runs on the owner's machine, not in CI. Seed rather than recorded gateway messages: recordings lack new protocol fields. Afterwards shorten the screenshot rule in `CLAUDE.md` section 9 to: run it, look at the changed images, commit.
 
 ## Done and discarded
-- **Commander with more than two players** (plan, phase 007 out of scope) → Phase 047.
+- **Commander with more than two players** (plan, phase 007 out of scope) → Phase 048.
 - **Favourite decks**, **Drag the card itself, not a copy**, **Several card backs** (owner) → Phase 045.
 - **Brawl** (owner, from *More game modes from Forge*) → Phase 040: third room mode with Forge's Brawl rules and card pool, AI deck built by Forge.
 - **Oathbreaker, Tiny Leaders** (owner, from *More game modes from Forge*) → Phase 043: two more room modes with Forge's rules, `Signature Spell` deck section, AI deck built by Forge.

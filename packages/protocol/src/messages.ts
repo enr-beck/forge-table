@@ -112,7 +112,7 @@ export interface PlayerState {
   /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
   readonly commanderDamage: readonly CommanderDamage[];
   /**
-   * The player has lost and is out of the game (phase 047, Forge's PlayerView.getHasLost). With more than two players
+   * The player has lost and is out of the game (phase 048, Forge's PlayerView.getHasLost). With more than two players
    * the game goes on for the others; the player stays in the list, Forge has removed their cards from the game.
    */
   readonly out: boolean;
@@ -319,7 +319,7 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 export type GameMode = "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders";
 
 export interface SeatState {
-  /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 047: up to four seats). */
+  /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 048: up to four seats). */
   readonly seat: number;
   readonly kind: SeatKind;
   /** null = seat still free. */
@@ -931,13 +931,13 @@ export type ClientMessage =
       readonly aiLevel: AiLevel | null;
       readonly mode: GameMode;
       /**
-       * Number of seats (phase 047): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
+       * Number of seats (phase 048): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
        * sets the starting life for the player count.
        */
       readonly seats: number | null;
     }
   /**
-   * The room's creator fills every free seat with the Forge AI (phase 047), each with Forge's choice of deck for the
+   * The room's creator fills every free seat with the Forge AI (phase 048), each with Forge's choice of deck for the
    * room's mode. Only in the lobby; the game starts if every seat is then ready.
    */
   | { readonly type: "fillWithAi" }

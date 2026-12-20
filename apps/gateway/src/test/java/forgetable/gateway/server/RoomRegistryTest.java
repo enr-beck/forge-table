@@ -163,7 +163,7 @@ class RoomRegistryTest {
     @Test
     void backgroundIsShownToTheRoomAndOnlyItsShapeIsChecked() {
         RoomRegistry r = registry(20);
-        RoomRegistry.Membership m = r.create("Alex", "ai", null, null, null);
+        RoomRegistry.Membership m = r.create("Alex", "ai", null, null, null, null);
         Room room = m.room();
         assertNull(room.view().seats().get(0).background());
         room.setBackground(m.seat(), "woodblock", "large");
@@ -181,7 +181,7 @@ class RoomRegistryTest {
     @Test
     void constructedRoomNeedsSixtyCards() {
         RoomRegistry r = registry(20);
-        RoomRegistry.Membership m = r.create("Alex", "human", null, null, null);
+        RoomRegistry.Membership m = r.create("Alex", "human", null, null, null, null);
         Room room = m.room();
         ServerMessage.DeckResult small = room.setDeck(m.seat(), "17 Mountain\n23 Raging Goblin");
         assertFalse(small.ok());

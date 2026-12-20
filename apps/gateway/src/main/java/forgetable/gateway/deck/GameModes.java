@@ -64,7 +64,7 @@ public final class GameModes {
     }
 
     /**
-     * Whether a room of this game type may have more than two seats (phase 047, decided by the owner): Commander, Brawl
+     * Whether a room of this game type may have more than two seats (phase 048, decided by the owner): Commander, Brawl
      * and Oathbreaker. Constructed and Tiny Leaders stay duels. Forge itself sets the starting life per player count.
      */
     public static boolean allowsMultiplayer(GameType type) {
