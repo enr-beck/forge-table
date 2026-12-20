@@ -1,6 +1,7 @@
 package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -42,6 +43,15 @@ class ScenarioChoicesTest {
             assertEquals("choose", names.path("request").path("kind").asText(), names.toString());
             List<String> labels = labels(names);
             assertTrue(labels.size() > 1000, "every card name: " + labels.size());
+            assertEquals(labels.size(), new java.util.HashSet<>(labels).size(), "every name once");
+            // The deck (60 Islands) is legal in Standard: Forge's Standard filter marks which names belong to it.
+            JsonNode format = names.path("request").path("format");
+            assertEquals("Standard", format.path("name").asText(), format.toString());
+            List<String> standard = new java.util.ArrayList<>();
+            format.path("inFormat").forEach(i -> standard.add(labels.get(i.asInt())));
+            assertTrue(standard.contains("Island") && standard.size() < labels.size(), standard.size() + " names");
+            assertFalse(standard.contains("Black Lotus"), "not in Standard");
+            assertTrue(standard.stream().noneMatch(n -> n.startsWith("A-")), "no rebalanced Alchemy cards");
             s.choose(names, labels.indexOf("Llanowar Elves"));
             s.passUntilStackEmpty();
             assertTrue(Scenario.names(s.me(), "battlefield").contains("Pithing Needle"));

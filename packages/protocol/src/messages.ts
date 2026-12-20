@@ -194,6 +194,16 @@ export interface ConfirmRequest {
   readonly defaultYes: boolean;
 }
 
+/**
+ * For a list of card names ("choose a land card name"): the narrowest format the player's own deck is legal in
+ * (Standard, Pioneer, Modern, Legacy or Vintage) and the indices of the options Forge counts as part of it. A filter
+ * for the eye; every option stays allowed.
+ */
+export interface CardNameFormat {
+  readonly name: string;
+  readonly inFormat: readonly number[];
+}
+
 /** Pick between `min` and `max` options. Reply: `{ kind: "indices" }`. */
 export interface ChooseRequest {
   readonly kind: "choose";
@@ -213,6 +223,8 @@ export interface ChooseRequest {
    * (e.g. a card revealed from a library for explore). Usually empty.
    */
   readonly shownCards: readonly CardState[];
+  /** For a list of card names: which of them belong to the format of the player's deck; null for other choices. */
+  readonly format: CardNameFormat | null;
 }
 
 /** Free text or number. Reply: `{ kind: "text" }` (null = cancel). */
