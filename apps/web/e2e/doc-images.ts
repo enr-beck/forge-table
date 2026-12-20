@@ -137,6 +137,12 @@ async function nextTurn(from: Page, to: Page, n: number) {
   await shot(to, "stuck");
   throw new Error("turn not passed: " + (await prompt(from)) + " / " + (await prompt(to)));
 }
+/** Items on the stack; a stack of only your own spells starts collapsed (phase 047): the pictures show it open. */
+async function stackItems(p: Page): Promise<number> {
+  const open = p.locator(".stack__open");
+  if (await open.count()) await open.click({ timeout: 1000 }).catch(() => undefined);
+  return p.locator(".stack__item").count();
+}
 /** Casts a hand card at a target; stops with the spell on the stack. */
 async function cast(p: Page, name: string, target?: Locator) {
   await card(p.locator(".hand").last(), name).click();
@@ -151,7 +157,7 @@ async function cast(p: Page, name: string, target?: Locator) {
     await target.click();
   }
   for (let i = 0; i < 15; i++) {
-    if ((await p.locator(".stack__item").count()) && /priority/i.test(await prompt(p))) return;
+    if ((await stackItems(p)) && /priority/i.test(await prompt(p))) return;
     await p.waitForTimeout(400);
     if (!/priority|waiting/i.test(await prompt(p))) await answerFirst(p);
   }
@@ -422,15 +428,19 @@ test("backgrounds", async ({ browser }) => {
     ["manuscript", "landscape"],
     ["plain", "pattern"],
   ] as const) {
-    await alex.evaluate(
-      ([s, m]) => {
-        localStorage.setItem("forge-table.backgrounds", s);
-        localStorage.setItem("forge-table.backgroundMotif", m);
-      },
-      [style, motif] as const,
-    );
-    await alex.reload();
-    await expect(alex.getByText(/^Turn \d+$/)).toBeVisible();
+    // Each half shows its own player's choice (phase 047): both choose the same, so the whole table shows it.
+    for (const p of [sam, alex]) {
+      await p.evaluate(
+        ([s, m]) => {
+          localStorage.setItem("forge-table.backgrounds", s);
+          localStorage.setItem("forge-table.backgroundMotif", m);
+        },
+        [style, motif] as const,
+      );
+      await p.reload();
+      await expect(p.getByText(/^Turn \d+$/)).toBeVisible();
+    }
+    await expect(alex.locator(".turn-notice")).toHaveCount(0, { timeout: 8000 }); // "Your turn" after the reload
     await alex.mouse.move(720, 440);
     await alex.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await alex.waitForTimeout(1800);
@@ -480,13 +490,11 @@ test("stack-and-preview", async ({ browser }) => {
   });
   await nextTurn(alex, sam, 8);
   await card(sam.locator(".hand").last(), "Serra Angel").click();
-  for (let i = 0; i < 25 && (await alex.locator(".stack__item").count()) < 2; i++) {
+  for (let i = 0; i < 25 && (await stackItems(alex)) < 2; i++) {
     await sam.waitForTimeout(350);
     if (!/priority|waiting/i.test(await prompt(sam))) await answerFirst(sam);
-    else if (/priority/i.test(await prompt(sam)) && (await sam.locator(".stack__item").count()))
-      await ok(sam).catch(() => undefined);
-    if (/priority/i.test(await prompt(alex)) && (await alex.locator(".stack__item").count()) === 1)
-      await ok(alex).catch(() => undefined);
+    else if (/priority/i.test(await prompt(sam)) && (await stackItems(sam))) await ok(sam).catch(() => undefined);
+    if (/priority/i.test(await prompt(alex)) && (await stackItems(alex)) === 1) await ok(alex).catch(() => undefined);
   }
   await until(alex, /priority/i, () => ok(sam).catch(() => undefined));
   await alex.waitForTimeout(1500);
