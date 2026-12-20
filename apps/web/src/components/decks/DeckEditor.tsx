@@ -257,7 +257,7 @@ export function DeckEditor({
                 onChange={(name, delta) => setList(changeCount(list, "commander", name, delta))}
                 onMove={(name, to) => setList(moveOne(list, "commander", name, to))}
               />
-              {/* Phase 041: an Oathbreaker deck's signature spell; shown once the deck has a commander. */}
+              {/* Phase 043: an Oathbreaker deck's signature spell; shown once the deck has a commander. */}
               {(list.commander.length > 0 || list.signature.length > 0) && (
                 <DeckRows
                   title={t("decks.signature", { n: countCards(list.signature) })}
@@ -341,7 +341,7 @@ function DeckStatus({
 
 /**
  * Where a row's move buttons send one copy: main deck ↔ sideboard, main deck ↔ commander (phase 039), main deck ↔
- * signature spell (phase 041, only offered once the deck has a commander).
+ * signature spell (phase 043, only offered once the deck has a commander).
  */
 const MOVES: Readonly<Record<DeckSection, readonly DeckSection[]>> = {
   main: ["sideboard", "commander", "signature"],

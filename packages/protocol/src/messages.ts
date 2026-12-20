@@ -301,7 +301,7 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 
 /**
  * Forge's game type of a room: constructed decks, or decks with a Commander section for Commander (phase 039),
- * Brawl (phase 040), Oathbreaker or Tiny Leaders (phase 041).
+ * Brawl (phase 040), Oathbreaker or Tiny Leaders (phase 043).
  */
 export type GameMode = "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders";
 

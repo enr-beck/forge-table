@@ -1,4 +1,4 @@
-# Mono Red - Standard BO1, 1.16% of the meta, 38 wins / 24 losses (30 days up to 2026-12-18)
+# Mono Red Ramp - Standard BO1, 1.16% of the meta, 38 wins / 24 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/mono-red-1441589
 3 Burst Lightning
 3 Sear

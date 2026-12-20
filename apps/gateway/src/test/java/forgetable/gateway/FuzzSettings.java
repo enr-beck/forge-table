@@ -38,8 +38,8 @@ record FuzzSettings(
             only = new FuzzGame.Setup(
                     Long.parseLong(System.getProperty("fuzz.gameSeed").trim()),
                     Long.parseLong(System.getProperty("fuzz.botSeed", "1").trim()),
-                    System.getProperty("fuzz.deck", "mono-red.txt").trim(),
-                    System.getProperty("fuzz.aiDeck", "mono-green.txt").trim(),
+                    System.getProperty("fuzz.deck", "mono-red-ramp.txt").trim(),
+                    System.getProperty("fuzz.aiDeck", "mono-green-landfall.txt").trim(),
                     blankToNull(System.getProperty("fuzz.aiLevel", "")));
         }
         String seed = System.getProperty("fuzz.seed", "1").trim();

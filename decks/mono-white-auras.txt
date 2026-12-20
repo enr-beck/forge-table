@@ -1,4 +1,4 @@
-# Mono White - Standard BO1, 6.95% of the meta, 22 wins / 9 losses (30 days up to 2026-12-18)
+# Mono White Auras - Standard BO1, 6.95% of the meta, 22 wins / 9 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/mono-white-1441565
 2 Jennifer Walters
 2 Agent Phil Coulson

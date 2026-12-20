@@ -18,7 +18,7 @@ import java.util.List;
  * card names from Forge's card database, deck size, copies and sideboard size from
  * DeckFormat.Constructed, sets and banned/restricted cards from the format (GameFormat).
  * A deck with a Commander section (phase 039) is checked only against the formats with a commander (Commander, Brawl
- * from phase 040, Oathbreaker and Tiny Leaders from phase 041), and a deck without one only against the constructed
+ * from phase 040, Oathbreaker and Tiny Leaders from phase 043), and a deck without one only against the constructed
  * formats: decks with a commander are played only as such.
  * Requires ForgeBootstrap.init().
  */

@@ -45,7 +45,7 @@ class DeckTextTest {
 
     @Test
     void readsTheSignatureSpellSection() {
-        // Phase 041: an Oathbreaker deck's signature spell has a section of its own in the text.
+        // Phase 043: an Oathbreaker deck's signature spell has a section of its own in the text.
         DeckText.Parsed p = DeckText.parse(
                 "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\nSignature Spell:\n1 Lightning Bolt");
         assertEquals(List.of(new DeckText.Entry(1, "Chandra, Torch of Defiance")), p.commander());

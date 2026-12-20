@@ -1,4 +1,4 @@
-# Temur - Standard BO1, 0.77% of the meta, 111 wins / 75 losses (30 days up to 2026-12-18)
+# Temur Omniscience - Standard BO1, 0.77% of the meta, 111 wins / 75 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/temur-1442669
 4 Omniscience
 3 Spell Snare

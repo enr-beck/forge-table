@@ -39,5 +39,6 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 ## CI, TypeScript, hosting → [ci-and-tooling.md](learnings/ci-and-tooling.md)
 - `ci-watch` finds no run: branch filter, `paths-ignore`
 - "No plugin found for prefix 'spotless'": rerun the job
+- Nightly fuzz run fails within seconds, Maven Central answers 429: rerun; the job reads CI's Maven cache
 - Two TypeScript packages side by side because typescript-eslint does not support 7
 - New Cloudflare tunnel address "not found" for the first minutes

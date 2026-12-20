@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The formats a deck can be checked against in the deck editor (phase 016): Forge's sanctioned
  * constructed formats (Standard, Pioneer, Modern, …), in Forge's order, then the formats with a commander: Commander
- * (phase 039), Brawl (phase 040), Oathbreaker and Tiny Leaders (phase 041).
+ * (phase 039), Brawl (phase 040), Oathbreaker and Tiny Leaders (phase 043).
  * Requires ForgeBootstrap.init().
  */
 public final class DeckFormats {

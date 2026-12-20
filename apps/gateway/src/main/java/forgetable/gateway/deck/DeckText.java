@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * Accepted lines: "4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt" (= 1),
  * an optional trailing "(SET) 123" is ignored. Empty lines and lines starting with
  * '#' or '//' are skipped. A line "Sideboard" (or "Sideboard:") switches to the sideboard, a line "Commander"
- * to the commander section (phase 039), a line "Signature Spell" to an Oathbreaker deck's signature spell (phase 041);
+ * to the commander section (phase 039), a line "Signature Spell" to an Oathbreaker deck's signature spell (phase 043);
  * "Deck"/"Main"/"Mainboard" switches back to the main deck.
  */
 public final class DeckText {

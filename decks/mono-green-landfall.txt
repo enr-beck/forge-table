@@ -1,4 +1,4 @@
-# Mono Green - Standard BO1, 1.93% of the meta, 19 wins / 12 losses (30 days up to 2026-12-18)
+# Mono Green Landfall - Standard BO1, 1.93% of the meta, 19 wins / 12 losses (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/mono-green-1441401
 4 Llanowar Elves
 3 Bristly Bill, Spine Sower

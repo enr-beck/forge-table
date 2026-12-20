@@ -1,4 +1,4 @@
-# Simic - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Simic Counters - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/simic-1441123
 1 Leatherhead, Swamp Stalker
 2 Warden of the Grove

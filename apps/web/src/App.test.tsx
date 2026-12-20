@@ -218,7 +218,7 @@ describe("App", () => {
     expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "brawl" });
   });
 
-  it("Oathbreaker (phase 041): the room asks for Oathbreaker, the gateway builds the AI deck", () => {
+  it("Oathbreaker (phase 043): the room asks for Oathbreaker, the gateway builds the AI deck", () => {
     const { current } = setup();
     current().open();
     fireEvent.click(screen.getByRole("radio", { name: "Oathbreaker" }));
@@ -231,7 +231,7 @@ describe("App", () => {
     expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "oathbreaker" });
   });
 
-  it("Tiny Leaders (phase 041): the room asks for Tiny Leaders, the gateway builds the AI deck", () => {
+  it("Tiny Leaders (phase 043): the room asks for Tiny Leaders, the gateway builds the AI deck", () => {
     const { current } = setup();
     current().open();
     fireEvent.click(screen.getByRole("radio", { name: "Tiny Leaders" }));

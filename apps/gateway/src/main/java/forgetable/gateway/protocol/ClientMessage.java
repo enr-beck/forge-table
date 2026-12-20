@@ -43,7 +43,7 @@ public sealed interface ClientMessage {
      * aiLevel is "normal", "hard" or "hardest", null = Forge's default profile.
      */
     /**
-     * mode: "constructed", "commander" (phase 039), "brawl" (phase 040), "oathbreaker" or "tinyLeaders" (phase 041);
+     * mode: "constructed", "commander" (phase 039), "brawl" (phase 040), "oathbreaker" or "tinyLeaders" (phase 043);
      * null = constructed.
      */
     record CreateRoom(String playerName, String opponent, String aiDeck, String aiLevel, String mode)

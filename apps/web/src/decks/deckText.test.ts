@@ -67,7 +67,7 @@ describe("deck changes", () => {
     expect(moveOne(krenko, "commander", "Krenko, Mob Boss").main.at(-1)).toEqual({ name: "Krenko, Mob Boss", count: 1 });
   });
 
-  it("reads and writes an Oathbreaker deck's Signature Spell section (phase 041)", () => {
+  it("reads and writes an Oathbreaker deck's Signature Spell section (phase 043)", () => {
     const text = "58 Mountain\n\nCommander\n1 Chandra, Torch of Defiance\n\nSignature Spell\n1 Lightning Bolt\n";
     const oathbreaker = parseDeckText(text);
     expect(oathbreaker.commander).toEqual([{ name: "Chandra, Torch of Defiance", count: 1 }]);

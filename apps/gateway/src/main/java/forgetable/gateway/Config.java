@@ -57,7 +57,7 @@ public final class Config {
 
     /** Deck for the AI when the client sends none. */
     public static Path aiDeckPath() {
-        return Path.of(env("FT_AI_DECK", "../../decks/mono-green.txt"))
+        return Path.of(env("FT_AI_DECK", "../../decks/mono-green-landfall.txt"))
                 .toAbsolutePath()
                 .normalize();
     }

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { AiLevel, ClientMessage, DraftLog, GameMode, Precon } from "@forge-table/protocol";
-import defaultDeck from "../../../../decks/mono-red.txt?raw";
+import defaultDeck from "../../../../decks/mono-red-ramp.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import type { MessageKey } from "../i18n/index.ts";
@@ -12,6 +12,7 @@ import { isCommanderDeck } from "../decks/deckText.ts";
 import type { DeckEditorState } from "../game/reducer.ts";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { usePrecons } from "./decks/usePrecons.ts";
+import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 
 const NAME_KEY = "forge-table.playerName";
@@ -32,7 +33,7 @@ const MODE_FORMAT: Record<Exclude<GameMode, "constructed">, string> = {
 
 /**
  * What the AI plays by default in a mode with a commander: a Commander precon, or in the other modes a deck Forge
- * builds around a random commander of the format (phase 040, 041).
+ * builds around a random commander of the format (phase 040, 043).
  */
 const AI_DEFAULT_TEXT: Record<Exclude<GameMode, "constructed">, MessageKey> = {
   commander: "start.aiDeckDefaultCommander",
@@ -64,7 +65,7 @@ export function storedDeck(): string {
  * Picks one of the player's saved decks (phase 016) or a sample deck from `decks/`: choosing one
  * replaces the deck text, which stays editable. Shows the matching deck while the text is unchanged,
  * otherwise the neutral first entry. Only decks of the game mode (phase 039): decks with a Commander section for
- * the modes with a commander (Brawl from phase 040, Oathbreaker and Tiny Leaders from phase 041), the others and the
+ * the modes with a commander (Brawl from phase 040, Oathbreaker and Tiny Leaders from phase 043), the others and the
  * sample decks for Constructed.
  */
 function DeckSelect({
@@ -191,6 +192,9 @@ export function StartScreen({
   const [drawing, setDrawing] = useState(false);
   const [preconMissing, setPreconMissing] = useState(false);
 
+  /** The sample deck in the deck field, as long as its text is unchanged. */
+  const sample = sampleDecks.find((d) => d.text === deck);
+
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
     writeStored("local", MODE_KEY, mode);
@@ -241,7 +245,7 @@ export function StartScreen({
 
   /**
    * Forge's decks for this mode (phase 039): those with a commander in Commander, the others in Constructed; in Brawl,
-   * Oathbreaker and Tiny Leaders (phase 040, 041) those Forge finds legal there (none in Forge 2.0.16).
+   * Oathbreaker and Tiny Leaders (phase 040, 043) those Forge finds legal there (none in Forge 2.0.16).
    */
   const modePrecons =
     editor.precons === null
@@ -330,6 +334,7 @@ export function StartScreen({
                 {t("start.manageDecks")}
               </button>
             </div>
+            {sample && <SampleDeckGuide id={sample.id} />}
             <textarea
               id={`${id}-deck`}
               className="input deck-input"

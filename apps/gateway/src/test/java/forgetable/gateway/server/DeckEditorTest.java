@@ -190,7 +190,7 @@ class DeckEditorTest {
 
     @Test
     void oathbreakerDecksHaveAnOathbreakerAndASignatureSpell() {
-        // Phase 041: 58 cards, a planeswalker as oathbreaker, an instant or sorcery as signature spell.
+        // Phase 043: 58 cards, a planeswalker as oathbreaker, an instant or sorcery as signature spell.
         String chandra = "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\nSignature Spell\n1 Lightning Bolt";
         assertEquals(List.of("Oathbreaker"), DeckCheck.legalFormats(chandra));
         assertTrue(DeckCheck.check(1, chandra, "Oathbreaker").legal());
@@ -218,7 +218,7 @@ class DeckEditorTest {
 
     @Test
     void tinyLeadersDecksHaveFiftyCardsOfManaValueThreeOrLess() {
-        // Phase 041: Krenko, Tin Street Kingpin costs three, so he can lead a Tiny Leaders deck of 49 + 1 cards.
+        // Phase 043: Krenko, Tin Street Kingpin costs three, so he can lead a Tiny Leaders deck of 49 + 1 cards.
         String krenko = "49 Mountain\nCommander\n1 Krenko, Tin Street Kingpin";
         assertEquals(List.of("Tiny Leaders"), DeckCheck.legalFormats(krenko));
         assertTrue(DeckCheck.check(1, krenko, "Tiny Leaders").legal());
@@ -242,7 +242,7 @@ class DeckEditorTest {
         assertEquals(List.of(), lotus.problems());
         // Every constructed format is either legal or has Forge's reason, never both. The formats with a commander
         // apply
-        // only to decks with a Commander section (phase 039, 040, 041).
+        // only to decks with a Commander section (phase 039, 040, 043).
         for (String format : DeckFormats.names()) {
             if (DeckFormats.WITH_COMMANDER.contains(format)) {
                 assertFalse(lotus.formats().contains(format));

@@ -2,7 +2,7 @@
  * The deck editor's view of a deck text list: card names with counts, main deck, sideboard, commander and signature
  * spell. Same line format the gateway reads ("4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt",
  * an optional "(SET) 123" at the end, a "Sideboard" line, a "Commander" line (phase 039), a "Signature Spell" line
- * (phase 041)). Only text handling: whether a card
+ * (phase 043)). Only text handling: whether a card
  * exists or is legal is Forge's answer (checkDeck), never decided here.
  */
 
@@ -19,7 +19,7 @@ export interface DeckList {
   /** The commander (or two partners, or an Oathbreaker deck's oathbreaker); empty for a deck without a commander. */
   readonly commander: readonly DeckEntry[];
   /**
-   * An Oathbreaker deck's signature spell (phase 041). Forge puts it into its Commander section and tells it from the
+   * An Oathbreaker deck's signature spell (phase 043). Forge puts it into its Commander section and tells it from the
    * oathbreaker by card type; the section of its own only makes the list easier to read.
    */
   readonly signature: readonly DeckEntry[];
@@ -81,7 +81,7 @@ export function deckToText(deck: DeckList): string {
 }
 
 /**
- * Whether the text has a Commander or Signature Spell section with cards (phase 039, 041): such a deck is offered only
+ * Whether the text has a Commander or Signature Spell section with cards (phase 039, 043): such a deck is offered only
  * for the modes with a commander. Only the text's layout; whether the deck is legal there is Forge's answer.
  */
 export function isCommanderDeck(text: string): boolean {

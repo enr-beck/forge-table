@@ -76,7 +76,7 @@ final class Room {
     private GameType gameType = GameType.Constructed;
     /**
      * The room's mode as Forge's game type: Constructed, Commander (phase 039), Brawl (phase 040), Oathbreaker or Tiny
-     * Leaders (phase 041). In all but Constructed every deck needs a commander and passes Forge's check for that format.
+     * Leaders (phase 043). In all but Constructed every deck needs a commander and passes Forge's check for that format.
      */
     private final GameType mode;
 

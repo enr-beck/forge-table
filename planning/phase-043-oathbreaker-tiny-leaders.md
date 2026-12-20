@@ -1,4 +1,4 @@
-# Phase 041 – Oathbreaker and Tiny Leaders for two players
+# Phase 043 – Oathbreaker and Tiny Leaders for two players
 
 ## Scope
 Phases 039 and 040 brought Commander and Brawl. Forge's `GameType` also has Oathbreaker and Tiny Leaders, which reuse
@@ -61,7 +61,7 @@ Forge*.
   neither view is in the README)
 
 ## Status log
-- 2026-12-20: Phase created and built. Forge's rules for both read in Forge's code and checked at runtime in the game
+- 2026-12-20: Phase created and built (as 041; renumbered to 043 after main took 042 and PR 32 claims 041). Forge's rules for both read in Forge's code and checked at runtime in the game
   test (Oathbreaker 20 life with oathbreaker and signature spell in the command zone, Tiny Leaders 25 life, 50 cards).
   Browser check: start page with five modes fine; a Tiny Leaders game against the AI starts.
 - 2026-12-20: `check.sh full` green (229 Java tests, 382 web and protocol tests); CI green (run 50606707247), PR 33.

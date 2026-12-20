@@ -1,4 +1,4 @@
-# Naya - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Naya Aggro - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/naya-1442003
 4 Anim Pakal, Thousandth Moon
 3 Deanna Troi, Psychic Counsel
