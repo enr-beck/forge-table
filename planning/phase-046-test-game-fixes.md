@@ -29,11 +29,11 @@ Out of scope: a different tap angle (see open items).
 - [x] Web: ability words, emblems on the battlefield, card in the question box, setting, larger life totals; texts in `de.json` and `en.json`, colour in `theme.css`
 - [x] Browser check (scene from a game state: landfall preview, emblem, explore questions, attack)
 - [x] `CHANGELOG.md`, `docs/playing.md`
-- [ ] README screenshots: the life totals look different (see open items)
+- [x] README screenshots renewed: `combat`, `stack-and-preview`, `text-cards` (life totals); `draft` and `deck-builder` are current
 
 ## Status log
 - 2026-12-20: Phase created and implemented (first as 045, renumbered to 046 because PR 37 had claimed 045 and protocol 37). Full check green (406 web and protocol, 239 Java tests); landfall preview, emblem, explore questions with the card, attack and life totals looked at in the browser (scene from a game state). Screenshots: outdated (life totals), see open items.
+- 2026-12-20: Merged to main (PR 39). README screenshots `combat`, `stack-and-preview` and `text-cards` renewed on the owner's machine with the same decks and styles; `draft` and `deck-builder` are current.
 
 ## Open items
-- README screenshots show the old, smaller life totals: renew the table images (`combat`, `stack-and-preview`, `text-cards`) with `browser-check --images` on a machine that reaches Scryfall (the cloud workspace does not).
 - Tapped attacker that looked untapped: waiting for the owner's card and situation. If 15° is too subtle, a larger `TAP_ANGLE` (`game/battlefield.ts` and `.card--tapped`) is a one-line change each.
