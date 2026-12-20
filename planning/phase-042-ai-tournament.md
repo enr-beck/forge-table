@@ -34,6 +34,6 @@ Out of scope: showing results in the web client, Forge's preconstructed decks, b
 
 ## Open items
 - Renaming a deck or changing its comment lines gives its games new seeds and names, so old results no longer count: use only the cards?
-- Report the *Flashback* recursion to the Forge project (owner decides).
+- *Flashback* recursion: no report needed, Forge changed this code on `master` (PR Card-Forge/forge#13420, merged 2026-12-19 UTC, after 2.0.16); from reading it, the fix covers our case, not tested. After the update to the next Forge release, play Izzet again (`-Dtour.deck=izzet-control`, new output folder) and check the worker logs for `StackOverflowError`.
 - `check.sh full` at the end of the phase.
 - Full tournament: wait for the owner's go-ahead (running time).
