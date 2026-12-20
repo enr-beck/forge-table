@@ -69,8 +69,12 @@ case "$mode" in
         [ $# -eq 1 ] || usage
         need_deck "$1"
         prepare_java
+        # A JVM out of memory would hang (Forge's threads keep it alive): end it, the run then reports FAILED.
+        export JAVA_TOOL_OPTIONS=-XX:+ExitOnOutOfMemoryError
+        # 6 GB: the bot keeps every message, which outgrows 2 GB with a big board in a long game (bant-tokens: ~9500
+        # cards, 4000 actions in 20 turns).
         # Seed 1: against another sample deck; seed 2: against a harmless deck, so the expensive cards come up too.
-        (cd "$gateway" && mvn -q -B test-compile exec:exec@bot-run "-Dbot.decks=$1" -Dbot.seed=1 -Dbot.games=2) >"$work/bot.log" 2>&1
+        (cd "$gateway" && mvn -q -B test-compile exec:exec@bot-run "-Dbot.decks=$1" -Dbot.seed=1 -Dbot.games=2 -Dsim.xmx=6g) >"$work/bot.log" 2>&1
         grep -E '^(GAME|  FOUND|        |COVERED|DONE)' "$work/bot.log" | cut -c1-400
         # "TO CHECK" (an opponent's hand card was shown, mostly by a card effect) needs a look, but is no error.
         if ! grep -q '^DONE' "$work/bot.log" || grep '^  FOUND' "$work/bot.log" | grep -qv 'FOUND TO CHECK'; then
