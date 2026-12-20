@@ -64,6 +64,7 @@ Forge*.
 - 2026-12-20: Phase created and built. Forge's rules for both read in Forge's code and checked at runtime in the game
   test (Oathbreaker 20 life with oathbreaker and signature spell in the command zone, Tiny Leaders 25 life, 50 cards).
   Browser check: start page with five modes fine; a Tiny Leaders game against the AI starts.
+- 2026-12-20: `check.sh full` green (229 Java tests, 382 web and protocol tests); CI green (run 50606707247), PR 33.
 
 ## Open items
 - None for this phase. Forge's missing colour check of the signature spell would need a Forge change (not ours).
