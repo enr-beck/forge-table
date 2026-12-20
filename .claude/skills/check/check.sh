@@ -15,6 +15,7 @@ check.sh web [file...]                             Vitest files (paths from apps
 check.sh protocol                                  write fixtures, TS protocol tests, contract and hidden info test
 check.sh fix                                       format Java and TypeScript (changes files)
 check.sh full                                      everything CI checks, except web build, simulator and smoke test
+check.sh quick                                     like full, but of the gateway tests only contract and hidden info
 TEXT
     exit 2
 }
@@ -107,7 +108,7 @@ case "$mode" in
         step "format java" "$repo/apps/gateway" mvn -q -B spotless:apply
         step "format web" "$repo" npm run format
         ;;
-    full)
+    full | quick)
         step "format web" "$repo" npm run format:check &
         step "lint" "$repo" npm run lint &
         step "typecheck" "$repo" npm run typecheck &
@@ -117,7 +118,7 @@ case "$mode" in
         wait
         # Java alone: the game tests fail after 5 s of silence, so they get the whole machine.
         prepare_java
-        java_tests $(forks)
+        if [ "$mode" = quick ]; then java_tests -Dtest=ProtocolContractTest,HiddenInfoTest; else java_tests $(forks); fi
         ;;
     *) usage ;;
 esac

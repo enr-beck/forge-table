@@ -14,6 +14,7 @@ cd <repo>
 .claude/skills/check/check.sh web src/game/reducer.test.ts    # Vitest file(s) + typecheck + lint of the client
 .claude/skills/check/check.sh protocol                        # after changing messages: fixtures, contract, hidden info
 .claude/skills/check/check.sh fix                             # format Java and TypeScript (changes files)
+.claude/skills/check/check.sh quick                           # all of full except the game tests (what scripts/check.sh runs)
 .claude/skills/check/check.sh full                            # end of a phase
 ```
 
