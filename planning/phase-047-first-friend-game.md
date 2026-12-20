@@ -46,6 +46,7 @@ Out of scope: skipping for more than one turn (Forge's auto-yield covers stack i
 ## Status log
 - 2026-12-20: Phase created; questions settled with the owner (stack: the stack panel; library/graveyard: setting, swapped by default; Constructed: reject; skip: in the prompt box). Log order became a setting on the owner's request during the phase.
 - 2026-12-20: Implemented. `check.sh full` green (243 Java tests in 62 classes; 426 web and protocol tests after the last fix). Browser check from the `drop-targets` scenario: *Your turn* banner shows, Shock dropped on the hexproof Gladecover Scout does nothing, dropped on Grizzly Bears kills them; it also showed the *Tip* / *Pass until end of turn* buttons still visible while waiting (`hidden` lost against `display: flex`), fixed. Screenshots: outdated, see open items.
+- 2026-12-20: After the merge: the prompt box showed no buttons for anybody when a game started with a priority prompt (all documentation scenes stalled): Forge's `hasPriority` flag is set only after a round of priority. The gateway now reports Forge's priority player (`ViewProjector.hasPriority`, `ScenarioPriorityTest`; `planning/learnings/forge.md`).
 
 ## Open items
 - Renew the README screenshots `combat`, `stack-and-preview` and `text-cards` on the owner's machine (`browser-check --images`, same decks and styles): the graveyard now lies before the library and the log shows the newest entry first. Not possible in the cloud workspace: Scryfall is not reachable there.

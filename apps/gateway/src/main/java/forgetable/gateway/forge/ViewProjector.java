@@ -14,6 +14,7 @@ import forge.game.combat.CombatView;
 import forge.game.keyword.Keyword;
 import forge.game.keyword.KeywordCollectionView;
 import forge.game.keyword.KeywordView;
+import forge.game.player.Player;
 import forge.game.player.PlayerView;
 import forge.game.spellability.SpellAbilityView;
 import forge.game.spellability.StackItemView;
@@ -141,7 +142,7 @@ public final class ViewProjector {
                 cards(p.getCards(ZoneType.Exile)),
                 cards(p.getCards(ZoneType.Command)),
                 mana,
-                p.getHasPriority() && !resolving(),
+                hasPriority(p),
                 colors(p), // last: the zones above have just been noted in seenColors
                 commanders(p),
                 commanderDamage(p));
@@ -185,10 +186,21 @@ public final class ViewProjector {
         return out;
     }
 
-    /** While a spell or ability resolves nobody has priority, but Forge's flag stays with whoever passed last. */
-    private boolean resolving() {
+    /**
+     * Whether this player has priority: Forge's priority player. Not Forge's flag (PlayerView.getHasPriority): Forge
+     * sets it only at the end of a round of priority, so before anybody passed in a game (a game started from a
+     * state file, a stop in the first upkeep) nobody had it, and the client showed no buttons. While a spell or
+     * ability resolves nobody has priority.
+     */
+    private boolean hasPriority(PlayerView p) {
         Game game = gui.getGameView().getGame();
-        return game != null && game.getStack().isResolving();
+        if (game == null) {
+            return p.getHasPriority();
+        }
+        Player priority = game.getPhaseHandler().getPriorityPlayer();
+        return priority != null
+                && priority.getId() == p.getId()
+                && !game.getStack().isResolving();
     }
 
     /** Own deck: all colours. Other players: only what their visible cards have shown so far. */
