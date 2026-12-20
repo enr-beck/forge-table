@@ -13,15 +13,15 @@ CI is the build that counts for Java. In the Claude cloud workspace Maven works 
 2. Run in the foreground with a long timeout (the run usually takes about 5 minutes, the end-to-end game test gives up after 4):
 
    ```bash
-   cd <repo> && .claude/skills/ci-watch/ci-watch.sh 900
+   cd <repo> && .claude/skills/ci-watch/ci-watch.sh
    ```
 
-   Use a tool timeout of about 600000 ms. If the tool moves it to the background, wait for the notification; don't start a second copy.
+   Use a tool timeout of 600000 ms; the script stops by itself after 540 s. If the tool moves it to the background, wait for the notification; don't start a second copy.
 3. Read the result:
    - exit 0: all jobs green; the step timings are printed – put notable ones in the phase file's status log.
    - exit 1: failure; the error lines are printed (compiler errors, failed assertions, exceptions). Fix and push again.
    - exit 2: no run found for this commit – check the push and the workflow's `branches` filter. Expected when the commit only touched `*.md`, `planning/**` or `decks/**` (`paths-ignore`).
-   - exit 3: still running after the given seconds; the running steps are printed.
+   - exit 3: still running after the given seconds; the running steps are printed. Run the script again to keep waiting.
 4. If the printed lines are not enough, look at one failed step only:
    `gh run view <run> -R enr-beck/forge-table --log-failed | grep -n "<pattern>" | head`, never dump the whole log.
 

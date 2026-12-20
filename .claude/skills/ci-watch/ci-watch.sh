@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Waits for the GitHub Actions run of the current commit and prints a compact result:
 # job and step status with timings, and on failure only the relevant error lines.
-# Usage: .claude/skills/ci-watch/ci-watch.sh [max-wait-seconds]   (default 900)
+# Usage: .claude/skills/ci-watch/ci-watch.sh [max-wait-seconds]   (default 540)
+# The limit counts from the start of the script; the default stays below the 600 s limit of Claude's Bash tool.
 set -uo pipefail
 repo="enr-beck/forge-table"
 sha="$(git rev-parse HEAD)"
-max="${1:-900}"
+max="${1:-540}"
 
 # Only push runs: a PR from a branch of this repository also gets a pull_request run with all jobs skipped.
 run=""
@@ -20,18 +21,16 @@ if [ -z "$run" ]; then
 fi
 echo "Run $run for ${sha:0:7}: https://github.com/$repo/actions/runs/$run"
 
-waited=0
 while :; do
     status="$(gh run view "$run" -R "$repo" --json status -q .status 2>/dev/null)"
     [ "$status" = "completed" ] && break
-    if [ "$waited" -ge "$max" ]; then
+    if [ "$SECONDS" -ge "$max" ]; then
         echo "Still $status after ${max}s; current steps:"
         gh run view "$run" -R "$repo" --json jobs \
             -q '.jobs[] | .name + ": " + ([.steps[] | select(.status=="in_progress") | .name + " since " + .startedAt] | join(", "))'
         exit 3
     fi
     sleep 10
-    waited=$((waited + 10))
 done
 
 gh run view "$run" -R "$repo" --json jobs -q '
