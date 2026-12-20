@@ -865,7 +865,11 @@
   position: fixed;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.65;
+}
+/* The card being dragged leaves its place (phase 045); visibility keeps the gap and the element the drag hangs on. */
+.card--lifted {
+  visibility: hidden;
 }
 .drag-ghost .card {
   box-shadow: 0 6px 24px var(--color-backdrop);

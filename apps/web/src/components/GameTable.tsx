@@ -27,6 +27,7 @@ import {
   PENDING_TARGET_MS,
   resolvePendingTarget,
   type DragPlay,
+  type Grab,
   type PendingTarget,
 } from "../game/dragPlay.ts";
 
@@ -109,17 +110,32 @@ export function GameTable({
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
   const [dragged, setDragged] = useState<CardState | null>(null);
   const [draggedBlocker, setDraggedBlocker] = useState<CardState | null>(null);
+  const [grab, setGrab] = useState<Grab>({ x: 0.5, y: 0.5 });
+  // The card leaves its place one tick after the drag starts: hidden at once, some browsers would cancel the drag.
+  const [liftedId, setLiftedId] = useState<number | null>(null);
+  const lift = (card: CardState, at: Grab) => {
+    setGrab(at);
+    window.setTimeout(() => setLiftedId(card.id), 0);
+  };
   const blockers = useMemo(() => blockerCandidates(game, selection, prompt), [game, selection, prompt]);
   const drag: DragPlay = {
     dragged,
-    start: setDragged,
+    start: (card, at) => {
+      setDragged(card);
+      lift(card, at);
+    },
     end: () => {
       setDragged(null);
       setDraggedBlocker(null);
+      setLiftedId(null);
     },
     blockers,
     draggedBlocker,
-    startBlock: setDraggedBlocker,
+    startBlock: (card, at) => {
+      setDraggedBlocker(card);
+      lift(card, at);
+    },
+    liftedId: dragged !== null || draggedBlocker !== null ? liftedId : null,
     dropOnAttacker: (attackerId) => {
       if (draggedBlocker !== null) blockActions(game, draggedBlocker.id, attackerId).forEach(act);
       setDraggedBlocker(null);
@@ -227,7 +243,7 @@ export function GameTable({
       />
       {logOpen && <GameLogPanel entries={gameLog} game={game} onClose={onCloseLog} />}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
-      {ghost && <DragGhost key={ghost.id} card={ghost} />}
+      {ghost && <DragGhost key={ghost.id} card={ghost} grab={grab} />}
     </div>
   );
 }

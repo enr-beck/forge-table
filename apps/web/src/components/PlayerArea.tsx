@@ -91,6 +91,7 @@ export function PlayerArea(props: PlayerAreaProps) {
       combatRole={roles.get(card.id) ?? null}
       onClick={onSelectCard}
       drag={isYou && drag?.blockers.has(card.id) ? blockHandlers : undefined}
+      lifted={isYou && drag?.liftedId === card.id}
       onDropHere={dropOnCard(card)}
     />
   );
@@ -180,6 +181,7 @@ export function PlayerArea(props: PlayerAreaProps) {
             dimmed={dimmed(card)}
             onClick={onSelectCard}
             drag={DRAGGABLE.has(marks.card(card.id)) ? dragHandlers : undefined}
+            lifted={drag?.liftedId === card.id}
           />
         )}
       </Hand>
