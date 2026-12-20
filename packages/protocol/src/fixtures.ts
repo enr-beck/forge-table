@@ -180,6 +180,7 @@ const state: GameState = {
       colors: "UR",
       commanders: [],
       commanderDamage: [{ commander: "Lathril, Blade of the Elves", ownerId: 2, damage: 4 }],
+      out: false,
     },
     {
       id: 2,
@@ -198,6 +199,7 @@ const state: GameState = {
       colors: "G",
       commanders: [{ name: "Lathril, Blade of the Elves", casts: 1 }],
       commanderDamage: [],
+      out: false,
     },
   ],
   stack: [

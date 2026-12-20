@@ -38,8 +38,8 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   notice and may leave at any time without affecting the game; the result shows when the game ends.
 - **Phase stops (owner, 2026-12-20):** keep "own turn / opponent's turn"; "opponent's turn" applies to every
   opponent. Forge's own stops (attacked, spell cast) stay.
-- **Protocol:** version 40 (skill `protocol-change`): `seats` in `createRoom`, new `fillWithAi` (WP 1); "out of the
-  game" per player follows in WP 2/5 within the same unpushed version. No field for the current defender: Forge's
+- **Protocol:** version 40 (skill `protocol-change`): `seats` in `createRoom`, new `fillWithAi` (WP 1); `out` per
+  player (WP 2, Forge's `PlayerView.getHasLost()`). No field for the current defender: Forge's
   `InputAttack.getSelection()` already puts it into `selection.chosen` (found in WP 1).
 - **Who starts (found in WP 1):** with more than two players Forge does not ask "play first?" but lets the coin toss
   winner click a player ("Who would you like to start this game? (Click on the portrait.)"): a `selection` with all
@@ -53,7 +53,7 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   empty seats with AI, single games for more than two seats, `forVariants(seats.length, …)` unchanged otherwise;
   limits via `Config`/`FT_` if a new one is needed. JUnit test: 4-player game (bots and/or AI, `TestSeed`, any draw,
   time limits as in the other game tests).
-- [ ] **WP 2 – Protocol:** `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test;
+- [x] **WP 2 – Protocol:** `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test;
   `HiddenInfoTest` extended to a 4-player game (no hand or library order of any other player, no face-down cards of
   others).
 - [ ] **WP 3 – Table layout:** mockup in the browser first, then `seats()`/`GameTable.tsx`/`battlefield.ts` for up to
@@ -79,5 +79,12 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   `scripts/check.sh` green.
 
 ## Open items
-- Forge removes a player who lost from `game.getPlayers()` (moved to `getLostPlayers()`), so today such a player
-  disappears from every state, including their own (`youId` then names no listed player). WP 5 must list them.
+- <none yet>
+- 2026-12-20: WP 2 done. Forge's `GameView` keeps its player list from the game's start (`updatePlayers` only in
+  the `Game` constructor), so a player who lost stays listed; the gateway now sends Forge's mark as `out`. The open
+  item from WP 1 was wrong and is removed. `HiddenInfoTest#withFourPlayersNoBotSeesAHiddenCardOfTheOtherThree`: start
+  state `scenarios/hidden-info-four.txt` (p0–p3, each with a hand card, a library and a face-down card), 2 bots + 2 AI;
+  no message to a bot names a hidden card of the other three. Found and fixed on the way: (1) a face-down card carried
+  the `setCode` of the card below (now null, checked on every state); (2) start-state games had a maximum hand size
+  of 0, because Forge takes the starting hand of 0 as maximum too; restored after applying the state as Forge's puzzle
+  mode does. Scenario, face-down, hidden-info and multiplayer tests green (40 tests). CI of WP 1 green.

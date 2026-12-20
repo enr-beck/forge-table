@@ -111,6 +111,11 @@ export interface PlayerState {
   readonly commanders: readonly CommanderState[];
   /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
   readonly commanderDamage: readonly CommanderDamage[];
+  /**
+   * The player has lost and is out of the game (phase 047, Forge's PlayerView.getHasLost). With more than two players
+   * the game goes on for the others; the player stays in the list, Forge has removed their cards from the game.
+   */
+  readonly out: boolean;
 }
 
 /** A commander as Forge's PlayerView tracks it; its name is public from the start of the game. */

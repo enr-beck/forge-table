@@ -1,0 +1,22 @@
+# Hidden information with four players (phase 047, HiddenInfoTest): p0 and p1 are bots, p2 and p3 Forge's AI.
+# Every player holds a card, has a library and a face-down card (bots: on the battlefield, AI: exiled face down, so it
+# cannot attack and die face up). Nobody has a land, so no hidden card can be cast and become public.
+activeplayer=p2
+activephase=MAIN1
+turn=3
+p0life=40
+p1life=40
+p2life=40
+p3life=40
+p0hand=Lightning Bolt
+p1hand=Giant Growth
+p2hand=Doom Blade
+p3hand=Counterspell
+p0battlefield=Grizzly Bears|FaceDown
+p1battlefield=Hill Giant|FaceDown
+p2exile=Gray Ogre|FaceDown
+p3exile=Ornithopter|FaceDown
+p0library=Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw
+p1library=Craw Wurm;Craw Wurm;Craw Wurm;Craw Wurm;Craw Wurm;Craw Wurm
+p2library=Serra Angel;Serra Angel;Serra Angel;Serra Angel;Serra Angel;Serra Angel
+p3library=Shivan Dragon;Shivan Dragon;Shivan Dragon;Shivan Dragon;Shivan Dragon;Shivan Dragon

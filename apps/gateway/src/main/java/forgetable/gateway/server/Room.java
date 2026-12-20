@@ -6,6 +6,7 @@ import forge.game.GameState;
 import forge.game.GameType;
 import forge.game.GameView;
 import forge.game.Match;
+import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
@@ -326,6 +327,7 @@ final class Room {
         // Tests and visual checks: the game starts from a fixed board (FT_START_STATE) instead of shuffled decks.
         GameState start = settings.startState() == null ? null : loadStartState(settings.startState());
         GameType type;
+        int handSize = 0; // Forge's usual starting hand, noted for a start state
         synchronized (this) {
             // Forge's game type Puzzle skips the mulligan and lets seat 0 begin, like Forge's own puzzle mode.
             type = start == null ? gameType : GameType.Puzzle;
@@ -337,6 +339,7 @@ final class Room {
                         ? RegisteredPlayer.forVariants(seats.length, EnumSet.of(type), s.deck, null, false, null, null)
                         : new RegisteredPlayer(s.deck);
                 if (start != null) {
+                    handSize = rp.getStartingHand();
                     rp.setStartingHand(0); // the state file decides every zone
                 }
                 if (s.isHuman()) {
@@ -364,7 +367,16 @@ final class Room {
         if (start != null) {
             // Runs on Forge's game thread when the first turn is set up, before anyone has priority (as in Forge's
             // puzzle mode). Called from any other thread, applyToGame would only queue the change on that thread.
-            match.setStartGameHook(() -> start.applyToGame(match.getGame()));
+            // Forge also takes the starting hand of 0 as maximum hand size; like Forge's puzzle mode
+            // (Puzzle.setupMaxPlayerHandSize) the hand size goes back to its usual value once the state is applied.
+            int maxHand = handSize;
+            match.setStartGameHook(() -> {
+                start.applyToGame(match.getGame());
+                for (Player p : match.getGame().getPlayers()) {
+                    p.setStartingHandSize(maxHand);
+                    p.setMaxHandSize(maxHand);
+                }
+            });
         }
         // HostedMatch wires each GUI to its human's PlayerControllerHuman and runs the game on its own thread.
         // With several games per match it waits between games for every human's "next game" (Seat.nextGame).

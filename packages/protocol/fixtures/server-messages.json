@@ -92,7 +92,8 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "out": false
         },
         {
           "id": 2,
@@ -185,7 +186,8 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "out": false
         }
       ],
       "stack": [
@@ -554,7 +556,8 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "out": false
         },
         {
           "id": 2,
@@ -647,7 +650,8 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "out": false
         }
       ],
       "stack": [],
@@ -745,7 +749,8 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "out": false
         },
         {
           "id": 2,
@@ -838,7 +843,8 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "out": false
         }
       ],
       "stack": [
