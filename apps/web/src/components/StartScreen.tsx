@@ -10,6 +10,7 @@ import { randomPrecon } from "../decks/precons.ts";
 import type { DeckEditorState } from "../game/reducer.ts";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { usePrecons } from "./decks/usePrecons.ts";
+import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 
 const NAME_KEY = "forge-table.playerName";
@@ -148,6 +149,9 @@ export function StartScreen({
   const [drawing, setDrawing] = useState(false);
   const [preconMissing, setPreconMissing] = useState(false);
 
+  /** The sample deck in the deck field, as long as its text is unchanged. */
+  const sample = sampleDecks.find((d) => d.text === deck);
+
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
     writeStored("local", DECK_KEY, deck);
@@ -248,6 +252,7 @@ export function StartScreen({
                 {t("start.manageDecks")}
               </button>
             </div>
+            {sample && <SampleDeckGuide id={sample.id} />}
             <textarea
               id={`${id}-deck`}
               className="input deck-input"

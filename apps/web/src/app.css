@@ -2763,6 +2763,13 @@ button.mana-symbol {
 }
 
 /* Phase 038: why a deck is not legal elsewhere, facts of a typed deck */
+.deck-guide {
+  font-size: 0.9rem;
+  max-width: 60ch;
+}
+.deck-guide p {
+  margin: 0.2rem 0;
+}
 .deck-why {
   font-size: 0.8rem;
   color: var(--color-text-muted);

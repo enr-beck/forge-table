@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **How to play the sample decks:** each sample deck has a short guide in English and German: its plan, the key cards and tips for the opening hand and the game. It shows on the start page below the chosen sample deck and in the list under **Copy a sample deck…**.
 - **Why a deck is not legal:** each deck in **My decks**, in the deck editor and under the deck field on the start page has *Why not in the other formats?*: Forge's reason for every format the deck is not legal in, e.g. the cards that are banned or not in the format's sets, unknown cards or too few cards (phase 038).
 - **Sample decks with colours and formats:** **Copy a sample deck…** in **My decks** opens a list of the sample decks with their colours as mana symbols, the formats Forge finds them legal in, why not in the others, and filters by format and colour (phase 038).
 - **Deck checked while you edit:** the deck editor and the deck fields on the start page show the deck's colours and legal formats as soon as you stop typing, for your own lists too (phase 038).
