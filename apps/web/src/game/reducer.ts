@@ -184,6 +184,9 @@ export interface ReplayState {
   readonly replay: DraftReplay | null;
 }
 
+/** A coin flip (server message coinFlip) with a number that goes up with every flip. */
+export type CoinFlipState = Omit<Extract<ServerMessage, { type: "coinFlip" }>, "type"> & { readonly id: number };
+
 export interface ClientState {
   readonly connection: ConnectionStatus;
   /** Version the gateway announced in `welcome`, null before. */
@@ -205,6 +208,11 @@ export interface ClientState {
    * Forge asks again, and auto-pass acts on every new `buttons` object.
    */
   readonly canTip: boolean;
+  /**
+   * The last coin flip Forge showed (server message coinFlip); id goes up with every flip, so the table shows
+   * each one once.
+   */
+  readonly coinFlip: CoinFlipState | null;
   /** Forge's game log of the current game, filtered for you by the gateway (server message gameLog), oldest first. */
   readonly gameLog: readonly LogEntry[];
   readonly request: OpenRequest | null;
@@ -293,6 +301,7 @@ export const initialState: ClientState = {
   selection: null,
   tip: null,
   canTip: false,
+  coinFlip: null,
   gameLog: [],
   request: null,
   notices: [],
@@ -327,6 +336,7 @@ const NO_ROOM = {
   selection: null,
   tip: null,
   canTip: false,
+  coinFlip: null,
   gameLog: [],
   request: null,
   gameOver: null,
@@ -471,6 +481,16 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         text: message.text,
         code: null,
       });
+    case "coinFlip":
+      return {
+        ...state,
+        coinFlip: {
+          id: (state.coinFlip?.id ?? 0) + 1,
+          playerId: message.playerId,
+          heads: message.heads,
+          startingToss: message.startingToss,
+        },
+      };
     case "tip":
       return {
         ...state,
@@ -490,6 +510,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       return {
         ...state,
         gameOver: { winner: message.winner, match: message.match, nextGameSent: false },
+        coinFlip: null,
         request: null,
         prompt: null,
         buttons: null,

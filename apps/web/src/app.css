@@ -3078,3 +3078,75 @@ button.mana-symbol {
 .card-back-picker + .settings__hint {
   margin-top: 0.5rem;
 }
+
+/* Coin flips Forge shows: the coin spins and lands on heads or tails. */
+.coin-flip {
+  position: absolute;
+  z-index: 25; /* above the prompt box: the toss comes with the mulligan, which fills the table */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 24rem;
+  padding: 1rem 1.6rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
+  border-radius: 0.6rem;
+  box-shadow: 0 4px 24px var(--color-backdrop);
+  pointer-events: none;
+  animation: turn-notice-in 0.2s ease-out;
+}
+.coin-flip__coin {
+  position: relative;
+  width: 4.5rem;
+  height: 4.5rem;
+  transform-style: preserve-3d;
+  animation: coin-flip-heads 1.1s ease-out forwards;
+}
+.coin-flip__coin--tails {
+  animation-name: coin-flip-tails;
+}
+.coin-flip__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid var(--color-book-gold-dark);
+  background: radial-gradient(circle at 35% 30%, var(--color-book-gold-light), var(--color-book-gold));
+  color: var(--color-book-gold-dark);
+  font-weight: bold;
+  font-size: 0.85rem;
+  backface-visibility: hidden;
+}
+.coin-flip__face--tails {
+  transform: rotateY(180deg);
+}
+.coin-flip__text {
+  text-align: center;
+}
+@keyframes coin-flip-heads {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(1800deg);
+  }
+}
+@keyframes coin-flip-tails {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(1980deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coin-flip__coin {
+    animation-duration: 0.01s;
+  }
+}

@@ -15,6 +15,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.Request.class, name = "request"),
     @JsonSubTypes.Type(value = ServerMessage.RequestCancelled.class, name = "requestCancelled"),
     @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
+    @JsonSubTypes.Type(value = ServerMessage.CoinFlip.class, name = "coinFlip"),
     @JsonSubTypes.Type(value = ServerMessage.Tip.class, name = "tip"),
     @JsonSubTypes.Type(value = ServerMessage.TipTaken.class, name = "tipTaken"),
     @JsonSubTypes.Type(value = ServerMessage.GameLogMessage.class, name = "gameLog"),
@@ -105,6 +106,12 @@ public sealed interface ServerMessage {
 
     /** level is "info", "warning" or "error". */
     record Notice(String level, String title, String text) implements ServerMessage {}
+
+    /**
+     * A coin flip (Forge's GameEventFlipCoin): playerId flipped heads or tails, or (startingToss) won the toss
+     * for who goes first; heads is then true. Public, sent to everyone at the table.
+     */
+    record CoinFlip(int playerId, boolean heads, boolean startingToss) implements ServerMessage {}
 
     /**
      * Answer to askTip, only to the player who asked. kind is "land", "spell", "ability", "pass" or "none" (no

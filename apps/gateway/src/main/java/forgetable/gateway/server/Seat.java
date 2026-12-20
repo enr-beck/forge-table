@@ -4,6 +4,7 @@ import forge.card.MagicColor;
 import forge.deck.Deck;
 import forge.game.GameView;
 import forge.game.card.CardView;
+import forge.game.event.GameEvent;
 import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
@@ -121,12 +122,23 @@ final class Seat {
     ProtocolGuiGame createGui(Duration replyTimeout, Duration tipLimit, ImageRegistry images) {
         this.tipLimit = tipLimit;
         remote = new JsonGuiRemote(this::deliver, replyTimeout, images);
-        // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with one method replaced.
+        // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with two methods replaced.
         // Forge's game thread parks in awaitInput; the gate keeps clicks out until it is parked.
         gui = new ProtocolGuiGame(remote) {
             @Override
             public void awaitInput(CountDownLatch done) throws InterruptedException {
                 inputGate.awaitInput(done);
+            }
+
+            /**
+             * Forge's game events for this player (game thread). A desktop GUI shows coin flips from them
+             * (FControlGameEventHandler -> showCoinFlip); ProtocolGuiGame only packs them for a remote client,
+             * so the gateway picks out the flips itself.
+             */
+            @Override
+            public void handleGameEvents(List<GameEvent> events) {
+                super.handleGameEvents(events);
+                remote.sendCoinFlips(events);
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck));

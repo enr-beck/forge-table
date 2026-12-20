@@ -31,6 +31,11 @@ class GatewayGameTest {
         assertFalse(t.ofType("prompt").isEmpty(), "no prompt received");
         assertEquals(List.of(), t.ofType("error"), "the gateway reported protocol errors");
 
+        // The toss for who goes first at the start of the match, once, for whoever won it (either player).
+        List<JsonNode> flips = t.ofType("coinFlip");
+        assertEquals(1, flips.size(), "expected the starting coin toss: " + flips);
+        assertTrue(flips.get(0).path("startingToss").asBoolean(), flips.toString());
+
         List<JsonNode> over = t.ofType("gameOver");
         assertEquals(1, over.size(), "expected exactly one gameOver");
         String aiName =
