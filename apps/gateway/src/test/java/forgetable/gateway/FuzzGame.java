@@ -44,7 +44,7 @@ final class FuzzGame {
      * Forge 2.0.16 asks itself the same question without end (StackOverflowError, caught), so games run into the
      * time limit. Fixed in Forge after 2.0.16; remove this with that update (phase 042, open items).
      */
-    private static final String NOT_FOR_THE_AI = "izzet-control.txt";
+    private static final String NOT_FOR_THE_AI = "izzet-spells-control.txt";
 
     private FuzzGame() {}
 

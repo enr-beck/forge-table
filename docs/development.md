@@ -104,9 +104,9 @@ mvn -q compile exec:exec@tournament
 # a smaller one: own folder with deck lists (*.txt), 2 games per pairing
 mvn -q compile exec:exec@tournament -Dtour.decks=/path/to/decks -Dtour.games=2 -Dtour.out=target/tournament-small
 # only the games of one deck (they count for the whole tournament later)
-mvn -q compile exec:exec@tournament -Dtour.deck=izzet-control
+mvn -q compile exec:exec@tournament -Dtour.deck=izzet-spells-control
 # the same with a stronger AI for this deck only (Forge's AI profiles: Default, Hard, Hardest, ...; -Dtour.ai sets it for all)
-mvn -q compile exec:exec@tournament -Dtour.deck=izzet-control -Dtour.deckAi=Hardest
+mvn -q compile exec:exec@tournament -Dtour.deck=izzet-spells-control -Dtour.deckAi=Hardest
 ```
 
 The output folder (`-Dtour.out`, default `target/tournament`; `mvn clean` deletes it) gets `report.md` (ranking), `matrix.csv` (won:lost, row against column), `games-N.jsonl` (one line per game) and `worker-N.log`. Stopped with Ctrl+C, the same command plays on where it was; a higher `-Dtour.games` adds games, and after a deck change only that deck's games are played again. After a Forge update use a new folder. Games stopped after `FT_SIM_TIMEOUT_SECONDS` are listed as timeouts and do not count for the win rate. More processes (`-Dtour.jobs`) are faster, but the AI thinks within a time limit: on an overloaded machine it plays worse.
@@ -122,7 +122,7 @@ mvn -q test -Dtest=FuzzTest
 # more games, a new run seed (printed as "FUZZ seed ..."); a long run needs a longer JVM limit
 mvn -q test -Dtest=FuzzTest -Dfuzz.games=50 -Dfuzz.seed=random -Dsurefire.timeout=7200 2>&1 | grep -a "^FUZZ"
 # exactly one game again: the command each failure prints, e.g.
-mvn -q test -Dtest=FuzzTest -Dfuzz.gameSeed=804312428 -Dfuzz.botSeed=16115356 -Dfuzz.deck=bant-ramp.txt -Dfuzz.aiDeck=rakdos-lizards.txt -Dfuzz.aiLevel=normal
+mvn -q test -Dtest=FuzzTest -Dfuzz.gameSeed=804312428 -Dfuzz.botSeed=16115356 -Dfuzz.deck=bant-artifact-ramp.txt -Dfuzz.aiDeck=rakdos-lizards.txt -Dfuzz.aiLevel=normal
 ```
 
 Other limits (defaults in `FuzzSettings`): `-Dfuzz.gameSeconds=240` (time per game), `-Dfuzz.maxTurns=30` (the bot concedes after this turn), `-Dfuzz.stallSeconds=15`. A failed game is written to `apps/gateway/target/fuzz/fuzz-<gameSeed>-<botSeed>.jsonl`: a first line with seeds, decks, outcome and the repeat command, then every message in order (the bot's own as `_sent`), then the bot's decisions (`_decision`). `target/fuzz/summary.txt` lists every game of the run. The same seeds give the same game (`FuzzRepeatTest`), as long as the Forge version, the decks and the Java version are the same (CI uses Java 17). For that the fuzz games use Forge's AI profiles without the Monte Carlo search, whose result depends on how fast the machine is (`FuzzAiProfiles`); the AI plays a little weaker there than in real games.
@@ -136,7 +136,7 @@ cd forge-table/apps/gateway
 # one game with each deck
 mvn -q test-compile exec:exec@bot-run 2>&1 | grep -E '^(GAME|  FOUND|        |COVERED|DONE)'
 # some decks, seeds 5 to 8 (even seeds: against a harmless deck, so the game gets long)
-mvn -q test-compile exec:exec@bot-run -Dbot.decks=izzet-control,golgari-midrange -Dbot.seed=5 -Dbot.games=4 2>&1 | grep -E '^(GAME|  FOUND|        |COVERED|DONE)'
+mvn -q test-compile exec:exec@bot-run -Dbot.decks=izzet-spells-control,golgari-demon-midrange -Dbot.seed=5 -Dbot.games=4 2>&1 | grep -E '^(GAME|  FOUND|        |COVERED|DONE)'
 ```
 
 `TOO_LONG` (conceded after turn 40) is no error. `TO CHECK` needs a look: most opposing hand cards were revealed by an effect. Games with findings leave all messages (`.jsonl`) and the output (`.log`) in `apps/gateway/target/bot-run/`. Faster: several runs at the same time with different decks (2 GB of memory each).
@@ -150,11 +150,11 @@ cd forge-table
 # Forge's verdict (formats, unknown cards, colours), similar sample decks, the cards' texts
 .claude/skills/add-sample-deck/sample-deck.sh check /path/to/list.txt
 # write decks/<id>.txt in the common pattern
-.claude/skills/add-sample-deck/sample-deck.sh add /path/to/list.txt mono-white-auras Standard "https://…"
+.claude/skills/add-sample-deck/sample-deck.sh add /path/to/list.txt mono-white-hero-auras Standard "https://…"
 # header, guide texts, README count; 2 bot games; Forge's AI against all other sample decks (3 games each)
-.claude/skills/add-sample-deck/sample-deck.sh verify mono-white-auras
-.claude/skills/add-sample-deck/sample-deck.sh play mono-white-auras
-.claude/skills/add-sample-deck/sample-deck.sh winrate mono-white-auras
+.claude/skills/add-sample-deck/sample-deck.sh verify mono-white-hero-auras
+.claude/skills/add-sample-deck/sample-deck.sh play mono-white-hero-auras
+.claude/skills/add-sample-deck/sample-deck.sh winrate mono-white-hero-auras
 ```
 
 ## Replay a draft

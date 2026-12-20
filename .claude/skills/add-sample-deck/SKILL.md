@@ -32,9 +32,12 @@ Ask the owner (single choice, `AskUserQuestion`) when:
 
 ## 2. Name and file
 - **Format:** the owner's, else the first in `LEGAL` (Forge's order: Standard, Pioneer, Modern, …).
-- **Id** (kebab-case, also the display name: `mono-white-auras` → *Mono White Auras*): the play style (`auras`,
+- **Id** (kebab-case, also the display name: `mono-white-hero-auras` → *Mono White Hero Auras*): the play style (`auras`,
   `lifegain`, `planeswalkers`, `ramp`, `control`, …, from the card texts), by default with `COLOR NAME` in front,
-  e.g. `grixis-planeswalkers`. The colour prefix is optional: leave it out when the owner says so ("ohne
+  e.g. `grixis-planeswalkers`. Combine a theme with the style when card effects depend on it: a creature type
+  (`mono-black-demon-control`: many Demons, and cards check for a Demon), legendary creatures
+  (`naya-legendary-lifegain`), a keyword (`gruul-trample-pump`) or a second mechanic
+  (`abzan-lifegain-planeswalkers`). The colour prefix is optional: leave it out when the owner says so ("ohne
   Farbpräfix", "no colour prefix") or gives a name without one. A name the owner gives wins. If `decks/<id>.txt`
   exists, ask. Use Forge's colours, except a colour only the sideboard or one card needs.
 - **Source:** the link, else `own list (owner, YYYY-MM-DD)`. Statistics the owner or the page gives (meta share,
