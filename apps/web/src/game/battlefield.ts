@@ -114,3 +114,147 @@ export function fitCardWidth(slots: readonly Slot[], space: { width: number; hei
   const byHeight = space.height / (slots.some((s) => s.card.tapped) ? TAPPED_HEIGHT : CARD_RATIO);
   return units === 0 ? byHeight : Math.min(byHeight, (space.width - gaps) / units);
 }
+
+/** One line of cards on a battlefield: groups side by side (e.g. lands and other permanents). */
+export interface Line {
+  /** "front" = creatures, next to the middle of the table; "back" = lands and other permanents. */
+  readonly kind: "front" | "back";
+  readonly groups: readonly (readonly Slot[])[];
+  /** Height (px) the line asks for; the rest of the battlefield's height is shared out evenly. */
+  readonly height: number;
+}
+
+export interface LineSpace {
+  readonly width: number;
+  readonly height: number;
+  /** Width (px) covered at the end of the outermost line (your prompt box). */
+  readonly outerCover: number;
+  /** Space between two piles (px). */
+  readonly gap: number;
+  /** Room above and below the cards of a line for their highlight frames (px). */
+  readonly frame: number;
+  /** Smallest card width (px) that is still recognisable; below it a line scrolls. */
+  readonly minCard: number;
+}
+
+/** Front lines get this much more height than back lines while both are short of height. */
+const FRONT_WEIGHT = 1.15;
+/** A layout with more lines is taken only if its smallest cards are at least this much larger. */
+const MORE_LINES_GAIN = 1.1;
+const MAX_FRONT_LINES = 3;
+
+/**
+ * Splits a battlefield into lines, from the middle of the table outwards. Normally two: creatures, then
+ * lands and other permanents side by side. On a crowded board the creatures can take more lines and the
+ * other permanents and lands one line each (lands outermost), if the smallest card on the board gets
+ * clearly larger that way. Display only.
+ */
+export function battlefieldLines(rows: BattlefieldRows, space: LineSpace): Line[] {
+  const frontPiles = piles(rows.creatures);
+  const frontOptions: Slot[][][] = [];
+  for (let n = 1; n <= Math.max(1, Math.min(MAX_FRONT_LINES, frontPiles.length)); n++) {
+    frontOptions.push(splitPiles(frontPiles, n));
+  }
+  const backOptions: (readonly (readonly Slot[])[])[][] = [[[rows.lands, rows.others]]];
+  if (rows.lands.length > 0 && rows.others.length > 0) backOptions.push([[rows.others], [rows.lands]]);
+  const landPiles = piles(rows.lands);
+  if (landPiles.length > 1) {
+    const landLines = splitPiles(landPiles, 2).map((slots) => [slots]);
+    backOptions.push(rows.others.length > 0 ? [[rows.others], ...landLines] : landLines);
+  }
+
+  let best: { lines: Line[]; score: number } = { lines: [], score: -1 };
+  for (const front of frontOptions) {
+    for (const back of backOptions) {
+      const plan = sizeLines(
+        [
+          ...front.map((slots) => ({ kind: "front" as const, groups: [slots] })),
+          ...back.map((groups) => ({ kind: "back" as const, groups })),
+        ],
+        space,
+      );
+      const more = plan.lines.length - best.lines.length;
+      const better =
+        best.score < 0 ||
+        // Below the smallest size every gain counts: the line would scroll otherwise.
+        (best.score < space.minCard && plan.score > best.score) ||
+        (more > 0
+          ? plan.score > best.score * MORE_LINES_GAIN
+          : more < 0
+            ? plan.score * MORE_LINES_GAIN >= best.score
+            : plan.score > best.score);
+      if (better) best = plan;
+    }
+  }
+  return best.lines;
+}
+
+/**
+ * Heights for the given lines: lines whose width limits their cards take only the height they need, the
+ * others share the rest (front lines a little more). Score = width of the smallest cards.
+ */
+function sizeLines(
+  lines: readonly { kind: "front" | "back"; groups: readonly (readonly Slot[])[] }[],
+  space: LineSpace,
+): { lines: Line[]; score: number } {
+  const info = lines.map((line, i) => {
+    const slots = line.groups.flat();
+    const cover = i === lines.length - 1 ? space.outerCover : 0;
+    const cap =
+      slots.length === 0
+        ? Infinity
+        : fitCardWidth(slots, { width: space.width - cover - space.gap, height: Infinity }, space.gap);
+    const ratio = slots.some((s) => s.card.tapped) ? TAPPED_HEIGHT : CARD_RATIO;
+    return { cap, ratio, weight: line.kind === "front" ? FRONT_WEIGHT : 1, empty: slots.length === 0 };
+  });
+  const widthOf = (l: (typeof info)[number], t: number) => Math.min(l.cap, l.weight * t);
+  const heightAt = (t: number) => info.reduce((sum, l) => sum + widthOf(l, t) * l.ratio + space.frame, 0);
+  // The largest common size at which all lines fit the height (bisection; heightAt grows with t).
+  let low = 0;
+  let high = space.height;
+  for (let i = 0; i < 30; i++) {
+    const mid = (low + high) / 2;
+    if (heightAt(mid) <= space.height) low = mid;
+    else high = mid;
+  }
+  const filled = info.filter((l) => !l.empty).map((l) => widthOf(l, low));
+  return {
+    lines: lines.map((line, i) => {
+      const l = info[i];
+      return { ...line, height: l ? widthOf(l, low) * l.ratio + space.frame : 0 };
+    }),
+    score: filled.length === 0 ? 0 : Math.min(...filled),
+  };
+}
+
+/** The slots cut into piles (a pile starts at each slot without shift). */
+function piles(slots: readonly Slot[]): Slot[][] {
+  const result: Slot[][] = [];
+  for (const slot of slots) {
+    const last = result[result.length - 1];
+    if (slot.shift === null || !last) result.push([slot]);
+    else last.push(slot);
+  }
+  return result;
+}
+
+/** Piles in order, cut into n lines of about the same width. */
+function splitPiles(pileList: readonly Slot[][], n: number): Slot[][] {
+  const units = (pile: readonly Slot[]) => pile.reduce((sum, s) => sum + s.width + (s.shift ?? 0), 0);
+  const total = pileList.reduce((sum, p) => sum + units(p), 0);
+  const lines: Slot[][] = [];
+  let line: Slot[] = [];
+  let done = 0;
+  for (const pile of pileList) {
+    // Start the next line once this one has its share, as long as lines are left to start.
+    if (line.length > 0 && lines.length < n - 1 && done + units(pile) / 2 > (total * (lines.length + 1)) / n) {
+      lines.push(line);
+      line = [];
+    }
+    line.push(...pile);
+    done += units(pile);
+  }
+  lines.push(line);
+  while (lines.length < n) lines.push([]);
+  return lines;
+}

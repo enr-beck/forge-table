@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardState } from "@forge-table/protocol";
-import { battlefieldRows, CARD_RATIO, fitCardWidth, type Slot } from "./battlefield.ts";
+import { battlefieldLines, battlefieldRows, CARD_RATIO, fitCardWidth, type Slot } from "./battlefield.ts";
 import { fixtureState } from "../test/fixtures.ts";
 
 const bears: CardState = { ...fixtureState.players[1]!.battlefield[0]!, tapped: false };
@@ -79,5 +79,47 @@ describe("battlefieldRows", () => {
     );
     expect(fitCardWidth(creatures.slice(0, 1), { width: 1000, height: 140 }, 10)).toBeCloseTo(140 / CARD_RATIO);
     expect(fitCardWidth(creatures, { width: 600, height: 140 }, 10)).toBe(50);
+  });
+});
+
+describe("battlefieldLines", () => {
+  const space = { width: 1400, height: 300, outerCover: 250, gap: 10, frame: 14, minCard: 44 };
+  const kinds = (lines: ReturnType<typeof battlefieldLines>) => lines.map((l) => l.kind);
+  const named = (n: number, from: number, typeLine: string | null) =>
+    Array.from({ length: n }, (_, i) => permanent(from + i, typeLine, { name: `P${from + i}` }));
+  const someCreatures = Array.from({ length: 5 }, (_, i) => creature(i, { name: `C${i}` }));
+
+  it("two lines on an ordinary board: creatures, then lands beside other permanents", () => {
+    const rows = battlefieldRows([...someCreatures, ...named(5, 100, "Land"), ...named(3, 200, "Artifact")], NO_ROLES);
+    const lines = battlefieldLines(rows, space);
+    expect(kinds(lines)).toEqual(["front", "back"]);
+    expect(lines[1]!.groups.map((g) => g.length)).toEqual([5, 3]);
+    expect(lines.reduce((sum, l) => sum + l.height, 0)).toBeLessThanOrEqual(space.height + 0.01);
+  });
+
+  it("many lands and permanents get a line each, lands outermost", () => {
+    const rows = battlefieldRows(
+      [...someCreatures, ...named(14, 100, "Land"), ...named(10, 200, "Artifact")],
+      NO_ROLES,
+    );
+    const lines = battlefieldLines(rows, space);
+    expect(kinds(lines)).toEqual(["front", "back", "back"]);
+    expect(ids(lines[1]!.groups.flat())).toEqual(ids(rows.others));
+    expect(ids(lines[2]!.groups.flat())).toEqual(ids(rows.lands));
+  });
+
+  it("a crowd of creatures takes more than one line, in order", () => {
+    const crowd = Array.from({ length: 34 }, (_, i) => creature(i, { name: `C${i}` }));
+    const rows = battlefieldRows([...crowd, ...named(3, 100, "Land")], NO_ROLES);
+    const lines = battlefieldLines(rows, { ...space, height: 500 });
+    const front = lines.filter((l) => l.kind === "front");
+    expect(front.length).toBeGreaterThan(1);
+    expect(ids(front.flatMap((l) => l.groups.flat()))).toEqual(ids(rows.creatures));
+  });
+
+  it("piles are never split across lines", () => {
+    const crowd = Array.from({ length: 30 }, (_, i) => creature(i, { name: `C${i % 10}` }));
+    const lines = battlefieldLines(battlefieldRows(crowd, NO_ROLES), { ...space, width: 500, height: 600 });
+    for (const line of lines) expect(line.groups.flat()[0]?.shift ?? null).toBeNull();
   });
 });

@@ -765,12 +765,12 @@
 .battle-row__gap {
   flex: 2 0 0;
 }
-/* Room for what covers the rows: the stack while it is shown, the prompt box over your back row */
+/* Room for what covers the rows: the stack while it is shown, the prompt box over your outermost row */
 .table--stack-shown.table--stack-left .battle-row::before {
   min-width: var(--box-room);
 }
 .table--stack-shown.table--stack-right .battle-row::after,
-.player-area--you .battle-row--back::after {
+.player-area--you .battle-row--outer::after {
   min-width: var(--box-room);
 }
 .battle-row--scroll {
