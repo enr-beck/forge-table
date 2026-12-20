@@ -195,7 +195,7 @@ describe("large preview", () => {
     expect(list.querySelector("dt .mana-symbol")?.getAttribute("aria-label")).toBe("{2}");
   });
 
-  it("explains an ability word of the card's text after Forge's keywords (phase 045)", () => {
+  it("explains an ability word of the card's text after Forge's keywords (phase 046)", () => {
     vi.useFakeTimers();
     const chocobo: CardState = {
       ...bears,

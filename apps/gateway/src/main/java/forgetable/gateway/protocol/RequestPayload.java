@@ -41,7 +41,7 @@ public sealed interface RequestPayload {
 
     /**
      * shownCards: as in {@link Choose}. simultaneousAbilities: the order in which this player's abilities that
-     * triggered at the same time go on the stack (phase 045); the client may answer it by itself.
+     * triggered at the same time go on the stack (phase 046); the client may answer it by itself.
      */
     record Order(
             String title,

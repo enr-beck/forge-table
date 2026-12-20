@@ -112,7 +112,7 @@ const hiddenCard: CardState = {
   emblem: false,
 };
 
-/** An emblem in the command zone (phase 045). */
+/** An emblem in the command zone (phase 046). */
 const emblem: CardState = {
   ...bolt,
   id: 140,

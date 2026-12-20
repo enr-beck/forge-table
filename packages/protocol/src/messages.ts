@@ -74,7 +74,7 @@ export interface CardState {
   readonly counters: Readonly<Record<string, number>>;
   /** Current keywords of the shown face, including granted ones (phase 025); empty when hidden. */
   readonly keywords: readonly KeywordState[];
-  /** An emblem in the command zone (phase 045); false when hidden. The client shows emblems on the battlefield. */
+  /** An emblem in the command zone (phase 046); false when hidden. The client shows emblems on the battlefield. */
   readonly emblem: boolean;
 }
 
@@ -237,7 +237,7 @@ export interface OrderRequest {
   readonly shownCards: readonly CardState[];
   /**
    * The order in which this player's abilities that triggered at the same time go on the stack (Forge's
-   * orderSimultaneousSa, phase 045). With the setting "Order simultaneous triggers" off, the client answers it
+   * orderSimultaneousSa, phase 046). With the setting "Order simultaneous triggers" off, the client answers it
    * by itself with Forge's order as given.
    */
   readonly simultaneousAbilities: boolean;
@@ -338,7 +338,7 @@ export type ServerMessage =
       /** Forge's plain priority prompt: the text only repeats priority, turn, phase and stack from the state. */
       readonly priority: boolean;
       /**
-       * The card of `cardId` when it is not in the state but Forge shows it to you with this prompt (phase 045),
+       * The card of `cardId` when it is not in the state but Forge shows it to you with this prompt (phase 046),
        * e.g. the card an explore revealed ("Put Opt in your graveyard?"); otherwise null.
        */
       readonly shownCard: CardState | null;

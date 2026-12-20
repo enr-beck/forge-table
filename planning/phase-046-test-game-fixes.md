@@ -1,4 +1,4 @@
-# Phase 045 – Fixes from a test game against the AI
+# Phase 046 – Fixes from a test game against the AI
 
 ## Scope
 The owner noted six things in a game against the AI (2026-12-20): no explanation for *Landfall*, an attacking creature
@@ -21,7 +21,7 @@ Out of scope: a different tap angle (see open items).
 - **Explore questions:** in the gateway and in the browser the questions came one after another, each after its reveal (scenario `explore-emblem`, browser scene). What could not be told apart: the question in the middle of the table named the card only in its text, the card itself was only in the reveal dialog before. `prompt.shownCard` now carries a card Forge shows with a prompt when it is not in the state (same visibility as `shownCards`), and the question box shows it.
 - **Trigger order:** the gateway marks Forge's `orderSimultaneousSa` question (`order` with the remember checkbox and only abilities as items) as `simultaneousAbilities`. With the setting off, the client answers it with Forge's order as given, like the other automatic answers (auto mana usage). Gateway unchanged otherwise.
 - **Tapped attacker:** not reproduced. In the gateway scenarios (own and AI attackers) and in the browser the attacker is `tapped` right after attackers are declared and shows turned by 15° with a *Tapped* badge. Left as is; asked the owner for the card and situation.
-- **Protocol:** version 37: `emblem` per card, `simultaneousAbilities` in `order`, `shownCard` in `prompt`.
+- **Protocol:** version 38 (37 is taken by the open PR 37, phase 045): `emblem` per card, `simultaneousAbilities` in `order`, `shownCard` in `prompt`.
 
 ## Work packages
 - [x] Gateway: emblem text and flag, trigger-order flag, shown card with a prompt + `ScenarioEmblemTest`, assertions in `ScenarioStackTest` and `LibraryChoiceTest`
@@ -32,7 +32,7 @@ Out of scope: a different tap angle (see open items).
 - [ ] README screenshots: the life totals look different (see open items)
 
 ## Status log
-- 2026-12-20: Phase created and implemented. Full check green (406 web and protocol, 239 Java tests); landfall preview, emblem, explore questions with the card, attack and life totals looked at in the browser (scene from a game state). Screenshots: outdated (life totals), see open items.
+- 2026-12-20: Phase created and implemented (first as 045, renumbered to 046 because PR 37 had claimed 045 and protocol 37). Full check green (406 web and protocol, 239 Java tests); landfall preview, emblem, explore questions with the card, attack and life totals looked at in the browser (scene from a game state). Screenshots: outdated (life totals), see open items.
 
 ## Open items
 - README screenshots show the old, smaller life totals: renew the table images (`combat`, `stack-and-preview`, `text-cards`) with `browser-check --images` on a machine that reaches Scryfall (the cloud workspace does not).

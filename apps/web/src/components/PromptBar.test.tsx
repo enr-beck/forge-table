@@ -199,7 +199,7 @@ describe("PromptBar mana symbols", () => {
 });
 
 describe("PromptBar question about a card that is not on the table", () => {
-  it("shows the card in the question box, e.g. the card an explore revealed (phase 045)", () => {
+  it("shows the card in the question box, e.g. the card an explore revealed (phase 046)", () => {
     const opt = {
       ...fixtureState.players[0]!.hand[0]!,
       id: 130,

@@ -1,5 +1,5 @@
 /**
- * Ability words (Landfall, Threshold, ...) in a card's text from Forge (phase 045). They have no rules meaning of
+ * Ability words (Landfall, Threshold, ...) in a card's text from Forge (phase 046). They have no rules meaning of
  * their own, so Forge neither lists nor explains them as keywords; the preview explains the common ones
  * from the language files (`abilityWord.<id>`). Display only: what the ability does is still the card's text.
  */

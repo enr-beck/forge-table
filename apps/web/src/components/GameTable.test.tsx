@@ -37,7 +37,7 @@ describe("GameTable from the state fixture", () => {
     expect(hidden?.tagName).toBe("DIV");
   });
 
-  it("shows an emblem with your permanents, not in the command zone pile (phase 045)", () => {
+  it("shows an emblem with your permanents, not in the command zone pile (phase 046)", () => {
     const { view } = setup();
     const yours = view.container.querySelector(".player-area--you")!;
     const emblem = yours.querySelector('.battlefield [data-card-id="140"]');

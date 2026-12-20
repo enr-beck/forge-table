@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * Phase 045, from a test game against the AI: Professor Dellian Fel's emblem and Amalia Benavides Aguirre both
+ * Phase 046, from a test game against the AI: Professor Dellian Fel's emblem and Amalia Benavides Aguirre both
  * trigger on each life gain. The emblem comes with its text and the emblem flag, the order of the two triggers is
  * marked as simultaneous abilities, and the explore question comes with the revealed card.
  */

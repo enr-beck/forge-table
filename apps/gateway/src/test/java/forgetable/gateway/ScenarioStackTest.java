@@ -113,7 +113,7 @@ class ScenarioStackTest {
             JsonNode items = order.path("request").path("items");
             assertEquals(2, items.size());
             assertEquals(2, order.path("request").path("min").asInt(), "both triggers, in an order");
-            assertTrue(order.path("request").path("simultaneousAbilities").asBoolean(), "a trigger order (phase 045)");
+            assertTrue(order.path("request").path("simultaneousAbilities").asBoolean(), "a trigger order (phase 046)");
             s.choose(order, 1, 0); // Impact Tremors first
             s.passUntilStackEmpty();
             assertEquals(21, s.me().path("life").asInt());

@@ -78,7 +78,7 @@ export function PlayerArea(props: PlayerAreaProps) {
   ]
     .filter(Boolean)
     .join(" ");
-  // Emblems stay in Forge's command zone, but are shown with the other permanents (phase 045): a pile at the
+  // Emblems stay in Forge's command zone, but are shown with the other permanents (phase 046): a pile at the
   // edge would hide them. The command zone pile keeps the commander and Forge's other effects.
   const emblems = player.command.filter((c) => c.emblem);
   const command = player.command.filter((c) => !c.emblem);

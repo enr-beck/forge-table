@@ -294,7 +294,7 @@ public final class ViewProjector {
 
     /**
      * The card's rules text: Forge's Oracle text. Emblems and other effects in the command zone have none; for
-     * them it is the text Forge's own card view composes from their abilities (phase 045).
+     * them it is the text Forge's own card view composes from their abilities (phase 046).
      */
     private static String text(CardView c, CardStateView s) {
         String oracle = s.getOracleText();

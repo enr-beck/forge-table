@@ -62,7 +62,7 @@ class LibraryChoiceTest {
                     m -> "order".equals(m.path("request").path("kind").asText()),
                     WAIT);
             assertFalse(
-                    order.path("request").path("simultaneousAbilities").asBoolean(), "no trigger order (phase 045)");
+                    order.path("request").path("simultaneousAbilities").asBoolean(), "no trigger order (phase 046)");
             bot.send("{\"type\":\"reply\",\"requestId\":"
                     + order.path("requestId").asInt() + ",\"value\":{\"kind\":\"indices\",\"indices\":[0,1,2]}}");
             awaitInHand(bot, offered.get(0));

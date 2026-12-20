@@ -616,7 +616,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Life total: the largest number at the table (phase 045, owner: it was easy to miss) */
+/* Life total: the largest number at the table (phase 046, owner: it was easy to miss) */
 .avatar__life {
   flex: none;
   min-width: 3.4rem;
@@ -919,7 +919,7 @@
   text-align: center;
   white-space: pre-wrap;
 }
-/* The card a question is about when it is not on the table (phase 045) */
+/* The card a question is about when it is not on the table (phase 046) */
 .prompt-question__card {
   display: flex;
   justify-content: center;
@@ -1726,7 +1726,7 @@ button.mana-symbol {
 .card-preview-keywords__title {
   font-weight: 600;
 }
-/* "ability word" after Landfall, Threshold, ... (phase 045) */
+/* "ability word" after Landfall, Threshold, ... (phase 046) */
 .card-preview-keywords__kind {
   font-weight: normal;
   font-size: 0.85em;

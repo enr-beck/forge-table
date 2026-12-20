@@ -146,7 +146,7 @@ function CardPreview({ target, side, enabled }: { target: PreviewTarget; side: "
 /**
  * The card's keywords beside the preview, on the side towards the middle of the screen (phase 025).
  * Title and explanation are Forge's (English); only the heading is translated. After them the ability words of
- * the card's text (phase 045), explained from the language files.
+ * the card's text (phase 046), explained from the language files.
  */
 function KeywordList({
   keywords,
