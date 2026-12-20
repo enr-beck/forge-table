@@ -100,6 +100,8 @@ bots against each other; draft/sealed and best-of-three.
 - 2026-12-20: Manual run on main 6f2ed3a (run 50616199670, after the bot fixes): 99 of 100 games green. The one
   timeout (azorius-control vs izzet-control, AI hardest, game seed 139398013, bot seed 474013980) is the known Forge
   2.0.16 bug with the card *Flashback* in the AI's simulation (see phase 042), not ours. Phase done (owner agreed).
+- 2026-12-20: Until Forge is updated to a release with the fix (probably 2.0.17), the AI never gets `izzet-control.txt`
+  (`NOT_FOR_THE_AI` in `FuzzGame`, owner's decision); the bot still plays it. Other games of a run seed stay the same.
 
 ## Open items
 - Two random bots now: `RandomBot`/`BotRunMain` (phase 032, by hand) and `FuzzBot`/`FuzzTest` (CI, nightly). To
@@ -108,4 +110,4 @@ bots against each other; draft/sealed and best-of-three.
 - `Distribute` for `assignGenericAmount` does not say that Forge may want at least 1 per target (`least` in
   `RequestMapper.distribute`); the bot gives at least 1 each when it can. Backlog B.
 - Nightly job: 100 games took 62 min on GitHub (2026-12-20, incl. 3 timeouts of 4 min each); adjust the count if wanted.
-- Games with the card *Flashback* in the AI's deck (izzet-control) may time out until the Forge update (phase 042).
+- After the Forge update: check the *Flashback* recursion, then remove `NOT_FOR_THE_AI` in `FuzzGame` (phase 042).

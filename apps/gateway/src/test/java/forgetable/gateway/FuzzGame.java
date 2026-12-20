@@ -39,6 +39,13 @@ final class FuzzGame {
 
     private static final String[] AI_LEVELS = {null, "normal", "hard", "hardest"};
 
+    /**
+     * Never drawn as the AI's deck (the bot may still play it): with the card Flashback in its graveyard, the AI of
+     * Forge 2.0.16 asks itself the same question without end (StackOverflowError, caught), so games run into the
+     * time limit. Fixed in Forge after 2.0.16; remove this with that update (phase 042, open items).
+     */
+    private static final String NOT_FOR_THE_AI = "izzet-control.txt";
+
     private FuzzGame() {}
 
     /** The sample decks the client offers (decks/backup is left out, see CLAUDE.md), sorted by name. */
@@ -55,12 +62,14 @@ final class FuzzGame {
     static Setup setup(long runSeed, int index, List<String> decks) {
         // SplittableRandom mixes its seed well; java.util.Random gives near-equal first numbers for neighbouring seeds.
         SplittableRandom r = new SplittableRandom(runSeed * 1_000_003L + index);
-        return new Setup(
-                1 + r.nextInt(999_999_999),
-                1 + r.nextInt(999_999_999),
-                decks.get(r.nextInt(decks.size())),
-                decks.get(r.nextInt(decks.size())),
-                AI_LEVELS[r.nextInt(AI_LEVELS.length)]);
+        long gameSeed = 1 + r.nextInt(999_999_999);
+        long botSeed = 1 + r.nextInt(999_999_999);
+        String deck = decks.get(r.nextInt(decks.size()));
+        String aiDeck;
+        do { // draw again instead of a shorter list: all other games of a run seed stay the same
+            aiDeck = decks.get(r.nextInt(decks.size()));
+        } while (aiDeck.equals(NOT_FOR_THE_AI));
+        return new Setup(gameSeed, botSeed, deck, aiDeck, AI_LEVELS[r.nextInt(AI_LEVELS.length)]);
     }
 
     /** Plays the game; a failed one is written to settings.out(). keepStates: see FuzzBot.Decision. */
