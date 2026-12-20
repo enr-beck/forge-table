@@ -1,0 +1,10 @@
+# Declaring blockers: in the AI's next turn its Hill Giant attacks, the bot's Llanowar Elves could block.
+activeplayer=human
+activephase=MAIN2
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Llanowar Elves
+aibattlefield=Hill Giant;Mountain;Mountain;Mountain
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain

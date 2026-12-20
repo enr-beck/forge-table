@@ -24,6 +24,8 @@ const priority: ButtonsState = {
   autoEndMain: false,
   question: false,
   mulligan: null,
+  attack: false,
+  block: false,
 };
 const pay: ButtonsState = { ...priority, okLabel: "Auto", cancelLabel: "Cancel", autoPay: true };
 
