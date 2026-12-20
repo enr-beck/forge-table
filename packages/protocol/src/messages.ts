@@ -105,6 +105,24 @@ export interface PlayerState {
    * Others: only the colours of their cards this player has been able to see so far ("" = none yet).
    */
   readonly colors: string;
+  /** This player's commanders (phase 039; empty outside Commander), from Forge's PlayerView. */
+  readonly commanders: readonly CommanderState[];
+  /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
+  readonly commanderDamage: readonly CommanderDamage[];
+}
+
+/** A commander as Forge's PlayerView tracks it; its name is public from the start of the game. */
+export interface CommanderState {
+  readonly name: string;
+  /** Times cast from the command zone (Forge's commander tax counter). */
+  readonly casts: number;
+}
+
+export interface CommanderDamage {
+  /** Name of the commander that dealt the damage, and the id of the player it belongs to. */
+  readonly commander: string;
+  readonly ownerId: number;
+  readonly damage: number;
 }
 
 export interface StackItemState {
@@ -281,6 +299,12 @@ export type SeatKind = "human" | "ai";
 /** lobby = waiting for decks/ready, playing = Forge runs the game, finished = game over. */
 export type RoomPhase = "lobby" | "playing" | "finished";
 
+/**
+ * Forge's game type of a room: constructed decks, or decks with a Commander section for Commander (phase 039) or
+ * Brawl (phase 040).
+ */
+export type GameMode = "constructed" | "commander" | "brawl";
+
 export interface SeatState {
   /** 0 = room creator, 1 = second player. */
   readonly seat: number;
@@ -395,7 +419,14 @@ export type ServerMessage =
   /** Sent once after createRoom/joinRoom. Keep `token` to resume the seat after a lost connection. */
   | { readonly type: "joined"; readonly roomCode: string; readonly seat: number; readonly token: string }
   /** Room overview; sent to everyone in the room whenever a seat or the phase changes. */
-  | { readonly type: "room"; readonly code: string; readonly phase: RoomPhase; readonly seats: readonly SeatState[] }
+  | {
+      readonly type: "room";
+      readonly code: string;
+      readonly phase: RoomPhase;
+      readonly seats: readonly SeatState[];
+      /** Chosen by the room's creator (phase 039); every deck must fit it. */
+      readonly mode: GameMode;
+    }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
   | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null }
   /** Answer to getDraftSets: the sets a draft can use, newest first, and the gateway's default. */
@@ -504,6 +535,8 @@ export interface Precon {
   readonly formats: readonly string[];
   readonly description: string | null;
   readonly cards: number;
+  /** A Commander deck (phase 039): its commander is in the Commander section; offered only in Commander rooms. */
+  readonly commander: boolean;
 }
 
 /**
@@ -817,13 +850,19 @@ export const ACTION_KINDS = [
 export type AiLevel = "normal" | "hard" | "hardest";
 
 export type ClientMessage =
-  /** Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the Forge AI (`aiDeck: null` = gateway default; `aiLevel: null` = Forge's default profile). */
+  /**
+   * Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the
+   * Forge AI (`aiDeck: null` = gateway default, in Commander a random commander precon, in Brawl a deck Forge builds
+   * around a random Brawl commander; `aiLevel: null` = Forge's default profile). `mode` (phase 039): every deck of
+   * the room must fit it.
+   */
   | {
       readonly type: "createRoom";
       readonly playerName: string;
       readonly opponent: SeatKind;
       readonly aiDeck: string | null;
       readonly aiLevel: AiLevel | null;
+      readonly mode: GameMode;
     }
   /** Takes the free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }

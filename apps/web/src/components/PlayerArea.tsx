@@ -117,6 +117,25 @@ export function PlayerArea(props: PlayerAreaProps) {
     <div className="player-area__stats">
       {!isYou && <Stat label={t("player.hand")} value={player.handSize} />}
       {player.poison > 0 && <Stat label={t("player.poison")} value={player.poison} />}
+      {/* Commander (phase 039): casts from the command zone and commander damage taken, as Forge counts them. */}
+      {player.commanders
+        .filter((c) => c.casts > 0)
+        .map((c) => (
+          <Stat
+            key={`cast:${c.name}`}
+            label={t("player.commanderCasts")}
+            value={c.casts}
+            title={t("player.commanderCastsTitle", { name: c.name, n: c.casts })}
+          />
+        ))}
+      {player.commanderDamage.map((d) => (
+        <Stat
+          key={`damage:${d.ownerId}:${d.commander}`}
+          label={t("player.commanderDamage")}
+          value={d.damage}
+          title={t("player.commanderDamageTitle", { name: d.commander, n: d.damage })}
+        />
+      ))}
       <ManaPool pool={player.manaPool} onUseMana={onUseMana} />
     </div>
   );
@@ -196,9 +215,9 @@ export function PlayerArea(props: PlayerAreaProps) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value, title }: { label: string; value: number; title?: string }) {
   return (
-    <span className="stat">
+    <span className="stat" title={title}>
       <span className="stat__label">{label}</span> <span className="stat__value">{value}</span>
     </span>
   );

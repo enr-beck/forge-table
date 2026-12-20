@@ -14,6 +14,7 @@ import {
 } from "../../decks/deckText.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
+import type { MessageKey } from "../../i18n/index.ts";
 import { Card } from "../Card.tsx";
 import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
@@ -246,13 +247,23 @@ export function DeckEditor({
             />
           ) : (
             <>
+              {/* Phase 039: a deck with cards here is a Commander deck. */}
+              <DeckRows
+                title={t("decks.commander", { n: countCards(list.commander) })}
+                entries={list.commander}
+                known={editor.known}
+                section="commander"
+                emptyText={t("decks.commanderEmpty")}
+                onChange={(name, delta) => setList(changeCount(list, "commander", name, delta))}
+                onMove={(name, to) => setList(moveOne(list, "commander", name, to))}
+              />
               <DeckRows
                 title={t("decks.main", { n: countCards(list.main) })}
                 entries={list.main}
                 known={editor.known}
                 section="main"
                 onChange={(name, delta) => setList(changeCount(list, "main", name, delta))}
-                onMove={(name) => setList(moveOne(list, "main", name))}
+                onMove={(name, to) => setList(moveOne(list, "main", name, to))}
               />
               <DeckRows
                 title={t("decks.sideboard", { n: countCards(list.sideboard) })}
@@ -260,7 +271,7 @@ export function DeckEditor({
                 known={editor.known}
                 section="sideboard"
                 onChange={(name, delta) => setList(changeCount(list, "sideboard", name, delta))}
-                onMove={(name) => setList(moveOne(list, "sideboard", name))}
+                onMove={(name, to) => setList(moveOne(list, "sideboard", name, to))}
               />
             </>
           )}
@@ -315,11 +326,25 @@ function DeckStatus({
   );
 }
 
+/** Where a row's move buttons send one copy: main deck ↔ sideboard, main deck ↔ commander (phase 039). */
+const MOVES: Readonly<Record<DeckSection, readonly DeckSection[]>> = {
+  main: ["sideboard", "commander"],
+  sideboard: ["main"],
+  commander: ["main"],
+};
+
+const MOVE_LABELS: Readonly<Record<DeckSection, { label: MessageKey; short: MessageKey; mark: string }>> = {
+  main: { label: "decks.toMain", short: "decks.toMainShort", mark: "→MD" },
+  sideboard: { label: "decks.toSideboard", short: "decks.toSideboardShort", mark: "→SB" },
+  commander: { label: "decks.toCommander", short: "decks.toCommanderShort", mark: "→C" },
+};
+
 function DeckRows({
   title,
   entries,
   known,
   section,
+  emptyText,
   onChange,
   onMove,
 }: {
@@ -327,14 +352,16 @@ function DeckRows({
   entries: readonly DeckEntry[];
   known: Readonly<Record<string, DraftCard>>;
   section: DeckSection;
+  /** Shown when the section has no cards; default "empty". */
+  emptyText?: string;
   onChange: (name: string, delta: number) => void;
-  onMove: (name: string) => void;
+  onMove: (name: string, to: DeckSection) => void;
 }) {
   const t = useT();
   return (
     <div className="deck-rows">
       <h3 className="deck-rows__title">{title}</h3>
-      {entries.length === 0 && <p className="muted small">{t("decks.emptySection")}</p>}
+      {entries.length === 0 && <p className="muted small">{emptyText ?? t("decks.emptySection")}</p>}
       <ul className="deck-rows__list">
         {entries.map((e) => {
           const card = known[e.name.toLowerCase()];
@@ -360,17 +387,18 @@ function DeckRows({
                 >
                   +
                 </button>
-                <button
-                  type="button"
-                  className="button button--small"
-                  aria-label={
-                    section === "main" ? t("decks.toSideboard", { name: e.name }) : t("decks.toMain", { name: e.name })
-                  }
-                  title={section === "main" ? t("decks.toSideboardShort") : t("decks.toMainShort")}
-                  onClick={() => onMove(e.name)}
-                >
-                  {section === "main" ? "→SB" : "→MD"}
-                </button>
+                {MOVES[section].map((to) => (
+                  <button
+                    key={to}
+                    type="button"
+                    className="button button--small"
+                    aria-label={t(MOVE_LABELS[to].label, { name: e.name })}
+                    title={t(MOVE_LABELS[to].short)}
+                    onClick={() => onMove(e.name, to)}
+                  >
+                    {MOVE_LABELS[to].mark}
+                  </button>
+                ))}
               </span>
             </li>
           );

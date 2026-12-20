@@ -40,6 +40,9 @@ export function Lobby({
   return (
     <div className="lobby">
       <h2>{t("lobby.heading")}</h2>
+      <p className="lobby__mode">
+        <span className="field__label">{t("mode.label")}</span> <strong>{t(`mode.${room.mode}`)}</strong>
+      </p>
       <div className="lobby__code">
         <span className="field__label">{t("lobby.code")}</span>
         <strong className="lobby__code-value" aria-label={t("lobby.code")}>

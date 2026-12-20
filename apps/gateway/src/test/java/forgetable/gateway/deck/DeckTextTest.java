@@ -1,7 +1,9 @@
 package forgetable.gateway.deck;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,16 @@ class DeckTextTest {
                         new DeckText.Entry(1, "Shock")),
                 p.main());
         assertEquals(List.of(new DeckText.Entry(3, "Pyroblast")), p.sideboard());
+    }
+
+    @Test
+    void readsTheCommanderSection() {
+        DeckText.Parsed p = DeckText.parse("99 Mountain\nCommander:\n1 Krenko, Mob Boss\nSideboard\n1 Shock");
+        assertEquals(List.of(new DeckText.Entry(99, "Mountain")), p.main());
+        assertEquals(List.of(new DeckText.Entry(1, "Krenko, Mob Boss")), p.commander());
+        assertEquals(List.of(new DeckText.Entry(1, "Shock")), p.sideboard());
+        assertTrue(p.isCommanderDeck());
+        assertFalse(DeckText.parse("60 Mountain").isCommanderDeck());
     }
 
     @Test

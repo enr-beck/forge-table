@@ -77,6 +77,7 @@ function startVsAi(socket: FakeSocket) {
   socket.receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
   socket.receive({
     type: "room",
+    mode: "constructed",
     code: "P4HN8R",
     phase: "playing",
     seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "AI", { kind: "ai", ready: true, deckOk: true })],
@@ -89,6 +90,7 @@ function startMatch(socket: FakeSocket) {
   socket.receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
   socket.receive({
     type: "room",
+    mode: "constructed",
     code: "P4HN8R",
     phase: "playing",
     seats: [
@@ -150,6 +152,7 @@ describe("App", () => {
       opponent: "ai",
       aiDeck: null,
       aiLevel: "normal",
+      mode: "constructed",
     });
     expect(screen.getByText("Partie wird gestartet …")).toBeDefined();
 
@@ -180,6 +183,39 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
     random.mockRestore();
     expect(current().last("createRoom")?.aiDeck).toBe(sampleDecks.at(-1)?.text);
+  });
+
+  it("Commander (phase 039): only Commander decks, the room asks for Commander, the gateway picks the AI deck", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.click(screen.getByRole("radio", { name: "Commander" }));
+    // No sample deck is a Commander deck, and the random sample deck is not offered.
+    expect(screen.queryByRole("group", { name: "Beispieldecks" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "ein zufälliges Beispieldeck" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    current().receive(fixture("precons"));
+    expect(screen.getByText("Decks: 1")).toBeDefined();
+    expect(screen.getByRole("button", { name: /Elven Empire/ })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "commander" });
+  });
+
+  it("Brawl (phase 040): only decks Forge finds legal in Brawl, the room asks for Brawl, the gateway builds the AI deck", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.click(screen.getByRole("radio", { name: "Brawl" }));
+    expect(screen.getByText(/25 Leben/)).toBeDefined();
+    expect(screen.queryByRole("group", { name: "Beispieldecks" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "ein zufälliges Beispieldeck" })).toBeNull();
+    // The fixture's commander precon is legal only in Commander, so Forge's decks dialog has nothing for Brawl.
+    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    current().receive(fixture("precons"));
+    expect(screen.queryByRole("button", { name: /Elven Empire/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
+    expect(screen.getByText("Ein Deck, das Forge um einen zufälligen Brawl-Commander baut.")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "brawl" });
   });
 
   it("vs AI with a chosen deck: sends the text from the AI deck field", () => {
@@ -217,7 +253,8 @@ describe("App", () => {
     expect(current().last("getPrecons")).toEqual({ type: "getPrecons" });
     expect(screen.getByText("Forge-Decks werden geladen …")).toBeDefined();
     current().receive(fixture("precons"));
-    expect(screen.getByText("Decks: 2")).toBeDefined();
+    // Constructed: the Commander deck of the list is not offered (phase 039).
+    expect(screen.getByText("Decks: 1")).toBeDefined();
     fireEvent.change(screen.getByLabelText("Forge-Decks durchsuchen"), { target: { value: "dark ascension" } });
     expect(screen.getByText("Decks: 1")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /Grave Power/ }));
@@ -262,7 +299,13 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Raum erstellen" }));
     expect(current().last("createRoom")?.opponent).toBe("human");
     current().receive({ type: "joined", roomCode: "K7QX2M", seat: 0, token: TOKEN });
-    current().receive({ type: "room", code: "K7QX2M", phase: "lobby", seats: [seat(0, "Alex"), seat(1, null)] });
+    current().receive({
+      type: "room",
+      code: "K7QX2M",
+      phase: "lobby",
+      seats: [seat(0, "Alex"), seat(1, null)],
+      mode: "constructed",
+    });
 
     expect(screen.getByLabelText("Einladungscode").textContent).toBe("K7QX2M");
     expect(screen.getByText("Freier Platz – wartet auf einen Freund …")).toBeDefined();
@@ -276,6 +319,7 @@ describe("App", () => {
     current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
     current().receive({
       type: "room",
+      mode: "constructed",
       code: "K7QX2M",
       phase: "lobby",
       seats: [seat(0, "Alex", { deckOk: true }), seat(1, "Sam")],
@@ -343,6 +387,7 @@ describe("App", () => {
     startVsAi(current());
     current().receive({
       type: "room",
+      mode: "constructed",
       code: "P4HN8R",
       phase: "playing",
       seats: [

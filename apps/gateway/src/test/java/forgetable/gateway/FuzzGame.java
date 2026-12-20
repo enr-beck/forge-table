@@ -83,7 +83,9 @@ final class FuzzGame {
                     "aiDeck",
                     GameHarness.deck(setup.aiDeck()),
                     "aiLevel",
-                    setup.aiLevel());
+                    setup.aiLevel(),
+                    "mode",
+                    "constructed");
             client.await("joined", m -> true, Duration.ofSeconds(10));
             client.msg("type", "setDeck", "deck", GameHarness.deck(setup.deck()));
             client.await("deckResult", m -> true, Duration.ofSeconds(10));

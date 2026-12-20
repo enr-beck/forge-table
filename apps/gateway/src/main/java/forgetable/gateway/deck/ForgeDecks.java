@@ -29,6 +29,9 @@ public final class ForgeDecks {
         if (!parsed.sideboard().isEmpty()) {
             addAll(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
         }
+        if (parsed.isCommanderDeck()) {
+            addAll(deck.getOrCreate(DeckSection.Commander), parsed.commander(), unknown);
+        }
         if (!unknown.isEmpty()) {
             throw new IllegalArgumentException(
                     "Unknown cards in deck '" + deckName + "': " + String.join(", ", unknown));

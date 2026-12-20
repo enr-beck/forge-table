@@ -154,7 +154,9 @@ class AutoYieldTest {
                 "aiDeck",
                 HARMLESS_AI_DECK,
                 "aiLevel",
-                null);
+                null,
+                "mode",
+                "constructed");
         bot.await("joined", m -> true, SHORT);
         bot.msg("type", "setDeck", "deck", deck);
         bot.await("deckResult", m -> m.path("ok").asBoolean(), SHORT);

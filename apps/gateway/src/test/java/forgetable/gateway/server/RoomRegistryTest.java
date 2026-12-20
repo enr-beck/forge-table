@@ -58,7 +58,7 @@ class RoomRegistryTest {
     @Test
     void codesAreSixUnambiguousCharactersAndJoinIgnoresCase() {
         RoomRegistry r = registry(20);
-        RoomRegistry.Membership alex = r.create("Alex", "human", null, null);
+        RoomRegistry.Membership alex = r.create("Alex", "human", null, null, null);
         assertTrue(alex.room().code.matches("[A-HJ-NP-Z2-9]{6}"), alex.room().code);
         RoomRegistry.Membership sam = r.join(" " + alex.room().code.toLowerCase() + " ", "Sam");
         assertSame(alex.room(), sam.room());
@@ -69,9 +69,9 @@ class RoomRegistryTest {
     @Test
     void fullRoomAiRoomAndUnknownCodeLookTheSame() {
         RoomRegistry r = registry(20);
-        String human = r.create("Alex", "human", null, null).room().code;
+        String human = r.create("Alex", "human", null, null, null).room().code;
         r.join(human, "Sam");
-        String ai = r.create("Kim", "ai", null, null).room().code;
+        String ai = r.create("Kim", "ai", null, null, null).room().code;
         assertCode("room_not_found", () -> r.join(human, "Third"));
         assertCode("room_not_found", () -> r.join(ai, "Third"));
         assertCode("room_not_found", () -> r.join("ZZZZZZ", "Third"));
@@ -80,7 +80,7 @@ class RoomRegistryTest {
     @Test
     void tokensAreStoredOnlyAsHashAndResumeTheSeat() {
         RoomRegistry r = registry(20);
-        RoomRegistry.Membership m = r.create("Alex", "human", null, null);
+        RoomRegistry.Membership m = r.create("Alex", "human", null, null, null);
         assertEquals(43, m.token().length(), "32 bytes base64url without padding");
         assertFalse(r.knownTokenHashes().contains(m.token()));
         assertTrue(r.knownTokenHashes().contains(RoomRegistry.hash(m.token())));
@@ -92,7 +92,7 @@ class RoomRegistryTest {
     @Test
     void sameNameGetsANumber() {
         RoomRegistry r = registry(20);
-        RoomRegistry.Membership a = r.create("Alex", "human", null, null);
+        RoomRegistry.Membership a = r.create("Alex", "human", null, null, null);
         RoomRegistry.Membership b = r.join(a.room().code, "alex");
         assertEquals("alex 2", b.seat().name);
     }
@@ -100,24 +100,28 @@ class RoomRegistryTest {
     @Test
     void maxRoomsIsEnforced() {
         RoomRegistry r = registry(2);
-        r.create("A", "human", null, null);
-        r.create("B", "ai", null, null);
-        assertCode("too_many_rooms", () -> r.create("C", "human", null, null));
+        r.create("A", "human", null, null, null);
+        r.create("B", "ai", null, null, null);
+        assertCode("too_many_rooms", () -> r.create("C", "human", null, null, null));
     }
 
     @Test
     void invalidAiDeckCreatesNoRoom() {
         RoomRegistry r = registry(20);
-        assertCode("invalid_deck", () -> r.create("A", "ai", "4 No Such Card", null));
-        assertCode("bad_message", () -> r.create("A", "robot", null, null));
-        assertCode("bad_message", () -> r.create("A", "ai", null, "godlike"));
+        assertCode("invalid_deck", () -> r.create("A", "ai", "4 No Such Card", null, null));
+        assertCode("bad_message", () -> r.create("A", "robot", null, null, null));
+        assertCode("bad_message", () -> r.create("A", "ai", null, "godlike", null));
+        assertCode("bad_message", () -> r.create("A", "human", null, null, "oathbreaker"));
+        // Phase 039: a constructed deck does not fit a Commander room, a Commander deck not a constructed one.
+        assertCode("invalid_deck", () -> r.create("A", "ai", "4 Lightning Bolt\n56 Mountain", null, "commander"));
+        assertCode("invalid_deck", () -> r.create("A", "ai", "99 Mountain\nCommander\n1 Krenko, Mob Boss", null, null));
         assertEquals(0, r.roomCount());
     }
 
     @Test
     void deckAndReadyRules() {
         RoomRegistry r = registry(20);
-        RoomRegistry.Membership m = r.create("Alex", "human", null, null);
+        RoomRegistry.Membership m = r.create("Alex", "human", null, null, null);
         Room room = m.room();
         assertCode("no_deck", () -> room.setReady(m.seat(), true));
 
@@ -137,10 +141,69 @@ class RoomRegistryTest {
     }
 
     @Test
+    void commanderRoomTakesOnlyDecksThatPassForgesCommanderCheck() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "human", null, null, "commander");
+        Room room = m.room();
+        assertEquals("commander", room.view().mode());
+
+        ServerMessage.DeckResult constructed = room.setDeck(m.seat(), DECK);
+        assertFalse(constructed.ok());
+        assertTrue(constructed.text().contains("Commander section"), constructed.text());
+
+        // Forge's verdict: the singleton rule (only basic lands may repeat) and the deck size.
+        ServerMessage.DeckResult copies =
+                room.setDeck(m.seat(), "95 Mountain\n4 Lightning Bolt\nCommander\n1 Krenko, Mob Boss");
+        assertFalse(copies.ok(), copies.toString());
+        ServerMessage.DeckResult small = room.setDeck(m.seat(), "59 Mountain\nCommander\n1 Krenko, Mob Boss");
+        assertFalse(small.ok(), small.toString());
+
+        ServerMessage.DeckResult krenko = room.setDeck(m.seat(), "99 Mountain\nCommander\n1 Krenko, Mob Boss");
+        assertTrue(krenko.ok(), krenko.toString());
+        assertEquals(100, krenko.cardCount());
+
+        assertEquals(
+                "constructed",
+                r.create("Kim", "human", null, null, null).room().view().mode());
+        // No AI deck in a Commander room: one of Forge's commander precons.
+        assertEquals(
+                "commander",
+                r.create("Lee", "ai", null, null, "commander").room().view().mode());
+    }
+
+    @Test
+    void brawlRoomTakesOnlyDecksThatPassForgesBrawlCheck() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "human", null, null, "brawl");
+        Room room = m.room();
+        assertEquals("brawl", room.view().mode());
+
+        ServerMessage.DeckResult constructed = room.setDeck(m.seat(), DECK);
+        assertFalse(constructed.ok());
+        assertTrue(constructed.text().contains("Commander section"), constructed.text());
+
+        // Legal in Commander, but Goblin Guide is not in Forge's Brawl card pool.
+        String goblinGuide = "98 Mountain\n1 Goblin Guide\nCommander\n1 Krenko, Tin Street Kingpin";
+        ServerMessage.DeckResult notInPool = room.setDeck(m.seat(), goblinGuide);
+        assertFalse(notInPool.ok(), notInPool.toString());
+        assertTrue(notInPool.text().contains("Goblin Guide"), notInPool.text());
+
+        ServerMessage.DeckResult krenko =
+                room.setDeck(m.seat(), "99 Mountain\nCommander\n1 Krenko, Tin Street Kingpin");
+        assertTrue(krenko.ok(), krenko.toString());
+        assertEquals(100, krenko.cardCount());
+
+        // No AI deck in a Brawl room: Forge builds one around a random Brawl commander.
+        assertEquals(
+                "brawl",
+                r.create("Lee", "ai", null, null, "brawl").room().view().mode());
+    }
+
+    @Test
     void cleanupRemovesIdleLobbiesAndLeftRooms() {
         RoomRegistry r = registry(20);
-        RoomRegistry.Membership idle = r.create("A", "human", null, null);
-        RoomRegistry.Membership left = r.create("B", "human", null, null);
+        RoomRegistry.Membership idle = r.create("A", "human", null, null, null);
+        RoomRegistry.Membership left = r.create("B", "human", null, null, null);
         r.leave(left.room(), left.seat());
 
         r.cleanup(System.currentTimeMillis());

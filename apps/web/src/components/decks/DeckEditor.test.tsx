@@ -122,4 +122,13 @@ describe("DeckEditor", () => {
       expect.objectContaining({ text: "3 Lightning Bolt\n\nSideboard\n1 Lightning Bolt\n" }),
     );
   });
+
+  it("moves a card into the Commander section (phase 039)", () => {
+    const { onChange } = renderEditor(initialState.deckEditor, { ...deck, text: "99 Mountain\n1 Krenko, Mob Boss\n" });
+    expect(screen.getByText("No commander, so this is not a Commander or Brawl deck. →C moves a card from the main deck here.")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Make Krenko, Mob Boss the commander" }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ text: "99 Mountain\n\nCommander\n1 Krenko, Mob Boss\n" }),
+    );
+  });
 });

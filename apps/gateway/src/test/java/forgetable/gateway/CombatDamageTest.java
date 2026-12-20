@@ -79,7 +79,19 @@ class CombatDamageTest {
     }
 
     private static void startGame(TestClient attacker, TestClient defender) throws Exception {
-        attacker.msg("type", "createRoom", "playerName", "Alex", "opponent", "human", "aiDeck", null, "aiLevel", null);
+        attacker.msg(
+                "type",
+                "createRoom",
+                "playerName",
+                "Alex",
+                "opponent",
+                "human",
+                "aiDeck",
+                null,
+                "aiLevel",
+                null,
+                "mode",
+                "constructed");
         String code =
                 attacker.await("joined", m -> true, SHORT).path("roomCode").asText();
         defender.msg("type", "joinRoom", "code", code, "playerName", "Sam");
