@@ -88,5 +88,110 @@
     "plan": "Throw expensive artifacts into your graveyard and bring them onto the battlefield for almost nothing.",
     "cards": "Daretti discards and draws with +2 and swaps a cheap artifact for one from your graveyard with -2. Goblin Welder can do that swap every turn. The best targets are Wurmcoil Engine, Myr Battlesphere and Spine of Ish Sah; Scrap Mastery returns all the artifacts in your graveyard at once.",
     "tips": "Keep lands, a cheap artifact and a way to discard such as Faithless Looting. Sacrifice Ichor Wellspring or Mycosynth Wellspring to Daretti, they give you a card when they go. Protect Daretti with blockers. Scrap Mastery works for every player, so look at the other graveyards first."
+  },
+  "Cabaretti Cacophony": {
+    "plan": "Fill the table with small creature tokens and send your opponents' creatures at each other while your own crowd grows.",
+    "cards": "Kitt Kanto can tap two of your creatures at the start of each player's combat to make one of that player's creatures bigger and force it to attack, if possible someone other than you. Scute Swarm, Assemble the Legion and Awakening Zone bring new tokens again and again. Beastmaster Ascension gives your team +5/+5 after seven attacking creatures.",
+    "tips": "Keep lands and an early token maker. Freshly made tokens can be tapped for Kitt Kanto at once, even though they cannot attack yet. With six lands play Scute Swarm before your land for the turn. With only two players, creatures you force to attack can only come at you: use Kitt Kanto on your own attackers then."
+  },
+  "Call for Backup": {
+    "plan": "Put +1/+1 counters on your creatures, double them when you attack and win with a few huge creatures.",
+    "cards": "Bright-Palm doubles the counters on one creature with each attack and makes it hard to block; Kalonian Hydra doubles them on your whole team. Abzan Falconer gives every creature with a counter flying. Shalai and Hallar deals damage to an opponent whenever you place +1/+1 counters.",
+    "tips": "Keep lands and a cheap creature that collects counters, such as Gyre Sage or Conclave Mentor. Bright-Palm can put its first counter on another creature when it enters; that creature then has the doubling ability for the turn. Spread counters a little: one removal spell on your only big creature hurts. Inspiring Call protects the team and draws cards."
+  },
+  "Call the Spirits": {
+    "plan": "Cast many enchantments. Each one makes the Spirits that Daxos creates bigger for the rest of the game.",
+    "cards": "Daxos gives you an experience counter for each enchantment you cast and makes a Spirit for three mana whose size is the number of those counters. Sigil of the Empty Throne adds a 4/4 Angel for each enchantment, Mesa Enchantress a card. Doomwake Giant weakens all your opponents' creatures whenever an enchantment enters.",
+    "tips": "Cast Daxos early, before your enchantments: only those cast while he is on the battlefield count. You keep the counters even if he dies. His Spirits are enchantments too, so they set off Doomwake Giant, but they are not cast and give no counter. Keep Open the Vaults for after a board wipe."
+  },
+  "Calling All Angels": {
+    "plan": "Start with Giada on turn two and follow with one Angel after another, each bigger than the last.",
+    "cards": "Giada pays for Angels and gives each new one a +1/+1 counter for every Angel you already have. Lyra Dawnbringer makes all other Angels bigger and gives them lifelink. Herald of War and Starnheim Aspirant make Angels cheaper, Youthful Valkyrie grows with each one, Righteous Valkyrie gains life.",
+    "tips": "Giada costs only two mana, so a hand with two or three lands and a cheap Angel is good. Tap her for mana in the first turns instead of attacking. Your Angels fly over most blockers; keep one or two at home if somebody attacks you. Cast Day of Judgment only when you are behind, and before you play new Angels."
+  },
+  "Cavalry Charge": {
+    "plan": "Attack with Knights every turn, improve your hand while doing so and bring dead Knights back.",
+    "cards": "Sidar Jabari lets you draw and discard a card whenever Knights attack, even from the command zone. When he hits a player himself, a Knight returns from your graveyard. Knight Exemplar makes the others bigger and indestructible, Herald of Hoofbeats makes them almost impossible to block. Knights' Charge takes 1 life from each opponent per attacking Knight.",
+    "tips": "Keep lands and cheap Knights; from the first attack on you see an extra card each turn. Discard expensive Knights, Sidar brings them back for free. Haakon can be cast only from the graveyard, so discard him too. Choose the opponent without flying blockers for Sidar's attack."
+  },
+  "Chaos Incarnate": {
+    "plan": "Make your opponents fight each other, punish everything they do and finish whoever is left with damage.",
+    "cards": "When Kardur enters, all your opponents' creatures must attack until your next turn, and someone other than you if they can; each attacker that dies costs every opponent 1 life. Kaervek punishes each of their spells with damage, Spiteful Visions each card drawn. Brash Taunter passes the damage it takes on to an opponent.",
+    "tips": "Keep lands and early removal. Save Kardur for a turn when your opponents have many creatures, best just before they would attack you. Blasphemous Act with Brash Taunter on the battlefield deals 13 damage to an opponent. Spiteful Visions and Dictate of the Twin Gods hurt you as well. With only two players Kardur sends every creature at you, so have blockers ready."
+  },
+  "Corrupting Influence": {
+    "plan": "Win with poison: a player with ten poison counters loses, however much life they have.",
+    "cards": "Ixhel flies and gives two poison counters with each hit. Once an opponent has three, you may play a card from the top of their library each turn. Infectious Inquiry and Phyresis Outbreak poison every opponent at once, Evolution Sage adds a counter for each of them with every land you play.",
+    "tips": "Keep lands and a cheap poisonous creature such as Plague Stinger or Bilious Skulldweller. One single poison counter on each opponent early is worth a lot, because Evolution Sage and Contaminant Grafter then do the rest. Ichor Rats poisons you too. Poison makes you a target: Windborn Muse and Ghostly Prison keep attackers away."
+  },
+  "Counter Blitz": {
+    "plan": "Put counters on your creatures and hit a player every turn, so that all counters grow and you draw cards.",
+    "cards": "Tidus moves a counter to another creature each combat; when a creature with a counter hits a player, you draw a card and add to all your counters. Hardened Scales places one more each time. Walking Ballista turns counters into damage, Wakka spreads them over the team, Rikku stops blockers.",
+    "tips": "Keep lands and a cheap creature with counters, because Tidus needs a hit every turn. Attack the player with the fewest blockers. With Rikku on the battlefield, moving a counter with Tidus makes that creature unblockable. If your creatures have counters, Damning Verdict destroys only the others."
+  },
+  "Counter Intelligence": {
+    "plan": "Load artifacts with counters: they give mana and cards, shoot down permanents or win the game by themselves.",
+    "cards": "Inspirit puts two charge counters or a +1/+1 counter on an artifact each turn. Lux Cannon destroys any permanent for three counters, Insight Engine draws more cards with each one, and Darksteel Reactor wins with twenty. Kilo and Surge Conductor add to all your counters, Deepglow Skate doubles them.",
+    "tips": "Keep lands and cheap mana artifacts such as Everflowing Chalice; more counters on it mean more mana. Inspirit needs a first charge: tap another creature to station it. At eight charges it flies and makes your other artifacts indestructible. Organic Extinction destroys only creatures that are not artifacts."
+  },
+  "Counterpunch": {
+    "plan": "Make many small creatures and sacrifice them for cards, counters and the destruction of your opponents' creatures.",
+    "cards": "Ghave turns a +1/+1 counter into a Saproling and a sacrificed creature back into a counter, for one mana each. Skullclamp draws two cards for every small creature that dies. Attrition destroys a creature for each sacrifice, Aura Shards an artifact or enchantment for each creature that enters.",
+    "tips": "Keep lands and cheap token makers such as Awakening Zone or Selesnya Evangel. Leave mana open for Ghave: if an opponent wants to destroy one of your creatures, sacrifice it in response. Hour of Reckoning destroys only creatures that are not tokens. Symbiotic Wurm leaves seven Insects when you sacrifice it."
+  },
+  "Coven Counters": {
+    "plan": "Build a team of Humans with three or more different powers: that draws cards and makes your creatures stronger.",
+    "cards": "Leinore places a +1/+1 counter each turn and draws a card if you have three different powers. Kyler grows with every Human and makes the others bigger, Mikaeus gives counters to the whole team. Champion of Lambholt stops smaller creatures from blocking, Sigarda protects you and your Humans from your opponents' spells.",
+    "tips": "Keep lands and creatures of different sizes. Before you place Leinore's counter, count the powers: one counter often makes the third different value. Leinore herself has power 0 and already counts as one. Stalwart Pathlighter makes your team indestructible on your turn if you have three different powers: attack with everything then."
+  },
+  "Creative Energy": {
+    "plan": "Attack with Satya and copy your best creature each time. Energy pays for keeping the copy.",
+    "cards": "Satya makes an attacking copy of another creature of yours and gives two energy with every attack. Good to copy are creatures that do something when they enter: Skyclave Apparition removes a permanent, Solemn Simulacrum fetches a land, Aethertide Whale brings six energy. Brudiclad can turn all your tokens into copies of the best one.",
+    "tips": "Keep lands and an early creature worth copying; Satya has haste and can attack at once. Keeping a copy costs energy equal to its mana value, so save up for an expensive one such as Myr Battlesphere and let cheap copies go. Satya can be blocked only by two or more creatures: attack a player with few of them."
+  },
+  "Dance of the Elements": {
+    "plan": "Cast Elementals for little mana, sacrifice them and get a copy of each, so that everything they do happens twice.",
+    "cards": "With Ashling you can cast every Elemental from your hand for four mana: it enters, is sacrificed, and you get a copy with haste. Mulldrifter then draws four cards, Shriekmaw destroys two creatures. Risen Reef gives a card or a land for every Elemental that enters. Yarok doubles these effects again.",
+    "tips": "Keep a hand with several colours of mana; Smokebraider and Flamebraider give two mana of any colours for Elementals. A copy is sacrificed at your next end step unless you pay one mana of each colour, so attack with it first. Use your expensive Elementals for four mana with Ashling rather than waiting for seven."
+  },
+  "Deadly Disguise": {
+    "plan": "Play creatures face down, attack with them and turn them face up when it hurts most.",
+    "cards": "Kaust turns an attacking face-down creature face up for free, and each creature turned up this turn draws a card when it hits a player. Very good under a disguise are Hooded Hydra, Exalted Angel, Akroma and Krosan Cloudscraper. Whisperwood Elemental and Scroll of Fate bring more face-down creatures, Trail of Mystery finds lands.",
+    "tips": "Keep three lands: a face-down creature costs three mana and is a 2/2. Keep Kaust at home untapped, he has to be tapped for his ability. Turn a creature up after blockers are declared: if nobody blocks, the full damage hits. Your opponents do not know what is under a card, so attack even when it is something harmless."
+  },
+  "Death Toll": {
+    "plan": "Fill your graveyard with as many card types as possible and bring your strongest cards back from there.",
+    "cards": "Winter puts three cards into your graveyard with each attack. At your end step he can exile four different card types from there and put a permanent card among them onto the battlefield. Stitcher's Supplier, Grisly Salvage and Deadbridge Chant fill the graveyard, Reanimate and Whip of Erebos bring creatures back too.",
+    "tips": "Keep lands and a card that fills the graveyard early. Good targets are Moldgraf Monstrosity, Giant Adephage and Titania, Nature's Force. Exile only as many cards as you need for four types, so that Winter can do it again; artifact creatures count as two types. Ishkanah brings three more Spiders once you have four types there."
+  },
+  "Deep Clue Sea": {
+    "plan": "Collect Clues, turn them into cards and let Morska grow by drawing a second card every turn.",
+    "cards": "Morska brings a Clue each turn and gets two +1/+1 counters with your second card in a turn. Tireless Tracker and Lonis bring more Clues, Academy Manufactor adds a Food and a Treasure to each one. Psychosis Crawler takes 1 life from every opponent for each card you draw. Mechanized Production on a Clue wins with eight of them.",
+    "tips": "Keep lands and an early Clue maker. Sacrificing a Clue costs two mana: do it on your opponents' turns with mana you have left over, because the second card counts on every turn. You have no hand limit with Morska. Do not sacrifice every Clue: Shimmer Dragon, Kappa Cannoneer and Inspiring Statuary use artifacts on the battlefield."
+  },
+  "Desert Bloom": {
+    "plan": "Put lands, above all Deserts, into your graveyard and play them again: every step brings creatures.",
+    "cards": "Yuma gets cheaper with each land in your graveyard and makes a 4/2 creature for every Desert that goes there. Ramunap Excavator and Ancient Greenwarden let you play lands from the graveyard, Hazezon does so for Deserts and makes two Warriors for each one that enters. Scute Swarm, Omnath and Avenger of Zendikar reward every land.",
+    "tips": "Keep three lands and a card that finds more. Many Deserts can be cycled or sacrificed, which sets off Yuma at once. Yuma's attack lets you sacrifice a land for a card: choose a Desert, then play it again with Ramunap Excavator. Play creatures that reward lands before your land for the turn."
+  },
+  "Devour for Power": {
+    "plan": "Get large creatures into the graveyards, yours or your opponents', and combine two of them with The Mimeoplasm.",
+    "cards": "The Mimeoplasm enters as a copy of one dead creature and gets +1/+1 counters equal to the power of a second one. Buried Alive puts three creatures of your choice into your graveyard. Living Death and Rise from the Grave bring creatures back, Grave Pact makes every other player sacrifice a creature when one of yours dies.",
+    "tips": "Keep lands and a way to fill the graveyard. Copy a creature that flies and take the counters from the one with the most power, for example Artisan of Kozilek. Wonder in your graveyard gives your team flying, Brawn trample. The two cards are exiled, so look at the other graveyards first and leave your own for later."
+  },
+  "Divine Convocation": {
+    "plan": "Make many small creatures and tap them to pay for large spells (convoke).",
+    "cards": "Kasla draws a card for each other spell with convoke you cast, and can be paid for by tapping creatures herself. Battle Screech, Goblin Instigator and Secure the Wastes bring many creatures quickly. Impact Tremors takes 1 life from every opponent for each creature that enters. Venerated Loxodon makes all creatures that helped to pay bigger.",
+    "tips": "Keep lands and cheap token makers. New creatures cannot attack yet, but you can tap them for convoke right away. Attack first only with creatures you do not need for paying. Village Bell-Ringer untaps the whole team, so you can pay twice in one turn. Hour of Reckoning destroys only creatures that are not tokens."
+  },
+  "Doom Prevails": {
+    "plan": "Gather a team of Villains that improves your hand with every attack, and turn discarded lands into damage.",
+    "cards": "Doctor Doom makes one Villain harder to block each turn and lets it connive: you draw a card, discard one, and the creature grows if it was not a land. If you discard a land, each opponent loses 2 life. Baron Strucker makes Villains cheaper, Madame Hydra brings another one for each Villain you cast, Loki copies one when he attacks.",
+    "tips": "Keep lands of all three colours and cheap Villains. Later in the game keep spare lands in your hand: discarding them to Doctor Doom costs every opponent life. Ultron makes a Robot for one mana whenever a creature connives. For Kindred Dominance and Patchwork Banner choose Villain. Propaganda protects you while you attack."
+  },
+  "Draconic Destruction": {
+    "plan": "Build up mana, then play large Dragons that attack for double damage with Atarka.",
+    "cards": "Atarka gives every attacking Dragon double strike. Dragonspeaker Shaman and Dragonlord's Servant make Dragons cheaper. Dragon Tempest gives them haste and, like Scourge of Valkas, deals damage for each new Dragon. Crucible of Fire gives all your Dragons +3/+3, Savage Ventmaw brings six mana when it attacks.",
+    "tips": "Keep lands and cheap ramp, your Dragons cost a lot. Early on, a card that makes Dragons cheaper or faster is worth more than the biggest Dragon. Atarka costs seven mana: cast her when another Dragon can attack at once. Magmaquake does not hit creatures with flying, so it clears the ground and leaves your Dragons alone."
   }
 }

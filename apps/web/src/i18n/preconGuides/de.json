@@ -88,5 +88,110 @@
     "plan": "Wirf teure Artefakte in deinen Friedhof und bring sie fast kostenlos auf das Spielfeld.",
     "cards": "Daretti wirft mit +2 Karten ab und zieht neue, mit -2 tauscht er ein billiges Artefakt gegen eins aus deinem Friedhof. Goblin Welder kann so in jedem Zug tauschen. Die besten Ziele sind Wurmcoil Engine, Myr Battlesphere und Spine of Ish Sah; Scrap Mastery holt alle Artefakte aus deinem Friedhof auf einmal zurück.",
     "tips": "Behalte Länder, ein billiges Artefakt und etwas zum Abwerfen wie Faithless Looting. Opfere für Daretti Ichor Wellspring oder Mycosynth Wellspring, sie geben dir beim Abschied noch eine Karte. Schütze Daretti mit Blockern. Scrap Mastery wirkt für alle Spieler, sieh dir also vorher die anderen Friedhöfe an."
+  },
+  "Cabaretti Cacophony": {
+    "plan": "Füll das Spielfeld mit kleinen Spielsteinkreaturen und hetz die Kreaturen deiner Gegner aufeinander, während deine eigene Menge wächst.",
+    "cards": "Kitt Kanto kann zu Beginn jedes Kampfes zwei deiner Kreaturen tappen: Dann wird eine Kreatur des Spielers, der am Zug ist, größer und muss angreifen, wenn möglich jemand anderen als dich. Scute Swarm, Assemble the Legion und Awakening Zone bringen immer neue Spielsteine. Beastmaster Ascension gibt deinem Team nach sieben angreifenden Kreaturen +5/+5.",
+    "tips": "Behalte Länder und eine Karte, die früh Spielsteine macht. Frische Spielsteine kannst du sofort für Kitt Kanto tappen, obwohl sie noch nicht angreifen dürfen. Spiel Scute Swarm bei sechs Ländern vor dem Land des Zuges. Zu zweit können Kreaturen, die du zum Angriff zwingst, nur dich angreifen: Nutze Kitt Kanto dann für deine eigenen Angreifer."
+  },
+  "Call for Backup": {
+    "plan": "Leg +1/+1-Marken auf deine Kreaturen, verdopple sie beim Angreifen und gewinne mit wenigen riesigen Kreaturen.",
+    "cards": "Bright-Palm verdoppelt mit jedem Angriff die Marken einer Kreatur und macht sie schwer zu blocken, Kalonian Hydra verdoppelt sie für dein ganzes Team. Abzan Falconer gibt jeder Kreatur mit einer Marke Flugfähigkeit. Shalai and Hallar fügt einem Gegner Schaden zu, sobald du +1/+1-Marken verteilst.",
+    "tips": "Behalte Länder und eine billige Kreatur, die Marken sammelt, etwa Gyre Sage oder Conclave Mentor. Bright-Palm kann die erste Marke beim Ausspielen auf eine andere Kreatur legen, die dann in diesem Zug selbst verdoppelt. Verteil die Marken ein wenig: Ein Zauberspruch gegen deine einzige große Kreatur tut weh. Inspiring Call schützt das Team und zieht Karten."
+  },
+  "Call the Spirits": {
+    "plan": "Wirke viele Verzauberungen. Jede macht die Geister, die Daxos erschafft, für den Rest des Spiels größer.",
+    "cards": "Daxos gibt dir für jede gewirkte Verzauberung eine Erfahrungsmarke und macht für drei Mana einen Geist, der so groß ist wie die Zahl dieser Marken. Sigil of the Empty Throne bringt für jede Verzauberung einen 4/4-Engel dazu, Mesa Enchantress eine Karte. Doomwake Giant schwächt alle Kreaturen deiner Gegner, sobald eine Verzauberung ins Spiel kommt.",
+    "tips": "Wirke Daxos früh und vor deinen Verzauberungen: Nur was du wirkst, während er auf dem Spielfeld liegt, zählt. Die Marken behältst du, auch wenn er stirbt. Seine Geister sind ebenfalls Verzauberungen und lösen Doomwake Giant aus, werden aber nicht gewirkt und geben keine Marke. Heb dir Open the Vaults für die Zeit nach einer Massenzerstörung auf."
+  },
+  "Calling All Angels": {
+    "plan": "Beginne in Zug zwei mit Giada und lass einen Engel nach dem anderen folgen, jeder größer als der vorige.",
+    "cards": "Giada gibt Mana für Engel und jedem neuen eine +1/+1-Marke für jeden Engel, den du schon hast. Lyra Dawnbringer macht alle anderen Engel größer und gibt ihnen Lebensverknüpfung. Herald of War und Starnheim Aspirant machen Engel billiger, Youthful Valkyrie wächst mit jedem, Righteous Valkyrie gibt Leben.",
+    "tips": "Giada kostet nur zwei Mana, darum ist eine Hand mit zwei oder drei Ländern und einem billigen Engel gut. Tappe sie in den ersten Zügen für Mana, statt anzugreifen. Deine Engel fliegen über die meisten Blocker hinweg; lass ein oder zwei zu Hause, wenn dich jemand angreift. Wirke Day of Judgment nur, wenn du zurückliegst, und bevor du neue Engel spielst."
+  },
+  "Cavalry Charge": {
+    "plan": "Greif in jedem Zug mit Rittern an, verbessere dabei deine Hand und hol gestorbene Ritter zurück.",
+    "cards": "Mit Sidar Jabari ziehst du beim Angriff mit Rittern eine Karte und wirfst eine ab, sogar wenn er noch in der Kommandozone liegt. Trifft er selbst einen Spieler, kehrt ein Ritter aus deinem Friedhof zurück. Knight Exemplar macht die anderen größer und unzerstörbar, mit Herald of Hoofbeats sind sie kaum noch zu blocken. Knights' Charge nimmt jedem Gegner pro angreifendem Ritter 1 Leben.",
+    "tips": "Behalte Länder und billige Ritter, ab dem ersten Angriff siehst du in jedem Zug eine Karte mehr. Wirf teure Ritter ab, Sidar holt sie kostenlos zurück. Haakon kannst du nur aus dem Friedhof wirken, wirf also auch ihn ab. Greif mit Sidar den Gegner an, der keine fliegenden Blocker hat."
+  },
+  "Chaos Incarnate": {
+    "plan": "Lass deine Gegner gegeneinander kämpfen, bestrafe alles, was sie tun, und erledige mit Schaden, wer übrig bleibt.",
+    "cards": "Kommt Kardur ins Spiel, müssen alle Kreaturen deiner Gegner bis zu deinem nächsten Zug angreifen, und zwar wenn möglich jemand anderen als dich. Jeder Angreifer, der stirbt, kostet alle Gegner 1 Leben. Kaervek bestraft jeden ihrer Zaubersprüche mit Schaden, Spiteful Visions jede gezogene Karte. Brash Taunter gibt erlittenen Schaden an einen Gegner weiter.",
+    "tips": "Behalte Länder und frühe Antworten auf Kreaturen. Heb dir Kardur für einen Zug auf, in dem deine Gegner viele Kreaturen haben, am besten kurz bevor sie dich angreifen würden. Blasphemous Act fügt mit Brash Taunter auf dem Spielfeld einem Gegner 13 Schaden zu. Spiteful Visions und Dictate of the Twin Gods treffen auch dich. Zu zweit schickt Kardur alle Kreaturen auf dich, halte dann Blocker bereit."
+  },
+  "Corrupting Influence": {
+    "plan": "Gewinne mit Gift: Wer zehn Giftmarken hat, verliert, egal wie viel Leben noch übrig ist.",
+    "cards": "Ixhel fliegt und gibt mit jedem Treffer zwei Giftmarken. Hat ein Gegner drei, darfst du in jedem Zug eine Karte oben von seiner Bibliothek nutzen. Infectious Inquiry und Phyresis Outbreak vergiften alle Gegner auf einmal, Evolution Sage legt mit jedem deiner Länder bei jedem von ihnen eine Marke nach.",
+    "tips": "Behalte Länder und eine billige giftige Kreatur wie Plague Stinger oder Bilious Skulldweller. Schon eine einzige frühe Giftmarke bei jedem Gegner ist viel wert, denn Evolution Sage und Contaminant Grafter erledigen dann den Rest. Ichor Rats vergiftet auch dich. Gift macht dich zum Ziel: Windborn Muse und Ghostly Prison halten Angreifer fern."
+  },
+  "Counter Blitz": {
+    "plan": "Leg Marken auf deine Kreaturen und triff in jedem Zug einen Spieler, damit alle Marken mehr werden und du Karten ziehst.",
+    "cards": "Tidus verschiebt in jedem Kampf eine Marke auf eine andere Kreatur. Trifft eine Kreatur mit einer Marke einen Spieler, ziehst du eine Karte und vermehrst alle deine Marken. Hardened Scales legt jedes Mal eine dazu. Walking Ballista macht aus Marken Schaden, Wakka verteilt sie auf das Team, Rikku verhindert das Blocken.",
+    "tips": "Behalte Länder und eine billige Kreatur mit Marken, denn Tidus braucht in jedem Zug einen Treffer. Greif den Spieler mit den wenigsten Blockern an. Liegt Rikku auf dem Spielfeld, macht eine von Tidus verschobene Marke die Kreatur unblockbar. Haben deine Kreaturen Marken, zerstört Damning Verdict nur die anderen."
+  },
+  "Counter Intelligence": {
+    "plan": "Belade Artefakte mit Marken: Sie geben Mana und Karten, schießen bleibende Karten ab oder gewinnen das Spiel von allein.",
+    "cards": "Inspirit legt in jedem Zug zwei Ladungsmarken oder eine +1/+1-Marke auf ein Artefakt. Lux Cannon zerstört für drei Marken eine beliebige bleibende Karte, Insight Engine zieht mit jeder Marke mehr Karten, und Darksteel Reactor gewinnt mit zwanzig. Kilo und Surge Conductor vermehren alle deine Marken, Deepglow Skate verdoppelt sie.",
+    "tips": "Behalte Länder und billige Mana-Artefakte wie Everflowing Chalice; mehr Marken darauf bedeuten mehr Mana. Inspirit braucht eine erste Ladung: Tappe dafür eine andere Kreatur (Station). Mit acht Ladungen fliegt es und macht deine anderen Artefakte unzerstörbar. Organic Extinction zerstört nur Kreaturen, die keine Artefakte sind."
+  },
+  "Counterpunch": {
+    "plan": "Mach viele kleine Kreaturen und opfere sie für Karten, Marken und die Zerstörung gegnerischer Kreaturen.",
+    "cards": "Ghave macht für je ein Mana aus einer +1/+1-Marke einen Saproling und aus einer geopferten Kreatur wieder eine Marke. Skullclamp zieht für jede kleine Kreatur, die stirbt, zwei Karten. Attrition zerstört für jedes Opfer eine Kreatur, Aura Shards für jede neue Kreatur ein Artefakt oder eine Verzauberung.",
+    "tips": "Behalte Länder und billige Karten, die Spielsteine machen, etwa Awakening Zone oder Selesnya Evangel. Lass Mana für Ghave offen: Will ein Gegner eine deiner Kreaturen zerstören, opfere sie als Antwort. Hour of Reckoning zerstört nur Kreaturen, die keine Spielsteine sind. Symbiotic Wurm hinterlässt sieben Insekten, wenn du ihn opferst."
+  },
+  "Coven Counters": {
+    "plan": "Bau ein Team aus Menschen mit mindestens drei verschiedenen Stärken auf: Das zieht Karten und macht deine Kreaturen stärker.",
+    "cards": "Leinore legt in jedem Zug eine +1/+1-Marke und zieht eine Karte, wenn du drei verschiedene Stärken hast. Kyler wächst mit jedem Menschen und macht die anderen größer, Mikaeus gibt dem ganzen Team Marken. Champion of Lambholt hindert kleinere Kreaturen am Blocken, Sigarda schützt dich und deine Menschen vor gegnerischen Zaubersprüchen.",
+    "tips": "Behalte Länder und Kreaturen verschiedener Größe. Zähl die Stärken, bevor du Leinores Marke legst: Oft entsteht erst durch sie der dritte Wert. Leinore selbst hat Stärke 0 und zählt schon als einer. Mit drei verschiedenen Stärken macht Stalwart Pathlighter dein Team in deinem Zug unzerstörbar: Greif dann mit allem an."
+  },
+  "Creative Energy": {
+    "plan": "Greif mit Satya an und kopiere jedes Mal deine beste Kreatur. Mit Energie bezahlst du dafür, die Kopie zu behalten.",
+    "cards": "Satya macht mit jedem Angriff eine angreifende Kopie einer anderen deiner Kreaturen und gibt zwei Energie. Gut zum Kopieren sind Kreaturen, die beim Ausspielen etwas bewirken: Skyclave Apparition entfernt eine bleibende Karte, Solemn Simulacrum holt ein Land, Aethertide Whale bringt sechs Energie. Brudiclad kann alle deine Spielsteine in Kopien des besten verwandeln.",
+    "tips": "Behalte Länder und eine frühe Kreatur, die sich zu kopieren lohnt; Satya hat Eile und kann sofort angreifen. Eine Kopie zu behalten kostet so viel Energie wie ihr Manawert: Spar also für eine teure wie Myr Battlesphere und lass billige Kopien gehen. Satya kann nur von mindestens zwei Kreaturen geblockt werden: Greif jemanden an, der wenige hat."
+  },
+  "Dance of the Elements": {
+    "plan": "Wirke Elementarwesen für wenig Mana, opfere sie und bekomm von jedem eine Kopie, damit alles, was sie tun, zweimal passiert.",
+    "cards": "Mit Ashling kannst du jedes Elementarwesen aus deiner Hand für vier Mana wirken: Es kommt ins Spiel, wird geopfert, und du bekommst eine Kopie mit Eile. Mulldrifter zieht so vier Karten, Shriekmaw zerstört zwei Kreaturen. Risen Reef bringt für jedes neue Elementarwesen eine Karte oder ein Land. Yarok verdoppelt diese Effekte noch einmal.",
+    "tips": "Behalte eine Hand mit Mana in mehreren Farben; Smokebraider und Flamebraider geben zwei Mana beliebiger Farben für Elementarwesen. Eine Kopie wird in deinem nächsten Endsegment geopfert, wenn du nicht ein Mana jeder Farbe zahlst, greif also vorher mit ihr an. Spiel teure Elementarwesen mit Ashling für vier Mana, statt auf sieben zu warten."
+  },
+  "Deadly Disguise": {
+    "plan": "Spiel Kreaturen verdeckt, greif mit ihnen an und deck sie auf, wenn es am meisten wehtut.",
+    "cards": "Kaust deckt eine angreifende verdeckte Kreatur kostenlos auf, und jede in diesem Zug aufgedeckte Kreatur zieht eine Karte, wenn sie einen Spieler trifft. Verdeckt besonders gut sind Hooded Hydra, Exalted Angel, Akroma und Krosan Cloudscraper. Whisperwood Elemental und Scroll of Fate bringen weitere verdeckte Kreaturen, Trail of Mystery findet Länder.",
+    "tips": "Behalte drei Länder: Eine verdeckte Kreatur kostet drei Mana und ist eine 2/2. Lass Kaust ungetappt zu Hause, er muss für seine Fähigkeit getappt werden. Deck eine Kreatur erst auf, wenn die Blocker feststehen: Blockt niemand, trifft der volle Schaden. Deine Gegner wissen nicht, was unter einer Karte steckt. Greif also auch an, wenn es etwas Harmloses ist."
+  },
+  "Death Toll": {
+    "plan": "Füll deinen Friedhof mit möglichst vielen Kartentypen und hol deine stärksten Karten von dort zurück.",
+    "cards": "Winter legt mit jedem Angriff drei Karten in deinen Friedhof. In deinem Endsegment kann er vier verschiedene Kartentypen von dort ins Exil schicken und eine bleibende Karte davon auf das Spielfeld bringen. Stitcher's Supplier, Grisly Salvage und Deadbridge Chant füllen den Friedhof, auch Reanimate und Whip of Erebos holen Kreaturen zurück.",
+    "tips": "Behalte Länder und eine Karte, die früh den Friedhof füllt. Gute Ziele sind Moldgraf Monstrosity, Giant Adephage und Titania, Nature's Force. Schick nur so viele Karten ins Exil, wie du für vier Typen brauchst, damit Winter es wiederholen kann; Artefaktkreaturen zählen als zwei Typen. Ishkanah bringt drei weitere Spinnen mit, sobald dort vier Typen liegen."
+  },
+  "Deep Clue Sea": {
+    "plan": "Sammle Hinweise, mach Karten daraus und lass Morska wachsen, indem du in jedem Zug eine zweite Karte ziehst.",
+    "cards": "Morska bringt in jedem deiner Züge einen Hinweis und bekommt mit deiner zweiten Karte in einem Zug zwei +1/+1-Marken. Tireless Tracker und Lonis bringen weitere Hinweise, Academy Manufactor legt zu jedem eine Speise und einen Schatz dazu. Psychosis Crawler nimmt jedem Gegner für jede gezogene Karte 1 Leben. Mechanized Production auf einem Hinweis gewinnt mit acht davon.",
+    "tips": "Behalte Länder und eine Karte, die früh Hinweise bringt. Einen Hinweis zu opfern kostet zwei Mana: Mach das in den Zügen deiner Gegner mit übrigem Mana, denn die zweite Karte zählt in jedem Zug. Mit Morska hast du kein Handkartenlimit. Opfere nicht alle Hinweise: Shimmer Dragon, Kappa Cannoneer und Inspiring Statuary nutzen Artefakte auf dem Spielfeld."
+  },
+  "Desert Bloom": {
+    "plan": "Bring Länder, vor allem Wüsten, in deinen Friedhof und spiel sie noch einmal: Jeder Schritt bringt Kreaturen.",
+    "cards": "Yuma wird mit jedem Land in deinem Friedhof billiger und macht für jede Wüste, die dorthin kommt, eine 4/2-Kreatur. Mit Ramunap Excavator und Ancient Greenwarden spielst du Länder aus dem Friedhof, mit Hazezon Wüsten, und er macht für jede neue zwei Krieger. Scute Swarm, Omnath und Avenger of Zendikar belohnen jedes Land.",
+    "tips": "Behalte drei Länder und eine Karte, die weitere findet. Viele Wüsten kannst du umwandeln (Cycling) oder opfern, das löst Yuma sofort aus. Greift Yuma an, darfst du ein Land für eine Karte opfern: Nimm eine Wüste und spiel sie mit Ramunap Excavator wieder aus. Spiel Kreaturen, die Länder belohnen, vor dem Land des Zuges."
+  },
+  "Devour for Power": {
+    "plan": "Bring große Kreaturen in die Friedhöfe, deinen oder die deiner Gegner, und verbinde zwei davon mit The Mimeoplasm.",
+    "cards": "The Mimeoplasm kommt als Kopie einer toten Kreatur ins Spiel und bekommt so viele +1/+1-Marken, wie eine zweite Stärke hat. Buried Alive legt drei Kreaturen deiner Wahl in deinen Friedhof. Living Death und Rise from the Grave holen Kreaturen zurück, mit Grave Pact opfern alle anderen Spieler eine Kreatur, wenn eine von deinen stirbt.",
+    "tips": "Behalte Länder und etwas, das den Friedhof füllt. Kopiere eine Kreatur, die fliegt, und nimm die Marken von der mit der größten Stärke, zum Beispiel Artisan of Kozilek. Wonder in deinem Friedhof gibt deinem Team Flugfähigkeit, Brawn Trampelschaden. Die beiden Karten gehen ins Exil: Sieh dir also zuerst die anderen Friedhöfe an und spar deinen eigenen auf."
+  },
+  "Divine Convocation": {
+    "plan": "Mach viele kleine Kreaturen und tappe sie, um große Zaubersprüche zu bezahlen (Einberufen).",
+    "cards": "Kasla zieht für jeden anderen Zauberspruch mit Einberufen, den du wirkst, eine Karte und lässt sich selbst durch Tappen von Kreaturen bezahlen. Battle Screech, Goblin Instigator und Secure the Wastes bringen schnell viele Kreaturen. Impact Tremors nimmt jedem Gegner für jede neue Kreatur 1 Leben. Venerated Loxodon macht alle Kreaturen größer, die beim Bezahlen geholfen haben.",
+    "tips": "Behalte Länder und billige Karten, die Spielsteine machen. Neue Kreaturen dürfen noch nicht angreifen, aber du kannst sie sofort zum Einberufen tappen. Greif nur mit Kreaturen an, die du nicht zum Bezahlen brauchst. Village Bell-Ringer enttappt das ganze Team, so kannst du in einem Zug zweimal bezahlen. Hour of Reckoning zerstört nur Kreaturen, die keine Spielsteine sind."
+  },
+  "Doom Prevails": {
+    "plan": "Sammle ein Team aus Schurken, das mit jedem Angriff deine Hand verbessert, und mach aus abgeworfenen Ländern Schaden.",
+    "cards": "Doctor Doom macht in jedem Zug einen Schurken schwerer zu blocken und lässt ihn intrigieren: Du ziehst eine Karte, wirfst eine ab, und war es kein Land, wächst die Kreatur. Wirfst du ein Land ab, verliert jeder Gegner 2 Leben. Baron Strucker macht Schurken billiger, Madame Hydra bringt für jeden gewirkten einen weiteren, Loki kopiert beim Angreifen einen.",
+    "tips": "Behalte Länder aller drei Farben und billige Schurken. Heb dir später überzählige Länder auf der Hand auf: Sie mit Doctor Doom abzuwerfen kostet jeden Gegner Leben. Ultron macht für ein Mana einen Roboter, sobald eine Kreatur intrigiert. Nenne bei Kindred Dominance und Patchwork Banner den Typ Schurke. Propaganda schützt dich, während du angreifst."
+  },
+  "Draconic Destruction": {
+    "plan": "Bau Mana auf und spiel dann große Drachen, die mit Atarka doppelt zuschlagen.",
+    "cards": "Atarka gibt jedem angreifenden Drachen Doppelschlag. Dragonspeaker Shaman und Dragonlord's Servant machen Drachen billiger. Dragon Tempest gibt ihnen Eile und richtet wie Scourge of Valkas für jeden neuen Drachen Schaden an. Crucible of Fire gibt allen deinen Drachen +3/+3, Savage Ventmaw bringt beim Angreifen sechs Mana.",
+    "tips": "Behalte Länder und billige Beschleuniger, deine Drachen sind teuer. Was Drachen billiger oder schneller macht, ist früh mehr wert als der größte Drache. Atarka kostet sieben Mana: Wirke sie, wenn ein anderer Drache sofort angreifen kann. Magmaquake trifft keine fliegenden Kreaturen, räumt also den Boden frei und verschont deine Drachen."
   }
 }

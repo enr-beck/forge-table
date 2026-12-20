@@ -23,14 +23,15 @@ Out of scope: guides for Forge's 505 other preconstructed decks (they have Forge
 - [x] Web: guide in the dialog of Forge's decks + tests
 - [x] Guides, batch 1: *Abzan Armor* to *Built from Scratch* (18 guides, 20 decks)
 - [ ] Owner reviews style and quality of batch 1
-- [ ] Guides for the remaining 164 decks, from *Cabaretti Cacophony* on
+- [x] Guides, batch 2: *Cabaretti Cacophony* to *Draconic Destruction* (21 guides, 22 decks)
+- [ ] Guides for the remaining 142 decks, from *Draconic Dissent* on
 - [x] `CHANGELOG.md`, `docs/playing.md`
 - [x] Full check, Playwright smoke test
 - [x] README screenshots checked: none shows the deck dialogs, the deck editor or *My decks*, so this phase makes none outdated
 
 ## Status log
 - 2026-12-20: Phase created; notes, guide display and batch 1 written. Full check green (385 web, 6 protocol, 230 Java tests), smoke test green; notes and guides looked at in the browser.
-- 2026-12-20: Owner: guides must not assume two players; batch 1 reworded.
+- 2026-12-20: Owner: guides must not assume two players; batch 1 reworded. Batch 2 written.
 
 ## Open items
 - Guides for Forge's other preconstructed decks: in the backlog.
