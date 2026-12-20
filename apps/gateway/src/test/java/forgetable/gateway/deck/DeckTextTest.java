@@ -44,6 +44,17 @@ class DeckTextTest {
     }
 
     @Test
+    void readsTheSignatureSpellSection() {
+        // Phase 043: an Oathbreaker deck's signature spell has a section of its own in the text.
+        DeckText.Parsed p = DeckText.parse(
+                "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\nSignature Spell:\n1 Lightning Bolt");
+        assertEquals(List.of(new DeckText.Entry(1, "Chandra, Torch of Defiance")), p.commander());
+        assertEquals(List.of(new DeckText.Entry(1, "Lightning Bolt")), p.signatureSpell());
+        assertTrue(p.isCommanderDeck());
+        assertTrue(DeckText.parse("signature spell\n1 Lightning Bolt").isCommanderDeck());
+    }
+
+    @Test
     void keepsCommasAndApostrophesInNames() {
         DeckText.Parsed p = DeckText.parse("1 Jace, the Mind Sculptor\n2 Akroma's Memorial");
         assertEquals("Jace, the Mind Sculptor", p.main().get(0).name());

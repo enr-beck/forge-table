@@ -31,6 +31,8 @@ public final class ForgeDecks {
         }
         if (parsed.isCommanderDeck()) {
             addAll(deck.getOrCreate(DeckSection.Commander), parsed.commander(), unknown);
+            // Forge keeps an Oathbreaker deck's signature spell in the Commander section too (Deck.getSignatureSpell).
+            addAll(deck.getOrCreate(DeckSection.Commander), parsed.signatureSpell(), unknown);
         }
         if (!unknown.isEmpty()) {
             throw new IllegalArgumentException(

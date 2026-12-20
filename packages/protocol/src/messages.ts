@@ -300,10 +300,10 @@ export type SeatKind = "human" | "ai";
 export type RoomPhase = "lobby" | "playing" | "finished";
 
 /**
- * Forge's game type of a room: constructed decks, or decks with a Commander section for Commander (phase 039) or
- * Brawl (phase 040).
+ * Forge's game type of a room: constructed decks, or decks with a Commander section for Commander (phase 039),
+ * Brawl (phase 040), Oathbreaker or Tiny Leaders (phase 043).
  */
-export type GameMode = "constructed" | "commander" | "brawl";
+export type GameMode = "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders";
 
 export interface SeatState {
   /** 0 = room creator, 1 = second player. */

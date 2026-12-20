@@ -125,10 +125,26 @@ describe("DeckEditor", () => {
 
   it("moves a card into the Commander section (phase 039)", () => {
     const { onChange } = renderEditor(initialState.deckEditor, { ...deck, text: "99 Mountain\n1 Krenko, Mob Boss\n" });
-    expect(screen.getByText("No commander, so this is not a Commander or Brawl deck. →C moves a card from the main deck here.")).toBeDefined();
+    expect(screen.getByText("No commander, so this deck is for Constructed only. →C moves a card from the main deck here.")).toBeDefined();
+    // No Signature Spell section and no →S before the deck has a commander (phase 043).
+    expect(screen.queryByRole("button", { name: "Make Krenko, Mob Boss the signature spell" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Make Krenko, Mob Boss the commander" }));
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ text: "99 Mountain\n\nCommander\n1 Krenko, Mob Boss\n" }),
+    );
+  });
+
+  it("moves a card into the Signature Spell section once the deck has a commander (phase 043)", () => {
+    const { onChange } = renderEditor(initialState.deckEditor, {
+      ...deck,
+      text: "57 Mountain\n1 Lightning Bolt\n\nCommander\n1 Chandra, Torch of Defiance\n",
+    });
+    expect(screen.getByText("Signature spell (0)")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Make Lightning Bolt the signature spell" }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: "57 Mountain\n\nCommander\n1 Chandra, Torch of Defiance\n\nSignature Spell\n1 Lightning Bolt\n",
+      }),
     );
   });
 });

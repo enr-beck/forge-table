@@ -359,9 +359,9 @@ public final class RoomRegistry {
     }
 
     /**
-     * The AI's deck: the text, or the gateway's default (FT_AI_DECK; in Commander a random commander precon; in Brawl
-     * a deck Forge builds around a random Brawl commander, as its own "random deck" does, since Forge has no Brawl
-     * precons).
+     * The AI's deck: the text, or the gateway's default (FT_AI_DECK; in Commander a random commander precon; in Brawl,
+     * Oathbreaker and Tiny Leaders a deck Forge builds around a random commander of that format, as its own "random
+     * deck" does, since Forge has no precons for them).
      */
     private Deck loadAiDeck(String aiDeckText, GameType mode) {
         try {
@@ -371,8 +371,8 @@ public final class RoomRegistry {
             } else if (mode == GameType.Commander) {
                 List<String> precons = PreconDecks.commanderTexts();
                 deck = ForgeDecks.fromText("AI", precons.get(random.nextInt(precons.size())));
-            } else if (mode == GameType.Brawl) {
-                deck = DeckgenUtil.generateCommanderDeck(true, GameType.Brawl);
+            } else if (GameModes.isCommanderType(mode)) {
+                deck = generatedDeck(mode);
             } else {
                 deck = ForgeDecks.fromFile(settings.aiDeckPath());
             }
@@ -387,6 +387,25 @@ public final class RoomRegistry {
         } catch (IllegalArgumentException | IOException e) {
             throw new RoomException("invalid_deck", e.getMessage());
         }
+    }
+
+    /** How often Forge may build a random deck with a commander before the room is refused. */
+    private static final int DECK_GENERATION_TRIES = 10;
+
+    /**
+     * A deck Forge builds around a random commander of the format (Forge's "random deck"). Forge's generator now and
+     * then adds a card Forge's own deck check refuses (seen: Gleemox in Oathbreaker), so it builds another one until
+     * a deck passes that check; the verdict stays Forge's.
+     */
+    static Deck generatedDeck(GameType mode) {
+        Deck deck = null;
+        for (int i = 0; i < DECK_GENERATION_TRIES; i++) {
+            deck = DeckgenUtil.generateCommanderDeck(true, mode);
+            if (GameModes.deckProblem(deck, mode) == null) {
+                return deck;
+            }
+        }
+        return deck; // loadAiDeck names Forge's problem with the last one
     }
 
     private String randomCode() {

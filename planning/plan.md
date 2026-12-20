@@ -63,6 +63,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 040 | [phase-040-brawl.md](phase-040-brawl.md) | Brawl for two players: third room mode, Forge's Brawl check and card pool, AI deck built by Forge | in progress |
 | 041 | [phase-041-deck-cards.md](phase-041-deck-cards.md) | View a deck's cards from the deck selection: images by card type, with copies | done |
 | 042 | [phase-042-ai-tournament.md](phase-042-ai-tournament.md) | AI tournament: every sample deck against every other one, AI vs AI, with win rates | in progress |
+| 043 | [phase-043-oathbreaker-tiny-leaders.md](phase-043-oathbreaker-tiny-leaders.md) | Oathbreaker and Tiny Leaders for two players: two more room modes with Forge's rules, Signature Spell section, AI deck built by Forge | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
