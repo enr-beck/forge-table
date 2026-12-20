@@ -88,3 +88,13 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   the `setCode` of the card below (now null, checked on every state); (2) start-state games had a maximum hand size
   of 0, because Forge takes the starting hand of 0 as maximum too; restored after applying the state as Forge's puzzle
   mode does. Scenario, face-down, hidden-info and multiplayer tests green (40 tests). CI of WP 1 green.
+- 2026-12-20: WP 3 mockup (not ticked yet). Start page: *Players* 2–4 for Commander, Brawl and Oathbreaker
+  (`start.players`, stored in `forge-table.players`); lobby: host button *Fill free seats with the AI*. Table:
+  `seats()` returns `opponents` in turn order (after you), `focusedOpponent()` picks the large one (pinned → active →
+  Forge's chosen player → previous; players who are out only when pinned); `GameTable` renders `.opponents` with an
+  `OpponentSlot` per opponent (⤢/📌 button pins), small ones as `PlayerArea compact` (hand only as "Hand N" unless Forge
+  shows a card). Colour `--color-surface-shade`. Vitest for `seats`/`focusedOpponent`; check.sh green. Mockup scene
+  (scratchpad, `FT_START_STATE` with p0–p3, `FT_CHROMIUM=/opt/pw-browsers/chromium`) shown to the owner. Forge asks
+  each AI deck's "AI can't play these cards well" notice before a start-state board appears: scenes must confirm it.
+  Waiting for the owner's verdict on the mockup. Known for polishing: names cut off in small columns, small
+  battlefields use their height badly.

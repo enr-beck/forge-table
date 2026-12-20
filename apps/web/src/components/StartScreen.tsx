@@ -24,6 +24,10 @@ const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
 const AI_LEVEL_KEY = "forge-table.aiLevel";
 const MODE_KEY = "forge-table.mode";
+const PLAYERS_KEY = "forge-table.players";
+/** Modes with up to four players (phase 047); the gateway refuses more than two in the others. */
+const MULTIPLAYER_MODES: ReadonlySet<GameMode> = new Set<GameMode>(["commander", "brawl", "oathbreaker"]);
+const PLAYER_COUNTS = [2, 3, 4] as const;
 const MODES: readonly GameMode[] = ["constructed", "commander", "brawl", "oathbreaker", "tinyLeaders"];
 /**
  * Forge's rules for the modes with a commander, as the gateway names them in the format lists (DeckFormats.COMMANDER,
@@ -56,6 +60,12 @@ function storedMode(): GameMode {
 const AI_LEVELS: readonly AiLevel[] = ["normal", "hard", "hardest"];
 
 /** The AI level used last time in this browser. */
+/** The number of players chosen last time in this browser (phase 047), 2 to 4. */
+function storedPlayers(): number {
+  const stored = Number(readStored("local", PLAYERS_KEY));
+  return PLAYER_COUNTS.find((n) => n === stored) ?? 2;
+}
+
 function storedAiLevel(): AiLevel {
   const stored = readStored("local", AI_LEVEL_KEY);
   return AI_LEVELS.find((level) => level === stored) ?? "normal";
@@ -124,6 +134,9 @@ export function StartScreen({
   const [aiDeckSource, setAiDeckSource] = useState<AiDeckSource>("default");
   const [aiDeck, setAiDeck] = useState("");
   const [aiLevel, setAiLevel] = useState(storedAiLevel);
+  const [players, setPlayers] = useState(storedPlayers);
+  /** Seats of a new room: the chosen number in modes with up to four players, else the gateway's two. */
+  const seats = MULTIPLAYER_MODES.has(mode) ? players : null;
   const [code, setCode] = useState("");
   const { needList, fetchText } = usePrecons(editor, connected, onSend);
   const viewer = useDeckViewer(fetchText);
@@ -143,6 +156,7 @@ export function StartScreen({
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
     writeStored("local", MODE_KEY, mode);
+    writeStored("local", PLAYERS_KEY, String(players));
     writeStored("local", DECK_KEY, deck);
     onStart({ message, deck, autoReady });
   };
@@ -155,7 +169,7 @@ export function StartScreen({
 
   const playAi = (deckText: string | null) => {
     writeStored("local", AI_LEVEL_KEY, aiLevel);
-    start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: deckText, aiLevel, mode, seats: null }, true);
+    start({ type: "createRoom", playerName: name, opponent: "ai", aiDeck: deckText, aiLevel, mode, seats }, true);
   };
 
   /** A random precon is drawn per game, like the random sample deck; which one stays a surprise. */
@@ -296,6 +310,19 @@ export function StartScreen({
             </div>
             <span className="muted small">{t(`mode.${mode}Hint`)}</span>
           </div>
+          {MULTIPLAYER_MODES.has(mode) && (
+            <label className="field field--inline">
+              <span className="field__label">{t("start.players")}</span>
+              <select className="input" value={players} onChange={(e) => setPlayers(Number(e.target.value))}>
+                {PLAYER_COUNTS.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+              <span className="muted small">{t("start.playersHint")}</span>
+            </label>
+          )}
           <div className="field start__deck-text">
             <label className="field__label" htmlFor={`${id}-deck`}>
               {t("start.deck")}
@@ -357,7 +384,7 @@ export function StartScreen({
                     aiDeck: null,
                     aiLevel: null,
                     mode,
-                    seats: null,
+                    seats,
                   },
                   false,
                 )

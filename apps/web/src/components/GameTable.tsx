@@ -1,11 +1,12 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
+import { useT } from "../i18n/I18nContext.tsx";
 import type { CardState, ClientAction, GameState, LogEntry } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, SelectionState, TipState } from "../game/reducer.ts";
 import { combatRoles, selectionMarks, withTip } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
 import { DragGhost } from "./DragGhost.tsx";
-import { seats } from "../game/display.ts";
+import { focusedOpponent, seats } from "../game/display.ts";
 import { PlayerArea } from "./PlayerArea.tsx";
 import { BRIGHTNESS_DEFAULT, DEFAULT_LOOK, type BackgroundLook } from "../game/backgrounds.ts";
 import { TableBackground } from "./TableBackground.tsx";
@@ -37,7 +38,8 @@ import {
 } from "../game/dragPlay.ts";
 
 /**
- * The whole table, always as high as the window: opponent's half on top, yours below, between them the phases;
+ * The whole table, always as high as the window: the opponents' half on top, yours below, between them the phases;
+ * with several opponents (phase 047) they sit side by side in turn order, one of them large (game/display.ts);
  * bottom right Forge's prompt with its buttons, at one edge the stack while something is on it.
  * Highlights and arrows show Forge's selection, combat and stack targets (game/marks.ts, game/arrows.ts).
  */
@@ -49,7 +51,7 @@ export function GameTable({
   tip = null,
   canTip = false,
   backgrounds = DEFAULT_LOOK,
-  opponentBackground = backgrounds,
+  backgroundOf,
   brightness = BRIGHTNESS_DEFAULT,
   auto = AUTO_DEFAULTS,
   stackSide = "left",
@@ -70,8 +72,10 @@ export function GameTable({
   canTip?: boolean;
   /** Setting "Backgrounds": what is drawn in the players' deck colours. */
   backgrounds?: BackgroundLook;
-  /** What the opponent chose for their half (phase 047, game/backgrounds.ts seatLook); default: ours. */
-  opponentBackground?: BackgroundLook;
+  /**
+   * What an opponent chose for their half (phase 047, game/backgrounds.ts seatLook), by player id; default: ours.
+   */
+  backgroundOf?: (playerId: number) => BackgroundLook;
   /** Setting "Background brightness", in percent. */
   brightness?: number;
   /** What is clicked for the player (settings popup). */
@@ -96,7 +100,14 @@ export function GameTable({
   const roles = useMemo(() => combatRoles(game.combat), [game.combat]);
   const promptCardId = prompt?.cardId ?? null;
   const arrows = useMemo(() => tableArrows(game, selection, promptCardId), [game, selection, promptCardId]);
-  const { me, opponent } = seats(game);
+  const { me, opponents } = seats(game);
+  // Several opponents (phase 047): one is large, the others small beside it. A click on a small one pins it.
+  const [pinnedId, setPinnedId] = useState<number | null>(null);
+  const [shownId, setShownId] = useState<number | null>(null);
+  const chosenPlayer = selection?.chosen.find((r) => r.kind === "player" && r.id !== game.youId)?.id ?? null;
+  const focused = focusedOpponent(opponents, pinnedId, game.activePlayerId, chosenPlayer, shownId);
+  // Remembered for the next state, so the large opponent only changes for a reason (React: state set during render).
+  if ((focused?.id ?? null) !== shownId) setShownId(focused?.id ?? null);
   const highlight = prompt?.cardId ?? null;
   const pendingTarget = useRef<PendingTarget | null>(null);
   // Everything the player does goes through here: the next action ends the wait for a dropped target,
@@ -233,23 +244,45 @@ export function GameTable({
       className={`table table--stack-${stackSide} ${game.stack.length > 0 ? "table--stack-shown" : ""}`}
       ref={setTableElement}
     >
-      {opponent && (
-        <TableBackground side="opponent" colors={opponent.colors} {...opponentBackground} brightness={brightness} />
+      {focused && (
+        <TableBackground
+          side="opponent"
+          colors={focused.colors}
+          {...(backgroundOf?.(focused.id) ?? backgrounds)}
+          brightness={brightness}
+        />
       )}
       {me && <TableBackground side="you" colors={me.colors} {...backgrounds} brightness={brightness} />}
-      {opponent && (
-        <PlayerArea
-          player={opponent}
-          isYou={false}
-          graveyardFirst={tableOptions.graveyardFirst}
-          isActive={opponent.id === game.activePlayerId}
-          highlightCardId={highlight}
-          onSelectCard={selectCard}
-          onSelectPlayer={selectPlayer}
-          marks={marks}
-          combatRoles={roles}
-          drag={drag}
-        />
+      {opponents.length > 0 && (
+        <div className={`opponents opponents--${opponents.length}`}>
+          {opponents.map((opponent) => {
+            const large = opponents.length === 1 || opponent.id === focused?.id;
+            return (
+              <OpponentSlot
+                key={opponent.id}
+                name={opponent.name}
+                large={large}
+                pinned={opponent.id === pinnedId}
+                onFocus={() => setPinnedId(opponent.id === pinnedId ? null : opponent.id)}
+                single={opponents.length === 1}
+              >
+                <PlayerArea
+                  player={opponent}
+                  isYou={false}
+                  graveyardFirst={tableOptions.graveyardFirst}
+                  isActive={opponent.id === game.activePlayerId}
+                  highlightCardId={highlight}
+                  onSelectCard={selectCard}
+                  onSelectPlayer={selectPlayer}
+                  marks={marks}
+                  combatRoles={roles}
+                  drag={drag}
+                  compact={!large}
+                />
+              </OpponentSlot>
+            );
+          })}
+        </div>
       )}
       <PhaseBar
         turn={game.turn}
@@ -310,6 +343,44 @@ export function GameTable({
       {notice && !mulligan && <TurnNotice kind={notice.kind} detail={notice.detail} />}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
       {ghost && <DragGhost key={ghost.id} card={ghost} grab={grab} />}
+    </div>
+  );
+}
+
+/**
+ * One opponent's column (phase 047). With several opponents the button above it makes it large (pinned) or lets the
+ * table choose again; the small ones keep everything visible, just with smaller cards. Display only.
+ */
+function OpponentSlot({
+  name,
+  large,
+  pinned,
+  single,
+  onFocus,
+  children,
+}: {
+  name: string;
+  large: boolean;
+  pinned: boolean;
+  single: boolean;
+  onFocus: () => void;
+  children: ReactNode;
+}) {
+  const t = useT();
+  if (single) return <>{children}</>;
+  return (
+    <div className={`opponent-slot ${large ? "opponent-slot--large" : "opponent-slot--small"}`}>
+      <button
+        type="button"
+        className={`opponent-slot__focus ${pinned ? "opponent-slot__focus--pinned" : ""}`}
+        aria-pressed={pinned}
+        title={pinned ? t("table.unpinOpponent") : t("table.pinOpponent", { name })}
+        aria-label={pinned ? t("table.unpinOpponent") : t("table.pinOpponent", { name })}
+        onClick={onFocus}
+      >
+        {pinned ? "📌" : "⤢"}
+      </button>
+      {children}
     </div>
   );
 }

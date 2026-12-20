@@ -35,6 +35,8 @@ interface PlayerAreaProps {
   readonly liftPlayable?: boolean;
   /** Setting "Graveyard before the library" (phase 047), for both players. */
   readonly graveyardFirst?: boolean;
+  /** An opponent shown small beside the large one (phase 047): same content, smaller cards, a narrower edge. */
+  readonly compact?: boolean;
 }
 
 /** Hand cards with these marks can be dragged: playable ones, also while a tip points at them. */
@@ -206,18 +208,28 @@ export function PlayerArea(props: PlayerAreaProps) {
         {avatar}
         {stats}
       </div>
-      <OpponentHand cards={player.hand} size={player.handSize} ownerId={player.id}>
-        {(card) => (
-          <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />
-        )}
-      </OpponentHand>
+      {/* Small (phase 047): the hand only as "Hand N" beside the name, unless Forge shows one of its cards. */}
+      {(!props.compact || player.hand.length > 0) && (
+        <OpponentHand
+          cards={player.hand}
+          size={props.compact ? player.hand.length : player.handSize}
+          ownerId={player.id}
+        >
+          {(card) => (
+            <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />
+          )}
+        </OpponentHand>
+      )}
       {zones}
     </div>
   );
 
   // Mirrored with CSS (column-reverse): your creatures are the upper row, the opponent's the lower one.
   return (
-    <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
+    <section
+      className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"} ${props.compact ? "player-area--compact" : ""}`}
+      aria-label={player.name}
+    >
       <Battlefield
         rows={rows}
         className={battlefieldClass}
