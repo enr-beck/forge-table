@@ -8,8 +8,13 @@ import type { SavedDeck } from "../../decks/deckStore.ts";
 import { legalityKey } from "../../decks/deckLegality.ts";
 import { renderIn } from "../../test/render.tsx";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
+import { resetFavouritesForTests } from "../../decks/favourites.ts";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  resetFavouritesForTests();
+});
 
 const burn: SavedDeck = { id: "d1", name: "Burn", text: "4 Lightning Bolt\n56 Mountain", format: "Pioneer", updatedAt: 2 };
 const lotus: SavedDeck = { id: "d2", name: "Lotus", text: "1 Black Lotus\n59 Island", format: null, updatedAt: 1 };
@@ -54,6 +59,17 @@ const answered: DeckEditorState = {
 };
 
 describe("DeckManager", () => {
+  it("puts a deck marked with the star first, and the star stays after a new render", () => {
+    renderManager(answered);
+    const names = () => [...document.querySelectorAll(".decks__item-info > .precons__name > strong")].map((s) => s.textContent);
+    expect(names()).toEqual(["Burn", "Lotus"]);
+    fireEvent.click(screen.getByRole("button", { name: "Mark Lotus as a favourite" }));
+    expect(names()).toEqual(["Lotus", "Burn"]);
+    cleanup();
+    renderManager(answered);
+    expect(screen.getByRole("button", { name: "Unmark Lotus as a favourite" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("asks Forge for the formats of all decks in one message", () => {
     const sent = renderManager(initialState.deckEditor);
     expect(sent).toEqual([
@@ -154,7 +170,7 @@ describe("DeckManager: Forge's precons", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "U" }));
     expect(screen.getByText("Decks: 1")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "U" }));
-    fireEvent.click(screen.getByRole("button", { name: /Grave Power/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Grave Power/ }));
     fireEvent.click(screen.getByRole("button", { name: "Copy to my decks" }));
     expect(sent.at(-1)).toEqual({ type: "getPreconDeck", id: grave.id });
     expect(saved).toHaveLength(1);

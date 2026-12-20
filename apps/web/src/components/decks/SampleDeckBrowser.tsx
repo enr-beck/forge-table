@@ -9,6 +9,8 @@ import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
 import { SampleDeckGuide } from "./SampleDeckGuide.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
+import { FavouriteStar } from "./FavouriteStar.tsx";
+import { favouritesFirst, sampleKey, useFavourites } from "../../decks/favourites.ts";
 
 /** Sample decks are checked under their own ids, so they never meet a saved deck's answer. */
 export function sampleCheckable(deck: SampleDeck): { id: string; text: string } {
@@ -43,8 +45,9 @@ export function SampleDeckBrowser({
   const [colors, setColors] = useState(NO_COLOR_FILTER);
   const checkable = useMemo(() => decks.map(sampleCheckable), [decks]);
   const factsOf = useDeckFacts(checkable, editor, connected, onSend);
+  const favourites = useFavourites();
   const filtering = connected && (format !== "" || colors.colors !== "");
-  const shown = filtering
+  const filtered = filtering
     ? decks.filter((d) => {
         const facts = factsOf(sampleCheckable(d));
         return (
@@ -52,6 +55,7 @@ export function SampleDeckBrowser({
         );
       })
     : decks;
+  const shown = favouritesFirst(filtered, (d) => favourites.has(sampleKey(d.id)));
 
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -89,6 +93,7 @@ export function SampleDeckBrowser({
                   <li key={d.id} className="decks__item">
                     <div className="decks__item-info">
                       <span className="precons__name">
+                        <FavouriteStar favourite={sampleKey(d.id)} name={d.name} />
                         <strong>{d.name}</strong>
                         {facts !== undefined && <DeckColors colors={facts.colors} />}
                       </span>

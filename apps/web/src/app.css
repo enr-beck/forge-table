@@ -2858,3 +2858,29 @@ button.mana-symbol {
   background: var(--color-surface-raised);
   border: 1px dashed var(--color-border);
 }
+
+/* Favourite decks (phase 045) */
+.favourite-star {
+  border: none;
+  background: none;
+  padding: 0 0.1rem;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.favourite-star:hover,
+.favourite-star:focus-visible {
+  color: var(--color-accent);
+}
+.favourite-star--on {
+  color: var(--color-accent);
+}
+.precons__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.precons__row .favourite-star {
+  margin-top: 0.15rem;
+}
