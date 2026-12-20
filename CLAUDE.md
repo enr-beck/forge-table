@@ -95,6 +95,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
   - `enhancement`: new feature or improvement
   - `documentation`: documentation changes only
   - `refactor`: restructuring without behaviour change
+  - `test`: tests only, no change to the product (with a fix or feature in the same pull request: in addition to its label)
   - `dependencies`: dependency updates
   - `chore`: maintenance, build, CI, configuration
 - Use only labels that exist in the repository; check with `gh label list` first. If no label fits, ask the owner instead of inventing one.
