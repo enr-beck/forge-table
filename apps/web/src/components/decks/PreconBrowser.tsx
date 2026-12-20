@@ -11,7 +11,7 @@ import { LegalFormats } from "./DeckFacts.tsx";
 /**
  * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
  * Forge finds the deck legal in and by colours (phase 035), pick one. Each row shows name, set and year, colours and formats; the picked row
- * also Forge's description, our guide for a Commander deck (phase 043) and the action button. Everything else shown
+ * also Forge's description, our guide for a Commander deck (phase 044) and the action button. Everything else shown
  * comes from the gateway's list.
  */
 export function PreconBrowser({

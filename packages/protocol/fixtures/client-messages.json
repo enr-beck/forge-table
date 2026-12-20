@@ -32,6 +32,22 @@
     "mode": "brawl"
   },
   {
+    "type": "createRoom",
+    "playerName": "Alex",
+    "opponent": "ai",
+    "aiDeck": null,
+    "aiLevel": null,
+    "mode": "oathbreaker"
+  },
+  {
+    "type": "createRoom",
+    "playerName": "Alex",
+    "opponent": "human",
+    "aiDeck": null,
+    "aiLevel": null,
+    "mode": "tinyLeaders"
+  },
+  {
     "type": "joinRoom",
     "code": "k7qx2m",
     "playerName": "Sam"

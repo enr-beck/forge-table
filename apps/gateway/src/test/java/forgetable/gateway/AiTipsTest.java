@@ -226,15 +226,13 @@ class AiTipsTest {
                 PlayerControllerHuman human = ForgeAccess.human(server, token);
                 AiTips.Tip tip = question.ask(bot, human);
                 int turn = human.getGame().getPhaseHandler().getTurn();
-                bot.holdAtPrompt = text -> OWN_MAIN_PHASE.matcher(text).find();
-                bot.autoPlay = true;
                 // The same card twice in a turn: the bot could not finish the play (e.g. no target), so pass.
+                String answer = "{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}";
                 if (tip.card() != null && followed.add(turn + "/" + tip.card().getId())) {
-                    bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":"
-                            + tip.card().getId() + "}}");
-                } else {
-                    bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
+                    answer = "{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":"
+                            + tip.card().getId() + "}}";
                 }
+                bot.answerHeld(answer, text -> OWN_MAIN_PHASE.matcher(text).find());
             }
             assertTrue(bot.ofType("error").isEmpty(), bot.ofType("error").toString());
         } finally {

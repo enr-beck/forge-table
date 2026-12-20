@@ -29,7 +29,7 @@ export const NOTES_MAX_LENGTH = 4000;
 type View = "list" | "text";
 
 /**
- * Edits one saved deck: name, format, notes (phase 043), cards. Cards come from Forge's card search (images with the
+ * Edits one saved deck: name, format, notes (phase 044), cards. Cards come from Forge's card search (images with the
  * text fallback, large preview on hover), and every change is checked by Forge for the chosen
  * format. Changes are saved at once through onChange.
  */
@@ -271,11 +271,24 @@ export function DeckEditor({
                 onChange={(name, delta) => setList(changeCount(list, "commander", name, delta))}
                 onMove={(name, to) => setList(moveOne(list, "commander", name, to))}
               />
+              {/* Phase 043: an Oathbreaker deck's signature spell; shown once the deck has a commander. */}
+              {(list.commander.length > 0 || list.signature.length > 0) && (
+                <DeckRows
+                  title={t("decks.signature", { n: countCards(list.signature) })}
+                  entries={list.signature}
+                  known={editor.known}
+                  section="signature"
+                  emptyText={t("decks.signatureEmpty")}
+                  onChange={(name, delta) => setList(changeCount(list, "signature", name, delta))}
+                  onMove={(name, to) => setList(moveOne(list, "signature", name, to))}
+                />
+              )}
               <DeckRows
                 title={t("decks.main", { n: countCards(list.main) })}
                 entries={list.main}
                 known={editor.known}
                 section="main"
+                moves={list.commander.length > 0 ? MOVES.main : MOVES.main.filter((to) => to !== "signature")}
                 onChange={(name, delta) => setList(changeCount(list, "main", name, delta))}
                 onMove={(name, to) => setList(moveOne(list, "main", name, to))}
               />
@@ -340,17 +353,22 @@ function DeckStatus({
   );
 }
 
-/** Where a row's move buttons send one copy: main deck ↔ sideboard, main deck ↔ commander (phase 039). */
+/**
+ * Where a row's move buttons send one copy: main deck ↔ sideboard, main deck ↔ commander (phase 039), main deck ↔
+ * signature spell (phase 043, only offered once the deck has a commander).
+ */
 const MOVES: Readonly<Record<DeckSection, readonly DeckSection[]>> = {
-  main: ["sideboard", "commander"],
+  main: ["sideboard", "commander", "signature"],
   sideboard: ["main"],
   commander: ["main"],
+  signature: ["main"],
 };
 
 const MOVE_LABELS: Readonly<Record<DeckSection, { label: MessageKey; short: MessageKey; mark: string }>> = {
   main: { label: "decks.toMain", short: "decks.toMainShort", mark: "→MD" },
   sideboard: { label: "decks.toSideboard", short: "decks.toSideboardShort", mark: "→SB" },
   commander: { label: "decks.toCommander", short: "decks.toCommanderShort", mark: "→C" },
+  signature: { label: "decks.toSignature", short: "decks.toSignatureShort", mark: "→S" },
 };
 
 function DeckRows({
@@ -359,6 +377,7 @@ function DeckRows({
   known,
   section,
   emptyText,
+  moves = MOVES[section],
   onChange,
   onMove,
 }: {
@@ -368,6 +387,8 @@ function DeckRows({
   section: DeckSection;
   /** Shown when the section has no cards; default "empty". */
   emptyText?: string;
+  /** The move buttons per row; default MOVES[section]. */
+  moves?: readonly DeckSection[];
   onChange: (name: string, delta: number) => void;
   onMove: (name: string, to: DeckSection) => void;
 }) {
@@ -401,7 +422,7 @@ function DeckRows({
                 >
                   +
                 </button>
-                {MOVES[section].map((to) => (
+                {moves.map((to) => (
                   <button
                     key={to}
                     type="button"

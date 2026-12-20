@@ -39,7 +39,7 @@ describe("deck changes", () => {
   it("writes the text back in the same format", () => {
     expect(deckToText(deck)).toBe("4 Lightning Bolt\n20 Mountain\n\nSideboard\n2 Pyroblast\n");
     expect(parseDeckText(deckToText(deck))).toEqual(deck);
-    expect(deckToText({ main: [], sideboard: [], commander: [] })).toBe("");
+    expect(deckToText({ main: [], sideboard: [], commander: [], signature: [] })).toBe("");
   });
 
   it("adds and removes copies; the last copy removes the line", () => {
@@ -65,5 +65,17 @@ describe("deck changes", () => {
       "4 Lightning Bolt\n20 Mountain\n\nSideboard\n2 Pyroblast\n\nCommander\n1 Krenko, Mob Boss\n",
     );
     expect(moveOne(krenko, "commander", "Krenko, Mob Boss").main.at(-1)).toEqual({ name: "Krenko, Mob Boss", count: 1 });
+  });
+
+  it("reads and writes an Oathbreaker deck's Signature Spell section (phase 043)", () => {
+    const text = "58 Mountain\n\nCommander\n1 Chandra, Torch of Defiance\n\nSignature Spell\n1 Lightning Bolt\n";
+    const oathbreaker = parseDeckText(text);
+    expect(oathbreaker.commander).toEqual([{ name: "Chandra, Torch of Defiance", count: 1 }]);
+    expect(oathbreaker.signature).toEqual([{ name: "Lightning Bolt", count: 1 }]);
+    expect(parseDeckText("signature spell:\n1 Lightning Bolt").signature).toHaveLength(1);
+    expect(deckToText(oathbreaker)).toBe(text);
+    expect(isCommanderDeck(text)).toBe(true);
+    expect(isCommanderDeck("Signature Spell\n1 Lightning Bolt")).toBe(true);
+    expect(moveOne(oathbreaker, "signature", "Lightning Bolt").main).toContainEqual({ name: "Lightning Bolt", count: 1 });
   });
 });

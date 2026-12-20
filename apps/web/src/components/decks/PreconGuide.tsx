@@ -4,7 +4,7 @@ import { loadPreconGuide, type DeckGuideTexts } from "../../decks/preconGuides.t
 import { useT } from "../../i18n/I18nContext.tsx";
 import { DeckGuide } from "./DeckGuide.tsx";
 
-/** How to play one of Forge's Commander decks (phase 043); nothing is shown for a deck without a guide. */
+/** How to play one of Forge's Commander decks (phase 044); nothing is shown for a deck without a guide. */
 export function PreconGuide({ precon }: { precon: Precon }) {
   const { locale } = useT();
   const [guide, setGuide] = useState<DeckGuideTexts | null>(null);

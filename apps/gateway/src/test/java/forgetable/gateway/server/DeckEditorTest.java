@@ -154,7 +154,7 @@ class DeckEditorTest {
     }
 
     @Test
-    void aCommanderDeckIsCheckedOnlyForCommanderAndBrawl() {
+    void aCommanderDeckIsCheckedOnlyForTheFormatsWithACommander() {
         String krenko = "99 Mountain\nCommander\n1 Krenko, Tin Street Kingpin";
         assertEquals(List.of("Commander", "Brawl"), DeckCheck.legalFormats(krenko));
         for (String format : DeckFormats.names()) {
@@ -163,14 +163,21 @@ class DeckEditorTest {
                     DeckCheck.check(1, krenko, format).legal(),
                     format);
         }
+        assertEquals(
+                List.of("Commander", "Brawl", "Oathbreaker", "Tiny Leaders"),
+                DeckFormats.names()
+                        .subList(
+                                DeckFormats.names().size() - 4,
+                                DeckFormats.names().size()));
         assertFalse(DeckCheck.check(1, "60 Mountain", "Commander").legal());
         assertFalse(DeckCheck.check(1, "60 Mountain", "Brawl").legal());
 
-        // Forge's reason names the card outside the commander's colour identity, in both formats.
+        // Forge's reason names the card outside the commander's colour identity (Oathbreaker and Tiny Leaders find
+        // other problems first: no oathbreaker, deck size).
         DeckCheck.Legality wrongColour =
                 DeckCheck.legality("98 Mountain\n1 Llanowar Elves\nCommander\n1 Krenko, Tin Street Kingpin");
         assertEquals(List.of(), wrongColour.formats());
-        assertEquals(2, wrongColour.formatProblems().size(), wrongColour.toString());
+        assertEquals(4, wrongColour.formatProblems().size(), wrongColour.toString());
         assertEquals("Commander", wrongColour.formatProblems().get(0).format());
         assertTrue(wrongColour.formatProblems().get(0).problem().contains("Llanowar Elves"), wrongColour.toString());
         assertEquals("R", DeckCheck.colors(krenko));
@@ -184,15 +191,62 @@ class DeckEditorTest {
     }
 
     @Test
+    void oathbreakerDecksHaveAnOathbreakerAndASignatureSpell() {
+        // Phase 043: 58 cards, a planeswalker as oathbreaker, an instant or sorcery as signature spell.
+        String chandra = "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\nSignature Spell\n1 Lightning Bolt";
+        assertEquals(List.of("Oathbreaker"), DeckCheck.legalFormats(chandra));
+        assertTrue(DeckCheck.check(1, chandra, "Oathbreaker").legal());
+        assertEquals("R", DeckCheck.colors(chandra));
+        // Forge tells the two apart by card type: the signature spell under "Commander" is the same deck.
+        String oneSection = "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\n1 Lightning Bolt";
+        assertEquals(List.of("Oathbreaker"), DeckCheck.legalFormats(oneSection));
+        // A planeswalker is no commander in Commander.
+        DeckCheck.Legality legality = DeckCheck.legality(chandra);
+        assertEquals("Commander", legality.formatProblems().get(0).format());
+
+        ServerMessage.DeckCheck noSpell =
+                DeckCheck.check(1, "59 Mountain\nCommander\n1 Chandra, Torch of Defiance", "Oathbreaker");
+        assertFalse(noSpell.legal());
+        assertTrue(noSpell.problems().get(0).contains("signature spell"), noSpell.toString());
+
+        // Forge 2.0.16 checks the colour identity of the main deck and sideboard only, not of the signature spell
+        // (paper Oathbreaker requires it). Forge's verdict counts; this test notices when a Forge update changes it.
+        ServerMessage.DeckCheck blueSpell = DeckCheck.check(
+                1,
+                "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\nSignature Spell\n1 Counterspell",
+                "Oathbreaker");
+        assertTrue(blueSpell.legal(), blueSpell.toString());
+    }
+
+    @Test
+    void tinyLeadersDecksHaveFiftyCardsOfManaValueThreeOrLess() {
+        // Phase 043: Krenko, Tin Street Kingpin costs three, so he can lead a Tiny Leaders deck of 49 + 1 cards.
+        String krenko = "49 Mountain\nCommander\n1 Krenko, Tin Street Kingpin";
+        assertEquals(List.of("Tiny Leaders"), DeckCheck.legalFormats(krenko));
+        assertTrue(DeckCheck.check(1, krenko, "Tiny Leaders").legal());
+
+        ServerMessage.DeckCheck dragon = DeckCheck.check(
+                1, "48 Mountain\n1 Shivan Dragon\nCommander\n1 Krenko, Tin Street Kingpin", "Tiny Leaders");
+        assertFalse(dragon.legal());
+        assertTrue(dragon.problems().get(0).contains("Shivan Dragon"), dragon.toString());
+
+        // Krenko, Mob Boss costs four: no Tiny Leader.
+        ServerMessage.DeckCheck mobBoss =
+                DeckCheck.check(1, "49 Mountain\nCommander\n1 Krenko, Mob Boss", "Tiny Leaders");
+        assertFalse(mobBoss.legal());
+    }
+
+    @Test
     void legalityNamesForgesReasonsForTheOtherFormats() {
         DeckCheck.Legality lotus = DeckCheck.legality("1 Black Lotus\n59 Mountain");
         assertTrue(lotus.formats().contains("Vintage"), lotus.toString());
         assertEquals(List.of(), lotus.unknownCards());
         assertEquals(List.of(), lotus.problems());
-        // Every constructed format is either legal or has Forge's reason, never both. Commander and Brawl apply only to
-        // decks with a Commander section (phase 039, 040).
+        // Every constructed format is either legal or has Forge's reason, never both. The formats with a commander
+        // apply
+        // only to decks with a Commander section (phase 039, 040, 043).
         for (String format : DeckFormats.names()) {
-            if (format.equals(DeckFormats.COMMANDER) || format.equals(DeckFormats.BRAWL)) {
+            if (DeckFormats.WITH_COMMANDER.contains(format)) {
                 assertFalse(lotus.formats().contains(format));
                 continue;
             }

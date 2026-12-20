@@ -16,7 +16,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 | `packages/protocol` | TypeScript types of all messages. Java counterpart: package `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as a git submodule, **unmodified**, pinned to a release tag (`forge.version` in `apps/gateway/pom.xml`). Updating: see `planning/learnings/forge.md`, "Pinning Forge to a release tag". |
 | `apps/web/e2e` | The Playwright smoke test; `table.ts` and `scene.config.ts` = helpers for `browser-check`. |
-| `scripts/` | `build-forge.sh`, `dev.sh`, `host.sh`, `check-forge-release.sh` (newer Forge tag? weekly in CI); `lib.sh` = functions shared by `dev.sh`, `host.sh` and the skills. |
+| `scripts/` | `build-forge.sh`, `dev.sh`, `host.sh`, `check-forge-release.sh` (newer Forge tag? daily in CI); `lib.sh` = functions shared by `dev.sh`, `host.sh` and the skills. |
 | `.claude/skills/` | Project skills: `browser-check`, `check`, `ci-watch`, `new-phase`, `protocol-change`. |
 | `docs/` | User docs the README links to; `docs/images/` = its screenshots. Images we create are always WebP. |
 | `planning/` | Plan, phase files, backlog, learnings (index + `learnings/<topic>.md`). |

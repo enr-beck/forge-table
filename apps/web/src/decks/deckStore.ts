@@ -7,7 +7,7 @@ export interface SavedDeck {
   readonly text: string;
   /** Format to check the deck against (Forge's name, e.g. "Modern"); null = none. */
   readonly format: string | null;
-  /** The player's own notes, e.g. how to play the deck (phase 043); missing in decks saved before. */
+  /** The player's own notes, e.g. how to play the deck (phase 044); missing in decks saved before. */
   readonly notes?: string;
   /** Milliseconds since 1970 of the last change. */
   readonly updatedAt: number;

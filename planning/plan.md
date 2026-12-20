@@ -57,13 +57,14 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 034 | [phase-034-scenario-tests.md](phase-034-scenario-tests.md) | Scenario tests: gateway games that start from a Forge game state, one test per decision | in progress |
 | 035 | [phase-035-deck-color-filter.md](phase-035-deck-color-filter.md) | Filter My decks and Forge's decks by colour | done |
 | 036 | [phase-036-game-log.md](phase-036-game-log.md) | Game log at the table: Forge's log, filtered per player, in a panel to show and hide | in progress |
-| 037 | [phase-037-fuzz-bot.md](phase-037-fuzz-bot.md) | Seeded fuzzing bot: many bot-vs-AI games through the protocol, reports crashes and stalls | in progress |
+| 037 | [phase-037-fuzz-bot.md](phase-037-fuzz-bot.md) | Seeded fuzzing bot: many bot-vs-AI games through the protocol, reports crashes and stalls | done |
 | 038 | [phase-038-deck-legality-reasons.md](phase-038-deck-legality-reasons.md) | Why a deck is not legal in a format; sample decks with colours and formats; decks checked while typing | in progress |
 | 039 | [phase-039-commander.md](phase-039-commander.md) | Commander for two players: game mode per room, commander precons only there, commander damage and tax | in progress |
 | 040 | [phase-040-brawl.md](phase-040-brawl.md) | Brawl for two players: third room mode, Forge's Brawl check and card pool, AI deck built by Forge | in progress |
 | 041 | [phase-041-deck-cards.md](phase-041-deck-cards.md) | View a deck's cards from the deck selection: images by card type, with copies | done |
 | 042 | [phase-042-ai-tournament.md](phase-042-ai-tournament.md) | AI tournament: every sample deck against every other one, AI vs AI, with win rates | in progress |
-| 043 | [phase-043-deck-guides.md](phase-043-deck-guides.md) | Notes on own decks; guides on how to play Forge's Commander decks | done |
+| 043 | [phase-043-oathbreaker-tiny-leaders.md](phase-043-oathbreaker-tiny-leaders.md) | Oathbreaker and Tiny Leaders for two players: two more room modes with Forge's rules, Signature Spell section, AI deck built by Forge | in progress |
+| 044 | [phase-044-deck-guides.md](phase-044-deck-guides.md) | Notes on own decks; guides on how to play Forge's Commander decks | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

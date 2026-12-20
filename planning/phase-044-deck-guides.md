@@ -1,4 +1,4 @@
-# Phase 043 – Deck guides and notes
+# Phase 044 – Deck guides and notes
 
 ## Scope
 The sample decks have guides on how to play them; Forge's Commander decks (184, only one with a description) and the
@@ -45,6 +45,7 @@ Out of scope: guides for Forge's 505 other preconstructed decks (they have Forge
 - 2026-12-20: CI for batch 6 green. Batch 7 written; script check of card names, deck names and lengths clean.
 - 2026-12-20: CI for batch 7 green. Batch 8 written; script check of card names, deck names and lengths clean.
 - 2026-12-20: CI for batch 8 green. Batch 9 written: all 184 decks have a guide (176 guides; reprints share one). Script check of card names, deck names and lengths clean. `check.sh full` green (386 web, 6 protocol, 230 Java tests). README screenshots current. Phase done.
+- 2026-12-20: Renumbered from 043 to 044, as `main` already had a phase 043 (Oathbreaker and Tiny Leaders); commits up to batch 9 say 043. `main` merged into the branch.
 
 ## Open items
 - Guides for Forge's other preconstructed decks: in the backlog.

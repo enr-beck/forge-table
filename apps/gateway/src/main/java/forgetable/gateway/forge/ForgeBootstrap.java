@@ -1,8 +1,11 @@
 package forgetable.gateway.forge;
 
 import forge.gui.GuiBase;
+import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -26,11 +29,27 @@ public final class ForgeBootstrap {
         }
         // Must happen before any Forge class reads ForgeConstants (it asks GuiBase for the assets dir).
         GuiBase.setInterface(new HeadlessGuiBase(forgeGuiDir.toFile()));
+        createProfileDirs();
         FModel.initialize(null, null);
         // Forge only fills Selection.actionable (playable cards, mana sources, auto-tap preview)
         // with these two switched on; both default to false. In memory only, nothing is saved.
         FModel.getPreferences().setPref(FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS, true);
         FModel.getPreferences().setPref(FPref.UI_SHOW_AUTOTAP_PREVIEW, true);
         initialized = true;
+    }
+
+    /**
+     * Forge's folders for preferences, decks and caches. Forge creates them itself, but fails if another process
+     * (tests in several JVMs, tournament workers) creates the same one at that moment; createDirectories does not
+     * mind a folder that is already there.
+     */
+    private static void createProfileDirs() {
+        for (String dir : ForgeConstants.PROFILE_DIRS) {
+            try {
+                Files.createDirectories(Path.of(dir));
+            } catch (IOException e) {
+                throw new UncheckedIOException("cannot create Forge's folder " + dir, e);
+            }
+        }
     }
 }

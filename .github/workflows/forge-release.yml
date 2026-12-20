@@ -3,7 +3,7 @@ name: Forge release check
 # Opens an issue when Forge has a newer release tag than the one pinned in apps/gateway/pom.xml.
 on:
   schedule:
-    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+    - cron: "17 6 * * *" # every day, 06:17 UTC
   workflow_dispatch:
 
 permissions:

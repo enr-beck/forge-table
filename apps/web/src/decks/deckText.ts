@@ -1,11 +1,12 @@
 /**
- * The deck editor's view of a deck text list: card names with counts, main deck, sideboard and commander.
- * Same line format the gateway reads ("4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt",
- * an optional "(SET) 123" at the end, a "Sideboard" line, a "Commander" line (phase 039)). Only text handling: whether a card
+ * The deck editor's view of a deck text list: card names with counts, main deck, sideboard, commander and signature
+ * spell. Same line format the gateway reads ("4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt",
+ * an optional "(SET) 123" at the end, a "Sideboard" line, a "Commander" line (phase 039), a "Signature Spell" line
+ * (phase 043)). Only text handling: whether a card
  * exists or is legal is Forge's answer (checkDeck), never decided here.
  */
 
-export type DeckSection = "main" | "sideboard" | "commander";
+export type DeckSection = "main" | "sideboard" | "commander" | "signature";
 
 export interface DeckEntry {
   readonly name: string;
@@ -15,11 +16,16 @@ export interface DeckEntry {
 export interface DeckList {
   readonly main: readonly DeckEntry[];
   readonly sideboard: readonly DeckEntry[];
-  /** The commander (or two partners); empty for a deck that is not a Commander deck. */
+  /** The commander (or two partners, or an Oathbreaker deck's oathbreaker); empty for a deck without a commander. */
   readonly commander: readonly DeckEntry[];
+  /**
+   * An Oathbreaker deck's signature spell (phase 043). Forge puts it into its Commander section and tells it from the
+   * oathbreaker by card type; the section of its own only makes the list easier to read.
+   */
+  readonly signature: readonly DeckEntry[];
 }
 
-export const EMPTY_DECK: DeckList = { main: [], sideboard: [], commander: [] };
+export const EMPTY_DECK: DeckList = { main: [], sideboard: [], commander: [], signature: [] };
 
 const LINE = /^(?:(\d+)\s*[xX]?\s+)?(.+?)(?:\s+\([A-Za-z0-9]{2,6}\)(?:\s+\S+)?)?$/;
 
@@ -27,6 +33,7 @@ function header(line: string): DeckSection | null {
   const word = (line.endsWith(":") ? line.slice(0, -1) : line).trim().toLowerCase();
   if (word === "sideboard") return "sideboard";
   if (word === "commander") return "commander";
+  if (word === "signature spell") return "signature";
   if (word === "deck" || word === "main" || word === "mainboard") return "main";
   return null;
 }
@@ -36,7 +43,7 @@ function header(line: string): DeckSection | null {
  * name twice in a section is added up. Never throws: the gateway reports what it cannot read.
  */
 export function parseDeckText(text: string): DeckList {
-  const sections: Record<DeckSection, DeckEntry[]> = { main: [], sideboard: [], commander: [] };
+  const sections: Record<DeckSection, DeckEntry[]> = { main: [], sideboard: [], commander: [], signature: [] };
   let current: DeckSection = "main";
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -56,7 +63,10 @@ export function parseDeckText(text: string): DeckList {
   return sections;
 }
 
-/** The text list for a deck: main deck lines, then "Sideboard" and "Commander" with their lines (if any). */
+/**
+ * The text list for a deck: main deck lines, then "Sideboard", "Commander" and "Signature Spell" with their lines
+ * (if any).
+ */
 export function deckToText(deck: DeckList): string {
   const lines = deck.main.map((e) => `${e.count} ${e.name}`);
   const section = (heading: string, entries: readonly DeckEntry[]) => {
@@ -66,15 +76,17 @@ export function deckToText(deck: DeckList): string {
   };
   section("Sideboard", deck.sideboard);
   section("Commander", deck.commander);
+  section("Signature Spell", deck.signature);
   return lines.length > 0 ? `${lines.join("\n")}\n` : "";
 }
 
 /**
- * Whether the text has a Commander section with cards (phase 039): such a deck is offered only for Commander and Brawl
- * rooms (phase 040). Only the text's layout; whether the deck is legal there is Forge's answer.
+ * Whether the text has a Commander or Signature Spell section with cards (phase 039, 043): such a deck is offered only
+ * for the modes with a commander. Only the text's layout; whether the deck is legal there is Forge's answer.
  */
 export function isCommanderDeck(text: string): boolean {
-  return parseDeckText(text).commander.length > 0;
+  const deck = parseDeckText(text);
+  return deck.commander.length > 0 || deck.signature.length > 0;
 }
 
 function addTo(entries: readonly DeckEntry[], name: string, delta: number): DeckEntry[] {
@@ -92,7 +104,10 @@ export function changeCount(deck: DeckList, section: DeckSection, name: string, 
   return { ...deck, [section]: addTo(deck[section], name, delta) };
 }
 
-/** Moves one copy to another section; without `to` between main deck and sideboard (commander → main deck). */
+/**
+ * Moves one copy to another section; without `to` between main deck and sideboard (commander and signature spell →
+ * main deck).
+ */
 export function moveOne(deck: DeckList, from: DeckSection, name: string, to?: DeckSection): DeckList {
   const target: DeckSection = to ?? (from === "main" ? "sideboard" : "main");
   if (!deck[from].some((e) => e.name.toLowerCase() === name.toLowerCase())) return deck;
