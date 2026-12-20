@@ -1200,6 +1200,12 @@
     "ability": null
   },
   {
+    "type": "coinFlip",
+    "playerId": 2,
+    "heads": false,
+    "startingToss": false
+  },
+  {
     "type": "tipTaken",
     "playerName": "Sam"
   },

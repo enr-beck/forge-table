@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { CardState, ClientAction, GameState, LogEntry } from "@forge-table/protocol";
-import type { ButtonsState, PromptState, SelectionState, TipState } from "../game/reducer.ts";
+import type { ButtonsState, ClientState, PromptState, SelectionState, TipState } from "../game/reducer.ts";
 import { combatRoles, selectionMarks, withTip } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
@@ -15,6 +15,7 @@ import { ShownCards } from "./ShownCards.tsx";
 import { MulliganHand } from "./MulliganHand.tsx";
 import { GameLogPanel } from "./GameLogPanel.tsx";
 import { TurnNotice } from "./TurnNotice.tsx";
+import { COIN_FLIP_MS, CoinFlip } from "./CoinFlip.tsx";
 import { NOTICE_MS, noticeFor, type NoticeKind } from "../game/notices.ts";
 import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
@@ -57,6 +58,7 @@ export function GameTable({
   liftPlayable = true,
   tableOptions = TABLE_OPTION_DEFAULTS,
   gameLog = [],
+  coinFlip = null,
   logOpen = false,
   onCloseLog = () => {},
   onAction,
@@ -86,6 +88,8 @@ export function GameTable({
   tableOptions?: TableOptions;
   /** Forge's game log of this game (server message gameLog). */
   gameLog?: readonly LogEntry[];
+  /** The last coin flip Forge showed; each new id is shown once, for COIN_FLIP_MS. */
+  coinFlip?: ClientState["coinFlip"];
   /** Whether the log panel is shown (button "Game log" in the header). */
   logOpen?: boolean;
   onCloseLog?: () => void;
@@ -135,6 +139,18 @@ export function GameTable({
     const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
     return () => window.clearTimeout(timer);
   }, [dueKey]);
+  // Coin flips Forge shows: each one once, for a moment; it covers the turn notice meanwhile.
+  const [flip, setFlip] = useState<ClientState["coinFlip"]>(null);
+  const flipId = coinFlip?.id ?? null;
+  const shownFlip = useRef<number | null>(null);
+  const showFlip = useEffectEvent(() => setFlip(coinFlip));
+  useEffect(() => {
+    if (flipId === null || flipId === shownFlip.current) return;
+    shownFlip.current = flipId;
+    showFlip();
+    const timer = window.setTimeout(() => setFlip(null), COIN_FLIP_MS);
+    return () => window.clearTimeout(timer);
+  }, [flipId]);
   const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform, {
     pass: extraPass,
     endMain: extraEndMain,
@@ -307,7 +323,8 @@ export function GameTable({
       {logOpen && (
         <GameLogPanel entries={gameLog} game={game} newestFirst={tableOptions.logNewestFirst} onClose={onCloseLog} />
       )}
-      {notice && !mulligan && <TurnNotice kind={notice.kind} detail={notice.detail} />}
+      {notice && !mulligan && !flip && <TurnNotice kind={notice.kind} detail={notice.detail} />}
+      {flip && <CoinFlip key={flip.id} flip={flip} game={game} />}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
       {ghost && <DragGhost key={ghost.id} card={ghost} grab={grab} />}
     </div>
