@@ -15,6 +15,7 @@ import forgetable.gateway.deck.GameModes;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.MatchScores;
 import forgetable.gateway.images.ImageRegistry;
+import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
 import java.io.IOException;
@@ -199,6 +200,23 @@ final class Room {
         }
         touch();
         seat.cardBack = cardBack;
+        broadcastRoom();
+    }
+
+    /**
+     * The table background a player chose (phase 047); allowed in the lobby and during the game. As with the card
+     * back only the shape of the ids is checked.
+     */
+    synchronized void setBackground(Seat seat, String style, String motif) {
+        if (style == null
+                || motif == null
+                || !CARD_BACK.matcher(style).matches()
+                || !CARD_BACK.matcher(motif).matches()) {
+            throw new RoomException(
+                    "bad_background", "Style and motif are 1 to 32 lower-case letters, digits or dashes each.");
+        }
+        touch();
+        seat.background = new SeatBackground(style, motif);
         broadcastRoom();
     }
 
@@ -477,6 +495,7 @@ final class Room {
             seat.name = null;
             seat.deck = null;
             seat.cardBack = null;
+            seat.background = null;
             seat.ready = false;
         } else if (phase == Phase.PLAYING) {
             quitMatch(seat);

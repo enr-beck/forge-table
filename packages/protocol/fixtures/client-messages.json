@@ -69,6 +69,11 @@
     "cardBack": "star-chart"
   },
   {
+    "type": "setBackground",
+    "style": "woodblock",
+    "motif": "large"
+  },
+  {
     "type": "leaveRoom"
   },
   {

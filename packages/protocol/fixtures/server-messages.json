@@ -337,7 +337,26 @@
     "autoTapIds": [
       110
     ],
-    "shownCards": []
+    "shownCards": [],
+    "dropTargets": [
+      {
+        "cardId": 110,
+        "targets": []
+      },
+      {
+        "cardId": 111,
+        "targets": [
+          {
+            "kind": "player",
+            "id": 2
+          },
+          {
+            "kind": "card",
+            "id": 203
+          }
+        ]
+      }
+    ]
   },
   {
     "type": "selection",
@@ -407,7 +426,8 @@
         "keywords": [],
         "emblem": false
       }
-    ]
+    ],
+    "dropTargets": []
   },
   {
     "type": "state",
@@ -1250,7 +1270,11 @@
         "ready": true,
         "connected": true,
         "deckOk": true,
-        "cardBack": "star-chart"
+        "cardBack": "star-chart",
+        "background": {
+          "style": "woodblock",
+          "motif": "large"
+        }
       },
       {
         "seat": 1,
@@ -1259,7 +1283,8 @@
         "ready": false,
         "connected": false,
         "deckOk": false,
-        "cardBack": null
+        "cardBack": null,
+        "background": null
       }
     ],
     "mode": "commander"
@@ -1276,7 +1301,8 @@
         "ready": true,
         "connected": false,
         "deckOk": true,
-        "cardBack": null
+        "cardBack": null,
+        "background": null
       },
       {
         "seat": 1,
@@ -1285,7 +1311,8 @@
         "ready": true,
         "connected": true,
         "deckOk": true,
-        "cardBack": null
+        "cardBack": null,
+        "background": null
       }
     ],
     "mode": "constructed"

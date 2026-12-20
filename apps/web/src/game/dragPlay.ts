@@ -14,6 +14,8 @@ export interface DragPlay {
   readonly end: () => void;
   readonly dropOnBattlefield: () => void;
   readonly dropOnTarget: (target: EntityRef) => void;
+  /** Whether the dragged hand card may be dropped on this card or player (acceptsDrop). */
+  readonly accepts: (target: EntityRef) => boolean;
   /** Creatures that can be dragged onto an attacker now (blockerCandidates). */
   readonly blockers: ReadonlySet<number>;
   /** The creature being dragged to block, or null. */
@@ -41,6 +43,17 @@ export function grabPoint(
 ): Grab {
   const share = (offset: number, size: number) => (size > 0 ? Math.min(1, Math.max(0, offset / size)) : 0.5);
   return { x: share(x - rect.left, rect.width), y: share(y - rect.top, rect.height) };
+}
+
+/**
+ * Whether the dragged hand card may be dropped on this card or player (phase 047): only on the targets Forge named
+ * for it in the selection (dropTargets). A card Forge named no targets for at all (modal spells, or it could not
+ * tell) takes any card or player, as before; a card with an empty list takes none, only the battlefield.
+ */
+export function acceptsDrop(selection: SelectionState | null, cardId: number, target: EntityRef): boolean {
+  const entry = selection?.dropTargets?.find((d) => d.cardId === cardId);
+  if (entry === undefined) return true;
+  return entry.targets.some((r) => r.kind === target.kind && r.id === target.id);
 }
 
 /** A target dropped on, waiting for Forge to ask for targets. Forgotten after `until` (ms). */

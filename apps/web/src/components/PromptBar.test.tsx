@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { OK_LOCK_MS, PromptBar } from "./PromptBar.tsx";
 import { renderIn } from "../test/render.tsx";
+import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import type { ButtonsState, TipState } from "../game/reducer.ts";
 import { fixtureState } from "../test/fixtures.ts";
 
@@ -217,5 +218,59 @@ describe("PromptBar question about a card that is not on the table", () => {
     const box = screen.getByRole("dialog");
     expect(within(box).getByText("[Explore] Put Opt in your graveyard?")).toBeDefined();
     expect(box.querySelector('.prompt-question__card [data-card-id="130"]')).not.toBeNull();
+  });
+});
+
+describe("PromptBar phase 047", () => {
+  const priorityPrompt = { text: "Priority: you", cardId: null, priority: true, shownCard: null };
+  const passButtons: ButtonsState = { ...buttons, okLabel: "OK", cancelLabel: "End turn", cancelEnabled: true };
+
+  it("shows no buttons while somebody else has priority", () => {
+    renderIn(<PromptBar prompt={priorityPrompt} buttons={passButtons} hasPriority={false} onAction={() => {}} />);
+    expect(screen.queryByRole("button", { name: "OK" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pass until end of turn" })).toBeNull();
+  });
+
+  it("offers to skip a card for this turn and lists the skipped ones", () => {
+    const onSkip = vi.fn();
+    const onUnskip = vi.fn();
+    const card = fixtureState.players[1]!.battlefield[0]!;
+    const other = { ...card, id: 999, name: "Other" };
+    renderIn(
+      <PromptBar
+        prompt={priorityPrompt}
+        buttons={passButtons}
+        hasPriority
+        skipOffers={[card]}
+        skipped={[other]}
+        onSkip={onSkip}
+        onUnskip={onUnskip}
+        onAction={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: `Skip this turn: ${card.name}` }));
+    expect(onSkip).toHaveBeenCalledWith(card.id);
+    fireEvent.click(screen.getByRole("button", { name: "Stop for Other again" }));
+    expect(onUnskip).toHaveBeenCalledWith(999);
+  });
+
+  it("a yes/no question closes once answered and comes back with new buttons", () => {
+    const question: ButtonsState = {
+      ...buttons,
+      okLabel: "Yes",
+      cancelLabel: "No",
+      cancelEnabled: true,
+      question: true,
+    };
+    const prompt = { text: "Pay 2 life?", cardId: null, priority: false, shownCard: null };
+    const { rerender } = renderIn(<PromptBar prompt={prompt} buttons={question} onAction={() => {}} />);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Yes" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    rerender(
+      <LocaleProvider value="en">
+        <PromptBar prompt={prompt} buttons={{ ...question }} onAction={() => {}} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole("dialog")).toBeDefined();
   });
 });

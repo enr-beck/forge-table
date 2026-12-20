@@ -5,20 +5,24 @@ import { useCardImages } from "./CardImages.tsx";
 import { cardImageUrl } from "../game/cardImages.ts";
 import { findCard, logText } from "../game/gameLog.ts";
 
-/** Closer to the bottom than this (px) counts as reading the newest lines: new lines scroll into view. */
+/** Closer to the newest end than this (px) counts as reading the newest lines: new lines scroll into view. */
 const STICK_PX = 24;
 
 /**
- * Forge's game log of the current game (phase 036), newest line at the bottom. Hovering a line about a card
+ * Forge's game log of the current game (phase 036), newest line at the top or, with the setting off, at the bottom
+ * (phase 047). Hovering a line about a card
  * shows that card large, as on the table. Shown and hidden with the "Game log" button in the header.
  */
 export function GameLogPanel({
   entries,
   game,
+  newestFirst = true,
   onClose,
 }: {
   entries: readonly LogEntry[];
   game: GameState;
+  /** Setting "Game log: newest entries at the top". */
+  newestFirst?: boolean;
   onClose: () => void;
 }) {
   const t = useT();
@@ -29,8 +33,11 @@ export function GameLogPanel({
 
   useEffect(() => {
     const el = list.current;
-    if (el && atEnd.current) el.scrollTop = el.scrollHeight;
-  }, [entries]);
+    if (el && atEnd.current) el.scrollTop = newestFirst ? 0 : el.scrollHeight;
+  }, [entries, newestFirst]);
+  // The log only grows (a reset replaces it), so the position in it is a stable key in either order.
+  const ordered = entries.map((entry, i) => ({ entry, i }));
+  if (newestFirst) ordered.reverse();
 
   return (
     <section className="game-log" aria-label={t("log.heading")}>
@@ -48,15 +55,16 @@ export function GameLogPanel({
           ref={list}
           onScroll={(e) => {
             const el = e.currentTarget;
-            atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_PX;
+            atEnd.current = newestFirst
+              ? el.scrollTop < STICK_PX
+              : el.scrollHeight - el.scrollTop - el.clientHeight < STICK_PX;
           }}
         >
-          {entries.map((entry, i) => {
+          {ordered.map(({ entry, i }) => {
             const card = findCard(game, entry.cardId);
             const url = card && images.enabled ? cardImageUrl(card, images.standardArt) : null;
             return (
               <li
-                // The log only grows (a reset replaces it), so the position is a stable key.
                 key={i}
                 className={`game-log__entry game-log__entry--${entry.kind}${card ? " game-log__entry--card" : ""}`}
                 onMouseEnter={card ? (e) => images.preview({ url, card }, e.clientX) : undefined}

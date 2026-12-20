@@ -20,6 +20,7 @@ import type {
   RoomPhase,
   SeatState,
   ServerMessage,
+  DropTargets,
 } from "@forge-table/protocol";
 import { PROTOCOL_VERSION } from "@forge-table/protocol";
 
@@ -73,6 +74,8 @@ export interface SelectionState {
   readonly actionableIds: readonly number[];
   readonly autoTapIds: readonly number[];
   readonly shownCards: readonly CardState[];
+  /** Possible targets of actionable hand cards for drag & drop (phase 047); a card without an entry takes any. */
+  readonly dropTargets?: readonly DropTargets[];
 }
 
 /** An open question from Forge. `submitted` = reply sent, waiting to see whether it was accepted. */
@@ -444,6 +447,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           actionableIds: message.actionableIds,
           autoTapIds: message.autoTapIds,
           shownCards: message.shownCards,
+          dropTargets: message.dropTargets,
         },
       };
     case "request":

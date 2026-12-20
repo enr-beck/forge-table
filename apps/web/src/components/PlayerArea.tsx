@@ -33,6 +33,8 @@ interface PlayerAreaProps {
   readonly handHidden?: boolean;
   /** Setting "Lift playable hand cards": your hand cards Forge marks as usable stick out further. */
   readonly liftPlayable?: boolean;
+  /** Setting "Graveyard before the library" (phase 047), for both players. */
+  readonly graveyardFirst?: boolean;
 }
 
 /** Hand cards with these marks can be dragged: playable ones, also while a tip points at them. */
@@ -53,12 +55,13 @@ export function PlayerArea(props: PlayerAreaProps) {
   const playerMark = marks.player(player.id);
   // Drag & drop (state in GameTable): only cards Forge marks "actionable" can be dragged. Dropped on
   // your battlefield = play it (same selectCard as a click); dropped on a card or player = play it with
-  // that target, if Forge offers it (game/dragPlay.ts). Forge decides what happens.
+  // that target, if Forge offers it (game/dragPlay.ts). Forge decides what happens. Only Forge's possible
+  // targets of the card take it (phase 047); elsewhere on the opponent's side a drop does nothing.
   const dragged = props.drag?.dragged ?? null;
   const drag = props.drag;
   const dragHandlers = drag ? { onStart: drag.start, onEnd: drag.end } : undefined;
   const dropOn = (target: { kind: "card" | "player"; id: number }) =>
-    drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id)
+    drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id) && drag.accepts(target)
       ? () => drag.dropOnTarget(target)
       : undefined;
   // Declaring blockers: your creatures can be dragged onto an attacker.
@@ -144,16 +147,23 @@ export function PlayerArea(props: PlayerAreaProps) {
       <ManaPool pool={player.manaPool} onUseMana={onUseMana} />
     </div>
   );
+  const library = (
+    <div className="zone-counter" title={`${t("player.library")} ${player.librarySize}`}>
+      <div className="zone-pile">
+        <CardBack ownerId={player.id} />
+        <span className="zone-pile__count">{player.librarySize}</span>
+      </div>
+      <span className="zone-counter__label">{t("player.library")}</span>
+    </div>
+  );
+  const graveyard = (
+    <ZoneCounter labelKey="player.graveyard" cards={player.graveyard} onSelectCard={onSelectCard} marks={marks} />
+  );
+  const graveyardFirst = props.graveyardFirst ?? false;
   const zones = (
     <div className="zones">
-      <div className="zone-counter" title={`${t("player.library")} ${player.librarySize}`}>
-        <div className="zone-pile">
-          <CardBack ownerId={player.id} />
-          <span className="zone-pile__count">{player.librarySize}</span>
-        </div>
-        <span className="zone-counter__label">{t("player.library")}</span>
-      </div>
-      <ZoneCounter labelKey="player.graveyard" cards={player.graveyard} onSelectCard={onSelectCard} marks={marks} />
+      {graveyardFirst ? graveyard : library}
+      {graveyardFirst ? library : graveyard}
       <ZoneCounter labelKey="player.exile" cards={player.exile} onSelectCard={onSelectCard} marks={marks} />
       {command.length > 0 && (
         <ZoneCounter labelKey="player.command" cards={command} onSelectCard={onSelectCard} marks={marks} />

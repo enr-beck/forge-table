@@ -80,6 +80,8 @@ public sealed interface ServerMessage {
      * What the current prompt accepts and marks (Forge setSelection). autoTapIds is the part of actionableIds
      * the Auto button would tap (Forge lists those cards twice in actionable). shownCards are the cards of
      * cardIds that are not part of the state, e.g. the top cards of the library during a search.
+     * dropTargets (phase 047): while Forge waits for priority, the possible targets of actionable hand cards
+     * (DropTargetFinder); a hand card without an entry may be dropped on anything.
      */
     record Selection(
             List<Integer> cardIds,
@@ -89,7 +91,8 @@ public sealed interface ServerMessage {
             List<EntityRef> chosen,
             List<Integer> actionableIds,
             List<Integer> autoTapIds,
-            List<CardState> shownCards)
+            List<CardState> shownCards,
+            List<DropTargets> dropTargets)
             implements ServerMessage {}
 
     record Request(int requestId, RequestPayload request) implements ServerMessage {}

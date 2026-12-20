@@ -9,6 +9,7 @@ import { useT } from "../i18n/I18nContext.tsx";
 import { BackgroundPicker } from "./BackgroundPicker.tsx";
 import { CardBackPicker } from "./CardBackPicker.tsx";
 import type { CardBackDesign } from "../game/cardBacks.ts";
+import type { TableOptions } from "../game/tableOptions.ts";
 
 /** A switch with its explanation below. */
 function Switch({
@@ -67,6 +68,8 @@ export function SettingsDialog({
   onLocale,
   cardBack,
   onCardBack,
+  tableOptions,
+  onTableOption,
   onClose,
 }: {
   auto: AutoSettings;
@@ -95,6 +98,9 @@ export function SettingsDialog({
   /** Our card back (phase 045), shown to everybody at the table. */
   cardBack: CardBackDesign;
   onCardBack: (design: CardBackDesign) => void;
+  /** Log order and pile order (phase 047). */
+  tableOptions: TableOptions;
+  onTableOption: (name: keyof TableOptions, on: boolean) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -209,6 +215,15 @@ export function SettingsDialog({
             on={liftPlayable}
             onChange={onLiftPlayable}
           />
+          {(["logNewestFirst", "graveyardFirst"] as const).map((name) => (
+            <Switch
+              key={name}
+              label={t(`settings.${name}`)}
+              hint={t(`settings.${name}Hint`)}
+              on={tableOptions[name]}
+              onChange={(on) => onTableOption(name, on)}
+            />
+          ))}
           <label className="lang">
             <span className="lang__label">{t("settings.stackSide")}</span>
             <select value={stackSide} onChange={(e) => onStackSide(e.target.value === "right" ? "right" : "left")}>

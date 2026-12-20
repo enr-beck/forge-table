@@ -22,6 +22,7 @@ import forgetable.gateway.forge.JsonGuiRemote;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.ClientAction;
 import forgetable.gateway.protocol.ReplyValue;
+import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
 import java.time.Duration;
@@ -58,6 +59,8 @@ final class Seat {
     boolean ready;
     /** The card back the player chose (phase 045), shown to everyone; null = none chosen (the AI never chooses). */
     String cardBack;
+    /** The table background the player chose (phase 047), shown to everyone; null = none chosen. */
+    SeatBackground background;
     /** SHA-256 of the session token, hex; null for the AI and for a free seat. */
     String tokenHash;
     /** Pending "concede if not back in time" timer while disconnected during a game. */
@@ -103,7 +106,7 @@ final class Seat {
 
     SeatState view() {
         boolean connected = !isHuman() || connection != null;
-        return new SeatState(index, kind, name, ready, connected, deck != null, cardBack);
+        return new SeatState(index, kind, name, ready, connected, deck != null, cardBack, background);
     }
 
     // ------------------------------------------------------------------ Forge wiring

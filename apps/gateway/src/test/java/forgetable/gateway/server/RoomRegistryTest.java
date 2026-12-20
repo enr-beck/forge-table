@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import forgetable.gateway.Config;
 import forgetable.gateway.forge.ForgeBootstrap;
+import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.ServerMessage;
 import java.nio.file.Path;
 import java.util.List;
@@ -21,7 +22,7 @@ import org.junit.jupiter.api.function.Executable;
 /** Rooms in the lobby, without a running game: codes, tokens, seats, limits, decks, cleanup. */
 class RoomRegistryTest {
 
-    private static final String DECK = "20 Mountain\n4 Lightning Bolt";
+    private static final String DECK = "56 Mountain\n4 Lightning Bolt";
 
     private RoomRegistry registry;
 
@@ -132,7 +133,7 @@ class RoomRegistryTest {
 
         ServerMessage.DeckResult good = room.setDeck(m.seat(), DECK);
         assertTrue(good.ok());
-        assertEquals(24, good.cardCount());
+        assertEquals(60, good.cardCount());
         assertFalse(room.setReady(m.seat(), true), "must not start while seat 1 is free");
         assertEquals(Room.Phase.LOBBY, room.phase());
         assertTrue(room.view().seats().get(0).ready());
@@ -154,6 +155,35 @@ class RoomRegistryTest {
         assertCode("bad_card_back", () -> room.setCardBack(m.seat(), null));
         assertCode("bad_card_back", () -> room.setCardBack(m.seat(), "x".repeat(33)));
         assertEquals("star-chart", room.view().seats().get(0).cardBack());
+    }
+
+    @Test
+    void backgroundIsShownToTheRoomAndOnlyItsShapeIsChecked() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "ai", null, null, null);
+        Room room = m.room();
+        assertNull(room.view().seats().get(0).background());
+        room.setBackground(m.seat(), "woodblock", "large");
+        assertEquals(
+                new SeatBackground("woodblock", "large"),
+                room.view().seats().get(0).background());
+        assertNull(room.view().seats().get(1).background(), "the AI chooses none");
+        assertCode("bad_background", () -> room.setBackground(m.seat(), "Wood Block", "large"));
+        assertCode("bad_background", () -> room.setBackground(m.seat(), "woodblock", null));
+        assertEquals(
+                new SeatBackground("woodblock", "large"),
+                room.view().seats().get(0).background());
+    }
+
+    @Test
+    void constructedRoomNeedsSixtyCards() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "human", null, null, null);
+        Room room = m.room();
+        ServerMessage.DeckResult small = room.setDeck(m.seat(), "17 Mountain\n23 Raging Goblin");
+        assertFalse(small.ok());
+        assertTrue(small.text().contains("at least 60"), small.text());
+        assertTrue(room.setDeck(m.seat(), "30 Mountain\n30 Raging Goblin").ok(), "copies are not limited");
     }
 
     @Test
