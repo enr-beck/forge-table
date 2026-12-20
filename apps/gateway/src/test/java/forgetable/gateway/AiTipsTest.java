@@ -125,7 +125,7 @@ class AiTipsTest {
     void aTipDoesNotDependOnHiddenCards() throws Exception {
         Random random = new Random(TestSeed.VALUE);
         int[] otherHand = new int[1];
-        playWithTips("golgari-midrange.txt", new Random(TestSeed.VALUE), 18, (bot, human) -> {
+        playWithTips("golgari-demon-midrange.txt", new Random(TestSeed.VALUE), 18, (bot, human) -> {
             Player me = human.getPlayer();
             Player opponent = me.getSingleOpponent();
             long seed = random.nextLong();

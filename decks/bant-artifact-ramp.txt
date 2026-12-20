@@ -1,4 +1,4 @@
-# Bant Ramp - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Bant Artifact Ramp - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
 # Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/bant-1442493
 3 The Mind Stone
 3 Extinguisher Battleship

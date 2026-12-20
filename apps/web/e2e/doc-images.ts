@@ -244,7 +244,7 @@ test("text-cards", async ({ browser }) => {
     aigraveyard: "Samut, Hazoret's Champion",
     ailibrary: many(43, "Forest", "Mountain"),
   });
-  const { alex, sam } = await duel(browser, deck("dimir-midrange"), deck("gruul-stompy"), {
+  const { alex, sam } = await duel(browser, deck("dimir-graveyard-midrange"), deck("gruul-stompy"), {
     backgrounds: "stars",
     cardImages: "off",
     gameLog: "on",
@@ -317,7 +317,7 @@ test("table-overview and stops", async ({ browser }) => {
   const { alex, sam } = await duel(
     browser,
     deck("azorius-control"),
-    deck("golgari-midrange"),
+    deck("golgari-demon-midrange"),
     {
       phaseStops: JSON.stringify({
         ownTurn: ["MAIN1", "MAIN2"],
@@ -413,7 +413,7 @@ test("backgrounds", async ({ browser }) => {
     aibattlefield: "Plains;Forest;Reliquary Tower;Llanowar Elves;Serra Angel",
     ailibrary: many(50, "Plains", "Forest"),
   });
-  const { alex, sam } = await duel(browser, deck("izzet-control"), deck("selesnya-counters"));
+  const { alex, sam } = await duel(browser, deck("izzet-spells-control"), deck("selesnya-counters"));
   await nextTurn(sam, alex, 5);
   const shots: string[] = [];
   for (const [style, motif] of [
@@ -475,7 +475,7 @@ test("stack-and-preview", async ({ browser }) => {
     aibattlefield:
       "Plains;Plains;Plains;Plains;Plains;Hinterland Sanctifier;Hinterland Sanctifier;Ajani's Pridemate;Authority of the Consuls;Arcane Encyclopedia",
   });
-  const { alex, sam } = await duel(browser, deck("izzet-control"), deck("orzhov-lifegain"), {
+  const { alex, sam } = await duel(browser, deck("izzet-spells-control"), deck("orzhov-lifegain"), {
     backgrounds: "woodblock",
   });
   await nextTurn(alex, sam, 8);
