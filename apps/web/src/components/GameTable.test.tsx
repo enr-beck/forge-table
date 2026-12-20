@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
-import { blockState, fixture, fixtureState, serverMessages } from "../test/fixtures.ts";
+import { blockState, fixture, fixtureState, fourPlayerState, serverMessages } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import type { SelectionState } from "../game/reducer.ts";
@@ -728,5 +728,24 @@ describe("GameTable dims your hand cards Forge does not offer", () => {
     cleanup();
     view = render(null);
     expect(dimmed(view.container, 101)).toBe(false);
+  });
+});
+
+describe("players who are out (phase 048)", () => {
+  const withOut = (ids: number[]) => ({
+    ...fourPlayerState,
+    players: fourPlayerState.players.map((p) => (ids.includes(p.id) ? { ...p, out: true } : p)),
+  });
+
+  it("marks an opponent who lost and dims their half", () => {
+    const view = renderIn(<GameTable game={withOut([3])} prompt={null} buttons={null} onAction={() => {}} />);
+    const areas = view.container.querySelectorAll(".player-area--out");
+    expect(areas).toHaveLength(1);
+    expect(within(areas[0] as HTMLElement).getByText("Out of the game")).toBeTruthy();
+  });
+
+  it("tells you that you are out while the others play on", () => {
+    renderIn(<GameTable game={withOut([fourPlayerState.youId!])} prompt={null} buttons={null} onAction={() => {}} />);
+    expect(screen.getByText(/You are out of the game/)).toBeTruthy();
   });
 });

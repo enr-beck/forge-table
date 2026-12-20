@@ -132,6 +132,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         {player.life}
       </span>
       <span className="avatar__name">{player.name}</span>
+      {player.out && <span className="avatar__out">{t("player.out")}</span>}
       <LifeChanges life={player.life} />
     </button>
   );
@@ -239,7 +240,7 @@ export function PlayerArea(props: PlayerAreaProps) {
   // Mirrored with CSS (column-reverse): your creatures are the upper row, the opponent's the lower one.
   return (
     <section
-      className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"} ${props.compact ? "player-area--compact" : ""}`}
+      className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"} ${props.compact ? "player-area--compact" : ""} ${player.out ? "player-area--out" : ""}`}
       aria-label={player.name}
     >
       <Battlefield

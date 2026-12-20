@@ -125,11 +125,28 @@ class MultiplayerCommanderGameTest {
             assertEquals(ids, active, "every player had a turn");
 
             // The host concedes: the game goes on for the other three, no game over.
-            int turnAtConcede = guest.lastState().path("state").path("turn").asInt();
+            int turnAtConcede = guest.lastState().path("turn").asInt();
             host.send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
             guest.await("state", m -> m.path("state").path("turn").asInt() > turnAtConcede + 1, GameHarness.timeout());
-            assertFalse(guest.lastState().path("state").path("gameOver").asBoolean(), "the game goes on");
+            assertFalse(guest.lastState().path("gameOver").asBoolean(), "the game goes on");
             assertTrue(guest.ofType("gameOver").isEmpty(), guest.tail());
+            int hostId = start.path("players").path(0).path("id").asInt();
+            assertTrue(outOf(guest.lastState(), hostId), "the others see the host as out");
+
+            // The host keeps watching (phase 048): states keep coming, with the host marked as out.
+            JsonNode watched = host.await(
+                            "state",
+                            m -> m.path("state").path("turn").asInt() > turnAtConcede + 1,
+                            GameHarness.timeout())
+                    .path("state");
+            assertTrue(outOf(watched, watched.path("youId").asInt()), watched.toString());
+            assertTrue(host.ofType("gameOver").isEmpty(), host.tail());
+
+            // Leaving does not change the game for the others.
+            host.msg("type", "leaveRoom");
+            int turnAtLeave = guest.lastState().path("turn").asInt();
+            guest.await("state", m -> m.path("state").path("turn").asInt() > turnAtLeave + 1, GameHarness.timeout());
+            assertFalse(guest.lastState().path("gameOver").asBoolean(), "the game goes on");
 
             guest.send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
             host.close();
@@ -137,6 +154,15 @@ class MultiplayerCommanderGameTest {
         } finally {
             server.stop();
         }
+    }
+
+    private static boolean outOf(JsonNode state, int playerId) {
+        for (JsonNode p : state.path("players")) {
+            if (p.path("id").asInt() == playerId) {
+                return p.path("out").asBoolean();
+            }
+        }
+        throw new AssertionError("no player " + playerId + " in " + state);
     }
 
     private static boolean allHaveLibraries(JsonNode players) {

@@ -285,6 +285,8 @@ function Shell({
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  // Lost while the others play on (phase 048): watch, or leave without changing the game.
+  const youOut = state.game ? (seats(state.game).me?.out ?? false) : false;
   const activeId = state.game?.activePlayerId ?? null;
   const activeName = state.game?.players.find((p) => p.id === activeId)?.name ?? null;
   const phase = state.game?.phase ?? null;
@@ -422,13 +424,18 @@ function Shell({
             {t("log.toggle")}
           </button>
         )}
-        {state.game && !state.gameOver && (
+        {state.game && !state.gameOver && !youOut && (
           <button
             type="button"
             className="button button--danger app-header__button"
             onClick={() => setConfirmConcede(true)}
           >
             {t("actions.concede")}
+          </button>
+        )}
+        {state.game && !state.gameOver && youOut && (
+          <button type="button" className="button app-header__button" onClick={backToStart}>
+            {t("actions.leaveTable")}
           </button>
         )}
         <button type="button" className="button app-header__button" onClick={() => setSettingsOpen(true)}>

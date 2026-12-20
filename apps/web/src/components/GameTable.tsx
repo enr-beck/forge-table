@@ -97,6 +97,7 @@ export function GameTable({
   onCloseLog?: () => void;
   onAction: (action: ClientAction) => void;
 }) {
+  const t = useT();
   const [tableElement, setTableElement] = useState<HTMLDivElement | null>(null);
   const marks = useMemo(() => withTip(selectionMarks(selection), tip?.cardId ?? null), [selection, tip]);
   const roles = useMemo(() => combatRoles(game.combat), [game.combat]);
@@ -349,7 +350,12 @@ export function GameTable({
       {logOpen && (
         <GameLogPanel entries={gameLog} game={game} newestFirst={tableOptions.logNewestFirst} onClose={onCloseLog} />
       )}
-      {notice && !mulligan && <TurnNotice kind={notice.kind} detail={notice.detail} />}
+      {notice && !mulligan && !me?.out && <TurnNotice kind={notice.kind} detail={notice.detail} />}
+      {me?.out && !game.gameOver && (
+        <p className="out-notice" role="status">
+          {t("table.youAreOut")}
+        </p>
+      )}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
       {ghost && <DragGhost key={ghost.id} card={ghost} grab={grab} />}
     </div>

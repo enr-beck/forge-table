@@ -1300,6 +1300,30 @@
   --scene-light: var(--color-scene-c-light);
 }
 
+/* A player who lost while the others play on (phase 048): dimmed, marked at the name. */
+.player-area--out {
+  opacity: 0.55;
+}
+.avatar__out {
+  font-size: 0.75rem;
+  color: var(--color-danger);
+  white-space: nowrap;
+}
+/* You lost and the game goes on (phase 048): a lasting note at the bottom of the table. */
+.out-notice {
+  position: absolute;
+  z-index: 6;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5rem 1.2rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-danger);
+  border-radius: 0.6rem;
+  pointer-events: none;
+}
+
 /* Short notices in the middle of the table (phase 047). */
 .turn-notice {
   position: absolute;
