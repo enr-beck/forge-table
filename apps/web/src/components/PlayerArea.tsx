@@ -124,7 +124,7 @@ export function PlayerArea(props: PlayerAreaProps) {
       data-ref={`player:${player.id}`}
       data-mark={playerMark ?? undefined}
       aria-label={t("player.select", { name: player.name })}
-      title={player.hasPriority ? t("player.priority") : undefined}
+      title={player.hasPriority ? `${player.name}: ${t("player.priority")}` : player.name}
       onClick={() => onSelectPlayer(player.id)}
       {...avatarDrop.props}
     >

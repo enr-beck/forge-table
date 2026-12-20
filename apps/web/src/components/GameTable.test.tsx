@@ -101,7 +101,7 @@ describe("GameTable from the state fixture", () => {
     expect(badge("You").classList.contains("avatar--priority")).toBe(false);
     expect(badge("AI").classList.contains("avatar--active")).toBe(false);
     expect(badge("AI").classList.contains("avatar--priority")).toBe(true);
-    expect(badge("AI").title).toBe("Has priority");
+    expect(badge("AI").title).toBe("AI: Has priority");
   });
 
   it("the stack is shown only while something is on it", () => {

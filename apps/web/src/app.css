@@ -435,10 +435,20 @@
   gap: 0.15rem;
 }
 .player-area--compact .zone-counter {
-  width: 3.2rem;
+  width: 2.4rem;
 }
+/* The zone names give way to the player name; each counter keeps its name for screen readers and when pointed at */
 .player-area--compact .zone-counter__label {
-  font-size: 0.65rem;
+  display: none;
+}
+.player-area--compact .avatar {
+  gap: 0.35rem;
+  padding-right: 0.6rem;
+}
+.player-area--compact .avatar__life {
+  min-width: 2.7rem;
+  height: 2.7rem;
+  font-size: 1.5rem;
 }
 /* In the header */
 .turn-info {
