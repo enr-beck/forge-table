@@ -13,6 +13,7 @@ import { usePrecons } from "./usePrecons.ts";
 import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
 import { SampleDeckBrowser } from "./SampleDeckBrowser.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
+import { DeckNotes } from "./DeckNotes.tsx";
 import { DeckCardsDialog } from "./DeckCardsDialog.tsx";
 import { useDeckViewer } from "./useDeckViewer.ts";
 
@@ -248,6 +249,7 @@ export function DeckManager({
                       <WhyNotLegal facts={facts} target={d.format} />
                     </>
                   )}
+                  <DeckNotes deck={d} />
                 </div>
                 <div className="decks__item-actions">
                   <button type="button" className="button button--small" onClick={() => setEditing(d.id)}>
@@ -263,7 +265,12 @@ export function DeckManager({
                   <button
                     type="button"
                     className="button button--small"
-                    onClick={() => create(newDeck(t("decks.copyName", { name: d.name }), d.text, d.format))}
+                    onClick={() =>
+                      create({
+                        ...newDeck(t("decks.copyName", { name: d.name }), d.text, d.format),
+                        ...(d.notes !== undefined && { notes: d.notes }),
+                      })
+                    }
                   >
                     {t("decks.duplicate")}
                   </button>

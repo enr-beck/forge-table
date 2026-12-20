@@ -3,7 +3,7 @@
 Browser client for the Forge engine so a group of friends can play each other online. Private groups only, not a public service.
 The project owner knows TypeScript/React well and Java hardly at all (last used at university). That shapes how Java code is written and explained.
 
-**Language:** everything in the project is English – code, comments, docs, planning, skills, commit messages. The only exception is the German UI translation `apps/web/src/i18n/de.json`. Chat with the owner may be in German.
+**Language:** everything in the project is English – code, comments, docs, planning, skills, commit messages. The only exceptions are the German UI translations `apps/web/src/i18n/de.json` and `apps/web/src/i18n/preconGuides/de.json`. Chat with the owner may be in German.
 
 **At the start of every session:** read `planning/learnings.md` (index; its topic files only when needed), then the current phase file in `planning/` (see the index in `planning/plan.md`).
 
@@ -43,7 +43,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 ## 4. Code
 - TypeScript `strict`; no `any` without a comment giving the reason. ESLint and Prettier must pass, Spotless for Java (CI checks all three); switch a rule off only in `eslint.config.mjs`, with the reason.
 - Colours only via CSS variables in `apps/web/src/theme.css` (`:root`).
-- Visible UI texts only via language files `apps/web/src/i18n/de.json` and `en.json`. Card texts come from Forge.
+- Visible UI texts only via language files `apps/web/src/i18n/de.json` and `en.json` (guides for Forge's Commander decks: `i18n/preconGuides/`, loaded on demand). Card texts come from Forge.
 
 ## 5. Java for beginners
 - Keep Java code small and plain: no Spring magic, no dependency-injection frameworks, little abstraction – one more class rather than a clever hierarchy.

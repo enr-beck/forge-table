@@ -119,6 +119,7 @@ Each deck shows the formats Forge finds it legal in, with the same checks as the
 The editor saves every change at once:
 
 - **Name** and **Format**: Forge checks the deck for the format while you edit and shows the result above the cards: *Legal in Modern*, or Forge's reasons (too few cards, more than four copies, banned or not in the format's sets) and card names Forge does not know. Without a format Forge only checks the card names.
+- **Notes:** your own text about the deck, e.g. how to play it. It is saved with the deck and shows under *Notes* in the deck list and on the start page when the deck is chosen. **Copy as text** copies only the cards.
 - **Card search:** type at least two letters of a name, type (`goblin`, `equipment`) or rules text (`draw a card`), in English. The colour buttons limit the results to cards of those colours (C = colourless); **Only cards legal in the format** hides the rest. Click a card or **+ Deck** to add it to the main deck, **+ SB** for the sideboard. Hovering a card shows the large preview.
 - **List:** counts per card with **−**, **+** and **→SB** / **→MD** to move one copy between main deck and sideboard; **→C** puts a card into the Commander section (a deck with a card there is a deck with a commander) and, once there is a commander, **→S** puts a card into the *Signature spell* section (Oathbreaker). **Text:** the deck as a text list to edit directly (comments are kept until you change the list with the buttons).
 

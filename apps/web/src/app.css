@@ -2764,6 +2764,12 @@ button.mana-symbol {
 }
 
 /* Phase 038: why a deck is not legal elsewhere, facts of a typed deck */
+.deck-notes {
+  margin: 0.2rem 0;
+  max-width: 60ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .deck-guide {
   font-size: 0.9rem;
   max-width: 60ch;
