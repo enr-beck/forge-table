@@ -12,6 +12,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.Resume.class, name = "resume"),
     @JsonSubTypes.Type(value = ClientMessage.SetDeck.class, name = "setDeck"),
     @JsonSubTypes.Type(value = ClientMessage.SetReady.class, name = "setReady"),
+    @JsonSubTypes.Type(value = ClientMessage.SetCardBack.class, name = "setCardBack"),
     @JsonSubTypes.Type(value = ClientMessage.LeaveRoom.class, name = "leaveRoom"),
     @JsonSubTypes.Type(value = ClientMessage.Action.class, name = "action"),
     @JsonSubTypes.Type(value = ClientMessage.Reply.class, name = "reply"),
@@ -58,6 +59,12 @@ public sealed interface ClientMessage {
     record SetDeck(String deck) implements ClientMessage {}
 
     record SetReady(boolean ready) implements ClientMessage {}
+
+    /**
+     * The design of this player's card backs (phase 045), shown to everyone at the table like sleeves. The gateway
+     * checks only the shape of the id (Room.CARD_BACK); which designs exist is up to the client.
+     */
+    record SetCardBack(String cardBack) implements ClientMessage {}
 
     record LeaveRoom() implements ClientMessage {}
 

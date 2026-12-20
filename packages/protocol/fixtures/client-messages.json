@@ -65,6 +65,10 @@
     "ready": true
   },
   {
+    "type": "setCardBack",
+    "cardBack": "star-chart"
+  },
+  {
     "type": "leaveRoom"
   },
   {

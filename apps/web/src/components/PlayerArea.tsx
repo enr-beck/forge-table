@@ -144,7 +144,7 @@ export function PlayerArea(props: PlayerAreaProps) {
     <div className="zones">
       <div className="zone-counter" title={`${t("player.library")} ${player.librarySize}`}>
         <div className="zone-pile">
-          <CardBack />
+          <CardBack ownerId={player.id} />
           <span className="zone-pile__count">{player.librarySize}</span>
         </div>
         <span className="zone-counter__label">{t("player.library")}</span>
@@ -192,7 +192,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         {avatar}
         {stats}
       </div>
-      <OpponentHand cards={player.hand} size={player.handSize}>
+      <OpponentHand cards={player.hand} size={player.handSize} ownerId={player.id}>
         {(card) => (
           <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />
         )}
@@ -275,7 +275,7 @@ function PileTop({ card }: { card: CardState | undefined }) {
   const images = useCardImages();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (!card) return null;
-  if (card.hidden || card.faceDown) return <CardBack />;
+  if (card.hidden || card.faceDown) return <CardBack ownerId={card.ownerId} />;
   const url = images.enabled ? cardImageUrl(card, images.standardArt) : null;
   if (url === null || url === failedUrl) return <span className="zone-pile__name">{card.name}</span>;
   return <img className="zone-pile__image" src={url} alt="" onError={() => setFailedUrl(url)} />;

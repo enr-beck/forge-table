@@ -64,10 +64,13 @@ export function Hand({
 export function OpponentHand({
   cards,
   size,
+  ownerId,
   children,
 }: {
   cards: readonly CardState[];
   size: number;
+  /** Whose hand: its card backs show this player's design (phase 045). */
+  ownerId: number;
   children: (card: CardState) => ReactNode;
 }) {
   const t = useT();
@@ -76,7 +79,7 @@ export function OpponentHand({
       {cards.map(children)}
       {Array.from({ length: Math.max(0, size - cards.length) }, (_, i) => (
         <div key={`back-${i}`} className="card card--back" aria-hidden="true">
-          <CardBack />
+          <CardBack ownerId={ownerId} />
         </div>
       ))}
     </div>

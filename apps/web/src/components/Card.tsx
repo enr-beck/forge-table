@@ -7,6 +7,8 @@ import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { ManaCost } from "./ManaCost.tsx";
 import type { CardMark, CombatRole } from "../game/marks.ts";
 import { useDropZone } from "./useDropZone.ts";
+import { useCardBackOf } from "./CardBacks.tsx";
+import type { CardBackDesign } from "../game/cardBacks.ts";
 import { grabPoint, type Grab } from "../game/dragPlay.ts";
 
 /** A transparent pixel instead of the browser's drag image. Created early: it must be loaded when a drag starts. */
@@ -115,7 +117,7 @@ export function Card({
   const content = (
     <>
       {showBack ? (
-        <CardBack />
+        <CardBack ownerId={card.ownerId} />
       ) : (
         <>
           {!imageReady && <TextCardFace card={card} />}
@@ -212,8 +214,13 @@ export function Card({
   );
 }
 
-export function CardBack() {
-  return <div className="card__back" aria-hidden="true" />;
+/**
+ * Our own card back, in the design the card's owner chose (phase 045). `design` draws one regardless of the table,
+ * for the pictures in the settings.
+ */
+export function CardBack({ ownerId, design }: { ownerId?: number | null; design?: CardBackDesign }) {
+  const backOf = useCardBackOf();
+  return <div className={`card__back card__back--${design ?? backOf(ownerId)}`} aria-hidden="true" />;
 }
 
 export function TextCardFace({ card }: { card: CardState }) {

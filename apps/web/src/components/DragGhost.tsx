@@ -36,7 +36,7 @@ export function DragGhost({ card, grab }: { card: CardState; grab: Grab }) {
       }}
     >
       <div className={`card ${showBack ? "card--back" : ""} ${loaded ? "card--image" : ""}`}>
-        {showBack ? <CardBack /> : !loaded && <TextCardFace card={card} />}
+        {showBack ? <CardBack ownerId={card.ownerId} /> : !loaded && <TextCardFace card={card} />}
         {url !== null && (
           <img
             className={`card__image ${loaded ? "card__image--ready" : ""}`}

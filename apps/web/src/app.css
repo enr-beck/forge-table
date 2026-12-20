@@ -1429,11 +1429,16 @@ button.mana-symbol {
 .card--back {
   background: var(--color-card-back);
 }
-/* Our own neutral card back (hidden and face-down cards): diagonal stripes with a ring in the middle. */
+/*
+ * Our own card backs (hidden and face-down cards), in the design the owner chose (phase 045). The frame comes from
+ * the card for "classic" and from a box-shadow for the others. Classic: diagonal stripes with a ring in the middle.
+ */
 .card__back {
   position: absolute;
   inset: 0.35rem;
   border-radius: 0.3rem;
+}
+.card__back--classic {
   background:
     radial-gradient(
       ellipse 34% 26% at 50% 50%,
@@ -1449,6 +1454,72 @@ button.mana-symbol {
       var(--color-card-back-pattern) 6px,
       var(--color-card-back-pattern) 12px
     );
+}
+/* Woodblock: grain of dark wood with a cut diamond lattice. */
+.card__back--woodblock {
+  box-shadow: 0 0 0 0.35rem var(--color-back-wood-frame);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 9px, var(--color-back-wood-cut) 9px 10px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, var(--color-back-wood-cut) 9px 10px),
+    repeating-linear-gradient(
+      0deg,
+      var(--color-back-wood) 0 3px,
+      var(--color-back-wood-grain) 3px 4px,
+      var(--color-back-wood) 4px 9px,
+      var(--color-back-wood-grain) 9px 11px
+    );
+}
+/* Star chart: night sky with small stars and a ring of a constellation in the middle. */
+.card__back--stars {
+  box-shadow: 0 0 0 0.35rem var(--color-back-stars-frame);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 27%, var(--color-back-stars-ring) 28%, transparent 29.5%),
+    radial-gradient(circle at 50% 38%, var(--color-back-stars-dot) 2%, transparent 3%),
+    radial-gradient(circle at 36% 58%, var(--color-back-stars-dot) 2%, transparent 3%),
+    radial-gradient(circle at 64% 58%, var(--color-back-stars-dot) 2%, transparent 3%),
+    radial-gradient(circle at 20% 15%, var(--color-back-stars-dot) 1px, transparent 1.5px) 0 0 / 23px 19px,
+    radial-gradient(circle at 70% 60%, var(--color-back-stars-dot) 0.8px, transparent 1.3px) 0 0 / 17px 29px,
+    radial-gradient(ellipse at 50% 50%, var(--color-back-stars-glow), var(--color-back-stars) 70%);
+}
+/* Manuscript: parchment with a double red rule and a golden flourish in the middle. */
+.card__back--manuscript {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 0 0.35rem var(--color-back-parchment-frame),
+    inset 0 0 0 3px var(--color-back-parchment),
+    inset 0 0 0 4px var(--color-back-parchment-line),
+    inset 0 0 0 6px var(--color-back-parchment),
+    inset 0 0 0 7px var(--color-back-parchment-line);
+  background: radial-gradient(ellipse at 50% 50%, var(--color-back-parchment) 40%, var(--color-back-parchment-shade));
+  color: var(--color-back-parchment-gold);
+  container-type: inline-size;
+}
+.card__back--manuscript::after {
+  content: "\2766";
+  font-size: 55cqi;
+  line-height: 1;
+}
+/* Five colours: five circles in the colours of mana around a ring (our own shapes, not the mana symbols). */
+.card__back--five-colors {
+  box-shadow: 0 0 0 0.35rem var(--color-back-five-frame);
+  background:
+    radial-gradient(circle at 50% 28%, var(--color-mana-w) 9%, transparent 10%),
+    radial-gradient(circle at 71% 43%, var(--color-mana-u) 9%, transparent 10%),
+    radial-gradient(circle at 63% 68%, var(--color-mana-b) 9%, transparent 10%),
+    radial-gradient(circle at 37% 68%, var(--color-mana-r) 9%, transparent 10%),
+    radial-gradient(circle at 29% 43%, var(--color-mana-g) 9%, transparent 10%),
+    radial-gradient(circle at 50% 51%, transparent 21%, var(--color-back-five-ring) 22%, transparent 23.5%),
+    var(--color-back-five);
+}
+/* Plain: one colour with a thin rule, like a matte sleeve. */
+.card__back--plain {
+  box-shadow:
+    0 0 0 0.35rem var(--color-back-plain-frame),
+    inset 0 0 0 4px var(--color-back-plain),
+    inset 0 0 0 5px var(--color-back-plain-line);
+  background: var(--color-back-plain);
 }
 .card__face {
   display: flex;
@@ -2887,4 +2958,45 @@ button.mana-symbol {
 }
 .precons__row .favourite-star {
   margin-top: 0.15rem;
+}
+
+/* Setting "Card back" (phase 045): one small card per design. */
+.card-back-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.7rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.card-back-picker__item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.card-back-picker__item input {
+  position: absolute;
+  opacity: 0;
+}
+.card-back-picker__card {
+  width: 4.5rem;
+  height: 6.3rem;
+  outline: 2px solid var(--color-border);
+  outline-offset: 2px;
+}
+.card-back-picker__item:hover .card-back-picker__card {
+  outline-color: var(--color-text-muted);
+}
+.card-back-picker__item input:checked ~ .card-back-picker__card {
+  outline-color: var(--color-accent);
+}
+.card-back-picker__item input:focus-visible ~ .card-back-picker__card {
+  outline: 3px solid var(--color-accent);
+}
+.card-back-picker + .settings__hint {
+  margin-top: 0.5rem;
 }
