@@ -81,7 +81,7 @@ final class FuzzBot {
 
     /** A prompt or buttons message arrived since the bot's last action. */
     private boolean displayDue;
-    /** The bot clicked and has not received anything since. */
+    /** The bot clicked and has not received anything new since (the same state sent again is nothing new). */
     private boolean clickPending;
     /**
      * The bot clicked on a prompt and no prompt message came since. A question Forge asks inside that click (e.g.
@@ -154,7 +154,11 @@ final class FuzzBot {
                 continue;
             }
             lastMessageNanos = System.nanoTime();
-            clickPending = false;
+            // Forge ignores a click on a land that is already tapped, and the gateway then only repeats the state:
+            // that is no answer, the old prompt is still open.
+            if (!type.equals("state") || !m.path("state").equals(state)) {
+                clickPending = false;
+            }
             switch (type) {
                 case "state" -> state = m.path("state");
                 case "buttons" -> {
@@ -397,10 +401,12 @@ final class FuzzBot {
         String text;
         if (suggestions.size() > 0) {
             text = suggestions.get(random.nextInt(suggestions.size())).asText();
+        } else if (request.path("numeric").asBoolean()
+                && request.path("initial").asText("").isBlank()) {
+            // "Choose X" has the initial text "": sent back, Forge asks the same again, forever
+            text = Integer.toString(random.nextInt(4));
         } else if (!request.path("initial").isNull() && !request.path("initial").isMissingNode()) {
             text = request.path("initial").asText();
-        } else if (request.path("numeric").asBoolean()) {
-            text = Integer.toString(random.nextInt(4));
         } else {
             text = null;
         }

@@ -29,6 +29,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Explicit "reply accepted" message** (phase 004): the reply lifecycle relies on `invalid_reply` arriving before the next request. Only if dialogs flicker.
 - [ ] **Stop `HostedMatch` on room removal** (phase 005): only needed if rooms are ever removed while a game is running.
 - [ ] **State the minimum per target in `Distribute`** (phase 037): for Forge's `assignGenericAmount` with "at least one each" the gateway refuses amounts below 1 (`least` in `RequestMapper.distribute`), but the request does not say so; the client can only learn it from `invalid_reply`. Additive field `least`, protocol change.
+- [ ] **A land just tapped for mana stays marked as clickable** (phase 037, nightly fuzz run 2026-12-20): while paying, the `selection` after a click on a land can still list that land in `actionableIds` and `autoTapIds`, although the `state` before it says tapped (Stormcarved Coast, Breeding Pool). Clicking it again does nothing. The gateway passes on Forge's list (`PlayerControllerHuman.getActionableCards`, filled on the GUI thread while the game thread taps); whether it is only that timing is not checked.
 
 **C. Hosting & operations**
 - [ ] **Fixed address / own domain** (plan, phase 006 out of scope): named Cloudflare tunnel instead of a new `trycloudflare.com` address on every start.

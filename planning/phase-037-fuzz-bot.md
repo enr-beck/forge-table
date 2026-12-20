@@ -91,10 +91,17 @@ bots against each other; draft/sealed and best-of-three.
   (ignored by the gateway, but it used up a random number of the bot). A `selection` alone no longer counts as a
   display. `FuzzRepeatTest` then passed 3 of 3 times on 2 CPUs (`taskset -c 0,1`).
 
+- 2026-12-20: First nightly run with games (run 50601496229, second attempt, run seed 887203668): 100 games in 62 min,
+  6 failed, all gaps of the bot. (1) 3 timeouts: for "Choose X" → *Other…* the bot sent the empty initial text back,
+  and Forge asked again, forever; it now sends a number. (2) 3 stalls: the bot clicked a land that was already
+  tapped; Forge ignores that, the gateway repeats the same state, and the bot took it for an answer. The same state
+  sent again no longer counts. All 6 games now end with gameOver on the owner's machine (same seeds); with the old bot
+  two of them, tried as a check, failed there in the same turn as on GitHub. `FuzzRepeatTest` green.
+
 ## Open items
 - Two random bots now: `RandomBot`/`BotRunMain` (phase 032, by hand) and `FuzzBot`/`FuzzTest` (CI, nightly). To
   decide with the owner: fold `MessageChecks` into the fuzz test and retire the bot run, or keep both.
 - Repeat commands from the nightly job may play differently on another JDK (owner's machine and CI use 17).
 - `Distribute` for `assignGenericAmount` does not say that Forge may want at least 1 per target (`least` in
   `RequestMapper.distribute`); the bot gives at least 1 each when it can. Backlog B.
-- Nightly job: first runs after the merge; then look at the time per game on GitHub and adjust the count.
+- Nightly job: 100 games took 62 min on GitHub (2026-12-20, incl. 3 timeouts of 4 min each); adjust the count if wanted.
