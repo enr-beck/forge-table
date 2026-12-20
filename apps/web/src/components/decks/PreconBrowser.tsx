@@ -5,12 +5,14 @@ import { useT } from "../../i18n/I18nContext.tsx";
 import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { ManaCost } from "../ManaCost.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
+import { PreconGuide } from "./PreconGuide.tsx";
 import { LegalFormats } from "./DeckFacts.tsx";
 
 /**
  * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
  * Forge finds the deck legal in and by colours (phase 035), pick one. Each row shows name, set and year, colours and formats; the picked row
- * also Forge's description and the action button. Everything shown comes from the gateway's list.
+ * also Forge's description, our guide for a Commander deck (phase 043) and the action button. Everything else shown
+ * comes from the gateway's list.
  */
 export function PreconBrowser({
   precons,
@@ -151,6 +153,7 @@ function PreconRow({
       {picked && (
         <div className="precons__details">
           {precon.description !== null && <p className="precons__description">{precon.description}</p>}
+          <PreconGuide precon={precon} />
           <button type="button" className="button button--primary button--small" onClick={onPick}>
             {action}
           </button>

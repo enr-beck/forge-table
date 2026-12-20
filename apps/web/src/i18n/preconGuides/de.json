@@ -1,0 +1,92 @@
+{
+  "Abzan Armor": {
+    "plan": "Füll das Spielfeld mit Mauern und anderen zähen Kreaturen und greif dann mit ihnen an: Durch Felothar richten deine Kreaturen Schaden in Höhe ihrer Widerstandskraft zu, und auch Verteidiger dürfen angreifen.",
+    "cards": "Assault Formation leistet dasselbe wie Felothar. Axebane Guardian und Overgrown Battlement geben mit jedem Verteidiger mehr Mana, Wingmantle Chaplain macht für jeden einen fliegenden Vogel. Tower Defense gibt allen deinen Kreaturen +0/+5, mit Felothar also auch je 5 Schaden mehr.",
+    "tips": "Behalte Länder und ein oder zwei billige Mauern, sie schützen dich, bis Felothar kommt. Slaughter the Strong zählt Stärke und nicht Widerstandskraft, deine Mauern bleiben also meist liegen. Wird dein Leben knapp, tauscht Tree of Redemption deine Lebenspunkte gegen seine Widerstandskraft."
+  },
+  "Adaptive Enchantment": {
+    "plan": "Wirke eine Verzauberung nach der anderen, zieh damit Karten und gewinne mit einer großen verzauberten Kreatur oder einer Reihe von Engeln.",
+    "cards": "Enchantress's Presence und Eidolon of Blossoms ziehen für jede Verzauberung eine Karte, Tuvasa für die erste in jedem Zug. Sigil of the Empty Throne bringt für jede gewirkte Verzauberung einen fliegenden 4/4-Engel. Estrids Masken retten eine bleibende Karte einmal vor der Zerstörung.",
+    "tips": "Leg früh Wild Growth oder Fertile Ground auf ein Land: Estrids +2 enttappt verzauberte Länder, du bekommst das Mana also doppelt. Winds of Rath zerstört nur Kreaturen, die nicht verzaubert sind. Gib deiner besten Kreatur vorher eine Aura oder eine Maske."
+  },
+  "Ahoy Mateys": {
+    "plan": "Bring Piraten in deinen Friedhof, lass Admiral Brass in jedem Zug einen zurückholen und greif mit immer mehr von ihnen an.",
+    "cards": "Admiral Brass legt beim Ausspielen vier Karten in deinen Friedhof und holt in jedem deiner Kämpfe einen Piraten zurück. Admiral Beckett Brass und Corsair Captain machen alle anderen Piraten größer; treffen drei Piraten, stiehlt Beckett Brass eine bleibende Karte. Hostage Taker entfernt eine Kreatur, und du darfst sie selbst wirken.",
+    "tips": "Wirf teure Piraten mit Faithless Looting oder Windfall ab, Brass holt sie ohne Manakosten zurück. Ein zurückgeholter Pirat hat eine Endgültigkeitsmarke und geht ins Exil, wenn er stirbt. Nimm zuerst die, die beim Ausspielen etwas bewirken. Dire Fleet Ravager kostet auch dich ein Drittel deines Lebens."
+  },
+  "Angels: They're Just Like Us, but Cooler and with Wings": {
+    "plan": "Gewinne früh Leben und beherrsche dann die Luft mit Engeln, die sich gegenseitig stärker machen.",
+    "cards": "Giada beschleunigt deine Engel und macht jeden neuen größer. Righteous Valkyrie und Bishop of Wings geben Leben für jeden Engel, Archangel of Thune macht aus jedem Lebensgewinn Marken für dein ganzes Team. Liegen Bruna und Gisela in deinem Endsegment beide auf deinem Spielfeld, werden sie zu einer riesigen Kreatur: Brisela.",
+    "tips": "Behalte Länder und Mana-Helfer wie Pearl Medallion oder Urza's Incubator (nenne Engel), denn die meisten Engel sind teuer. Du startest mit 40 Leben, darum ist Serra Ascendant schon im ersten Zug eine fliegende 6/6. Bruna kostet sieben Mana: Wirke sie, wenn ein Engel in deinem Friedhof wartet, dann bringt sie ihn mit."
+  },
+  "Animated Army": {
+    "plan": "Bau Mana auf und wirke dann teure Artefakte und Verzauberungen: Mit Bello greifen sie in deinem Zug als 4/4-Kreaturen an und werden danach wieder normal.",
+    "cards": "Bello macht jedes Artefakt und jede Verzauberung ab vier Mana zu einer unzerstörbaren Kreatur mit Eile, die beim Treffen eine Karte zieht (außer Ausrüstungen und Auren). Gratuitous Violence verdoppelt deinen Schaden, Unnatural Growth Stärke und Widerstandskraft, Garruk's Uprising gibt Trampelschaden.",
+    "tips": "Behalte Länder und billige Beschleuniger wie Rampant Growth oder Farseek. Entscheide dich in deinem Zug bei Thran Dynamo und Gilded Lotus: für Mana tappen oder angreifen. In den Zügen der anderen können sie nicht blocken, lass also ein paar echte Kreaturen zu Hause."
+  },
+  "Arcane Maelstrom": {
+    "plan": "Greif mit Kalamax an und wirke dann Spontanzauber: Solange er getappt ist, wird dein erster in jedem Zug kopiert, und Kalamax wächst mit jeder Kopie.",
+    "cards": "Comet Storm gewinnt mit viel Mana das Spiel, als Kopie erst recht. Wilderness Reclamation enttappt deine Länder in deinem Endsegment für einen weiteren Spontanzauber. Talrand und Murmuring Mystic machen für jeden Spontanzauber und jede Hexerei eine fliegende Kreatur, Twinning Staff legt noch eine Kopie drauf.",
+    "tips": "Nur der erste Spontanzauber in jedem Zug wird kopiert, fang also mit dem stärksten an. Nach einem Angriff bleibt Kalamax getappt, darum kannst du im Zug jedes Gegners eine weitere Kopie bekommen: Lass dafür Mana offen. Blocken kann er dann aber nicht. Deflecting Swat ist kostenlos, solange du deinen Kommandeur kontrollierst."
+  },
+  "Arcane Wizardry": {
+    "plan": "Spiel Zauberer, die beim Ausspielen etwas bewirken, und zahl jedes Mal ein Mana: Dann macht Inalla eine Kopie, die es noch einmal tut.",
+    "cards": "Inallas Kopien funktionieren sogar aus der Kommandozone, also bevor du sie gewirkt hast. Sea Gate Oracle und Archaeomancer lohnen sich als Kopie, Bloodline Necromancer holt einen Vampir oder Zauberer aus deinem Friedhof. Azami zieht eine Karte für jeden Zauberer, den du tappst, und mit fünf ungetappten Zauberern nimmt Inalla 7 Leben.",
+    "tips": "Plan für jeden Zauberer ein Mana extra ein. Die Kopie hat Eile und ist am Ende des Zugs weg, greif also vorher mit ihr an oder tappe sie für Azami. Nenne bei Kindred Dominance Zauberer: Dein Team bleibt, fast alles andere wird zerstört."
+  },
+  "Arm for Battle": {
+    "plan": "Mach Wyleth mit Ausrüstungen und Auren groß und greif in jedem Zug an: Er zieht für jede, die an ihm hängt, eine Karte.",
+    "cards": "Blackblade Reforged gibt +1/+1 für jedes deiner Länder, Fireshrieker Doppelschlag, Loxodon Warhammer Lebensverknüpfung. Sigarda's Aid legt Ausrüstungen beim Ausspielen kostenlos an, Sram zieht für jede gewirkte Aura oder Ausrüstung eine Karte. Sunforger holt einen billigen Spontanzauber aus deiner Bibliothek.",
+    "tips": "Behalte eine Hand mit Ländern und billigen Ausrüstungen. Mit Swiftfoot Boots greift Wyleth sofort an und ist vor gegnerischen Zaubersprüchen geschützt, mit Spirit Mantle und Unquestioned Authority können ihn Kreaturen nicht blocken. Wer 21 Kampfschaden von Wyleth erlitten hat, verliert, egal wie viel Leben noch übrig ist."
+  },
+  "Aura of Courage": {
+    "plan": "Gib ein oder zwei Kreaturen Auren und Ausrüstungen und lass Galea Nachschub oben von deiner Bibliothek liefern.",
+    "cards": "Ausrüstungen, die du mit Galea von oben wirkst, legen sich beim Ausspielen kostenlos an. Am besten ist das mit Colossus Hammer (+10/+10) und Argentum Armor. Puresteel Paladin zieht für jede Ausrüstung eine Karte und lässt dich mit drei Artefakten kostenlos ausrüsten. Mantle of the Ancients holt verlorene Auren und Ausrüstungen zurück.",
+    "tips": "Schau mit Galea vor jeder Entscheidung deine oberste Karte an. Brainstorm legt eine teure Ausrüstung aus deiner Hand zurück nach oben, dann kannst du sie von dort wirken. Gib deiner besten Kreatur vor Winds of Rath eine Aura: Eine Ausrüstung allein rettet sie nicht."
+  },
+  "Avengers Assemble": {
+    "plan": "Spiel einen Helden nach dem anderen: Mit Captain America greift jeder neue sofort an, und beide wachsen.",
+    "cards": "Captain America gibt jedem anderen Helden, der ins Spiel kommt, Eile, Wachsamkeit und eine Marke und bekommt selbst auch eine. Director Nick Fury macht Helden billiger und findet beim Angreifen neue, Jarvis zieht für jeden gewirkten Helden eine Karte. Door of Destinies macht das Team mit jedem Helden größer.",
+    "tips": "Behalte eine Hand mit allen drei Farben; Captain America kostet nur drei Mana und sollte früh liegen. Wirke Helden vor dem Kampf, damit sie gleich angreifen können. Nenne bei Raise the Palisade, Door of Destinies und Kindred Discovery den Typ Held."
+  },
+  "Bedecked Brokers": {
+    "plan": "Sammle möglichst viele verschiedene Arten von Marken: Greift Perrie an, bekommt eine Kreatur für jede Art +1/+1 und dazu Trampelschaden.",
+    "cards": "Agent's Toolkit bringt vier Arten auf einmal mit, Crystalline Giant bekommt in jedem Zug eine neue dazu. Luminarch Aspirant macht in jedem Zug eine Kreatur größer, Evolution Sage vermehrt mit jedem Land deine Marken. Vorel verdoppelt die Marken auf einem Artefakt, einer Kreatur oder einem Land.",
+    "tips": "Für Perrie zählen verschiedene Arten mehr als viele gleiche Marken. Ihre Schildmarke schützt eine Kreatur einmal vor Schaden oder Zerstörung. Achte vor Damning Verdict darauf, dass deine Kreaturen eine Marke haben: Es zerstört nur die ohne."
+  },
+  "Blame Game": {
+    "plan": "Bring die Kreaturen deiner Gegner dazu, sich gegenseitig anzugreifen statt dich, und schlag zu, wenn die anderen geschwächt und ihre Kreaturen getappt sind.",
+    "cards": "Die Kreatur, die Nelly Borca beim Angreifen verdächtigt, kann nicht mehr blocken und muss angreifen, wenn möglich jemand anderen als dich. Trifft sie einen anderen Gegner, ziehen du und ihr Besitzer je eine Karte. Disrupt Decorum stachelt alle fremden Kreaturen auf einmal an. Brash Taunter und Boros Reckoner geben erlittenen Schaden weiter, Gisela verdoppelt deinen Schaden und halbiert den gegnerischen.",
+    "tips": "Verdächtige die Kreatur, die einem anderen Gegner am meisten schaden kann. Ghostly Prison und Windborn Muse machen Angriffe auf dich teuer, dann trifft es eher die anderen. Heb dir Comeuppance für den großen Angriff auf dich auf. Zu zweit können angestachelte Kreaturen nur dich angreifen: Halte dann vor Disrupt Decorum Blocker bereit."
+  },
+  "Blast from the Past": {
+    "plan": "Spiel in jedem Zug historische Karten (Artefakte, legendäre Karten und Sagen), viele davon oben von deiner Bibliothek, und gewinne mit einem Team aus Doktoren.",
+    "cards": "The Fourth Doctor spielt in jedem Zug eine historische Karte oben von deiner Bibliothek und macht eine Speise. Sarah Jane Smith bringt dir einen Hinweis, The Sixth Doctor kopiert deinen ersten historischen Zauberspruch in jedem Zug. The Five Doctors sucht bis zu fünf Doktoren, Heroes' Podium macht alle deine legendären Kreaturen größer.",
+    "tips": "Mit The Fourth Doctor darfst du jederzeit deine oberste Karte ansehen: Ist sie historisch, spiel sie vor den Karten auf deiner Hand. Trial of a Time Lord entfernt drei Züge lang je eine Kreatur. Mit elf Mana legt The Five Doctors die Doktoren direkt auf das Spielfeld, spar also im späten Spiel darauf."
+  },
+  "Blight Curse": {
+    "plan": "Verteil überall -1/-1-Marken: Sie töten die Kreaturen deiner Gegner, und Auntie Ool macht Karten und Schaden daraus.",
+    "cards": "Auntie Ool zieht eine Karte, wenn Marken auf eine deiner Kreaturen kommen, und nimmt einem Gegner 1 Leben, wenn es eine von seinen ist. Hapatra und Flourishing Defenses machen kleine Kreaturen daraus. Necroskitter und The Reaper, King No More holen gestorbene gegnerische Kreaturen auf deine Seite.",
+    "tips": "Marken auf eigenen Kreaturen sind in Ordnung: Mit Auntie Ool zieht Devoted Druid für jede Marke, die er sich selbst gibt, eine Karte. Wirke Necroskitter oder The Reaper, bevor du mit Black Sun's Zenith aufräumst. Der Zauberspruch trifft aber auch deine Kreaturen, achte also darauf, dass sie ihn überleben."
+  },
+  "Blood Rites": {
+    "plan": "Greif in jedem Zug mit Vampiren an. Blockt ein Gegner und tötet den richtigen, bekommst du dafür eine Karte und einen fliegenden 4/3-Dämon.",
+    "cards": "Clavileño macht in jedem Zug einen angreifenden Vampir zum Dämon, der beim Sterben diese Belohnung hinterlässt. Viscera Seer und Yahenni können ihn auch selbst opfern, Blood Artist und Cruel Celebrant nehmen Leben, wenn Kreaturen sterben. Legion Lieutenant macht das Team größer, Elenda wächst mit jeder Kreatur, die stirbt.",
+    "tips": "Behalte Länder und billige Vampire, du willst ab Zug drei oder vier angreifen. Nimm für Clavileños Fähigkeit einen kleinen Vampir, den du verlieren kannst, nicht deinen besten. Olivia's Wrath schwächt nur Kreaturen, die keine Vampire sind: Wirke es, wenn viele Vampire bei dir liegen."
+  },
+  "Breed Lethality": {
+    "plan": "Gib deinen Kreaturen +1/+1-Marken und lass Atraxa am Ende jedes deiner Züge je eine weitere dazulegen.",
+    "cards": "Hardened Scales und Corpsejack Menace vermehren die +1/+1-Marken, die du verteilst. Kalonian Hydra verdoppelt sie beim Angreifen für dein ganzes Team, Deepglow Skate verdoppelt einmalig alle Arten von Marken. Cathars' Crusade gibt allen deinen Kreaturen eine Marke, sobald eine neue ins Spiel kommt.",
+    "tips": "Vier Farben brauchen Sorgfalt: Behalte eine Hand mit Signets oder Ländern für mehrere Farben. Wirke Atraxa, wenn schon Marken da sind. Sie fliegt, hat Lebensverknüpfung und kann dank Wachsamkeit angreifen und trotzdem blocken. Duneblast verschont eine Kreatur deiner Wahl: Nutze es, wenn du eine hast, die allein gewinnt."
+  },
+  "Buckle Up": {
+    "plan": "Greif mit großen Fahrzeugen an: Dank Kotori reichen für jedes zwei Punkte Stärke als Besatzung.",
+    "cards": "Kotori senkt alle Bemannen-Kosten auf 2 und gibt in jedem Kampf einer Artefaktkreatur Lebensverknüpfung und Wachsamkeit. Parhelion II bringt mit jedem Angriff zwei 4/4-Engel, Skysovereign schießt Kreaturen ab, Smuggler's Copter verbessert deine Hand. Shorikai zieht Karten und macht Piloten für deine Fahrzeuge.",
+    "tips": "Du brauchst Fahrzeuge und Kreaturen: Behalte keine Hand, in der eins von beiden fehlt. Unbemannte Fahrzeuge sind keine Kreaturen, darum verfehlen die meisten Massenzerstörer sie. Soll ein Fahrzeug Kotoris Lebensverknüpfung bekommen, bemanne es schon vor dem Kampf. Organic Extinction zerstört nur Kreaturen, die keine Artefakte sind."
+  },
+  "Built from Scratch": {
+    "plan": "Wirf teure Artefakte in deinen Friedhof und bring sie fast kostenlos auf das Spielfeld.",
+    "cards": "Daretti wirft mit +2 Karten ab und zieht neue, mit -2 tauscht er ein billiges Artefakt gegen eins aus deinem Friedhof. Goblin Welder kann so in jedem Zug tauschen. Die besten Ziele sind Wurmcoil Engine, Myr Battlesphere und Spine of Ish Sah; Scrap Mastery holt alle Artefakte aus deinem Friedhof auf einmal zurück.",
+    "tips": "Behalte Länder, ein billiges Artefakt und etwas zum Abwerfen wie Faithless Looting. Opfere für Daretti Ichor Wellspring oder Mycosynth Wellspring, sie geben dir beim Abschied noch eine Karte. Schütze Daretti mit Blockern. Scrap Mastery wirkt für alle Spieler, sieh dir also vorher die anderen Friedhöfe an."
+  }
+}

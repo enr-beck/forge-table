@@ -11,6 +11,7 @@ import { isCommanderDeck } from "../decks/deckText.ts";
 import type { DeckEditorState } from "../game/reducer.ts";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { usePrecons } from "./decks/usePrecons.ts";
+import { DeckNotes } from "./decks/DeckNotes.tsx";
 import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 import { DeckCardsDialog } from "./decks/DeckCardsDialog.tsx";
@@ -179,6 +180,7 @@ export function StartScreen({
 
   /** The sample deck in the deck field, as long as its text is unchanged. */
   const sample = sampleDecks.find((d) => d.text === deck);
+  const ownDeck = savedDecks.find((d) => d.text === deck);
 
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
@@ -336,6 +338,7 @@ export function StartScreen({
               </button>
             </div>
             {sample && <SampleDeckGuide id={sample.id} />}
+            {ownDeck && <DeckNotes deck={ownDeck} />}
             <textarea
               id={`${id}-deck`}
               className="input deck-input"

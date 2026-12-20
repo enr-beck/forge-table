@@ -7,6 +7,8 @@ export interface SavedDeck {
   readonly text: string;
   /** Format to check the deck against (Forge's name, e.g. "Modern"); null = none. */
   readonly format: string | null;
+  /** The player's own notes, e.g. how to play the deck (phase 043); missing in decks saved before. */
+  readonly notes?: string;
   /** Milliseconds since 1970 of the last change. */
   readonly updatedAt: number;
 }
@@ -21,6 +23,7 @@ function isSavedDeck(value: unknown): value is SavedDeck {
     typeof d["name"] === "string" &&
     typeof d["text"] === "string" &&
     (d["format"] === null || typeof d["format"] === "string") &&
+    (d["notes"] === undefined || typeof d["notes"] === "string") &&
     typeof d["updatedAt"] === "number"
   );
 }

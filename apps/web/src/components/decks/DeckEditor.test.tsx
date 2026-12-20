@@ -123,6 +123,14 @@ describe("DeckEditor", () => {
     );
   });
 
+  it("saves the player's notes with the deck (phase 043)", () => {
+    const { onChange } = renderEditor(initialState.deckEditor, { ...deck, notes: "Aim for" });
+    const notes = screen.getByLabelText("Notes");
+    expect((notes as HTMLTextAreaElement).value).toBe("Aim for");
+    fireEvent.change(notes, { target: { value: "Aim for the face." } });
+    expect(onChange).toHaveBeenLastCalledWith({ ...deck, notes: "Aim for the face." });
+  });
+
   it("moves a card into the Commander section (phase 039)", () => {
     const { onChange } = renderEditor(initialState.deckEditor, { ...deck, text: "99 Mountain\n1 Krenko, Mob Boss\n" });
     expect(screen.getByText("No commander, so this is not a Commander or Brawl deck. →C moves a card from the main deck here.")).toBeDefined();

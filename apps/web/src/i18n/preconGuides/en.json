@@ -1,0 +1,92 @@
+{
+  "Abzan Armor": {
+    "plan": "Fill the table with walls and other tough creatures, then attack with them: Felothar lets your creatures deal damage equal to their toughness and lets defenders attack.",
+    "cards": "Assault Formation does the same job as Felothar. Axebane Guardian and Overgrown Battlement make more mana with every defender, Wingmantle Chaplain makes a flying Bird for each one. Tower Defense gives all your creatures +0/+5, so with Felothar also 5 more damage each.",
+    "tips": "Keep lands and one or two cheap walls; they protect you until Felothar arrives. Slaughter the Strong counts power, not toughness, so your walls usually stay. If you fall low on life, Tree of Redemption swaps your life total with its toughness."
+  },
+  "Adaptive Enchantment": {
+    "plan": "Cast enchantment after enchantment, draw cards from them and win with one big enchanted creature or a row of Angels.",
+    "cards": "Enchantress's Presence and Eidolon of Blossoms draw a card for each enchantment, Tuvasa for the first one each turn. Sigil of the Empty Throne adds a 4/4 Angel with flying for every enchantment you cast. Estrid's masks save a permanent from being destroyed once.",
+    "tips": "Put Wild Growth or Fertile Ground on a land early: Estrid's +2 untaps enchanted lands, so you get that mana twice. Winds of Rath destroys only creatures that are not enchanted, so give your best creature an Aura or a mask first."
+  },
+  "Ahoy Mateys": {
+    "plan": "Put Pirates into your graveyard, let Admiral Brass bring one back each turn and attack with more and more of them.",
+    "cards": "Admiral Brass puts four cards into your graveyard when she enters and returns a Pirate at each of your combats. Admiral Beckett Brass and Corsair Captain make all other Pirates bigger; if three Pirates hit, Beckett Brass steals a permanent. Hostage Taker removes a creature and lets you cast it yourself.",
+    "tips": "Discard expensive Pirates to Faithless Looting or Windfall, Brass brings them back without paying for them. A returned Pirate has a finality counter and is exiled if it dies, so start with those that do something when they enter. Dire Fleet Ravager costs you a third of your life too."
+  },
+  "Angels: They're Just Like Us, but Cooler and with Wings": {
+    "plan": "Gain life early, then take over the sky with Angels that make each other stronger.",
+    "cards": "Giada speeds up your Angels and makes each new one bigger. Righteous Valkyrie and Bishop of Wings gain life for every Angel, Archangel of Thune turns each life gain into counters for your whole team. If Bruna and Gisela are both on your battlefield at your end step, they become one huge creature, Brisela.",
+    "tips": "Keep lands and mana helpers such as Pearl Medallion or Urza's Incubator (name Angel), because most Angels are expensive. You start with 40 life, so Serra Ascendant is a 6/6 with flying from turn one. Bruna costs seven mana: cast her once an Angel is waiting in your graveyard, so that she brings it back."
+  },
+  "Animated Army": {
+    "plan": "Build up mana, then cast expensive artifacts and enchantments: with Bello they attack as 4/4 creatures on your turn and go back to normal afterwards.",
+    "cards": "Bello turns every artifact and enchantment that costs four or more into an indestructible creature with haste that draws a card when it hits (not Equipment and Auras). Gratuitous Violence doubles your damage, Unnatural Growth doubles power and toughness, Garruk's Uprising gives trample.",
+    "tips": "Keep lands and cheap ramp such as Rampant Growth or Farseek. On your turn decide for Thran Dynamo and Gilded Lotus: tap them for mana or attack with them. On other players' turns they cannot block, so keep a few real creatures at home."
+  },
+  "Arcane Maelstrom": {
+    "plan": "Attack with Kalamax, then cast instants: while it is tapped, your first instant each turn is copied, and Kalamax grows with every copy.",
+    "cards": "Comet Storm wins games with a lot of mana, even more so when copied. Wilderness Reclamation untaps your lands in your end step for another instant. Talrand and Murmuring Mystic make a flying creature for each instant or sorcery, Twinning Staff adds one more copy.",
+    "tips": "Only the first instant each turn is copied, so start with the strongest. Kalamax stays tapped after an attack, so you can get another copy on each opponent's turn: leave mana open for it. But then it cannot block. Deflecting Swat is free while you control your commander."
+  },
+  "Arcane Wizardry": {
+    "plan": "Play Wizards that do something when they enter, and pay one mana each time so that Inalla makes a copy that does it again.",
+    "cards": "Inalla's copying works even from the command zone, before you have cast her. Sea Gate Oracle and Archaeomancer are good to copy, Bloodline Necromancer returns a Vampire or Wizard from your graveyard. Azami draws a card for each Wizard you tap, and with five untapped Wizards Inalla takes 7 life.",
+    "tips": "Plan one extra mana for every Wizard you cast. The copy has haste and is gone at the end of the turn, so attack with it or tap it for Azami first. For Kindred Dominance choose Wizard: your own team stays, nearly everything else is destroyed."
+  },
+  "Arm for Battle": {
+    "plan": "Make Wyleth big with Equipment and Auras and attack every turn: he draws a card for each one attached to him.",
+    "cards": "Blackblade Reforged gives +1/+1 for each of your lands, Fireshrieker double strike, Loxodon Warhammer lifelink. Sigarda's Aid attaches Equipment for free as it enters, Sram draws a card for each Aura or Equipment you cast. Sunforger fetches a cheap instant from your library.",
+    "tips": "Keep a hand with lands and cheap Equipment. Swiftfoot Boots let Wyleth attack at once and protect him from your opponents' spells; Spirit Mantle and Unquestioned Authority stop creatures from blocking him. A player who has taken 21 combat damage from Wyleth loses, however much life they have left."
+  },
+  "Aura of Courage": {
+    "plan": "Give one or two creatures Auras and Equipment and let Galea supply more of them from the top of your library.",
+    "cards": "Equipment cast from the top with Galea attaches itself for free when it enters, which is best with Colossus Hammer (+10/+10) and Argentum Armor. Puresteel Paladin draws a card for each Equipment and lets you equip for free with three artifacts. Mantle of the Ancients brings back lost Auras and Equipment.",
+    "tips": "With Galea look at your top card before every decision. Brainstorm puts an expensive Equipment from your hand back on top, so that you can cast it from there. Before casting Winds of Rath give your best creature an Aura: Equipment alone does not save it."
+  },
+  "Avengers Assemble": {
+    "plan": "Play one Hero after another: with Captain America each new one attacks at once, and both grow.",
+    "cards": "Captain America gives every other Hero that enters haste, vigilance and a counter, and gets a counter himself. Director Nick Fury makes Heroes cheaper and finds new ones when you attack, Jarvis draws a card for each Hero you cast. Door of Destinies makes the team bigger with every Hero.",
+    "tips": "Keep a hand with all three colours; Captain America costs only three mana and should come down early. Cast Heroes before combat so that they can attack right away. For Raise the Palisade, Door of Destinies and Kindred Discovery choose Hero."
+  },
+  "Bedecked Brokers": {
+    "plan": "Collect as many different kinds of counters as you can: when Perrie attacks, one creature gets +1/+1 for every kind, and trample.",
+    "cards": "Agent's Toolkit brings four kinds of counters at once, Crystalline Giant gains a new kind each turn. Luminarch Aspirant makes a creature bigger every turn, Evolution Sage adds to your counters with each land. Vorel doubles the counters on an artifact, creature or land.",
+    "tips": "Different kinds matter more to Perrie than many of the same. Her shield counter protects a creature from damage or destruction once. Before casting Damning Verdict make sure your creatures have a counter: it destroys only those without one."
+  },
+  "Blame Game": {
+    "plan": "Make your opponents' creatures attack each other instead of you, and strike when the others are weakened and their creatures are tapped.",
+    "cards": "The creature Nelly Borca suspects when she attacks can no longer block and has to attack, if possible someone other than you. If it hits another opponent, you and its controller each draw a card. Disrupt Decorum goads all creatures you do not control at once. Brash Taunter and Boros Reckoner pass on the damage they take, Gisela doubles your damage and halves theirs.",
+    "tips": "Suspect the creature that can hurt another opponent most. Ghostly Prison and Windborn Muse make attacks on you expensive, so the others get attacked instead. Keep Comeuppance for the big attack on you. With only two players, goaded creatures can only attack you: have blockers ready before you cast Disrupt Decorum."
+  },
+  "Blast from the Past": {
+    "plan": "Play historic cards (artifacts, legendary cards and Sagas) every turn, many of them from the top of your library, and win with a team of Doctors.",
+    "cards": "The Fourth Doctor plays one historic card from the top of your library each turn and makes a Food. Sarah Jane Smith gives you a Clue, The Sixth Doctor copies your first historic spell each turn. The Five Doctors fetches up to five Doctors, Heroes' Podium makes all your legendary creatures bigger.",
+    "tips": "The Fourth Doctor lets you look at your top card at any time: if it is historic, play it before the cards in your hand. Trial of a Time Lord removes a creature in each of three turns. With eleven mana The Five Doctors puts the Doctors straight onto the battlefield, so save up for it late in the game."
+  },
+  "Blight Curse": {
+    "plan": "Put -1/-1 counters on everything: they kill your opponents' creatures, and Auntie Ool turns them into cards and damage.",
+    "cards": "Auntie Ool draws a card when counters land on one of your creatures and takes 1 life from an opponent when they land on one of theirs. Hapatra and Flourishing Defenses make small creatures from them. Necroskitter and The Reaper, King No More bring your opponents' dead creatures over to your side.",
+    "tips": "Counters on your own creatures are fine: with Auntie Ool, Devoted Druid draws a card for each counter it puts on itself. Cast Necroskitter or The Reaper before you clear the table with Black Sun's Zenith, but the spell hits your creatures too, so make sure they survive it."
+  },
+  "Blood Rites": {
+    "plan": "Attack with Vampires every turn. If an opponent blocks and kills the right one, you get a card and a 4/3 flying Demon for it.",
+    "cards": "Clavileño turns one attacking Vampire a turn into a Demon that leaves that reward behind when it dies. Viscera Seer and Yahenni can sacrifice it themselves, Blood Artist and Cruel Celebrant take life when creatures die. Legion Lieutenant makes the team bigger, Elenda grows with each creature that dies.",
+    "tips": "Keep lands and cheap Vampires; you want to attack from turn three or four. Use Clavileño's ability on a small Vampire you can afford to lose, not on your best one. Olivia's Wrath shrinks only creatures that are not Vampires: cast it when you have many Vampires on the table."
+  },
+  "Breed Lethality": {
+    "plan": "Give your creatures +1/+1 counters and let Atraxa add another one to each at the end of every turn of yours.",
+    "cards": "Hardened Scales and Corpsejack Menace increase the +1/+1 counters you place. Kalonian Hydra doubles them on your whole team when it attacks, Deepglow Skate doubles every kind of counter once. Cathars' Crusade gives all your creatures a counter whenever one enters.",
+    "tips": "Four colours need care: keep a hand with Signets or lands for several colours. Cast Atraxa once there are counters to add to; she flies, has lifelink, and thanks to vigilance she can attack and still block. Duneblast saves one creature of your choice, so use it when you have one that can win alone."
+  },
+  "Buckle Up": {
+    "plan": "Attack with large Vehicles: thanks to Kotori, two power is enough to crew any of them.",
+    "cards": "Kotori lowers every crew cost to 2 and gives one artifact creature lifelink and vigilance each combat. Parhelion II brings two 4/4 Angels with each attack, Skysovereign shoots down creatures, Smuggler's Copter improves your hand. Shorikai draws cards and makes Pilots for your Vehicles.",
+    "tips": "You need both Vehicles and creatures: do not keep a hand with only one of them. Vehicles without a crew are not creatures, so most board wipes miss them. Crew a Vehicle before combat begins if you want to give it Kotori's lifelink. Organic Extinction destroys only creatures that are not artifacts."
+  },
+  "Built from Scratch": {
+    "plan": "Throw expensive artifacts into your graveyard and bring them onto the battlefield for almost nothing.",
+    "cards": "Daretti discards and draws with +2 and swaps a cheap artifact for one from your graveyard with -2. Goblin Welder can do that swap every turn. The best targets are Wurmcoil Engine, Myr Battlesphere and Spine of Ish Sah; Scrap Mastery returns all the artifacts in your graveyard at once.",
+    "tips": "Keep lands, a cheap artifact and a way to discard such as Faithless Looting. Sacrifice Ichor Wellspring or Mycosynth Wellspring to Daretti, they give you a card when they go. Protect Daretti with blockers. Scrap Mastery works for every player, so look at the other graveyards first."
+  }
+}

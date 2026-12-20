@@ -427,6 +427,8 @@
   "decks.back": "Back to my decks",
   "decks.name": "Name",
   "decks.format": "Format",
+  "decks.notes": "Notes",
+  "decks.notesPlaceholder": "How to play the deck, what to keep in the opening hand, ideas for changes …",
   "decks.formatNone": "No format (only check card names)",
   "decks.counts": "Main deck {main} · sideboard {side}",
   "decks.checking": "Forge is checking the deck …",

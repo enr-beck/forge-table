@@ -22,12 +22,14 @@ import { ManaCost } from "../ManaCost.tsx";
 /** Wait this long after the last key press before asking Forge (search) or checking the deck. */
 export const SEARCH_DELAY_MS = 300;
 export const CHECK_DELAY_MS = 500;
+/** Notes share the browser's storage with all decks, so they have a limit. */
+export const NOTES_MAX_LENGTH = 4000;
 
 
 type View = "list" | "text";
 
 /**
- * Edits one saved deck: name, format, cards. Cards come from Forge's card search (images with the
+ * Edits one saved deck: name, format, notes (phase 043), cards. Cards come from Forge's card search (images with the
  * text fallback, large preview on hover), and every change is checked by Forge for the chosen
  * format. Changes are saved at once through onChange.
  */
@@ -59,7 +61,7 @@ export function DeckEditor({
   const [checkId, setCheckId] = useState(-1);
 
   const list = useMemo(() => parseDeckText(deck.text), [deck.text]);
-  const update = (change: Partial<Pick<SavedDeck, "name" | "text" | "format">>) => onChange({ ...deck, ...change });
+  const update = (change: Partial<Pick<SavedDeck, "name" | "text" | "format" | "notes">>) => onChange({ ...deck, ...change });
   const setList = (next: typeof list) => update({ text: deckToText(next) });
 
   // The caller's onSend may be a new function on every render; searching and checking must not restart then.
@@ -148,6 +150,18 @@ export function DeckEditor({
         connected={connected}
         onSend={onSend}
       />
+
+      <label className="field deck-editor__notes">
+        <span className="field__label">{t("decks.notes")}</span>
+        <textarea
+          className="input"
+          rows={3}
+          maxLength={NOTES_MAX_LENGTH}
+          placeholder={t("decks.notesPlaceholder")}
+          value={deck.notes ?? ""}
+          onChange={(e) => update({ notes: e.target.value })}
+        />
+      </label>
 
       <div className="deck-editor__body">
         <section className="deck-editor__search" aria-label={t("decks.search")}>
