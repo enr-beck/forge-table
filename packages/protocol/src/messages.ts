@@ -353,6 +353,12 @@ export interface DropTargets {
 
 // ---------------------------------------------------------------- server -> client
 
+/** One player's answer to a draw offer (phase 048). */
+export interface DrawVote {
+  readonly playerId: number;
+  readonly vote: "pending" | "accepted" | "declined";
+}
+
 export type ServerMessage =
   | { readonly type: "welcome"; readonly protocolVersion: number }
   | { readonly type: "state"; readonly state: GameState }
@@ -456,6 +462,18 @@ export type ServerMessage =
     }
   /** Another player has taken a tip (not which one). */
   | { readonly type: "tipTaken"; readonly playerName: string }
+  /**
+   * A draw offer (phase 048), from Forge's updateDrawOffer, to every human player of the game: whenever a vote
+   * comes in and once more when it is settled. votes = every other player's answer (the offerer agrees by
+   * offering); result = null while voting, then "accepted" (the game ends in a draw, gameOver follows) or
+   * "declined". Forge's AI always declines at once.
+   */
+  | {
+      readonly type: "drawOffer";
+      readonly offererId: number;
+      readonly votes: readonly DrawVote[];
+      readonly result: "accepted" | "declined" | null;
+    }
   /**
    * Forge's game log, filtered for this player (phase 036). entries = the lines since the last gameLog, oldest
    * first; reset = drop the log shown so far first (new game of a match, reconnect, Forge's undo).
@@ -849,6 +867,7 @@ export const SERVER_MESSAGE_TYPES = [
   "notice",
   "tip",
   "tipTaken",
+  "drawOffer",
   "gameLog",
   "gameOver",
   "error",
@@ -889,7 +908,19 @@ export type ClientAction =
   /** Gives up the current game (in a match of several games, only this game). */
   | { readonly kind: "concede" }
   /** Between the games of a match: ready for the next game. The next game starts when every player is. */
-  | { readonly kind: "nextGame" };
+  | { readonly kind: "nextGame" }
+  /**
+   * Offer the other players a draw (Forge's drawOfferAction OFFER; answer: drawOffer). While an offer is open,
+   * Forge only shows it again to whoever still has to answer.
+   */
+  | { readonly kind: "offerDraw" }
+  /** Answer an open draw offer (Forge's drawOfferAction ACCEPT or DECLINE). Ignored when there is none. */
+  | { readonly kind: "answerDraw"; readonly accept: boolean }
+  /**
+   * Move one of your own hand cards to another place in your hand (Forge's reorderHand): index = its new
+   * position, counted from 0 in the hand as it is now. Only the order changes; the next state shows it.
+   */
+  | { readonly kind: "reorderHand"; readonly cardId: number; readonly index: number };
 export const ACTION_KINDS = [
   "selectCard",
   "selectPlayer",
@@ -906,6 +937,9 @@ export const ACTION_KINDS = [
   "stopAutoYield",
   "askTip",
   "nextGame",
+  "offerDraw",
+  "answerDraw",
+  "reorderHand",
 ] as const;
 
 /** How strong the AI opponent plays; the gateway maps it to one of Forge's AI profiles. */

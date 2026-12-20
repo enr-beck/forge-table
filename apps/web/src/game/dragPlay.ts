@@ -5,12 +5,20 @@ import type { PromptState, SelectionState } from "./reducer.ts";
  * Drag & drop, shared by both halves of the table (GameTable owns it). A hand card:
  * - drop on your battlefield: play it (selectCard, same as a click)
  * - drop on a card or player: play it and remember that target (PendingTarget)
+ * - drop on another of your hand cards: move it to that card's place (reorderHand, phase 048); every hand card can
+ *   be dragged for this, also one Forge does not offer to play (then only the hand takes it)
  * While blockers are declared, one of your creatures: drop on an attacker = block it.
  */
 export interface DragPlay {
   /** The hand card being dragged, or null. */
   readonly dragged: CardState | null;
   readonly start: (card: CardState, grab: Grab) => void;
+  /** Drag a hand card that can only be moved within the hand, not played. */
+  readonly startReorder: (card: CardState, grab: Grab) => void;
+  /** The dragged hand card can only be moved within the hand (startReorder). */
+  readonly reorderOnly: boolean;
+  /** Drop the dragged hand card on the hand card at this position: it takes that place. */
+  readonly dropInHand: (index: number) => void;
   readonly end: () => void;
   readonly dropOnBattlefield: () => void;
   readonly dropOnTarget: (target: EntityRef) => void;

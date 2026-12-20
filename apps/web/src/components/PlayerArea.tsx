@@ -60,6 +60,12 @@ export function PlayerArea(props: PlayerAreaProps) {
   const dragged = props.drag?.dragged ?? null;
   const drag = props.drag;
   const dragHandlers = drag ? { onStart: drag.start, onEnd: drag.end } : undefined;
+  // Every other hand card can be dragged too, but only to move it within the hand (phase 048).
+  const reorderHandlers = drag ? { onStart: drag.startReorder, onEnd: drag.end } : undefined;
+  const dropInHand = (card: CardState, index: number) =>
+    drag && dragged !== null && card.id !== dragged.id && player.hand.some((c) => c.id === dragged.id)
+      ? () => drag.dropInHand(index)
+      : undefined;
   const dropOn = (target: { kind: "card" | "player"; id: number }) =>
     drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id) && drag.accepts(target)
       ? () => drag.dropOnTarget(target)
@@ -72,11 +78,13 @@ export function PlayerArea(props: PlayerAreaProps) {
         ? () => drag.dropOnAttacker(card.id)
         : undefined
       : dropOn({ kind: "card", id: card.id });
-  const battlefieldDrop = useDropZone(isYou && drag && dragged !== null ? drag.dropOnBattlefield : undefined);
+  const battlefieldDrop = useDropZone(
+    isYou && drag && dragged !== null && !drag.reorderOnly ? drag.dropOnBattlefield : undefined,
+  );
   const avatarDrop = useDropZone(dropOn({ kind: "player", id: player.id }));
   const battlefieldClass = [
     "battlefield",
-    isYou && dragged !== null ? "battlefield--drop-target" : "",
+    isYou && dragged !== null && !drag?.reorderOnly ? "battlefield--drop-target" : "",
     battlefieldDrop.hover ? "battlefield--drop-hover" : "",
   ]
     .filter(Boolean)
@@ -194,8 +202,9 @@ export function PlayerArea(props: PlayerAreaProps) {
             mark={marks.card(card.id)}
             dimmed={dimmed(card)}
             onClick={onSelectCard}
-            drag={DRAGGABLE.has(marks.card(card.id)) ? dragHandlers : undefined}
+            drag={DRAGGABLE.has(marks.card(card.id)) ? dragHandlers : reorderHandlers}
             lifted={drag?.liftedId === card.id}
+            onDropHere={dropInHand(card, player.hand.indexOf(card))}
           />
         )}
       </Hand>
