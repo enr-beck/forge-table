@@ -1,0 +1,68 @@
+# Phase 048 – Commander with 3–4 players
+
+## Scope
+A room has exactly two seats today (`Room.seats = new Seat[2]`) and the table shows only you and the first other player
+(`seats()` in `apps/web/src/game/display.ts`). Commander, Brawl and Oathbreaker are played in groups, so friends want to
+play with three or four at one table.
+
+- **Rooms:** the host chooses 2–4 seats for a Commander, Brawl or Oathbreaker room; still-empty seats can be filled
+  with Forge's AI at the start (as in draft pods).
+- **Gateway → Forge:** only the player count and the players change; starting life and command zone come from Forge
+  (`RegisteredPlayer.forVariants(playerCount, …)`).
+- **Table:** your half large at the bottom, opponents side by side at the top in turn order, one in focus.
+- **Attacking:** choose the defender (player or planeswalker) per attacker the way Forge's `InputAttack` expects.
+- **Eliminated players:** keep watching with their own filtered view, may leave.
+
+Out of scope: Constructed and Tiny Leaders with more than two players; best-of-three in rooms with more than two
+seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant, Archenemy).
+
+## Decisions
+- **Seats (owner, 2026-12-20):** the host picks 2–4 seats when creating a room (default 2, so today's rooms stay as
+  they are). One code path for every count.
+- **AI seats (owner, 2026-12-20):** at the start the host can fill every still-empty seat with an AI player, as in
+  `DraftPod`; its deck is chosen or built by Forge as in today's vs-AI rooms of that mode.
+- **Formats (owner, 2026-12-20):** more than two seats only for Commander, Brawl and Oathbreaker. Constructed and Tiny
+  Leaders stay two-player. Starting life per format and player count is Forge's (`forVariants`: Brawl 25 in a duel,
+  30 with more players).
+- **Match (owner, 2026-12-20):** rooms with more than two seats play single games only (no Bo3, no sideboarding).
+- **Layout (owner, 2026-12-20):** your half stays large at the bottom; opponents side by side at the top in turn
+  order. Clicking one makes it large, the others shrink to a strip (name, life, commander damage, hand and library
+  counts, small battlefield). The active or attacking opponent is focused automatically unless one is pinned by a
+  click. Browser mockup (`browser-check`) before polishing.
+- **Attacking (owner, 2026-12-20):** click an opponent or planeswalker to make it Forge's current defender
+  (`selectPlayer`/`selectCard`, Forge accepts or flashes), then click creatures as today. Dragging a creature onto a
+  player or planeswalker sends both clicks in that order. The gateway sends Forge's current defender (the selection of
+  `InputAttack.getSelection()`), so the client only marks it; arrows show each attacker's defender (already in
+  `AttackerState.defender`). The client never decides who may be attacked.
+- **Eliminated players (owner, 2026-12-20):** they stay at the table with the same filtered view, see a "you are out"
+  notice and may leave at any time without affecting the game; the result shows when the game ends.
+- **Phase stops (owner, 2026-12-20):** keep "own turn / opponent's turn"; "opponent's turn" applies to every
+  opponent. Forge's own stops (attacked, spell cast) stay.
+- **Protocol:** version raised once (skill `protocol-change`): seat count when creating a room, "fill with AI" at the
+  start, current defender during the attack prompt, "out of the game" per player. Details settled in WP 2.
+
+## Work packages
+- [ ] **WP 1 – Gateway rooms/seats:** `Room` with 2–4 seats (allowed only for Commander/Brawl/Oathbreaker), host fills
+  empty seats with AI, single games for more than two seats, `forVariants(seats.length, …)` unchanged otherwise;
+  limits via `Config`/`FT_` if a new one is needed. JUnit test: 4-player game (bots and/or AI, `TestSeed`, any draw,
+  time limits as in the other game tests).
+- [ ] **WP 2 – Protocol:** `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test;
+  `HiddenInfoTest` extended to a 4-player game (no hand or library order of any other player, no face-down cards of
+  others).
+- [ ] **WP 3 – Table layout:** mockup in the browser first, then `seats()`/`GameTable.tsx`/`battlefield.ts` for up to
+  three opponents with focus; lobby with seat count and "fill with AI". Texts in `i18n/de.json` and `en.json`, colours
+  via `theme.css`. Vitest.
+- [ ] **WP 4 – Attack choice:** current defender marked, click and drag onto players/planeswalkers, arrows per
+  defender. Vitest, gateway test that a chosen defender reaches Forge.
+- [ ] **WP 5 – Eliminated players:** notice, leave without ending the game, result at the end. Gateway test.
+- [ ] Playwright smoke test still green
+- [ ] Version, `CHANGELOG.md`, `docs/playing.md`, README ("one against one" line)
+- [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
+- [ ] `scripts/check.sh` green; `--full` at the end; CI via push to the phase branch and `ci-watch`
+
+## Status log
+- 2026-12-20: Phase created; decisions settled with the owner (see Decisions). Next: WP 1, starting with what
+  `Room.startGame` passes to Forge (`GameType`, `RegisteredPlayer.forVariants`, `GameRules`).
+
+## Open items
+- <none yet>
