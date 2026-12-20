@@ -583,5 +583,105 @@
     "plan": "Let your creatures die, bring them back every turn with Meren and use their abilities again.",
     "cards": "When another of your creatures dies, you get an experience counter. At the end of your turn Meren returns a creature from your graveyard: to the battlefield if your counters cover its mana value, otherwise to your hand. Sakura-Tribe Elder then finds a land each turn, Shriekmaw destroys a creature. With Butcher of Malakir each opponent loses a creature whenever one of yours dies.",
     "tips": "Keep lands and small creatures for turns two and three: Sakura-Tribe Elder, Satyr Wayfinder, Viridian Emissary. The counters stay even if Meren dies. High Market and Phyrexian Plaguelord sacrifice creatures at any time, Skullclamp draws two cards for it. Grisly Salvage fills the graveyard. With eight counters even Terastodon returns."
+  },
+  "Political Puppets": {
+    "plan": "Give your opponents things you no longer need, draw cards for them and hide behind walls.",
+    "cards": "At the start of your turn Zedruu gives you 1 life and a card for each permanent you own that an opponent controls. For three mana she gives one away. Goblin Cadets change sides by themselves, Vedalken Plotter swaps a land, Chromeshell Crab a creature. Ghostly Prison, Propaganda and Windborn Muse make every attack on you expensive. Insurrection ends the game with everyone's creatures.",
+    "tips": "Keep lands of all three colours or mana artifacts, and a blocker such as Wall of Omens. Give away a spare land or Prophetic Prism, which has done its work. Keep the Vows yourself: put one on an opponent's creature, and it cannot attack you. Brion Stoutarm can sacrifice creatures you only borrowed."
+  },
+  "Power Hungry": {
+    "plan": "Make many small creatures and sacrifice them for damage, cards and a huge Dragon.",
+    "cards": "When you cast Prossh, you get a Kobold for each mana spent, six the first time and more with every new cast. He flies and gets +1/+0 for each creature you sacrifice. Goblin Bombardment turns every creature into 1 damage, Fecundity into a card. Deathbringer Thoctar and Goblin Sharpshooter shoot whenever a creature dies. Primal Vigor doubles all tokens, also those of opponents.",
+    "tips": "Keep lands of two colours and something that brings Prossh out early. 21 combat damage from a commander defeats a player: with six Kobolds he hits for 11, two such attacks are enough. Sacrifice only when he is not blocked. Endrek Sahr makes six Thrulls from Prossh, but leaves when there are seven. Shattergang Brothers clear opposing creatures."
+  },
+  "Primal Genesis": {
+    "plan": "Make large creature tokens and copy the best of them every turn with Ghired's attack.",
+    "cards": "Ghired brings a 4/4 Rhino with trample. Whenever he attacks, he populates: you copy a creature token you control, and the copy attacks at once. Better than the Rhino are the 10/10 from Desolation Twin, the Wurms from Garruk or a copy of Giant Adephage. Growing Ranks populates every turn, Trostani for three mana, Full Flowering several times. Second Harvest copies all your tokens.",
+    "tips": "Keep lands of two colours and a card that finds more. Ghired has only 2 power: Rogue's Passage makes him unblockable. The copies from Feldon or Hate Mirage leave at the end of the turn, but a copy that Ghired makes of them stays. Hour of Reckoning destroys all creatures except tokens. Intangible Virtue lets your tokens attack and still block."
+  },
+  "Prismari Artistry": {
+    "plan": "Cast one expensive spell before combat each turn and attack with a huge flying Elemental.",
+    "cards": "At the start of your combat Rootha makes a flying X/X Elemental with haste, X being the highest mana value among the instants and sorceries you cast this turn. What you really paid does not matter: Volcanic Salvo counts as twelve, Furygale Flocking as ten, Treasure Cruise as eight. The Elementals stay. Determined Iteration and Brudiclad copy them, Storm-Kiln Artist pays with Treasures.",
+    "tips": "Keep lands of both colours, a mana artifact and a spell or two. Cast your big spell in the first main phase, after that it is too late for Rootha. She must still be there: Blasphemous Act and Chain Reaction usually kill her too. Dirgur Focusmage and Stormcatch Mentor make spells cheaper, the Elementals stay just as large."
+  },
+  "Prismari Performance": {
+    "plan": "Save up mana, then cast expensive spells that each bring an Elemental.",
+    "cards": "With Zaffai every instant or sorcery you cast or copy lets you scry 1. From mana value five it also brings a 4/4 Elemental, from ten it deals 10 damage to a random opponent: Apex of Power does that, or Epic Experiment with X of eight. Copies count too, so use Swarm Intelligence and Pyromancer's Goggles. Veyran doubles Zaffai's abilities.",
+    "tips": "Keep lands of both colours and mana artifacts, few cards here are cheap. What you really paid does not matter: Treasure Cruise and Dig Through Time count as eight. Suspend Rousing Refrain early: it returns every third turn, with mana and an Elemental each time. Brass's Bounty prepares an even bigger turn. Blasphemous Act hits your Elementals too. With two players the 10 damage always hits your opponent."
+  },
+  "Quandrix Unlimited": {
+    "plan": "Cast a spell with X every turn: Zimone makes each one cheaper, and your Hydras grow and grow.",
+    "cards": "Your first spell with X each turn gives Zimone two +1/+1 counters and costs 1 less for each counter she has. Put the saved mana into a larger X. Hydroid Krasis draws cards, Primo gets twice as many counters, Primordial Hydra doubles its counters every turn. Unbound Flourishing doubles X for permanents and copies instants and sorceries. Hardened Scales adds a counter each time.",
+    "tips": "Keep lands of both colours and a cheap card with X for the turn after Zimone. Choose X at least as large as her counters, otherwise you waste mana. Cast Pull from Tomorrow or Stroke of Genius in an opponent's turn, and Zimone grows again. Guardian Augmenter protects her. Nev gives your creatures with counters trample."
+  },
+  "Quantum Quandrix": {
+    "plan": "Make creature tokens, twice as many thanks to Adrix and Nev, and win by numbers.",
+    "cards": "With Adrix and Nev you create twice as many tokens. Hornet Queen brings eight Insects instead of four, Rite of Replication with kicker ten copies instead of five. When Reef Worm dies, two Fish follow, then larger and larger animals. Esix turns the first tokens of each of your turns into copies of your best creature. Ezuri's Predation makes two Beasts for each opposing creature.",
+    "tips": "Keep lands of both colours and an early mana source. Wait with the big token cards until Adrix and Nev are there. Never copy them or Esix: they are legendary, only one can stay. Terastodon may destroy your own spare lands, each becomes two Elephants. Idol of Oblivion draws a card in every turn with a token. Perplexing Test returns all creatures but tokens."
+  },
+  "Quick Draw": {
+    "plan": "Cast several cheap spells in one turn and let your creatures turn each into damage.",
+    "cards": "Your second spell each turn makes Stella exile your top card, and you may play it until the end of your next turn. After three spells she can tap to copy an instant or sorcery. Guttersnipe deals 2 damage to each opponent per spell, Electrostatic Field 1. Talrand and Young Pyromancer make a creature each time. As the fourth spell, Elemental Eruption brings four 4/4 Dragons.",
+    "tips": "Keep lands of both colours and cheap cards such as Opt, Ponder or Preordain. Cast your second spell before you play a land: the exiled card may be one. Goblin Electromancer and Haughty Djinn make your spells cheaper, Storm-Kiln Artist gives a Treasure for each. Propaganda keeps attackers away. Mizzix's Mastery with overload casts your graveyard again."
+  },
+  "Raining Cats and Dogs": {
+    "plan": "Play Cats to get Dogs and Dogs to get Cats, until the whole pack attacks together.",
+    "cards": "For each Cat spell Rin and Seri bring a 1/1 Dog, for each Dog spell a 1/1 Cat. Shapeshifters such as Taurean Mauler, Realmwalker and Mirror Entity are both and bring two, with Maskwood Nexus every creature does. King of the Pride gives Cats +2/+1, Pack Leader Dogs +1/+1. Anointed Procession doubles the tokens. With nine creatures Jetmir gives all of them +3/+0 and double strike.",
+    "tips": "Keep lands of two colours and a cheap creature or a card that finds lands. For three mana Rin and Seri tap to deal damage for each Dog and gain life for each Cat; they count as both. Whitemane Lion can return itself to your hand, for two mana you get a Dog each time. Skullclamp on a 1/1 draws two cards. Dusk destroys only creatures with power 3 or more."
+  },
+  "Reap the Tides": {
+    "plan": "Play two lands per turn, draw a card for each and rule the game with sea monsters.",
+    "cards": "Aesi lets you play an additional land each turn and draws a card for every land that enters. Cultivate or Evolving Wilds therefore draw too. Avenger of Zendikar makes a Plant per land and lets them grow, Rampaging Baloths make a 4/4 for each new land. Meloku returns lands to your hand for flyers, so you never run out. Ramunap Excavator plays lands from the graveyard.",
+    "tips": "Keep at least three lands and a card that finds more, as Aesi costs six mana. If you can cast Aesi this turn, play your land only afterwards. Slinn Voda with kicker and Whelming Wave return almost all creatures to their owners' hands, but Aesi is a Serpent and stays. With Stormtide Leviathan only flyers and creatures with islandwalk can attack, yours too."
+  },
+  "Rebellion Rising": {
+    "plan": "Make many small tokens, strengthen them and attack every turn with double strike.",
+    "cards": "Neyali gives your attacking tokens double strike. Whenever tokens attack a player, you exile your top card and may play it in any turn in which you attacked with a token. Assemble the Legion makes more Soldiers every turn, Otharri more and more Rebels. Adriana, Phantom General and Intangible Virtue make all of them stronger, and double strike makes every bonus count twice.",
+    "tips": "Keep lands of both colours and cheap cards that bring tokens, such as Loyal Apprentice. Attack first, then play the exiled card, lands as well: so keep your land until after combat. With several opponents send a token at each: one card per player. Hour of Reckoning and Elspeth's -5 spare your tokens. Flawless Maneuver is free while Neyali is there."
+  },
+  "Reign of Dragons": {
+    "plan": "Gather mana, then cast one Dragon after another: with Lathliss each brings a second.",
+    "cards": "Whenever another Dragon that is not a token enters, Lathliss makes a 5/5 Dragon with flying. Scourge of Valkas and Dragon Tempest deal damage for each Dragon that enters, tokens included, equal to the number of your Dragons. Utvara Hellkite makes a 6/6 for each attacking Dragon. Crucible of Fire gives your Dragons +3/+3. Dragonspeaker Shaman makes them two mana cheaper.",
+    "tips": "Keep lands and a mana artifact or Dragonlord's Servant, as Dragons are expensive. If you can, cast Lathliss before the others. Breath Weapon, Magmaquake and the first chapter of The Elder Dragon War clear small creatures, your Dragons survive. Use spare mana for Lathliss: for two, all Dragons get +1/+0. Haven of the Spirit Dragon brings back a dead Dragon."
+  },
+  "Revenant Recon": {
+    "plan": "Put strong creatures into the graveyard and let Mirko bring one back each turn.",
+    "cards": "To surveil means: look at your top cards and put any of them into the graveyard. Each time Mirko gets a +1/+1 counter. At the end of your turn Mirko returns a creature with less power from your graveyard: first Mulldrifter or Ravenous Chupacabra, later Massacre Wurm and Grave Titan. Doom Whisperer surveils as often as you pay 2 life, Sinister Starfish once per turn.",
+    "tips": "Keep lands of both colours and cheap cards that surveil, such as Consider or Curate. Creatures Mirko returns are exiled when they die, so each works only once. Cast Shriekmaw for its evoke cost: it destroys a creature and is in the graveyard at once, with 4 power Mirko returns it the same turn. Reanimate and Animate Dead fetch the largest ones early."
+  },
+  "Revival Trance": {
+    "plan": "Fill your graveyard, hit with Terra and bring back a creature with every hit.",
+    "cards": "At the start of your combat Terra puts your top two cards into the graveyard and flies this turn. If she hits a player, you may pay two mana to return a creature with power 3 or less: Meteor Golem destroys something, Palace Jailer exiles a creature, Solemn Simulacrum finds a land. Celes then gives all your creatures a counter. Sun Titan returns more with every attack.",
+    "tips": "Keep lands of two colours and a cheap card such as Stitcher's Supplier. Keep two mana for Terra's attack. Angel of the Ruins and Ruin Grinder find a land for two mana and then lie in the graveyard: Reanimate or Priest of Fell Rites brings them back. Rejoin the Fight returns one creature per opponent, with two players only one. Anger gives haste from the graveyard."
+  },
+  "Riders of Rohan": {
+    "plan": "Play a Human every turn and ride into battle with the Knights that Éowyn makes for it.",
+    "cards": "If another Human entered under your control this turn, Éowyn makes two 2/2 Knights with trample and haste at the start of combat. With six Humans you also draw a card. Lossarnach Captain brings a Human every turn. Théoden gives a creature double strike for each Human that enters, Shared Animosity makes a wide attack deadly. Éomer deals damage equal to his power.",
+    "tips": "Keep lands of two colours and cheap Humans. Play them before combat, only then Éowyn counts them. Several cards make you the monarch: you draw an extra card each turn until someone hits you, so keep blockers back. With Aragorn attacking, nobody can block while you are the monarch. Cast Taunt from the Rampart before a big attack: opposing creatures cannot block."
+  },
+  "Riveteer Rampage": {
+    "plan": "Send large creatures into battle for one turn and draw a card for each.",
+    "cards": "Henzie gives creatures from mana value four blitz: they cost less, have haste, are sacrificed at the end of the turn and draw a card when they die. Best are those that act at once: Inferno Titan deals damage twice, Etali casts cards for free, Greenwarden returns two cards. Stalking Vengeance deals damage for each creature that dies. Victimize brings two back for good.",
+    "tips": "Keep lands of two colours and a card that finds more. Henzie costs three mana and saves 1, after each new cast 1 more. Woodfall Primus returns after its first death and then stays. Sacrifice a blitz creature yourself before the turn ends: Life's Legacy and Disciple of Bolas draw cards equal to its power, and blitz one more. If you need blockers, cast creatures normally."
+  },
+  "Ruthless Regiment": {
+    "plan": "Gather an army of Humans, strengthen it with Jirina and attack on a broad front.",
+    "cards": "Jirina gives your other Humans +2/+0 and brings a 1/1 Human for each time you have cast her. Increasing Devotion makes five Humans, later ten more from the graveyard. Thalia's Lieutenant makes them all larger, Cavalry Pegasus lets them fly. Vigilante Justice deals 1 damage for each Human that enters. When one dies, Xathrid Necromancer makes a 2/2 Zombie.",
+    "tips": "Keep lands of two colours and cheap Humans. When Odric attacks with three others, you decide how the opponent blocks: choose no blocks at all. Skullclamp on a 1/1 Human draws two cards for one mana. Banisher Priest and Dire Tactics exile creatures, as long as you have a Human the latter costs no life. Dearly Departed works from the graveyard: it gives each new Human a counter."
+  },
+  "Science!": {
+    "plan": "Cast artifacts, collect energy for them and spend it on cards, robots and big attacks.",
+    "cards": "Dr. Madison Li gives you an energy for each artifact spell. She taps for one of three things: for one energy a creature gets haste and trample, for three you draw a card, for five an artifact returns from your graveyard. Liberty Prime is an 8/8 for five mana, but needs two energy per attack or block. Automated Assembly Line makes a 3/3 Robot for three energy.",
+    "tips": "Keep lands of two colours and cheap artifacts. Cast Li early and the artifacts after her, then each gives energy. Draw a card with her just before your turn. Thirst for Knowledge puts large artifacts into the graveyard, Li or Wake the Past returns them. Steel Overseer makes all artifact creatures larger. The Prydwen brings a Knight for each further nontoken artifact."
+  },
+  "Scions & Spellcraft": {
+    "plan": "Cast spells from mana value three, hurt all opponents with each and draw extra cards.",
+    "cards": "For each noncreature spell from mana value three, Y'shtola deals 2 damage to each opponent and gives you 2 life. At the end of every turn you draw a card if any player lost 4 life or more in it, so two such spells are enough. Papalymo and the Wizard from Circle of Power add 1 damage each, then one spell will do. Hermes makes a flying Bird for each noncreature spell.",
+    "tips": "Keep lands of two colours and a mana artifact. You count as a player too: pay 4 life for Snuff Out instead of mana, and you draw as well. Keep instants such as Void Rend or Lethal Scheme for opponents' turns, as Y'shtola works there too. Propaganda protects you. Emet-Selch casts a spell from your graveyard again once per turn. Exsanguinate ends the game."
+  },
+  "Scrappy Survivors": {
+    "plan": "Equip and enchant your creatures, attack and find useful things in the junk.",
+    "cards": "When Dogmeat enters, he puts your top five cards into the graveyard and returns an Aura or Equipment to your hand. Each enchanted or equipped creature that attacks brings a Junk: sacrifice it, exile your top card and play it this turn. Bloodforged Battle-Axe copies itself with every hit. All That Glitters and Strong Back make a creature huge.",
+    "tips": "Keep lands of two colours, a cheap creature and something to attach. Spread your Equipment, as each attacker brings its own Junk. Use Junk when you have mana left and before you play a land: the card may be one. Champion's Helm makes Dogmeat hard to remove. With Puresteel Paladin and three artifacts equipping is free, Junk counts. Mantle of the Ancients returns lost Auras and Equipment."
   }
 }

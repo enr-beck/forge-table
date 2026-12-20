@@ -583,5 +583,105 @@
     "plan": "Lass deine Kreaturen sterben, hol sie jeden Zug mit Meren zurück und nutze ihre Fähigkeiten erneut.",
     "cards": "Stirbt eine andere deiner Kreaturen, bekommst du eine Erfahrungsmarke. Am Ende deines Zuges holt Meren eine Kreatur aus deinem Friedhof: ins Spiel, wenn deine Marken für ihren Manawert reichen, sonst auf die Hand. Sakura-Tribe Elder findet so jeden Zug ein Land, Shriekmaw zerstört eine Kreatur. Mit Butcher of Malakir verliert jeder Gegner eine Kreatur, wenn eine von dir stirbt.",
     "tips": "Behalte Länder und kleine Kreaturen für Zug zwei und drei: Sakura-Tribe Elder, Satyr Wayfinder, Viridian Emissary. Die Marken bleiben, auch wenn Meren stirbt. High Market und Phyrexian Plaguelord opfern Kreaturen, wann du willst, Skullclamp zieht dafür zwei Karten. Grisly Salvage füllt den Friedhof. Mit acht Marken kehrt sogar Terastodon zurück. Victimize bringt zwei Kreaturen auf einmal."
+  },
+  "Political Puppets": {
+    "plan": "Schenk deinen Gegnern, was du nicht mehr brauchst, zieh dafür Karten und versteck dich hinter Mauern.",
+    "cards": "Zu Beginn deines Zuges gibt dir Zedruu 1 Leben und eine Karte für jede deiner Karten, die ein Gegner kontrolliert. Für drei Mana verschenkt sie eine. Goblin Cadets wechseln von selbst die Seite, Vedalken Plotter tauscht ein Land, Chromeshell Crab eine Kreatur. Ghostly Prison, Propaganda und Windborn Muse machen Angriffe auf dich teuer. Insurrection beendet das Spiel mit den Kreaturen aller Spieler.",
+    "tips": "Behalte Länder aller drei Farben oder Manaartefakte und einen Blocker wie Wall of Omens. Verschenk, was seine Arbeit getan hat, etwa Prophetic Prism, oder ein übriges Land. Behalte die Vows selbst: Leg einen auf eine gegnerische Kreatur, dann kann sie dich nicht angreifen. Bei mehreren Gegnern trifft es die anderen. Brion Stoutarm kann auch Kreaturen opfern, die du nur geliehen hast."
+  },
+  "Power Hungry": {
+    "plan": "Füll das Spielfeld mit kleinen Kreaturen und opfere sie für Schaden, Karten und einen riesigen Drachen.",
+    "cards": "Wirkst du Prossh, bekommst du für jedes ausgegebene Mana einen Kobold, beim ersten Mal sechs und mit jedem neuen Wirken mehr. Er fliegt und bekommt für jede geopferte Kreatur +1/+0. Goblin Bombardment macht aus jeder Kreatur 1 Schaden, Fecundity eine Karte. Deathbringer Thoctar und Goblin Sharpshooter schießen, wenn Kreaturen sterben. Primal Vigor verdoppelt alle Spielsteine, auch die der Gegner.",
+    "tips": "Behalte Länder in zwei Farben und etwas, das Prossh früh ins Spiel bringt. 21 Kampfschaden eines Commanders besiegen einen Spieler: Mit sechs Kobolden trifft er für 11, zwei solche Angriffe reichen. Opfere erst nach dem Blocken, wenn er ungeblockt ist. Endrek Sahr macht aus Prossh sechs Thrulls, geht aber beim siebten. Shattergang Brothers räumen gegnerische Kreaturen ab."
+  },
+  "Primal Genesis": {
+    "plan": "Mach große Kreaturenspielsteine und kopiere den besten davon jeden Zug mit Ghireds Angriff.",
+    "cards": "Ghired bringt ein 4/4-Nashorn mit Trampelschaden mit. Greift er an, kopierst du einen deiner Kreaturenspielsteine (Bevölkern), und die Kopie greift sofort mit an. Besser als das Nashorn sind die 10/10 von Desolation Twin, die Würmer von Garruk oder eine Kopie von Giant Adephage. Growing Ranks bevölkert jeden Zug, Trostani für drei Mana, Full Flowering mehrmals. Second Harvest kopiert alle Spielsteine.",
+    "tips": "Behalte Länder in zwei Farben und etwas, das weitere findet. Ghired hat nur 2 Stärke: Greif an, wo niemand gut blockt, oder nutze Rogue's Passage. Die Kopien von Feldon oder Hate Mirage verschwinden am Ende des Zuges, eine Kopie, die Ghired davon macht, bleibt aber. Hour of Reckoning zerstört alle Kreaturen außer Spielsteinen. Mit Intangible Virtue greifen deine Spielsteine an und blocken trotzdem."
+  },
+  "Prismari Artistry": {
+    "plan": "Wirk jeden Zug vor dem Kampf einen teuren Zauber und greif mit einem riesigen fliegenden Elementar an.",
+    "cards": "Zu Beginn deines Kampfes macht Rootha einen fliegenden X/X-Elementar mit Eile, X ist der höchste Manawert unter den Spontanzaubern und Hexereien dieses Zuges. Was du wirklich bezahlt hast, ist egal: Volcanic Salvo zählt als zwölf, Furygale Flocking als zehn, Treasure Cruise als acht. Die Elementare bleiben. Determined Iteration und Brudiclad kopieren sie, Storm-Kiln Artist zahlt mit Schätzen.",
+    "tips": "Behalte Länder beider Farben, ein Manaartefakt und ein, zwei Zauber. Wirk den großen Zauber in der ersten Hauptphase, danach ist es für Rootha zu spät. Sie muss dann noch da sein: Blasphemous Act und Chain Reaction töten meist auch sie. Dirgur Focusmage und Stormcatch Mentor machen Zauber billiger, die Elementare bleiben genauso groß. Rionya kopiert einen Elementar mindestens einmal, mit Eile."
+  },
+  "Prismari Performance": {
+    "plan": "Spar Mana an und wirk dann teure Zauber, die jeweils einen Elementar mitbringen.",
+    "cards": "Mit Zaffai darfst du bei jedem Spontanzauber und jeder Hexerei, die du wirkst oder kopierst, Hellsicht 1 anwenden. Ab Manawert fünf kommt ein 4/4-Elementar dazu, ab zehn 10 Schaden an einem zufälligen Gegner, etwa mit Apex of Power oder Epic Experiment mit X gleich acht. Auch Kopien zählen: Nutze Swarm Intelligence und Pyromancer's Goggles. Veyran verdoppelt Zaffais Fähigkeiten.",
+    "tips": "Behalte Länder beider Farben und Manaartefakte, billig ist hier wenig. Was du wirklich zahlst, ist egal: Treasure Cruise und Dig Through Time zählen als acht. Setz Rousing Refrain früh aus: Es kehrt jeden dritten Zug zurück, jedes Mal mit Mana und einem Elementar. Brass's Bounty bereitet einen noch größeren Zug vor. Blasphemous Act trifft auch deine Elementare. Zu zweit treffen die 10 Schaden immer deinen Gegner."
+  },
+  "Quandrix Unlimited": {
+    "plan": "Wirk jeden Zug einen Zauber mit X: Zimone macht jeden billiger, und deine Hydras wachsen immer weiter.",
+    "cards": "Dein erster Zauber mit X in jedem Zug gibt Zimone zwei +1/+1-Marken und kostet 1 weniger für jede Marke, die sie hat. Steck das gesparte Mana in ein größeres X. Hydroid Krasis zieht Karten, Primo bekommt doppelt so viele Marken, Primordial Hydra verdoppelt ihre jeden Zug. Unbound Flourishing verdoppelt X bei bleibenden Karten und kopiert Spontanzauber und Hexereien.",
+    "tips": "Behalte Länder beider Farben und eine billige Karte mit X für den Zug nach Zimone. Wähl X mindestens so groß wie ihre Markenzahl, sonst verschenkst du Mana. Gezählt wird in jedem Zug neu: Wirk Pull from Tomorrow oder Stroke of Genius im Zug eines Gegners, dann wächst Zimone noch einmal. Guardian Augmenter schützt sie. Nev gibt deinen Kreaturen mit Marken Trampelschaden, Tanazir verdoppelt die Marken einer Kreatur."
+  },
+  "Quantum Quandrix": {
+    "plan": "Mach Kreaturenspielsteine, bekomm dank Adrix und Nev doppelt so viele und gewinn durch schiere Masse.",
+    "cards": "Mit Adrix und Nev erzeugst du doppelt so viele Spielsteine. Hornet Queen bringt acht Insekten statt vier, Rite of Replication mit Bonuskosten zehn Kopien statt fünf. Stirbt Reef Worm, folgen zwei Fische, danach immer größere Tiere. Esix macht die ersten Spielsteine in jedem deiner Züge zu Kopien deiner besten Kreatur. Ezuri's Predation macht zwei Bestien für jede gegnerische Kreatur.",
+    "tips": "Behalte Länder beider Farben und eine Manaquelle. Warte mit den großen Spielsteinkarten, bis Adrix und Nev da sind. Kopiere weder sie noch Esix: Sie sind legendär, nur eine Karte darf bleiben. Terastodon darf eigene übrige Länder zerstören, jedes wird zu zwei Elefanten. Idol of Oblivion zieht in jedem Zug mit einem Spielstein eine Karte. Perplexing Test kann alle Kreaturen außer Spielsteinen zurückschicken."
+  },
+  "Quick Draw": {
+    "plan": "Wirk mehrere billige Zauber in einem Zug, und deine Kreaturen machen aus jedem davon Schaden.",
+    "cards": "Bei deinem zweiten Zauber in jedem Zug schickt Stella deine oberste Karte ins Exil, du darfst sie bis zum Ende deines nächsten Zuges spielen. Nach drei Zaubern kann sie einen Spontanzauber oder eine Hexerei kopieren. Guttersnipe macht pro Zauber 2 Schaden an jedem Gegner, Electrostatic Field 1. Talrand und Young Pyromancer machen jedes Mal eine Kreatur. Elemental Eruption bringt als vierter Zauber vier 4/4-Drachen.",
+    "tips": "Behalte Länder beider Farben und billige Karten wie Opt, Ponder oder Preordain. Wirk den zweiten Zauber, bevor du ein Land spielst: Vielleicht ist die Karte im Exil eines. Goblin Electromancer und Haughty Djinn machen Zauber billiger, Storm-Kiln Artist gibt für jeden einen Schatz. Propaganda hält Angreifer fern. Mizzix's Mastery mit Überlast wirkt deinen Friedhof noch einmal."
+  },
+  "Raining Cats and Dogs": {
+    "plan": "Spiel Katzen und bekomm Hunde, spiel Hunde und bekomm Katzen, bis das ganze Rudel angreift.",
+    "cards": "Für jeden Katzenzauber bringen Rin und Seri einen 1/1-Hund, für jeden Hundezauber eine 1/1-Katze. Gestaltwandler wie Taurean Mauler, Realmwalker und Mirror Entity sind beides und bringen zwei, mit Maskwood Nexus tut das jede Kreatur. King of the Pride gibt Katzen +2/+1, Pack Leader Hunden +1/+1. Anointed Procession verdoppelt die Spielsteine. Ab neun Kreaturen gibt Jetmir allen +3/+0 und Doppelschlag.",
+    "tips": "Behalte Länder in zwei Farben und eine billige Kreatur oder etwas, das Länder findet. Für drei Mana machen Rin und Seri Schaden für jeden Hund und geben Leben für jede Katze, sie selbst zählen als beides. Whitemane Lion kann sich selbst auf die Hand zurücknehmen, für zwei Mana gibt es jedes Mal einen Hund. Skullclamp auf einer 1/1 zieht zwei Karten. Dusk zerstört nur Kreaturen ab Stärke 3."
+  },
+  "Reap the Tides": {
+    "plan": "Spiel zwei Länder pro Zug, zieh für jedes eine Karte und beherrsch das Spiel mit Seeungeheuern.",
+    "cards": "Mit Aesi darfst du jeden Zug ein zusätzliches Land spielen und ziehst für jedes Land, das ins Spiel kommt, eine Karte. Auch Cultivate oder Evolving Wilds ziehen so. Avenger of Zendikar macht pro Land eine Pflanze und lässt sie wachsen, Rampaging Baloths machen für jedes neue Land eine 4/4. Meloku nimmt Länder für Flieger auf die Hand zurück, so gehen sie nie aus. Ramunap Excavator spielt Länder aus dem Friedhof.",
+    "tips": "Behalte mindestens drei Länder und etwas, das weitere findet, denn Aesi kostet sechs Mana. Kannst du Aesi in diesem Zug wirken, spiel dein Land erst danach. Slinn Voda mit Bonuskosten und Whelming Wave schicken fast alle Kreaturen auf die Hand zurück, Aesi bleibt als Seeschlange da. Mit Stormtide Leviathan greifen nur Flieger und Kreaturen mit Inseltarnung an, auch bei dir."
+  },
+  "Rebellion Rising": {
+    "plan": "Mach viele kleine Spielsteine, verstärke sie und greif jeden Zug mit Doppelschlag an.",
+    "cards": "Neyali gibt deinen angreifenden Spielsteinen Doppelschlag. Greifen Spielsteine einen Spieler an, kommt deine oberste Karte ins Exil, und du darfst sie in jedem Zug spielen, in dem du mit einem Spielstein angegriffen hast. Assemble the Legion macht jeden Zug mehr Soldaten, Otharri immer mehr Rebellen. Adriana, Phantom General und Intangible Virtue stärken alle, dank Doppelschlag zählt jeder Bonus zweimal.",
+    "tips": "Behalte Länder beider Farben und billige Karten, die Spielsteine bringen, etwa Loyal Apprentice. Greif erst an und spiel dann die Karte aus dem Exil, auch Länder: Heb dein Land also bis nach dem Kampf auf. Schick bei mehreren Gegnern zu jedem einen Spielstein, das bringt je eine Karte. Hour of Reckoning und Elspeths -5 verschonen Spielsteine. Flawless Maneuver ist mit Neyali umsonst."
+  },
+  "Reign of Dragons": {
+    "plan": "Sammle Mana und wirk dann einen Drachen nach dem anderen: Mit Lathliss bringt jeder einen zweiten mit.",
+    "cards": "Kommt ein anderer Drache ins Spiel, der kein Spielstein ist, macht Lathliss einen fliegenden 5/5-Drachen. Scourge of Valkas und Dragon Tempest machen für jeden neuen Drachen, auch Spielsteine, so viel Schaden, wie du Drachen hast. Utvara Hellkite macht für jeden angreifenden Drachen eine 6/6. Crucible of Fire gibt deinen Drachen +3/+3. Mit Dragonspeaker Shaman kosten sie zwei Mana weniger.",
+    "tips": "Behalte Länder und ein Manaartefakt oder Dragonlord's Servant, denn fast alles Gute ist teuer. Hast du die Wahl, wirk Lathliss vor den anderen. Breath Weapon, Magmaquake und das erste Kapitel von The Elder Dragon War räumen kleine Kreaturen ab, deine Drachen überleben. Übriges Mana geht an Lathliss: Für zwei bekommen alle Drachen +1/+0. Haven of the Spirit Dragon holt einen toten Drachen zurück."
+  },
+  "Revenant Recon": {
+    "plan": "Sortiere deine Bibliothek, bring starke Kreaturen in den Friedhof und lass Mirko jeden Zug eine zurückholen.",
+    "cards": "Überwachen heißt: Sieh deine obersten Karten an und leg beliebige davon in den Friedhof. Jedes Mal bekommt Mirko eine +1/+1-Marke. Am Ende deines Zuges holt Mirko eine Kreatur mit geringerer Stärke aus deinem Friedhof: erst Mulldrifter oder Ravenous Chupacabra, später Massacre Wurm und Grave Titan. Doom Whisperer überwacht für je 2 Leben, so oft du willst, Sinister Starfish einmal pro Zug.",
+    "tips": "Behalte Länder beider Farben und billige Karten, die überwachen, etwa Consider oder Curate. Was Mirko zurückholt, geht beim Sterben ins Exil, das klappt also nur einmal. Wirk Shriekmaw für die Herbeirufungskosten: Er zerstört eine Kreatur und liegt sofort im Friedhof, mit Stärke 4 holt Mirko ihn im selben Zug zurück. Reanimate und Animate Dead holen die größten früh."
+  },
+  "Revival Trance": {
+    "plan": "Füll deinen Friedhof, triff mit Terra und hol mit jedem Treffer eine Kreatur zurück.",
+    "cards": "Zu Beginn deines Kampfes legt Terra deine obersten zwei Karten in den Friedhof und fliegt in diesem Zug. Trifft sie einen Spieler, holst du für zwei Mana eine Kreatur mit Stärke 3 oder weniger zurück: Meteor Golem zerstört etwas, Palace Jailer schickt eine Kreatur ins Exil, Solemn Simulacrum findet ein Land. Celes gibt dann allen deinen Kreaturen eine Marke. Sun Titan holt mit jedem Angriff mehr.",
+    "tips": "Behalte Länder in zwei Farben und eine billige Karte wie Stitcher's Supplier. Greif den Gegner ohne Flieger an und heb zwei Mana für Terra auf. Angel of the Ruins und Ruin Grinder finden für zwei Mana ein Land und liegen dann im Friedhof: Reanimate oder Priest of Fell Rites holt sie zurück. Rejoin the Fight holt eine Kreatur pro Gegner, zu zweit also nur eine. Lass Anger im Friedhof: Es gibt Eile."
+  },
+  "Riders of Rohan": {
+    "plan": "Spiel jeden Zug einen Menschen und reite mit den Rittern in die Schlacht, die Éowyn dafür macht.",
+    "cards": "Kam in diesem Zug ein anderer Mensch bei dir ins Spiel, macht Éowyn zu Beginn des Kampfes zwei 2/2-Ritter mit Trampelschaden und Eile. Ab sechs Menschen ziehst du noch eine Karte. Lossarnach Captain bringt jeden Zug einen Menschen. Théoden gibt für jeden neuen Menschen einer Kreatur Doppelschlag, Shared Animosity macht breite Angriffe tödlich. Éomer macht beim Erscheinen Schaden in Höhe seiner Stärke.",
+    "tips": "Behalte Länder in zwei Farben und billige Menschen. Spiel sie vor dem Kampf, nur dann zählt Éowyn sie. Mehrere Karten machen dich zum Monarchen: Du ziehst jeden Zug eine Karte mehr, bis dich jemand trifft, halte also Blocker zurück. Greift Aragorn an und du bist Monarch, kann niemand blocken. Wirk Taunt from the Rampart vor einem großen Angriff: Gegnerische Kreaturen können dann nicht blocken."
+  },
+  "Riveteer Rampage": {
+    "plan": "Schick große Kreaturen für einen Zug in die Schlacht und zieh für jede eine Karte.",
+    "cards": "Henzie gibt Kreaturen ab Manawert vier Blitz: Sie kosten weniger, haben Eile, werden am Ende des Zuges geopfert und ziehen beim Sterben eine Karte. Gut sind solche, die sofort etwas tun: Inferno Titan macht zweimal Schaden, Etali wirkt Karten umsonst, Greenwarden holt zwei Karten zurück. Stalking Vengeance macht Schaden für jede sterbende Kreatur. Victimize bringt zwei dauerhaft zurück.",
+    "tips": "Behalte Länder in zwei Farben und etwas, das weitere findet. Henzie kostet drei Mana und spart 1, nach jedem neuen Wirken 1 mehr. Woodfall Primus kehrt nach dem ersten Tod zurück und bleibt dann. Opfere eine Blitz-Kreatur vor dem Zugende selbst: Life's Legacy und Disciple of Bolas ziehen Karten in Höhe ihrer Stärke, Blitz noch eine. Brauchst du Blocker, wirk Kreaturen normal."
+  },
+  "Ruthless Regiment": {
+    "plan": "Sammle eine Armee von Menschen, stärke sie mit Jirina und greif auf breiter Front an.",
+    "cards": "Jirina gibt deinen anderen Menschen +2/+0 und bringt für jedes Mal, das du sie gewirkt hast, einen 1/1-Menschen mit. Increasing Devotion macht fünf Menschen, später aus dem Friedhof noch zehn. Thalia's Lieutenant macht alle größer, mit Cavalry Pegasus fliegen sie. Vigilante Justice macht für jeden neuen Menschen 1 Schaden. Stirbt einer, macht Xathrid Necromancer einen 2/2-Zombie.",
+    "tips": "Behalte Länder in zwei Farben und billige Menschen. Greift Odric mit drei anderen an, bestimmst du, wie der Gegner blockt: am besten gar nicht. Skullclamp auf einem 1/1-Menschen zieht für ein Mana zwei Karten. Banisher Priest und Dire Tactics schicken Kreaturen ins Exil, mit einem Menschen kostet Letzteres kein Leben. Dearly Departed ist im Friedhof am stärksten: Es gibt jedem neuen Menschen eine Marke."
+  },
+  "Science!": {
+    "plan": "Wirk Artefakte, sammle dafür Energie und gib sie für Karten, Roboter und große Angriffe aus.",
+    "cards": "Dr. Madison Li gibt dir für jeden Artefaktzauber eine Energie. Einmal pro Zug tut sie eines davon: Für eine Energie bekommt eine Kreatur Eile und Trampelschaden, für drei ziehst du eine Karte, für fünf kehrt ein Artefakt aus dem Friedhof zurück. Liberty Prime ist eine 8/8 für fünf Mana, braucht aber pro Angriff oder Block zwei Energie. Automated Assembly Line macht für drei Energie einen 3/3-Roboter.",
+    "tips": "Behalte Länder in zwei Farben und billige Artefakte. Wirk Li früh und die Artefakte danach, dann bringt jedes Energie. Zieh direkt vor deinem Zug eine Karte mit ihr. Thirst for Knowledge bringt große Artefakte in den Friedhof, Li oder Wake the Past holt sie zurück. Steel Overseer macht alle Artefaktkreaturen größer. The Prydwen bringt für jedes weitere Artefakt, das kein Spielstein ist, einen Ritter."
+  },
+  "Scions & Spellcraft": {
+    "plan": "Wirk Zauber ab Manawert drei, schwäche mit jedem alle Gegner und zieh zusätzliche Karten.",
+    "cards": "Für jeden Zauber ab Manawert drei, der keine Kreatur ist, macht Y'shtola jedem Gegner 2 Schaden und gibt dir 2 Leben. Am Ende jedes Zuges ziehst du eine Karte, wenn ein Spieler darin 4 oder mehr Leben verloren hat, zwei solche Zauber reichen also. Papalymo und der Zauberer von Circle of Power machen je 1 Schaden mehr, dann genügt ein Zauber. Hermes macht für jeden Nichtkreaturzauber einen Vogel.",
+    "tips": "Behalte Länder in zwei Farben und ein Manaartefakt. Auch du zählst als Spieler: Zahl für Snuff Out 4 Leben statt Mana, dann ziehst du ebenfalls eine Karte. Heb Spontanzauber wie Void Rend oder Lethal Scheme für gegnerische Züge auf, Y'shtola wirkt auch dort. Propaganda schützt dich und löst sie schon aus. Emet-Selch wirkt einmal pro Zug einen Zauber aus deinem Friedhof erneut. Exsanguinate beendet das Spiel."
+  },
+  "Scrappy Survivors": {
+    "plan": "Rüste und verzaubere deine Kreaturen, greif an und finde Brauchbares im Schrott.",
+    "cards": "Kommt Dogmeat ins Spiel, legt er deine obersten fünf Karten in den Friedhof und holt eine Aura oder Ausrüstung auf die Hand. Jede verzauberte oder ausgerüstete Kreatur, die angreift, bringt Schrott: Opfere ihn, und du darfst deine oberste Karte aus dem Exil spielen, aber nur in diesem Zug. Bloodforged Battle-Axe kopiert sich mit jedem Treffer. All That Glitters und Strong Back machen eine Kreatur riesig.",
+    "tips": "Behalte Länder in zwei Farben, eine billige Kreatur und etwas zum Anlegen. Verteil die Ausrüstung, denn jeder Angreifer bringt eigenen Schrott. Nutze Schrott, bevor du ein Land spielst: Vielleicht ist die Karte eines. Champion's Helm macht Dogmeat schwer angreifbar. Mit Puresteel Paladin und drei Artefakten ist Ausrüsten umsonst, Schrott zählt mit. Mantle of the Ancients holt Verlorenes zurück."
   }
 }
