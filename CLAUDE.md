@@ -88,6 +88,18 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - GPL-3.0 (embeds Forge).
 - No "Magic: The Gathering" branding, no Wizards of the Coast logos in name, texts or assets. The README carries the Fan Content Policy notice.
 
+## 11. Pull Requests
+- Every pull request gets at least one matching label when it is created: `gh pr create --label <label> …`.
+- The label follows the kind of change; mixed changes get several labels:
+  - `bug`: bug fix
+  - `enhancement`: new feature or improvement
+  - `documentation`: documentation changes only
+  - `refactor`: restructuring without behaviour change
+  - `dependencies`: dependency updates
+  - `chore`: maintenance, build, CI, configuration
+- Use only labels that exist in the repository; check with `gh label list` first. If no label fits, ask the owner instead of inventing one.
+- If setting the labels fails (e.g. missing permissions), create the pull request anyway and tell the owner.
+
 ## Commands (quick reference for the owner)
 
 Claude runs tests, typecheck, lint, formatting and fixtures with the skill `check` and the smoke test with `browser-check`, not with the raw commands below: raw Maven builds in place and would disturb a running gateway. The other commands are for both.
