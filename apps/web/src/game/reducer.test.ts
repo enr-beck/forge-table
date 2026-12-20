@@ -108,6 +108,14 @@ describe("reducer: server messages", () => {
     expect(s.selection).toBeNull();
   });
 
+  it("numbers every coin flip, so the table shows each one once; a game's end clears it", () => {
+    const once = server(initialState, fixture("coinFlip"));
+    expect(once.coinFlip).toEqual({ id: 1, playerId: 2, heads: false, startingToss: false });
+    const twice = server(once, fixture("coinFlip"));
+    expect(twice.coinFlip?.id).toBe(2);
+    expect(server(twice, fixture("gameOver")).coinFlip).toBeNull();
+  });
+
   it("a tip stays until the state, the prompt or anything Forge asks changes", () => {
     const tipped = server(initialState, fixture("tip"));
     expect(tipped.tip).toEqual({

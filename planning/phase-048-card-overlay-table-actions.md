@@ -16,7 +16,7 @@ Out of scope: Forge's current card text (`CardView.getText()`, abilities gained 
 - **Draw offer – threads:** Forge's `DrawOfferCoordinator` ends the game on the calling thread when everybody has accepted (`Game.setGameOver`), like a concede. So `offerDraw`, `answerDraw` and `reorderHand` run through `InputGate.runWhenGameWaits`, and an agreed draw cancels the open requests as a concede does.
 - **Draw offer – UI:** header button *Offer draw*, grey while the own offer is open; the other player gets a modal *Accept draw* / *Keep playing*; a declined own offer gives a notice. Against the AI Forge declines at once (`PlayerControllerAi.acceptsDrawOffer` is always false).
 - **Sort the hand – how:** drop a hand card on another hand card: it takes that card's index (Forge's `Zone.reorder`: remove, then insert). Every own hand card can be dragged; one Forge does not offer to play only within the hand. The gateway sends the state itself afterwards (Forge's `updateZoneForView` sends nothing).
-- **Protocol:** version 41: actions `offerDraw`, `answerDraw`, `reorderHand`; server message `drawOffer`. Only player ids and votes, no card information, so `HiddenInfoTest` is unaffected; `reorderHand` only accepts the player's own hand cards.
+- **Protocol:** version 42 (41 is coin flips on main): actions `offerDraw`, `answerDraw`, `reorderHand`; server message `drawOffer`. Only player ids and votes, no card information, so `HiddenInfoTest` is unaffected; `reorderHand` only accepts the player's own hand cards.
 
 ## Work packages
 - [x] Gateway: `Seat` (draw offer, reorder through the input gate), `JsonGuiRemote` (`updateDrawOffer`) + tests `ScenarioTableActionsTest`, `RoomGameTest.drawOfferDeclinedThenAccepted`
@@ -29,6 +29,7 @@ Out of scope: Forge's current card text (`CardView.getText()`, abilities gained 
 ## Status log
 - 2026-12-20: Phase created; overlay, draw offer and hand sorting built. Gateway tests green with seeds 202 and random.
 - 2026-12-20: PR 57; CI green (all gateway tests, simulator, smoke test). Looked at in the browser: overlay, reorder, draw dialog.
+- 2026-12-21: main (coin flips, protocol 41) merged in; renumbered to protocol 42.
 
 ## Open items
 - Renew `docs/images/table-overview.webp` (header button *Offer draw*).

@@ -4,6 +4,8 @@ import forge.LobbyPlayer;
 import forge.game.GameOutcome;
 import forge.game.GameView;
 import forge.game.card.CardView;
+import forge.game.event.GameEvent;
+import forge.game.event.GameEventFlipCoin;
 import forge.game.phase.PhaseHandler;
 import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.Selection;
@@ -180,6 +182,18 @@ public final class JsonGuiRemote implements IRemote {
                 .toList();
         String result = status.result() == null ? null : status.result().name().toLowerCase(Locale.ROOT);
         return new ServerMessage.DrawOffer(status.offerer().getId(), votes, result);
+    }
+
+    /**
+     * The coin flips among Forge's game events (a card's flip, or the toss for who goes first). Coin flips are
+     * public, so nothing to filter.
+     */
+    public void sendCoinFlips(List<GameEvent> events) {
+        for (GameEvent event : events) {
+            if (!closed && event instanceof GameEventFlipCoin flip && flip.flipper() != null) {
+                out.send(new ServerMessage.CoinFlip(flip.flipper().getId(), flip.heads(), flip.startingToss()));
+            }
+        }
     }
 
     /**
