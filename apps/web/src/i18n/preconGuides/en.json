@@ -783,5 +783,100 @@
     "plan": "Collect many different artifact tokens and let Gimbal build a larger Gremlin every turn.",
     "cards": "At the end of your turn Gimbal makes a Gremlin with a +1/+1 counter for each differently named artifact token you control, itself included. Treasure, Food, Clue, Thopter and Servo each count once. With Academy Manufactor one of the first three becomes all three. Tireless Provisioner and Tireless Tracker make tokens from lands, Saheeli a Servo per noncreature spell.",
     "tips": "Keep lands of two colours and a cheap card that makes a token. Keep one token of each name and use only the others. Gimbal gives your artifact creatures trample, Workshop Elders let them fly, Master of Etherium makes them larger. Ghirapur Aether Grid and Shimmer Dragon tap artifacts for damage or cards. Brass's Bounty makes much mana but counts as one name."
+  },
+  "Token Triumph": {
+    "plan": "Tap Emmara every turn to raise an army of Soldiers, then make them all bigger at once.",
+    "cards": "Whenever Emmara becomes tapped, you get a 1/1 Soldier with lifelink. She needn't attack for that: tap her for Jaspera Sentinel, Holdout Settlement, Selesnya Evangel or to pay for a spell with convoke. Presence of Gond on her makes two creatures per turn. Camaraderie and Collective Unconscious draw a card for each creature.",
+    "tips": "Keep lands of both colours and a cheap way to tap Emmara. Finish with Overrun, Dictate of Heliod or Thunderfoot Baloth, which needs Emmara on the battlefield for its bonus. Hour of Reckoning destroys only creatures that aren't tokens, and your tokens help to pay for it. Hold Rootborn Defenses back against spells that destroy all creatures."
+  },
+  "Tramplesaurus Rex": {
+    "plan": "Play a few strong creatures, then cast the 12/12 Ghalta for almost nothing and attack.",
+    "cards": "Ghalta costs 1 less for each point of power among your creatures; with ten power only two green mana remain. Steel Leaf Champion and Gigantosaurus bring a lot of power for their cost, and Goreclaw makes creatures with power 4 or more cheaper. Garruk's Uprising and Elemental Bond draw a card for each big creature. Rishkar's Expertise with Ghalta on the battlefield draws twelve.",
+    "tips": "Keep lands and one or two mana creatures such as Llanowar Elves. Cast your other creatures first, Ghalta last. Swiftfoot Boots let her attack at once, and Tamiyo's Safekeeping saves her for one mana. Overwhelming Stampede gives the whole team +12/+12 and trample with her. Arachnogenesis stops an attack on you."
+  },
+  "Tricky Terrain": {
+    "plan": "Let Omo turn your lands into every type at once, and spend the huge amounts of mana.",
+    "cards": "When Omo enters or attacks, she puts an everything counter on a land: it counts as every land type and taps for any colour. Urza's Tower with a counter makes three mana all by itself, and every such land is one more Locus for Cloudpost. Scute Swarm and Avenger of Zendikar grow with each land, Tatyova draws a card. Apex Devastator and Hydroid Krasis use the mana.",
+    "tips": "Keep lands and a card that finds more, such as Expedition Map or Sylvan Scrying. The counters only work while Omo is on the battlefield, so don't attack into strong blockers. Copy Dark Depths with Thespian's Stage and keep the copy: it has no ice counters, so you get a flying 20/20. Propaganda and Evacuation buy time."
+  },
+  "Turtle Power!": {
+    "plan": "Make a token every turn, and Leonardo makes your whole team grow.",
+    "cards": "The first time each turn that you get a token, Leonardo can put a +1/+1 counter on each of your creatures. Michelangelo brings a Food and a counter after each attack. Endless Foot Assault makes attacking Ninjas, so your team grows before damage. Corpsejack Menace doubles the counters, High Score adds one. Heroes in a Half Shell draws a card when your Turtles, Ninjas or Mutants hit.",
+    "tips": "The deck has all five colours: keep lands of several colours, best with Arcane Signet or Cultivate. Play creatures first and make the token afterwards, so that all of them get a counter. Attack with something every turn for Michelangelo. With one mana of each colour Leonardo gives the team menace, trample and lifelink."
+  },
+  "Tyranid Swarm": {
+    "plan": "Cast Tyranids with a big X, cover them with counters and draw cards when they die.",
+    "cards": "Whenever a creature of yours with a counter on it dies, The Swarmlord draws you a card. Creatures with ravenous enter with X +1/+1 counters and draw a card if X is 5 or more. Magus Lucea Kane gives two mana and copies your next spell with X. Hardened Scales adds a counter each time. Winged Hive Tyrant gives all your creatures with counters flying and haste.",
+    "tips": "Keep lands and mana such as Biophagus or Rampant Growth. Wait with cards like Tervigon until X is large. Exocrine deals X damage to each player and each other creature, your own included. Inspiring Call draws a card for each creature with a +1/+1 counter and protects them. If The Swarmlord dies, it returns with two more counters each time."
+  },
+  "Undead Unleashed": {
+    "plan": "Flood the battlefield with Zombies, and let every one that dies leave another behind.",
+    "cards": "When another Zombie of yours dies, Wilhelt replaces it with a 2/2 with decayed: it can't block and is sacrificed after it attacks. At your end step you may sacrifice a Zombie to draw a card. Death Baron and Lord of the Accursed make the others bigger. Undead Augur draws a card for each dead Zombie, Diregraf Captain costs an opponent 1 life.",
+    "tips": "Keep lands of both colours and an early Zombie. Sacrifice decayed tokens to Wilhelt, as they bring no replacement. Fleshbag Marauder hits your opponents harder than you. Empty the Laboratory swaps X Zombies for new ones from your library. Zombie Apocalypse returns all Zombies from your graveyard, but destroys Gisa and Geralf, who are Humans."
+  },
+  "Upgrades Unleashed": {
+    "plan": "Equip and enchant your creatures: each such card brings a Spirit, and the whole team grows.",
+    "cards": "Whenever an Aura or Equipment enters under your control, Chishiro makes a 2/2 Spirit with menace. At your end step each modified creature gets a +1/+1 counter; modified means it has a counter, an Equipment or an Aura of yours. Smoke Spirits' Aid makes an Aura for each of X creatures, so X Spirits. Rishkar turns creatures with counters into mana.",
+    "tips": "Keep lands of both colours and a cheap creature. Cast Chishiro first, then Auras and Equipment. Spread them: a creature needs only one to grow every turn. Bear Umbra untaps your lands when its creature attacks and saves it once. Akki Battle Squad gives you a second combat. Silkguard protects the team from removal."
+  },
+  "Urza's Iron Alliance": {
+    "plan": "Fill the battlefield with artifacts; Urza makes a Construct every turn that grows with them.",
+    "cards": "Urza costs 1 less for each artifact creature you control and gives them all menace. At each of your end steps he makes a Construct with +1/+1 for each of your artifacts. Sai makes a Thopter for each artifact spell, Thopter Spy Network one every turn. Master of Etherium and Tempered Steel make your team bigger. Thought Monitor gets cheap and draws two cards.",
+    "tips": "Keep lands and cheap artifacts such as a Signet or Etherium Sculptor. Skullclamp on a 1/1 Thopter kills it and draws two cards. Cranial Plating makes any flyer dangerous. Urza's Ruinous Blast exiles everything that isn't legendary, except lands: Urza stays, your Constructs don't. Unbreakable Formation saves your team from destruction."
+  },
+  "Vampiric Bloodline": {
+    "plan": "Make each opponent lose life every turn, and pay with Blood for your most expensive Vampires.",
+    "cards": "At your end step Strefan makes a Blood token for each player who lost life this turn, you included. When he attacks, you may sacrifice two of them and put a Vampire from your hand onto the battlefield attacking. Butcher of Malakir, Necropolis Regent and Patron of the Vein are worth it. Sanctum Seeker drains every opponent for each attacking Vampire.",
+    "tips": "Keep lands of both colours and a cheap Vampire. Strefan flies: attack early to get the first Blood. The Vampire is indestructible only this turn. You can also swap a spare card for a new one with a Blood token, which costs one mana. Olivia's Wrath shrinks only creatures that aren't Vampires. Champion of Dusk draws a card per Vampire, but costs as much life."
+  },
+  "Vampiric Bloodlust": {
+    "plan": "Cast one Vampire after another: each brings a second one, and Edgar makes them all grow.",
+    "cards": "Whenever you cast another Vampire spell, you get a 1/1 Vampire token, even while Edgar is still in the command zone. When he attacks, each of your Vampires gets a +1/+1 counter, and he has haste. Captivating Vampire and Stromkirk Captain make the others bigger. With five Vampires, Captivating Vampire can even steal a creature each turn.",
+    "tips": "Keep lands of several colours and cheap Vampires; you need not hurry with Edgar. Cast him when you have a few Vampires and attack at once. In each of your upkeeps Anowon makes every player sacrifice a creature that isn't a Vampire, which rarely hurts you. Choose Vampire for Door of Destinies and Kindred Charge. Teferi's Protection saves you and your board for a round."
+  },
+  "Veloci-Ramp-Tor": {
+    "plan": "Play big Dinosaurs: the first one each turn brings you another spell for free.",
+    "cards": "When Pantlaza or another Dinosaur enters, you may discover once each turn: you get the next nonland card whose mana value is at most the Dinosaur's toughness, cast for free or put into your hand. Zacama's 9 finds almost anything. Marauding Raptor makes creatures cheaper and deals 2 damage to each new one; with Ripjaw Raptor that draws a card. Regisaur Alpha gives haste.",
+    "tips": "Keep lands and mana such as Drover of the Mighty or Farseek. If you play two Dinosaurs in one turn, start with the tougher one. Let Raging Swordtooth hurt your own Dinosaurs: some, like Apex Altisaur, get an effect from it. Wakening Sun's Avatar destroys all creatures that aren't Dinosaurs, but only if you cast it from your hand."
+  },
+  "Virtue and Valor": {
+    "plan": "Put Auras on your creatures, attack and draw a card for each enchanted one that hits.",
+    "cards": "When Ellivere enters or attacks, another creature of yours gets a Role: an Aura with +1/+1 for each enchantment you control. Each enchanted creature that deals combat damage to a player draws a card. Setessan Champion and Eidolon of Blossoms draw for each enchantment that enters, Roles included. Archon of Sun's Grace makes a Pegasus each time. Ethereal Armor grows with every enchantment.",
+    "tips": "Keep lands of both colours and a cheap creature: Ellivere can't give the Role to herself. Give each creature only one Role, as a new one replaces the old. Spread your Auras to draw more cards. Winds of Rath destroys only creatures without Auras. Umbra Mystic and Bear Umbra protect from destruction, Retether returns all lost Auras."
+  },
+  "Wade into Battle": {
+    "plan": "Cast Giants and other heavy creatures, and Kalemne grows into a deadly attacker.",
+    "cards": "Whenever you cast a creature with mana value 5 or more while Kalemne is on the battlefield, you get an experience counter, and she gets +1/+1 for each. She has double strike and vigilance, so she hits twice and can still block. Stinkdrinker Daredevil and Urza's Incubator (choose Giant) make Giants cheaper. Sunrise Sovereign gives them +2/+2 and trample, Kalemne too.",
+    "tips": "Keep lands and mana artifacts such as Boros Signet or Mind Stone. Cast Kalemne before your big creatures. The counters stay even if she dies. Loxodon Warhammer and Lightning Greaves suit her best. 21 combat damage from her defeats a player. With two players Blade of Selves and Warchief Giant make no copies, as they need a second opponent."
+  },
+  "Wakanda Forever": {
+    "plan": "Collect Vibranium, cast expensive artifacts with it and let T'Challa grow.",
+    "cards": "When T'Challa enters or attacks, you get a Vibranium token, which gives mana that can't pay for nonartifact spells. Each artifact spell with mana value 4 or more puts two +1/+1 counters on him, and with Zuri one on each creature. W'Kabi makes a 4/4 Rhino when you attack with T'Challa and have such an artifact. Panther Robot counts as mana value 10, however little you pay.",
+    "tips": "Keep lands of both colours and a cheap creature. Spend Vibranium on artifacts and your lands on creatures. Several cards make you the monarch: you draw an extra card each turn until a creature hits you, so keep blockers back. Scourglass destroys everything except artifacts and lands, but only in your upkeep. Whispersilk Cloak makes T'Challa unblockable."
+  },
+  "We Are the Borg": {
+    "plan": "Build a swarm of Borg in which each new one gives its ability to all the others.",
+    "cards": "Your Borg are artifact creatures, and many share an ability with all of those: Co-Option Adjutant draws a card per hit, Locutus of Borg makes a new Borg. The Borg Queen gives them +2/+2. When she enters or attacks, she takes a creature from an opponent's library and makes it one of yours. One, Borg Evolved gives the swarm flying, double strike and lifelink.",
+    "tips": "The Queen costs seven: keep lands, a mana artifact and early Borg. Tempered Steel makes even 1/1 tokens strong. Tap fresh creatures to charge Spacecraft; with six counters Borg Scout Sphere gives your swarm flying. Battle of Wolf 359 shrinks only creatures that aren't artifacts. Emergency Regeneration saves all your artifacts for two mana."
+  },
+  "Witherbloom Pestilence": {
+    "plan": "Sacrifice a small creature every turn for cards, life and ever bigger attackers.",
+    "cards": "The first time each turn that you sacrifice a creature, Dina draws a card, in opponents' turns too. For two mana she sacrifices one herself: you gain life equal to its power and put that many +1/+1 counters on a creature. Awakening Zone, Pest Rescuer and Tendershoot Dryad keep bringing new creatures. Blood Artist and Zulaport Cutthroat cost your opponents life for each one that dies.",
+    "tips": "Keep lands of both colours, a source of small creatures and Viscera Seer or Woe Strider, which sacrifice for free. Sacrifice one in your turn and one in each opponent's. Bloodghast and Teacher's Pest come back again and again. If your creatures are about to be destroyed, sacrifice them to Plumb the Forbidden and draw cards."
+  },
+  "Witherbloom Witchcraft": {
+    "plan": "Gain or pay a lot of life in one turn and turn it into one huge creature.",
+    "cards": "For one mana Willowdusk puts +1/+1 counters on another creature: as many as the life you gained or lost this turn, whichever is more. Greed and Bloodtracker let you pay life whenever you like, Essence Pulse and Venser's Journal gain some. Epicure of Blood and Sanguine Bond turn your life gain into damage. Alhammarret's Archive doubles life and extra cards.",
+    "tips": "Keep lands of both colours and an early creature such as Vampire Nighthawk, a fine target for the counters: it flies and has lifelink. Willowdusk works only in your own main phase, so gain or pay life first. Counters on Bloodtracker become cards when it dies. Well of Lost Dreams draws cards for the life you gain. Don't pay life if you are close to dying."
+  },
+  "World Shaper": {
+    "plan": "Sacrifice lands for cards and damage, then bring them all back from the graveyard.",
+    "cards": "Tap creatures to charge Hearthhull. With two counters it sacrifices a land each turn, draws two cards and lets you play an extra land. With eight it flies and attacks, and each land you sacrifice costs every opponent 2 life. Titania makes a 5/3 for each lost land, Omnath and Rampaging Baloths a big creature for each new one. The Gitrog Monster draws cards.",
+    "tips": "Keep three or more lands and a cheap creature to charge Hearthhull. Fabled Passage and Evolving Wilds count as sacrificed lands too. Splendid Reclamation and Aftermath Analyst return all lands from your graveyard: wait until there are many. Planetary Annihilation leaves each player six lands and deals 6 damage to each creature."
+  },
+  "Wretched Ranks": {
+    "plan": "Sacrifice one strong creature a turn and let Gisa raise a whole horde of Zombies from it.",
+    "cards": "For one black mana Gisa sacrifices another creature and makes as many 2/2 Zombies as it had power. Grave Titan gives six, Champion of the Perished and Soulless One even more in a full graveyard or a big horde. Cemetery Reaper, Death Baron and Undead Warchief make all Zombies bigger, so every token is worth more too. Gray Merchant of Asphodel drains all opponents.",
+    "tips": "Keep lands and a cheap Zombie such as Gravecrawler, which you can cast from the graveyard while you have a Zombie. Gisa must wait a turn before you can tap her. Vengeful Dead costs each opponent 1 life per dead Zombie. If Graveborn Muse costs you too much life, sacrifice it. Gisa herself is no Zombie: Noxious Ghoul weakens her."
   }
 }

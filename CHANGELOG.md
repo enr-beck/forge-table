@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - **Notes on your own decks:** the deck editor has a **Notes** field, e.g. for how to play the deck. The notes are saved with the deck in this browser and show in **My decks** and below the chosen deck on the start page (phase 043).
-- **How to play Forge's Commander decks:** the first 164 of Forge's 184 Commander decks (*Abzan Armor* to *Tinker Time*) have a short guide in English and German: plan, key cards and tips. More will follow (phase 043).
+- **How to play Forge's Commander decks:** all 184 of Forge's Commander decks have a short guide in English and German: plan, key cards and tips (phase 043).
 - **View a deck's cards:** **View cards** next to the deck list on the start page, on a deck in Forge's decks, in **My decks** and in the sample deck list shows the deck's cards: commander, main deck by card type (creatures, instants, lands, …), sideboard, each card once with its number of copies, with the large preview on hover. Cards Forge does not know are named below (phase 041).
 - **How to play the sample decks:** each sample deck has a short guide in English and German: its plan, the key cards and tips for the opening hand and the game. It shows on the start page below the chosen sample deck and in the list under **Copy a sample deck…**.
 - **AI tournament** (for developers): `mvn exec:exec@tournament` lets Forge's AI play every sample deck against every other one and reports the win rates (phase 042).

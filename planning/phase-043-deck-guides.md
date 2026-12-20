@@ -30,7 +30,7 @@ Out of scope: guides for Forge's 505 other preconstructed decks (they have Forge
 - [x] Guides, batch 6: *Mishra's Burnished Banner* to *Plunder the Graves* (20 guides, 21 decks)
 - [x] Guides, batch 7: *Political Puppets* to *Scrappy Survivors* (20 guides, 20 decks)
 - [x] Guides, batch 8: *Seize Control* to *Tinker Time* (20 guides, 20 decks)
-- [ ] Guides for the remaining 20 decks, from *Token Triumph* on
+- [x] Guides, batch 9: *Token Triumph* to *Wretched Ranks* (19 guides, 20 decks)
 - [x] `CHANGELOG.md`, `docs/playing.md`
 - [x] Full check, Playwright smoke test
 - [x] README screenshots checked: none shows the deck dialogs, the deck editor or *My decks*, so this phase makes none outdated
@@ -44,6 +44,7 @@ Out of scope: guides for Forge's 505 other preconstructed decks (they have Forge
 - 2026-12-20: CI for batch 5 green. Batch 6 written; script check of card names, deck names and lengths clean.
 - 2026-12-20: CI for batch 6 green. Batch 7 written; script check of card names, deck names and lengths clean.
 - 2026-12-20: CI for batch 7 green. Batch 8 written; script check of card names, deck names and lengths clean.
+- 2026-12-20: CI for batch 8 green. Batch 9 written: all 184 decks have a guide (176 guides; reprints share one). Script check of card names, deck names and lengths clean. `check.sh full` green (386 web, 6 protocol, 230 Java tests). README screenshots current. Phase done.
 
 ## Open items
 - Guides for Forge's other preconstructed decks: in the backlog.

@@ -783,5 +783,100 @@
     "plan": "Sammle viele verschiedene Artefaktspielsteine und lass Gimbal jeden Zug einen größeren Gremlin bauen.",
     "cards": "Am Ende deines Zuges macht Gimbal einen Gremlin mit einer +1/+1-Marke für jeden Namen unter deinen Artefaktspielsteinen, er selbst zählt mit. Schatz, Speise, Hinweis, Thopter und Servo zählen je einmal. Mit Academy Manufactor werden aus einem der ersten drei alle drei. Tireless Provisioner und Tireless Tracker bringen Spielsteine für Länder, Saheeli einen Servo pro Nichtkreaturzauber.",
     "tips": "Behalte Länder in zwei Farben und etwas Billiges, das einen Spielstein macht. Behalte von jedem Namen einen und nutze nur die übrigen. Gimbal gibt deinen Artefaktkreaturen Trampelschaden, mit Workshop Elders fliegen sie, Master of Etherium macht sie größer. Ghirapur Aether Grid und Shimmer Dragon tappen Artefakte für Schaden oder Karten. Brass's Bounty macht viel Mana, zählt aber nur als ein Name."
+  },
+  "Token Triumph": {
+    "plan": "Tappe Emmara jeden Zug für eine Armee aus Soldaten und mach sie dann alle auf einmal größer.",
+    "cards": "Wird Emmara getappt, bekommst du einen 1/1-Soldaten mit Lebensverknüpfung. Angreifen muss sie dafür nicht: Tappe sie für Jaspera Sentinel, Holdout Settlement, Selesnya Evangel oder um einen Zauber mit Einberufen (Convoke) zu bezahlen. Presence of Gond auf ihr macht zwei Kreaturen pro Zug. Camaraderie und Collective Unconscious ziehen eine Karte pro Kreatur.",
+    "tips": "Behalte Länder beider Farben und einen billigen Weg, Emmara zu tappen. Beende das Spiel mit Overrun, Dictate of Heliod oder Thunderfoot Baloth, der für seinen Bonus Emmara auf dem Spielfeld braucht. Hour of Reckoning zerstört nur Kreaturen, die keine Spielsteine sind, und deine Spielsteine helfen beim Bezahlen. Heb Rootborn Defenses gegen Massenzerstörung auf."
+  },
+  "Tramplesaurus Rex": {
+    "plan": "Spiel ein paar starke Kreaturen, wirk dann die 12/12 Ghalta fast umsonst und greif an.",
+    "cards": "Ghalta kostet 1 weniger für jeden Punkt Stärke deiner Kreaturen; bei zehn Stärke bleiben nur zwei grüne Mana. Steel Leaf Champion und Gigantosaurus bringen viel Stärke für ihr Mana, und Goreclaw macht Kreaturen ab Stärke 4 billiger. Garruk's Uprising und Elemental Bond ziehen für jede große Kreatur eine Karte. Rishkar's Expertise zieht mit Ghalta auf dem Spielfeld zwölf.",
+    "tips": "Behalte Länder und ein bis zwei Manakreaturen wie Llanowar Elves. Wirk erst deine anderen Kreaturen, Ghalta zuletzt. Mit Swiftfoot Boots greift sie sofort an, Tamiyo's Safekeeping rettet sie für ein Mana. Overwhelming Stampede gibt mit ihr dem ganzen Team +12/+12 und Trampelschaden. Arachnogenesis stoppt einen Angriff auf dich."
+  },
+  "Tricky Terrain": {
+    "plan": "Lass Omo deine Länder zu allen Typen auf einmal machen und gib die Unmengen Mana aus.",
+    "cards": "Kommt Omo ins Spiel oder greift an, legt sie eine Alles-Marke auf ein Land: Es zählt als jeder Landtyp und gibt Mana jeder Farbe. Urza's Tower mit Marke gibt ganz allein drei Mana, und jedes solche Land ist ein weiterer Locus für Cloudpost. Scute Swarm und Avenger of Zendikar wachsen mit jedem Land, Tatyova zieht eine Karte. Apex Devastator und Hydroid Krasis nutzen das Mana.",
+    "tips": "Behalte Länder und eine Karte, die weitere sucht, etwa Expedition Map oder Sylvan Scrying. Die Marken wirken nur, solange Omo auf dem Spielfeld ist: Greif nicht in starke Blocker an. Kopiere Dark Depths mit Thespian's Stage und behalte die Kopie: Sie hat keine Eismarken, also bekommst du eine fliegende 20/20. Propaganda und Evacuation verschaffen dir Zeit."
+  },
+  "Turtle Power!": {
+    "plan": "Mach jeden Zug einen Spielstein, und Leonardo lässt dein ganzes Team wachsen.",
+    "cards": "Bekommst du das erste Mal in einem Zug einen Spielstein, kann Leonardo eine +1/+1-Marke auf jede deiner Kreaturen legen. Michelangelo bringt nach jedem Angriff ein Essen und eine Marke. Endless Foot Assault macht angreifende Ninjas, so wächst dein Team noch vor dem Schaden. Corpsejack Menace verdoppelt die Marken, High Score gibt eine dazu. Heroes in a Half Shell zieht eine Karte, wenn Turtles, Ninjas oder Mutanten treffen.",
+    "tips": "Das Deck hat alle fünf Farben: Behalte Länder mehrerer Farben, am besten mit Arcane Signet oder Cultivate. Spiel erst Kreaturen und mach dann den Spielstein, damit alle eine Marke bekommen. Greif für Michelangelo jeden Zug mit etwas an. Mit je einem Mana jeder Farbe gibt Leonardo dem Team Bedrohlichkeit, Trampelschaden und Lebensverknüpfung."
+  },
+  "Tyranid Swarm": {
+    "plan": "Wirk Tyraniden mit großem X, bedeck sie mit Marken und zieh Karten, wenn sie sterben.",
+    "cards": "Stirbt eine deiner Kreaturen mit einer Marke, ziehst du durch The Swarmlord eine Karte. Kreaturen mit Ravenous kommen mit X +1/+1-Marken ins Spiel und ziehen eine Karte, wenn X mindestens 5 ist. Magus Lucea Kane gibt zwei Mana und kopiert deinen nächsten Zauber mit X. Hardened Scales gibt jedes Mal eine Marke dazu. Winged Hive Tyrant gibt allen Kreaturen mit Marken Flugfähigkeit und Eile.",
+    "tips": "Behalte Länder und Mana wie Biophagus oder Rampant Growth. Warte mit Karten wie Tervigon, bis X groß ist. Exocrine fügt jedem Spieler und jeder anderen Kreatur X Schaden zu, auch deinen. Inspiring Call zieht für jede Kreatur mit +1/+1-Marke eine Karte und schützt sie. Stirbt The Swarmlord, kehrt er jedes Mal mit zwei Marken mehr zurück."
+  },
+  "Undead Unleashed": {
+    "plan": "Überschwemm das Spielfeld mit Zombies und lass jeden, der stirbt, einen neuen hinterlassen.",
+    "cards": "Stirbt ein anderer Zombie von dir, ersetzt ihn Wilhelt durch einen 2/2 mit Verwest (Decayed): Der kann nicht blocken und wird nach einem Angriff geopfert. In deinem Endsegment darfst du einen Zombie opfern und eine Karte ziehen. Death Baron und Lord of the Accursed machen die anderen größer. Undead Augur zieht für jeden toten Zombie eine Karte, Diregraf Captain kostet einen Gegner 1 Leben.",
+    "tips": "Behalte Länder beider Farben und einen frühen Zombie. Opfere für Wilhelt die verwesten Spielsteine, denn sie werden nicht ersetzt. Fleshbag Marauder trifft deine Gegner härter als dich. Empty the Laboratory tauscht X Zombies gegen neue aus deiner Bibliothek. Zombie Apocalypse holt alle Zombies aus deinem Friedhof zurück, zerstört aber Gisa and Geralf, denn sie sind Menschen."
+  },
+  "Upgrades Unleashed": {
+    "plan": "Rüste und verzaubere deine Kreaturen: Jede solche Karte bringt einen Geist, und alle wachsen.",
+    "cards": "Kommt eine Aura oder Ausrüstung bei dir ins Spiel, macht Chishiro einen 2/2-Geist mit Bedrohlichkeit. In deinem Endsegment bekommt jede modifizierte Kreatur eine +1/+1-Marke; modifiziert heißt: Sie hat eine Marke, eine Ausrüstung oder eine Aura von dir. Smoke Spirits' Aid macht für jede von X Kreaturen eine Aura, also X Geister. Mit Rishkar geben Kreaturen mit Marken Mana.",
+    "tips": "Behalte Länder beider Farben und eine billige Kreatur. Wirk erst Chishiro, dann Auren und Ausrüstungen. Verteil sie: Eine pro Kreatur genügt, damit sie jeden Zug wächst. Bear Umbra enttappt deine Länder, wenn ihre Kreatur angreift, und rettet sie einmal. Akki Battle Squad gibt dir einen zweiten Kampf. Silkguard schützt das Team vor gezielter Zerstörung."
+  },
+  "Urza's Iron Alliance": {
+    "plan": "Füll das Spielfeld mit Artefakten; Urza macht jeden Zug ein Konstrukt, das mit ihnen wächst.",
+    "cards": "Urza kostet 1 weniger für jede deiner Artefaktkreaturen und gibt ihnen allen Bedrohlichkeit. In jedem deiner Endsegmente macht er ein Konstrukt mit +1/+1 für jedes deiner Artefakte. Sai macht für jeden Artefaktzauber einen Thopter, Thopter Spy Network jeden Zug einen. Master of Etherium und Tempered Steel machen dein Team größer. Thought Monitor wird billig und zieht zwei Karten.",
+    "tips": "Behalte Länder und billige Artefakte wie ein Signet oder Etherium Sculptor. Skullclamp auf einem 1/1-Thopter tötet ihn und zieht zwei Karten. Cranial Plating macht jeden Flieger gefährlich. Urza's Ruinous Blast schickt alles ins Exil, was nicht legendär ist, außer Ländern: Urza bleibt, deine Konstrukte nicht. Unbreakable Formation rettet dein Team vor Zerstörung."
+  },
+  "Vampiric Bloodline": {
+    "plan": "Lass jeden Gegner in jedem Zug Leben verlieren und bezahl deine teuersten Vampire mit Blut.",
+    "cards": "In deinem Endsegment macht Strefan einen Blutspielstein für jeden Spieler, der in diesem Zug Leben verloren hat, auch für dich. Greift er an, darfst du zwei opfern und einen Vampir aus deiner Hand angreifend ins Spiel bringen. Butcher of Malakir, Necropolis Regent und Patron of the Vein lohnen sich. Sanctum Seeker nimmt jedem Gegner für jeden angreifenden Vampir 1 Leben.",
+    "tips": "Behalte Länder beider Farben und einen billigen Vampir. Strefan fliegt: Greif früh an, um das erste Blut zu bekommen. Der Vampir ist nur in diesem Zug unzerstörbar. Mit einem Blutspielstein kannst du für ein Mana auch eine Karte gegen eine neue tauschen. Olivia's Wrath schwächt nur Kreaturen, die keine Vampire sind. Champion of Dusk zieht eine Karte pro Vampir, kostet aber ebenso viel Leben."
+  },
+  "Vampiric Bloodlust": {
+    "plan": "Wirk einen Vampir nach dem anderen: Jeder bringt einen zweiten, und Edgar lässt alle wachsen.",
+    "cards": "Wirkst du einen anderen Vampir, bekommst du einen 1/1-Vampir dazu, sogar wenn Edgar noch in der Kommandozone liegt. Greift er an, bekommt jeder deiner Vampire eine +1/+1-Marke, und er hat Eile. Captivating Vampire und Stromkirk Captain machen die anderen größer. Mit fünf Vampiren kann Captivating Vampire sogar jeden Zug eine Kreatur stehlen.",
+    "tips": "Behalte Länder mehrerer Farben und billige Vampire; mit Edgar hast du keine Eile. Wirk ihn, wenn du ein paar Vampire hast, und greif sofort an. Durch Anowon opfert jeder Spieler in jedem deiner Züge eine Kreatur, die kein Vampir ist, das trifft dich selten. Wähl für Door of Destinies und Kindred Charge Vampire. Teferi's Protection rettet dich und dein Spielfeld eine Runde lang."
+  },
+  "Veloci-Ramp-Tor": {
+    "plan": "Spiel große Dinosaurier: Der erste in jedem Zug bringt dir einen weiteren Zauber umsonst.",
+    "cards": "Kommt Pantlaza oder ein anderer Dinosaurier ins Spiel, darfst du einmal pro Zug entdecken (Discover): Du bekommst die nächste Nichtland-Karte, deren Manawert höchstens seine Widerstandskraft ist, kostenlos gewirkt oder auf die Hand. Zacamas 9 findet fast alles. Marauding Raptor macht Kreaturen billiger und fügt jeder neuen 2 Schaden zu; Ripjaw Raptor zieht dafür eine Karte. Regisaur Alpha gibt Eile.",
+    "tips": "Behalte Länder und Mana wie Drover of the Mighty oder Farseek. Spielst du zwei Dinosaurier in einem Zug, beginn mit dem zäheren. Lass Raging Swordtooth die eigenen Dinosaurier verletzen: Manche, etwa Apex Altisaur, lösen dadurch etwas aus. Wakening Sun's Avatar zerstört alle Kreaturen, die keine Dinosaurier sind, aber nur, wenn du ihn aus der Hand wirkst."
+  },
+  "Virtue and Valor": {
+    "plan": "Leg Auren auf deine Kreaturen, greif an und zieh für jede verzauberte, die trifft, eine Karte.",
+    "cards": "Kommt Ellivere ins Spiel oder greift an, bekommt eine andere Kreatur von dir eine Rolle: eine Aura mit +1/+1 für jede deiner Verzauberungen. Trifft eine verzauberte Kreatur einen Spieler, ziehst du eine Karte. Setessan Champion und Eidolon of Blossoms ziehen für jede neue Verzauberung, auch für Rollen. Archon of Sun's Grace macht jedes Mal einen Pegasus. Ethereal Armor wächst mit jeder Verzauberung.",
+    "tips": "Behalte Länder beider Farben und eine billige Kreatur: Ellivere kann sich die Rolle nicht selbst geben. Gib jeder Kreatur nur eine Rolle, eine neue ersetzt die alte. Verteil die Auren, dann ziehen mehr Kreaturen Karten. Winds of Rath zerstört nur Kreaturen ohne Aura. Umbra Mystic und Bear Umbra schützen vor Zerstörung, Retether holt alle verlorenen Auren zurück."
+  },
+  "Wade into Battle": {
+    "plan": "Wirk Riesen und andere schwere Kreaturen, dann wächst Kalemne zur tödlichen Angreiferin.",
+    "cards": "Wirkst du eine Kreatur mit Manawert 5 oder mehr, während Kalemne auf dem Spielfeld ist, bekommst du eine Erfahrungsmarke, und sie hat für jede +1/+1. Mit Doppelschlag und Wachsamkeit trifft sie zweimal und kann trotzdem blocken. Stinkdrinker Daredevil und Urza's Incubator (wähl Riese) machen Riesen billiger. Sunrise Sovereign gibt ihnen +2/+2 und Trampelschaden, auch Kalemne.",
+    "tips": "Behalte Länder und Manaartefakte wie Boros Signet oder Mind Stone. Wirk Kalemne vor deinen großen Kreaturen. Die Marken bleiben, auch wenn sie stirbt. Loxodon Warhammer und Lightning Greaves passen am besten zu ihr. 21 Kampfschaden von ihr besiegen einen Spieler. Zu zweit machen Blade of Selves und Warchief Giant keine Kopien, sie brauchen einen zweiten Gegner."
+  },
+  "Wakanda Forever": {
+    "plan": "Sammle Vibranium, wirk damit teure Artefakte und lass T'Challa wachsen.",
+    "cards": "Kommt T'Challa ins Spiel oder greift an, bekommst du einen Vibranium-Spielstein; sein Mana bezahlt von deinen Zaubern nur Artefakte. Jeder Artefaktzauber mit Manawert 4 oder mehr legt zwei +1/+1-Marken auf ihn, mit Zuri auch eine auf jede Kreatur. W'Kabi macht ein 4/4-Nashorn, wenn du mit T'Challa angreifst und so ein Artefakt hast. Panther Robot hat Manawert 10, egal wie wenig du zahlst.",
+    "tips": "Behalte Länder beider Farben und eine billige Kreatur. Gib Vibranium für Artefakte aus und Länder für Kreaturen. Mehrere Karten machen dich zum Monarchen: Du ziehst jeden Zug eine Karte mehr, bis dich eine Kreatur trifft, halte also Blocker zurück. Scourglass zerstört alles außer Artefakten und Ländern, aber nur in deinem Versorgungssegment. Mit Whispersilk Cloak ist T'Challa nicht zu blocken."
+  },
+  "We Are the Borg": {
+    "plan": "Bau einen Schwarm aus Borg, in dem jeder neue seine Fähigkeit allen anderen gibt.",
+    "cards": "Deine Borg sind Artefaktkreaturen, und viele teilen eine Fähigkeit mit allen: Co-Option Adjutant zieht pro Treffer eine Karte, Locutus of Borg macht einen neuen Borg. The Borg Queen gibt ihnen +2/+2. Kommt sie ins Spiel oder greift an, nimmt sie eine Kreatur aus der Bibliothek eines Gegners und macht sie zu deiner. One, Borg Evolved gibt dem Schwarm Flugfähigkeit, Doppelschlag und Lebensverknüpfung.",
+    "tips": "The Borg Queen kostet sieben: Behalte Länder, ein Manaartefakt und frühe Borg. Tempered Steel macht selbst 1/1-Spielsteine stark. Tappe frische Kreaturen, um Raumschiffe aufzuladen; mit sechs Marken gibt Borg Scout Sphere dem Schwarm Flugfähigkeit. Battle of Wolf 359 schwächt nur Kreaturen, die keine Artefakte sind. Emergency Regeneration rettet alle deine Artefakte für zwei Mana."
+  },
+  "Witherbloom Pestilence": {
+    "plan": "Opfere jeden Zug eine kleine Kreatur für Karten, Leben und immer größere Angreifer.",
+    "cards": "Opferst du das erste Mal in einem Zug eine Kreatur, ziehst du durch Dina eine Karte, auch in gegnerischen Zügen. Für zwei Mana opfert sie selbst eine: Du bekommst Leben in Höhe ihrer Stärke und legst so viele +1/+1-Marken auf eine Kreatur. Awakening Zone, Pest Rescuer und Tendershoot Dryad bringen immer neue Kreaturen. Blood Artist und Zulaport Cutthroat kosten Gegner für jede tote Kreatur Leben.",
+    "tips": "Behalte Länder beider Farben, eine Quelle für kleine Kreaturen und Viscera Seer oder Woe Strider, die kostenlos opfern. Opfere eine in deinem Zug und eine in jedem gegnerischen. Bloodghast und Teacher's Pest kommen immer wieder zurück. Sollen deine Kreaturen zerstört werden, opfere sie vorher für Plumb the Forbidden und zieh Karten."
+  },
+  "Witherbloom Witchcraft": {
+    "plan": "Bekomm oder bezahl in einem Zug viel Leben und mach daraus eine riesige Kreatur.",
+    "cards": "Für ein Mana legt Willowdusk +1/+1-Marken auf eine andere Kreatur: so viele, wie du in diesem Zug Leben bekommen oder verloren hast, je nachdem, was mehr ist. Für Greed und Bloodtracker zahlst du Leben, wann du willst, Essence Pulse und Venser's Journal bringen welches. Epicure of Blood und Sanguine Bond machen aus Lebensgewinn Schaden. Alhammarret's Archive verdoppelt Leben und zusätzliche Karten.",
+    "tips": "Behalte Länder beider Farben und eine frühe Kreatur wie Vampire Nighthawk, ein gutes Ziel für die Marken: Er fliegt und hat Lebensverknüpfung. Willowdusk wirkt nur in deiner Hauptphase, bekomm oder bezahl also vorher Leben. Marken auf Bloodtracker werden zu Karten, wenn er stirbt. Well of Lost Dreams zieht Karten für gewonnenes Leben. Zahl kein Leben, wenn du fast tot bist."
+  },
+  "World Shaper": {
+    "plan": "Opfere Länder für Karten und Schaden und hol sie dann alle aus dem Friedhof zurück.",
+    "cards": "Tappe Kreaturen, um Hearthhull aufzuladen. Mit zwei Marken opfert es jeden Zug ein Land, zieht zwei Karten und erlaubt ein weiteres Land. Mit acht fliegt es und greift an, und jedes geopferte Land kostet jeden Gegner 2 Leben. Titania macht für jedes verlorene Land eine 5/3, Omnath und Rampaging Baloths für jedes neue eine große Kreatur. The Gitrog Monster zieht Karten.",
+    "tips": "Behalte mindestens drei Länder und eine billige Kreatur, um Hearthhull aufzuladen. Auch Fabled Passage und Evolving Wilds zählen als geopferte Länder. Splendid Reclamation und Aftermath Analyst bringen alle Länder aus deinem Friedhof zurück: Warte, bis es viele sind. Planetary Annihilation lässt jedem Spieler sechs Länder und fügt jeder Kreatur 6 Schaden zu."
+  },
+  "Wretched Ranks": {
+    "plan": "Opfere jeden Zug eine starke Kreatur und lass Gisa daraus eine ganze Zombiehorde machen.",
+    "cards": "Für ein schwarzes Mana opfert Gisa eine andere Kreatur und macht so viele 2/2-Zombies, wie diese Stärke hatte. Grave Titan gibt sechs, Champion of the Perished und Soulless One mit einer großen Horde noch mehr. Cemetery Reaper, Death Baron und Undead Warchief machen alle Zombies größer, damit ist auch jeder Spielstein mehr wert. Gray Merchant of Asphodel nimmt allen Gegnern Leben.",
+    "tips": "Behalte Länder und einen billigen Zombie wie Gravecrawler, den du aus dem Friedhof wirken kannst, solange du einen Zombie hast. Gisa muss einen Zug warten, bis du sie tappen kannst. Vengeful Dead kostet jeden Gegner 1 Leben pro totem Zombie. Kostet dich Graveborn Muse zu viel Leben, opfere sie. Gisa selbst ist kein Zombie: Noxious Ghoul schwächt sie."
   }
 }
