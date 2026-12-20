@@ -25,6 +25,7 @@ export function SampleDeckBrowser({
   connected,
   onSend,
   onPick,
+  onShowCards,
   onClose,
 }: {
   decks?: readonly SampleDeck[];
@@ -32,6 +33,8 @@ export function SampleDeckBrowser({
   connected: boolean;
   onSend: (message: ClientMessage) => void;
   onPick: (deck: SampleDeck) => void;
+  /** Shows the deck's cards (phase 041). */
+  onShowCards?: (deck: SampleDeck) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -102,6 +105,11 @@ export function SampleDeckBrowser({
                       <button type="button" className="button button--small button--primary" onClick={() => onPick(d)}>
                         {t("samples.copy")}
                       </button>
+                      {onShowCards && (
+                        <button type="button" className="button button--small" onClick={() => onShowCards(d)}>
+                          {t("deckCards.show")}
+                        </button>
+                      )}
                     </div>
                   </li>
                 );

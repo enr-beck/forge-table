@@ -511,7 +511,19 @@ export type ServerMessage =
   /** Answer to getPrecons (phase 033): all of Forge's preconstructed decks, sorted by name. */
   | { readonly type: "precons"; readonly decks: readonly Precon[] }
   /** Answer to getPreconDeck: deck = text list as in setDeck, null when the id is unknown. */
-  | { readonly type: "preconDeck"; readonly id: string; readonly deck: string | null };
+  | { readonly type: "preconDeck"; readonly id: string; readonly deck: string | null }
+  // ---- cards of a deck (phase 041)
+  /** Answer to lookupCards: one entry per distinct name, in the order asked. */
+  | { readonly type: "cardLookup"; readonly cards: readonly FoundCard[] };
+
+/**
+ * One looked-up card name (phase 041): name as asked, card = the printing Forge loads for that name in a deck,
+ * null when Forge does not know the name.
+ */
+export interface FoundCard {
+  readonly name: string;
+  readonly card: DraftCard | null;
+}
 
 /** Where one of Forge's preconstructed decks comes from: the quest decks or the commander decks. */
 export type PreconSource = "quest" | "commander";
@@ -775,6 +787,7 @@ export const SERVER_MESSAGE_TYPES = [
   "deckLegality",
   "precons",
   "preconDeck",
+  "cardLookup",
   "state",
   "prompt",
   "buttons",
@@ -945,7 +958,9 @@ export type ClientMessage =
   /** Asks for Forge's preconstructed decks (phase 033). Answer: precons. */
   | { readonly type: "getPrecons" }
   /** Asks for the text list of one precon (an id from precons). Answer: preconDeck. */
-  | { readonly type: "getPreconDeck"; readonly id: string };
+  | { readonly type: "getPreconDeck"; readonly id: string }
+  /** Asks for the cards of these names, e.g. a deck list's, to show them (phase 041). Answer: cardLookup. */
+  | { readonly type: "lookupCards"; readonly names: readonly string[] };
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
@@ -976,6 +991,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "checkDeckFormats",
   "getPrecons",
   "getPreconDeck",
+  "lookupCards",
 ] as const;
 
 // ---------------------------------------------------------------- compile-time checks: lists == unions

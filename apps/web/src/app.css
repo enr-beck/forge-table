@@ -2821,3 +2821,27 @@ button.mana-symbol {
 .stat {
   white-space: nowrap;
 }
+
+/* ---- the cards of one deck (phase 041) */
+.modal.deck-cards {
+  width: min(64rem, 94vw);
+}
+.deck-cards__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.deck-cards__title {
+  margin: 0.3rem 0 0;
+  font-size: 1rem;
+}
+/* A card Forge has not answered for yet, or does not know: only its name. */
+.deck-cards__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  text-align: center;
+  background: var(--color-surface-raised);
+  border: 1px dashed var(--color-border);
+}

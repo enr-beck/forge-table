@@ -1,6 +1,7 @@
 package forgetable.gateway.server;
 
 import forgetable.gateway.Config;
+import forgetable.gateway.deck.CardLookup;
 import forgetable.gateway.deck.CardSearch;
 import forgetable.gateway.deck.DeckCheck;
 import forgetable.gateway.deck.DeckFormats;
@@ -197,7 +198,7 @@ public final class Session {
         }
     }
 
-    /** Card search, deck check (phase 016) and Forge's precons (phase 033); need no room or draft. False = not one of them. */
+    /** Card search, deck check (phase 016), card lookup (phase 041) and Forge's precons (phase 033); need no room or draft. False = not one of them. */
     private boolean dispatchDeckEditor(ClientMessage message) {
         if (message instanceof ClientMessage.SearchCards m) {
             CardSearch.Result result;
@@ -227,6 +228,8 @@ public final class Session {
             send(new ServerMessage.DeckLegality(results));
         } else if (message instanceof ClientMessage.GetPrecons) {
             send(new ServerMessage.Precons(PreconDecks.infos()));
+        } else if (message instanceof ClientMessage.LookupCards m) {
+            send(new ServerMessage.CardLookup(CardLookup.lookup(m.names(), registry.images())));
         } else if (message instanceof ClientMessage.GetPreconDeck m) {
             send(new ServerMessage.PreconDeck(m.id(), m.id() == null ? null : PreconDecks.text(m.id())));
         } else {
