@@ -464,6 +464,8 @@ describe("GameTable drag to target", () => {
       autoEndMain: false,
       question: false,
       mulligan: null,
+      attack: false,
+      block: false,
     };
     const table = (selection: SelectionState) => (
       <GameTable game={fixtureState} prompt={null} buttons={buttons} selection={selection} onAction={onAction} />
@@ -558,6 +560,8 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
     autoEndMain: false,
     question: true,
     mulligan: "keep" as const,
+    attack: false,
+    block: false,
   };
   const table = (mulligan: boolean, onAction: (a: ClientAction) => void) =>
     renderIn(
