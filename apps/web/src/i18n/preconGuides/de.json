@@ -193,5 +193,105 @@
     "plan": "Bau Mana auf und spiel dann große Drachen, die mit Atarka doppelt zuschlagen.",
     "cards": "Atarka gibt jedem angreifenden Drachen Doppelschlag. Dragonspeaker Shaman und Dragonlord's Servant machen Drachen billiger. Dragon Tempest gibt ihnen Eile und richtet wie Scourge of Valkas für jeden neuen Drachen Schaden an. Crucible of Fire gibt allen deinen Drachen +3/+3, Savage Ventmaw bringt beim Angreifen sechs Mana.",
     "tips": "Behalte Länder und billige Beschleuniger, deine Drachen sind teuer. Was Drachen billiger oder schneller macht, ist früh mehr wert als der größte Drache. Atarka kostet sieben Mana: Wirke sie, wenn ein anderer Drache sofort angreifen kann. Magmaquake trifft keine fliegenden Kreaturen, räumt also den Boden frei und verschont deine Drachen."
+  },
+  "Draconic Dissent": {
+    "plan": "Stachle die Kreaturen deiner Gegner an, damit sie sich gegenseitig angreifen, und gewinne in der Luft mit Drachen.",
+    "cards": "Firkraag stachelt bei jedem Gegner, den deine Drachen angreifen, eine Kreatur an. Fügt eine Kreatur, die angreifen musste, einem deiner Gegner Kampfschaden zu, wächst er und du ziehst eine Karte. Disrupt Decorum stachelt alle fremden Kreaturen auf einmal an. Baeloth stachelt alle schwächeren Kreaturen an.",
+    "tips": "Behalte Länder und frühes Mana. Angestachelte Kreaturen sind nach ihrem Angriff meist getappt und können deine Drachen nicht blocken. Blasphemous Act fügt mit Brash Taunter oder Stuffy Doll auch einem Spieler 13 Schaden zu. Zu zweit greifen angestachelte Kreaturen dich an; Firkraag zieht dann Karten über deine eigenen Drachen, die angreifen müssen, etwa Territorial Hellkite und Chaos Dragon."
+  },
+  "Draconic Domination": {
+    "plan": "Sammle Mana aller fünf Farben, spiel jeden Zug einen Drachen und gewinne mit wenigen großen Angriffen in der Luft.",
+    "cards": "The Ur-Dragon macht deine anderen Drachen sogar aus der Kommandozone billiger. Auf dem Spielfeld zieht er für jeden angreifenden Drachen eine Karte und bringt eine bleibende Karte aus deiner Hand kostenlos ins Spiel. Dragonspeaker Shaman und Dragonlord's Servant sparen weiteres Mana. Scourge of Valkas und Dragon Tempest richten für jeden neuen Drachen Schaden an, Utvara Hellkite macht für jeden angreifenden einen 6/6-Drachen.",
+    "tips": "Behalte Länder mehrerer Farben und billige Beschleuniger. Warte nicht auf The Ur-Dragon, er kostet neun Mana und hilft schon, ohne dass du ihn wirkst. Crux of Fate kann alle Kreaturen zerstören, die keine Drachen sind. Nenne bei Herald's Horn und Kindred Discovery den Typ Drache."
+  },
+  "Draconic Rage": {
+    "plan": "Bau Mana auf, würfle, damit Vrondiss sich selbst verletzt, und greif mit den Drachen an, die dabei entstehen.",
+    "cards": "Immer wenn Vrondiss Schaden bekommt, erhältst du einen 5/4-Drachengeist, der geopfert wird, sobald er Schaden macht. Bei jedem Würfeln kann er sich selbst 1 Schaden zufügen; mit Component Pouch, Bag of Tricks und Sword of Hours würfelst du immer wieder. Scourge of Valkas richtet für jeden neuen Drachen Schaden an, Klauth macht aus einem Angriff Mana für weitere Zaubersprüche.",
+    "tips": "Behalte Länder und billige Beschleuniger. Vrondiss hat Widerstandskraft 4: Zähl, wie viel Schaden er in diesem Zug schon hat, bevor er sich noch einmal verletzt; mit Gratuitous Violence zählt jeder Treffer doppelt. Rile bringt für ein Mana einen Drachen und eine Karte. Chain Reaction trifft auch Vrondiss und hinterlässt dir einen Drachengeist, selbst wenn er stirbt."
+  },
+  "Dungeons of Death": {
+    "plan": "Bring Kreaturenkarten in deinen Friedhof, zieh so durch Gewölbe und hol deine besten Kreaturen zurück.",
+    "cards": "Sefris wagt sich einmal pro Zug ins Gewölbe, wenn eine Kreaturenkarte in deinen Friedhof kommt. Jedes abgeschlossene Gewölbe bringt von dort eine Kreatur auf das Spielfeld zurück. Merfolk Looter, Champion of Wits und Forbidden Alchemy füllen den Friedhof. Hama Pashar verdoppelt die Räume, mit Radiant Solar geht es für jede neue Kreatur außer Spielsteinen einen Raum weiter. Am meisten lohnt es sich, Ashen Rider und Sun Titan zurückzuholen.",
+    "tips": "Behalte Länder in zwei Farben und eine billige Karte, die zieht und abwirft. Sefris zählt in jedem Zug, nicht nur in deinem: Nutze Merfolk Looter auch im Zug eines Gegners oder opfere Reassembling Skeleton mit High Market. Wirf große Kreaturen früh ab, statt sie zu bezahlen."
+  },
+  "Eldrazi Incursion": {
+    "plan": "Bau Mana auf, wirke dann große Eldrazi und kopiere sie mit Ulalek.",
+    "cards": "Ulalek kopiert deine Eldrazi-Zaubersprüche für zwei farblose Mana, zusammen mit den Fähigkeiten, die beim Wirken ausgelöst werden. Artisan of Kozilek holt dann zwei Kreaturen zurück, World Breaker schickt zwei bleibende Karten ins Exil. Awakening Zone und Skittering Invasion bringen Brut, die du für Mana opfern kannst. Forsaken Monument gibt farblosen Kreaturen +2/+2 und bringt mehr farbloses Mana.",
+    "tips": "Behalte Länder mehrerer Farben und billige Manaartefakte. Ulaleks Kopien brauchen farbloses Mana: Nimm es von den Talismanen, Sol Ring und Hedron Archive. Plane für einen Eldrazi immer zwei Mana mehr ein. All Is Dust verschont deine farblosen Eldrazi, aber keine farbigen Karten wie Awakening Zone. Nenne bei Morophon und Herald's Horn den Typ Eldrazi."
+  },
+  "Eldrazi Unbound": {
+    "plan": "Sammle viel farbloses Mana, spiel Zhulodok und wirke dann teure Zaubersprüche, die je zwei weitere mitbringen.",
+    "cards": "Mit Zhulodok hat jeder farblose Zauberspruch ab Manabetrag 7 aus deiner Hand zweimal Kaskade: Du bekommst zwei billigere Karten aus deiner Bibliothek kostenlos. Kozilek füllt beim Wirken deine Hand auf sieben Karten auf, Rise of the Eldrazi bringt einen Extrazug. Thran Dynamo, Forsaken Monument und die drei Urza-Länder bezahlen das.",
+    "tips": "Behalte Länder und Manaartefakte, der erste große Zauberspruch darf ruhig bis Zug fünf oder sechs warten. Metalwork Colossus hat Manabetrag 11, egal wie wenig du bezahlst, und hat deshalb immer Kaskade. Es zählen nur Zaubersprüche aus deiner Hand, nicht die durch Kaskade gefundenen. All Is Dust schadet dir nicht, denn alle deine Karten sind farblos."
+  },
+  "Elven Council": {
+    "plan": "Spiel jeden Zug Elfen, lass die Spieler abstimmen und zieh Karten, egal wie es ausgeht.",
+    "cards": "Galadriel lässt in jedem deiner Kämpfe abstimmen, wenn in diesem Zug ein anderer Elf ins Spiel kam: Du ziehst eine Karte, oder der Ring führt dich in Versuchung und eine deiner Kreaturen wächst. Erestor zieht nach jeder Abstimmung eine Karte. Elrond nimmt den anderen Spielern Kreaturen ab oder macht deine größer, Plea for Power bringt einen Extrazug oder drei Karten. Elvish Archdruid macht viel Mana, Overwhelming Stampede beendet das Spiel.",
+    "tips": "Behalte Länder und einen Elfen, der Mana macht. Wirke Elfen vor dem Kampf, sonst lässt Galadriel nicht abstimmen. Bei Galadriel und Plea for Power stimmst du zuerst ab, und ein Gleichstand bringt dir Karten. Zu zweit kann dein Gegner immer einen Gleichstand erzwingen. Nenne bei Raise the Palisade den Typ Elf, dann bleiben deine Elfen liegen."
+  },
+  "Elven Empire": {
+    "plan": "Füll das Spielfeld mit Elfen und gewinne dann mit einem riesigen Angriff oder indem du zehn von ihnen tappst.",
+    "cards": "Lathril macht so viele Elfen, wie sie einem Spieler Schaden zufügt. Mit zehn anderen ungetappten Elfen nimmt sie jedem Gegner 10 Leben. Lys Alana Huntmaster und Wolverine Riders bringen ständig neue Elfen, Elvish Promenade verdoppelt sie. Shaman of the Pack und Skemfar Shadowsage machen aus der Zahl der Elfen Lebensverlust.",
+    "tips": "Behalte Länder und Elfen für die ersten Züge, vor allem solche, die Mana machen. Frisch gekommene Elfen kannst du für Lathrils Fähigkeit sofort tappen, nur sie selbst muss seit Beginn deines Zuges da sein. Greif früh mit ihr an, solange es wenige Blocker gibt: Sie hat Bedrohlichkeit. Halte ein paar Elfen zurück, damit du neu aufbauen kannst, wenn alle Kreaturen zerstört werden."
+  },
+  "Endless Punishment": {
+    "plan": "Lass deine Gegner in jedem ihrer eigenen Züge ein wenig Leben verlieren; Valgavoth macht daraus Karten und Größe.",
+    "cards": "Valgavoth zieht eine Karte und wächst, wenn ein Gegner in seinem eigenen Zug zum ersten Mal Leben verliert. Persistent Constrictor sorgt im Versorgungssegment jedes Gegners dafür, Mogis, falls er keine Kreatur opfert, Fate Unraveler und Kederekt Parasite beim Kartenziehen. Gray Merchant of Asphodel nimmt allen Gegnern Leben, Massacre Wurm räumt kleine Kreaturen ab.",
+    "tips": "Behalte Länder beider Farben und eine frühe Karte, die deine Gegner Leben kostet. Spiel eine davon vor Valgavoth, dann zieht er schon im nächsten Zug. Spiteful Visions trifft auch dich: Achte auf deine Lebenspunkte. Rampaging Ferocidon verhindert auch deinen Lebensgewinn, Gray Merchant of Asphodel nimmt dann nur Leben."
+  },
+  "Enduring Enchantments": {
+    "plan": "Wirke eine Verzauberung nach der anderen, bring einige in den Friedhof und hol sie mit Anikthea als Zombies zurück.",
+    "cards": "Anikthea schickt beim Ausspielen und bei jedem Angriff eine Verzauberung aus deinem Friedhof ins Exil und macht einen 3/3-Zombie, der eine Kopie davon ist. Sythis, Enchantress's Presence und Satyr Enchanter ziehen Karten. Sigil of the Empty Throne bringt für jede gewirkte Verzauberung einen 4/4-Engel. Narci zieht Karten für beendete Sagas und nimmt jedem Gegner Leben.",
+    "tips": "Behalte Länder und eine billige Verzauberung, die Karten oder Mana bringt. Warte mit Anikthea, bis ein gutes Ziel in deinem Friedhof liegt: Nyx Weaver legt jeden Zug zwei Karten dorthin, und Sagas kommen von selbst hin. Nimm Karten mit starken Fähigkeiten, denn die Kopie ist immer 3/3; Auren gehen nicht. Anikthea und ihre Zombies überleben Extinguish All Hope und Cacophony Unleashed."
+  },
+  "Enhanced Evolution": {
+    "plan": "Staple Kreaturen mit Mutieren übereinander; jede neue Schicht löst die Fähigkeiten wieder aus.",
+    "cards": "Otrimi holt eine Kreatur mit Mutieren aus deinem Friedhof auf die Hand, wenn er einem Spieler Kampfschaden zufügt. Migratory Greathorn findet Länder, Dreamtail Heron zieht Karten und Trumpeting Gnarr macht 3/3-Bestien. Auspicious Starrix bringt umso mehr Karten auf das Spielfeld, je öfter die Kreatur schon mutiert ist.",
+    "tips": "Behalte Länder in zwei Farben und eine billige Kreatur, auf die du mutieren kannst; sie darf kein Mensch sein. Die verschmolzene Kreatur behält alle Fähigkeiten, die oberste Karte bestimmt die Größe. Liegt Otrimi auf Cold-Eyed Selkie, bringen 6 Schaden an einem Spieler sechs Karten. Stirbt die Kreatur, sind alle ihre Karten auf einmal weg: Leg also nicht alles auf eine. Spiel Auspicious Starrix zuletzt."
+  },
+  "Entropic Uprising": {
+    "plan": "Triff einen Spieler mit Yidris und wirke dann deine Zaubersprüche: Jeder bringt einen zweiten kostenlos mit.",
+    "cards": "Hat Yidris einem Spieler Kampfschaden zugefügt, haben alle Zaubersprüche aus deiner Hand für den Rest des Zuges Kaskade. Windfall, Reforge the Soul und Whispering Madness geben allen eine neue Hand. Waste Not macht aus den abgeworfenen Karten deiner Gegner Zombies, Mana und Karten, Nath für jede einen Elfen.",
+    "tips": "Behalte Länder mehrerer Farben, Yidris braucht vier verschiedene. Greif zuerst an und wirke deine Zaubersprüche in der Hauptphase nach dem Kampf. Whispersilk Cloak macht ihn unblockbar und schützt ihn. Kaskade richtet sich nach dem Manabetrag, nicht nach dem, was du bezahlst: Treasure Cruise zählt als 8, auch wenn dein Friedhof das meiste bezahlt. Spiel Waste Not vor den Karten, die alle abwerfen lassen."
+  },
+  "Eternal Bargain": {
+    "plan": "Gewinne in jedem Zug ein wenig Leben und mach daraus Karten, große Kreaturen und Schaden.",
+    "cards": "Oloro gibt dir in jedem deiner Versorgungssegmente 2 Leben, sogar aus der Kommandozone. Auf dem Spielfeld zieht er außerdem für ein Mana eine Karte und nimmt jedem Gegner 1 Leben, sobald du Leben gewinnst. Sanguine Bond lässt einen Gegner so viel Leben verlieren, wie du gewinnst, Well of Lost Dreams macht Karten daraus. Ajani's Pridemate wächst jedes Mal, Serra Avatar ist so groß wie deine Lebenspunkte.",
+    "tips": "Behalte Länder in zwei Farben und ein billiges Artefakt oder eine billige Kreatur. Oloro zu wirken eilt nicht, seine 2 Leben kommen ohnehin. Wirke ihn, sobald du Mana übrig hast. Crawlspace und Wall of Reverence halten Angreifer auf. Deine Lebenspunkte sind ein Vorrat: Bezahl damit Toxic Deluge und Greed, aber bleib für Divinity of Pride bei mindestens 25."
+  },
+  "Eternal Might": {
+    "plan": "Greif mit vielen Zombies an und zieh dabei Karten: Jede Karte macht das ganze Team größer.",
+    "cards": "Mit Temmet ziehst du bei jedem Angriff eine Karte und wirfst eine ab, und jede gezogene Karte gibt deinen Zombies +1/+1 bis zum Ende des Zuges. Hashaton macht aus einer abgeworfenen Kreaturenkarte für drei Mana einen 4/4-Zombie. Wayward Servant und Corpse Knight nehmen jedem Gegner für jeden neuen Zombie 1 Leben, The Scarab God in deinem Versorgungssegment für jeden deiner Zombies.",
+    "tips": "Behalte Länder in zwei Farben und billige Zombies. Wirf große Kreaturen ab: God-Pharaoh's Gift bringt sie als 4/4-Zombies zurück. Cryptbreaker zieht eine Karte, wenn du drei Zombies tappst, auch gerade erst gekommene. Mach das, nachdem die Blocker feststehen, dann kann niemand den Bonus einplanen."
+  },
+  "Evasive Maneuvers": {
+    "plan": "Greif mit Kreaturen an, die schwer zu blocken sind, und lass Derevi deine Länder enttappen oder die besten Karten deiner Gegner tappen.",
+    "cards": "Immer wenn eine deiner Kreaturen einem Spieler Kampfschaden zufügt, tappt oder enttappt Derevi eine bleibende Karte. Skyward Eye Prophets, Azami und Thornwind Faeries haben Fähigkeiten, die du so zweimal nutzen kannst. Roon und Conjurer's Closet lassen Kreaturen noch einmal ins Spiel kommen, zum Beispiel Karmic Guide oder Acidic Slime.",
+    "tips": "Behalte Länder in zwei Farben und billige Kreaturen. Bring Derevi für vier Mana direkt aus der Kommandozone auf das Spielfeld: Das geht jederzeit, lässt sich nicht wie ein Zauberspruch neutralisieren und wird nie teurer. Mach es zum Beispiel zu Beginn des Kampfes eines Gegners und tappe einen Angreifer. Enttappe Länder, die zwei Mana geben, etwa Azorius Chancery."
+  },
+  "Exit from Exile": {
+    "plan": "Schick Karten aus deiner Bibliothek ins Exil und spiel sie von dort aus: Jede bringt einen Wolf.",
+    "cards": "Faldorn macht für jeden Zauberspruch, den du aus dem Exil wirkst, und für jedes Land von dort einen 2/2-Wolf. Light Up the Stage, Escape to the Wilds und Jeska's Will schicken mehrere Karten auf einmal ins Exil, Outpost Siege in jedem deiner Züge eine. Passionate Archaeologist richtet für jeden dieser Zaubersprüche Schaden in Höhe des Manabetrags an. Wild-Magic Sorcerer gibt dem ersten in jedem Zug Kaskade, das bringt noch einen Wolf.",
+    "tips": "Behalte Länder und billige Beschleuniger. Schick Karten ins Exil, bevor du dein Land für den Zug spielst, und nur mit übrigem Mana: Manche davon sind am Ende des Zuges verloren. Beanstalk Giant, Bonecrusher Giant und Lovestruck Beast warten nach ihrem Abenteuer im Exil und zählen, wenn du sie von dort wirkst. Wähle bei Outpost Siege Khans."
+  },
+  "Explorers of the Deep": {
+    "plan": "Sammle Meervolk, das vor jedem Angriff erkundet und dabei wächst und Länder findet.",
+    "cards": "Mit Hakbal erkundet zu Beginn deines Kampfes jede deiner Meervolk-Kreaturen: Du nimmst ein Land auf die Hand, oder die Kreatur bekommt eine +1/+1-Marke. Greift er an, bringt er außerdem ein Land ins Spiel oder zieht eine Karte. Topography Tracker verdoppelt das Erkunden, Branching Evolution die Marken. Herald of Secret Streams macht deine Kreaturen mit +1/+1-Marke unblockbar.",
+    "tips": "Behalte Länder und billiges Meervolk. Wirke Meervolk vor dem Kampf, denn neues erkundet sofort mit. Kumena zieht eine Karte, wenn du drei Meervolk-Kreaturen tappst, auch gerade erst gekommene. Wave Goodbye schickt alle Kreaturen ohne +1/+1-Marke auf die Hand zurück, meist also die deiner Gegner. Nenne bei Kindred Discovery den Typ Meervolk."
+  },
+  "Exquisite Invention": {
+    "plan": "Sammle Artefakte, bezahl damit große Zaubersprüche und gewinne mit einer Armee aus Thoptern und Maschinen.",
+    "cards": "Saheeli ist dein Commander und ein Planeswalker: In jedem Zug macht sie einen Servo, oder dein nächster Zauberspruch wird für jedes deiner Artefakte um ein Mana billiger. Thopter Spy Network bringt jeden Zug einen fliegenden Thopter, Whirler Rogue macht Kreaturen unblockbar. Brudiclad kann alle deine Spielsteine in Kopien des besten verwandeln. Vedalken Humiliator macht beim Angreifen die Kreaturen deiner Gegner zu 1/1 ohne Fähigkeiten.",
+    "tips": "Behalte Länder und billige Manaartefakte. Saheeli kann angegriffen werden, lass also einen Thopter oder Servo zum Blocken zurück. Mit sieben Loyalität kann sie für einen Zug jedes Artefakt kopieren: am besten mit Myr Battlesphere, das noch einmal vier Myr bringt. Für Brudiclad ist ein 4/4-Konstrukt aus Retrofitter Foundry eine gute Vorlage."
+  },
+  "Faceless Menace": {
+    "plan": "Spiel in jedem Zug eine Kreatur verdeckt, zieh dafür eine Karte und deck sie im richtigen Moment auf.",
+    "cards": "Mit Kadena ist die erste verdeckte Kreatur in jedem Zug kostenlos, und für jede, die ins Spiel kommt, ziehst du eine Karte. Secret Plans zieht beim Aufdecken noch eine, Trail of Mystery findet Länder. Scroll of Fate bringt Karten aus deiner Hand verdeckt auf das Spielfeld, Thieving Amalgam holt sie aus den Bibliotheken deiner Gegner.",
+    "tips": "Behalte Länder in zwei Farben und mindestens eine Kreatur mit Morph. Bis Kadena da ist, kostet eine verdeckte Kreatur drei Mana. Lass in den Zügen deiner Gegner Mana offen: Willbender lenkt einen Zauberspruch um, Stratus Dancer und Kheru Spellsnatcher neutralisieren einen. Ixidron verdeckt alle anderen Kreaturen außer Spielsteinen, auch Kadena, aber deine eigenen mit Morph kannst du wieder aufdecken."
+  },
+  "Fae Dominion": {
+    "plan": "Greif mit vielen kleinen Feen in der Luft an und spiel deine Karten in den Zügen deiner Gegner.",
+    "cards": "Tegwyll gibt deinen anderen Feen +1/+1 und zieht eine Karte, wenn eine von ihnen stirbt. Alela macht mit deinem ersten Zauberspruch im Zug jedes Gegners eine neue Fee, Nymris sucht dir dafür eine Karte. Obyra nimmt jedem Gegner für jede neue Fee 1 Leben. Scion of Oona und Glen Elendra Liege machen das Team größer, Reconnaissance Mission zieht für jede Kreatur, die einen Spieler trifft, eine Karte.",
+    "tips": "Behalte Länder beider Farben und billige Feen. Gib deinen Zug mit offenem Mana ab: Viele Kreaturen haben Aufblitzen, zum Beispiel Scion of Oona, Obyra und Nymris. Verteil deine Zaubersprüche auf mehrere Züge, denn im Zug jedes Gegners zählt nur der erste. Nenne bei Kindred Dominance und Distant Melody den Typ Fee."
   }
 }

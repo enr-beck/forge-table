@@ -193,5 +193,105 @@
     "plan": "Build up mana, then play large Dragons that attack for double damage with Atarka.",
     "cards": "Atarka gives every attacking Dragon double strike. Dragonspeaker Shaman and Dragonlord's Servant make Dragons cheaper. Dragon Tempest gives them haste and, like Scourge of Valkas, deals damage for each new Dragon. Crucible of Fire gives all your Dragons +3/+3, Savage Ventmaw brings six mana when it attacks.",
     "tips": "Keep lands and cheap ramp, your Dragons cost a lot. Early on, a card that makes Dragons cheaper or faster is worth more than the biggest Dragon. Atarka costs seven mana: cast her when another Dragon can attack at once. Magmaquake does not hit creatures with flying, so it clears the ground and leaves your Dragons alone."
+  },
+  "Draconic Dissent": {
+    "plan": "Goad your opponents' creatures so that they attack each other, and win in the air with Dragons.",
+    "cards": "Firkraag goads a creature of each opponent your Dragons attack. When a creature that had to attack deals combat damage to one of your opponents, he grows and you draw a card. Disrupt Decorum goads all creatures you do not control at once. Baeloth goads all weaker creatures.",
+    "tips": "Keep lands and early mana. Goaded creatures are usually tapped after their attack and cannot block your Dragons. Blasphemous Act with Brash Taunter or Stuffy Doll also deals 13 damage to a player. With only two players, goaded creatures attack you; Firkraag then draws cards through your own Dragons that must attack, such as Territorial Hellkite and Chaos Dragon."
+  },
+  "Draconic Domination": {
+    "plan": "Collect mana of all five colours, play a Dragon every turn and win with a few large attacks in the air.",
+    "cards": "The Ur-Dragon makes your other Dragons cheaper even from the command zone. On the battlefield it draws a card for each attacking Dragon and puts a permanent from your hand into play for free. Dragonspeaker Shaman and Dragonlord's Servant save more mana. Scourge of Valkas and Dragon Tempest deal damage for each new Dragon, Utvara Hellkite makes a 6/6 Dragon for each one that attacks.",
+    "tips": "Keep lands of several colours and cheap ramp. Do not wait for The Ur-Dragon, it costs nine mana and already helps without being cast. Crux of Fate can destroy all creatures that are not Dragons. Choose Dragon for Herald's Horn and Kindred Discovery."
+  },
+  "Draconic Rage": {
+    "plan": "Build up mana, roll dice so that Vrondiss hurts himself, and attack with the Dragons this brings.",
+    "cards": "Whenever Vrondiss is dealt damage, you get a 5/4 Dragon Spirit that is sacrificed once it deals damage. Each time you roll dice he can deal 1 damage to himself; Component Pouch, Bag of Tricks and Sword of Hours let you roll again and again. Scourge of Valkas deals damage for each new Dragon, Klauth turns an attack into mana for more spells.",
+    "tips": "Keep lands and cheap ramp. Vrondiss has 4 toughness, so count the damage he has already taken this turn before you let him hurt himself again; with Gratuitous Violence each hit counts double. Rile brings a Dragon and a card for one mana. Chain Reaction also hits Vrondiss and leaves you a Dragon Spirit, even if he dies."
+  },
+  "Dungeons of Death": {
+    "plan": "Put creature cards into your graveyard, move through dungeons that way and bring your best creatures back.",
+    "cards": "Sefris ventures into the dungeon once each turn when a creature card goes to your graveyard. Each completed dungeon returns a creature from there to the battlefield. Merfolk Looter, Champion of Wits and Forbidden Alchemy fill the graveyard. Hama Pashar doubles the rooms, Radiant Solar ventures for each nontoken creature that enters. Ashen Rider and Sun Titan are the best creatures to return.",
+    "tips": "Keep lands of two colours and a cheap card that draws and discards. Sefris counts every turn, not only yours: use Merfolk Looter on an opponent's turn too, or sacrifice Reassembling Skeleton to High Market. Discard large creatures early instead of paying for them."
+  },
+  "Eldrazi Incursion": {
+    "plan": "Build up mana, then cast large Eldrazi and copy them with Ulalek.",
+    "cards": "Ulalek copies your Eldrazi spells for two colourless mana, together with their abilities that trigger on casting. Artisan of Kozilek then returns two creatures, World Breaker exiles two permanents. Awakening Zone and Skittering Invasion bring Spawn that you can sacrifice for mana. Forsaken Monument gives colourless creatures +2/+2 and more colourless mana.",
+    "tips": "Keep lands of several colours and cheap mana artifacts. Ulalek's copies need colourless mana: take it from the Talismans, Sol Ring and Hedron Archive. Always plan two extra mana for an Eldrazi. All Is Dust spares your colourless Eldrazi, but not coloured permanents such as Awakening Zone. For Morophon and Herald's Horn choose Eldrazi."
+  },
+  "Eldrazi Unbound": {
+    "plan": "Collect a lot of colourless mana, play Zhulodok and then cast expensive spells that bring two more each.",
+    "cards": "With Zhulodok every colourless spell with mana value 7 or more from your hand has cascade twice: you get two cheaper cards from your library for free. Kozilek fills your hand to seven cards when you cast him, Rise of the Eldrazi brings an extra turn. Thran Dynamo, Forsaken Monument and the three Urza lands pay for it.",
+    "tips": "Keep lands and mana artifacts, the first large spell may well wait until turn five or six. Metalwork Colossus has mana value 11 however little you pay for it, so it always cascades. Only spells from your hand count, not those found by cascade. All Is Dust does not hurt you, since all your cards are colourless."
+  },
+  "Elven Council": {
+    "plan": "Play Elves every turn, let the players vote and draw cards whatever the result.",
+    "cards": "Galadriel holds a vote in each of your combats if another Elf entered this turn: you draw a card, or the Ring tempts you and one of your creatures grows. Erestor draws a card after every vote. Elrond takes creatures from the other players or makes yours bigger, Plea for Power brings an extra turn or three cards. Elvish Archdruid makes a lot of mana, Overwhelming Stampede ends the game.",
+    "tips": "Keep lands and an Elf that makes mana. Cast Elves before combat, otherwise Galadriel does not hold a vote. With Galadriel and Plea for Power you vote first, and a tie counts as cards for you. With only two players, your opponent can always force a tie. Choose Elf for Raise the Palisade, then your Elves stay."
+  },
+  "Elven Empire": {
+    "plan": "Fill the battlefield with Elves, then win with one huge attack or by tapping ten of them.",
+    "cards": "Lathril makes as many Elves as the damage she deals to a player. With ten other untapped Elves she takes 10 life from every opponent. Lys Alana Huntmaster and Wolverine Riders bring new Elves all the time, Elvish Promenade doubles them. Shaman of the Pack and Skemfar Shadowsage turn the number of Elves into lost life.",
+    "tips": "Keep lands and Elves for the first turns, especially those that make mana. Elves that have just arrived can be tapped for Lathril's ability at once, only she herself must have been there since the start of your turn. Attack with her early, while there are few blockers: she has menace. Hold a few Elves back, so that you can rebuild if all creatures are destroyed."
+  },
+  "Endless Punishment": {
+    "plan": "Make your opponents lose a little life on each of their own turns; Valgavoth turns that into cards and size.",
+    "cards": "Valgavoth draws a card and grows when an opponent loses life for the first time on their own turn. Persistent Constrictor sees to that in every opponent's upkeep, Mogis unless they sacrifice a creature, Fate Unraveler and Kederekt Parasite when they draw a card. Gray Merchant of Asphodel takes life from everyone, Massacre Wurm clears away small creatures.",
+    "tips": "Keep lands of both colours and an early card that costs your opponents life. Play one of these before Valgavoth, so that he draws on the very next turn. Spiteful Visions also hits you: watch your life total. Rampaging Ferocidon stops life gain for you too, so Gray Merchant of Asphodel then only costs your opponents life."
+  },
+  "Enduring Enchantments": {
+    "plan": "Cast one enchantment after another, put some into the graveyard and bring them back as Zombies with Anikthea.",
+    "cards": "Anikthea exiles an enchantment from your graveyard when she enters or attacks and makes a 3/3 Zombie that is a copy of it. Sythis, Enchantress's Presence and Satyr Enchanter draw cards. Sigil of the Empty Throne brings a 4/4 Angel for each enchantment you cast. Narci draws cards for finished Sagas and takes life from every opponent.",
+    "tips": "Keep lands and a cheap enchantment that draws or ramps. Wait with Anikthea until a good target is in your graveyard: Nyx Weaver puts two cards there each turn, and Sagas go there by themselves. Choose cards with strong abilities, because the copy is always a 3/3; Auras do not work. Anikthea and her Zombies survive Extinguish All Hope and Cacophony Unleashed."
+  },
+  "Enhanced Evolution": {
+    "plan": "Stack creatures on top of each other with mutate; each new layer sets off the abilities again.",
+    "cards": "Otrimi returns a creature with mutate from your graveyard to your hand when he deals combat damage to a player. Migratory Greathorn finds lands, Dreamtail Heron draws cards and Trumpeting Gnarr makes 3/3 Beasts. Auspicious Starrix puts more cards onto the battlefield the more often the creature has mutated.",
+    "tips": "Keep lands of two colours and a cheap creature to mutate onto; it must not be a Human. The merged creature keeps all abilities, and the top card decides its size. With Otrimi on top of Cold-Eyed Selkie, 6 damage to a player draws six cards. If the creature dies, all of its cards are lost at once, so do not put everything into one. Play Auspicious Starrix last."
+  },
+  "Entropic Uprising": {
+    "plan": "Hit a player with Yidris, then cast your spells: each one brings a second spell for free.",
+    "cards": "After Yidris has dealt combat damage to a player, all spells from your hand have cascade for the rest of the turn. Windfall, Reforge the Soul and Whispering Madness give everyone a new hand. Waste Not turns your opponents' discarded cards into Zombies, mana and cards, Nath makes an Elf for each one.",
+    "tips": "Keep lands of several colours, Yidris needs four different ones. Attack first and cast your spells in the main phase after combat. Whispersilk Cloak makes him unblockable and protects him. Cascade looks at the mana value, not at what you pay: Treasure Cruise counts as 8 even if your graveyard pays for most of it. Play Waste Not before the cards that make everyone discard."
+  },
+  "Eternal Bargain": {
+    "plan": "Gain a little life every turn and turn it into cards, large creatures and damage.",
+    "cards": "Oloro gives you 2 life in each of your upkeeps, even from the command zone. On the battlefield he also draws a card and takes 1 life from every opponent for one mana whenever you gain life. Sanguine Bond makes an opponent lose the life you gain, Well of Lost Dreams turns it into cards. Ajani's Pridemate grows each time, Serra Avatar is as big as your life total.",
+    "tips": "Keep lands of two colours and a cheap artifact or creature. There is no hurry to cast Oloro, his 2 life come anyway. Cast him once you have mana to spare. Crawlspace and Wall of Reverence hold off attackers. Your life total is a resource: pay it for Toxic Deluge and Greed, but stay at 25 or more for Divinity of Pride."
+  },
+  "Eternal Might": {
+    "plan": "Attack with many Zombies and draw cards while you do: every card makes the whole team bigger.",
+    "cards": "Temmet lets you draw a card and discard one when you attack, and each card you draw gives your Zombies +1/+1 until end of turn. Hashaton turns a discarded creature card into a 4/4 Zombie for three mana. Wayward Servant and Corpse Knight take 1 life from every opponent for each new Zombie, The Scarab God does so for each of your Zombies in your upkeep.",
+    "tips": "Keep lands of two colours and cheap Zombies. Discard large creatures: God-Pharaoh's Gift brings them back as 4/4 Zombies. Cryptbreaker draws a card when you tap three Zombies, even ones that have just arrived. Do that after blockers are declared, so that nobody can plan for the bonus."
+  },
+  "Evasive Maneuvers": {
+    "plan": "Attack with creatures that are hard to block, and let Derevi untap your lands or tap your opponents' best cards.",
+    "cards": "Whenever one of your creatures deals combat damage to a player, Derevi taps or untaps a permanent. Skyward Eye Prophets, Azami and Thornwind Faeries have abilities that you can then use twice. Roon and Conjurer's Closet make creatures enter again, for example Karmic Guide or Acidic Slime.",
+    "tips": "Keep lands of two colours and cheap creatures. Pay four mana to put Derevi onto the battlefield straight from the command zone: this works at any time, cannot be countered like a spell and never gets more expensive. For example, do it at the start of an opponent's combat and tap an attacker. Untap lands that make two mana, such as Azorius Chancery."
+  },
+  "Exit from Exile": {
+    "plan": "Exile cards from your library and play them from there: each one brings a Wolf.",
+    "cards": "Faldorn makes a 2/2 Wolf for each spell you cast from exile and each land that enters from there. Light Up the Stage, Escape to the Wilds and Jeska's Will exile several cards at once, Outpost Siege one in each of your turns. Passionate Archaeologist adds damage equal to the mana value of each of these spells. Wild-Magic Sorcerer gives the first one each turn cascade, which brings another Wolf.",
+    "tips": "Keep lands and cheap ramp. Exile cards before you play your land for the turn, and only with mana left over: some of them are lost at the end of the turn. Beanstalk Giant, Bonecrusher Giant and Lovestruck Beast wait in exile after their adventure and count when you cast them from there. Choose Khans for Outpost Siege."
+  },
+  "Explorers of the Deep": {
+    "plan": "Gather Merfolk that explore before every attack, growing and finding lands as they do.",
+    "cards": "With Hakbal each of your Merfolk explores at the start of your combat: you put a land into your hand, or the creature gets a +1/+1 counter. When he attacks he also puts a land onto the battlefield or draws a card. Topography Tracker doubles the exploring, Branching Evolution the counters. Herald of Secret Streams makes your creatures with a +1/+1 counter unblockable.",
+    "tips": "Keep lands and cheap Merfolk. Cast Merfolk before combat, because new ones explore right away. Kumena draws a card when you tap three other Merfolk, even ones that have just arrived. Wave Goodbye returns all creatures without a +1/+1 counter, so usually those of your opponents. Choose Merfolk for Kindred Discovery."
+  },
+  "Exquisite Invention": {
+    "plan": "Collect artifacts, use them to pay for large spells and win with an army of Thopters and machines.",
+    "cards": "Saheeli is your commander and a planeswalker: each turn she makes a Servo, or your next spell gets cheaper by one mana for each artifact you control. Thopter Spy Network brings a flying Thopter every turn, Whirler Rogue makes creatures unblockable. Brudiclad can turn all your tokens into copies of the best one. Vedalken Humiliator makes your opponents' creatures 1/1 without abilities when it attacks.",
+    "tips": "Keep lands and cheap mana artifacts. Saheeli can be attacked, so keep a Thopter or Servo back to block. At seven loyalty she can copy every artifact for a turn: best with Myr Battlesphere, which brings four Myr again. For Brudiclad, a 4/4 Construct from Retrofitter Foundry is a good model."
+  },
+  "Faceless Menace": {
+    "plan": "Play a creature face down every turn, draw a card for it and turn it face up at the right moment.",
+    "cards": "Kadena makes the first face-down creature each turn free and draws a card for each one that enters. Secret Plans draws another when you turn it face up, Trail of Mystery finds lands. Scroll of Fate puts cards from your hand onto the battlefield face down, Thieving Amalgam takes them from your opponents' libraries.",
+    "tips": "Keep lands of two colours and at least one creature with morph. Until Kadena is there a face-down creature costs three mana. Leave mana open on your opponents' turns: Willbender redirects a spell, Stratus Dancer and Kheru Spellsnatcher counter one. Ixidron turns all other nontoken creatures face down, Kadena too, but you can turn your own morphs face up again."
+  },
+  "Fae Dominion": {
+    "plan": "Attack in the air with many small Faeries and play your cards on your opponents' turns.",
+    "cards": "Tegwyll gives your other Faeries +1/+1 and draws a card when one of them dies. Alela makes a new Faerie with your first spell on each opponent's turn, Nymris finds you a card for it. Obyra takes 1 life from every opponent for each new Faerie. Scion of Oona and Glen Elendra Liege make the team bigger, Reconnaissance Mission draws a card for each creature that hits a player.",
+    "tips": "Keep lands of both colours and cheap Faeries. Pass your turn with mana open: many creatures have flash, for example Scion of Oona, Obyra and Nymris. Spread your spells over several turns, since only the first one on each opponent's turn counts. Choose Faerie for Kindred Dominance and Distant Melody."
   }
 }
