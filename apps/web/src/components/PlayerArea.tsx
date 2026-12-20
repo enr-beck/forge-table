@@ -4,7 +4,7 @@ import { useT } from "../i18n/I18nContext.tsx";
 import type { MessageKey } from "../i18n/index.ts";
 import { battlefieldRows } from "../game/battlefield.ts";
 import { cardImageUrl } from "../game/cardImages.ts";
-import { BattlefieldRow } from "./BattlefieldRow.tsx";
+import { Battlefield } from "./BattlefieldRow.tsx";
 import { Card, CardBack } from "./Card.tsx";
 import { useCardImages } from "./CardImages.tsx";
 import { LifeChanges } from "./LifeChanges.tsx";
@@ -208,14 +208,14 @@ export function PlayerArea(props: PlayerAreaProps) {
   // Mirrored with CSS (column-reverse): your creatures are the upper row, the opponent's the lower one.
   return (
     <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
-      <div className={battlefieldClass} aria-label={t("player.battlefield")} {...battlefieldDrop.props}>
-        <BattlefieldRow className="battle-row--front" groups={[rows.creatures]}>
-          {battlefieldCard}
-        </BattlefieldRow>
-        <BattlefieldRow className="battle-row--back" groups={[rows.lands, rows.others]}>
-          {battlefieldCard}
-        </BattlefieldRow>
-      </div>
+      <Battlefield
+        rows={rows}
+        className={battlefieldClass}
+        aria-label={t("player.battlefield")}
+        {...battlefieldDrop.props}
+      >
+        {battlefieldCard}
+      </Battlefield>
       {edge}
     </section>
   );

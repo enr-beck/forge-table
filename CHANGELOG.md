@@ -71,6 +71,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- **Crowded battlefields:** with many lands and other permanents, your back row shrank to the smallest card size, scrolled sideways and ran under the prompt box. A crowded battlefield now gets more rows when its cards would otherwise get very small and more rows make them clearly larger: creatures over up to three rows, other permanents on a row of their own, lands outermost on one or two rows. Tapping lands never changes the number of rows. So 60 permanents a side still fit a 1440 × 900 window.
 - **Standard card art** now finds a regular printing for more cards: when the first art of the newest set was itself a special version, the card kept its special art (e.g. *Opt* from a Commander deck). The browser keeps the standard art for a day instead of a year, so such fixes show up (phase 041).
 - A question left unanswered until the time limit (`FT_REPLY_TIMEOUT_SECONDS`) no longer stops the game: Forge now gets the first option, or nothing where the question may be skipped, and the game goes on. Before, the game was stuck for good, e.g. after "choose a mode"; conceding with such a question open did not end it either
 - A card revealed from a library (e.g. by explore, also the opponent's) is shown as a card with its picture and large preview, not only by name; the same for library cards in a list to choose from or put in order
