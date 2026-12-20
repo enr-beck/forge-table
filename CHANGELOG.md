@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **New sample decks Bant Tokens, Naya Rabbits and Jeskai Enchantments** (Standard): *Bant Tokens* turns every land and token into more tokens with enchantments, Doubling Season and Oko; *Naya Rabbits* floods the board with Hare Apparent and brings the Hares back with Raise the Past; *Jeskai Enchantments* has no creature cards and wins with enchantments, planeswalkers and their tokens.
 - **Favourite decks:** mark decks with the star in **My decks**, in the sample deck list and in Forge's decks. Favourites come first there and in their own group in the deck lists of the start page. The AI can play **a random favourite**: one of your favourites that fits the game mode, a new one each game (phase 045).
 - **Card backs** (settings): choose the back of your hidden cards from six designs of our own (*Classic*, *Woodblock*, *Star chart*, *Manuscript*, *Five colours*, *Single colour*). Like a sleeve, the opponent sees your hidden cards with your back, and you see theirs with their back (phase 045).
 - **Ability words explained:** the card preview explains ability words such as *Landfall*, *Threshold* or *Raid* below the keywords, in English and German. Forge does not list them as keywords, because they have no rules meaning of their own (phase 046).
