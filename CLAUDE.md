@@ -70,7 +70,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
 - Gateway: JUnit 5. Web/protocol: Vitest. A single Playwright smoke test (`apps/web/e2e/two-players.spec.ts`: two browser clients play up to the first turn).
 - New protocol message = new test.
 - Tests never load card images from Scryfall: CI sets `FT_IMAGES_ENABLED=false`, image tests use a fake `ImageDownloader`. Switch images on only for a test that cannot work without them, with the reason in a comment.
-- Gateway game tests (`GatewayGameTest`, `RoomGameTest`, `SelectionCombatTest`) play real games with `TestClient` bots; they always use the same shuffles (`TestSeed`; another seed with `-Dtest.seed=…`, or `random` – then a bot may lose before it draws the cards its test needs); on a stall they print Forge's thread stacks and write transcripts to `apps/gateway/target/*.jsonl`. Read those with a small `node -e` script before guessing. Run long Maven test runs in the background with output to a file.
+- Gateway game tests (`GatewayGameTest`, `RoomGameTest`, `SelectionCombatTest`) play real games with `TestClient` bots; they use a fixed seed (`TestSeed`), but thread timing can still change the shuffle, so write each test to pass with any draw (other seeds: `-Dtest.seed=…`, or `random`; a failure there may be the draw, not a bug); on a stall they print Forge's thread stacks and write transcripts to `apps/gateway/target/*.jsonl`. Read those with a small `node -e` script before guessing. Run long Maven runs that the skill `check` does not cover (bot run, tournament) in the background with output to a file.
 - Visual checks in a real browser: skill `browser-check` (scene and screenshots in the scratchpad, nothing temporary in the repo).
 
 ## 9. Versions and documents
@@ -100,7 +100,7 @@ cd <repo>/apps/gateway && mvn -q spotless:apply 2>&1 | tail -40
 # Gateway tests (one class: -Dtest=HiddenInfoTest; after changing forge.version always `mvn -q clean test`)
 cd <repo>/apps/gateway && mvn -q test 2>&1 | tail -40
 
-# Phase 002: AI vs AI
+# One headless game, AI vs AI
 cd <repo>/apps/gateway && mvn -q compile exec:exec@sim -Dsim.deck1=../../decks/backup/red-aggro.txt -Dsim.deck2=../../decks/backup/green-stompy.txt 2>&1 | tail -40
 
 # Gateway server (web client build at http://localhost:8080 if built, test console at /console/)

@@ -5,7 +5,7 @@ description: Wait for the GitHub Actions CI run of the current commit and get a 
 
 # ci-watch
 
-Java cannot be compiled in the Claude cloud workspace (Maven Central is blocked), so CI is the build. This skill replaces the manual loop "find run → poll status → dump log → grep errors".
+CI is the build that counts for Java. In the Claude cloud workspace Maven works only through a mirror (`CLAUDE.md`, last section), and the result still needs a green CI run.
 
 ## Steps
 
@@ -20,7 +20,7 @@ Java cannot be compiled in the Claude cloud workspace (Maven Central is blocked)
 3. Read the result:
    - exit 0: all jobs green; the step timings are printed – put notable ones in the phase file's status log.
    - exit 1: failure; the error lines are printed (compiler errors, failed assertions, exceptions). Fix and push again.
-   - exit 2: no run found for this commit – check the push and the workflow's `branches` filter. Expected when the commit only touched `*.md` or `planning/**` (`paths-ignore`).
+   - exit 2: no run found for this commit – check the push and the workflow's `branches` filter. Expected when the commit only touched `*.md`, `planning/**` or `decks/**` (`paths-ignore`).
    - exit 3: still running after the given seconds; the running steps are printed.
 4. If the printed lines are not enough, look at one failed step only:
    `gh run view <run> -R enr-beck/forge-table --log-failed | grep -n "<pattern>" | head`, never dump the whole log.

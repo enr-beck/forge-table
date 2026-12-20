@@ -68,7 +68,7 @@ cd forge-table/apps/web
 npm run e2e
 ```
 
-- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`; the game tests always use the same shuffles; `-Dtest.seed=123` or `-Dtest.seed=random` tries others, where a bot may lose before it draws what its test needs), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
+- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`; the game tests use a fixed seed, but thread timing can still change the shuffle, so each test should pass with any draw; `-Dtest.seed=123` or `-Dtest.seed=random` tries others, where a failure may be the draw, not a bug), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
 - **Style:** ESLint (`eslint.config.mjs`) and Prettier (`.prettierrc.json`) for web and protocol, Spotless with palantir-java-format for the gateway (`cd apps/gateway && mvn -q spotless:apply`), `.editorconfig` for everything; CI fails on violations. To skip the one-time reformats in `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## AI vs AI
