@@ -454,6 +454,17 @@ export type ServerMessage =
       readonly cardName: string | null;
       readonly ability: string | null;
     }
+  /**
+   * A coin flip (Forge's game event GameEventFlipCoin): playerId flipped a coin for a card and it showed heads or
+   * tails, or (startingToss) playerId won the toss for who goes first at the start of a match; heads is then
+   * always true. Coin flips are public: everyone at the table gets them.
+   */
+  | {
+      readonly type: "coinFlip";
+      readonly playerId: number;
+      readonly heads: boolean;
+      readonly startingToss: boolean;
+    }
   /** Another player has taken a tip (not which one). */
   | { readonly type: "tipTaken"; readonly playerName: string }
   /**
@@ -865,6 +876,7 @@ export const SERVER_MESSAGE_TYPES = [
   "request",
   "requestCancelled",
   "notice",
+  "coinFlip",
   "tip",
   "tipTaken",
   "gameLog",

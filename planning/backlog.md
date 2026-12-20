@@ -26,7 +26,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 - [ ] **More game state at the table** (Forge survey, 2026-12-19): today `PlayerState` carries life and poison only. Missing: other player counters (energy, experience, rad; `GameEntityView` counters), day/night (`IGuiGame.updateDayTime`), storm count (`GameView.getStormCount`), extra turns, the back face of double-faced cards in the preview (and in the *Card overlay on right-click*). Monarch, initiative and city's blessing: check where Forge keeps them (player keywords or command-zone effects) before planning.
 - [ ] **Small table actions Forge offers** (Forge survey, 2026-12-19): "attack with all" (`IGameController.alphaStrike`), offer a draw (`drawOfferAction` / `IGuiGame.updateDrawOffer`, new in Forge), reorder the own hand (`reorderHand`). The gateway currently ignores `updateDrawOffer`.
-- [ ] **Coin flips and dice rolls** (Forge survey, 2026-12-19): Forge calls `IGuiGame.showCoinFlip` (and `showFlipOntoBattlefield`); the gateway drops them, so a flip only shows up in the result. A short notice or animation, from Forge's call only.
+- [ ] **Dice rolls and "flip onto the battlefield"** (Forge survey, 2026-12-19; coin flips done 2026-12-20): Forge's `GameEventRollDie` carries sides and result but not who rolled, and no Forge GUI shows it beyond the log; `showFlipOntoBattlefield` (*Chaos Orb*) comes from `GameEventFlipOntoBattlefield`. Both could be shown like the coin (`JsonGuiRemote.sendCoinFlips`) if wanted.
 - [ ] **Puzzle mode** (Forge survey, 2026-12-19): Forge ships puzzles (`res/puzzle`, `forge.gamemodes.puzzle.Puzzle`, a `forge.game.GameState` with a goal). A room type "puzzle" (one human vs AI) could start from one. Cheap once the gateway can load a `GameState` for scenario tests.
 - [ ] **More game modes from Forge** (Forge survey, 2026-12-19; Commander with 3–4 seats has its own entry): Forge's `GameType` also has Two-Headed Giant, Planechase, Archenemy, Vanguard, Momir Basic and Gauntlet; drafts also as Winston or Commander draft. Commander for two players exists since phase 039 (command zone, tax, damage display), Brawl since phase 040, Oathbreaker and Tiny Leaders since phase 043; most of the others can reuse it.
 **B. Gateway & protocol**
@@ -47,6 +47,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 ## Done and discarded
 - **Sounds for game events** (owner) → Phase 048: Forge's events for draw, damage and countered spells (`gameEvents`), turn, attention and win/lose from the existing messages, Web Audio, setting with volume.
+- **Coin flips** (Forge survey) → 2026-12-20, without a phase: message `coinFlip` from Forge's `GameEventFlipCoin` (ProtocolGuiGame packs game events for remote clients and never calls `showCoinFlip`, so `Seat` picks the flips out of `handleGameEvents`); the coin spins at the table (`CoinFlip.tsx`). Dice rolls stay open.
 - **Favourite decks**, **Drag the card itself, not a copy**, **Several card backs** (owner) → Phase 045.
 - **Brawl** (owner, from *More game modes from Forge*) → Phase 040: third room mode with Forge's Brawl rules and card pool, AI deck built by Forge.
 - **Oathbreaker, Tiny Leaders** (owner, from *More game modes from Forge*) → Phase 043: two more room modes with Forge's rules, `Signature Spell` deck section, AI deck built by Forge.

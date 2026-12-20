@@ -497,6 +497,7 @@ export const serverMessages: readonly ServerMessage[] = [
     ability: "Lightning Bolt deals 3 damage to any target.",
   },
   { type: "tip", kind: "pass", cardId: null, cardName: null, ability: null },
+  { type: "coinFlip", playerId: 2, heads: false, startingToss: false },
   { type: "tipTaken", playerName: "Sam" },
   {
     type: "gameLog",

@@ -122,19 +122,24 @@ final class Seat {
     ProtocolGuiGame createGui(Duration replyTimeout, Duration tipLimit, ImageRegistry images) {
         this.tipLimit = tipLimit;
         remote = new JsonGuiRemote(this::deliver, replyTimeout, images);
-        // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with one method replaced.
+        // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with two methods replaced.
         // Forge's game thread parks in awaitInput; the gate keeps clicks out until it is parked.
-        // handleGameEvents: Forge hands each batch of game events to the GUI; the remote picks the ones for sounds.
         gui = new ProtocolGuiGame(remote) {
             @Override
             public void awaitInput(CountDownLatch done) throws InterruptedException {
                 inputGate.awaitInput(done);
             }
 
+            /**
+             * Forge's game events for this player (game thread). A desktop GUI shows coin flips from them
+             * (FControlGameEventHandler -> showCoinFlip); ProtocolGuiGame only packs them for a remote client,
+             * so the gateway picks out the flips itself.
+             */
             @Override
             public void handleGameEvents(List<GameEvent> events) {
                 super.handleGameEvents(events);
-                remote.gameEvents(events);
+                remote.sendCoinFlips(events);
+                remote.gameEvents(events); // sounds (phase 048)
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck));

@@ -332,6 +332,7 @@ function Shell({
           tip={state.tip}
           canTip={state.canTip}
           gameLog={state.gameLog}
+          coinFlip={state.coinFlip}
           logOpen={logOpen}
           onCloseLog={() => changeLogOpen(false)}
           onAction={act}

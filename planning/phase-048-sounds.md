@@ -42,7 +42,7 @@ opponent's creature dies or a token is made.
   also with sounds off. Texts reuse the phase 047 notices.
 - **Autoplay:** browsers start audio only after a user gesture; the first click or key press in the tab creates the
   `AudioContext`. Before that nothing plays and nothing is queued.
-- **Protocol:** version 41: new server message `gameEvents` (`GameEventEntry`: `kind`, `playerId`, `count`).
+- **Protocol:** version 42 (41 went to the coin flips on main): new server message `gameEvents` (`GameEventEntry`: `kind`, `playerId`, `count`).
   Two other threads change the protocol in parallel: renumber just before merging.
 
 ## Work packages
