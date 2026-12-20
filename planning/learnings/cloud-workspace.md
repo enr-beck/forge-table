@@ -20,3 +20,8 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Cause:** the repo pins a newer Playwright than the Chromium pre-installed in the cloud workspace (build 1243).
 - **Workaround:** a temporary config next to `playwright.config.ts` that sets `use.launchOptions.executablePath: "/opt/pw-browsers/chromium"` (`import base from "./playwright.config.ts"; export default { ...base, use: { ...base.use, launchOptions: { executablePath: "/opt/pw-browsers/chromium" } } };`), run with `-c`, delete afterwards. Do not run `playwright install`.
 - **Scenes of `browser-check`** (2026-12-20): export `FT_CHROMIUM=/opt/pw-browsers/chromium` before `browser-check.sh`; `e2e/scene.config.ts` then launches that browser. No temporary config needed.
+
+## 2026-12-20 · Whole gateway suite takes ~10 minutes in the cloud workspace
+- **Problem:** `check.sh full` took 11.5 min from a cold start (Java tests alone 587 s), too slow for the Stop hook that runs `scripts/check.sh` at every turn end.
+- **Cause:** the workspace has 4 cores, so the game tests run in one JVM (`forks()` needs 12 cores for 4 JVMs); the owner's machine needs ~90 s.
+- **Workaround:** `scripts/check.sh` runs `check.sh quick` (all fast steps plus `ProtocolContractTest` and `HiddenInfoTest`, ~1 min warm). The whole suite runs in CI; `scripts/check.sh --full` at the end of a phase, in the background with a 600000 ms timeout.

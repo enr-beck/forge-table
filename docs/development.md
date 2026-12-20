@@ -51,6 +51,11 @@ The gateway also has a test console at http://localhost:8080/console/: press *Co
 ## Tests and style
 
 ```bash
+# Everything that has to pass before a PR (formatting, lint, typecheck, web/protocol tests,
+# contract and hidden-info tests); --full adds all gateway game tests
+cd forge-table
+./scripts/check.sh
+
 # Gateway
 cd forge-table/apps/gateway
 mvn -q test

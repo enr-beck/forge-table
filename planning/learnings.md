@@ -9,6 +9,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Maven Central blocked: `mvn` cannot reach `repo.maven.apache.org`
 - Maven works with a mirror to `repo1.maven.org` in `~/.m2/settings.xml`
 - Playwright: `Executable doesn't exist at /opt/pw-browsers/…`; never run `playwright install` there (`browser-check`: `FT_CHROMIUM`)
+- Whole gateway suite takes ~10 min (4 cores): `scripts/check.sh` runs only contract and hidden-info tests
 
 ## Owner's Windows machine → [windows.md](learnings/windows.md)
 - `mvn: command not found`, or Java 8 is used: set `JAVA_HOME` and `PATH`
