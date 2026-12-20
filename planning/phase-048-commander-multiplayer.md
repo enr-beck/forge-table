@@ -56,15 +56,15 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
 - [x] **WP 2 – Protocol:** `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test;
   `HiddenInfoTest` extended to a 4-player game (no hand or library order of any other player, no face-down cards of
   others).
-- [ ] **WP 3 – Table layout:** mockup in the browser first, then `seats()`/`GameTable.tsx`/`battlefield.ts` for up to
+- [x] **WP 3 – Table layout:** mockup in the browser first, then `seats()`/`GameTable.tsx`/`battlefield.ts` for up to
   three opponents with focus; lobby with seat count and "fill with AI". Texts in `i18n/de.json` and `en.json`, colours
   via `theme.css`. Vitest.
-- [ ] **WP 4 – Attack choice:** current defender marked, click and drag onto players/planeswalkers, arrows per
+- [x] **WP 4 – Attack choice:** current defender marked, click and drag onto players/planeswalkers, arrows per
   defender. Vitest, gateway test that a chosen defender reaches Forge.
-- [ ] **WP 5 – Eliminated players:** notice, leave without ending the game, result at the end. Gateway test.
+- [x] **WP 5 – Eliminated players:** notice, leave without ending the game, result at the end. Gateway test.
 - [ ] Playwright smoke test still green
-- [ ] Version, `CHANGELOG.md`, `docs/playing.md`, README ("one against one" line)
-- [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
+- [x] Version, `CHANGELOG.md`, `docs/playing.md`, README ("one against one" line)
+- [x] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9): current (the changes show only with more than two players)
 - [ ] `scripts/check.sh` green; `--full` at the end; CI via push to the phase branch and `ci-watch`
 
 ## Status log
@@ -79,7 +79,7 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   `scripts/check.sh` green.
 
 ## Open items
-- <none yet>
+- A room whose humans have all lost or left keeps running its AI-only game until Forge ends it (no harm, but it holds a game thread).
 - 2026-12-20: WP 2 done. Forge's `GameView` keeps its player list from the game's start (`updatePlayers` only in
   the `Game` constructor), so a player who lost stays listed; the gateway now sends Forge's mark as `out`. The open
   item from WP 1 was wrong and is removed. `HiddenInfoTest#withFourPlayersNoBotSeesAHiddenCardOfTheOtherThree`: start
@@ -98,3 +98,18 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   each AI deck's "AI can't play these cards well" notice before a start-state board appears: scenes must confirm it.
   Waiting for the owner's verdict on the mockup. Known for polishing: names cut off in small columns, small
   battlefields use their height badly.
+- 2026-12-20: Moved onto main as phase 048 / protocol 41 (main took 047 and 40 meanwhile; thread "Add Commander for
+  3–4 players"). Backgrounds and card backs per opponent are looked up by player name (Forge's names = seat names).
+- 2026-12-20: Owner approved the focus layout from the mockup screenshots. WP 3 polish: small opponents get a smaller
+  life badge and zone counts without labels, so names fit at 1440 px; full name on hover.
+- 2026-12-20: WP 4 done. Click a player/planeswalker/battle, then creatures, already worked (Forge's InputAttack);
+  new: drag a creature Forge offers as attacker onto an opponent, planeswalker or battle sends defender click then
+  creature click (`attackActions`, `attackerCandidates`; planeswalker/battle drop zones by type line, Forge still
+  decides). `ScenarioMultiplayerTest` (state `attack-multiplayer`, 3 players): each creature hits the player clicked
+  before it. `Scenario.startCommander`; start-up notices with max 0 are answered with no option.
+- 2026-12-20: WP 5 done. Found: a concede cancelled every open question in the room (fine with two players, where the
+  game ends), so with more players another player's dialog was cancelled. Now only the conceding player's questions
+  end unless at most one other player is still in; a player who already lost is not conceded again on leaving. Client:
+  out players dimmed and marked, "you are out" note, *Leave table* instead of *Concede*. `MultiplayerCommanderGameTest`
+  extended (host watches after conceding, leaving keeps the game going) and fixed: it read `lastState().path("state")`,
+  which is always missing, so its turn checks passed trivially.
