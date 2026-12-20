@@ -37,7 +37,7 @@ Out of scope: a different tap angle (see open items).
 - 2026-12-20: Phase created and implemented (first as 045, renumbered to 046 because PR 37 had claimed 045 and protocol 37). Full check green (406 web and protocol, 239 Java tests); landfall preview, emblem, explore questions with the card, attack and life totals looked at in the browser (scene from a game state). Screenshots: outdated (life totals), see open items.
 - 2026-12-20: Merged to main (PR 39). README screenshots `combat`, `stack-and-preview` and `text-cards` renewed on the owner's machine with the same decks and styles; `draft` and `deck-builder` are current.
 - 2026-12-20: Single row for few cards implemented; looked at in the browser at 1440 × 900 with 3 boards (cards 173 px wide early in the game, before about 75–100 px).
-- 2026-12-20: Screenshots renewed with the single row (`combat`, `stack-and-preview`, `text-cards`), now with full boards and two players; new in the README: `commander`, `start`; new in `docs/playing.md`: `table-overview` (numbered areas), `colours`, `stops`, `backgrounds`. `draft` and `deck-builder` are current.
+- 2026-12-20: Screenshots renewed with the single row (`combat`, `stack-and-preview`, `text-cards`), now with full boards and two players; new in the README: `commander`, `start`; new in `docs/playing.md`: `table-overview` (numbered areas), `colours`, `stops`, `backgrounds`. `draft` and `deck-builder` are current. Their scenes are in the repo (`apps/web/e2e/doc-images.ts`, run with `browser-check/doc-images.sh`).
 
 ## Open items
 - Tapped attacker that looked untapped: waiting for the owner's card and situation. If 15° is too subtle, a larger `TAP_ANGLE` (`game/battlefield.ts` and `.card--tapped`) is a one-line change each.

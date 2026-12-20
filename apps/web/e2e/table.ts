@@ -48,7 +48,7 @@ export async function startTwoPlayers(
 }
 
 /** An open question of Forge: a dialog, or the menu at a card ("which ability?", e.g. two additional costs). */
-const QUESTION = '[role="dialog"], [role="menu"]';
+export const QUESTION = '[role="dialog"], [role="menu"]';
 
 /**
  * Answers what Forge asks, the simplest way: confirm if possible, else choose the first offered card,
