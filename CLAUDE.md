@@ -82,7 +82,7 @@ The project owner knows TypeScript/React well and Java hardly at all (last used 
   3. Renew with the skill `browser-check` (`--images`), same file name, scene and size; look at the result before committing and adjust caption and alt text in the README.
   4. Report the result in the closing message and the phase's status log: "screenshots current" or which ones were renewed. If renewing has to wait, put it under the phase's open items.
 - Git tags only on explicit instruction.
-- Ask before pushing to `main` (and before merging into it). Since phase 006 work happens directly on `main`, so every push needs confirmation; after a push run `ci-watch`.
+- Ask before pushing to `main` and before merging into it. Pushes to a phase or `claude/*` branch need no confirmation. After a push run `ci-watch`.
 
 ## 10. Licence and name
 - GPL-3.0 (embeds Forge).
