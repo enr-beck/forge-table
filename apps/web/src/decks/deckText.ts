@@ -70,8 +70,8 @@ export function deckToText(deck: DeckList): string {
 }
 
 /**
- * Whether the text has a Commander section with cards (phase 039): such a deck is offered only for Commander rooms.
- * Only the text's layout; whether the deck is legal in Commander is Forge's answer.
+ * Whether the text has a Commander section with cards (phase 039): such a deck is offered only for Commander and Brawl
+ * rooms (phase 040). Only the text's layout; whether the deck is legal there is Forge's answer.
  */
 export function isCommanderDeck(text: string): boolean {
   return parseDeckText(text).commander.length > 0;

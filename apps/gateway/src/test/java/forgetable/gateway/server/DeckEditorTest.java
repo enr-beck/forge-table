@@ -152,25 +152,33 @@ class DeckEditorTest {
     }
 
     @Test
-    void aCommanderDeckIsCheckedOnlyForCommander() {
-        String krenko = "99 Mountain\nCommander\n1 Krenko, Mob Boss";
-        assertEquals(List.of("Commander"), DeckCheck.legalFormats(krenko));
+    void aCommanderDeckIsCheckedOnlyForCommanderAndBrawl() {
+        String krenko = "99 Mountain\nCommander\n1 Krenko, Tin Street Kingpin";
+        assertEquals(List.of("Commander", "Brawl"), DeckCheck.legalFormats(krenko));
         for (String format : DeckFormats.names()) {
             assertEquals(
-                    format.equals("Commander"),
+                    format.equals("Commander") || format.equals("Brawl"),
                     DeckCheck.check(1, krenko, format).legal(),
                     format);
         }
         assertFalse(DeckCheck.check(1, "60 Mountain", "Commander").legal());
+        assertFalse(DeckCheck.check(1, "60 Mountain", "Brawl").legal());
 
-        // Forge's reason names the card outside the commander's colour identity.
+        // Forge's reason names the card outside the commander's colour identity, in both formats.
         DeckCheck.Legality wrongColour =
-                DeckCheck.legality("98 Mountain\n1 Llanowar Elves\nCommander\n1 Krenko, Mob Boss");
+                DeckCheck.legality("98 Mountain\n1 Llanowar Elves\nCommander\n1 Krenko, Tin Street Kingpin");
         assertEquals(List.of(), wrongColour.formats());
-        assertEquals(1, wrongColour.formatProblems().size(), wrongColour.toString());
+        assertEquals(2, wrongColour.formatProblems().size(), wrongColour.toString());
         assertEquals("Commander", wrongColour.formatProblems().get(0).format());
         assertTrue(wrongColour.formatProblems().get(0).problem().contains("Llanowar Elves"), wrongColour.toString());
         assertEquals("R", DeckCheck.colors(krenko));
+
+        // Phase 040: Goblin Guide is fine in Commander but outside Forge's Brawl card pool.
+        DeckCheck.Legality goblinGuide =
+                DeckCheck.legality("98 Mountain\n1 Goblin Guide\nCommander\n1 Krenko, Tin Street Kingpin");
+        assertEquals(List.of("Commander"), goblinGuide.formats());
+        assertEquals("Brawl", goblinGuide.formatProblems().get(0).format());
+        assertTrue(goblinGuide.formatProblems().get(0).problem().contains("Goblin Guide"), goblinGuide.toString());
     }
 
     @Test
@@ -179,10 +187,10 @@ class DeckEditorTest {
         assertTrue(lotus.formats().contains("Vintage"), lotus.toString());
         assertEquals(List.of(), lotus.unknownCards());
         assertEquals(List.of(), lotus.problems());
-        // Every constructed format is either legal or has Forge's reason, never both. Commander applies only to decks
-        // with a Commander section (phase 039).
+        // Every constructed format is either legal or has Forge's reason, never both. Commander and Brawl apply only to
+        // decks with a Commander section (phase 039, 040).
         for (String format : DeckFormats.names()) {
-            if (format.equals(DeckFormats.COMMANDER)) {
+            if (format.equals(DeckFormats.COMMANDER) || format.equals(DeckFormats.BRAWL)) {
                 assertFalse(lotus.formats().contains(format));
                 continue;
             }
