@@ -484,6 +484,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         text: message.playerName,
         code: "tip_taken",
       });
+    case "gameEvents":
+      return state; // sounds only (App, game/sounds.ts)
     case "gameLog":
       return { ...state, gameLog: message.reset ? message.entries : [...state.gameLog, ...message.entries] };
     case "gameOver":

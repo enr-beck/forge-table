@@ -4,6 +4,7 @@ import forge.card.MagicColor;
 import forge.deck.Deck;
 import forge.game.GameView;
 import forge.game.card.CardView;
+import forge.game.event.GameEvent;
 import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
@@ -123,10 +124,17 @@ final class Seat {
         remote = new JsonGuiRemote(this::deliver, replyTimeout, images);
         // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with one method replaced.
         // Forge's game thread parks in awaitInput; the gate keeps clicks out until it is parked.
+        // handleGameEvents: Forge hands each batch of game events to the GUI; the remote picks the ones for sounds.
         gui = new ProtocolGuiGame(remote) {
             @Override
             public void awaitInput(CountDownLatch done) throws InterruptedException {
                 inputGate.awaitInput(done);
+            }
+
+            @Override
+            public void handleGameEvents(List<GameEvent> events) {
+                super.handleGameEvents(events);
+                remote.gameEvents(events);
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck));

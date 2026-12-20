@@ -10,6 +10,7 @@ import { BackgroundPicker } from "./BackgroundPicker.tsx";
 import { CardBackPicker } from "./CardBackPicker.tsx";
 import type { CardBackDesign } from "../game/cardBacks.ts";
 import type { TableOptions } from "../game/tableOptions.ts";
+import { SOUND_VOLUME_STEP, type SoundSettings } from "../game/sounds.ts";
 
 /** A switch with its explanation below. */
 function Switch({
@@ -70,6 +71,8 @@ export function SettingsDialog({
   onCardBack,
   tableOptions,
   onTableOption,
+  sound,
+  onSound,
   onClose,
 }: {
   auto: AutoSettings;
@@ -101,6 +104,9 @@ export function SettingsDialog({
   /** Log order and pile order (phase 047). */
   tableOptions: TableOptions;
   onTableOption: (name: keyof TableOptions, on: boolean) => void;
+  /** Sounds at the table (phase 048). */
+  sound: SoundSettings;
+  onSound: (sound: SoundSettings) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -241,6 +247,32 @@ export function SettingsDialog({
               ))}
             </select>
           </label>
+        </Group>
+        <Group title={t("settings.groupSound")}>
+          <Switch
+            label={t("settings.sounds")}
+            hint={t("settings.soundsHint")}
+            on={sound.on}
+            onChange={(on) => onSound({ ...sound, on })}
+          />
+          <div className="settings__item">
+            <label className="setting">
+              <span>{t("settings.soundVolume")}</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={SOUND_VOLUME_STEP}
+                value={sound.volume}
+                disabled={!sound.on}
+                aria-valuetext={t("settings.soundVolumeValue", { percent: sound.volume })}
+                onChange={(e) => onSound({ ...sound, volume: Number(e.target.value) })}
+              />
+              <span className="settings__value" aria-hidden="true">
+                {t("settings.soundVolumeValue", { percent: sound.volume })}
+              </span>
+            </label>
+          </div>
         </Group>
         <div className="modal__buttons">
           <button ref={closeButton} type="button" className="button button--primary" onClick={onClose}>
