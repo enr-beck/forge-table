@@ -41,6 +41,16 @@ describe("reducer: server messages", () => {
       actionableIds: [110, 111],
       autoTapIds: [110],
       shownCards: [],
+      dropTargets: [
+        { cardId: 110, targets: [] },
+        {
+          cardId: 111,
+          targets: [
+            { kind: "player", id: 2 },
+            { kind: "card", id: 203 },
+          ],
+        },
+      ],
     });
     const none = {
       type: "selection",
@@ -52,6 +62,7 @@ describe("reducer: server messages", () => {
       actionableIds: [],
       autoTapIds: [],
       shownCards: [],
+      dropTargets: [],
     } as const;
     expect(server(first, none).selection?.cardIds).toEqual([]);
   });
@@ -271,8 +282,26 @@ describe("reducer: rooms", () => {
         code: "K7QX2M",
         phase: "playing",
         seats: [
-          { seat: 0, kind: "human", name: "Alex", ready: true, connected: connected0, deckOk: true, cardBack: null },
-          { seat: 1, kind: "human", name: "Sam", ready: true, connected: true, deckOk: true, cardBack: null },
+          {
+            seat: 0,
+            kind: "human",
+            name: "Alex",
+            ready: true,
+            connected: connected0,
+            deckOk: true,
+            cardBack: null,
+            background: null,
+          },
+          {
+            seat: 1,
+            kind: "human",
+            name: "Sam",
+            ready: true,
+            connected: true,
+            deckOk: true,
+            cardBack: null,
+            background: null,
+          },
         ],
       });
     expect(disconnectedOpponents(playing(false)).map((s) => s.name)).toEqual(["Alex"]);

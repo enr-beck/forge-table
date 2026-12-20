@@ -9,7 +9,8 @@ import { useCardImages } from "./CardImages.tsx";
  * The stack, top item first (Forge's order). An item Forge offers as a target sends selectStackItem;
  * other items with a source card send selectCard for that card. Abilities also offer auto-yield (phase 018):
  * Forge then passes for them by itself; the chosen ones are listed in the settings and can be taken back there.
- * Nothing on the stack = nothing shown.
+ * Nothing on the stack = nothing shown. Only your own spells and abilities on it (collapsed, phase 047): just a small
+ * header that opens the list; they resolve when you pass, and the opponent sees them in full.
  */
 export function StackView({
   stack,
@@ -19,6 +20,7 @@ export function StackView({
   marks = NO_MARKS,
   onStartAutoYield = () => {},
   onPassUntilEmpty = () => {},
+  collapsed = false,
 }: {
   stack: readonly StackItemState[];
   playerName: (id: number | null) => string | null;
@@ -27,10 +29,22 @@ export function StackView({
   marks?: Marks;
   onStartAutoYield?: (stackId: number) => void;
   onPassUntilEmpty?: () => void;
+  /** Start closed: everything on the stack is your own (see GameTable). */
+  collapsed?: boolean;
 }) {
   const t = useT();
   const images = useCardImages();
+  const [opened, setOpened] = useState(false);
   if (stack.length === 0) return null;
+  if (collapsed && !opened) {
+    return (
+      <section className="stack stack--collapsed" aria-label={t("stack.heading")}>
+        <button type="button" className="stack__open" aria-expanded={false} onClick={() => setOpened(true)}>
+          {t("stack.collapsed", { n: stack.length })}
+        </button>
+      </section>
+    );
+  }
   return (
     <section className="stack" aria-label={t("stack.heading")}>
       <h2 className="stack__heading">{t("stack.heading")}</h2>

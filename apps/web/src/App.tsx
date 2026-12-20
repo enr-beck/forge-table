@@ -24,11 +24,13 @@ import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadLiftPlayable, saveLiftPlayable } from "./game/liftPlayable.ts";
 import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
+import { loadTableOptions, saveTableOption, type TableOptions } from "./game/tableOptions.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import { answersOrderItself, useAutoOrder } from "./components/useAutoOrder.ts";
 import {
   SAMPLE_COLORS,
   loadBackgroundsSetting,
+  seatLook,
   loadBrightness,
   saveBackgroundsSetting,
   saveBrightness,
@@ -126,6 +128,11 @@ function Shell({
     saveLiftPlayable(on);
     setLiftPlayable(on);
   };
+  const [tableOptions, setTableOptions] = useState(loadTableOptions);
+  const changeTableOption = (name: keyof TableOptions, on: boolean) => {
+    saveTableOption(name, on);
+    setTableOptions((s) => ({ ...s, [name]: on }));
+  };
   // Our card back (phase 045): the gateway shows it to everybody at the table.
   const [cardBack, setCardBack] = useState(loadCardBack);
   const changeCardBack = (design: CardBackDesign) => {
@@ -205,6 +212,7 @@ function Shell({
     },
     [gateway],
   );
+  const sendDeck = useCallback((deck: string) => send({ type: "setDeck", deck }), [send]);
   useAutoOrder(auto.orderTriggers, state.request, send);
   const act = (action: ClientAction) => {
     send({ type: "action", action });
@@ -244,6 +252,14 @@ function Shell({
   useEffect(() => {
     if (storedBack !== undefined && storedBack !== cardBack) gateway.send({ type: "setCardBack", cardBack });
   }, [storedBack, cardBack, gateway]);
+  // Our table background (phase 047), the same way: the gateway shows it to the opponent on our half.
+  const storedLook = ownSeat === null ? undefined : ownSeat.background;
+  useEffect(() => {
+    if (storedLook === undefined) return;
+    if (storedLook?.style === backgrounds.style && storedLook.motif === backgrounds.motif) return;
+    gateway.send({ type: "setBackground", style: backgrounds.style, motif: backgrounds.motif });
+  }, [storedLook, backgrounds, gateway]);
+  const opponentLook = seatLook(state.room?.seats.find((s) => s.seat !== state.seat)?.background, backgrounds);
   const opponentBack = cardBackDesign(state.room?.seats.find((s) => s.seat !== state.seat)?.cardBack);
   const youId = state.game?.youId ?? null;
   const cardBackOf = useCallback<CardBackOf>(
@@ -269,11 +285,13 @@ function Shell({
         ))}
         <GameTable
           backgrounds={backgrounds}
+          opponentBackground={opponentLook}
           brightness={brightness}
           auto={activeAuto}
           stackSide={stackSide}
           handZoom={handZoom}
           liftPlayable={liftPlayable}
+          tableOptions={tableOptions}
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
@@ -294,7 +312,8 @@ function Shell({
         seat={state.seat}
         deckResult={state.deckResult}
         initialDeck={lobbyDeck}
-        onSetDeck={(deck) => send({ type: "setDeck", deck })}
+        savedDecks={decks}
+        onSetDeck={sendDeck}
         onReady={(ready) => send({ type: "setReady", ready })}
         onLeave={backToStart}
       />
@@ -462,6 +481,8 @@ function Shell({
           onLocale={onLocale}
           cardBack={cardBack}
           onCardBack={changeCardBack}
+          tableOptions={tableOptions}
+          onTableOption={changeTableOption}
           onClose={() => setSettingsOpen(false)}
         />
       )}

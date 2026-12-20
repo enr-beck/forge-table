@@ -185,6 +185,8 @@ public final class Session {
             }
         } else if (message instanceof ClientMessage.SetCardBack m) {
             requireRoom().setCardBack(requireSeat(), m.cardBack());
+        } else if (message instanceof ClientMessage.SetBackground m) {
+            requireRoom().setBackground(requireSeat(), m.style(), m.motif());
         } else if (message instanceof ClientMessage.LeaveRoom) {
             Room r = requireRoom();
             Seat s = requireSeat();

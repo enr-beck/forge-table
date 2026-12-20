@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  seatLook,
   BACKGROUNDS_KEY,
   DEFAULT_LOOK,
   BRIGHTNESS_DEFAULT,
@@ -91,5 +92,18 @@ describe("setting", () => {
     expect(loadBackgroundsSetting()).toEqual({ style: "plain", motif: "large" });
     localStorage.setItem(BACKGROUNDS_KEY, "pattern");
     expect(loadBackgroundsSetting()).toEqual({ style: "plain", motif: "pattern" });
+  });
+});
+
+describe("seatLook (phase 047)", () => {
+  const own = { style: "woodblock", motif: "large" } as const;
+  it("draws the other player's choice", () => {
+    expect(seatLook({ style: "pixels", motif: "pattern" }, own)).toEqual({ style: "pixels", motif: "pattern" });
+  });
+  it("falls back to the own setting: none chosen, unknown ids, or own setting off", () => {
+    expect(seatLook(null, own)).toBe(own);
+    expect(seatLook({ style: "neon", motif: "pattern" }, own)).toBe(own);
+    const off = { style: "off", motif: "landscape" } as const;
+    expect(seatLook({ style: "pixels", motif: "pattern" }, off)).toBe(off);
   });
 });
