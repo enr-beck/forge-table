@@ -108,6 +108,14 @@ describe("battlefieldLines", () => {
     expect(ids(lines[2]!.groups.flat())).toEqual(ids(rows.lands));
   });
 
+  it("stays at two lines while the back row cards are still comfortably large", () => {
+    const rows = battlefieldRows(
+      [...someCreatures, ...named(14, 100, "Land"), ...named(10, 200, "Artifact")],
+      NO_ROLES,
+    );
+    expect(kinds(battlefieldLines(rows, { ...space, width: 1900, height: 470 }))).toEqual(["front", "back"]);
+  });
+
   it("a crowd of creatures takes more than one line, in order", () => {
     const crowd = Array.from({ length: 34 }, (_, i) => creature(i, { name: `C${i}` }));
     const rows = battlefieldRows([...crowd, ...named(3, 100, "Land")], NO_ROLES);

@@ -139,6 +139,8 @@ export interface LineSpace {
 
 /** Front lines get this much more height than back lines while both are short of height. */
 const FRONT_WEIGHT = 1.15;
+/** More lines only while the smallest cards of fewer lines would be narrower than this (px): above it, two lines read better. */
+const COMFORTABLE_CARD = 50;
 /** A layout with more lines is taken only if its smallest cards are at least this much larger. */
 const MORE_LINES_GAIN = 1.1;
 const MAX_FRONT_LINES = 3;
@@ -146,8 +148,8 @@ const MAX_FRONT_LINES = 3;
 /**
  * Splits a battlefield into lines, from the middle of the table outwards. Normally two: creatures, then
  * lands and other permanents side by side. On a crowded board the creatures can take more lines and the
- * other permanents and lands one line each (lands outermost), if the smallest card on the board gets
- * clearly larger that way. Display only.
+ * other permanents and lands one line each (lands outermost), if the smallest card would otherwise be
+ * narrower than COMFORTABLE_CARD and gets clearly larger that way. Display only.
  */
 export function battlefieldLines(rows: BattlefieldRows, space: LineSpace): Line[] {
   const frontPiles = piles(rows.creatures);
@@ -179,9 +181,9 @@ export function battlefieldLines(rows: BattlefieldRows, space: LineSpace): Line[
         // Below the smallest size every gain counts: the line would scroll otherwise.
         (best.score < space.minCard && plan.score > best.score) ||
         (more > 0
-          ? plan.score > best.score * MORE_LINES_GAIN
+          ? best.score < COMFORTABLE_CARD && plan.score > best.score * MORE_LINES_GAIN
           : more < 0
-            ? plan.score * MORE_LINES_GAIN >= best.score
+            ? plan.score >= COMFORTABLE_CARD || plan.score * MORE_LINES_GAIN >= best.score
             : plan.score > best.score);
       if (better) best = plan;
     }
