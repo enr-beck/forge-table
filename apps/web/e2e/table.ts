@@ -47,12 +47,15 @@ export async function startTwoPlayers(
   return { alex, sam };
 }
 
+/** An open question of Forge: a dialog, or the menu at a card ("which ability?", e.g. two additional costs). */
+const QUESTION = '[role="dialog"], [role="menu"]';
+
 /**
- * Answers what Forge asks, the simplest way: confirm if possible, else choose the first offered card or
- * player, else the first other button (usually Cancel).
+ * Answers what Forge asks, the simplest way: confirm if possible, else choose the first offered card,
+ * player or menu entry, else the first other button (usually Cancel).
  */
 export async function answerFirst(page: Page): Promise<void> {
-  const dialog = page.getByRole("dialog");
+  const dialog = page.locator(QUESTION);
   const prompt = page.locator(".prompt-bar__buttons");
   const inDialog = [dialog.locator("button.button--primary:enabled"), dialog.locator("button:enabled")];
   const atTable = [
@@ -93,7 +96,7 @@ export async function playUntil(
 }
 
 async function playFromHand(page: Page, player: number, tried: Set<string>): Promise<boolean> {
-  if ((await page.getByRole("dialog").count()) > 0) return false;
+  if ((await page.locator(QUESTION).count()) > 0) return false;
   const now = await turn(page);
   for (const card of await page.locator(".hand .card--mark-actionable[data-card-id]").all()) {
     const id = await card.getAttribute("data-card-id", { timeout: 500 }).catch(() => null);
@@ -110,7 +113,7 @@ async function describe(pages: Page[]): Promise<string> {
   const lines: string[] = [];
   for (const [index, page] of pages.entries()) {
     await shot(page, `stuck-${index + 1}`);
-    const texts = await page.locator('.prompt-bar, [role="dialog"]').allInnerTexts();
+    const texts = await page.locator(`.prompt-bar, ${QUESTION}`).allInnerTexts();
     lines.push(`page ${index + 1}, turn ${await turn(page)}: ${texts.join(" | ").replace(/\s+/g, " ")}`);
   }
   return lines.join("\n");
