@@ -1505,11 +1505,11 @@ button.mana-symbol {
 .card__back--five-colors {
   box-shadow: 0 0 0 0.35rem var(--color-back-five-frame);
   background:
-    radial-gradient(circle at 50% 28%, var(--color-mana-w) 9%, transparent 10%),
-    radial-gradient(circle at 71% 43%, var(--color-mana-u) 9%, transparent 10%),
-    radial-gradient(circle at 63% 68%, var(--color-mana-b) 9%, transparent 10%),
-    radial-gradient(circle at 37% 68%, var(--color-mana-r) 9%, transparent 10%),
-    radial-gradient(circle at 29% 43%, var(--color-mana-g) 9%, transparent 10%),
+    radial-gradient(circle at 50% 28%, var(--color-mana-w) 9%, var(--color-back-five-ring) 9.5% 10.5%, transparent 11%),
+    radial-gradient(circle at 71% 43%, var(--color-mana-u) 9%, var(--color-back-five-ring) 9.5% 10.5%, transparent 11%),
+    radial-gradient(circle at 63% 68%, var(--color-mana-b) 9%, var(--color-back-five-ring) 9.5% 10.5%, transparent 11%),
+    radial-gradient(circle at 37% 68%, var(--color-mana-r) 9%, var(--color-back-five-ring) 9.5% 10.5%, transparent 11%),
+    radial-gradient(circle at 29% 43%, var(--color-mana-g) 9%, var(--color-back-five-ring) 9.5% 10.5%, transparent 11%),
     radial-gradient(circle at 50% 51%, transparent 21%, var(--color-back-five-ring) 22%, transparent 23.5%),
     var(--color-back-five);
 }
