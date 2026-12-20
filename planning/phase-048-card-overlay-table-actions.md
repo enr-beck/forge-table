@@ -22,12 +22,13 @@ Out of scope: Forge's current card text (`CardView.getText()`, abilities gained 
 - [x] Gateway: `Seat` (draw offer, reorder through the input gate), `JsonGuiRemote` (`updateDrawOffer`) + tests `ScenarioTableActionsTest`, `RoomGameTest.drawOfferDeclinedThenAccepted`
 - [x] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test
 - [x] Web: overlay (`CardImages.tsx`, `Card.tsx`), draw button and dialog (`App.tsx`, `Overlays.tsx`, reducer), hand sorting (`dragPlay.ts`, `GameTable.tsx`, `PlayerArea.tsx`), texts in `i18n/de.json` and `en.json`
-- [ ] Playwright smoke test still green (CI)
+- [x] Playwright smoke test still green (CI)
 - [x] `CHANGELOG.md`, `docs/playing.md`, backlog
 - [ ] README screenshots: `table-overview.webp` shows the header, which now has *Offer draw*; renew it with `browser-check --images` on the owner's machine (Scryfall is not reachable from the cloud workspace). Overlay and hand sorting are in no picture.
 
 ## Status log
 - 2026-12-20: Phase created; overlay, draw offer and hand sorting built. Gateway tests green with seeds 202 and random.
+- 2026-12-20: PR 57; CI green (all gateway tests, simulator, smoke test). Looked at in the browser: overlay, reorder, draw dialog.
 
 ## Open items
 - Renew `docs/images/table-overview.webp` (header button *Offer draw*).
