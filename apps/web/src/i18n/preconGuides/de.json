@@ -483,5 +483,105 @@
     "plan": "Bau viel Mana auf und spiel dann mit Riku jede Kreatur und jeden Zauber doppelt.",
     "cards": "Riku kopiert: Für zwei Mana mehr bekommst du jede Kreatur, die du spielst, und jeden Spontanzauber und jede Hexerei ein zweites Mal. Zwei Hydra Omnivore oder Magmatic Force entscheiden das Spiel schnell. Fierce Empath findet eine große Kreatur, kopiert sogar zwei. Cultivate und Explosive Vegetation bringen doppelt so viele Länder. Animar macht deine Kreaturen mit jeder gewirkten billiger.",
     "tips": "Behalte mindestens drei Länder oder Karten, die welche finden. Wirk Riku erst, wenn du auch die zwei Mana übrig hast, er ist nur eine 2/2. Spielst du Spitebellows oder AEthersnipe für die billigen Evoke-Kosten, geht das Original in den Friedhof, aber die Kopie bleibt. Chartooth Cougar und Valley Rannet finden früh für zwei Mana ein Land. Ruination zerstört auch viele deiner eigenen Länder, sieh vorher nach."
+  },
+  "Mishra's Burnished Banner": {
+    "plan": "Kopiere jeden Zug eines deiner Artefakte, nutze seinen Effekt noch einmal und greif mit der Kopie an.",
+    "cards": "Zu Beginn deines Kampfes kopiert Mishra ein Artefakt, das keine Kreatur ist: Die Kopie ist eine 4/4 mit Eile und verschwindet am Ende des Zuges. Eine Kopie von Spine of Ish Sah zerstört jeden Zug eine bleibende Karte. Ichor Wellspring zieht eine Karte, wenn die Kopie kommt, und eine, wenn sie geht, Servo Schematic macht jedes Mal einen Servo. Padeem schützt deine Artefakte und zieht Karten.",
+    "tips": "Behalte Länder, ein Manaartefakt und etwas Kopierbares wie Mycosynth Wellspring. Spiel Artefakte vor dem Kampf, dann kann Mishra sie sofort nutzen. Greif mit der Kopie an, du verlierst sie ohnehin. Auch Thran Dynamo ist ein gutes Ziel, seine Kopie gibt sofort drei Mana. Metalwork Colossus kostet bald nichts mehr. Trading Post macht aus alten Artefakten Karten."
+  },
+  "Most Wanted": {
+    "plan": "Greif mit Gesetzlosen (Outlaws) an, sammle Schätze und mach daraus ein viel größeres Team.",
+    "cards": "Gesetzlose sind Assassinen, Söldner, Piraten, Räuber und Hexenmeister. Treffen einer oder mehrere einen Spieler, macht Olivia einen Schatz. Für drei Mana und zwei Schätze legt sie zwei +1/+1-Marken auf jede deiner Kreaturen. Academy Manufactor bringt zu jedem Schatz noch Hinweis und Speise, Vihaan macht aus Schätzen 3/3-Angreifer. Mari gibt einigen Gesetzlosen Todesberührung und zieht Karten.",
+    "tips": "Behalte Länder in zwei Farben und billige Gesetzlose. Changeling Outcast ist unblockbar und bringt jeden Zug einen Schatz, Olivia fliegt und gibt dir Leben. Greif den Spieler mit den wenigsten Blockern an. Nutze die Schätze ab etwa drei Kreaturen für die Marken, vorher für Mana. Back in Town holt mehrere tote Gesetzlose zurück. Massacre Girl kann auch dein Team töten."
+  },
+  "Multiverse Reforged": {
+    "plan": "Mach kleine Spielsteinkreaturen und lass Jace sie gegen riesige Kreaturen aus deiner Bibliothek tauschen.",
+    "cards": "Jace ist ein Planeswalker: +1 zieht Karten, -3 schickt eine deiner Kreaturen ins Exil und bringt die nächste Kreatur oder den nächsten Planeswalker aus deiner Bibliothek ins Spiel. Alle Kreaturen im Deck kosten mindestens sechs Mana, aus einem Spielstein wird also Archon of Cruelty oder Avacyn. Proteus Staff kann das jeden Zug. Mass Polymorph und Synthetic Destiny tauschen alle auf einmal.",
+    "tips": "Behalte Länder mehrerer Farben, ein Manaartefakt und etwas, das Spielsteine macht: Secure the Wastes, Lingering Souls oder Kher Keep. Liegt einer bereit, nutze gleich Jaces -3, er bleibt mit 1 Loyalität. Gegner müssen in ihrem Zug zwei Mana zahlen, um ihn anzugreifen, Spielsteine können für ihn blocken. Brainstorm legt eine große Kreatur aus der Hand nach oben, wo Jace sie findet."
+  },
+  "Mutant Menace": {
+    "plan": "Verstrahle alle und lass deine Kreaturen mit jeder Karte wachsen, die dadurch im Friedhof landet.",
+    "cards": "Kommt The Wise Mothman ins Spiel oder greift an, bekommt jeder Spieler eine Strahlungsmarke. In seinem Zug legt jeder so viele Karten aus der Bibliothek in den Friedhof und verliert für jede, die kein Land ist, 1 Leben und eine Marke. Je mehr solche Karten, desto mehr deiner Kreaturen bekommen eine +1/+1-Marke. Branching Evolution verdoppelt die Marken, Screeching Scorchbeast macht dazu Zombies.",
+    "tips": "Behalte Länder in zwei Farben, etwas, das weitere findet, und eine Kreatur für Zug zwei oder drei. Der Mothman fliegt: Greif jeden Zug an. Die Strahlung trifft auch dich, achte also auf dein Leben, Glowing One holt etwas zurück. Verteil die Marken auf mehrere Kreaturen. Inspiring Call zieht dann für jede eine Karte und schützt alle. Nuclear Fallout schwächt auch deine Kreaturen."
+  },
+  "Mystic Intellect": {
+    "plan": "Wirk Spontanzauber und Hexereien ein zweites Mal aus dem Friedhof und bekomm eine Kopie dazu.",
+    "cards": "Viele deiner Zauber haben Rückblende (Flashback): Du kannst sie noch einmal aus dem Friedhof wirken. Sevinne kopiert jeden Zug den ersten davon: Deep Analysis zieht dann vier Karten, Devil's Play trifft zweimal. Burning Vengeance macht für jeden Zauber aus dem Friedhof 2 Schaden, Secrets of the Dead zieht eine Karte. Guttersnipe und Talrand profitieren von jedem Spontanzauber und jeder Hexerei.",
+    "tips": "Behalte Länder in zwei Farben und einen billigen Zauber. Faithless Looting wirft Karten mit Rückblende ab, im Friedhof sind sie genauso gut. Sevinne nimmt nie Schaden und ist dein bester Blocker. Für die Kopie reicht eine Rückblende pro Zug: Verteil sie auf mehrere Züge, mit Think Twice auch auf die der anderen. Backdraft Hellkite gibt beim Angriff allen alten Zaubern Rückblende."
+  },
+  "Nature of the Beast": {
+    "plan": "Sammle Mana, spiel riesige Kreaturen und lass Marath je nach Bedarf Schaden oder Kreaturen machen.",
+    "cards": "Marath kommt mit so vielen +1/+1-Marken ins Spiel, wie du Mana bezahlt hast. Für X Mana und X Marken macht er X Schaden, eine X/X-Kreatur oder legt die Marken auf eine andere Kreatur. Den Rest erledigen große Kreaturen: Avenger of Zendikar, Rampaging Baloths, Archangel. Mit Where Ancients Tread macht jede Kreatur ab Stärke 5 beim Kommen 5 Schaden, Warstorm Surge wirkt mit jeder Kreatur.",
+    "tips": "Behalte mindestens drei Länder oder Karten, die welche finden. Will jemand Marath zerstören, verbrauch vorher seine Marken. Jedes weitere Mal kostet er zwei Mana mehr, bringt aber auch zwei Marken mehr mit. Krosan Tusker und Eternal Dragon finden früh ein Land. Mayael holt eine große Kreatur aus deinen obersten fünf Karten. Gahiji stärkt jeden, der deine Gegner angreift."
+  },
+  "Nature's Vengeance": {
+    "plan": "Wirf Länder ab, hol sie mit Windgrace zurück und gewinne mit Kreaturen, die von vielen Ländern profitieren.",
+    "cards": "Lord Windgrace ist ein Planeswalker: Mit +2 wirfst du eine Karte ab und ziehst eine, bei einem Land sogar zwei. Mit -3 bringt er zwei Länder aus deinem Friedhof auf das Spielfeld. Rampaging Baloths machen für jedes neue Land eine 4/4, Nesting Dragon ein Ei mit einem Drachen darin. Avenger of Zendikar macht eine ganze Armee Pflanzen, Worm Harvest einen Wurm für jedes Land im Friedhof.",
+    "tips": "Behalte mindestens drei Länder und Cultivate, Explore oder Khalni Heart Expedition. Nutze zuerst +2, dann kann Windgrace im nächsten Zug zwei Länder zurückholen. Evolving Wilds und Barren Moor gehen von selbst in den Friedhof. Harrow und -3 bringen zwei Länder auf einmal: Warte damit auf die Baloths. Schütz Windgrace mit Kreaturen. Windgrace's Judgment zerstört bei jedem Gegner eine bleibende Karte."
+  },
+  "Necron Dynasties": {
+    "plan": "Füll deinen Friedhof mit Necrons, hol sie zurück und überrenn deine Gegner mit Artefaktkreaturen.",
+    "cards": "Greift Szarekh an, legt er deine obersten drei Karten in den Friedhof, und du darfst eine Artefaktkreatur oder ein Fahrzeug davon nehmen. Der Rest ist nicht verloren: Viele Necrons kehren mit Unearth für einen Angriff aus dem Friedhof zurück. Imotekh macht zwei 2/2-Krieger, sobald Artefakte deinen Friedhof verlassen. Auch Necron Monolith macht Krieger, Technomancer holt mehrere kleine Kreaturen zurück.",
+    "tips": "Behalte Länder und ein Manaartefakt. Szarekh fliegt, greif also jeden Zug mit ihm an. Füll erst den Friedhof und wirk dann Living Death: Deine ganze Armee kehrt zurück, die Gegner verlieren ihre Kreaturen und bekommen nur die aus ihrem Friedhof. Their Name Is Death zerstört alle Kreaturen außer Artefakten, also kaum eine von dir. Achte auf deine Bibliothek, manche Karten leeren sie schnell."
+  },
+  "Obscura Operation": {
+    "plan": "Greif jeden Zug mit zwei Kreaturen an: Eine ist unblockbar, die andere trifft doppelt.",
+    "cards": "Greifst du an, macht Kamiz einen Angreifer unblockbar, und du ziehst eine Karte und wirfst eine ab. Ist die abgeworfene kein Land, bekommt der Angreifer eine +1/+1-Marke. Ein anderer Angreifer mit geringerer Stärke erhält Doppelschlag. Am besten sind Kreaturen, deren Treffer etwas bewirken: Thief of Sanity nimmt dann zwei Karten, Shadowmage Infiltrator zieht zwei. Tivit bringt Hinweise und Schätze.",
+    "tips": "Behalte Länder in zwei Farben und zwei billige Kreaturen. Mach die stärkere unblockbar und gib den Doppelschlag einer, die fliegt oder schwer zu blocken ist, etwa Looter il-Kor. Kamiz muss nicht mit angreifen. Einen ungeblockten Angreifer kannst du mit Ninjutsu gegen Fallen Shinobi oder Silent-Blade Oni tauschen. Quietus Spike an einer unblockbaren Kreatur kostet einen Spieler das halbe Leben."
+  },
+  "Odds and Ends": {
+    "plan": "Greif jeden Zug mit Yennett an und wirk die teuersten ungeraden Karten deiner Bibliothek umsonst.",
+    "cards": "Greift Yennett an, deckst du deine oberste Karte auf. Ist ihr Manawert ungerade, darfst du sie umsonst wirken, sonst ziehst du sie. Leg also große ungerade Karten nach oben: Void Winnower kostet neun, Breach the Multiverse, Toxrill und Enigma Sphinx sieben. Brainstorm, Ponder und Soothsaying ordnen deine Bibliothek, Aminatou legt eine Karte aus deiner Hand nach oben.",
+    "tips": "Behalte Länder in zwei Farben, ein Manaartefakt und etwas, das die Bibliothek ordnet. Am besten ist Sensei's Divining Top: Sieh vor jedem Angriff drei Karten an. Yennett fliegt, ist nur von zwei oder mehr Kreaturen zu blocken und bewacht dich dank Wachsamkeit trotzdem. Mit Reconnaissance verlässt sie den Kampf nach ihrer Fähigkeit unversehrt. Wähl bei Extinction Event gerade: Yennetts Manawert ist fünf."
+  },
+  "Open Hostility": {
+    "plan": "Wähl einen Spieler, greif an, wen du kannst, und triff den gewählten mit jedem einzelnen Treffer.",
+    "cards": "Wenn Saskia ins Spiel kommt, wählst du einen Spieler. Trifft eine deiner Kreaturen irgendeinen Spieler, fügt sie dem gewählten noch einmal denselben Schaden zu. Mirror Entity macht dein ganzes Team groß, auch Wild Beastmaster und Thunderfoot Baloth stärken es. Iroas schützt deine Angreifer und macht sie schwer zu blocken. Beastmaster Ascension gibt nach sieben Angreifern +5/+5.",
+    "tips": "Vier Farben brauchen viele Länder: Behalte mindestens drei oder eine Karte, die welche findet. Wähl den Gegner, der am schwersten anzugreifen ist, und greif den mit den wenigsten Blockern an. Zu zweit wählst du einfach deinen Gegner: Jeder Treffer zählt dann doppelt. Saskia hat Eile und Wachsamkeit und greift sofort an. Heb Boros Charm für Doppelschlag oder zum Schutz deiner Kreaturen auf."
+  },
+  "Painbow": {
+    "plan": "Besorg dir Mana aller fünf Farben und spiel Kreaturen und Zauber, für die sich das lohnt.",
+    "cards": "Jared Carthalion ist ein Planeswalker: +1 macht einen 3/3-Kavu mit allen fünf Farben, -3 legt auf bis zu zwei Kreaturen je eine +1/+1-Marke pro Farbe, aus einem Kavu wird so eine 8/8. Two-Headed Hellkite zieht pro Angriff zwei Karten. Maelstrom Nexus schenkt dir zum ersten Zauber jedes Zuges einen zweiten. Jenson Carthalion macht für jeden Zauber mit allen Farben einen Engel.",
+    "tips": "Behalte mindestens drei Länder und eine Karte, die fehlende Farben findet, etwa Farseek oder Cultivate. Erst das Mana, dann Jared. Mach zuerst einen Kavu, der ihn schützt, und nutze im nächsten Zug -3. Iridian Maelstrom zerstört alle Kreaturen, die nicht alle Farben haben, deine Kavus überleben also. Faeburrow Elder gibt ein Mana für jede Farbe unter deinen bleibenden Karten."
+  },
+  "Paradox Power": {
+    "plan": "Wirk Zauber von überall, nur nicht aus der Hand, und bekomm für jeden einen Bonus.",
+    "cards": "Du hast zwei Commander. Tapp Yasmin Khan, um deine oberste Karte ins Exil zu schicken, du darfst sie bis zu deinem nächsten Endsegment spielen. Jeder Zauber, der nicht aus der Hand kommt, legt durch den Doctor eine +1/+1-Marke auf eine Kreatur, und am Ende deines Zuges enttappen deine Kreaturen mit Marken. Iraxxa macht dafür eine 2/2, Flaming Tyrannosaurus 3 Schaden, Sisterhood of Karn verdoppelt ihre Marken.",
+    "tips": "Behalte Länder und etwas Billiges wie Think Twice oder Search for Tomorrow. Leg die erste Marke auf Yasmin: Sie enttappt und holt im Zug eines Gegners noch eine Karte für deinen nächsten Zug. Nutze sie, bevor du dein Land spielst. Leg mit übrigem Mana Karten per Foretell ins Exil, auch sie zählen später. Into the Time Vortex und Throes of Chaos bringen allein mehrere solche Zauber."
+  },
+  "Party Time": {
+    "plan": "Stell eine Gruppe aus Kleriker, Räuber, Krieger und Zauberer zusammen und greif mit dem stärkeren Team an.",
+    "cards": "Mit Nalia darfst du diese vier Typen oben von deiner Bibliothek wirken, du hast also mehr Karten als alle anderen. Hast du zu Beginn deines Kampfes eine Kreatur jedes Typs, bekommen alle deine Kreaturen eine +1/+1-Marke und Todesberührung. Nalia selbst ist der Räuber. Burakos zählt als jeder der Typen und macht Schätze, auch Changeling Outcast und Irregular Cohort haben alle Typen.",
+    "tips": "Behalte Länder beider Farben und billige Kreaturen. Sieh dir immer erst die oberste Karte an: Hat sie einen der Typen, wirk sie vor denen aus deiner Hand. Maskwood Nexus gibt jeder Kreatur alle Typen, dann reichen vier beliebige. Thwart the Grave holt verlorene Mitglieder zurück. Selfless Spirit schützt das Team, wenn jemand alles zerstören will. Jazal Goldmane beendet das Spiel mit einem breiten Angriff."
+  },
+  "Peace Offering": {
+    "plan": "Schenk deinen Gegnern Karten, zieh selbst noch mehr und lass nebenbei deine Kreaturen wachsen.",
+    "cards": "Für jeden deiner Zauber gibt Ms. Bumbleflower einem Gegner eine Karte und einer Kreatur deiner Wahl eine +1/+1-Marke und Flugfähigkeit. Beim zweiten Zauber im Zug ziehst du zwei Karten. Chasm Skulker wächst mit jeder Karte, Psychosis Crawler nimmt jedem Gegner dafür 1 Leben. Forgotten Ancient und Managorger Hydra wachsen mit jedem Zauber, egal von wem.",
+    "tips": "Behalte Länder in zwei Farben und billige Karten, denn du willst zwei Zauber pro Zug wirken. Gib die Karten dem Gegner, der am weitesten hinten liegt. Zu zweit bekommt sie alle dein einziger Gegner, sorg also für den zweiten Zauber. Kalonian Hydra verdoppelt beim Angriff alle Marken und gewinnt fliegend schnell. Mit dreizehn Handkarten gewinnt Triskaidekaphile, mit zwanzig die angreifende Twenty-Toed Toad."
+  },
+  "Peer Through Time": {
+    "plan": "Bau mit Artefakten viel Mana auf und spiel riesige blaue Kreaturen früher als alle anderen.",
+    "cards": "Teferi ist ein Planeswalker: +1 nimmt die bessere deiner obersten zwei Karten, -1 enttappt vier bleibende Karten. Mit Thran Dynamo, Worn Powerstone und Ähnlichem ist das sehr viel zusätzliches Mana. Nutze es für Frost Titan, Lorthos oder Breaching Leviathan. Rite of Replication kopiert die beste Kreatur, für neun Mana fünfmal. Rush of Knowledge zieht so viele Karten, wie deine teuerste bleibende Karte kostet.",
+    "tips": "Behalte Länder und mindestens ein Manaartefakt. Wirk Teferi, wenn er gleich etwas enttappen kann: Auch Länder zählen, im Grunde kostet er so nur zwei Mana. Nevinyrral's Disk zerstört keine Planeswalker, Teferi überlebt sie. Cyclonic Rift für sieben Mana gibt den Gegnern alles auf die Hand zurück, am besten kurz vor deinem Zug. Fog Bank und Reef Worm schützen dich und Teferi am Anfang."
+  },
+  "Phantom Premonition": {
+    "plan": "Schick immer wieder eigene Karten ins Exil: Jedes Mal bekommst du einen fliegenden Geist.",
+    "cards": "Ranar macht einen 1/1-Geist, sobald du Karten aus deiner Hand ins Exil schickst oder deine Zauber oder Fähigkeiten etwas vom Spielfeld ins Exil schicken. Die erste Karte, die du im Zug per Foretell weglegst, ist kostenlos und bringt auch einen Geist. Soulherder und Brago nehmen deine Kreaturen kurz weg: Cloudblazer und Mulldrifter ziehen dann wieder zwei Karten. Empyrean Eagle macht deine Flieger größer.",
+    "tips": "Behalte Länder beider Farben und Karten mit Foretell wie Behold the Multiverse oder Saw It Coming. Liegt Ranar, leg jeden Zug eine weg: Das kostet jetzt nichts und später weniger. Auch Banishing Light und Ravenform schicken eine Karte des Gegners ins Exil und bringen einen Geist. Heb Eerie Interlude oder Cosmic Intervention auf, bis jemand alle Kreaturen zerstört: Deine kommen zurück."
+  },
+  "Planar Portal": {
+    "plan": "Spiel Karten aus dem Exil, eigene und fremde, und bekomm für jede einen Schatz.",
+    "cards": "Am Ende deines Zuges schickt Prosper deine oberste Karte ins Exil, du darfst sie bis zum Ende deines nächsten Zuges spielen. Für jede Karte, die du aus dem Exil spielst, auch für ein Land, bekommst du einen Schatz. Light Up the Stage, Theater of Horrors und Commune with Lava bringen mehr davon, Etali und Gonti nehmen sie den Gegnern. Mit Marionette Master kostet jeder benutzte Schatz einen Gegner mindestens 4 Leben.",
+    "tips": "Behalte Länder beider Farben und ein Manaartefakt, damit Prosper früh kommt. Spiel zuerst die Karten aus dem Exil, sie verfallen sonst, und heb die auf der Hand auf. Zeigt Prosper ein Land, spiel es statt eines aus der Hand. Er ist eine 1/4 mit Todesberührung, blockt gut und muss nicht angreifen. Spar Schätze für Reckless Endeavor oder Apex of Power oder für den Master."
+  },
+  "Planeswalker Party": {
+    "plan": "Versammle Planeswalker, schütz sie vor Angriffen und lass sie gemeinsam das Spiel gewinnen.",
+    "cards": "Commodore Guff ist selbst ein Planeswalker: Jeden Zug gibt er einem anderen eine Loyalitätsmarke. Mit +1 macht er einen Zauberer, der blockt oder Mana für Planeswalker gibt, mit -3 zieht er für jeden deiner Planeswalker eine Karte und fügt jedem Gegner 1 Schaden zu. Mit Oath of Teferi nutzt du jeden zweimal pro Zug, mit The Chain Veil noch einmal. Deepglow Skate verdoppelt alle Loyalitätsmarken.",
+    "tips": "Behalte Länder in zwei Farben, ein Manaartefakt und möglichst einen guten Blocker wie Fog Bank oder Wall of Denial. Erst der Schutz, dann weitere Planeswalker: Norn's Annex und Silent Arbiter bremsen jeden Angriff. Elspeth macht jeden Zug drei Blocker. Urza's Ruinous Blast schickt alles Nichtlegendäre ins Exil, deine Planeswalker bleiben. Nutze Guffs -3 erst ab etwa drei Planeswalkern."
+  },
+  "Plunder the Graves": {
+    "plan": "Lass deine Kreaturen sterben, hol sie jeden Zug mit Meren zurück und nutze ihre Fähigkeiten erneut.",
+    "cards": "Stirbt eine andere deiner Kreaturen, bekommst du eine Erfahrungsmarke. Am Ende deines Zuges holt Meren eine Kreatur aus deinem Friedhof: ins Spiel, wenn deine Marken für ihren Manawert reichen, sonst auf die Hand. Sakura-Tribe Elder findet so jeden Zug ein Land, Shriekmaw zerstört eine Kreatur. Mit Butcher of Malakir verliert jeder Gegner eine Kreatur, wenn eine von dir stirbt.",
+    "tips": "Behalte Länder und kleine Kreaturen für Zug zwei und drei: Sakura-Tribe Elder, Satyr Wayfinder, Viridian Emissary. Die Marken bleiben, auch wenn Meren stirbt. High Market und Phyrexian Plaguelord opfern Kreaturen, wann du willst, Skullclamp zieht dafür zwei Karten. Grisly Salvage füllt den Friedhof. Mit acht Marken kehrt sogar Terastodon zurück. Victimize bringt zwei Kreaturen auf einmal."
   }
 }

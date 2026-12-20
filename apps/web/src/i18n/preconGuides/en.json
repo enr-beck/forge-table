@@ -483,5 +483,105 @@
     "plan": "Build up a lot of mana, then play every creature and every spell twice with Riku.",
     "cards": "Riku copies: for two more mana you get a second one of each creature you play and of each instant or sorcery you cast. Two copies of Hydra Omnivore or Magmatic Force decide the game quickly. Fierce Empath finds a large creature, copied even two. Cultivate and Explosive Vegetation bring twice as many lands. Animar makes your creatures cheaper with each one you cast.",
     "tips": "Keep at least three lands or cards that find them. Cast Riku only when you have the two extra mana as well, he is just a 2/2. If you play Spitebellows or AEthersnipe for the cheap evoke cost, the original goes to the graveyard, but the copy stays. Chartooth Cougar and Valley Rannet find a land early for two mana. Ruination also destroys many of your own lands."
+  },
+  "Mishra's Burnished Banner": {
+    "plan": "Copy one of your artifacts every turn, use its effect again and attack with the copy.",
+    "cards": "At the start of your combat Mishra copies a noncreature artifact: the copy is a 4/4 with haste and goes away at the end of the turn. A copy of Spine of Ish Sah destroys a permanent every turn. Ichor Wellspring draws a card when the copy comes and another when it goes, Servo Schematic makes a Servo each time. Padeem protects your artifacts and draws cards.",
+    "tips": "Keep lands, a mana artifact and something worth copying, such as Mycosynth Wellspring. Play artifacts before combat, then Mishra can use them at once. Let the copy attack: you lose it anyway. Even Thran Dynamo is a good target, its copy gives three mana right away. Metalwork Colossus soon costs nothing. Trading Post turns used artifacts into cards."
+  },
+  "Most Wanted": {
+    "plan": "Attack with outlaws, collect Treasures and turn them into a much bigger team.",
+    "cards": "Outlaws are Assassins, Mercenaries, Pirates, Rogues and Warlocks. Whenever one or more of them hit a player, Olivia makes a Treasure. For three mana and two Treasures she puts two +1/+1 counters on each of your creatures. Academy Manufactor adds a Clue and a Food to each Treasure, Vihaan turns Treasures into 3/3 attackers. Mari gives some outlaws deathtouch and draws cards.",
+    "tips": "Keep lands of two colours and cheap outlaws. Changeling Outcast can't be blocked and brings a Treasure each turn, Olivia flies and gives you life. Attack the player with the fewest blockers. Use Treasures for the counters once you have three creatures, before that for mana. Back in Town returns several dead outlaws. Massacre Girl can kill your own team too."
+  },
+  "Multiverse Reforged": {
+    "plan": "Make small creature tokens and let Jace swap them for huge creatures from your library.",
+    "cards": "Jace is a planeswalker: +1 draws cards, -3 exiles one of your creatures and puts the next creature or planeswalker from your library onto the battlefield. All creatures in this deck cost six mana or more, so a token becomes Archon of Cruelty or Avacyn. Proteus Staff does the same each turn. Mass Polymorph and Synthetic Destiny swap all your creatures at once.",
+    "tips": "Keep lands of several colours, a mana artifact and a card that makes tokens: Secure the Wastes, Lingering Souls or Kher Keep. With a token ready, use Jace's -3 at once, he stays with 1 loyalty. Opponents must pay two mana in their turn to attack him, tokens can block for him too. Brainstorm puts a large creature from your hand back on top, where Jace finds it."
+  },
+  "Mutant Menace": {
+    "plan": "Give everyone radiation and let your creatures grow with every card it mills.",
+    "cards": "When The Wise Mothman enters or attacks, each player gets a rad counter. On their turn players put that many cards from the library into the graveyard and lose 1 life and one counter for each nonland card. The more of these, the more of your creatures get a +1/+1 counter. Branching Evolution doubles the counters, Screeching Scorchbeast makes Zombies too.",
+    "tips": "Keep lands of two colours, a card that finds more and a creature for turn two or three. The Mothman flies: attack every turn. The radiation hits you too, so watch your life, Glowing One wins some back. Spread the counters over several creatures. Inspiring Call then draws a card for each and protects them all. Nuclear Fallout shrinks all creatures, yours included."
+  },
+  "Mystic Intellect": {
+    "plan": "Cast instants and sorceries a second time from your graveyard and get an extra copy of them.",
+    "cards": "Many of your spells have flashback: you can cast them once more from the graveyard. Sevinne copies the first one each turn: Deep Analysis then draws four cards, Devil's Play hits twice. Burning Vengeance deals 2 damage for each spell from the graveyard, Secrets of the Dead draws a card. Guttersnipe and Talrand profit from every instant and sorcery.",
+    "tips": "Keep lands of two colours and a cheap spell. Faithless Looting puts cards with flashback into the graveyard, where they are just as good. Sevinne never takes damage and is your best blocker. One flashback per turn is enough for the copy, so spread them out, with Think Twice over opponents' turns too. Backdraft Hellkite gives all your old spells flashback when it attacks."
+  },
+  "Nature of the Beast": {
+    "plan": "Collect mana, play huge creatures and let Marath deal damage or make creatures as needed.",
+    "cards": "Marath enters with as many +1/+1 counters as you paid mana. For X mana and X counters he deals X damage, makes an X/X creature or puts the counters on another creature. Avenger of Zendikar and Rampaging Baloths do the rest. With Where Ancients Tread each creature with power 5 or more deals 5 damage when it enters, Warstorm Surge works with every creature.",
+    "tips": "Keep at least three lands or cards that find more. If someone wants to destroy Marath, use up his counters first. Each time you recast him he costs two mana more, but has two more counters. Krosan Tusker and Eternal Dragon find early lands. Mayael puts a large creature from your top five cards onto the battlefield. Gahiji strengthens all who attack your opponents."
+  },
+  "Nature's Vengeance": {
+    "plan": "Discard lands, bring them back with Windgrace and win with creatures that profit from many lands.",
+    "cards": "Lord Windgrace is a planeswalker: with +2 you discard a card and draw one, or two if it was a land. With -3 he puts two lands from your graveyard onto the battlefield. Rampaging Baloths make a 4/4 for each new land, Nesting Dragon an egg with a Dragon in it. Avenger of Zendikar makes a whole army of plants, Worm Harvest a Worm for each land in the graveyard.",
+    "tips": "Keep at least three lands and Cultivate, Explore or Khalni Heart Expedition. Use +2 first, then Windgrace can bring back two lands next turn. Evolving Wilds and Barren Moor get there by themselves. Harrow and -3 bring two lands at once: save them for the Baloths. Protect Windgrace with creatures."
+  },
+  "Necron Dynasties": {
+    "plan": "Fill your graveyard with Necrons, bring them back and overrun your opponents with artifact creatures.",
+    "cards": "Whenever Szarekh attacks, he puts your top three cards into the graveyard, and you may take an artifact creature or Vehicle from among them. The rest is not lost: many Necrons return for one attack with unearth. Imotekh makes two 2/2 Warriors whenever artifacts leave your graveyard. Necron Monolith makes Warriors too, Technomancer returns several small creatures.",
+    "tips": "Keep lands and a mana artifact. Szarekh flies, so attack with him every turn. Fill the graveyard first and then cast Living Death: your army returns, opponents lose their creatures and get only those from their graveyards. Their Name Is Death destroys all creatures except artifacts, so almost none of yours. Watch your library, it empties quickly."
+  },
+  "Obscura Operation": {
+    "plan": "Attack with two creatures each turn: one can't be blocked, the other one hits twice.",
+    "cards": "Whenever you attack, Kamiz makes an attacker unblockable and lets you draw and discard a card. A discarded nonland card gives it a +1/+1 counter. Another attacker with lesser power gets double strike. Best are creatures that do something when they hit: Thief of Sanity then takes two cards, Shadowmage Infiltrator draws two. Tivit brings Clues and Treasures.",
+    "tips": "Keep lands of two colours and two cheap creatures. Make the stronger one unblockable and give double strike to one that flies or is hard to block, such as Looter il-Kor. Kamiz need not attack. If an attacker stays unblocked, you can swap it for Fallen Shinobi or Silent-Blade Oni with ninjutsu. Quietus Spike on an unblockable creature takes half of a player's life."
+  },
+  "Odds and Ends": {
+    "plan": "Attack with Yennett every turn and cast the most expensive odd cards from your library for free.",
+    "cards": "Whenever Yennett attacks, you reveal your top card. If its mana value is odd, you may cast it for free, otherwise you draw it. So put your big odd cards on top: Void Winnower costs nine, Breach the Multiverse, Toxrill and Enigma Sphinx seven. Brainstorm, Ponder and Soothsaying arrange your library, Aminatou puts a card from your hand on top.",
+    "tips": "Keep lands of two colours, a mana artifact and a card that arranges the library. Sensei's Divining Top is the best one: look at three cards before each attack. Yennett flies, is hard to block and still guards you with vigilance. With Reconnaissance she leaves combat unharmed after her ability. Extinction Event can spare her: choose even, her mana value is five."
+  },
+  "Open Hostility": {
+    "plan": "Choose a player, attack whoever you can and hurt the chosen one with every single hit.",
+    "cards": "As Saskia enters, you choose a player. Whenever one of your creatures hits a player, it deals the same damage to the chosen one too. Mirror Entity makes your whole team large, Wild Beastmaster and Thunderfoot Baloth make it bigger as well. Iroas protects your attackers and makes them hard to block. Beastmaster Ascension gives +5/+5 after seven attackers.",
+    "tips": "Four colours need many lands: keep at least three or a card that finds more. Choose the opponent who is hardest to attack and hit the one with the fewest blockers. With two players you simply choose your opponent: each hit then counts twice. Saskia has haste and vigilance, so she attacks at once. Save Boros Charm for double strike or to protect your creatures."
+  },
+  "Painbow": {
+    "plan": "Get all five colours of mana and play creatures and spells that are worth it.",
+    "cards": "Jared Carthalion is a planeswalker: +1 makes a 3/3 Kavu of all five colours, -3 puts a +1/+1 counter on up to two creatures for each of their colours, so a Kavu becomes an 8/8. Two-Headed Hellkite draws two cards per attack. Maelstrom Nexus gives you a second spell for the first one you cast each turn. Jenson Carthalion makes an Angel for each spell of all colours.",
+    "tips": "Keep at least three lands and a card that finds the missing colours, such as Farseek or Cultivate. First the mana, then Jared. Make a Kavu first, it protects him, and use -3 the next turn. Iridian Maelstrom destroys all creatures that do not have all colours, so your Kavus survive. Faeburrow Elder gives one mana for each colour among your permanents."
+  },
+  "Paradox Power": {
+    "plan": "Cast spells from anywhere except your hand and get a bonus for each of them.",
+    "cards": "You have two commanders. Tap Yasmin Khan to exile your top card, you may play it until your next end step. Each spell that does not come from your hand puts a +1/+1 counter on a creature through the Doctor, and at the end of your turn your creatures with counters untap. Iraxxa makes a 2/2 for such a spell, Flaming Tyrannosaurus deals 3 damage, Sisterhood of Karn doubles its counters.",
+    "tips": "Keep lands and a cheap card such as Think Twice or Search for Tomorrow. Put the first counter on Yasmin: she untaps and can exile another card in an opponent's turn, for your next turn. Use her before you play a land. Foretell cards with spare mana: they count later. Into the Time Vortex and Throes of Chaos bring several such spells alone."
+  },
+  "Party Time": {
+    "plan": "Put together a party of Cleric, Rogue, Warrior and Wizard and attack with the stronger team.",
+    "cards": "With Nalia you may cast these four types from the top of your library, so you have more cards than everyone else. With one creature of each type at the start of your combat, all your creatures get a +1/+1 counter and deathtouch. Nalia is the Rogue herself. Burakos counts as any type and makes Treasures, so do Changeling Outcast and Irregular Cohort, which have every type.",
+    "tips": "Keep lands of both colours and cheap creatures. Look at the top card first: if it has one of the types, cast it before those in your hand. Maskwood Nexus gives every creature all types, then four of any kind are enough. Thwart the Grave returns lost members. Selfless Spirit saves the team from destruction. Jazal Goldmane makes a wide attack deadly."
+  },
+  "Peace Offering": {
+    "plan": "Give your opponents cards, draw even more yourself and let your creatures grow on the way.",
+    "cards": "For each spell you cast, Ms. Bumbleflower gives an opponent a card and a creature of your choice a +1/+1 counter and flying. With the second spell each turn you draw two cards. Chasm Skulker grows with every card, Psychosis Crawler takes 1 life from each opponent for it. Forgotten Ancient and Managorger Hydra grow with every spell, whoever casts it.",
+    "tips": "Keep lands of two colours and cheap cards, as you want to cast two spells each turn. Give the cards to the opponent who is furthest behind. With two players your only opponent gets them all, so make sure of the second spell. Kalonian Hydra doubles all counters when it attacks. With thirteen cards in hand Triskaidekaphile wins, with twenty the attacking Twenty-Toed Toad."
+  },
+  "Peer Through Time": {
+    "plan": "Build up a lot of mana with artifacts and play huge blue creatures before everyone else.",
+    "cards": "Teferi is a planeswalker: +1 takes the better of your top two cards, -1 untaps four permanents. With Thran Dynamo or Worn Powerstone that is a lot of mana. Use it for Frost Titan, Lorthos or Breaching Leviathan. Rite of Replication copies the best creature, five times for nine mana. Rush of Knowledge draws as many cards as your most expensive permanent costs.",
+    "tips": "Keep lands and at least one mana artifact. Cast Teferi when he can untap something at once: even with lands he costs only two mana in effect. Nevinyrral's Disk does not destroy planeswalkers, Teferi survives it. Cyclonic Rift for seven mana returns everything your opponents have, best right before your turn. Fog Bank and Reef Worm protect you and Teferi early on."
+  },
+  "Phantom Premonition": {
+    "plan": "Exile your own cards again and again: each time you get a flying Spirit.",
+    "cards": "Ranar makes a 1/1 Spirit whenever you exile cards from your hand or one of your spells or abilities exiles something from the battlefield. The first card you foretell each turn is free and brings a Spirit too. Soulherder and Brago remove your creatures and bring them back at once: Cloudblazer and Mulldrifter then draw two cards again. Empyrean Eagle makes all your flyers bigger.",
+    "tips": "Keep lands of both colours and cards with foretell, such as Behold the Multiverse or Saw It Coming. With Ranar there, foretell one every turn: it costs nothing now and less later. Banishing Light and Ravenform exile an opponent's card and bring a Spirit as well. Keep Eerie Interlude or Cosmic Intervention until someone destroys all creatures: yours return."
+  },
+  "Planar Portal": {
+    "plan": "Play cards from exile, your own and other players', and get a Treasure for each of them.",
+    "cards": "At the end of your turn Prosper exiles your top card, you may play it until the end of your next turn. For each card you play from exile, even a land, you get a Treasure. Light Up the Stage, Theater of Horrors and Commune with Lava bring more such cards, Etali and Gonti take them from opponents. With Marionette Master an opponent loses at least 4 life for each Treasure you use.",
+    "tips": "Keep lands of both colours and a mana artifact, so that Prosper arrives early. Play the exiled cards first, as they are lost otherwise, and keep your hand. If Prosper shows you a land, play it instead of one from your hand. With deathtouch he blocks well and need not attack. Save Treasures for Reckless Endeavor or Apex of Power, or for the Master."
+  },
+  "Planeswalker Party": {
+    "plan": "Gather planeswalkers, protect them from attacks and let them win the game together.",
+    "cards": "Commodore Guff is a planeswalker himself: each turn he gives another one a loyalty counter. With +1 he makes a Wizard that blocks or gives mana for planeswalkers, with -3 he draws a card and deals 1 damage to each opponent for each planeswalker you have. Oath of Teferi lets you use each of them twice per turn, The Chain Veil once more. Deepglow Skate doubles all loyalty counters.",
+    "tips": "Keep lands of two colours, a mana artifact and a good blocker such as Fog Bank. Protect first, then add planeswalkers: Norn's Annex and Silent Arbiter slow down every attack. Elspeth makes three blockers each turn. Urza's Ruinous Blast exiles everything that is not legendary, your planeswalkers stay. Use Guff's -3 only with at least three of them."
+  },
+  "Plunder the Graves": {
+    "plan": "Let your creatures die, bring them back every turn with Meren and use their abilities again.",
+    "cards": "When another of your creatures dies, you get an experience counter. At the end of your turn Meren returns a creature from your graveyard: to the battlefield if your counters cover its mana value, otherwise to your hand. Sakura-Tribe Elder then finds a land each turn, Shriekmaw destroys a creature. With Butcher of Malakir each opponent loses a creature whenever one of yours dies.",
+    "tips": "Keep lands and small creatures for turns two and three: Sakura-Tribe Elder, Satyr Wayfinder, Viridian Emissary. The counters stay even if Meren dies. High Market and Phyrexian Plaguelord sacrifice creatures at any time, Skullclamp draws two cards for it. Grisly Salvage fills the graveyard. With eight counters even Terastodon returns."
   }
 }
