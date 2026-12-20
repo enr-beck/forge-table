@@ -683,5 +683,105 @@
     "plan": "Rüste und verzaubere deine Kreaturen, greif an und finde Brauchbares im Schrott.",
     "cards": "Kommt Dogmeat ins Spiel, legt er deine obersten fünf Karten in den Friedhof und holt eine Aura oder Ausrüstung auf die Hand. Jede verzauberte oder ausgerüstete Kreatur, die angreift, bringt Schrott: Opfere ihn, und du darfst deine oberste Karte aus dem Exil spielen, aber nur in diesem Zug. Bloodforged Battle-Axe kopiert sich mit jedem Treffer. All That Glitters und Strong Back machen eine Kreatur riesig.",
     "tips": "Behalte Länder in zwei Farben, eine billige Kreatur und etwas zum Anlegen. Verteil die Ausrüstung, denn jeder Angreifer bringt eigenen Schrott. Nutze Schrott, bevor du ein Land spielst: Vielleicht ist die Karte eines. Champion's Helm macht Dogmeat schwer angreifbar. Mit Puresteel Paladin und drei Artefakten ist Ausrüsten umsonst, Schrott zählt mit. Mantle of the Ancients holt Verlorenes zurück."
+  },
+  "Seize Control": {
+    "plan": "Wirk immer teurere Zauber und lass Mizzix dafür zahlen, bis zu einem riesigen Zug.",
+    "cards": "Wirkst du einen Spontanzauber oder eine Hexerei, deren Manawert höher ist als die Zahl deiner Erfahrungsmarken, bekommst du eine dazu. Jede Marke macht diese Zauber um 1 billiger. Mit sechs Marken kostet Call the Skybreaker zwei Mana, und X in Comet Storm oder Epic Experiment wächst um sechs. Talrand macht pro Zauber einen Flieger, Melek kopiert Zauber von deiner Bibliothek.",
+    "tips": "Behalte Länder beider Farben und billige Zauber. Wirk erst den billigsten, dann den nächstteureren, so bringt jeder eine Marke. X zählt zum Manawert. Die Marken bleiben, auch wenn Mizzix stirbt. Nur der farblose Teil wird billiger. Mizzix's Mastery mit Überlast wirkt alle Spontanzauber und Hexereien aus deinem Friedhof noch einmal. Sleep macht den Weg für einen Angriff frei."
+  },
+  "Silverquill Influence": {
+    "plan": "Verzaubere Kreaturen, eigene und fremde, und zieh eine Karte, wann immer sie angreifen.",
+    "cards": "Kommt eine Verzauberung bei dir ins Spiel, tappt Killian eine Kreatur und stachelt sie an: Sie muss angreifen, und wenn möglich nicht dich. Greifen Kreaturen mit deinen Auren an, ziehst du eine Karte, egal wem sie gehören. Leg also Martial Impetus oder Parasitic Impetus auf gegnerische Kreaturen. Archon of Sun's Grace macht pro Verzauberung einen Pegasus, Ajani's Chosen eine Katze.",
+    "tips": "Behalte Länder beider Farben und eine billige Kreatur wie Sram oder Kor Spiritdancer, die für jede Aura eine Karte ziehen. Darksteel Mutation macht die gefährlichste Kreatur zum harmlosen Insekt. Winds of Rath zerstört alle Kreaturen ohne Aura. Zu zweit greifen angestachelte Kreaturen dich an: Leg die Auren dann eher auf eigene Kreaturen und tappe mit Killian Blocker vor deinem Angriff."
+  },
+  "Silverquill Statement": {
+    "plan": "Hetz deine Gegner aufeinander und lass Breena jeden Angriff belohnen, auch deinen.",
+    "cards": "Greift ein Spieler einen deiner Gegner an, der mehr Leben hat als ein anderer, zieht der Angreifer eine Karte, und du legst zwei +1/+1-Marken auf eine Kreatur. Das gilt auch für eigene Angriffe. Combat Calligrapher schenkt Angreifern einen Inkling, aber nie gegen dich. Felisa macht beim Tod einer Kreatur Marken zu Inklingen. Nils und Windborn Muse machen Angriffe auf dich teuer.",
+    "tips": "Behalte Länder beider Farben und ein Manaartefakt. Greif jeden Zug den Gegner mit den meisten Leben an, und sei es mit einem kleinen Flieger. Leg die Marken auf Flieger wie Sunscorch Regent. Heb Inkshield für den größten Angriff auf dich auf: Jeder verhinderte Schaden wird ein Inkling. Zu zweit tut Breenas Fähigkeit nichts, sie braucht einen zweiten Gegner: Verlass dich dann auf Flieger und Abwehr."
+  },
+  "Sliver Swarm": {
+    "plan": "Spiel Sliver: Jeder gibt seine Fähigkeit an alle anderen weiter, jeder neue verbessert also das Team.",
+    "cards": "Mit Cloudshredder Sliver fliegen alle und greifen sofort an, Bonescythe Sliver gibt Doppelschlag, Might Sliver +2/+2, Sliver Hivelord macht sie unzerstörbar. Mit Manaweft Sliver gibt jeder Mana. Dank Hatchery Sliver kannst du jeden gewirkten Sliver für seine Manakosten kopieren. Sliver Gravemother holt tote für einen Angriff zurück, mit einer Kopie für jeden Gegner.",
+    "tips": "Fünf Farben brauchen gutes Mana: Behalte drei Länder, am besten mit Farseek oder Gemhide Sliver. Erst Mana und kleine Sliver, dann die mit starken Fähigkeiten. Crystalline Sliver schützt das Team vor Zaubern, aber auch du kannst deine Sliver nicht mehr als Ziel wählen. Harsh Mercy und Crippling Fear verschonen Sliver, wenn du sie nennst. Distant Melody füllt dann deine Hand."
+  },
+  "Sneak Attack": {
+    "plan": "Schleich dich mit Räubern an den Blockern vorbei, leere Bibliotheken und nutze, was im Friedhof landet.",
+    "cards": "Anowon gibt anderen Räubern +1/+1. Treffen Räuber einen Spieler, legt er so viele Karten aus der Bibliothek in den Friedhof, wie er Schaden bekam, und du ziehst eine Karte, wenn eine Kreatur dabei ist. Slither Blade, Triton Shorestalker und Invisible Stalker sind unblockbar. Mit Oona's Blackguard werden Räuber größer, und Treffer kosten Handkarten. Consuming Aberration wächst mit den Friedhöfen der Gegner.",
+    "tips": "Behalte Länder beider Farben und einen Räuber für Zug eins oder zwei. Greif jeden Zug an, am besten jeden Gegner mit einem Räuber: Jeder Treffer kann eine Karte ziehen. Nutze nach einem Räubertreffer Prowl: Notorious Throng macht dann viele Feen und gibt dir einen Extrazug. Sepulchral Primordial holt aus jedem gegnerischen Friedhof die beste Kreatur. Aetherize schützt dich."
+  },
+  "Spirit Squadron": {
+    "plan": "Greif mit fliegenden Geistern an, die bei jedem Treffer und jedem Tod neue Geister hinterlassen.",
+    "cards": "Millicent kostet für jeden deiner Geister 1 weniger. Stirbt Millicent oder ein anderer Geist, der kein Spielstein ist, oder trifft er einen Spieler, bekommst du einen fliegenden 1/1-Geist. Supreme Phantom und Drogskol Captain machen alle größer, der Captain schützt sie auch vor gegnerischen Zaubern. Geist of Saint Traft bringt bei jedem Angriff einen Engel mit. Oyobi macht für jeden gewirkten Geist eine 3/3.",
+    "tips": "Behalte Länder beider Farben und billige Geister wie Spectral Sailor oder Supreme Phantom: Mit fünf davon kostet Millicent nur zwei Mana. Mit Rattlechains wirkst du Geister in gegnerischen Zügen. Werden alle Kreaturen zerstört, hinterlässt mit Millicent jeder echte Geist einen neuen. Storm of Souls holt alle toten Kreaturen als Flieger zurück."
+  },
+  "Squirreled Away": {
+    "plan": "Sammle Eichhörnchen und andere Spielsteine, vermehr sie jeden Zug und mach Mana aus ihnen.",
+    "cards": "Am Ende deines Zuges kopiert Hazel einen deiner Spielsteine, ein Eichhörnchen sogar zweimal. Für 2 Leben tappt Hazel außerdem beliebig viele Spielsteine für je ein Mana. Chatterfang gibt zu jedem Spielstein ein Eichhörnchen dazu, aus zwei werden also vier. Deep Forest Hermit bringt vier auf einmal, Second Harvest kopiert alle Spielsteine. Squirrel Sovereign und Beastmaster Ascension machen den Schwarm gefährlich.",
+    "tips": "Behalte Länder beider Farben und etwas, das früh Spielsteine macht, etwa Squirrel Nest oder Gilded Goose. Neue Spielsteine geben Hazel sofort Mana. Skullclamp auf einem Eichhörnchen zieht zwei Karten. Mit Zulaport Cutthroat und Bastion of Remembrance kostet jeder Tod alle Gegner Leben: Opfere dafür Eichhörnchen mit Chatterfang. Swarmyard Massacre verschont deine Eichhörnchen."
+  },
+  "Stalwart Unity": {
+    "plan": "Schenk allen Karten und Länder, bleib hinter Mauern sicher und gewinn später mit großen Kreaturen.",
+    "cards": "Am Ende deines Zuges zieht ihr dank Kynaios und Tiro: du eine Karte, dann darf jeder ein Land ins Spiel bringen, und Gegner, die es nicht tun, ziehen eine Karte. Ghostly Prison, Propaganda, Windborn Muse und Sphere of Safety machen Angriffe auf dich teuer, deine Geschenke treffen also andere. Psychosis Crawler kostet jeden Gegner pro gezogener Karte 1 Leben, Chasm Skulker wächst mit jeder.",
+    "tips": "Behalte mindestens drei Länder verschiedener Farben: Du darfst zwei pro Zug ins Spiel bringen, Länder sind also immer gut. Erst der Schutz, dann Howling Mine und Temple Bell. Wave of Reckoning tötet die meisten großen Kreaturen, dein Commander überlebt. Tempt with Discovery findet ein Land und eines mehr für jeden Gegner, der mitmacht. Zu zweit verschenk weniger und greif früher an."
+  },
+  "Subjective Reality": {
+    "plan": "Ordne deine Bibliothek mit Aminatou und zieh Wunder für sehr wenig Mana.",
+    "cards": "Aminatou ist ein Planeswalker: +1 zieht eine Karte und legt eine aus deiner Hand oben auf die Bibliothek. Leg Terminus oder Entreat the Angels dorthin: Ist es die erste Karte, die du in einem Zug ziehst, kostet sie nur die Wunderkosten, bei Terminus ein weißes Mana. Mit -1 verlässt eine deiner Karten das Spiel und kehrt sofort zurück: Mulldrifter zieht wieder zwei Karten, Phyrexian Delver holt noch eine Kreatur.",
+    "tips": "Behalte Länder in zwei Farben, einen Blocker wie Sigiled Starfish und etwas Billiges, das die Bibliothek ordnet, etwa Ponder. Aminatou kostet drei Mana und braucht anfangs Schutz. Mit Loyal Subordinate verliert jeder Gegner jeden Zug 3 Leben, solange sie da ist. Leg für Yennett eine teure ungerade Karte nach oben und wirk sie umsonst. Nutze -6 nur, wenn die anderen mehr haben als du."
+  },
+  "Sultai Arisen": {
+    "plan": "Füll deinen Friedhof und wirk jeden Zug eine Kreatur daraus, während Kotis immer größer wird.",
+    "cards": "Einmal in jedem deiner Züge darfst du eine Kreatur aus deinem Friedhof wirken, wenn du drei andere Karten daraus ins Exil schickst. Kotis bekommt zwei +1/+1-Marken, sobald Kreaturen von dort ins Spiel kommen. Teval macht einen 2/2-Zombie, wenn Karten deinen Friedhof verlassen, und füllt ihn beim Angriff wieder. Gravecrawler und Reassembling Skeleton kehren von selbst zurück. River Kelpie zieht für jede Rückkehr eine Karte.",
+    "tips": "Behalte Länder in zwei Farben und etwas, das den Friedhof füllt, etwa Stitcher's Supplier oder Satyr Wayfinder. Schick Länder und verbrauchte Zauber ins Exil, nicht deine besten Kreaturen. Lass Wonder im Friedhof: Mit einer Insel fliegen alle deine Kreaturen. Living Death tauscht alle Kreaturen im Spiel gegen die in den Friedhöfen, deiner sollte der vollste sein."
+  },
+  "Swell the Host": {
+    "plan": "Spiel viele kleine Kreaturen, sammle Erfahrung und mach jeden Zug einen Angreifer riesig.",
+    "cards": "Kommt bei dir eine Kreatur mit Stärke 2 oder weniger ins Spiel, bekommst du eine Erfahrungsmarke. Zu Beginn des Kampfes legt Ezuri so viele +1/+1-Marken auf eine andere Kreatur. Coiling Oracle und Elvish Visionary ziehen dazu eine Karte, Patagia Viper bringt gleich drei kleine Kreaturen. Cold-Eyed Selkie zieht für jeden Schaden an einem Spieler eine Karte und ist daher das beste Ziel.",
+    "tips": "Behalte Länder beider Farben und kleine Kreaturen. Wirk Ezuri früh, nur mit ihm sammelst du Erfahrung. Die Marken bleiben, auch wenn er stirbt. Kaseto macht eine Kreatur für zwei Mana unblockbar, dein Riese trifft dann immer. Sich selbst kann Ezuri nicht stärken. Ninja of the Deep Hours nimmt eine kleine Kreatur auf die Hand zurück, die du noch einmal wirkst. Overrun beendet das Spiel."
+  },
+  "Sworn to Darkness": {
+    "plan": "Sammle viel schwarzes Mana und überwältige deine Gegner mit fliegenden Dämonen.",
+    "cards": "Ob Nixilis ist ein Planeswalker: -2 macht einen fliegenden 5/5-Dämon und kostet 2 Leben, +2 nimmt jedem Gegner 1 Leben und gibt es dir. Crypt Ghast verdoppelt das Mana deiner Sümpfe, Magus of the Coffers gibt eines für jeden Sumpf. Gray Merchant saugt allen Leben für deine schwarzen Manasymbole ab. Grave Titan und Xathrid Demon gewinnen schnell. Mit Butcher of Malakir kosten deine Verluste auch andere Kreaturen.",
+    "tips": "Behalte Länder und ein Manaartefakt oder etwas, das Karten zieht, etwa Sign in Blood. Mach mit Ob Nixilis zuerst einen Dämon, der ihn schützt, dann nutze +2. Xathrid Demon will jeden Zug eine Kreatur, sonst verlierst du 7 Leben. Mit Abyssal Persecutor kann kein Gegner verlieren: Opfere ihn am Ende, etwa für Disciple of Bolas. Mutilate tötet mit genug Sümpfen oft alle Kreaturen."
+  },
+  "Symbiotic Swarm": {
+    "plan": "Bring Kreaturen mit vielen Fähigkeiten in deinen Friedhof und lass Kathril diese verteilen.",
+    "cards": "Kommt Kathril ins Spiel, legst du für jede Fähigkeit, die Kreaturen in deinem Friedhof haben, eine Marke auf eine Kreatur: Flugfähigkeit, Doppelschlag, Trampelschaden, Unzerstörbarkeit und andere. Für jede bekommt Kathril eine +1/+1-Marke. Zetalpa allein bringt fünf, Akroma vier, Vampire Nighthawk drei. Odric teilt solche Fähigkeiten mit dem ganzen Team, Majestic Myriarch übernimmt sie auch.",
+    "tips": "Behalte Länder in zwei Farben und etwas, das den Friedhof füllt: Satyr Wayfinder, Grisly Salvage oder Nyx Weaver. Warte mit Kathril, bis drei oder mehr Fähigkeiten da sind. Void Beckoner und Titanoth Rex haben Umwandlung: Sie geben eine Marke und liegen danach im Friedhof. Leg Unzerstörbarkeit und Flugfähigkeit auf dieselbe Kreatur. Unburial Rites holt Zetalpa selbst ins Spiel."
+  },
+  "Temur Roar": {
+    "plan": "Wirk einen großen Drachen nach dem anderen: Eshki zieht dafür Karten und verbrennt deine Gegner.",
+    "cards": "Eshki bekommt für jede Kreatur, die du wirkst, eine +1/+1-Marke. Hat sie Stärke 4 oder mehr, ziehst du auch eine Karte, ab 6 fügt Eshki jedem Gegner Schaden in Höhe der eigenen Stärke zu. Territorial Hellkite schafft das alles für vier Mana. Ureni findet bei jedem Angriff einen weiteren Drachen, Lathliss macht zu jedem einen zweiten. Mit Dragon Tempest greifen sie sofort an und machen Schaden.",
+    "tips": "Behalte Länder in zwei Farben und etwas, das weitere findet, etwa Farseek. Wirk Eshki im dritten Zug vor den Drachen: Es zählen nur gewirkte Kreaturen, nicht die, die Ureni ins Spiel bringt. Dragonlord's Servant und Sarkhan machen Drachen billiger. Temur Ascendancy gibt Eile und zieht noch eine Karte. Schütz Eshki und greif nicht leichtfertig an: Ihre Marken sind deine beste Waffe."
+  },
+  "The Fantastic Four": {
+    "plan": "Wirk jeden Zug vor dem Kampf einen Nichtkreaturzauber, und dein ganzes Team wird fantastisch.",
+    "cards": "Viele deiner Kreaturen prüfen zu Beginn des Kampfes, ob du in diesem Zug einen Nichtkreaturzauber gewirkt hast. Mister Fantastic zieht dann eine Karte, Human Torch bekommt Flugfähigkeit und Doppelschlag, The Thing vier +1/+1-Marken, Invisible Woman macht eine Mauer, Franklin Richards bringt eine Gratiskarte. Für vier Mana kopiert Mister Fantastic so eine Fähigkeit zweimal. Annie Joins Up verdoppelt die legendärer Kreaturen.",
+    "tips": "Behalte Länder in zwei Farben und billige Zauber. Ideal sind Karten mit Rebound: Wirk Terramorph oder Fantastic Elasticity aus der Hand, und zu Beginn deines nächsten Zuges wirkst du sie noch einmal umsonst, das zählt für den Kampf. Kopiere die großen Fähigkeiten: The Thing bekommt so zwölf Marken, Franklin bringt drei Karten. Whirlwind of Thought zieht pro Zauber eine Karte."
+  },
+  "The Host of Mordor": {
+    "plan": "Sammle eine Armee von Orks, füll deinen Friedhof und hol Monster zurück, am besten mit Sauron.",
+    "cards": "Wirkst du Sauron, bekommst du eine Ork-Armee mit fünf +1/+1-Marken, fünf Karten kommen in deinen Friedhof, und eine Kreatur kehrt daraus zurück, selbst wenn Sauron neutralisiert wird. Saruman vergrößert die Armee mit jedem Nichtkreaturzauber. Lord of the Nazgûl bringt für jeden Spontanzauber und jede Hexerei einen 3/3-Wraith. Reanimate und Too Greedily, Too Deep holen The Balrog of Moria oder Inferno Titan zurück.",
+    "tips": "Behalte Länder in zwei Farben und Manaartefakte, denn Sauron kostet acht. Wandle große Kreaturen früh um: Troll of Khazad-dûm findet für ein Mana ein Land, der Balrog macht zwei Schätze, danach warten beide im Friedhof. Mit Living Death kehrt alles auf einmal zurück. Du hast nur eine Armee, die immer weiter wächst: Corsairs of Umbar machen sie unblockbar. Anger im Friedhof gibt Eile."
+  },
+  "The Ruinous Powers": {
+    "plan": "Füg deinen Gegnern erst im Kampf Schaden zu und wirk dann Zauber, die je einen weiteren gratis bringen.",
+    "cards": "In deinem Zug haben Zauber aus deiner Hand Kaskade, wenn ihr Manawert höchstens so hoch ist wie das Leben, das deine Gegner in diesem Zug verloren haben. Kaskade heißt: Du schickst Karten von oben ins Exil, bis eine billigere kommt, und wirkst sie umsonst. Trifft Abaddon für 5, klappt das bis Manawert fünf. Keeper of Secrets macht für jeden Gratiszauber Schaden, Be'lakor für jeden neuen Dämon.",
+    "tips": "Behalte Länder in zwei Farben und ein Manaartefakt oder eine Kreatur für Zug drei. Erst angreifen, dann in der zweiten Hauptphase wirken. Die Verluste aller Gegner zählen zusammen, triff also mehrere. Bloodthirster kann sie nacheinander angreifen. The Ruinous Powers kann schon vor dem Kampf Leben kosten. Teure Zauber sind am besten, sie finden bessere."
+  },
+  "Timeless Wisdom": {
+    "plan": "Wandle jeden Zug Karten um: Jede zieht eine neue und löst noch etwas anderes aus.",
+    "cards": "Umwandlung heißt: Zahl ein wenig, wirf die Karte ab, zieh eine neue. Mit Gavi ist die erste in jedem Zug umsonst, und deine zweite gezogene Karte in jedem Zug bringt eine 2/2-Dinosaurierkatze. Lightning Rift macht pro umgewandelter Karte 2 Schaden, Drake Haven einen 2/2-Flieger, Astral Drift entfernt für den Zug einen Blocker. Shabraz und Brallin wachsen mit. Zenith Flare zählt umgewandelte Karten und beendet das Spiel.",
+    "tips": "Behalte Länder in zwei Farben und Karten mit Umwandlung, sie sind nie nutzlos. In deinem Zug reicht eine Gratisumwandlung für eine Katze. Im Zug eines Gegners brauchst du zwei: erst die freie, dann eine billige wie Boon of the Wish-Giver. Nutze die freie für teure Umwandlung, etwa Decree of Justice. Abandoned Sarcophagus und Herald of the Forgotten nutzen später den Friedhof."
+  },
+  "Timey-Wimey": {
+    "plan": "Schick Karten aussetzend ins Exil, dreh an der Uhr und wirk große Zauber, ohne zu zahlen.",
+    "cards": "Eine ausgesetzte Karte wartet im Exil und verliert zu Beginn jedes deiner Züge eine Zeitmarke, nach der letzten wirkst du sie umsonst. Greifst du an, setzt The Tenth Doctor eine Karte deiner Bibliothek mit drei Marken aus. Rose Tyler wächst bei jedem ihrer Angriffe, je mehr Karten warten. Zeitreise heißt: Überall, wo Zeitmarken liegen, eine dazu oder weg. Regenerations Restored gibt einen Extrazug.",
+    "tips": "Du hast zwei Commander, wirk Rose also im zweiten Zug. Behalte Länder in zwei Farben und etwas, das angreifen kann: Dem Doctor reicht ein Angreifer, er muss es nicht selbst sein. Für sieben Mana reist er dreimal durch die Zeit, neue Karten kommen dann sofort. Setz Star Whale früh für zwei Mana aus. Zeitreisen halten auch Karten mit Vanishing länger im Spiel, etwa Four Knocks."
+  },
+  "Tinker Time": {
+    "plan": "Sammle viele verschiedene Artefaktspielsteine und lass Gimbal jeden Zug einen größeren Gremlin bauen.",
+    "cards": "Am Ende deines Zuges macht Gimbal einen Gremlin mit einer +1/+1-Marke für jeden Namen unter deinen Artefaktspielsteinen, er selbst zählt mit. Schatz, Speise, Hinweis, Thopter und Servo zählen je einmal. Mit Academy Manufactor werden aus einem der ersten drei alle drei. Tireless Provisioner und Tireless Tracker bringen Spielsteine für Länder, Saheeli einen Servo pro Nichtkreaturzauber.",
+    "tips": "Behalte Länder in zwei Farben und etwas Billiges, das einen Spielstein macht. Behalte von jedem Namen einen und nutze nur die übrigen. Gimbal gibt deinen Artefaktkreaturen Trampelschaden, mit Workshop Elders fliegen sie, Master of Etherium macht sie größer. Ghirapur Aether Grid und Shimmer Dragon tappen Artefakte für Schaden oder Karten. Brass's Bounty macht viel Mana, zählt aber nur als ein Name."
   }
 }
