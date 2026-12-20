@@ -26,7 +26,8 @@ Out of scope: guides for Forge's 505 other preconstructed decks (they have Forge
 - [x] Guides, batch 2: *Cabaretti Cacophony* to *Draconic Destruction* (21 guides, 22 decks)
 - [x] Guides, batch 3: *Draconic Dissent* to *Fae Dominion* (20 guides, 21 decks)
 - [x] Guides, batch 4: *Family Matters* to *Heavenly Inferno* (18 guides, 20 decks)
-- [ ] Guides for the remaining 101 decks, from *Invent Superiority* on
+- [x] Guides, batch 5: *Invent Superiority* to *Mirror Mastery* (20 guides, 20 decks)
+- [ ] Guides for the remaining 81 decks, from *Mishra's Burnished Banner* on
 - [x] `CHANGELOG.md`, `docs/playing.md`
 - [x] Full check, Playwright smoke test
 - [x] README screenshots checked: none shows the deck dialogs, the deck editor or *My decks*, so this phase makes none outdated
@@ -36,6 +37,7 @@ Out of scope: guides for Forge's 505 other preconstructed decks (they have Forge
 - 2026-12-20: Owner: guides must not assume two players; batch 1 reworded. Batch 2 written.
 - 2026-12-20: CI for batch 2 green. Batch 3 written; script check of card names and deck names clean.
 - 2026-12-20: Owner approved style and length (about 700 to 820 characters in English, up to 900 in German; English card names in the German text stay). Batch 4 written. Explaining technical terms in the guides: in the backlog.
+- 2026-12-20: CI for batch 4 green. Batch 5 written; script check of card names, deck names and lengths clean.
 
 ## Open items
 - Guides for Forge's other preconstructed decks: in the backlog.

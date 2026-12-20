@@ -383,5 +383,105 @@
     "plan": "Greif mit Kaalia an und bring riesige Engel, Dämonen und Drachen auf das Spielfeld, ohne sie zu bezahlen.",
     "cards": "Immer wenn Kaalia einen Gegner angreift, darfst du einen Engel, Dämon oder Drachen aus deiner Hand direkt angreifend auf das Spielfeld bringen. Angel of Despair zerstört dabei eine bleibende Karte, Akroma trifft für 6 mit Flugfähigkeit und Trampelschaden. Lightning Greaves schützen Kaalia und lassen sie sofort angreifen, auch Mother of Runes schützt sie.",
     "tips": "Behalte Länder mehrerer Farben, mindestens eine große Kreatur und möglichst Schutz für Kaalia. Sie ist nur eine 2/2, und alle werden auf sie zielen: Wirke sie nicht zu früh ohne Schutz. Reiver Demon und Dread Cacodemon zerstören Kreaturen nur, wenn du sie aus der Hand wirkst, spar also Mana für sie. Bei Malfegor wirfst du deine Hand ab, auch wenn Kaalia ihn bringt."
+  },
+  "Invent Superiority": {
+    "plan": "Füll das Spielfeld mit Artefakten, opfere sie mit Gewinn und hol die besten aus dem Friedhof zurück.",
+    "cards": "Breya bringt zwei fliegende Thopter mit. Für zwei Mana und zwei Artefakte fügt sie 3 Schaden zu, schwächt eine Kreatur um -4/-4 oder gibt dir 5 Leben. Master of Etherium und Cranial Plating wachsen mit jedem Artefakt, Thopter Foundry macht aus alten Artefakten neue Thopter. Sharuum holt ein Artefakt aus deinem Friedhof zurück, Open the Vaults alle, und zwar für jeden Spieler.",
+    "tips": "Vier Farben brauchen viele Länder: Behalte mindestens drei davon oder ein Manaartefakt. Ichor Wellspring opferst du am besten zuerst, sie zieht beim Kommen und beim Gehen eine Karte. Trinket Mage findet Sol Ring oder Skullclamp. Nevinyrral's Disk zerstört auch deine Artefakte, halte also Open the Vaults bereit. Mit zwanzig Artefakten gewinnt Hellkite Tyrant das Spiel."
+  },
+  "Jeskai Striker": {
+    "plan": "Wirk jeden Zug zwei Zaubersprüche: Der zweite wird kopiert oder zieht eine Karte, und deine Kreaturen profitieren von beiden.",
+    "cards": "Shiko and Narset kopieren deinen zweiten Zauberspruch im Zug, wenn er ein Ziel hat, sonst ziehst du eine Karte. Monastery Mentor und Young Pyromancer machen für jeden Spontanzauber und jede Hexerei eine Kreatur, Guttersnipe fügt jedem Gegner 2 Schaden zu, Storm-Kiln Artist macht einen Schatz. Veyran verdoppelt das alles. Caldera Pyremaw wächst mit und trifft einen Gegner mit seiner Stärke.",
+    "tips": "Behalte Länder und billige Zauber wie Opt, Ponder oder Consider. Wirk erst den billigen und dann den, dessen Kopie sich lohnt: Swords to Plowshares schickt so zwei Kreaturen ins Exil, Compulsive Research zieht sechs Karten. Das geht auch in den Zügen der anderen, heb also Spontanzauber auf. Bring Guttersnipe oder den Mentor ins Spiel, bevor du viel zauberst."
+  },
+  "Jump Scare!": {
+    "plan": "Spiel zusätzliche Länder, leg Karten verdeckt auf das Spielfeld und deck sie als riesige Kreaturen auf.",
+    "cards": "Beim ersten Land im Zug legt Zimone eine deiner obersten zwei Karten verdeckt als 2/2 auf das Spielfeld, die andere in den Friedhof. Mit jedem weiteren Land in diesem Zug darfst du eine Karte kostenlos aufdecken: ideal für Worldspine Wurm, eine 15/15. Scroll of Fate legt eine Karte aus deiner Hand verdeckt hin. Growing Dread macht Aufgedecktes größer, Trail of Mystery findet Länder.",
+    "tips": "Behalte mindestens drei Länder und eine Karte, die weitere findet, etwa Cultivate. Evolving Wilds zählen doppelt, einmal selbst und einmal für das gefundene Land: Spiel sie, wenn Zimone da ist. Aesi und Tatyova ziehen für jedes Land eine Karte. Deine verdeckten Karten darfst du immer ansehen: Greif nicht mit einer 2/2 an, die in Wahrheit deine beste Kreatur ist."
+  },
+  "Keen Engineering": {
+    "plan": "Wirk ein Artefakt nach dem anderen, bekomm für jedes einen fliegenden Thopter und gewinne in der Luft.",
+    "cards": "Sai macht für jeden Artefaktzauber einen 1/1-Thopter und tauscht zwei übrige Artefakte gegen eine Karte. Vedalken Archmage zieht für jeden Artefaktzauber eine Karte. Steel Overseer, Chief of the Foundry und Forsaken Monument machen die Thopter größer. Viele Karten werden mit jedem deiner Artefakte billiger: Thoughtcast, Thought Monitor und Broodstar, der so groß ist wie ihre Anzahl.",
+    "tips": "Behalte Länder und billige Artefakte wie Mind Stone oder Aether Spellbomb. Wirk zuerst Sai und danach die Artefakte, dann bringt auch ein kleines einen Flieger. Padeem schützt deine Artefakte vor den Zaubern der Gegner. All Is Dust entfernt alles Farbige und lässt deine farblosen Artefakte und Thopter liegen. Whirler Rogue macht eine große Kreatur wie Master of Etherium unblockbar."
+  },
+  "Klingon Fury": {
+    "plan": "Greif jeden Zug an, und zwar möglichst viele Gegner: Deine Klingonen belohnen dich für jeden einzelnen.",
+    "cards": "Immer wenn du angreifst, schickt Worf für jeden angegriffenen Gegner eine Karte deiner Bibliothek ins Exil, die du bis zum Ende deines nächsten Zuges spielen darfst. Martok macht ebenso viele Kreaturen dauerhaft größer, Korok stärkt das ganze Team. Shared Animosity gibt +1/+0 für jeden weiteren Angreifer desselben Typs. The Sword of Kahless bringt bei jedem Angriff einen Klingonen oder Krieger ins Spiel.",
+    "tips": "Behalte Länder in zwei Farben und Kreaturen für Zug zwei bis vier. Greif an, bevor du ein Land spielst, vielleicht deckt Worf eines auf. Schick zu jedem Gegner eine kleine Kreatur, wenn es dort sicher ist. World at War gibt dir zwei Züge lang einen zweiten Kampf. Zu zweit bringt Worf nur eine Karte pro Angriff, setz dann mehr auf Shared Animosity und Warleader's Call."
+  },
+  "Land's Wrath": {
+    "plan": "Spiel so viele Länder wie möglich: Jedes bringt Kreaturen oder Marken, und die Länder greifen selbst an.",
+    "cards": "In jedem deiner Kämpfe macht Obuun ein Land zu einer Kreatur mit Trampelschaden und Eile, so groß wie seine eigene Stärke, und jedes neue Land legt eine +1/+1-Marke auf eine Kreatur. Rampaging Baloths, Omnath und Emeria Angel machen für jedes Land eine Kreatur. Admonition Angel schickt für jedes Land eine bleibende Karte ins Exil, Emeria Shepherd holt eine aus deinem Friedhof.",
+    "tips": "Behalte mindestens drei Länder und eine Karte, die weitere findet. Leg die Marken auf Obuun, dann wächst auch sein Land. Spiel dein Land vor dem Kampf, aber erst nach den starken Kreaturen. Harrow und Evolving Wilds bringen mehrere Länder im Zug, spar sie für Omnath oder die Baloths auf. Angreifende Länder können sterben: Nimm ein Standardland. Planar Outburst verschont Länder."
+  },
+  "Landing Party": {
+    "plan": "Sammle Länder mit verschiedenen Namen: Je mehr du hast, desto größere Zauber wirkt Spock umsonst.",
+    "cards": "Kommt Spock ins Spiel oder greift an, siehst du deine oberste Karte: Ein Land kommt auf das Spielfeld, ein Zauber ist kostenlos, wenn sein Manawert höchstens so hoch ist wie die Zahl deiner verschieden benannten Länder, alles andere ziehst du. Janice Rand findet dabei jedes Mal ein Land. Captain Kirk holt ein Standardland oder Starship Enterprise, das nach vier Ländern fliegt und mit Treffern Karten zieht.",
+    "tips": "Behalte mindestens drei Länder und Farseek, Cultivate oder Ähnliches. Spiel möglichst immer ein Land mit neuem Namen. Mit jedem Land kann Chief Kyle Spock bis zum Ende des Zuges vom Spielfeld nehmen: Bei seiner Rückkehr siehst du eine weitere Karte. Greif vorher an. M'Ress und Shuttlecraft Galileo machen mit jedem Land kleine Kreaturen."
+  },
+  "Legends' Legacy": {
+    "plan": "Spiel eine legendäre Kreatur nach der anderen, schütz die beste mit Dihada und zieh für jede Karten.",
+    "cards": "Dihada ist ein Planeswalker: +2 macht eine legendäre Kreatur unzerstörbar und gibt ihr Lebensverknüpfung und Wachsamkeit, -3 nimmt alle legendären unter deinen obersten vier Karten auf die Hand und macht für jede andere einen Schatz. Shanid zieht für jeden legendären Zauber und jedes legendäre Land eine Karte. Heroes' Podium und Day of Destiny machen deine Legenden größer, Jazal Goldmane einen breiten Angriff tödlich.",
+    "tips": "Behalte Länder in zwei Farben und etwas Billiges. Kann niemand Dihada angreifen, nutze gleich -3: Sie bleibt mit 2 Loyalität liegen. Urza's Ruinous Blast schickt alles Nichtlegendäre ins Exil, von dir bleibt also fast alles. Primevals' Glorious Rebirth holt deine toten Legenden zurück. Beide kannst du nur mit einer legendären Kreatur oder einem Planeswalker im Spiel wirken."
+  },
+  "Limit Break": {
+    "plan": "Gib Cloud und seinen Freunden starke Ausrüstung, greif an und zieh für jeden von ihnen eine Karte.",
+    "cards": "Wenn Cloud ins Spiel kommt, nimmt er kostenlos eine Ausrüstung, sogar Colossus Hammer, der +10/+10 gibt und sonst acht Mana zum Anlegen kostet. Greift er an, ziehst du für jede angreifende Kreatur mit Ausrüstung eine Karte, und ab Stärke 7 macht er zwei Schätze. Tifa gibt dir einen zweiten Kampf, wenn eine so starke Kreatur trifft. Mit Puresteel Paladin wird das Anlegen kostenlos.",
+    "tips": "Behalte Länder, eine Manakarte und ein oder zwei Ausrüstungen. Wirk erst die Ausrüstung, dann Cloud: Er hat Eile und greift sofort an. Auch Hero's Blade legt sich ihm von selbst an und reicht für Stärke 7. Schütz ihn mit Lightning Greaves, Darksteel Plate oder Champion's Helm. Armory Automaton nimmt kostenlos beliebig viele Ausrüstungen. Jede weitere Kreatur mit Ausrüstung zieht eine Karte mehr."
+  },
+  "Living Energy": {
+    "plan": "Sammle mit Artefakten und Kreaturen Energie und bezahl damit jeden Zug eine Kopie deiner besten bleibenden Karte.",
+    "cards": "Saheeli gibt dir für jeden Artefakt- oder Handwerkerzauber eine Energie. Zu Beginn deines Kampfes darfst du drei bezahlen: Du bekommst bis zum Ende des Zuges eine Kopie einer deiner bleibenden Karten als 5/5 mit Eile. Kopiere etwas, das beim Kommen wirkt, etwa Combustible Gearhulk, oder beim Sterben, etwa Triplicate Titan. Aethertide Whale bringt sechs Energie, seine Kopie noch einmal.",
+    "tips": "Behalte Länder und frühe Energie, zum Beispiel Servant of the Conduit oder Attune with Aether. Spiel Artefakte vor dem Kampf, damit du rechtzeitig drei Energie hast. Kopiere keine Legenden: Du müsstest eine der beiden abgeben. Panharmonicon verdoppelt alles, was beim Kommen von Artefakten und Kreaturen passiert. Spar auch Energie für Aetherworks Marvel oder Lightning Runner."
+  },
+  "Lorehold Legacies": {
+    "plan": "Bring große Artefakte in deinen Friedhof und lass Osgir aus jedem zwei Kopien bauen.",
+    "cards": "Für X Mana schickt Osgir ein Artefakt mit Manawert X aus deinem Friedhof ins Exil und macht zwei Kopien davon. Am besten sind Combustible Gearhulk, Myr Battlesphere und Triplicate Titan. Daretti und Faithless Looting werfen sie früh ab, Daretti tauscht auch ein kleines Artefakt gegen ein großes. Wake the Past holt alle deine Artefakte auf einmal zurück, Alibou macht Schaden, wenn sie angreifen.",
+    "tips": "Behalte Länder, ein Manaartefakt und etwas zum Abwerfen. Osgir kann erst im Zug nach seiner Ankunft bauen, außer mit Thousand-Year Elixir oder Battlemage's Bracers. Auch Kleines lohnt sich: Zwei Kopien von Ichor Wellspring ziehen zwei Karten, zwei von Hedron Archive geben jeden Zug vier Mana. Für ein Mana opfert Osgir Artefakte, so kommen sie in den Friedhof. Losheel schützt deine Angreifer und zieht Karten."
+  },
+  "Lorehold Spirit": {
+    "plan": "Hol ständig Karten aus deinem Friedhof: Jedes Mal bekommst du einen Geist, und die Geister gewinnen das Spiel.",
+    "cards": "Quintorius, dein Commander und ein Planeswalker, macht einen 3/2-Geist, sobald Karten deinen Friedhof verlassen, egal wie. Mit +1 tauschst du eine Karte gegen zwei neue und füllst den Friedhof, -4 gibt allen Geistern Doppelschlag. Quintorius, Field Historian macht jedes Mal noch einen Geist. Hofri Ghostforge und Balefire Liege machen sie größer, mit Moonshaker Cavalry fliegen alle.",
+    "tips": "Behalte Länder beider Farben und eine billige Karte für den Friedhof. Ideal ist Squee: Wirf ihn mit +1 ab, er kommt jeden Zug zurück und bringt einen Geist. Auch Faithless Looting aus dem Friedhof zählt, ebenso ein Land, das du mit Serra Paragon spielst. Karten, die gemeinsam gehen, machen nur einen Geist, nutze sie also einzeln. Lass ein paar Geister zum Schutz von Quintorius zu Hause."
+  },
+  "Maestros Massacre": {
+    "plan": "Wirk jeden Zug einen großen Zauber, opfere dafür eine kleine Kreatur und bekomm ihn doppelt.",
+    "cards": "Beim ersten Spontanzauber oder der ersten Hexerei im Zug darfst du für Anhelo eine Kreatur mit Stärke 2 oder mehr opfern und den Zauber kopieren. Army of the Damned macht dann 26 Zombies, Clone Legion verdoppelt deine Armee zweimal, Talrand's Invocation bringt vier 2/2-Flieger. Gute Opfer kommen zurück: Squee, Rekindling Phoenix und Skyclave Shade. Auch Double Vision kopiert, Twinning Staff legt eine Kopie drauf.",
+    "tips": "Behalte Länder in zwei Farben, ein Manaartefakt und eine frühe Kreatur. Rite of the Raging Storm gibt dir jeden Zug eine 5/1: Greif mit ihr an und opfere sie in der zweiten Hauptphase. Dich greifen ihre Kreaturen nie an. Anhelo hilft auch in den Zügen der anderen, etwa mit Fact or Fiction. Opfere nichts für einen billigen Zauber."
+  },
+  "Mardu Surge": {
+    "plan": "Greif jeden Zug mit vielen Spielsteinkreaturen an und profitiere sogar, wenn sie sterben oder verschwinden.",
+    "cards": "Greift Zurgo an, bekommst du bis zum Ende des Zuges einen 1/1-Krieger, der mit angreift. Stirbt ein angreifender Spielstein, ziehst du eine Karte, geht er zu anderer Zeit, verliert jeder Gegner 1 Leben. Adeline und Hero of Bladehold bringen weitere Angreifer, Legion Warboss macht jeden Zug einen Goblin. Within Range kostet die Gegner Leben für jeden Angreifer. Divine Visitation macht aus neuen Spielsteinen 4/4-Engel.",
+    "tips": "Behalte Länder in zwei Farben und eine Kreatur für Zug zwei oder drei. Greif mit Zurgo an, auch wenn der Krieger stirbt: Du ziehst dafür eine Karte, mit Skullclamp noch zwei mehr. Hour of Reckoning zerstört alle Kreaturen außer Spielsteinen, und diese helfen beim Bezahlen. Heb Grand Crescendo auf, falls ein Gegner alle Kreaturen zerstören will."
+  },
+  "Masters of Evil": {
+    "plan": "Lass jeden Zug einen Gegner 3 Leben verlieren, bau eine Armee aus Daleks und stell alle vor üble Entscheidungen.",
+    "cards": "Hat ein Gegner in deinem Zug mindestens 3 Leben verloren, macht Davros einen 3/3-Dalek, und jeder dieser Gegner muss eine Karte abwerfen oder dich eine ziehen lassen. The Dalek Emperor macht ebenfalls Daleks oder kostet jeden Gegner eine Kreatur. Mit The Valeyard entscheiden sie zweimal. Wound Reflection verdoppelt jeden Lebensverlust, Genesis of the Daleks bringt in drei Zügen sechs Daleks.",
+    "tips": "Behalte Länder in zwei Farben und ein Manaartefakt. Davros trifft selbst für 3 und ist nur von zwei oder mehr Kreaturen zu blocken. Dalek Drone nimmt genau 3 Leben und zerstört eine Kreatur. Dalek Squadron greift mehrere Gegner zugleich an. Verteil den Schaden: Es gibt insgesamt nur einen Dalek, aber die Entscheidung trifft jeden, der 3 Leben verloren hat. Propaganda hält Angreifer fern."
+  },
+  "Merciless Rage": {
+    "plan": "Wirf Karten mit Absicht ab: Viele kannst du dann für wenig Mana wirken, und du ziehst neue nach.",
+    "cards": "Anje tauscht eine Karte gegen eine neue. Hat die Karte Wahnsinn (Madness), darfst du sie beim Abwerfen billig wirken, und Anje ist sofort wieder bereit. Big Game Hunter und Dark Withering zerstören dann für ein Mana eine Kreatur, Fiery Temper macht 3 Schaden. Bone Miser gibt für jede abgeworfene Karte einen Zombie, Mana oder eine Karte. Mit Chainer wirkst du jeden Zug eine Kreatur aus deinem Friedhof.",
+    "tips": "Behalte Länder und Karten mit Wahnsinn. Anje hat Eile: Fang sofort an und lass Mana übrig, um diese Karten zu bezahlen. Das geht auch in den Zügen der anderen, so zerstörst du einen Angreifer. Wirf große Kreaturen wie Archfiend of Spite ab und hol sie mit Beacon of Unrest oder Doomed Necromancer zurück. Anje's Ravager wirft beim Angriff deine Hand ab, spiel deine Karten also vorher."
+  },
+  "Mind Flayarrrs": {
+    "plan": "Leg die Bibliotheken deiner Gegner in ihre Friedhöfe und nimm dir ihre besten Kreaturen.",
+    "cards": "Deine Schrecken (Horror) sind nur von zwei oder mehr Kreaturen zu blocken, und ihr Schaden legt ebenso viele Karten aus der Bibliothek in den Friedhof. Am Ende deines Zuges holt Captain N'ghathrod ein Artefakt oder eine Kreatur, die in diesem Zug dorthin kam, zu dir. Nemesis of Reason legt pro Angriff zehn Karten ab, Fractured Sanity vierzehn bei jedem Gegner. Consuming Aberration wächst mit diesen Friedhöfen.",
+    "tips": "Behalte Länder beider Farben und einen frühen Schrecken wie Dauthi Horror, den fast niemand blocken kann. Auch der Captain ist einer. Er sieht nur Karten aus dem laufenden Zug, füll die Friedhöfe also möglichst in jedem eigenen Zug: Nephalia Drownyard und Zellix schaffen das ohne Angriff. Mit Mindcrank zählt auch jeder Lebensverlust. Endless Evil kopiert jeden Zug einen guten Schrecken."
+  },
+  "Mind Seize": {
+    "plan": "Wirk mit Jeleva große Zauber umsonst, oder lass alle so lange Karten ziehen, bis es den Gegnern wehtut.",
+    "cards": "Kommt Jeleva ins Spiel, schickt jeder Spieler so viele Karten ins Exil, wie du Mana für sie bezahlt hast. Bei jedem Angriff darfst du einen der Spontanzauber oder Hexereien darunter umsonst wirken: von dir vielleicht Cruel Ultimatum oder Army of the Damned, auch die der Gegner zählen. Nekusar macht 1 Schaden für jede Karte, die ein Gegner zieht, Prosperity trifft dann alle hart. Guttersnipe macht 2 Schaden pro Zauber.",
+    "tips": "Behalte Länder in zwei Farben und ein Manaartefakt. Jeleva ist nur eine 1/3: Gib ihr Swiftfoot Boots, dann greift sie sofort an, und Zauber der Gegner können nicht auf sie zielen. Stirbt sie und kostet danach mehr, nimmt sie auch mehr Karten. Propaganda und Fog Bank schützen dich so lange. Spiteful Visions trifft auch dich, zieh damit selbst nicht zu viel."
+  },
+  "Miracle Worker": {
+    "plan": "Leg eine teure Verzauberung oben auf deine Bibliothek und wirk sie fast umsonst, wenn du sie ziehst.",
+    "cards": "Mit Aminatou darfst du eine Verzauberung für vier Mana weniger wirken, wenn sie die erste Karte ist, die du in einem Zug ziehst. Zu Beginn deines Zuges siehst du deine obersten zwei Karten und legst Unerwünschtes in den Friedhof. One with the Multiverse kostet dann vier Mana, Extravagant Replication zwei. Entreat the Angels und Terminus haben selbst so einen billigen Preis. Sigil of the Empty Throne macht Engel.",
+    "tips": "Behalte Länder aller drei Farben und Karten, die deine Bibliothek ordnen: Brainstorm, Ponder, Brainstone. Brainstorm legt eine Verzauberung aus der Hand nach oben, die du im nächsten Zug ziehst. Das geht auch in den Zügen der anderen: Lass Mana übrig und zieh dort. Sphere of Safety schützt dich, während du aufbaust. Redress Fate holt Verzauberungen aus dem Friedhof zurück."
+  },
+  "Mirror Mastery": {
+    "plan": "Bau viel Mana auf und spiel dann mit Riku jede Kreatur und jeden Zauber doppelt.",
+    "cards": "Riku kopiert: Für zwei Mana mehr bekommst du jede Kreatur, die du spielst, und jeden Spontanzauber und jede Hexerei ein zweites Mal. Zwei Hydra Omnivore oder Magmatic Force entscheiden das Spiel schnell. Fierce Empath findet eine große Kreatur, kopiert sogar zwei. Cultivate und Explosive Vegetation bringen doppelt so viele Länder. Animar macht deine Kreaturen mit jeder gewirkten billiger.",
+    "tips": "Behalte mindestens drei Länder oder Karten, die welche finden. Wirk Riku erst, wenn du auch die zwei Mana übrig hast, er ist nur eine 2/2. Spielst du Spitebellows oder AEthersnipe für die billigen Evoke-Kosten, geht das Original in den Friedhof, aber die Kopie bleibt. Chartooth Cougar und Valley Rannet finden früh für zwei Mana ein Land. Ruination zerstört auch viele deiner eigenen Länder, sieh vorher nach."
   }
 }
