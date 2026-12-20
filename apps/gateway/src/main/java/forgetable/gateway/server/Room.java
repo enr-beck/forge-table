@@ -75,8 +75,8 @@ final class Room {
     /** Forge's game type and games per match; pods (phase 012) play limited matches of up to three games. */
     private GameType gameType = GameType.Constructed;
     /**
-     * The room's mode as Forge's game type: Constructed, Commander (phase 039) or Brawl (phase 040). In Commander and
-     * Brawl every deck needs a commander and passes Forge's check for that format.
+     * The room's mode as Forge's game type: Constructed, Commander (phase 039), Brawl (phase 040), Oathbreaker or Tiny
+     * Leaders (phase 041). In all but Constructed every deck needs a commander and passes Forge's check for that format.
      */
     private final GameType mode;
 
@@ -236,9 +236,10 @@ final class Room {
             // Forge's game type Puzzle skips the mulligan and lets seat 0 begin, like Forge's own puzzle mode.
             type = start == null ? gameType : GameType.Puzzle;
             for (Seat s : seats) {
-                // forVariants puts the deck's commanders into the command zone and sets the starting life of
-                // Forge's Commander (40) and Brawl (25 with two players), as Forge's own lobby does.
-                RegisteredPlayer rp = type == GameType.Commander || type == GameType.Brawl
+                // forVariants puts the deck's commanders (and an Oathbreaker deck's signature spell) into the command
+                // zone and sets Forge's starting life: Commander 40, Brawl 25 with two players, Tiny Leaders 25,
+                // Oathbreaker 20; as Forge's own lobby does.
+                RegisteredPlayer rp = GameModes.isCommanderType(type)
                         ? RegisteredPlayer.forVariants(seats.length, EnumSet.of(type), s.deck, null, false, null, null)
                         : new RegisteredPlayer(s.deck);
                 if (start != null) {

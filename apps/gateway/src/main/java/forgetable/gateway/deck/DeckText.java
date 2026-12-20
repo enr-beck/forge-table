@@ -12,17 +12,22 @@ import java.util.regex.Pattern;
  * Accepted lines: "4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt" (= 1),
  * an optional trailing "(SET) 123" is ignored. Empty lines and lines starting with
  * '#' or '//' are skipped. A line "Sideboard" (or "Sideboard:") switches to the sideboard, a line "Commander"
- * to the commander section (phase 039); "Deck"/"Main"/"Mainboard" switches back to the main deck.
+ * to the commander section (phase 039), a line "Signature Spell" to an Oathbreaker deck's signature spell (phase 041);
+ * "Deck"/"Main"/"Mainboard" switches back to the main deck.
  */
 public final class DeckText {
 
     /** One parsed line. A Java "record" is a small immutable data class with generated getters. */
     public record Entry(int count, String name) {}
 
-    /** commander = the deck's commander (or two partners); empty for a deck that is not a Commander deck. */
-    public record Parsed(List<Entry> main, List<Entry> sideboard, List<Entry> commander) {
+    /**
+     * commander = the deck's commander (or two partners, or an Oathbreaker deck's oathbreaker); signatureSpell = an
+     * Oathbreaker deck's signature spell. Both empty for a deck without a commander. Forge puts both into its Commander
+     * section and tells them apart by card type, so a signature spell under "Commander" works as well.
+     */
+    public record Parsed(List<Entry> main, List<Entry> sideboard, List<Entry> commander, List<Entry> signatureSpell) {
         public boolean isCommanderDeck() {
-            return !commander.isEmpty();
+            return !commander.isEmpty() || !signatureSpell.isEmpty();
         }
     }
 
@@ -35,6 +40,7 @@ public final class DeckText {
         List<Entry> main = new ArrayList<>();
         List<Entry> side = new ArrayList<>();
         List<Entry> commander = new ArrayList<>();
+        List<Entry> signature = new ArrayList<>();
         List<Entry> current = main;
         int lineNo = 0;
         for (String raw : text.split("\\R")) {
@@ -53,6 +59,10 @@ public final class DeckText {
                 current = commander;
                 continue;
             }
+            if (header.equalsIgnoreCase("signature spell")) {
+                current = signature;
+                continue;
+            }
             if (header.equalsIgnoreCase("deck")
                     || header.equalsIgnoreCase("main")
                     || header.equalsIgnoreCase("mainboard")) {
@@ -69,6 +79,6 @@ public final class DeckText {
             }
             current.add(new Entry(count, m.group(2).strip()));
         }
-        return new Parsed(List.copyOf(main), List.copyOf(side), List.copyOf(commander));
+        return new Parsed(List.copyOf(main), List.copyOf(side), List.copyOf(commander), List.copyOf(signature));
     }
 }

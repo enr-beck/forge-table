@@ -3,6 +3,7 @@ import type { AiLevel, ClientMessage, DraftLog, GameMode, Precon } from "@forge-
 import defaultDeck from "../../../../decks/mono-red.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import type { MessageKey } from "../i18n/index.ts";
 import { readStored, writeStored } from "../net/storage.ts";
 import { parsePickLog } from "../game/replay.ts";
 import type { SavedDeck } from "../decks/deckStore.ts";
@@ -17,12 +18,28 @@ const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
 const AI_LEVEL_KEY = "forge-table.aiLevel";
 const MODE_KEY = "forge-table.mode";
-const MODES: readonly GameMode[] = ["constructed", "commander", "brawl"];
+const MODES: readonly GameMode[] = ["constructed", "commander", "brawl", "oathbreaker", "tinyLeaders"];
 /**
- * Forge's Commander and Brawl rules, as the gateway names them in the format lists (DeckFormats.COMMANDER, BRAWL):
- * the format a deck of that mode must be legal in.
+ * Forge's rules for the modes with a commander, as the gateway names them in the format lists (DeckFormats.COMMANDER,
+ * BRAWL, OATHBREAKER, TINY_LEADERS): the format a deck of that mode must be legal in.
  */
-const MODE_FORMAT: Record<Exclude<GameMode, "constructed">, string> = { commander: "Commander", brawl: "Brawl" };
+const MODE_FORMAT: Record<Exclude<GameMode, "constructed">, string> = {
+  commander: "Commander",
+  brawl: "Brawl",
+  oathbreaker: "Oathbreaker",
+  tinyLeaders: "Tiny Leaders",
+};
+
+/**
+ * What the AI plays by default in a mode with a commander: a Commander precon, or in the other modes a deck Forge
+ * builds around a random commander of the format (phase 040, 041).
+ */
+const AI_DEFAULT_TEXT: Record<Exclude<GameMode, "constructed">, MessageKey> = {
+  commander: "start.aiDeckDefaultCommander",
+  brawl: "start.aiDeckDefaultBrawl",
+  oathbreaker: "start.aiDeckDefaultOathbreaker",
+  tinyLeaders: "start.aiDeckDefaultTinyLeaders",
+};
 
 /** The game mode used last time in this browser (phase 039). */
 function storedMode(): GameMode {
@@ -47,7 +64,8 @@ export function storedDeck(): string {
  * Picks one of the player's saved decks (phase 016) or a sample deck from `decks/`: choosing one
  * replaces the deck text, which stays editable. Shows the matching deck while the text is unchanged,
  * otherwise the neutral first entry. Only decks of the game mode (phase 039): decks with a Commander section for
- * Commander and Brawl (phase 040), the others and the sample decks for Constructed.
+ * the modes with a commander (Brawl from phase 040, Oathbreaker and Tiny Leaders from phase 041), the others and the
+ * sample decks for Constructed.
  */
 function DeckSelect({
   deck,
@@ -158,7 +176,7 @@ export function StartScreen({
   };
   const [deck, setDeck] = useState(storedDeck);
   const [mode, setMode] = useState(storedMode);
-  /** Commander or Brawl: decks with a commander, the format Forge checks them against. */
+  /** A mode with a commander: decks with a commander, the format Forge checks them against. */
   const modeFormat = mode === "constructed" ? null : MODE_FORMAT[mode];
   const [aiDeckSource, setAiDeckSource] = useState<AiDeckSource>("default");
   const [aiDeck, setAiDeck] = useState("");
@@ -222,16 +240,18 @@ export function StartScreen({
   };
 
   /**
-   * Forge's decks for this mode (phase 039): those with a commander in Commander, the others in Constructed; in Brawl
-   * (phase 040) those Forge finds legal there (none in Forge 2.0.16).
+   * Forge's decks for this mode (phase 039): those with a commander in Commander, the others in Constructed; in Brawl,
+   * Oathbreaker and Tiny Leaders (phase 040, 041) those Forge finds legal there (none in Forge 2.0.16).
    */
   const modePrecons =
     editor.precons === null
       ? null
       : editor.precons.filter((p) =>
-          mode === "brawl" ? p.formats.includes("Brawl") : p.commander === (mode === "commander"),
+          mode === "constructed" || mode === "commander"
+            ? p.commander === (mode === "commander")
+            : p.formats.includes(MODE_FORMAT[mode]),
         );
-  /** In Commander and Brawl the random deck is one Forge finds legal there; no other format to choose. */
+  /** In the modes with a commander the random deck is one Forge finds legal there; no other format to choose. */
   const randomFormat = modeFormat ?? aiPreconFormat;
   const randomPool =
     modePrecons === null
@@ -279,7 +299,7 @@ export function StartScreen({
                     checked={mode === m}
                     onChange={() => {
                       setMode(m);
-                      // No sample deck has a commander: the gateway picks a Commander or Brawl deck instead.
+                      // No sample deck has a commander: the gateway picks a deck for the mode instead.
                       if (m !== "constructed" && aiDeckSource === "random") setAiDeckSource("default");
                     }}
                   />
@@ -458,13 +478,11 @@ export function StartScreen({
             ) : (
               <p className="muted">
                 {t(
-                  mode === "commander"
-                    ? "start.aiDeckDefaultCommander"
-                    : mode === "brawl"
-                      ? "start.aiDeckDefaultBrawl"
-                      : aiDeckSource === "random"
-                        ? "start.aiDeckRandom"
-                        : "start.aiDeckDefault",
+                  mode !== "constructed"
+                    ? AI_DEFAULT_TEXT[mode]
+                    : aiDeckSource === "random"
+                      ? "start.aiDeckRandom"
+                      : "start.aiDeckDefault",
                 )}
               </p>
             )}

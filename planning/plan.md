@@ -61,6 +61,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 038 | [phase-038-deck-legality-reasons.md](phase-038-deck-legality-reasons.md) | Why a deck is not legal in a format; sample decks with colours and formats; decks checked while typing | in progress |
 | 039 | [phase-039-commander.md](phase-039-commander.md) | Commander for two players: game mode per room, commander precons only there, commander damage and tax | in progress |
 | 040 | [phase-040-brawl.md](phase-040-brawl.md) | Brawl for two players: third room mode, Forge's Brawl check and card pool, AI deck built by Forge | in progress |
+| 041 | [phase-041-oathbreaker-tiny-leaders.md](phase-041-oathbreaker-tiny-leaders.md) | Oathbreaker and Tiny Leaders for two players: two more room modes with Forge's rules, Signature Spell section, AI deck built by Forge | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

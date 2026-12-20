@@ -111,7 +111,7 @@ class RoomRegistryTest {
         assertCode("invalid_deck", () -> r.create("A", "ai", "4 No Such Card", null, null));
         assertCode("bad_message", () -> r.create("A", "robot", null, null, null));
         assertCode("bad_message", () -> r.create("A", "ai", null, "godlike", null));
-        assertCode("bad_message", () -> r.create("A", "human", null, null, "oathbreaker"));
+        assertCode("bad_message", () -> r.create("A", "human", null, null, "planechase"));
         // Phase 039: a constructed deck does not fit a Commander room, a Commander deck not a constructed one.
         assertCode("invalid_deck", () -> r.create("A", "ai", "4 Lightning Bolt\n56 Mountain", null, "commander"));
         assertCode("invalid_deck", () -> r.create("A", "ai", "99 Mountain\nCommander\n1 Krenko, Mob Boss", null, null));
@@ -197,6 +197,54 @@ class RoomRegistryTest {
         assertEquals(
                 "brawl",
                 r.create("Lee", "ai", null, null, "brawl").room().view().mode());
+    }
+
+    @Test
+    void oathbreakerAndTinyLeadersRoomsTakeOnlyDecksThatPassForgesCheck() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership ob = r.create("Alex", "human", null, null, "oathbreaker");
+        Room oathbreaker = ob.room();
+        assertEquals("oathbreaker", oathbreaker.view().mode());
+        ServerMessage.DeckResult noSpell =
+                oathbreaker.setDeck(ob.seat(), "59 Mountain\nCommander\n1 Chandra, Torch of Defiance");
+        assertFalse(noSpell.ok());
+        assertTrue(noSpell.text().contains("signature spell"), noSpell.text());
+        ServerMessage.DeckResult chandra = oathbreaker.setDeck(
+                ob.seat(), "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\nSignature Spell\n1 Lightning Bolt");
+        assertTrue(chandra.ok(), chandra.toString());
+        assertEquals(60, chandra.cardCount());
+
+        RoomRegistry.Membership tl = r.create("Sam", "human", null, null, "tinyLeaders");
+        Room tiny = tl.room();
+        assertEquals("tinyLeaders", tiny.view().mode());
+        assertFalse(tiny.setDeck(tl.seat(), "99 Mountain\nCommander\n1 Krenko, Tin Street Kingpin")
+                .ok());
+        ServerMessage.DeckResult krenko =
+                tiny.setDeck(tl.seat(), "49 Mountain\nCommander\n1 Krenko, Tin Street Kingpin");
+        assertTrue(krenko.ok(), krenko.toString());
+        assertEquals(50, krenko.cardCount());
+        // A deck with a commander is still refused in Constructed.
+        RoomRegistry.Membership kim = r.create("Kim", "human", null, null, "constructed");
+        assertFalse(kim.room()
+                .setDeck(kim.seat(), "49 Mountain\nCommander\n1 Krenko, Tin Street Kingpin")
+                .ok());
+
+        // No AI deck: Forge builds one around a random oathbreaker or tiny leader, and it passes Forge's check (create
+        // refuses an AI deck that does not). Several times, since the commander is random.
+        for (int i = 0; i < 5; i++) {
+            assertEquals(
+                    "oathbreaker",
+                    r.create("Lee", "ai", null, null, "oathbreaker")
+                            .room()
+                            .view()
+                            .mode());
+            assertEquals(
+                    "tinyLeaders",
+                    r.create("Lee", "ai", null, null, "tinyLeaders")
+                            .room()
+                            .view()
+                            .mode());
+        }
     }
 
     @Test

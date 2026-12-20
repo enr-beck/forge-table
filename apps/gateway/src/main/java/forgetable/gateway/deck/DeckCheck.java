@@ -17,8 +17,9 @@ import java.util.List;
  * Legality of a deck text list for the deck editor (phase 016). Every verdict is Forge's:
  * card names from Forge's card database, deck size, copies and sideboard size from
  * DeckFormat.Constructed, sets and banned/restricted cards from the format (GameFormat).
- * A deck with a Commander section (phase 039) is checked only against Commander and Brawl (phase 040), and
- * a deck without one only against the constructed formats: Commander decks are played only as such.
+ * A deck with a Commander section (phase 039) is checked only against the formats with a commander (Commander, Brawl
+ * from phase 040, Oathbreaker and Tiny Leaders from phase 041), and a deck without one only against the constructed
+ * formats: decks with a commander are played only as such.
  * Requires ForgeBootstrap.init().
  */
 public final class DeckCheck {
@@ -85,8 +86,8 @@ public final class DeckCheck {
      * formats = legal formats in Forge's order; unknownCards = names Forge does not know; problems = what fails in
      * every format (unreadable list, deck size, copies, sideboard size: DeckFormat.Constructed); formatProblems =
      * GameFormat's text for each format whose own rules fail (sets, banned and restricted cards), checked with the
-     * cards Forge knows. A format is legal only when none of the three name a problem for it. A Commander deck
-     * (phase 039) has only Commander and Brawl (phase 040): legal, or Forge's problem in formatProblems.
+     * cards Forge knows. A format is legal only when none of the three name a problem for it. A deck with a commander
+     * (phase 039) has only the formats in DeckFormats.WITH_COMMANDER: legal, or Forge's problem in formatProblems.
      */
     public static Legality legality(String text) {
         DeckText.Parsed parsed;
@@ -98,10 +99,10 @@ public final class DeckCheck {
         List<String> unknown = new ArrayList<>();
         Deck deck = knownCards(parsed, unknown);
         if (parsed.isCommanderDeck()) {
-            // Only Commander and Brawl apply (see the class comment); deck size is part of Forge's check for each.
+            // Only the formats with a commander apply (see the class comment); deck size is part of Forge's check.
             List<String> legal = new ArrayList<>();
             List<ServerMessage.FormatProblem> formatProblems = new ArrayList<>();
-            for (String name : List.of(DeckFormats.COMMANDER, DeckFormats.BRAWL)) {
+            for (String name : DeckFormats.WITH_COMMANDER) {
                 String problem = commanderProblem(parsed, deck, DeckFormats.commanderType(name));
                 if (problem != null) {
                     formatProblems.add(new ServerMessage.FormatProblem(name, problem));
@@ -123,7 +124,7 @@ public final class DeckCheck {
         for (String name : DeckFormats.names()) {
             GameFormat gameFormat = DeckFormats.find(name);
             if (gameFormat == null) {
-                continue; // Commander and Brawl: only for decks with a commander
+                continue; // the formats with a commander: only for decks with one
             }
             String problem = gameFormat.getDeckConformanceProblem(deck);
             if (problem != null) {
@@ -158,11 +159,12 @@ public final class DeckCheck {
     }
 
     /** Forge's answer for a constructed format when the deck has a commander (phase 039). */
-    static final String COMMANDER_ONLY = "A deck with a commander is played only in Commander or Brawl.";
+    static final String COMMANDER_ONLY =
+            "A deck with a commander is played only in Commander, Brawl, Oathbreaker or Tiny Leaders.";
 
     /**
-     * Forge's check for Commander or Brawl (see GameModes.commanderFormatProblem: deck size, singleton, colour
-     * identity, banned cards and commanders, for Brawl also the card pool), or null when the deck passes.
+     * Forge's check for a format with a commander (see GameModes.commanderFormatProblem: deck size, singleton, colour
+     * identity, banned cards, commanders and signature spell, card pool), or null when the deck passes.
      */
     private static String commanderProblem(DeckText.Parsed parsed, Deck deck, GameType type) {
         if (!parsed.isCommanderDeck()) {
@@ -180,7 +182,9 @@ public final class DeckCheck {
             addKnown(deck.getOrCreate(DeckSection.Sideboard), parsed.sideboard(), unknown);
         }
         if (parsed.isCommanderDeck()) {
+            // Forge keeps an Oathbreaker deck's signature spell in the Commander section too (Deck.getSignatureSpell).
             addKnown(deck.getOrCreate(DeckSection.Commander), parsed.commander(), unknown);
+            addKnown(deck.getOrCreate(DeckSection.Commander), parsed.signatureSpell(), unknown);
         }
         return deck;
     }

@@ -121,7 +121,7 @@ public sealed interface ServerMessage {
     record Joined(String roomCode, int seat, String token) implements ServerMessage {}
 
     /** phase is "lobby", "playing" or "finished". */
-    /** mode: the room's game mode, "constructed", "commander" (phase 039) or "brawl" (phase 040). */
+    /** mode: the room's game mode, as in ClientMessage.CreateRoom. */
     record Room(String code, String phase, List<SeatState> seats, String mode) implements ServerMessage {}
 
     /** Answer to setDeck; text = reason when not ok. */

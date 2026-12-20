@@ -8,8 +8,8 @@ import java.util.List;
 
 /**
  * The formats a deck can be checked against in the deck editor (phase 016): Forge's sanctioned
- * constructed formats (Standard, Pioneer, Modern, …), in Forge's order, then Commander (phase 039) and Brawl
- * (phase 040).
+ * constructed formats (Standard, Pioneer, Modern, …), in Forge's order, then the formats with a commander: Commander
+ * (phase 039), Brawl (phase 040), Oathbreaker and Tiny Leaders (phase 041).
  * Requires ForgeBootstrap.init().
  */
 public final class DeckFormats {
@@ -26,6 +26,15 @@ public final class DeckFormats {
      */
     public static final String BRAWL = "Brawl";
 
+    /** Forge's Oathbreaker rules (DeckFormat.Oathbreaker plus Forge's "Oathbreaker" card pool, see GameModes). */
+    public static final String OATHBREAKER = "Oathbreaker";
+
+    /** Forge's Tiny Leaders rules (DeckFormat.TinyLeaders: 50 cards, mana value 3 or less, its banned list). */
+    public static final String TINY_LEADERS = "Tiny Leaders";
+
+    /** The formats with a commander, in the order of GameModes.COMMANDER_TYPES. */
+    public static final List<String> WITH_COMMANDER = List.of(COMMANDER, BRAWL, OATHBREAKER, TINY_LEADERS);
+
     private DeckFormats() {}
 
     public static List<String> names() {
@@ -33,20 +42,23 @@ public final class DeckFormats {
         for (GameFormat f : FModel.getFormats().getSanctionedList()) {
             names.add(f.getName());
         }
-        names.add(COMMANDER);
-        names.add(BRAWL);
+        names.addAll(WITH_COMMANDER);
         return names;
     }
 
-    /** Forge's game type for {@link #COMMANDER} and {@link #BRAWL}, or null for every other name. */
+    /** Forge's game type for a name in {@link #WITH_COMMANDER}, or null for every other name. */
     public static GameType commanderType(String name) {
-        if (COMMANDER.equals(name)) {
-            return GameType.Commander;
-        }
-        return BRAWL.equals(name) ? GameType.Brawl : null;
+        int i = name == null ? -1 : WITH_COMMANDER.indexOf(name);
+        return i < 0 ? null : GameModes.COMMANDER_TYPES.get(i);
     }
 
-    /** The constructed format with this name from {@link #names()}, or null (also for Commander and Brawl). */
+    /** The format name of a game type from GameModes.COMMANDER_TYPES ("Tiny Leaders"), else the type's name. */
+    public static String nameOf(GameType type) {
+        int i = GameModes.COMMANDER_TYPES.indexOf(type);
+        return i < 0 ? type.name() : WITH_COMMANDER.get(i);
+    }
+
+    /** The constructed format with this name from {@link #names()}, or null (also for the formats with a commander). */
     public static GameFormat find(String name) {
         for (GameFormat f : FModel.getFormats().getSanctionedList()) {
             if (f.getName().equals(name)) {

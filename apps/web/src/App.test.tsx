@@ -218,6 +218,29 @@ describe("App", () => {
     expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "brawl" });
   });
 
+  it("Oathbreaker (phase 041): the room asks for Oathbreaker, the gateway builds the AI deck", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.click(screen.getByRole("radio", { name: "Oathbreaker" }));
+    expect(screen.getByText(/20 Leben/)).toBeDefined();
+    expect(screen.queryByRole("group", { name: "Beispieldecks" })).toBeNull();
+    expect(
+      screen.getByText("Ein Deck, das Forge um einen zufälligen Oathbreaker samt Signature Spell baut."),
+    ).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "oathbreaker" });
+  });
+
+  it("Tiny Leaders (phase 041): the room asks for Tiny Leaders, the gateway builds the AI deck", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.click(screen.getByRole("radio", { name: "Tiny Leaders" }));
+    expect(screen.getByText(/Manabetrag 3 oder weniger/)).toBeDefined();
+    expect(screen.getByText("Ein Deck, das Forge um einen zufälligen Tiny-Leaders-Commander baut.")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "tinyLeaders" });
+  });
+
   it("vs AI with a chosen deck: sends the text from the AI deck field", () => {
     const { current } = setup();
     current().open();
