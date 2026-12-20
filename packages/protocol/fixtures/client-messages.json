@@ -390,5 +390,12 @@
   {
     "type": "getPreconDeck",
     "id": "quest:Grave Power"
+  },
+  {
+    "type": "lookupCards",
+    "names": [
+      "Grizzly Bears",
+      "Lightnig Bolt"
+    ]
   }
 ]

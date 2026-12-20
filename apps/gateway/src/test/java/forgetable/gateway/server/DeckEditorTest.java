@@ -3,9 +3,11 @@ package forgetable.gateway.server;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import forgetable.gateway.Config;
+import forgetable.gateway.deck.CardLookup;
 import forgetable.gateway.deck.CardSearch;
 import forgetable.gateway.deck.DeckCheck;
 import forgetable.gateway.deck.DeckFormats;
@@ -231,6 +233,19 @@ class DeckEditorTest {
     }
 
     @Test
+    void lookupGivesForgesCardPerNameOnceInTheOrderAsked() {
+        List<ServerMessage.FoundCard> found = CardLookup.lookup(
+                List.of("Lightning Bolt", "Lightnig Bolt", "Lightning Bolt", " ", "Grizzly Bears"), null);
+        assertEquals(
+                List.of("Lightning Bolt", "Lightnig Bolt", "Grizzly Bears"),
+                found.stream().map(ServerMessage.FoundCard::name).toList());
+        assertEquals("{R}", found.get(0).card().manaCost());
+        assertNull(found.get(1).card());
+        assertEquals("2", found.get(2).card().power());
+        assertEquals(List.of(), CardLookup.lookup(null, null));
+    }
+
+    @Test
     void sessionAnswersWithoutARoom() {
         GatewaySettings settings = new GatewaySettings(
                 List.of(),
@@ -279,6 +294,12 @@ class DeckEditorTest {
         assertTrue(legality.get(0).formatProblems().stream()
                 .noneMatch(p -> p.format().equals("Modern")));
         assertEquals("", legality.get(1).colors());
+
+        session.onMessage(new ClientMessage.LookupCards(List.of("Mountain", "Lightnig Bolt")));
+        List<ServerMessage.FoundCard> found =
+                browser.last(ServerMessage.CardLookup.class).cards();
+        assertEquals("Mountain", found.get(0).card().name());
+        assertNull(found.get(1).card());
 
         session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format"));
         assertEquals("unknown_format", browser.lastErrorCode());

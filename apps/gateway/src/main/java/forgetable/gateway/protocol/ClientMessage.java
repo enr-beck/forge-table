@@ -35,6 +35,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.CheckDeckFormats.class, name = "checkDeckFormats"),
     @JsonSubTypes.Type(value = ClientMessage.GetPrecons.class, name = "getPrecons"),
     @JsonSubTypes.Type(value = ClientMessage.GetPreconDeck.class, name = "getPreconDeck"),
+    @JsonSubTypes.Type(value = ClientMessage.LookupCards.class, name = "lookupCards"),
 })
 public sealed interface ClientMessage {
 
@@ -124,4 +125,9 @@ public sealed interface ClientMessage {
 
     /** id = a Precon id from Precons. Answered with PreconDeck. */
     record GetPreconDeck(String id) implements ClientMessage {}
+
+    // ------------------------------------------------------------------ cards of a deck (phase 041)
+
+    /** names = card names, e.g. a deck list's. Answered with CardLookup. */
+    record LookupCards(List<String> names) implements ClientMessage {}
 }

@@ -18,6 +18,7 @@ export function PreconBrowser({
   title,
   action,
   onPick,
+  onShowCards,
   onClose,
 }: {
   /** null = the list is still on its way. */
@@ -27,6 +28,8 @@ export function PreconBrowser({
   /** Label of the button on the picked deck, e.g. "Play this deck". */
   action: string;
   onPick: (precon: Precon) => void;
+  /** Shows the deck's cards (phase 041); without it the picked row has no such button. */
+  onShowCards?: (precon: Precon) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -91,6 +94,7 @@ export function PreconBrowser({
                     action={action}
                     onSelect={() => setPicked(picked === p.id ? null : p.id)}
                     onPick={() => onPick(p)}
+                    {...(onShowCards && { onShowCards: () => onShowCards(p) })}
                   />
                 ))}
               </ul>
@@ -113,12 +117,14 @@ function PreconRow({
   action,
   onSelect,
   onPick,
+  onShowCards,
 }: {
   precon: Precon;
   picked: boolean;
   action: string;
   onSelect: () => void;
   onPick: () => void;
+  onShowCards?: () => void;
 }) {
   const t = useT();
   const set = precon.setName ?? precon.set;
@@ -148,6 +154,11 @@ function PreconRow({
           <button type="button" className="button button--primary button--small" onClick={onPick}>
             {action}
           </button>
+          {onShowCards && (
+            <button type="button" className="button button--small" onClick={onShowCards}>
+              {t("deckCards.show")}
+            </button>
+          )}
         </div>
       )}
     </li>

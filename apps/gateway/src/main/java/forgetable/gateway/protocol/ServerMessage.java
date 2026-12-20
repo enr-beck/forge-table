@@ -38,6 +38,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.DeckLegality.class, name = "deckLegality"),
     @JsonSubTypes.Type(value = ServerMessage.Precons.class, name = "precons"),
     @JsonSubTypes.Type(value = ServerMessage.PreconDeck.class, name = "preconDeck"),
+    @JsonSubTypes.Type(value = ServerMessage.CardLookup.class, name = "cardLookup"),
 })
 public sealed interface ServerMessage {
 
@@ -239,4 +240,12 @@ public sealed interface ServerMessage {
 
     /** Answer to GetPreconDeck: deck = plain text list as in SetDeck, null when the id is unknown. */
     record PreconDeck(String id, String deck) implements ServerMessage {}
+
+    // ------------------------------------------------------------------ cards of a deck (phase 041)
+
+    /** One looked-up name: name as asked, card = the printing Forge loads for it, null when Forge does not know it. */
+    record FoundCard(String name, DraftCard card) {}
+
+    /** Answer to LookupCards: one entry per distinct name, in the order asked. */
+    record CardLookup(List<FoundCard> cards) implements ServerMessage {}
 }
