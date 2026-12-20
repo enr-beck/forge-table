@@ -238,6 +238,8 @@ export function GameTable({
         canTip={canTip}
         phase={game.phase}
         hasPriority={me?.hasPriority ?? false}
+        attackers={game.combat?.attackers.length ?? 0}
+        blockers={new Set(game.combat?.attackers.flatMap((a) => a.blockerIds)).size}
         handView={mulligan ? <MulliganHand cards={me.hand} marks={marks} onSelectCard={selectCard} /> : null}
         onAction={act}
       />

@@ -291,7 +291,25 @@
     "autoEndMain": false,
     "question": false,
     "mulligan": null,
+    "attack": false,
+    "block": false,
     "tip": true
+  },
+  {
+    "type": "buttons",
+    "okLabel": "OK",
+    "cancelLabel": "Alpha Strike",
+    "okEnabled": true,
+    "cancelEnabled": true,
+    "focusOk": true,
+    "autoPay": false,
+    "autoPass": false,
+    "autoEndMain": false,
+    "question": false,
+    "mulligan": null,
+    "attack": true,
+    "block": false,
+    "tip": false
   },
   {
     "type": "buttons",
@@ -305,6 +323,24 @@
     "autoEndMain": false,
     "question": true,
     "mulligan": "keep",
+    "attack": false,
+    "block": false,
+    "tip": false
+  },
+  {
+    "type": "buttons",
+    "okLabel": "OK",
+    "cancelLabel": "Cancel",
+    "okEnabled": true,
+    "cancelEnabled": false,
+    "focusOk": true,
+    "autoPay": false,
+    "autoPass": false,
+    "autoEndMain": false,
+    "question": false,
+    "mulligan": null,
+    "attack": false,
+    "block": true,
     "tip": false
   },
   {

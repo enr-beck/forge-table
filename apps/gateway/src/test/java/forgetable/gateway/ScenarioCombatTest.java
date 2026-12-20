@@ -1,6 +1,7 @@
 package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,49 @@ class ScenarioCombatTest {
             s.ok(); // declare; the AI has nothing to block with
             JsonNode after = s.passUntil(st -> loyalty(st, jace) == 1 && counter(st, battle, "Defense") == 1);
             assertEquals(20, after.path("players").get(1).path("life").asInt(), "nobody attacked the player");
+        }
+    }
+
+    /** Passing the turn while Forge asks for attackers ends the declaration without an attack. */
+    @Test
+    void passUntilEndOfTurnEndsTheAttackDeclaration() throws Exception {
+        try (Scenario s = Scenario.start("attack-planeswalker")) {
+            int turn = s.state().path("turn").asInt();
+            s.ok(); // main phase -> beginning of combat
+            s.awaitPrompt("Beginning of Combat");
+            s.settle();
+            s.ok();
+            s.await("buttons", m -> m.path("attack").asBoolean());
+            s.settle();
+            s.act("{\"kind\":\"passUntilEndOfTurn\"}");
+            JsonNode after = s.awaitState(st -> st.path("turn").asInt() > turn);
+            assertEquals(20, after.path("players").get(1).path("life").asInt(), "nobody attacked");
+        }
+    }
+
+    /** Passing the turn while Forge asks for blockers ends the declaration without a block. */
+    @Test
+    void passUntilEndOfTurnEndsTheBlockDeclaration() throws Exception {
+        try (Scenario s = Scenario.start("block")) {
+            // through the rest of the own turn and into the AI's attack
+            JsonNode next = null;
+            for (int i = 0; i < 40; i++) {
+                next = s.await(m -> ("buttons".equals(m.path("type").asText())
+                                && m.path("block").asBoolean())
+                        || ("prompt".equals(m.path("type").asText())
+                                && m.path("priority").asBoolean()));
+                if (next.path("block").asBoolean()) {
+                    break;
+                }
+                s.await("buttons", m -> m.path("okEnabled").asBoolean());
+                s.ok();
+            }
+            assertTrue(next != null && next.path("block").asBoolean(), "the AI did not attack");
+            s.settle();
+            int aiTurn = s.state().path("turn").asInt();
+            s.act("{\"kind\":\"passUntilEndOfTurn\"}");
+            JsonNode after = s.awaitState(st -> st.path("turn").asInt() > aiTurn);
+            assertEquals(17, after.path("players").get(0).path("life").asInt(), "the Hill Giant was not blocked");
         }
     }
 

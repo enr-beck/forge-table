@@ -765,6 +765,10 @@
 .battle-row__gap {
   flex: 2 0 0;
 }
+/* Lands, creatures and other permanents stay apart in a full single row */
+.battle-row--single .battle-row__gap {
+  min-width: 1.5rem;
+}
 /* Room for what covers the rows: the stack while it is shown, the prompt box over your outermost row */
 .table--stack-shown.table--stack-left .battle-row::before {
   min-width: var(--box-room);
