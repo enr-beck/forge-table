@@ -21,7 +21,7 @@ Out of scope: a different tap angle (see open items).
 - **Explore questions:** in the gateway and in the browser the questions came one after another, each after its reveal (scenario `explore-emblem`, browser scene). What could not be told apart: the question in the middle of the table named the card only in its text, the card itself was only in the reveal dialog before. `prompt.shownCard` now carries a card Forge shows with a prompt when it is not in the state (same visibility as `shownCards`), and the question box shows it.
 - **Trigger order:** the gateway marks Forge's `orderSimultaneousSa` question (`order` with the remember checkbox and only abilities as items) as `simultaneousAbilities`. With the setting off, the client answers it with Forge's order as given, like the other automatic answers (auto mana usage). Gateway unchanged otherwise.
 - **Tapped attacker:** not reproduced. In the gateway scenarios (own and AI attackers) and in the browser the attacker is `tapped` right after attackers are declared and shows turned by 15° with a *Tapped* badge. Left as is; asked the owner for the card and situation.
-- **Protocol:** version 38 (37 is taken by the open PR 37, phase 045): `emblem` per card, `simultaneousAbilities` in `order`, `shownCard` in `prompt`.
+- **Protocol:** version 38 (37 is phase 045, merged first): `emblem` per card, `simultaneousAbilities` in `order`, `shownCard` in `prompt`.
 
 ## Work packages
 - [x] Gateway: emblem text and flag, trigger-order flag, shown card with a prompt + `ScenarioEmblemTest`, assertions in `ScenarioStackTest` and `LibraryChoiceTest`

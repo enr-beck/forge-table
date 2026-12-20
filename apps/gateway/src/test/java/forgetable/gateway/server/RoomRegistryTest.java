@@ -3,6 +3,7 @@ package forgetable.gateway.server;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -138,6 +139,21 @@ class RoomRegistryTest {
 
         room.setDeck(m.seat(), DECK);
         assertFalse(room.view().seats().get(0).ready(), "a new deck resets ready");
+    }
+
+    @Test
+    void cardBackIsShownToTheRoomAndOnlyItsShapeIsChecked() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "ai", null, null, null);
+        Room room = m.room();
+        assertNull(room.view().seats().get(0).cardBack());
+        room.setCardBack(m.seat(), "star-chart");
+        assertEquals("star-chart", room.view().seats().get(0).cardBack());
+        assertNull(room.view().seats().get(1).cardBack(), "the AI chooses none");
+        assertCode("bad_card_back", () -> room.setCardBack(m.seat(), "Star Chart"));
+        assertCode("bad_card_back", () -> room.setCardBack(m.seat(), null));
+        assertCode("bad_card_back", () -> room.setCardBack(m.seat(), "x".repeat(33)));
+        assertEquals("star-chart", room.view().seats().get(0).cardBack());
     }
 
     @Test

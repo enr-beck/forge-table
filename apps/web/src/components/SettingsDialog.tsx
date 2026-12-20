@@ -7,6 +7,8 @@ import type { StackSide } from "../game/stackSide.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { BackgroundPicker } from "./BackgroundPicker.tsx";
+import { CardBackPicker } from "./CardBackPicker.tsx";
+import type { CardBackDesign } from "../game/cardBacks.ts";
 
 /** A switch with its explanation below. */
 function Switch({
@@ -63,6 +65,8 @@ export function SettingsDialog({
   onLiftPlayable,
   locale,
   onLocale,
+  cardBack,
+  onCardBack,
   onClose,
 }: {
   auto: AutoSettings;
@@ -88,6 +92,9 @@ export function SettingsDialog({
   onLiftPlayable: (on: boolean) => void;
   locale: Locale;
   onLocale: (locale: Locale) => void;
+  /** Our card back (phase 045), shown to everybody at the table. */
+  cardBack: CardBackDesign;
+  onCardBack: (design: CardBackDesign) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -154,6 +161,10 @@ export function SettingsDialog({
           <div className="settings__item">
             <BackgroundPicker value={backgrounds} colors={previewColors} onChange={onBackgrounds} />
             <p className="settings__hint">{t("settings.backgroundsHint")}</p>
+          </div>
+          <div className="settings__item">
+            <CardBackPicker value={cardBack} onChange={onCardBack} />
+            <p className="settings__hint">{t("settings.cardBackHint")}</p>
           </div>
           <div className="settings__item">
             <label className="setting">

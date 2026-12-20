@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, createEvent, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
 import { blockState, fixture, fixtureState, serverMessages } from "../test/fixtures.ts";
@@ -259,7 +259,7 @@ describe("GameTable drag & drop", () => {
     expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
   });
 
-  it("a copy of the dragged card follows the pointer until the drag ends", () => {
+  it("the dragged card leaves its place and follows the pointer where it was grabbed until the drag ends", async () => {
     const { view, bolt, battlefield } = setupDrag(playable);
     const ghost = () => view.container.querySelector<HTMLElement>(".drag-ghost");
     const dt = dataTransfer();
@@ -273,11 +273,18 @@ describe("GameTable drag & drop", () => {
     };
     moveTo(100, 50);
     expect(ghost()?.textContent).toContain("Lightning Bolt");
-    expect([ghost()?.style.left, ghost()?.style.top]).toEqual(["116px", "66px"]);
+    // jsdom draws the card without a size: grabbed in the middle.
+    expect([ghost()?.style.left, ghost()?.style.top, ghost()?.style.transform]).toEqual([
+      "100px",
+      "50px",
+      "translate(-50%, -50%)",
+    ]);
     moveTo(200, 80);
-    expect([ghost()?.style.left, ghost()?.style.top]).toEqual(["216px", "96px"]);
+    expect([ghost()?.style.left, ghost()?.style.top]).toEqual(["200px", "80px"]);
+    await waitFor(() => expect(bolt.classList.contains("card--lifted")).toBe(true));
     fireEvent.dragEnd(bolt);
     expect(ghost()).toBeNull();
+    expect(bolt.classList.contains("card--lifted")).toBe(false);
   });
 
   it("a drag that ends elsewhere sends nothing", () => {

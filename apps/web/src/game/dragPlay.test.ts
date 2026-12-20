@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockActions, blockerCandidates, resolvePendingTarget, type PendingTarget } from "./dragPlay.ts";
+import { blockActions, blockerCandidates, grabPoint, resolvePendingTarget, type PendingTarget } from "./dragPlay.ts";
 import type { SelectionState } from "./reducer.ts";
 import { blockState } from "../test/fixtures.ts";
 
@@ -74,5 +74,14 @@ describe("declaring blockers by drag & drop", () => {
     ]);
     const blocked = { ...blockState, combat: { attackers: [{ attackerId: 203, defender: null, blockerIds: [120] }] } };
     expect(blockActions(blocked, 120, 203)).toEqual([]);
+  });
+});
+
+describe("grabPoint", () => {
+  it("gives the grabbed spot as a share of the card, kept inside it", () => {
+    const rect = { left: 100, top: 200, width: 80, height: 120 };
+    expect(grabPoint(rect, 120, 230)).toEqual({ x: 0.25, y: 0.25 });
+    expect(grabPoint(rect, 90, 400)).toEqual({ x: 0, y: 1 });
+    expect(grabPoint({ left: 0, top: 0, width: 0, height: 0 }, 5, 5)).toEqual({ x: 0.5, y: 0.5 });
   });
 });

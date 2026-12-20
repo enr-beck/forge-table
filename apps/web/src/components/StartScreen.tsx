@@ -17,6 +17,7 @@ import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 import { DeckCardsDialog } from "./decks/DeckCardsDialog.tsx";
 import { useDeckViewer } from "./decks/useDeckViewer.ts";
+import { preconKey, randomItem, useFavourites } from "../decks/favourites.ts";
 
 const NAME_KEY = "forge-table.playerName";
 const DECK_KEY = "forge-table.deck";
@@ -69,7 +70,7 @@ export function storedDeck(): string {
  * replaces the deck text, which stays editable. Shows the matching deck while the text is unchanged,
  * otherwise the neutral first entry. Only decks of the game mode (phase 039): decks with a Commander section for
  * the modes with a commander (Brawl from phase 040, Oathbreaker and Tiny Leaders from phase 043), the others and the
- * sample decks for Constructed.
+ * sample decks for Constructed. Favourites (phase 045) come first, in a group of their own.
  */
 function DeckSelect({
   deck,
@@ -83,6 +84,7 @@ function DeckSelect({
   onPick: (text: string) => void;
 }) {
   const t = useT();
+  const favourites = useFavourites();
   const withCommander = mode !== "constructed";
   const mine = saved.filter((d) => isCommanderDeck(d.text) === withCommander);
   const samples = withCommander ? [] : sampleDecks;
@@ -91,6 +93,15 @@ function DeckSelect({
     ...samples.map((d) => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
   ];
   const current = options.find((o) => o.text === deck)?.value ?? "";
+  const group = (prefix: string, favourite: boolean) =>
+    options
+      .filter((o) => o.value.startsWith(prefix) && favourites.has(o.value) === favourite)
+      .map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.name}
+        </option>
+      ));
+  const favouriteOptions = [...group("saved:", true), ...group("sample:", true)];
   return (
     <select
       className="input deck-select"
@@ -102,27 +113,12 @@ function DeckSelect({
       }}
     >
       <option value="">{t("start.sampleDeckChoose")}</option>
-      {mine.length > 0 && (
-        <optgroup label={t("start.myDecks")}>
-          {options
-            .filter((o) => o.value.startsWith("saved:"))
-            .map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.name}
-              </option>
-            ))}
-        </optgroup>
+      {favouriteOptions.length > 0 && <optgroup label={t("start.favourites")}>{favouriteOptions}</optgroup>}
+      {mine.some((d) => !favourites.has(`saved:${d.id}`)) && (
+        <optgroup label={t("start.myDecks")}>{group("saved:", false)}</optgroup>
       )}
-      {samples.length > 0 && (
-        <optgroup label={t("start.sampleDecks")}>
-          {options
-            .filter((o) => o.value.startsWith("sample:"))
-            .map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.name}
-              </option>
-            ))}
-        </optgroup>
+      {samples.some((d) => !favourites.has(`sample:${d.id}`)) && (
+        <optgroup label={t("start.sampleDecks")}>{group("sample:", false)}</optgroup>
       )}
     </select>
   );
@@ -130,9 +126,10 @@ function DeckSelect({
 
 /**
  * Where the AI's deck comes from: the gateway's default, a random sample deck, the player's text, one of Forge's
- * precons picked by the player, or a random precon legal in a chosen format (phase 033).
+ * precons picked by the player, a random precon legal in a chosen format (phase 033), or one of the player's
+ * favourites at random (phase 045).
  */
-type AiDeckSource = "default" | "random" | "own" | "precon" | "randomPrecon";
+type AiDeckSource = "default" | "random" | "own" | "precon" | "randomPrecon" | "favourite";
 
 /** What the start page asks for: the room message plus the deck to send once the seat is ours. */
 export interface StartRequest {
@@ -188,6 +185,7 @@ export function StartScreen({
   const [code, setCode] = useState("");
   const { needList, fetchText } = usePrecons(editor, connected, onSend);
   const viewer = useDeckViewer(fetchText);
+  const favourites = useFavourites();
   /** Which deck the precon dialog is choosing; null = closed. */
   const [browsing, setBrowsing] = useState<"player" | "ai" | null>(null);
   const [aiPrecon, setAiPrecon] = useState<Precon | null>(null);
@@ -224,6 +222,22 @@ export function StartScreen({
     if (precon === null) return;
     setDrawing(true);
     fetchText(precon.id, (text) => {
+      setDrawing(false);
+      if (text === null) setPreconMissing(true);
+      else playAi(text);
+    });
+  };
+
+  /** Like the random precon: drawn per game from the favourites that fit the mode, and not shown. */
+  const playAiWithRandomFavourite = () => {
+    const pick = randomItem(favouritePool);
+    if (pick === undefined) return;
+    if (pick.text !== null) {
+      playAi(pick.text);
+      return;
+    }
+    setDrawing(true);
+    fetchText(pick.preconId, (text) => {
       setDrawing(false);
       if (text === null) setPreconMissing(true);
       else playAi(text);
@@ -268,7 +282,18 @@ export function StartScreen({
       : randomFormat === ""
         ? modePrecons.length
         : modePrecons.filter((p) => p.formats.includes(randomFormat)).length;
+  /** The favourites that fit the mode: own decks and sample decks as in DeckSelect, Forge's precons as in modePrecons. */
+  const favouritePool: readonly ({ text: string; preconId?: never } | { text: null; preconId: string })[] = [
+    ...savedDecks
+      .filter((d) => favourites.has(`saved:${d.id}`) && isCommanderDeck(d.text) === (modeFormat !== null))
+      .map((d) => ({ text: d.text })),
+    ...(modeFormat !== null ? [] : sampleDecks)
+      .filter((d) => favourites.has(`sample:${d.id}`))
+      .map((d) => ({ text: d.text })),
+    ...(modePrecons ?? []).filter((p) => favourites.has(preconKey(p.id))).map((p) => ({ text: null, preconId: p.id })),
+  ];
   const aiDeckMissing =
+    (aiDeckSource === "favourite" && (favouritePool.length === 0 || drawing)) ||
     (aiDeckSource === "precon" && aiPrecon === null) ||
     (aiDeckSource === "randomPrecon" && (randomPool === null || randomPool === 0 || drawing));
 
@@ -434,7 +459,7 @@ export function StartScreen({
                 onChange={(e) => {
                   const source = e.target.value as AiDeckSource;
                   setAiDeckSource(source);
-                  if (source === "precon" || source === "randomPrecon") needList();
+                  if (source === "precon" || source === "randomPrecon" || source === "favourite") needList();
                 }}
               >
                 <option value="default">{t("start.aiDeckSource.default")}</option>
@@ -442,6 +467,7 @@ export function StartScreen({
                 <option value="own">{t("start.aiDeckSource.own")}</option>
                 <option value="precon">{t("start.aiDeckSource.precon")}</option>
                 <option value="randomPrecon">{t("start.aiDeckSource.randomPrecon")}</option>
+                <option value="favourite">{t("start.aiDeckSource.favourite")}</option>
               </select>
             </label>
             {aiDeckSource === "precon" ? (
@@ -489,6 +515,12 @@ export function StartScreen({
                       : t("start.aiPreconRandom", { count: randomPool })}
                 </p>
               </>
+            ) : aiDeckSource === "favourite" ? (
+              <p className="muted">
+                {favouritePool.length === 0
+                  ? t("start.aiDeckFavouriteNone")
+                  : t("start.aiDeckFavourite", { count: favouritePool.length })}
+              </p>
             ) : aiDeckSource === "own" ? (
               <div className="field start__ai-deck">
                 <label className="field__label" htmlFor={`${id}-ai-deck`}>
@@ -519,7 +551,13 @@ export function StartScreen({
               type="button"
               className="button button--primary button--large"
               disabled={!connected || aiDeckMissing}
-              onClick={() => (aiDeckSource === "randomPrecon" ? playAiWithRandomPrecon() : playAi(chosenAiDeck()))}
+              onClick={() =>
+                aiDeckSource === "randomPrecon"
+                  ? playAiWithRandomPrecon()
+                  : aiDeckSource === "favourite"
+                    ? playAiWithRandomFavourite()
+                    : playAi(chosenAiDeck())
+              }
             >
               {t("start.play")}
             </button>

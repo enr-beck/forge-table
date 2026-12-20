@@ -1249,7 +1249,8 @@
         "name": "Alex",
         "ready": true,
         "connected": true,
-        "deckOk": true
+        "deckOk": true,
+        "cardBack": "star-chart"
       },
       {
         "seat": 1,
@@ -1257,7 +1258,8 @@
         "name": null,
         "ready": false,
         "connected": false,
-        "deckOk": false
+        "deckOk": false,
+        "cardBack": null
       }
     ],
     "mode": "commander"
@@ -1273,7 +1275,8 @@
         "name": "Alex",
         "ready": true,
         "connected": false,
-        "deckOk": true
+        "deckOk": true,
+        "cardBack": null
       },
       {
         "seat": 1,
@@ -1281,7 +1284,8 @@
         "name": "AI",
         "ready": true,
         "connected": true,
-        "deckOk": true
+        "deckOk": true,
+        "cardBack": null
       }
     ],
     "mode": "constructed"

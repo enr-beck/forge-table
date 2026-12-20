@@ -10,7 +10,7 @@ import type { PromptState, SelectionState } from "./reducer.ts";
 export interface DragPlay {
   /** The hand card being dragged, or null. */
   readonly dragged: CardState | null;
-  readonly start: (card: CardState) => void;
+  readonly start: (card: CardState, grab: Grab) => void;
   readonly end: () => void;
   readonly dropOnBattlefield: () => void;
   readonly dropOnTarget: (target: EntityRef) => void;
@@ -18,8 +18,29 @@ export interface DragPlay {
   readonly blockers: ReadonlySet<number>;
   /** The creature being dragged to block, or null. */
   readonly draggedBlocker: CardState | null;
-  readonly startBlock: (card: CardState) => void;
+  readonly startBlock: (card: CardState, grab: Grab) => void;
   readonly dropOnAttacker: (attackerId: number) => void;
+  /** The card that left its place for the drag (phase 045): hidden there, its gap stays; null = none. */
+  readonly liftedId: number | null;
+}
+
+/**
+ * Where the card was grabbed, as a share of its width and height (0–1), so the dragged card hangs under the pointer
+ * at the same spot (phase 045), whatever size it had in the hand or on the battlefield.
+ */
+export interface Grab {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** The grab point of a pointer at (clientX, clientY) on a card drawn at `rect`; the middle if the card has no size. */
+export function grabPoint(
+  rect: { left: number; top: number; width: number; height: number },
+  x: number,
+  y: number,
+): Grab {
+  const share = (offset: number, size: number) => (size > 0 ? Math.min(1, Math.max(0, offset / size)) : 0.5);
+  return { x: share(x - rect.left, rect.width), y: share(y - rect.top, rect.height) };
 }
 
 /** A target dropped on, waiting for Forge to ask for targets. Forgotten after `until` (ms). */

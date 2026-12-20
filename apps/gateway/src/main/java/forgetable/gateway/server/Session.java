@@ -183,6 +183,8 @@ public final class Session {
             if (r.setReady(requireSeat(), m.ready())) {
                 r.startGameInBackground();
             }
+        } else if (message instanceof ClientMessage.SetCardBack m) {
+            requireRoom().setCardBack(requireSeat(), m.cardBack());
         } else if (message instanceof ClientMessage.LeaveRoom) {
             Room r = requireRoom();
             Seat s = requireSeat();

@@ -7,6 +7,8 @@ import { ManaCost } from "../ManaCost.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { PreconGuide } from "./PreconGuide.tsx";
 import { LegalFormats } from "./DeckFacts.tsx";
+import { FavouriteStar } from "./FavouriteStar.tsx";
+import { favouritesFirst, preconKey, useFavourites } from "../../decks/favourites.ts";
 
 /**
  * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
@@ -39,9 +41,15 @@ export function PreconBrowser({
   const [format, setFormat] = useState("");
   const [colors, setColors] = useState(NO_COLOR_FILTER);
   const [picked, setPicked] = useState<string | null>(null);
+  const favourites = useFavourites();
+  const { keys } = favourites;
   const matches = useMemo(
-    () => searchPrecons(precons ?? [], query, format).filter((p) => matchesColors(p.colors, colors)),
-    [precons, query, format, colors],
+    () =>
+      favouritesFirst(
+        searchPrecons(precons ?? [], query, format).filter((p) => matchesColors(p.colors, colors)),
+        (p) => keys.has(preconKey(p.id)),
+      ),
+    [precons, query, format, colors, keys],
   );
   const shown = matches.slice(0, SHOWN_PRECONS);
 
@@ -138,7 +146,9 @@ function PreconRow({
   ].filter((part) => part !== null);
   return (
     <li className={`decks__item precons__item ${picked ? "precons__item--picked" : ""}`}>
-      <button type="button" className="precons__select" aria-expanded={picked} onClick={onSelect}>
+      <div className="precons__row">
+        <FavouriteStar favourite={preconKey(precon.id)} name={precon.name} />
+        <button type="button" className="precons__select" aria-expanded={picked} onClick={onSelect}>
         <span className="precons__name">
           <strong>{precon.name}</strong>
           {precon.colors === "" ? (
@@ -148,7 +158,8 @@ function PreconRow({
           )}
         </span>
         <span className="muted small">{meta.join(" · ")}</span>
-      </button>
+        </button>
+      </div>
       <LegalFormats legal={precon.formats} target={null} />
       {picked && (
         <div className="precons__details">
