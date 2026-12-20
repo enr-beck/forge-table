@@ -34,13 +34,14 @@ Standard Brawl (Forge does not have one).
 - [x] Gateway: `GameModes` maps the mode to Forge's `GameType` (Constructed, Commander, Brawl) and checks decks per mode (`commanderFormatProblem`: `DeckFormat` plus, for Brawl, Forge's "Brawl" `GameFormat`). `DeckFormats.BRAWL`, `DeckCheck` checks commander decks for both formats. `Room` keeps the mode as `GameType`, registers players with `RegisteredPlayer.forVariants`. `RoomRegistry`: Brawl AI default from `DeckgenUtil`. Test console button. Tests: `BrawlGameTest` (Brawl game vs AI over the wire: 25 life, commanders in the command zone, 100 cards), `RoomRegistryTest`, `DeckEditorTest`
 - [x] Protocol 34: `"brawl"` in `GameMode`, fixture, contract test
 - [x] Web: Brawl in the mode choice, deck choice (decks with a Commander section), Forge's decks dialog (only decks legal in Brawl), AI default text, texts in `de.json`/`en.json`. Vitest: `App.test.tsx`
-- [ ] Playwright smoke test still green (CI)
+- [x] Playwright smoke test still green (CI run 50603195482)
 - [x] `CHANGELOG.md`, `docs/playing.md`, README feature line, backlog
 - [x] README screenshots checked: current (only the start page's mode choice changed; it is not in the README)
 
 ## Status log
 - 2026-12-20: Phase created and built. Forge's Brawl checked at runtime: 25 life, no commander damage, 100-card decks, no Brawl precons.
 - 2026-12-20: `check.sh full` green (223 Java tests, 372 web tests); no browser check (the table is the same as in Commander, only the start page got a third mode).
+- 2026-12-20: CI green (run 50603195482), PR 31.
 
 ## Open items
 - The owner may want the 60-card Standard Brawl of paper Magic: Forge 2.0.16 has no such format, so it would need
