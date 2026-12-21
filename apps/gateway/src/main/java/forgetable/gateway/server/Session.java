@@ -7,6 +7,7 @@ import forgetable.gateway.deck.DeckCheck;
 import forgetable.gateway.deck.DeckFormats;
 import forgetable.gateway.deck.PreconDecks;
 import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ServerMessage;
 import java.util.ArrayList;
@@ -42,6 +43,10 @@ public final class Session {
 
     private volatile Room room;
     private volatile Seat seat;
+    /** Watching a room without a seat (phase 051): the room and how the room knows this connection. */
+    private volatile Room watchedRoom;
+
+    private volatile Spectator spectator;
     /** Draft seat (phase 010); independent of the room: a drafter keeps it while playing a match. */
     private volatile DraftPod draftPod;
 
@@ -88,6 +93,7 @@ public final class Session {
 
     /** Connection closed: the seat stays (a game waits for a resume, see Room.detach). */
     public void onClose() {
+        stopWatching();
         Room r = room;
         Seat s = seat;
         if (r != null && s != null) {
@@ -120,10 +126,22 @@ public final class Session {
         transport.close(1000, "Replaced by another connection");
     }
 
-    /** The room was removed; the connection stays open but has no seat anymore. */
+    /** The room was removed; the connection stays open but has no seat anymore (and watches nothing). */
     void leftRoom() {
         room = null;
         seat = null;
+        watchedRoom = null;
+        spectator = null;
+    }
+
+    private void stopWatching() {
+        Room r = watchedRoom;
+        Spectator sp = spectator;
+        watchedRoom = null;
+        spectator = null;
+        if (r != null && sp != null) {
+            r.unwatch(sp);
+        }
     }
 
     /** Another connection resumed this draft seat: this one is told and closed. */
@@ -160,12 +178,34 @@ public final class Session {
         } else if (message instanceof ClientMessage.CreateRoom m) {
             requireNoSeat();
             enter(registry.create(m.playerName(), m.opponent(), m.aiDeck(), m.aiLevel(), m.mode(), m.seats()));
+        } else if (message instanceof ClientMessage.StartPuzzle m) {
+            requireNoSeat();
+            RoomRegistry.Membership puzzle = registry.startPuzzle(m.playerName(), m.puzzleId());
+            enter(puzzle);
+            if (puzzle.room().setReady(puzzle.seat(), true)) {
+                puzzle.room().startGameInBackground();
+            }
+        } else if (message instanceof ClientMessage.GetPuzzles) {
+            send(new ServerMessage.Puzzles(Puzzles.list()));
         } else if (message instanceof ClientMessage.FillWithAi) {
             registry.fillWithAi(requireRoom(), requireSeat());
         } else if (message instanceof ClientMessage.JoinRoom m) {
             requireNoSeat();
             try {
                 enter(registry.join(m.code(), m.playerName()));
+            } catch (RoomException e) {
+                limiter.penalize(WRONG_CODE_PENALTY);
+                throw e;
+            }
+        } else if (message instanceof ClientMessage.WatchRoom m) {
+            requireNoSeat();
+            if (watchedRoom != null) {
+                throw new RoomException("already_watching", "This connection already watches a room.");
+            }
+            try {
+                // The room sends watching and the game first; the spectator must be known here before the next
+                // message from this connection, which arrives on this same thread.
+                watchedRoom = registry.watch(m.code(), m.playerName(), this, sp -> spectator = sp);
             } catch (RoomException e) {
                 limiter.penalize(WRONG_CODE_PENALTY);
                 throw e;
@@ -189,6 +229,8 @@ public final class Session {
             requireRoom().setCardBack(requireSeat(), m.cardBack());
         } else if (message instanceof ClientMessage.SetBackground m) {
             requireRoom().setBackground(requireSeat(), m.style(), m.motif());
+        } else if (message instanceof ClientMessage.LeaveRoom && watchedRoom != null) {
+            stopWatching();
         } else if (message instanceof ClientMessage.LeaveRoom) {
             Room r = requireRoom();
             Seat s = requireSeat();
@@ -345,6 +387,9 @@ public final class Session {
     }
 
     private void requireNoSeat() {
+        if (watchedRoom != null) {
+            throw new RoomException("already_watching", "This connection watches a room. Send leaveRoom first.");
+        }
         if (seat != null) {
             throw new RoomException("already_in_room", "This connection already has a seat. Send leaveRoom first.");
         }

@@ -36,3 +36,5 @@ export const TOKEN_KEY = "forge-table.sessionToken";
 
 /** Session token of the draft seat this tab sits on (phase 010); kept while a drafted match is played. */
 export const DRAFT_TOKEN_KEY = "forge-table.draftToken";
+/** The room this tab watches (phase 051), as JSON {code, name}: watched again after a reload or reconnect. */
+export const WATCH_KEY = "forge-table.watching";

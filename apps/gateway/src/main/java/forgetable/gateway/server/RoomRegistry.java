@@ -7,7 +7,9 @@ import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
 import forgetable.gateway.deck.PreconDecks;
 import forgetable.gateway.draft.DraftSetList;
+import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.images.ImageRegistry;
+import forgetable.gateway.protocol.PuzzleInfo;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -154,6 +156,23 @@ public final class RoomRegistry {
             room.seatAi(i + 1, aiDecks.get(i), AiNames.forDeck(aiDecks.get(i), random));
         }
         return takeSeat(room, playerName);
+    }
+
+    /**
+     * A puzzle room (phase 053): the player against Forge's AI, both with empty decks because Forge's puzzle sets
+     * every zone. The room starts at once; the caller enters it like a created room.
+     */
+    Membership startPuzzle(String playerName, String puzzleId) {
+        PuzzleInfo puzzle = puzzleId == null ? null : Puzzles.find(puzzleId);
+        if (puzzle == null) {
+            throw new RoomException("bad_puzzle", "Forge has no puzzle " + puzzleId + ".");
+        }
+        Room room = newRoom(Seat.AI, 2, AiLevels.FORGE_DEFAULT, GameType.Constructed);
+        room.configurePuzzle(puzzle);
+        room.seatAi(new Deck(), "Puzzle (AI)", AiLevels.FORGE_DEFAULT);
+        Membership m = takeSeat(room, playerName);
+        room.presetDeck(m.seat(), new Deck());
+        return m;
     }
 
     /**
@@ -342,6 +361,16 @@ public final class RoomRegistry {
             throw new RoomException("room_not_found", "No free seat in a room with this code.");
         }
         return takeSeat(room, playerName);
+    }
+
+    /** Watch the room with this code (phase 051); any phase. Same answer as join for an unknown code. */
+    Room watch(String code, String playerName, Session session, java.util.function.Consumer<Spectator> entered) {
+        Room room = rooms.get(normalizeCode(code));
+        if (room == null) {
+            throw new RoomException("room_not_found", "No room with this code.");
+        }
+        entered.accept(room.watch(playerName, session));
+        return room;
     }
 
     /** Finds the seat a token was issued for, or throws invalid_token. */

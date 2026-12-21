@@ -5,6 +5,7 @@ import forge.deck.Deck;
 import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.game.event.GameEvent;
+import forge.game.event.GameEventDayTimeChanged;
 import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
@@ -22,6 +23,7 @@ import forge.interfaces.IGameController;
 import forge.player.PlayerControllerHuman;
 import forgetable.gateway.forge.AiTips;
 import forgetable.gateway.forge.CardColors;
+import forgetable.gateway.forge.ChoiceFormat;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.JsonGuiRemote;
 import forgetable.gateway.images.ImageRegistry;
@@ -145,9 +147,18 @@ final class Seat {
                 super.handleGameEvents(events);
                 remote.sendCoinFlips(events);
                 remote.gameEvents(events); // sounds (phase 049)
+                // Day/night (phase 054): a desktop GUI learns it from this event (FControlGameEventHandler ->
+                // updateDayTime); here the gateway passes it on the same way. Nothing else in the view changes
+                // with it, so the state goes out at once.
+                for (GameEvent event : events) {
+                    if (event instanceof GameEventDayTimeChanged dayTime) {
+                        updateDayTime(dayTime.daytime() ? "Day" : "Night");
+                        remote.sendState();
+                    }
+                }
             }
         };
-        remote.attach(gui, CardColors.ofDeck(deck));
+        remote.attach(gui, CardColors.ofDeck(deck), ChoiceFormat.narrowestFor(deck));
         remote.useGate(inputGate);
         actions = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "seat-actions-" + room.code + "-" + index);
@@ -164,6 +175,11 @@ final class Seat {
         if (forwarder != null) {
             forwarder.flush();
         }
+    }
+
+    /** This seat's Forge GUI (null before the match starts). */
+    ProtocolGuiGame gui() {
+        return gui;
     }
 
     boolean hasGame() {
@@ -183,6 +199,15 @@ final class Seat {
             room.onGameOver();
         }
         send(message);
+        if (index == 0) {
+            try {
+                room.watchedSeatSent(message); // spectators watch through seat 0 (phase 051)
+            } catch (RuntimeException e) {
+                // A fault in the spectators' view must never stop the player's game.
+                System.err.println("spectator update failed:");
+                e.printStackTrace();
+            }
+        }
     }
 
     /** Sends to the current browser connection, if any. */

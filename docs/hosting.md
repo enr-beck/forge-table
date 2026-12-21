@@ -47,6 +47,12 @@ End of a game:
 |---|---|---|
 | `FT_GAME_THREAD_WAIT_SECONDS` | `10` | A concede waits until Forge waits for a player, and "next game" until Forge has finished the last game; after this many seconds it goes ahead anyway. Normally well under a second. |
 
+Spectators (phase 051):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_MAX_SPECTATORS` | `4` | Most people watching one room at the same time. |
+
 Booster draft (phase 010):
 
 | Setting | Default | Meaning |

@@ -87,7 +87,9 @@ function startVsAi(socket: FakeSocket) {
   socket.receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
   socket.receive({
     type: "room",
+    spectators: [],
     mode: "constructed",
+    puzzle: null,
     code: "P4HN8R",
     phase: "playing",
     seats: [seat(0, "Enrico", { ready: true, deckOk: true }), seat(1, "AI", { kind: "ai", ready: true, deckOk: true })],
@@ -100,7 +102,9 @@ function startMatch(socket: FakeSocket) {
   socket.receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
   socket.receive({
     type: "room",
+    spectators: [],
     mode: "constructed",
+    puzzle: null,
     code: "P4HN8R",
     phase: "playing",
     seats: [
@@ -335,10 +339,12 @@ describe("App", () => {
     current().receive({ type: "joined", roomCode: "K7QX2M", seat: 0, token: TOKEN });
     current().receive({
       type: "room",
+      spectators: [],
       code: "K7QX2M",
       phase: "lobby",
       seats: [seat(0, "Alex"), seat(1, null)],
       mode: "constructed",
+      puzzle: null,
     });
 
     expect(screen.getByLabelText("Einladungscode").textContent).toBe("K7QX2M");
@@ -353,7 +359,9 @@ describe("App", () => {
     current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
     current().receive({
       type: "room",
+      spectators: [],
       mode: "constructed",
+      puzzle: null,
       code: "K7QX2M",
       phase: "lobby",
       seats: [seat(0, "Alex", { deckOk: true }), seat(1, "Sam")],
@@ -421,7 +429,9 @@ describe("App", () => {
     startVsAi(current());
     current().receive({
       type: "room",
+      spectators: [],
       mode: "constructed",
+      puzzle: null,
       code: "P4HN8R",
       phase: "playing",
       seats: [
@@ -440,7 +450,9 @@ describe("App", () => {
     expect(current().last("setCardBack")).toEqual({ type: "setCardBack", cardBack: "stars" });
     current().receive({
       type: "room",
+      spectators: [],
       mode: "constructed",
+      puzzle: null,
       code: "P4HN8R",
       phase: "playing",
       seats: [
@@ -546,6 +558,48 @@ describe("App", () => {
     expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
     expect(screen.getByText("Draft-Lobby")).toBeDefined();
     expect(sessionStorage.getItem(DRAFT_TOKEN_KEY)).toBe("draft-tok");
+  });
+
+  it("puzzle: choose one of Forge's puzzles, play it, count a win as solved and try again (phase 053)", () => {
+    const { current } = setup();
+    current().open();
+    fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Enrico" } });
+    fireEvent.click(screen.getByRole("button", { name: "Puzzle wählen …" }));
+    expect(current().last("getPuzzles")).toEqual({ type: "getPuzzles" });
+    expect(screen.getByText("Forges Puzzles werden geladen …")).toBeDefined();
+    current().receive(fixture("puzzles"));
+    expect(screen.getByText("2 Puzzles · 0 in diesem Browser gelöst")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Dead Man's Hand #01/ }));
+    expect(screen.getByText(/play Broodstar before the end of your turn/)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Puzzle starten" }));
+    expect(current().last("startPuzzle")).toEqual({ type: "startPuzzle", playerName: "Enrico", puzzleId: "INQ01" });
+    expect(current().last("setDeck")).toBeUndefined();
+
+    const puzzle = fixture("puzzles").puzzles[0]!;
+    current().receive({ type: "joined", roomCode: "Q2W3E4", seat: 0, token: TOKEN });
+    current().receive({
+      type: "room",
+      mode: "constructed",
+      puzzle,
+      spectators: [],
+      code: "Q2W3E4",
+      phase: "playing",
+      seats: [
+        seat(0, "Enrico", { ready: true, deckOk: true }),
+        seat(1, "Puzzle (AI)", { kind: "ai", ready: true, deckOk: true }),
+      ],
+    });
+    const state = fixture("state");
+    current().receive(state);
+    expect(screen.getByText("Puzzle: Die genannte bleibende Karte ins Spiel bringen (Zug 1)")).toBeDefined();
+
+    const me = state.state.players.find((p) => p.id === state.state.youId)!;
+    current().receive({ type: "gameOver", winner: me.name, match: null });
+    expect(JSON.parse(localStorage.getItem("forge-table.solvedPuzzles") ?? "[]")).toEqual(["INQ01"]);
+    fireEvent.click(screen.getByRole("button", { name: "Noch einmal" }));
+    expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
+    expect(current().last("startPuzzle")).toEqual({ type: "startPuzzle", playerName: me.name, puzzleId: "INQ01" });
+    expect(current().sent.at(-1)?.type).toBe("startPuzzle");
   });
 
   it("a stored draft token is resumed after loading the page; leaving forgets it", () => {

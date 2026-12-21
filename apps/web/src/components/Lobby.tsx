@@ -81,6 +81,7 @@ export function Lobby({
           <SeatRow key={s.seat} seat={s} isMe={s.seat === seat} />
         ))}
       </ul>
+      <Spectators names={room.spectators} />
 
       <div className="field">
         <label className="field__label" htmlFor={`${id}-deck`}>
@@ -132,7 +133,7 @@ export function Lobby({
   );
 }
 
-function SeatRow({ seat, isMe }: { seat: SeatState; isMe: boolean }) {
+export function SeatRow({ seat, isMe }: { seat: SeatState; isMe: boolean }) {
   const t = useT();
   if (seat.name === null) {
     return <li className="lobby__seat lobby__seat--free">{t("lobby.free")}</li>;
@@ -153,4 +154,11 @@ function SeatRow({ seat, isMe }: { seat: SeatState; isMe: boolean }) {
       <span className="muted">{status}</span>
     </li>
   );
+}
+
+/** Who is watching the room (phase 051), so the players know; nothing when nobody is. */
+export function Spectators({ names }: { names: readonly string[] }) {
+  const t = useT();
+  if (names.length === 0) return null;
+  return <p className="muted lobby__spectators">{t("watch.spectators", { names: names.join(", ") })}</p>;
 }

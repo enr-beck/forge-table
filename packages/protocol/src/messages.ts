@@ -76,6 +76,25 @@ export interface CardState {
   readonly keywords: readonly KeywordState[];
   /** An emblem in the command zone (phase 046); false when hidden. The client shows emblems on the battlefield. */
   readonly emblem: boolean;
+  /**
+   * The card's other face as this player may see it (phase 054): the back of a double-faced card (transforming,
+   * meld or modal; its front while transformed), or the real card behind your own face-down card. Null otherwise,
+   * also for split, adventure and flip cards, whose halves are on the one printed card.
+   */
+  readonly otherFace: CardFace | null;
+}
+
+/** One face of a card (phase 054), filled like the matching fields of CardState. */
+export interface CardFace {
+  readonly name: string | null;
+  readonly manaCost: string | null;
+  readonly typeLine: string | null;
+  readonly text: string | null;
+  readonly power: number | null;
+  readonly toughness: number | null;
+  readonly loyalty: string | null;
+  readonly imageKey: string | null;
+  readonly keywords: readonly KeywordState[];
 }
 
 /** A keyword ability as Forge names and explains it (phase 025). Forge's English texts, not translated. */
@@ -111,6 +130,8 @@ export interface PlayerState {
   readonly commanders: readonly CommanderState[];
   /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
   readonly commanderDamage: readonly CommanderDamage[];
+  /** The player's counters other than poison (phase 054), Forge's name ("Energy", "Experience", "Rad") → how many; only above 0. */
+  readonly counters: Readonly<Record<string, number>>;
   /**
    * The player has lost and is out of the game (phase 050, Forge's PlayerView.getHasLost). With more than two players
    * the game goes on for the others; the player stays in the list, Forge has removed their cards from the game.
@@ -178,6 +199,12 @@ export interface GameState {
   /** Your own auto-yields in this game, in the order you chose them. */
   readonly autoYields: readonly AutoYieldState[];
   readonly gameOver: boolean;
+  /** Forge's day/night (phase 054); null until a card makes it day or night. */
+  readonly dayTime: "day" | "night" | null;
+  /** Spells cast this turn so far, Forge's storm count (phase 054). */
+  readonly stormCount: number;
+  /** The active player is taking an extra turn (phase 054). */
+  readonly extraTurn: boolean;
 }
 
 // ---------------------------------------------------------------- requests (server asks, client replies)
@@ -199,6 +226,16 @@ export interface ConfirmRequest {
   readonly defaultYes: boolean;
 }
 
+/**
+ * For a list of card names ("choose a land card name"): the narrowest format the player's own deck is legal in
+ * (Standard, Pioneer, Modern, Legacy or Vintage) and the indices of the options Forge counts as part of it. A filter
+ * for the eye; every option stays allowed.
+ */
+export interface CardNameFormat {
+  readonly name: string;
+  readonly inFormat: readonly number[];
+}
+
 /** Pick between `min` and `max` options. Reply: `{ kind: "indices" }`. */
 export interface ChooseRequest {
   readonly kind: "choose";
@@ -218,6 +255,8 @@ export interface ChooseRequest {
    * (e.g. a card revealed from a library for explore). Usually empty.
    */
   readonly shownCards: readonly CardState[];
+  /** For a list of card names: which of them belong to the format of the player's deck; null for other choices. */
+  readonly format: CardNameFormat | null;
 }
 
 /** Free text or number. Reply: `{ kind: "text" }` (null = cancel). */
@@ -506,6 +545,11 @@ export type ServerMessage =
   | { readonly type: "pong" }
   /** Sent once after createRoom/joinRoom. Keep `token` to resume the seat after a lost connection. */
   | { readonly type: "joined"; readonly roomCode: string; readonly seat: number; readonly token: string }
+  /**
+   * Sent once after watchRoom (phase 051), with the name the players see. From then on room, and while a game runs
+   * state (youId null), gameLog, coinFlip and gameOver, with only the cards every player may see.
+   */
+  | { readonly type: "watching"; readonly roomCode: string; readonly name: string }
   /** Room overview; sent to everyone in the room whenever a seat or the phase changes. */
   | {
       readonly type: "room";
@@ -514,6 +558,10 @@ export type ServerMessage =
       readonly seats: readonly SeatState[];
       /** Chosen by the room's creator (phase 039); every deck must fit it. */
       readonly mode: GameMode;
+      /** The Forge puzzle this room plays (phase 053), null for normal games. */
+      readonly puzzle: PuzzleInfo | null;
+      /** Names of the people watching (phase 051). */
+      readonly spectators: readonly string[];
     }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
   | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null }
@@ -609,7 +657,24 @@ export type ServerMessage =
   | { readonly type: "preconDeck"; readonly id: string; readonly deck: string | null }
   // ---- cards of a deck (phase 041)
   /** Answer to lookupCards: one entry per distinct name, in the order asked. */
-  | { readonly type: "cardLookup"; readonly cards: readonly FoundCard[] };
+  | { readonly type: "cardLookup"; readonly cards: readonly FoundCard[] }
+  // ---- puzzles (phase 053)
+  /** Answer to getPuzzles: Forge's puzzles, sorted by name. */
+  | { readonly type: "puzzles"; readonly puzzles: readonly PuzzleInfo[] };
+
+/**
+ * One of Forge's puzzles (phase 053), from its file: id = file name; difficulty and description may be null; goal =
+ * Forge's goal text ("Win", "Survive", ...); turns = the turn by which the goal must be reached. Forge enforces the
+ * goal with a "Puzzle Goal" card in your command zone.
+ */
+export interface PuzzleInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly difficulty: string | null;
+  readonly goal: string;
+  readonly turns: number;
+  readonly description: string | null;
+}
 
 /**
  * One looked-up card name (phase 041): name as asked, card = the printing Forge loads for that name in a deck,
@@ -890,6 +955,7 @@ export type TipKind = "land" | "spell" | "ability" | "pass" | "none";
 export const SERVER_MESSAGE_TYPES = [
   "welcome",
   "joined",
+  "watching",
   "room",
   "deckResult",
   "draftSets",
@@ -907,6 +973,7 @@ export const SERVER_MESSAGE_TYPES = [
   "precons",
   "preconDeck",
   "cardLookup",
+  "puzzles",
   "state",
   "prompt",
   "buttons",
@@ -1023,6 +1090,8 @@ export type ClientMessage =
   | { readonly type: "fillWithAi" }
   /** Takes a free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
+  /** Watch a room without a seat (phase 051): only what every player may see. Leave with leaveRoom. */
+  | { readonly type: "watchRoom"; readonly code: string; readonly playerName: string }
   /** Re-attaches this connection to the seat the token was issued for. */
   | { readonly type: "resume"; readonly token: string }
   /** Deck as plain text list; only in the lobby. Answered with deckResult. */
@@ -1126,12 +1195,18 @@ export type ClientMessage =
   /** Asks for the text list of one precon (an id from precons). Answer: preconDeck. */
   | { readonly type: "getPreconDeck"; readonly id: string }
   /** Asks for the cards of these names, e.g. a deck list's, to show them (phase 041). Answer: cardLookup. */
-  | { readonly type: "lookupCards"; readonly names: readonly string[] };
+  | { readonly type: "lookupCards"; readonly names: readonly string[] }
+  // ---- puzzles (phase 053)
+  /** Answered with puzzles. */
+  | { readonly type: "getPuzzles" }
+  /** Opens a room with one of Forge's puzzles (id from puzzles) against Forge's AI; it starts at once. */
+  | { readonly type: "startPuzzle"; readonly playerName: string; readonly puzzleId: string };
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
   "fillWithAi",
   "joinRoom",
+  "watchRoom",
   "resume",
   "setDeck",
   "setReady",
@@ -1161,6 +1236,8 @@ export const CLIENT_MESSAGE_TYPES = [
   "getPrecons",
   "getPreconDeck",
   "lookupCards",
+  "getPuzzles",
+  "startPuzzle",
 ] as const;
 
 // ---------------------------------------------------------------- compile-time checks: lists == unions

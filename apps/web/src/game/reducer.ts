@@ -16,6 +16,7 @@ import type {
   MatchResult,
   PodFormat,
   Precon,
+  PuzzleInfo,
   RequestPayload,
   Standing,
   RoomPhase,
@@ -111,6 +112,10 @@ export interface RoomInfo {
   readonly seats: readonly SeatState[];
   /** Constructed or Commander (phase 039), chosen by the room's creator. */
   readonly mode: GameMode;
+  /** The Forge puzzle this room plays (phase 053), null for normal games. */
+  readonly puzzle: PuzzleInfo | null;
+  /** Names of the people watching (phase 051). */
+  readonly spectators: readonly string[];
 }
 
 export interface DeckCheck {
@@ -198,6 +203,8 @@ export interface ClientState {
   readonly serverProtocolVersion: number | null;
   /** createRoom/joinRoom sent, waiting for `joined` (or an error). */
   readonly entering: boolean;
+  /** Watching a room without a seat (phase 051), after `watching`; null = not watching. */
+  readonly watching: { readonly roomCode: string; readonly name: string } | null;
   /** Our seat in the room after `joined`; null = not in a room. */
   readonly seat: number | null;
   readonly room: RoomInfo | null;
@@ -241,6 +248,8 @@ export interface ClientState {
   readonly sessionLost: SessionLost | null;
   /** Sets a draft can use (answer to getDraftSets); null until asked. */
   readonly draftSets: { readonly sets: readonly DraftSet[]; readonly defaultSet: string } | null;
+  /** Forge's puzzles (answer to getPuzzles, phase 053); null until asked. */
+  readonly puzzles: readonly PuzzleInfo[] | null;
   /** The draft this tab sits in; null = none. */
   readonly draft: DraftState | null;
   /** createDraft/joinDraft sent, waiting for `draftJoined`. */
@@ -316,6 +325,7 @@ export const initialState: ClientState = {
   connection: "connecting",
   serverProtocolVersion: null,
   entering: false,
+  watching: null,
   seat: null,
   room: null,
   deckResult: null,
@@ -334,6 +344,7 @@ export const initialState: ClientState = {
   drawOffer: null,
   sessionLost: null,
   draftSets: null,
+  puzzles: null,
   draft: null,
   draftEntering: false,
   replay: null,
@@ -352,6 +363,7 @@ export const initialState: ClientState = {
 /** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
 const NO_ROOM = {
   entering: false,
+  watching: null,
   seat: null,
   room: null,
   deckResult: null,
@@ -398,6 +410,7 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
         connection: state.connection,
         nextNoticeId: state.nextNoticeId,
         draftSets: state.draftSets,
+        puzzles: state.puzzles,
         deckEditor: state.deckEditor,
       };
     case "draftEntering":
@@ -579,7 +592,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       const lost = SESSION_ERRORS[message.code];
       if (lost !== undefined) {
         // Without a seat (e.g. a stale token after reloading the page) there is nothing to report.
-        const wasInRoom = state.seat !== null;
+        const wasInRoom = state.seat !== null || state.watching !== null;
         // A drafted match ends this way too: the draft itself stays.
         return {
           ...initialState,
@@ -610,7 +623,26 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     case "joined":
       return { ...state, entering: false, seat: message.seat, sessionLost: null };
     case "room":
-      return { ...state, room: { code: message.code, phase: message.phase, seats: message.seats, mode: message.mode } };
+      return {
+        ...state,
+        room: {
+          code: message.code,
+          phase: message.phase,
+          seats: message.seats,
+          mode: message.mode,
+          puzzle: message.puzzle,
+          spectators: message.spectators,
+        },
+      };
+    case "watching":
+      return {
+        ...state,
+        entering: false,
+        watching: { roomCode: message.roomCode, name: message.name },
+        sessionLost: null,
+      };
+    case "puzzles":
+      return { ...state, puzzles: message.puzzles };
     case "deckResult":
       return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
     case "draftSets":

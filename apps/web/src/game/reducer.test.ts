@@ -277,8 +277,25 @@ describe("reducer: rooms", () => {
   it("room and deckResult are stored as sent", () => {
     const room = fixture("room");
     const s = server(server(initialState, room), fixture("deckResult"));
-    expect(s.room).toEqual({ code: room.code, phase: room.phase, seats: room.seats, mode: room.mode });
+    expect(s.room).toEqual({
+      code: room.code,
+      phase: room.phase,
+      seats: room.seats,
+      mode: room.mode,
+      puzzle: null,
+      spectators: room.spectators,
+    });
     expect(s.deckResult).toEqual({ ok: true, cardCount: 60, text: null });
+  });
+
+  it("watching a room (phase 051): no seat, entering ends, and room_closed reports the lost room", () => {
+    const s = server(reducer(initialState, { type: "entering" }), fixture("watching"));
+    expect(s.watching).toEqual({ roomCode: "P4HN8R", name: "Kim" });
+    expect(s.seat).toBeNull();
+    expect(s.entering).toBe(false);
+    const closed = server(s, { type: "error", code: "room_closed", text: "" });
+    expect(closed.watching).toBeNull();
+    expect(closed.sessionLost).toBe("closed");
   });
 
   it("an error while entering (e.g. wrong code) ends entering and shows a notice", () => {
@@ -313,7 +330,9 @@ describe("reducer: rooms", () => {
     const playing = (connected0: boolean) =>
       server(base, {
         type: "room",
+        spectators: [],
         mode: "constructed",
+        puzzle: null,
         code: "K7QX2M",
         phase: "playing",
         seats: [

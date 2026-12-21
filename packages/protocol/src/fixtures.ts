@@ -29,6 +29,7 @@ const bolt: CardState = {
   counters: {},
   keywords: [],
   emblem: false,
+  otherFace: null,
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -111,6 +112,7 @@ const hiddenCard: CardState = {
   counters: {},
   keywords: [],
   emblem: false,
+  otherFace: null,
 };
 
 /** An emblem in the command zone (phase 046). */
@@ -158,6 +160,34 @@ const bears: CardState = {
   ],
 };
 
+/** A transformed double-faced card: the other face is its front (phase 054). */
+const werewolf: CardState = {
+  ...bears,
+  id: 204,
+  name: "Ulvenwald Behemoth",
+  manaCost: null,
+  typeLine: "Creature - Werewolf",
+  text: "Trample, haste",
+  power: 8,
+  toughness: 8,
+  tapped: false,
+  sick: false,
+  damage: 0,
+  counters: {},
+  keywords: [],
+  otherFace: {
+    name: "Ulvenwald Captive",
+    manaCost: "{1}{G}",
+    typeLine: "Creature - Werewolf Horror",
+    text: "Defender",
+    power: 1,
+    toughness: 2,
+    loyalty: null,
+    imageKey: "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
+    keywords: [{ title: "Defender", reminder: "This creature can't attack." }],
+  },
+};
+
 const state: GameState = {
   youId: 1,
   turn: 3,
@@ -181,6 +211,7 @@ const state: GameState = {
       colors: "UR",
       commanders: [],
       commanderDamage: [{ commander: "Lathril, Blade of the Elves", ownerId: 2, damage: 4 }],
+      counters: { Energy: 3, Experience: 1 },
       out: false,
     },
     {
@@ -191,7 +222,7 @@ const state: GameState = {
       handSize: 5,
       librarySize: 50,
       hand: [hiddenCard],
-      battlefield: [bears],
+      battlefield: [bears, werewolf],
       graveyard: [],
       exile: [],
       command: [],
@@ -200,6 +231,7 @@ const state: GameState = {
       colors: "G",
       commanders: [{ name: "Lathril, Blade of the Elves", casts: 1 }],
       commanderDamage: [],
+      counters: {},
       out: false,
     },
   ],
@@ -231,6 +263,9 @@ const state: GameState = {
   },
   autoYields: [],
   gameOver: false,
+  dayTime: "night",
+  stormCount: 2,
+  extraTurn: false,
 };
 
 export const serverMessages: readonly ServerMessage[] = [
@@ -398,6 +433,7 @@ export const serverMessages: readonly ServerMessage[] = [
       ],
       sourceId: null,
       shownCards: [libraryCard],
+      format: null,
     },
   },
   {
@@ -415,6 +451,27 @@ export const serverMessages: readonly ServerMessage[] = [
       ],
       sourceId: 101,
       shownCards: [],
+      format: null,
+    },
+  },
+  {
+    type: "request",
+    requestId: 8,
+    request: {
+      kind: "choose",
+      title: null,
+      text: "Choose a land card name",
+      min: 1,
+      max: 1,
+      options: [
+        { label: "A-Base Camp", ref: null },
+        { label: "Academy Ruins", ref: null },
+        { label: "Base Camp", ref: null },
+        { label: "Forest", ref: null },
+      ],
+      sourceId: null,
+      shownCards: [],
+      format: { name: "Standard", inFormat: [2, 3] },
     },
   },
   {
@@ -569,6 +626,7 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "error", code: "bad_message", text: "Unknown message type." },
   { type: "pong" },
   { type: "joined", roomCode: "K7QX2M", seat: 1, token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
+  { type: "watching", roomCode: "P4HN8R", name: "Kim" },
   {
     type: "room",
     code: "K7QX2M",
@@ -596,6 +654,8 @@ export const serverMessages: readonly ServerMessage[] = [
       },
     ],
     mode: "commander",
+    puzzle: null,
+    spectators: [],
   },
   {
     type: "room",
@@ -615,6 +675,15 @@ export const serverMessages: readonly ServerMessage[] = [
       { seat: 1, kind: "ai", name: "AI", ready: true, connected: true, deckOk: true, cardBack: null, background: null },
     ],
     mode: "constructed",
+    puzzle: {
+      id: "PS_DOM1",
+      name: "Possibility Storm - Dominaria #01",
+      difficulty: "Uncommon",
+      goal: "Win",
+      turns: 1,
+      description: "Win this turn.\nAssume your opponent has no cards in hand.",
+    },
+    spectators: ["Kim"],
   },
   { type: "deckResult", ok: true, cardCount: 60, text: null },
   { type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards in deck 'player': Lightnig Bolt" },
@@ -948,6 +1017,20 @@ export const serverMessages: readonly ServerMessage[] = [
       { name: "Lightnig Bolt", card: null },
     ],
   },
+  {
+    type: "puzzles",
+    puzzles: [
+      {
+        id: "INQ01",
+        name: "Inquest Gamer - Dead Man's Hand #01",
+        difficulty: "Rare",
+        goal: "Play the Specified Permanent",
+        turns: 1,
+        description: "You can't win the game. Instead, play Broodstar before the end of your turn.",
+      },
+      { id: "PP00", name: "Pauper Puzzles #00", difficulty: null, goal: "Win", turns: 2, description: null },
+    ],
+  },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
@@ -1008,6 +1091,7 @@ export const clientMessages: readonly ClientMessage[] = [
   },
   { type: "fillWithAi" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
+  { type: "watchRoom", code: "p4hn8r", playerName: "Kim" },
   { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
   { type: "setDeck", deck: "20 Mountain\n4 Lightning Bolt" },
   { type: "setReady", ready: true },
@@ -1099,4 +1183,6 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "getPrecons" },
   { type: "getPreconDeck", id: "quest:Grave Power" },
   { type: "lookupCards", names: ["Grizzly Bears", "Lightnig Bolt"] },
+  { type: "getPuzzles" },
+  { type: "startPuzzle", playerName: "Alex", puzzleId: "INQ01" },
 ];

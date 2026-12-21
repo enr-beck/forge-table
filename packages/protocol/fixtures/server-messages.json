@@ -42,7 +42,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [],
@@ -72,7 +73,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": true
+              "emblem": true,
+              "otherFace": null
             }
           ],
           "manaPool": {
@@ -93,6 +95,10 @@
               "damage": 4
             }
           ],
+          "counters": {
+            "Energy": 3,
+            "Experience": 1
+          },
           "out": false
         },
         {
@@ -126,7 +132,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [
@@ -164,7 +171,49 @@
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
               ],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
+            },
+            {
+              "id": 204,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Ulvenwald Behemoth",
+              "manaCost": null,
+              "typeLine": "Creature - Werewolf",
+              "text": "Trample, haste",
+              "power": 8,
+              "toughness": 8,
+              "loyalty": null,
+              "setCode": "M10",
+              "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": false,
+              "otherFace": {
+                "name": "Ulvenwald Captive",
+                "manaCost": "{1}{G}",
+                "typeLine": "Creature - Werewolf Horror",
+                "text": "Defender",
+                "power": 1,
+                "toughness": 2,
+                "loyalty": null,
+                "imageKey": "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
+                "keywords": [
+                  {
+                    "title": "Defender",
+                    "reminder": "This creature can't attack."
+                  }
+                ]
+              }
             }
           ],
           "graveyard": [],
@@ -187,6 +236,7 @@
             }
           ],
           "commanderDamage": [],
+          "counters": {},
           "out": false
         }
       ],
@@ -240,7 +290,10 @@
         ]
       },
       "autoYields": [],
-      "gameOver": false
+      "gameOver": false,
+      "dayTime": "night",
+      "stormCount": 2,
+      "extraTurn": false
     }
   },
   {
@@ -278,7 +331,8 @@
       "attachedToId": null,
       "counters": {},
       "keywords": [],
-      "emblem": false
+      "emblem": false,
+      "otherFace": null
     }
   },
   {
@@ -437,7 +491,8 @@
         "attachedToId": null,
         "counters": {},
         "keywords": [],
-        "emblem": false
+        "emblem": false,
+        "otherFace": null
       },
       {
         "id": 131,
@@ -462,7 +517,8 @@
         "attachedToId": null,
         "counters": {},
         "keywords": [],
-        "emblem": false
+        "emblem": false,
+        "otherFace": null
       }
     ],
     "dropTargets": []
@@ -506,7 +562,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [],
@@ -536,7 +593,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": true
+              "emblem": true,
+              "otherFace": null
             }
           ],
           "manaPool": {
@@ -557,6 +615,10 @@
               "damage": 4
             }
           ],
+          "counters": {
+            "Energy": 3,
+            "Experience": 1
+          },
           "out": false
         },
         {
@@ -590,7 +652,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [
@@ -628,7 +691,49 @@
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
               ],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
+            },
+            {
+              "id": 204,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Ulvenwald Behemoth",
+              "manaCost": null,
+              "typeLine": "Creature - Werewolf",
+              "text": "Trample, haste",
+              "power": 8,
+              "toughness": 8,
+              "loyalty": null,
+              "setCode": "M10",
+              "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": false,
+              "otherFace": {
+                "name": "Ulvenwald Captive",
+                "manaCost": "{1}{G}",
+                "typeLine": "Creature - Werewolf Horror",
+                "text": "Defender",
+                "power": 1,
+                "toughness": 2,
+                "loyalty": null,
+                "imageKey": "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
+                "keywords": [
+                  {
+                    "title": "Defender",
+                    "reminder": "This creature can't attack."
+                  }
+                ]
+              }
             }
           ],
           "graveyard": [],
@@ -651,13 +756,17 @@
             }
           ],
           "commanderDamage": [],
+          "counters": {},
           "out": false
         }
       ],
       "stack": [],
       "combat": null,
       "autoYields": [],
-      "gameOver": false
+      "gameOver": false,
+      "dayTime": "night",
+      "stormCount": 2,
+      "extraTurn": false
     }
   },
   {
@@ -699,7 +808,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [],
@@ -729,7 +839,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": true
+              "emblem": true,
+              "otherFace": null
             }
           ],
           "manaPool": {
@@ -750,6 +861,10 @@
               "damage": 4
             }
           ],
+          "counters": {
+            "Energy": 3,
+            "Experience": 1
+          },
           "out": false
         },
         {
@@ -783,7 +898,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [
@@ -821,7 +937,49 @@
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
               ],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
+            },
+            {
+              "id": 204,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Ulvenwald Behemoth",
+              "manaCost": null,
+              "typeLine": "Creature - Werewolf",
+              "text": "Trample, haste",
+              "power": 8,
+              "toughness": 8,
+              "loyalty": null,
+              "setCode": "M10",
+              "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": false,
+              "otherFace": {
+                "name": "Ulvenwald Captive",
+                "manaCost": "{1}{G}",
+                "typeLine": "Creature - Werewolf Horror",
+                "text": "Defender",
+                "power": 1,
+                "toughness": 2,
+                "loyalty": null,
+                "imageKey": "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
+                "keywords": [
+                  {
+                    "title": "Defender",
+                    "reminder": "This creature can't attack."
+                  }
+                ]
+              }
             }
           ],
           "graveyard": [],
@@ -844,6 +1002,7 @@
             }
           ],
           "commanderDamage": [],
+          "counters": {},
           "out": false
         }
       ],
@@ -865,7 +1024,10 @@
           "text": "At the beginning of your upkeep, scry 1."
         }
       ],
-      "gameOver": false
+      "gameOver": false,
+      "dayTime": "night",
+      "stormCount": 2,
+      "extraTurn": false
     }
   },
   {
@@ -951,9 +1113,11 @@
           "attachedToId": null,
           "counters": {},
           "keywords": [],
-          "emblem": false
+          "emblem": false,
+          "otherFace": null
         }
-      ]
+      ],
+      "format": null
     }
   },
   {
@@ -982,7 +1146,46 @@
         }
       ],
       "sourceId": 101,
-      "shownCards": []
+      "shownCards": [],
+      "format": null
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 8,
+    "request": {
+      "kind": "choose",
+      "title": null,
+      "text": "Choose a land card name",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "label": "A-Base Camp",
+          "ref": null
+        },
+        {
+          "label": "Academy Ruins",
+          "ref": null
+        },
+        {
+          "label": "Base Camp",
+          "ref": null
+        },
+        {
+          "label": "Forest",
+          "ref": null
+        }
+      ],
+      "sourceId": null,
+      "shownCards": [],
+      "format": {
+        "name": "Standard",
+        "inFormat": [
+          2,
+          3
+        ]
+      }
     }
   },
   {
@@ -1061,7 +1264,8 @@
           "attachedToId": null,
           "counters": {},
           "keywords": [],
-          "emblem": false
+          "emblem": false,
+          "otherFace": null
         },
         {
           "id": 131,
@@ -1086,7 +1290,8 @@
           "attachedToId": null,
           "counters": {},
           "keywords": [],
-          "emblem": false
+          "emblem": false,
+          "otherFace": null
         }
       ],
       "toTop": true,
@@ -1354,6 +1559,11 @@
     "token": "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM"
   },
   {
+    "type": "watching",
+    "roomCode": "P4HN8R",
+    "name": "Kim"
+  },
+  {
     "type": "room",
     "code": "K7QX2M",
     "phase": "lobby",
@@ -1382,7 +1592,9 @@
         "background": null
       }
     ],
-    "mode": "commander"
+    "mode": "commander",
+    "puzzle": null,
+    "spectators": []
   },
   {
     "type": "room",
@@ -1410,7 +1622,18 @@
         "background": null
       }
     ],
-    "mode": "constructed"
+    "mode": "constructed",
+    "puzzle": {
+      "id": "PS_DOM1",
+      "name": "Possibility Storm - Dominaria #01",
+      "difficulty": "Uncommon",
+      "goal": "Win",
+      "turns": 1,
+      "description": "Win this turn.\nAssume your opponent has no cards in hand."
+    },
+    "spectators": [
+      "Kim"
+    ]
   },
   {
     "type": "deckResult",
@@ -2187,6 +2410,27 @@
       {
         "name": "Lightnig Bolt",
         "card": null
+      }
+    ]
+  },
+  {
+    "type": "puzzles",
+    "puzzles": [
+      {
+        "id": "INQ01",
+        "name": "Inquest Gamer - Dead Man's Hand #01",
+        "difficulty": "Rare",
+        "goal": "Play the Specified Permanent",
+        "turns": 1,
+        "description": "You can't win the game. Instead, play Broodstar before the end of your turn."
+      },
+      {
+        "id": "PP00",
+        "name": "Pauper Puzzles #00",
+        "difficulty": null,
+        "goal": "Win",
+        "turns": 2,
+        "description": null
       }
     ]
   }

@@ -71,6 +71,11 @@
     "playerName": "Sam"
   },
   {
+    "type": "watchRoom",
+    "code": "p4hn8r",
+    "playerName": "Kim"
+  },
+  {
     "type": "resume",
     "token": "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM"
   },
@@ -520,5 +525,13 @@
       "Grizzly Bears",
       "Lightnig Bolt"
     ]
+  },
+  {
+    "type": "getPuzzles"
+  },
+  {
+    "type": "startPuzzle",
+    "playerName": "Alex",
+    "puzzleId": "INQ01"
   }
 ]

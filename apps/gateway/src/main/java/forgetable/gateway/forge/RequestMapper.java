@@ -2,6 +2,7 @@ package forgetable.gateway.forge;
 
 import forge.deck.CardPool;
 import forge.game.GameEntityView;
+import forge.game.GameFormat;
 import forge.game.card.CardView;
 import forge.game.spellability.SpellAbilityView;
 import forge.gamemodes.net.ProtocolMethod;
@@ -9,6 +10,7 @@ import forge.gui.interfaces.IGuiGame;
 import forge.item.PaperCard;
 import forge.util.Localizer;
 import forgetable.gateway.draft.DraftCards;
+import forgetable.gateway.protocol.CardNameFormat;
 import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ChoiceOption;
 import forgetable.gateway.protocol.ReplyValue;
@@ -42,9 +44,16 @@ final class RequestMapper {
     record Prepared(RequestPayload payload, Function<ReplyValue, Object> convert, Object fallback) {}
 
     private final ViewProjector projector;
+    /** The narrowest format of this player's own deck for lists of card names (ChoiceFormat); null = none. */
+    private final GameFormat nameFormat;
 
     RequestMapper(ViewProjector projector) {
+        this(projector, null);
+    }
+
+    RequestMapper(ViewProjector projector, GameFormat nameFormat) {
         this.projector = projector;
+        this.nameFormat = nameFormat;
     }
 
     /**
@@ -78,7 +87,7 @@ final class RequestMapper {
                 }
                 int def = (Integer) a[4];
                 return new Prepared(
-                        new RequestPayload.Choose((String) a[1], text(a[0]), 1, 1, opts, null, List.of()),
+                        new RequestPayload.Choose((String) a[1], text(a[0]), 1, 1, opts, null, List.of(), null),
                         reply -> indices(reply, options.size(), 1, 1).get(0),
                         def);
             }
@@ -100,6 +109,9 @@ final class RequestMapper {
                     // Forge's reveal(): getChoices(message, -1, -1, items) = nothing to choose, only show.
                     min = 0;
                     max = 0;
+                }
+                if (ChoiceFormat.areCardNames(choices)) {
+                    return cardNames(text(a[0]), min, max, choices, display);
                 }
                 return choose(null, text(a[0]), min, max, choices, display, picked -> picked);
             }
@@ -301,6 +313,24 @@ final class RequestMapper {
         return choose(title, text, min, max, choices, display, result, null);
     }
 
+    /**
+     * A list of card names (Forge's chooseSingleCardFace): each name once, plus which names belong to the narrowest
+     * format of this player's own deck, for the client's "only cards from Standard".
+     */
+    private Prepared cardNames(String text, int min, int max, List<Object> all, Function<Object, String> display) {
+        List<Object> choices = ChoiceFormat.withoutRepeats(all);
+        Prepared plain = choose(null, text, min, max, choices, display, picked -> picked);
+        if (nameFormat == null || !(plain.payload() instanceof RequestPayload.Choose c)) {
+            return plain;
+        }
+        CardNameFormat format = new CardNameFormat(nameFormat.getName(), ChoiceFormat.inFormat(nameFormat, choices));
+        return new Prepared(
+                new RequestPayload.Choose(
+                        c.title(), c.text(), c.min(), c.max(), c.options(), c.sourceId(), c.shownCards(), format),
+                plain.convert(),
+                plain.fallback());
+    }
+
     private Prepared choose(
             String title,
             String text,
@@ -315,7 +345,8 @@ final class RequestMapper {
             options.add(projector.option(o, display == null ? null : display.apply(o)));
         }
         return new Prepared(
-                new RequestPayload.Choose(title, text, min, max, options, sourceId, projector.shownCards(choices)),
+                new RequestPayload.Choose(
+                        title, text, min, max, options, sourceId, projector.shownCards(choices), null),
                 reply -> {
                     List<Object> picked = new ArrayList<>();
                     for (int i : indices(reply, choices.size(), min, max)) {

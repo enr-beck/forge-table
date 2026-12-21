@@ -25,6 +25,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
     @JsonSubTypes.Type(value = ServerMessage.Pong.class, name = "pong"),
     @JsonSubTypes.Type(value = ServerMessage.Joined.class, name = "joined"),
+    @JsonSubTypes.Type(value = ServerMessage.Watching.class, name = "watching"),
     @JsonSubTypes.Type(value = ServerMessage.Room.class, name = "room"),
     @JsonSubTypes.Type(value = ServerMessage.DeckResult.class, name = "deckResult"),
     @JsonSubTypes.Type(value = ServerMessage.DraftSets.class, name = "draftSets"),
@@ -42,6 +43,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.Precons.class, name = "precons"),
     @JsonSubTypes.Type(value = ServerMessage.PreconDeck.class, name = "preconDeck"),
     @JsonSubTypes.Type(value = ServerMessage.CardLookup.class, name = "cardLookup"),
+    @JsonSubTypes.Type(value = ServerMessage.Puzzles.class, name = "puzzles"),
 })
 public sealed interface ServerMessage {
 
@@ -157,9 +159,20 @@ public sealed interface ServerMessage {
     /** Sent once after createRoom/joinRoom. The token lets the client resume its seat later. */
     record Joined(String roomCode, int seat, String token) implements ServerMessage {}
 
+    /**
+     * Sent once after watchRoom (phase 051). From then on: room, and while a game runs state, gameLog, coinFlip and
+     * gameOver, with only the cards every player may see.
+     */
+    record Watching(String roomCode, String name) implements ServerMessage {}
+
     /** phase is "lobby", "playing" or "finished". */
-    /** mode: the room's game mode, as in ClientMessage.CreateRoom. */
-    record Room(String code, String phase, List<SeatState> seats, String mode) implements ServerMessage {}
+    /**
+     * mode: the room's game mode, as in ClientMessage.CreateRoom. puzzle: the Forge puzzle the room plays (phase
+     * 053), null for normal games. spectators: names of the people watching (phase 051).
+     */
+    record Room(
+            String code, String phase, List<SeatState> seats, String mode, PuzzleInfo puzzle, List<String> spectators)
+            implements ServerMessage {}
 
     /** Answer to setDeck; text = reason when not ok. */
     record DeckResult(boolean ok, int cardCount, String text) implements ServerMessage {}
@@ -288,4 +301,9 @@ public sealed interface ServerMessage {
 
     /** Answer to LookupCards: one entry per distinct name, in the order asked. */
     record CardLookup(List<FoundCard> cards) implements ServerMessage {}
+
+    // ------------------------------------------------------------------ puzzles (phase 053)
+
+    /** Answer to GetPuzzles: Forge's puzzles, sorted by name. */
+    record Puzzles(List<PuzzleInfo> puzzles) implements ServerMessage {}
 }

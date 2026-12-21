@@ -80,6 +80,7 @@ describe("choose with a long list (search)", () => {
     options: labels.map((label) => ({ label, ref: null })),
     sourceId: null,
     shownCards: [],
+    format: null,
   });
   const optionButtons = () => within(screen.getByRole("list")).getAllByRole("button");
 
@@ -96,6 +97,20 @@ describe("choose with a long list (search)", () => {
     expect(optionButtons().map((b) => b.textContent)).toEqual(["Hamlet Glade", "Petrified Hamlet"]);
     fireEvent.click(screen.getByRole("button", { name: "Petrified Hamlet" }));
     expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId: 9, value: { kind: "indices", indices: [21] } });
+  });
+
+  it("a list of card names shows only the cards of your deck's format until the box is unticked", () => {
+    const labels = [...names(20), "A-Base Camp", "Base Camp"];
+    const request = { ...longRequest(labels), format: { name: "Standard", inFormat: [3, 21] } };
+    const onSend = open(9, request);
+    const box = screen.getByRole("checkbox", { name: /Only cards from Standard/ });
+    expect(optionButtons().map((b) => b.textContent)).toEqual(["Land 003", "Base Camp"]);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "camp" } });
+    expect(optionButtons().map((b) => b.textContent)).toEqual(["Base Camp"]);
+    fireEvent.click(box);
+    expect(optionButtons().map((b) => b.textContent)).toEqual(["A-Base Camp", "Base Camp"]);
+    fireEvent.click(screen.getByRole("button", { name: "A-Base Camp" }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId: 9, value: { kind: "indices", indices: [20] } });
   });
 
   it("draws only the first 100 matches and says how many there are", () => {
@@ -304,6 +319,7 @@ describe("reveal (choose with max 0)", () => {
       options: [{ label: "Forest", ref: { kind: "card", id: 999 } }],
       sourceId: null,
       shownCards: [],
+      format: null,
     });
     expect(screen.getByText("Forest")).toBeDefined();
     expect(screen.queryByRole("button", { name: /Forest/ })).toBeNull();
@@ -324,6 +340,7 @@ describe("reveal (choose with max 0)", () => {
       options: [{ label: "Escape Tunnel", ref: { kind: "card", id: 998 } }],
       sourceId: null,
       shownCards: [shown],
+      format: null,
     });
     expect(document.querySelector('.option [data-card-id="998"]')).not.toBeNull();
   });
@@ -351,6 +368,7 @@ describe("ability choice at the card (choose with sourceId)", () => {
     ],
     sourceId: 101,
     shownCards: [],
+    format: null,
   });
 
   function openAtCard(request: RequestPayload, withCard = true) {
