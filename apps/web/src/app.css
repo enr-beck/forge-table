@@ -2930,6 +2930,16 @@ button.mana-symbol {
 .deck-guide p {
   margin: 0.2rem 0;
 }
+/* A card name in a deck guide or note: the card shows on hover. */
+.card-mention {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
+  cursor: help;
+}
+.card-mention:hover,
+.card-mention:focus-visible {
+  color: var(--color-accent);
+}
 .deck-why {
   font-size: 0.8rem;
   color: var(--color-text-muted);
