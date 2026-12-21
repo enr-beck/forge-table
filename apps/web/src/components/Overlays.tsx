@@ -16,6 +16,7 @@ export function GameOverDialog({
   roomFinished = false,
   nextGameSent = false,
   onNextGame,
+  onRetry,
 }: {
   winner: string | null;
   youName: string | null;
@@ -27,6 +28,8 @@ export function GameOverDialog({
   roomFinished?: boolean;
   nextGameSent?: boolean;
   onNextGame?: () => void;
+  /** A puzzle (phase 053): start the same puzzle again. */
+  onRetry?: () => void;
 }) {
   const t = useT();
   const text =
@@ -82,9 +85,16 @@ export function GameOverDialog({
               </button>
             </>
           ) : (
-            <button type="button" className="button button--primary" autoFocus onClick={onNewGame}>
-              {backToDraft ? t("gameOver.backToDraft") : t("gameOver.newGame")}
-            </button>
+            <>
+              {onRetry && (
+                <button type="button" className="button" onClick={onRetry}>
+                  {t("puzzle.retry")}
+                </button>
+              )}
+              <button type="button" className="button button--primary" autoFocus onClick={onNewGame}>
+                {backToDraft ? t("gameOver.backToDraft") : t("gameOver.newGame")}
+              </button>
+            </>
           )}
         </div>
       </div>

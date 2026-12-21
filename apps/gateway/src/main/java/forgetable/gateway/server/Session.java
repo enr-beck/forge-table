@@ -7,6 +7,7 @@ import forgetable.gateway.deck.DeckCheck;
 import forgetable.gateway.deck.DeckFormats;
 import forgetable.gateway.deck.PreconDecks;
 import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ServerMessage;
 import java.util.ArrayList;
@@ -160,6 +161,15 @@ public final class Session {
         } else if (message instanceof ClientMessage.CreateRoom m) {
             requireNoSeat();
             enter(registry.create(m.playerName(), m.opponent(), m.aiDeck(), m.aiLevel(), m.mode()));
+        } else if (message instanceof ClientMessage.StartPuzzle m) {
+            requireNoSeat();
+            RoomRegistry.Membership puzzle = registry.startPuzzle(m.playerName(), m.puzzleId());
+            enter(puzzle);
+            if (puzzle.room().setReady(puzzle.seat(), true)) {
+                puzzle.room().startGameInBackground();
+            }
+        } else if (message instanceof ClientMessage.GetPuzzles) {
+            send(new ServerMessage.Puzzles(Puzzles.list()));
         } else if (message instanceof ClientMessage.JoinRoom m) {
             requireNoSeat();
             try {

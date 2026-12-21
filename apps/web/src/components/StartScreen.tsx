@@ -1,8 +1,10 @@
 import { useId, useState } from "react";
-import type { AiLevel, ClientMessage, DraftLog, GameMode, Precon } from "@forge-table/protocol";
+import type { AiLevel, ClientMessage, DraftLog, GameMode, Precon, PuzzleInfo } from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/mono-red-ramp.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import { PuzzleBrowser } from "./PuzzleBrowser.tsx";
+import { readSolved } from "../puzzles/puzzles.ts";
 import type { MessageKey } from "../i18n/index.ts";
 import { readStored, writeStored } from "../net/storage.ts";
 import { parsePickLog } from "../game/replay.ts";
@@ -94,6 +96,8 @@ export function StartScreen({
   onStart,
   onDraft,
   onReplay,
+  puzzles = null,
+  onPuzzle,
 }: {
   connected: boolean;
   /** The player's decks saved in this browser (phase 016). */
@@ -108,6 +112,10 @@ export function StartScreen({
   onDraft: (message: Extract<ClientMessage, { type: "createDraft" | "joinDraft" }>) => void;
   /** A pick log file was opened (phase 015). */
   onReplay: (log: DraftLog) => void;
+  /** Forge's puzzles as far as the gateway has sent them (phase 053); null = not asked yet. */
+  puzzles?: readonly PuzzleInfo[] | null;
+  /** Starts one of Forge's puzzles (phase 053); getPuzzles goes through onSend. */
+  onPuzzle?: (message: Extract<ClientMessage, { type: "startPuzzle" }>) => void;
 }) {
   const t = useT();
   const id = useId();
@@ -567,10 +575,64 @@ export function StartScreen({
             </div>
           </section>
           <ReplayOption connected={connected} onReplay={onReplay} />
+          {onPuzzle && (
+            <PuzzleOption
+              connected={connected}
+              puzzles={puzzles}
+              onSend={onSend}
+              onStart={(puzzleId) => {
+                writeStored("local", NAME_KEY, name);
+                onPuzzle({ type: "startPuzzle", playerName: name, puzzleId });
+              }}
+            />
+          )}
         </div>
       </div>
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
     </div>
+  );
+}
+
+/** Forge's puzzles (phase 053): a button that opens the list. */
+function PuzzleOption({
+  connected,
+  puzzles,
+  onSend,
+  onStart,
+}: {
+  connected: boolean;
+  puzzles: readonly PuzzleInfo[] | null;
+  onSend: (message: ClientMessage) => void;
+  onStart: (puzzleId: string) => void;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [solved] = useState(readSolved);
+  return (
+    <section className="start__option">
+      <h3>{t("start.puzzles")}</h3>
+      <p className="muted">{t("start.puzzlesHint")}</p>
+      <button
+        type="button"
+        className="button"
+        disabled={!connected}
+        onClick={() => {
+          if (puzzles === null) onSend({ type: "getPuzzles" });
+          setOpen(true);
+        }}
+      >
+        {t("start.choosePuzzle")}
+      </button>
+      {open && (
+        <PuzzleBrowser
+          puzzles={puzzles}
+          solved={solved}
+          connected={connected}
+          onStart={(p) => onStart(p.id)}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </section>
   );
 }
 

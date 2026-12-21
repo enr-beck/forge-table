@@ -2,7 +2,7 @@
 
 forge-table shows what the Forge engine offers; Forge decides every rule. If a click does nothing, Forge does not allow it right now.
 
-- [Start a game](#start-a-game) · [The table](#the-table) · [What the colours mean](#what-the-colours-mean) · [Playing cards, attacking, blocking](#playing-cards-attacking-blocking) · [Stops and passing](#stops-and-passing) · [Settings](#settings) · [Draft and sealed](#draft-and-sealed)
+- [Start a game](#start-a-game) · [The table](#the-table) · [What the colours mean](#what-the-colours-mean) · [Playing cards, attacking, blocking](#playing-cards-attacking-blocking) · [Stops and passing](#stops-and-passing) · [Settings](#settings) · [Draft and sealed](#draft-and-sealed) · [Puzzles](#puzzles)
 
 ## Start a game
 
@@ -177,3 +177,9 @@ A booster draft for up to 8 seats: people and Forge AI drafters open packs of on
 **Watch a draft again:** after the last pick, **Download pick log** saves the draft as a JSON file. Later, open it under **Replay a draft** on the start page: Forge plays the draft again from it, and you step through it pick by pick (**Previous** / **Next**, the slider, or the arrow keys). Choose a seat to see the pack in front of it, with its pick marked; the bar of seats shows what everyone took in this step, and below the pack is the seat's pool so far. A draft still running on the same gateway with the same seed cannot be replayed until its last pick, so nobody can look into the packs of a running draft. If the gateway runs another Forge version than the draft did, a warning names the first pick that comes out differently.
 
 Every draft can also be repeated from its seed: see [Replay a draft](development.md#replay-a-draft).
+
+## Puzzles
+
+Forge comes with 375 puzzles: a fixed board against Forge's AI and a goal, most often "win this turn". On the start page, **Choose a puzzle …** opens the list. Search by name or description, filter by difficulty (Forge's *Common* to *Mythic*), and tick **Hide solved** to see only puzzles you have not won yet in this browser. Click a puzzle to read its description, then **Start puzzle**: the game starts at once, no deck needed.
+
+At the table the header shows the goal and the turn by which you must reach it (hover it for the description). Forge's **Puzzle Goal** card in your command zone has the full text; Forge checks the goal and makes you lose when the turn limit runs out. After the game, **Try again** starts the same puzzle once more.

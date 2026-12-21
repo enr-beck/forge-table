@@ -14,6 +14,8 @@ import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, writeStored } from "./net/stora
 import type { Locale } from "./i18n/index.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
 import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
+import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
+import { markSolved } from "./puzzles/puzzles.ts";
 import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
@@ -250,6 +252,11 @@ function Shell({
     if (gateway.send(request.message)) dispatch({ type: "entering" });
     else pending.current = null;
   };
+  /** Starts one of Forge's puzzles (phase 053): the gateway seats us and starts the game, no deck to send. */
+  const enterPuzzle = (message: Extract<ClientMessage, { type: "startPuzzle" }>) => {
+    pending.current = null;
+    if (gateway.send(message)) dispatch({ type: "entering" });
+  };
   /**
    * Leaves the room (concedes a running game on the gateway) and goes back to the start page –
    * or, for a drafted match, back to the draft, which stays.
@@ -298,6 +305,12 @@ function Shell({
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  // A won puzzle (phase 053) counts as solved in this browser; whether it was won is Forge's verdict.
+  const puzzle = state.room?.puzzle ?? null;
+  const wonPuzzle = puzzle !== null && youName !== null && state.gameOver?.winner === youName ? puzzle.id : null;
+  useEffect(() => {
+    if (wonPuzzle !== null) markSolved(wonPuzzle);
+  }, [wonPuzzle]);
   const ownDrawOfferOpen =
     state.drawOffer !== null && state.drawOffer.result === null && state.drawOffer.offererId === state.game?.youId;
   const activeId = state.game?.activePlayerId ?? null;
@@ -408,6 +421,8 @@ function Shell({
           onReplay={(log) => {
             if (gateway.send({ type: "replayDraft", log })) dispatch({ type: "replayRequested", log });
           }}
+          puzzles={state.puzzles}
+          onPuzzle={enterPuzzle}
         />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </div>
@@ -429,6 +444,11 @@ function Shell({
               </span>
             )}
           </div>
+        )}
+        {state.room?.puzzle && (
+          <span className="app-header__puzzle" title={state.room.puzzle.description ?? state.room.puzzle.name}>
+            {t("puzzle.header", { goal: puzzleGoal(t, state.room.puzzle) })}
+          </span>
         )}
         {state.room && <span className="app-header__room">{t("lobby.codeShort", { code: state.room.code })}</span>}
         {!state.room && state.draft?.info && (
@@ -504,6 +524,13 @@ function Shell({
           winner={state.gameOver.winner}
           youName={youName}
           onNewGame={backToStart}
+          {...(puzzle !== null &&
+            youName !== null && {
+              onRetry: () => {
+                backToStart();
+                enterPuzzle({ type: "startPuzzle", playerName: youName, puzzleId: puzzle.id });
+              },
+            })}
           backToDraft={state.draft !== null}
           match={state.gameOver.match}
           roomFinished={state.room?.phase === "finished"}

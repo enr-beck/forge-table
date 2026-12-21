@@ -70,6 +70,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 047 | [phase-047-first-friend-game.md](phase-047-first-friend-game.md) | Feedback from the first game with a friend: skip a card for the turn, drag targets from Forge, deck in the room, notices, backgrounds per player | in progress |
 | 048 | [phase-048-card-overlay-table-actions.md](phase-048-card-overlay-table-actions.md) | Card overlay on right-click, draw offer, sorting the hand by dragging | in progress |
 | 049 | [phase-049-sounds.md](phase-049-sounds.md) | Sounds for game events: your turn, Forge waiting for you, draws, damage, countered spells, win and lose; tab title in the background | in progress |
+| 053 | [phase-053-puzzles.md](phase-053-puzzles.md) | Forge's puzzles: a fixed board against the AI with a goal Forge enforces, chosen from a list on the start page | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
