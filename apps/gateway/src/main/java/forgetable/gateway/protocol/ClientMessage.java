@@ -85,12 +85,38 @@ public sealed interface ClientMessage {
 
     record GetDraftSets() implements ClientMessage {}
 
-    /** setCode, seed (1-16 hex digits) and seats may be null = gateway default / random seed. */
-    record CreateDraft(String playerName, String format, Integer bestOf, String setCode, String seed, Integer seats)
-            implements ClientMessage {}
+    /**
+     * setCode, seed (1-16 hex digits) and seats may be null = gateway default / random seed. setMode (phase 052)
+     * "one" (setCode in every round, also for null), "perRound" (setCodes: one per round) or "random" (sets drawn
+     * from the seed).
+     */
+    record CreateDraft(
+            String playerName,
+            String format,
+            Integer bestOf,
+            String setCode,
+            String seed,
+            Integer seats,
+            String setMode,
+            List<String> setCodes)
+            implements ClientMessage {
+        public CreateDraft(
+                String playerName, String format, Integer bestOf, String setCode, String seed, Integer seats) {
+            this(playerName, format, bestOf, setCode, seed, seats, null, null);
+        }
+    }
 
-    /** Host only, lobby only. seed null = new random seed. format "draft" or "sealed", bestOf 1 or 3. */
-    record ConfigureDraft(String format, int bestOf, String setCode, String seed, int seats) implements ClientMessage {}
+    /**
+     * Host only, lobby only. seed null = new random seed (in "random" mode also new sets). format "draft" or
+     * "sealed", bestOf 1 or 3; setMode and setCodes as in CreateDraft.
+     */
+    record ConfigureDraft(
+            String format, int bestOf, String setCode, String seed, int seats, String setMode, List<String> setCodes)
+            implements ClientMessage {
+        public ConfigureDraft(String format, int bestOf, String setCode, String seed, int seats) {
+            this(format, bestOf, setCode, seed, seats, "one", null);
+        }
+    }
 
     record JoinDraft(String code, String playerName) implements ClientMessage {}
 

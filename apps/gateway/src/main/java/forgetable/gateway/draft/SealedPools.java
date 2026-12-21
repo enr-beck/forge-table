@@ -6,7 +6,6 @@ import forge.gamemodes.limited.SealedDeckBuilder;
 import forge.item.PaperCard;
 import forge.item.SealedTemplate;
 import forge.item.generation.UnOpenedProduct;
-import forge.model.FModel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -14,7 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The card pools of one sealed event (phase 012): every seat opens {@link #BOOSTERS} boosters of one set.
+ * The card pools of one sealed event (phase 012): every seat opens {@link #BOOSTERS} boosters
+ * of one set, or (phase 052) two of each round's set.
  *
  * Forge's own SealedCardPoolGenerator asks for pool type, set and booster count through dialogs, so it
  * cannot run on a server. This class does what its block mode does for a single set: Forge's boosters
@@ -29,22 +29,28 @@ public final class SealedPools {
     /** Boosters per player, as in Forge's sealed mode for a normal set (CardBlock.getCntBoostersSealed). */
     public static final int BOOSTERS = 6;
 
-    private final CardEdition edition;
+    private final DraftSetList sets;
     private final long seed;
     private final List<List<PaperCard>> pools = new ArrayList<>();
     private final Map<Integer, Deck> aiDecks = new HashMap<>();
 
     public SealedPools(CardEdition edition, long seed, int seats) {
-        this.edition = edition;
+        this(DraftSetList.of(edition), seed, seats);
+    }
+
+    /** Booster n of a seat comes from the set of round n * 3 / 6: two boosters of each round's set. */
+    public SealedPools(DraftSetList sets, long seed, int seats) {
+        this.sets = sets;
         this.seed = seed;
-        SealedTemplate booster = FModel.getMagicDb().getBoosters().get(edition.getCode());
-        if (booster == null) {
-            throw new IllegalArgumentException("Forge has no booster for " + edition.getCode());
+        List<SealedTemplate> boosters = new ArrayList<>();
+        for (int n = 0; n < BOOSTERS; n++) {
+            boosters.add(ForgeDraft.booster(sets.round(n * DraftSetList.ROUNDS / BOOSTERS)));
         }
         for (int seat = 0; seat < seats; seat++) {
             List<PaperCard> pool = new ArrayList<>();
             for (int n = 0; n < BOOSTERS; n++) {
                 long packSeed = DraftSeeds.derive(seed, "sealed-pack", seat, n);
+                SealedTemplate booster = boosters.get(n);
                 pool.addAll(SeededRandom.with(packSeed, () -> new UnOpenedProduct(booster).get()));
             }
             pools.add(Collections.unmodifiableList(pool));
@@ -67,6 +73,6 @@ public final class SealedPools {
 
     /** The set whose basic lands decks of this event use, or null if it has none (Forge then picks one). */
     public String landSetCode() {
-        return edition.hasBasicLands() ? edition.getCode() : null;
+        return sets.landSetCode();
     }
 }

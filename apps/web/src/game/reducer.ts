@@ -6,6 +6,7 @@ import type {
   DraftReplay,
   DraftSeatState,
   DraftSet,
+  DraftSetMode,
   EntityRef,
   GameMode,
   GameState,
@@ -137,6 +138,9 @@ export interface DraftInfo {
   readonly timerSeconds: number;
   readonly results: readonly MatchResult[];
   readonly standings: readonly Standing[];
+  /** How the sets were chosen and the set of each pack round (phase 052). */
+  readonly setMode: DraftSetMode;
+  readonly sets: readonly DraftSet[];
 }
 
 /** Your current pack. `receivedAt` (ms) lets the pick timer count down locally. */

@@ -10,6 +10,7 @@ import forge.card.mana.ManaCostShard;
 import forge.item.PaperCard;
 import forgetable.gateway.Config;
 import forgetable.gateway.draft.DraftEngine;
+import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.protocol.ClientMessage;
@@ -17,6 +18,7 @@ import forgetable.gateway.protocol.DraftCard;
 import forgetable.gateway.protocol.DraftLog;
 import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftSeatState;
+import forgetable.gateway.protocol.DraftSet;
 import forgetable.gateway.protocol.MatchResult;
 import forgetable.gateway.protocol.ProtocolJson;
 import forgetable.gateway.protocol.ServerMessage;
@@ -475,6 +477,71 @@ class DraftPodTest {
                 names(a.browser.last(ServerMessage.DraftPack.class).cards()),
                 names(b.browser.last(ServerMessage.DraftPack.class).cards()));
         assertEquals(2, registry.draftCount());
+    }
+
+    /** Phase 052: random sets come from the seed and a new seed draws new ones; a set per round is checked. */
+    @Test
+    void lobbySetModes() {
+        Player[] p = lobby();
+        Player alex = p[0];
+        Player sam = p[1];
+        ServerMessage.Draft d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("one", d.setMode());
+        assertEquals(
+                List.of(d.setCode(), d.setCode(), d.setCode()),
+                d.sets().stream().map(DraftSet::code).toList());
+
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "random", null));
+        d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("random", d.setMode());
+        List<String> drawn = d.sets().stream().map(DraftSet::code).toList();
+        assertEquals(DraftSetList.random(0xBEEFL).codes(), drawn);
+        assertEquals(3, drawn.stream().distinct().count());
+        assertEquals(drawn.get(0), d.setCode());
+        assertTrue(d.setName().contains(" / "), d.setName());
+
+        List<List<String>> seen = new ArrayList<>(List.of(drawn));
+        for (int i = 0; i < 5; i++) { // "Draw new sets" = new random seed
+            alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", null, 4, "random", null));
+            seen.add(sam.browser.last(ServerMessage.Draft.class).sets().stream()
+                    .map(DraftSet::code)
+                    .toList());
+        }
+        assertTrue(seen.stream().distinct().count() > 1, "six seeds drew the same sets: " + seen);
+
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "FDN")));
+        assertEquals("bad_set", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft(
+                "draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "NOPE", "FDN")));
+        assertEquals("bad_set", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "mixed", null));
+        assertEquals("bad_set", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft(
+                "draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "fdn", "M21")));
+        d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("perRound", d.setMode());
+        assertEquals(
+                List.of("M21", "FDN", "M21"),
+                d.sets().stream().map(DraftSet::code).toList());
+
+        alex.send(new ClientMessage.StartDraft());
+        assertEquals(1, sam.browser.last(ServerMessage.Draft.class).round());
+        assertEquals(List.of("M21", "FDN", "M21"), pod(alex).engine().sets().codes());
+    }
+
+    /** Phase 052: sealed with a set per round opens two boosters of each set. */
+    @Test
+    void sealedWithASetPerRound() {
+        registry(0);
+        Player alex = connect();
+        alex.send(new ClientMessage.CreateDraft(
+                "Alex", "sealed", 1, null, "5EA1ED", 2, "perRound", List.of("M21", "FDN", "FDN")));
+        alex.send(new ClientMessage.StartDraft());
+        List<DraftCard> pool = alex.browser.last(ServerMessage.DraftPool.class).cards();
+        long m21 = pool.stream().filter(c -> "M21".equals(c.setCode())).count();
+        long fdn = pool.stream().filter(c -> "FDN".equals(c.setCode())).count();
+        // two of six boosters from M21, four from FDN (a booster may hold a few bonus cards of other sets)
+        assertTrue(m21 >= 20 && m21 < fdn, "M21 " + m21 + ", FDN " + fdn);
     }
 
     /** Phase 012: a sealed pod goes straight to deck building; each player gets only their own pool. */

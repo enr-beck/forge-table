@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { copyText } from "../../game/clipboard.ts";
-import type { ClientMessage, DraftCard, DraftSeatState, DraftSet, PodFormat } from "@forge-table/protocol";
-import { POD_FORMATS } from "@forge-table/protocol";
+import type {
+  ClientMessage,
+  DraftCard,
+  DraftSeatState,
+  DraftSet,
+  DraftSetMode,
+  PodFormat,
+} from "@forge-table/protocol";
+import { DRAFT_SET_MODES, POD_FORMATS } from "@forge-table/protocol";
 import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
 import { draftCardState, secondsLeft, sortedPackIndices, sortedPoolIndices } from "../../game/draft.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
@@ -73,6 +80,8 @@ function DraftLobby({
   const t = useT();
   const isHost = info.host === seat;
   const [setCode, setSetCode] = useState(info.setCode);
+  const [setMode, setSetMode] = useState<DraftSetMode>(info.setMode);
+  const [roundSets, setRoundSets] = useState<readonly string[]>(info.sets.map((s) => s.code));
   const [seed, setSeed] = useState(info.seed);
   const [seatCount, setSeatCount] = useState(info.seats.length);
   const [format, setFormat] = useState<PodFormat>(info.format);
@@ -83,11 +92,13 @@ function DraftLobby({
   }, [sets, onSend]);
   // The gateway's values win (e.g. after the host applied them, or for everyone else): taken over while
   // rendering, as soon as one of them has changed.
-  const fromGateway = JSON.stringify([info.setCode, info.seed, info.seats.length, info.format, info.bestOf]);
+  const fromGateway = JSON.stringify([info.sets, info.setMode, info.seed, info.seats.length, info.format, info.bestOf]);
   const [shown, setShown] = useState(fromGateway);
   if (shown !== fromGateway) {
     setShown(fromGateway);
     setSetCode(info.setCode);
+    setSetMode(info.setMode);
+    setRoundSets(info.sets.map((s) => s.code));
     setSeed(info.seed);
     setSeatCount(info.seats.length);
     setFormat(info.format);
@@ -96,7 +107,28 @@ function DraftLobby({
 
   const taken = info.seats.filter((s) => s.name !== null).length;
   const apply = (newSeed: string | null) =>
-    onSend({ type: "configureDraft", format, bestOf, setCode, seed: newSeed, seats: seatCount });
+    onSend({
+      type: "configureDraft",
+      format,
+      bestOf,
+      setCode,
+      seed: newSeed,
+      seats: seatCount,
+      setMode,
+      setCodes: setMode === "perRound" ? roundSets : null,
+    });
+  const setOptions = (sets?.sets ?? info.sets).filter(
+    (s, i, all) => all.findIndex((other) => other.code === s.code) === i,
+  );
+  const setSelect = (value: string, onChange: (code: string) => void, label?: string) => (
+    <select className="input" value={value} aria-label={label} onChange={(e) => onChange(e.target.value)}>
+      {setOptions.map((s) => (
+        <option key={s.code} value={s.code}>
+          {s.name} ({s.code})
+        </option>
+      ))}
+    </select>
+  );
 
   return (
     <div className="draft draft-lobby">
@@ -141,15 +173,44 @@ function DraftLobby({
             </select>
           </label>
           <label className="field">
-            <span className="field__label">{t("draft.set")}</span>
-            <select className="input" value={setCode} onChange={(e) => setSetCode(e.target.value)}>
-              {(sets?.sets ?? [{ code: info.setCode, name: info.setName }]).map((s) => (
-                <option key={s.code} value={s.code}>
-                  {s.name} ({s.code})
+            <span className="field__label">{t("draft.setMode")}</span>
+            <select className="input" value={setMode} onChange={(e) => setSetMode(e.target.value as DraftSetMode)}>
+              {DRAFT_SET_MODES.map((m) => (
+                <option key={m} value={m}>
+                  {t(`draft.setMode.${m}`)}
                 </option>
               ))}
             </select>
+            <span className="muted">{t(`draft.setModeHint.${setMode}`)}</span>
           </label>
+          {setMode === "one" && (
+            <label className="field">
+              <span className="field__label">{t("draft.set")}</span>
+              {setSelect(setCode, setSetCode)}
+            </label>
+          )}
+          {setMode === "perRound" &&
+            roundSets.map((code, round) => (
+              <label className="field" key={round}>
+                <span className="field__label">{t("draft.roundSet", { round: round + 1 })}</span>
+                {setSelect(code, (c) => setRoundSets(roundSets.map((old, i) => (i === round ? c : old))))}
+              </label>
+            ))}
+          {setMode === "random" && (
+            <div className="field">
+              <span className="field__label">{t("draft.drawnSets")}</span>
+              {info.setMode === "random" ? (
+                <DrawnSets sets={info.sets} />
+              ) : (
+                <span className="muted">{t("draft.drawnSetsAfterApply")}</span>
+              )}
+              <div>
+                <button type="button" className="button" onClick={() => apply(null)}>
+                  {t("draft.drawAgain")}
+                </button>
+              </div>
+            </div>
+          )}
           <label className="field">
             <span className="field__label">{t("draft.seed")}</span>
             <input
@@ -209,6 +270,20 @@ function DraftLobby({
   );
 }
 
+/** The set of each pack round, as a numbered list. */
+function DrawnSets({ sets }: { sets: readonly DraftSet[] }) {
+  const t = useT();
+  return (
+    <ol className="draft-lobby__sets" aria-label={t("draft.drawnSets")}>
+      {sets.map((s, round) => (
+        <li key={round}>
+          {s.name} ({s.code})
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 // ---------------------------------------------------------------- picking
 
 function DraftPicking({
@@ -244,7 +319,7 @@ function DraftPicking({
     <div className="draft draft-picking">
       <div className="draft__header">
         <h2>{t("draft.packPick", { round: info.round, rounds: info.rounds, pick: info.pick })}</h2>
-        <span className="muted">{info.setName}</span>
+        <span className="muted">{info.sets[info.round - 1]?.name ?? info.setName}</span>
         {left !== null && canPick && (
           <span className={`draft__timer ${left <= 10 ? "draft__timer--low" : ""}`} role="timer">
             {t("draft.timer", { n: left })}

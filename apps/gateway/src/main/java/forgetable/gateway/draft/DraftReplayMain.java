@@ -1,6 +1,5 @@
 package forgetable.gateway.draft;
 
-import forge.card.CardEdition;
 import forge.item.PaperCard;
 import forgetable.gateway.Config;
 import forgetable.gateway.forge.ForgeBootstrap;
@@ -28,14 +27,15 @@ public final class DraftReplayMain {
             System.err.println("Usage: DraftReplayMain <pick log .json>");
             System.exit(2);
         }
-        DraftLog log = ProtocolJson.mapper().readValue(Files.readString(Path.of(args[0])), DraftLog.class);
+        DraftLog log = readLog(Files.readString(Path.of(args[0])));
         ForgeBootstrap.init(Config.forgeAssetsDir());
-        CardEdition edition = DraftSets.find(log.setCode());
-        if (edition == null) {
-            System.err.println("Forge has no draftable set " + log.setCode());
+        DraftSetList sets = DraftSetList.fromLog(log);
+        if (sets == null) {
+            System.err.println(
+                    "Forge has no draftable set " + (log.setCodes() == null ? log.setCode() : log.setCodes()));
             System.exit(1);
         }
-        DraftEngine engine = DraftEngine.replay(edition, log);
+        DraftEngine engine = DraftEngine.replay(sets, log);
         List<DraftPick> replayed = engine.picks();
         int mismatch = -1;
         for (int i = 0; i < Math.max(replayed.size(), log.picks().size()); i++) {
@@ -46,8 +46,8 @@ public final class DraftReplayMain {
                 break;
             }
         }
-        System.out.println("Draft " + log.setCode() + " (" + edition.getName() + "), seed " + log.seed() + ", "
-                + log.seats().size() + " seats, " + log.picks().size() + " picks");
+        System.out.println("Draft " + String.join("/", sets.codes()) + " (" + sets.names() + "), seed " + log.seed()
+                + ", " + log.seats().size() + " seats, " + log.picks().size() + " picks");
         if (mismatch < 0 && engine.isFinished()) {
             System.out.println("Replay: identical (packs, AI picks and pools match the log).");
         } else {
@@ -68,5 +68,18 @@ public final class DraftReplayMain {
             counts.forEach((name, n) -> System.out.println(n + " " + name));
         }
         System.exit(mismatch < 0 && engine.isFinished() ? 0 : 1);
+    }
+
+    /**
+     * Reads a pick log file. Logs written before phase 052 have no "setCodes"; the protocol mapper refuses
+     * missing fields, so it is added as null (= the same set in every round) before reading.
+     */
+    static DraftLog readLog(String json) throws java.io.IOException {
+        com.fasterxml.jackson.databind.node.ObjectNode tree = (com.fasterxml.jackson.databind.node.ObjectNode)
+                ProtocolJson.mapper().readTree(json);
+        if (!tree.has("setCodes")) {
+            tree.putNull("setCodes");
+        }
+        return ProtocolJson.mapper().treeToValue(tree, DraftLog.class);
     }
 }

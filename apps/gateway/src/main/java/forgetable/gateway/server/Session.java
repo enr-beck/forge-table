@@ -250,7 +250,15 @@ public final class Session {
                     DraftSets.cached(), registry.draftSettings().defaultSet()));
         } else if (message instanceof ClientMessage.CreateDraft m) {
             requireNoDraft();
-            enterDraft(registry.createDraft(m.playerName(), m.format(), m.bestOf(), m.setCode(), m.seed(), m.seats()));
+            enterDraft(registry.createDraft(
+                    m.playerName(),
+                    m.format(),
+                    m.bestOf(),
+                    m.setCode(),
+                    m.seed(),
+                    m.seats(),
+                    m.setMode(),
+                    m.setCodes()));
         } else if (message instanceof ClientMessage.JoinDraft m) {
             requireNoDraft();
             try {
@@ -268,7 +276,16 @@ public final class Session {
                 throw e;
             }
         } else if (message instanceof ClientMessage.ConfigureDraft m) {
-            requireDraft().configure(requireDraftSeat(), m.format(), m.bestOf(), m.setCode(), m.seed(), m.seats());
+            requireDraft()
+                    .configure(
+                            requireDraftSeat(),
+                            m.format(),
+                            m.bestOf(),
+                            m.setCode(),
+                            m.seed(),
+                            m.seats(),
+                            m.setMode(),
+                            m.setCodes());
         } else if (message instanceof ClientMessage.StartDraft) {
             requireDraft().start(requireDraftSeat());
         } else if (message instanceof ClientMessage.DraftPickMessage m) {

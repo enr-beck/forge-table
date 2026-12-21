@@ -1,13 +1,12 @@
 package forgetable.gateway.server;
 
-import forge.card.CardEdition;
 import forge.deck.Deck;
 import forge.deck.DeckgenUtil;
 import forge.game.GameType;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
 import forgetable.gateway.deck.PreconDecks;
-import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.images.ImageRegistry;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -202,17 +201,22 @@ public final class RoomRegistry {
     // ------------------------------------------------------------------ drafts (phase 010)
 
     DraftMembership createDraft(
-            String playerName, String format, Integer bestOf, String setCode, String seedText, Integer seats) {
+            String playerName,
+            String format,
+            Integer bestOf,
+            String setCode,
+            String seedText,
+            Integer seats,
+            String setMode,
+            List<String> setCodes) {
         String set = setCode == null || setCode.isBlank() ? draftSettings.defaultSet() : setCode;
-        CardEdition edition = DraftSets.find(set);
-        if (edition == null) {
-            throw new RoomException("bad_set", "Forge has no draftable set " + set + ".");
-        }
+        String mode = DraftPod.parseSetMode(setMode);
         int seatCount = seats == null ? draftSettings.defaultSeats() : seats;
         if (seatCount < 2 || seatCount > 8) {
             throw new RoomException("bad_seats", "A draft has 2 to 8 seats.");
         }
         long seed = DraftPod.parseSeed(seedText);
+        DraftSetList sets = DraftPod.chooseSets(mode, set, setCodes, seed);
         DraftPod.Format podFormat = DraftPod.Format.parse(format);
         int games = DraftPod.checkBestOf(bestOf == null ? DraftPod.DEFAULT_BEST_OF : bestOf);
         DraftPod pod;
@@ -224,7 +228,8 @@ public final class RoomRegistry {
                     freeCode(),
                     podFormat,
                     games,
-                    edition,
+                    mode,
+                    sets,
                     seed,
                     seatCount,
                     settings,

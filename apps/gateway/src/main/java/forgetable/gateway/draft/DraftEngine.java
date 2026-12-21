@@ -57,7 +57,7 @@ public final class DraftEngine {
         }
     }
 
-    private final CardEdition edition;
+    private final DraftSetList sets;
     private final long seed;
     private final List<DraftLogSeat> seats;
     private final ForgeDraft draft;
@@ -86,12 +86,17 @@ public final class DraftEngine {
      * @param seats one entry per seat, in seat order; kind "human" or "ai"
      */
     public DraftEngine(CardEdition edition, long seed, List<DraftLogSeat> seats) {
-        this(edition, seed, seats, null);
+        this(DraftSetList.of(edition), seed, seats, null);
     }
 
-    private DraftEngine(CardEdition edition, long seed, List<DraftLogSeat> seats, StepListener listener) {
+    /** As above with one set per pack round (phase 052). */
+    public DraftEngine(DraftSetList sets, long seed, List<DraftLogSeat> seats) {
+        this(sets, seed, seats, null);
+    }
+
+    private DraftEngine(DraftSetList sets, long seed, List<DraftLogSeat> seats, StepListener listener) {
         this.listener = listener;
-        this.edition = edition;
+        this.sets = sets;
         this.seed = seed;
         this.seats = List.copyOf(seats);
         int n = seats.size();
@@ -107,7 +112,7 @@ public final class DraftEngine {
             }
             pools.add(new ArrayList<>());
         }
-        draft = new ForgeDraft(edition, n, humans, seed);
+        draft = new ForgeDraft(sets, n, humans, seed);
         players = draft.getAllPlayers();
         for (int i = 0; i < n; i++) {
             if (human[i]) {
@@ -120,12 +125,17 @@ public final class DraftEngine {
 
     /** Builds a draft from a pick log and replays its human picks. The result has the same packs, picks and pools. */
     public static DraftEngine replay(CardEdition edition, DraftLog log) {
-        return replay(edition, log, null);
+        return replay(DraftSetList.of(edition), log, null);
     }
 
-    /** As {@link #replay(CardEdition, DraftLog)}, telling listener about every step (null = nobody). */
-    public static DraftEngine replay(CardEdition edition, DraftLog log, StepListener listener) {
-        DraftEngine engine = new DraftEngine(edition, DraftSeeds.parse(log.seed()), log.seats(), listener);
+    /** As {@link #replay(CardEdition, DraftLog)} with the log's sets (see DraftSetList.fromLog). */
+    public static DraftEngine replay(DraftSetList sets, DraftLog log) {
+        return replay(sets, log, null);
+    }
+
+    /** As {@link #replay(DraftSetList, DraftLog)}, telling listener about every step (null = nobody). */
+    public static DraftEngine replay(DraftSetList sets, DraftLog log, StepListener listener) {
+        DraftEngine engine = new DraftEngine(sets, DraftSeeds.parse(log.seed()), log.seats(), listener);
         for (DraftPick p : log.picks()) {
             if (engine.human[p.seat()]) {
                 engine.apply(p.seat(), p.step(), p.index(), p.auto());
@@ -335,8 +345,8 @@ public final class DraftEngine {
         return seed;
     }
 
-    public CardEdition edition() {
-        return edition;
+    public DraftSetList sets() {
+        return sets;
     }
 
     public List<DraftPick> picks() {
@@ -344,7 +354,13 @@ public final class DraftEngine {
     }
 
     public DraftLog log() {
-        return new DraftLog(DraftLog.FORMAT, edition.getCode(), DraftSeeds.format(seed), seats, List.copyOf(log));
+        return new DraftLog(
+                DraftLog.FORMAT,
+                sets.first().getCode(),
+                DraftSeeds.format(seed),
+                seats,
+                List.copyOf(log),
+                sets.single() ? null : sets.codes());
     }
 
     /** Forge's AI deck for an AI seat (after the draft), built with a seed of its own so it is the same every time. */
@@ -361,6 +377,6 @@ public final class DraftEngine {
 
     /** The set whose basic lands decks of this draft use, or null if it has none (Forge then picks one). */
     public String landSetCode() {
-        return edition.hasBasicLands() ? edition.getCode() : null;
+        return sets.landSetCode();
     }
 }
