@@ -89,6 +89,10 @@
   --color-badge-sick: #6b5ca5;
   --color-badge-tapped: #555b66;
   --color-badge-text: #ffffff;
+  /* Forge's pick score on draft cards (phase 057): dark plate with gold figures, readable over any art */
+  --color-rating-bg: rgb(21 18 14 / 85%);
+  --color-rating-text: #f0cf68;
+  --color-rating-border: #b58c22;
 
   /* Highlights from Forge's selection (game/marks.ts) */
   --color-mark-actionable: #3ef07f;

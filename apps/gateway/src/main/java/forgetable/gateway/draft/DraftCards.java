@@ -1,6 +1,7 @@
 package forgetable.gateway.draft;
 
 import forge.card.CardRules;
+import forge.gamemodes.limited.CardRanker;
 import forge.item.PaperCard;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.images.ImageRegistry;
@@ -32,7 +33,19 @@ public final class DraftCards {
                 card.getRarity().toString(),
                 CardColors.letters(rules.getColor()),
                 card.getEdition(),
-                images == null ? null : images.idFor(card.getImageKey(false)));
+                images == null ? null : images.idFor(card.getImageKey(false)),
+                rating(card));
+    }
+
+    /**
+     * Forge's pick score for the card in its set, the number its draft AI picks by (CardRanker.getRawScore:
+     * 100 = first in the set's pick list, 0 = last), rounded to a whole number. Forge returns a negative
+     * score (its SCORE_UNPICKABLE, -100) for basic lands and for cards its rankings do not list: null then.
+     * The raw score ignores earlier picks and colours, so it stays the same for the whole draft.
+     */
+    static Integer rating(PaperCard card) {
+        double score = CardRanker.getRawScore(card);
+        return score < 0 ? null : (int) Math.round(score);
     }
 
     public static List<DraftCard> of(List<PaperCard> cards, ImageRegistry images) {

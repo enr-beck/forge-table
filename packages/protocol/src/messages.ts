@@ -845,6 +845,11 @@ export interface DraftCard {
   readonly setCode: string;
   /** Image id for /img/<imageKey>, as CardState.imageKey; null = show text. */
   readonly imageKey: string | null;
+  /**
+   * Forge's pick score for the card in its set (CardRanker.getRawScore: 0-100, higher = picked earlier), a whole
+   * number. Relative to the set, not a deck fit. null (or missing, protocol 52 and older) = basic land or no ranking.
+   */
+  readonly rating?: number | null;
 }
 
 /** One seat of a draft as everyone sees it: never the seat's cards, only counts. */

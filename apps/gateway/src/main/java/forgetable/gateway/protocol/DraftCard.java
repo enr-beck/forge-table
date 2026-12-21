@@ -3,7 +3,9 @@ package forgetable.gateway.protocol;
 /**
  * One card in a pack or pool, as Forge describes the printing. power/toughness/loyalty are Forge's
  * printed values (may be "*"), null if the card has none. rarity = Forge's short rarity (C, U, R, M, ...),
- * colors = the card's colours as WUBRG letters ("" = colourless). Mirrors DraftCard in messages.ts.
+ * colors = the card's colours as WUBRG letters ("" = colourless). rating = Forge's pick score in the card's
+ * set (CardRanker.getRawScore, 0-100, higher = picked earlier), rounded; null for basic lands and unranked
+ * cards. Mirrors DraftCard in messages.ts.
  */
 public record DraftCard(
         String name,
@@ -16,4 +18,5 @@ public record DraftCard(
         String rarity,
         String colors,
         String setCode,
-        String imageKey) {}
+        String imageKey,
+        Integer rating) {}
