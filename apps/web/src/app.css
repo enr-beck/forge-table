@@ -370,7 +370,7 @@
 .player-area--you {
   grid-area: you;
 }
-/* The opponents' half (phase 049): one opponent fills it; several sit side by side in turn order, one of them large */
+/* The opponents' half (phase 050): one opponent fills it; several sit side by side in turn order, one of them large */
 .opponents {
   grid-area: opponent;
   min-height: 0;
@@ -1310,7 +1310,7 @@
   --scene-light: var(--color-scene-c-light);
 }
 
-/* A player who lost while the others play on (phase 049): dimmed, marked at the name. */
+/* A player who lost while the others play on (phase 050): dimmed, marked at the name. */
 .player-area--out {
   opacity: 0.55;
 }
@@ -1319,7 +1319,7 @@
   color: var(--color-danger);
   white-space: nowrap;
 }
-/* You lost and the game goes on (phase 049): a lasting note at the bottom of the table. */
+/* You lost and the game goes on (phase 050): a lasting note at the bottom of the table. */
 .out-notice {
   position: absolute;
   z-index: 6;

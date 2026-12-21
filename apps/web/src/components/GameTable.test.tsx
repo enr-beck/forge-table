@@ -766,7 +766,7 @@ describe("GameTable dims your hand cards Forge does not offer", () => {
   });
 });
 
-describe("players who are out (phase 049)", () => {
+describe("players who are out (phase 050)", () => {
   const withOut = (ids: number[]) => ({
     ...fourPlayerState,
     players: fourPlayerState.players.map((p) => (ids.includes(p.id) ? { ...p, out: true } : p)),

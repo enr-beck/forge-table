@@ -20,6 +20,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.TipTaken.class, name = "tipTaken"),
     @JsonSubTypes.Type(value = ServerMessage.DrawOffer.class, name = "drawOffer"),
     @JsonSubTypes.Type(value = ServerMessage.GameLogMessage.class, name = "gameLog"),
+    @JsonSubTypes.Type(value = ServerMessage.GameEvents.class, name = "gameEvents"),
     @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
     @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
     @JsonSubTypes.Type(value = ServerMessage.Pong.class, name = "pong"),
@@ -138,6 +139,12 @@ public sealed interface ServerMessage {
      * gameLog, oldest first; reset = drop the log shown so far first (new game, reconnect, Forge's undo).
      */
     record GameLogMessage(boolean reset, List<LogEntry> entries) implements ServerMessage {}
+
+    /**
+     * JSON type "gameEvents" (phase 049): what just happened in the game, for sounds; one message per batch of Forge's
+     * game events, to every player. Never sent again after a reconnect: a sound belongs to its moment.
+     */
+    record GameEvents(List<GameEventEntry> events) implements ServerMessage {}
 
     /** winner = winner of this game (null = draw). match = score of a best-of match (phase 012), null for single games. */
     record GameOver(String winner, MatchInfo match) implements ServerMessage {}

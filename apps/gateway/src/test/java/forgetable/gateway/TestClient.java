@@ -375,7 +375,7 @@ final class TestClient implements WebSocket.Listener {
 
     /**
      * Passive bot: a choice of players with no button to press, e.g. "who starts this game?" with more than two players
-     * (phase 049; with two Forge asks a yes/no question instead). Clicks itself if offered, else the first player.
+     * (phase 050; with two Forge asks a yes/no question instead). Clicks itself if offered, else the first player.
      */
     private void onPlayerChoice(JsonNode selection) {
         JsonNode buttons = lastButtons;

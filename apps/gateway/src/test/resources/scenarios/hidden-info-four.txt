@@ -1,4 +1,4 @@
-# Hidden information with four players (phase 049, HiddenInfoTest): p0 and p1 are bots, p2 and p3 Forge's AI.
+# Hidden information with four players (phase 050, HiddenInfoTest): p0 and p1 are bots, p2 and p3 Forge's AI.
 # Every player holds a card, has a library and a face-down card (bots: on the battlefield, AI: exiled face down, so it
 # cannot attack and die face up). Nobody has a land, so no hidden card can be cast and become public.
 activeplayer=p2

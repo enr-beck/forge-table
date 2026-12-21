@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * A Commander room with four seats over the wire (phase 049): two bots take two seats, the host fills the other two
+ * A Commander room with four seats over the wire (phase 050): two bots take two seats, the host fills the other two
  * with Forge's AI, and Forge starts one game for all four: 40 life each, every commander in its owner's command zone.
  * The game goes on through several turns; a bot that concedes leaves the others playing. The bots play passively
  * (TestClient.autoPlay), so the test passes with any draw.
@@ -133,7 +133,7 @@ class MultiplayerCommanderGameTest {
             int hostId = start.path("players").path(0).path("id").asInt();
             assertTrue(outOf(guest.lastState(), hostId), "the others see the host as out");
 
-            // The host keeps watching (phase 049): states keep coming, with the host marked as out.
+            // The host keeps watching (phase 050): states keep coming, with the host marked as out.
             JsonNode watched = host.await(
                             "state",
                             m -> m.path("state").path("turn").asInt() > turnAtConcede + 1,

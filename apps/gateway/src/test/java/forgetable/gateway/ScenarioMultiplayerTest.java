@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-/** Commander with three players (phase 049, Scenario): each attacker goes to the opponent clicked before it. */
+/** Commander with three players (phase 050, Scenario): each attacker goes to the opponent clicked before it. */
 @ExtendWith(TestSeed.class)
 class ScenarioMultiplayerTest {
 

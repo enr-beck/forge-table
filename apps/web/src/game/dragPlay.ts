@@ -9,7 +9,7 @@ import type { PromptState, SelectionState } from "./reducer.ts";
  *   be dragged for this, also one Forge does not offer to play (then only the hand takes it)
  * While blockers are declared, one of your creatures: drop on an attacker = block it.
  * While attackers are declared, one of your creatures: drop on an opponent or their planeswalker or battle = attack
- * it (phase 049).
+ * it (phase 050).
  */
 export interface DragPlay {
   /** The hand card being dragged, or null. */
@@ -28,7 +28,7 @@ export interface DragPlay {
   readonly accepts: (target: EntityRef) => boolean;
   /** Creatures that can be dragged onto an attacker now (blockerCandidates). */
   readonly blockers: ReadonlySet<number>;
-  /** Creatures that can be dragged onto an opponent, planeswalker or battle now (attackerCandidates, phase 049). */
+  /** Creatures that can be dragged onto an opponent, planeswalker or battle now (attackerCandidates, phase 050). */
   readonly attackers: ReadonlySet<number>;
   /** The creature being dragged to block or attack, or null. */
   readonly draggedCreature: CardState | null;
@@ -144,7 +144,7 @@ export function blockActions(game: GameState, blockerId: number, attackerId: num
 }
 
 /**
- * The creatures Forge offers as attackers while it asks you to declare them (phase 049): its actionable cards on your
+ * The creatures Forge offers as attackers while it asks you to declare them (phase 050): its actionable cards on your
  * battlefield while the buttons say "attack"; otherwise none.
  */
 export function attackerCandidates(
@@ -158,7 +158,7 @@ export function attackerCandidates(
 }
 
 /**
- * The clicks that make a creature attack a player, planeswalker or battle (phase 049), the way Forge's attack prompt
+ * The clicks that make a creature attack a player, planeswalker or battle (phase 050), the way Forge's attack prompt
  * takes them: the defender first (Forge makes it the one attacked next), then the creature. Nothing if it already
  * attacks that defender – the click would take the attack back. Forge refuses a defender it does not allow.
  */

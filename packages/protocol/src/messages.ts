@@ -112,7 +112,7 @@ export interface PlayerState {
   /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
   readonly commanderDamage: readonly CommanderDamage[];
   /**
-   * The player has lost and is out of the game (phase 049, Forge's PlayerView.getHasLost). With more than two players
+   * The player has lost and is out of the game (phase 050, Forge's PlayerView.getHasLost). With more than two players
    * the game goes on for the others; the player stays in the list, Forge has removed their cards from the game.
    */
   readonly out: boolean;
@@ -319,7 +319,7 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 export type GameMode = "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders";
 
 export interface SeatState {
-  /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 049: up to four seats). */
+  /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 050: up to four seats). */
   readonly seat: number;
   readonly kind: SeatKind;
   /** null = seat still free. */
@@ -495,6 +495,11 @@ export type ServerMessage =
    * first; reset = drop the log shown so far first (new game of a match, reconnect, Forge's undo).
    */
   | { readonly type: "gameLog"; readonly reset: boolean; readonly entries: readonly LogEntry[] }
+  /**
+   * What just happened in the game, for sounds (phase 049): one message per batch of Forge's game events, to every
+   * player. Not sent again after a reconnect.
+   */
+  | { readonly type: "gameEvents"; readonly events: readonly GameEventEntry[] }
   /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */
   | { readonly type: "gameOver"; readonly winner: string | null; readonly match: MatchInfo | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
@@ -828,6 +833,19 @@ export interface LogEntry {
   readonly cardId: number | null;
 }
 
+/**
+ * One kind of game event in a "gameEvents" batch (phase 049). playerId = the player who drew, was dealt the damage or
+ * whose spell or ability was countered; count = how often in this batch (at least 1). Never a card.
+ */
+export interface GameEventEntry {
+  readonly kind: GameEventKind;
+  readonly playerId: number;
+  readonly count: number;
+}
+
+/** draw = a card from a library to a hand; damage = to a player, not in combat; countered = left the stack unresolved. */
+export type GameEventKind = "draw" | "damage" | "combatDamage" | "countered";
+
 /** Forge's log entry type (GameLogEntryType in camel case); the gateway sends those of Forge's default detail level. */
 export type LogKind =
   | "gameOutcome"
@@ -886,6 +904,7 @@ export const SERVER_MESSAGE_TYPES = [
   "tipTaken",
   "drawOffer",
   "gameLog",
+  "gameEvents",
   "gameOver",
   "error",
   "pong",
@@ -977,13 +996,13 @@ export type ClientMessage =
       readonly aiLevel: AiLevel | null;
       readonly mode: GameMode;
       /**
-       * Number of seats (phase 049): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
+       * Number of seats (phase 050): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
        * sets the starting life for the player count.
        */
       readonly seats: number | null;
     }
   /**
-   * The room's creator fills every free seat with the Forge AI (phase 049), each with Forge's choice of deck for the
+   * The room's creator fills every free seat with the Forge AI (phase 050), each with Forge's choice of deck for the
    * room's mode. Only in the lobby; the game starts if every seat is then ready.
    */
   | { readonly type: "fillWithAi" }

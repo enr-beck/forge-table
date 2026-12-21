@@ -40,7 +40,7 @@ export const blockState: GameState = {
 };
 
 /**
- * Four players (phase 049): you (id 1, from the fixture) and three opponents with ids 2, 3 and 4 in seat order
+ * Four players (phase 050): you (id 1, from the fixture) and three opponents with ids 2, 3 and 4 in seat order
  * 3, 4, 1, 2 – so the players after you are 2, then 3, then 4.
  */
 export const fourPlayerState: GameState = (() => {

@@ -35,7 +35,7 @@ interface PlayerAreaProps {
   readonly liftPlayable?: boolean;
   /** Setting "Graveyard before the library" (phase 047), for both players. */
   readonly graveyardFirst?: boolean;
-  /** An opponent shown small beside the large one (phase 049): same content, smaller cards, a narrower edge. */
+  /** An opponent shown small beside the large one (phase 050): same content, smaller cards, a narrower edge. */
   readonly compact?: boolean;
 }
 
@@ -72,7 +72,7 @@ export function PlayerArea(props: PlayerAreaProps) {
     drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id) && drag.accepts(target)
       ? () => drag.dropOnTarget(target)
       : undefined;
-  // Declaring blockers: your creatures can be dragged onto an attacker. Declaring attackers (phase 049): onto an
+  // Declaring blockers: your creatures can be dragged onto an attacker. Declaring attackers (phase 050): onto an
   // opponent or one of their planeswalkers or battles; Forge decides whether it may be attacked.
   const attacking = drag !== undefined && drag.draggedCreature !== null && drag.attackers.has(drag.draggedCreature.id);
   const blockHandlers = drag ? { onStart: drag.startCreatureDrag, onEnd: drag.end } : undefined;
@@ -230,7 +230,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         {avatar}
         {stats}
       </div>
-      {/* Small (phase 049): the hand only as "Hand N" beside the name, unless Forge shows one of its cards. */}
+      {/* Small (phase 050): the hand only as "Hand N" beside the name, unless Forge shows one of its cards. */}
       {(!props.compact || player.hand.length > 0) && (
         <OpponentHand
           cards={player.hand}

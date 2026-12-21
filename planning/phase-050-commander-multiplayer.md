@@ -1,4 +1,4 @@
-# Phase 049 – Commander with 3–4 players
+# Phase 050 – Commander with 3–4 players
 
 ## Scope
 A room has exactly two seats today (`Room.seats = new Seat[2]`) and the table shows only you and the first other player
@@ -38,7 +38,7 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   notice and may leave at any time without affecting the game; the result shows when the game ends.
 - **Phase stops (owner, 2026-12-20):** keep "own turn / opponent's turn"; "opponent's turn" applies to every
   opponent. Forge's own stops (attacked, spell cast) stay.
-- **Protocol:** version 43 (skill `protocol-change`; 40 on the original branch, renumbered twice as main took 40–42): `seats` in `createRoom`, new `fillWithAi` (WP 1); `out` per
+- **Protocol:** version 44 (skill `protocol-change`; 40 on the original branch, renumbered as main took 40–43): `seats` in `createRoom`, new `fillWithAi` (WP 1); `out` per
   player (WP 2, Forge's `PlayerView.getHasLost()`). No field for the current defender: Forge's
   `InputAttack.getSelection()` already puts it into `selection.chosen` (found in WP 1).
 - **Who starts (found in WP 1):** with more than two players Forge does not ask "play first?" but lets the coin toss
@@ -72,7 +72,7 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   `Room.startGame` passes to Forge (`GameType`, `RegisteredPlayer.forVariants`, `GameRules`).
 - 2026-12-20: WP 1 done. Gateway → Forge needed no change: `startGame` already registers every seat with
   `forVariants(seats.length, …)` and `GameRules(type)`; only the seat count, AI seats and validation are new
-  (`Room`, `RoomRegistry.create/fillWithAi`, `GameModes.allowsMultiplayer`). Protocol 43: `seats`, `fillWithAi`; the
+  (`Room`, `RoomRegistry.create/fillWithAi`, `GameModes.allowsMultiplayer`). Protocol 44: `seats`, `fillWithAi`; the
   start screen sends `seats: null` until WP 3. Tests: `RoomRegistryTest` (+3), new `MultiplayerCommanderGameTest`
   (2 bots + 2 AI via fillWithAi, 40 life, commanders, every player gets a turn, a concede leaves the game running;
   ~18 s, green with seeds 101, 202, 303, random). `TestClient` answers a player choice with no button (who starts).
@@ -115,3 +115,4 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   which is always missing, so its turn checks passed trivially.
 - 2026-12-21: main merged in again (phase 048 = card overlay and table actions, protocol 41 = coin flip, 42 = overlay
   and draw offer): renumbered to phase 049 / protocol 43. Out players see no *Offer draw* button.
+- 2026-12-21: main merged in once more (phase 049 = sounds, protocol 43 = `gameEvents`): now phase 050 / protocol 44.

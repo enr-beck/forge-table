@@ -57,7 +57,7 @@ final class Seat {
     static final String AI = "ai";
 
     final int index;
-    /** "human" or "ai"; a free human seat becomes "ai" when the host fills it (phase 049). Changed under the room's lock. */
+    /** "human" or "ai"; a free human seat becomes "ai" when the host fills it (phase 050). Changed under the room's lock. */
     String kind;
 
     private final Room room;
@@ -144,6 +144,7 @@ final class Seat {
             public void handleGameEvents(List<GameEvent> events) {
                 super.handleGameEvents(events);
                 remote.sendCoinFlips(events);
+                remote.gameEvents(events); // sounds (phase 049)
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck));
@@ -287,7 +288,7 @@ final class Seat {
         inputGate.runWhenGameWaits(game, room.gameThreadWait(), () -> {
             IGameController controller = gui.getGameController();
             PlayerView you = remote == null ? null : remote.projector().you();
-            // With more than two players a player who lost stays at the table (phase 049); conceding again would
+            // With more than two players a player who lost stays at the table (phase 050); conceding again would
             // only change Forge's reason for the loss.
             boolean out = you != null && you.getHasLost();
             if (controller != null && !game.isGameOver() && !out) {

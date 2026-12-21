@@ -69,7 +69,8 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 046 | [phase-046-test-game-fixes.md](phase-046-test-game-fixes.md) | Fixes from a test game: ability words, emblems, explore questions show the card, trigger order setting, larger life totals | in progress |
 | 047 | [phase-047-first-friend-game.md](phase-047-first-friend-game.md) | Feedback from the first game with a friend: skip a card for the turn, drag targets from Forge, deck in the room, notices, backgrounds per player | in progress |
 | 048 | [phase-048-card-overlay-table-actions.md](phase-048-card-overlay-table-actions.md) | Card overlay on right-click, draw offer, sorting the hand by dragging | in progress |
-| 049 | [phase-049-commander-multiplayer.md](phase-049-commander-multiplayer.md) | Commander, Brawl and Oathbreaker with 3–4 players: 2–4 seats chosen by the host, AI for empty seats, table with up to three opponents, defender choice when attacking | in progress |
+| 049 | [phase-049-sounds.md](phase-049-sounds.md) | Sounds for game events: your turn, Forge waiting for you, draws, damage, countered spells, win and lose; tab title in the background | in progress |
+| 050 | [phase-050-commander-multiplayer.md](phase-050-commander-multiplayer.md) | Commander, Brawl and Oathbreaker with 3–4 players: 2–4 seats chosen by the host, AI for empty seats, table with up to three opponents, defender choice when attacking | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

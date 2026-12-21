@@ -1,4 +1,4 @@
-# Three players (phase 049, ScenarioMultiplayerTest): the bot (p0) chooses whom each creature attacks; p1 and p2 are
+# Three players (phase 050, ScenarioMultiplayerTest): the bot (p0) chooses whom each creature attacks; p1 and p2 are
 # Forge's AI with nothing to block with.
 activeplayer=p0
 activephase=MAIN1
