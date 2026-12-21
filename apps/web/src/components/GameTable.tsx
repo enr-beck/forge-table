@@ -124,7 +124,7 @@ export function GameTable({
   // Notices (phase 047): "your turn" and "you have priority" after an opponent's spell or ability; each once per
   // occasion, gone after a moment or with the next action. Not when the client is about to pass anyway.
   const [notice, setNotice] = useState<{ kind: NoticeKind; detail: string | null } | null>(null);
-  const autoPassing = buttons !== null && auto.autoPass && (buttons.autoPass || extraPass) && buttons.okEnabled;
+  const autoPassing = buttons !== null && buttons.okEnabled && (extraPass || (auto.autoPass && buttons.autoPass));
   const due = noticeFor(game, hasPriority, autoPassing);
   const dueKey = due?.key ?? null;
   const shownKey = useRef<string | null>(null);

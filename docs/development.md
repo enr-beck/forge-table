@@ -143,7 +143,7 @@ mvn -q test-compile exec:exec@bot-run -Dbot.decks=izzet-spells-control,golgari-d
 
 ## Add a sample deck
 
-The sample decks are the `decks/*.txt` files (not `decks/backup/`); each needs a guide in `apps/web/src/i18n/en.json` and `de.json` (`samples.guide.<id>.plan|cards|tips`). Claude does this with the skill `add-sample-deck` from a deck list; its helper also works by hand:
+The sample decks are the `decks/*.txt` files (not `decks/backup/`); each needs a guide in `apps/web/src/i18n/en.json` and `de.json` (`samples.guide.<id>.plan|cards|tips`). Card names in guides (also those of Forge's Commander decks in `i18n/preconGuides/`) are marked as `[[Name]]` or `[[shown text|Name]]` (`apps/web/src/decks/cardMentions.ts`); the client shows the card on hover. Claude does this with the skill `add-sample-deck` from a deck list; its helper also works by hand:
 
 ```bash
 cd forge-table
