@@ -86,6 +86,21 @@ describe("Card faces", () => {
     expect(view.container.querySelector(".card__name")?.textContent).toBe("Lightning Bolt");
   });
 
+  it("phase 060: the text face shows the set code in the rarity's colour, neutral for tokens and unknown", () => {
+    const view = renderCard({ ...bolt, imageKey: null });
+    const mark = view.container.querySelector(".set-mark");
+    expect(mark?.textContent).toBe("M10");
+    expect(mark?.classList.contains("set-mark--C")).toBe(true);
+    expect(mark?.getAttribute("title")).toBe("M10 · Common");
+    cleanup();
+    const token = renderCard({ ...bolt, imageKey: null, rarity: "T" }).container.querySelector(".set-mark");
+    expect(token?.className.trim()).toBe("set-mark");
+    expect(token?.getAttribute("title")).toBe("M10 · Token");
+    cleanup();
+    const noSet = renderCard({ ...bolt, imageKey: null, setCode: null, rarity: null });
+    expect(noSet.container.querySelector(".set-mark")).toBeNull();
+  });
+
   it("shows our card back for hidden cards, and for face-down cards while images are on", () => {
     const h = renderCard(hidden);
     expect(h.container.querySelector(".card__back")).not.toBeNull();

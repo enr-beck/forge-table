@@ -1,5 +1,13 @@
 import { useId, useState } from "react";
-import type { AiLevel, ClientMessage, DraftLog, GameMode, Precon, PuzzleInfo } from "@forge-table/protocol";
+import type {
+  AiLevel,
+  ClientMessage,
+  DraftLog,
+  GameMode,
+  Precon,
+  PuzzleInfo,
+  ScenarioInfo,
+} from "@forge-table/protocol";
 import defaultDeck from "../../../../decks/mono-red-ramp.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
@@ -75,6 +83,12 @@ function storedAiLevel(): AiLevel {
   return AI_LEVELS.find((level) => level === stored) ?? "normal";
 }
 
+/** The player name used last time in this browser, null when none was entered yet. */
+export function storedPlayerName(): string | null {
+  const name = readStored("local", NAME_KEY)?.trim() ?? "";
+  return name === "" ? null : name;
+}
+
 /** The deck used last time in this browser, or the mono red sample deck. */
 export function storedDeck(): string {
   return readStored("local", DECK_KEY) ?? defaultDeck;
@@ -111,6 +125,8 @@ export function StartScreen({
   onReplay,
   puzzles = null,
   onPuzzle,
+  scenario = null,
+  onScenario,
 }: {
   connected: boolean;
   /** The player's decks saved in this browser (phase 016). */
@@ -131,6 +147,10 @@ export function StartScreen({
   puzzles?: readonly PuzzleInfo[] | null;
   /** Starts one of Forge's puzzles (phase 053); getPuzzles goes through onSend. */
   onPuzzle?: (message: Extract<ClientMessage, { type: "startPuzzle" }>) => void;
+  /** The gateway's test scenario (phase 059, dev.sh --scenario), null on a normal gateway. */
+  scenario?: ScenarioInfo | null;
+  /** Starts that scenario against the AI. */
+  onScenario?: (playerName: string) => void;
 }) {
   const t = useT();
   const id = useId();
@@ -672,6 +692,26 @@ export function StartScreen({
       </div>
 
       <div className="start__more">
+        {scenario && onScenario && (
+          <section className="start__tile start__tile--small">
+            <h3 className="start__tile-title">
+              <TileIcon kind="puzzle" />
+              {t("start.scenario", { name: scenario.name })}
+            </h3>
+            {scenario.goal !== "" && <p className="muted">{scenario.goal}</p>}
+            <button
+              type="button"
+              className="button button--primary"
+              disabled={!connected}
+              onClick={() => {
+                writeStored("local", NAME_KEY, name);
+                onScenario(name.trim() === "" ? t("scenario.defaultName") : name);
+              }}
+            >
+              {t("start.startScenario")}
+            </button>
+          </section>
+        )}
         <ReplayOption connected={connected} onReplay={onReplay} />
         {onPuzzle && (
           <PuzzleOption

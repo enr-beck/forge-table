@@ -28,7 +28,18 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 cd forge-table && ./scripts/dev.sh --scenario dice-and-orb
 ```
 
-Every game of that run then starts from the board (`FT_START_STATE`): create a room against the AI, choose any deck (the board replaces it) and press *Ready*; you sit in the file's `human` seat. For another scenario, stop with Ctrl+C and start again.
+Every game of that run then starts from the board (`FT_START_STATE`). The page starts it against the AI by itself, without deck or *Ready*, and shows the scenario's guide at the table (*Scenario* in the header opens it again); you sit in the file's `human` seat. After the game, *Start scenario* on the start page plays it again. For another scenario, stop with Ctrl+C and start again. (`dev.sh` sets `FT_SCENARIO_GUIDE=true` for this; without it, as for the screenshots, the board applies to rooms you create yourself.)
+
+The guide comes from the comment lines at the top of the file, before the first game line:
+
+```
+# Goal: Trample damage with several blockers and a double block.
+# Try: 1. Attack with Colossal Dreadmaw.
+#      2. The AI blocks with three creatures: split the damage.
+# Expect: The trample excess goes to the AI; the arrows show who blocks whom.
+```
+
+A line without a label continues the one above; in *Try* a line starting with a number starts the next step. Older files without labels show their whole comment as the goal. Files named `try-*.txt` are for playing by hand only, no test reads them, so they can hold a richer board than a test needs; the other files belong to gateway tests and stay as small as their test needs.
 
 In two terminals instead:
 

@@ -13,8 +13,9 @@ import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.t
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, WATCH_KEY, writeStored } from "./net/storage.ts";
 import type { Locale } from "./i18n/index.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
-import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
+import { StartScreen, storedDeck, storedPlayerName, type StartRequest } from "./components/StartScreen.tsx";
 import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
+import { ScenarioGuide } from "./components/ScenarioGuide.tsx";
 import { markSolved } from "./puzzles/puzzles.ts";
 import { WatchingRoom } from "./components/WatchingRoom.tsx";
 import { Lobby } from "./components/Lobby.tsx";
@@ -210,8 +211,17 @@ function Shell({
     [auto, settingsOpen],
   );
   const [confirmConcede, setConfirmConcede] = useState(false);
+  // The guide of a test scenario (phase 059) is open at the start; the header button opens it again.
+  const [scenarioOpen, setScenarioOpen] = useState(true);
   // The start page's choice, kept until the seat is ours and the deck has been sent.
   const pending = useRef<StartRequest | null>(null);
+  // dev.sh --scenario (phase 059): the gateway names its test scenario in `welcome`, and the first one of this page
+  // starts it at once, unless a seat, draft or watched room is resumed. Later ones (reconnects) do not.
+  const scenarioOffered = useRef(false);
+  const defaultScenarioName = useRef("");
+  useEffect(() => {
+    defaultScenarioName.current = t("scenario.defaultName");
+  }, [t]);
   const [lobbyDeck, setLobbyDeck] = useState(() => storedDeck());
   // Decks saved in this browser (phase 016) and whether the deck list is open instead of the start page.
   const [decks, setDecks] = useState<readonly SavedDeck[]>(loadDecks);
@@ -234,6 +244,19 @@ function Shell({
       // A room that cannot be watched (any more): no new try after the next reconnect.
       if (message.type === "error" && WATCH_ERROR_CODES.has(message.code)) writeStored("session", WATCH_KEY, null);
       dispatch({ type: "server", message });
+      if (message.type === "welcome" && message.scenario && !scenarioOffered.current) {
+        scenarioOffered.current = true;
+        const resuming =
+          readStored("session", TOKEN_KEY) !== null ||
+          readStored("session", DRAFT_TOKEN_KEY) !== null ||
+          readWatched() !== null;
+        if (
+          !resuming &&
+          send({ type: "startScenario", playerName: storedPlayerName() ?? defaultScenarioName.current })
+        ) {
+          dispatch({ type: "entering" });
+        }
+      }
       if (message.type === "gameEvents")
         soundsForEvents(message.events, youIdRef.current).forEach((k) => player.play(k));
 
@@ -435,6 +458,9 @@ function Shell({
           // Spectators (phase 051) only look: nothing they click goes to the gateway.
           onAction={state.watching ? ignoreAction : act}
         />
+        {state.room?.scenario && scenarioOpen && (
+          <ScenarioGuide scenario={state.room.scenario} onClose={() => setScenarioOpen(false)} />
+        )}
       </>
     );
   } else if (state.watching !== null) {
@@ -507,6 +533,11 @@ function Shell({
           }}
           puzzles={state.puzzles}
           onPuzzle={enterPuzzle}
+          scenario={state.serverScenario}
+          onScenario={(playerName) => {
+            setScenarioOpen(true);
+            if (gateway.send({ type: "startScenario", playerName })) dispatch({ type: "entering" });
+          }}
         />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </div>
@@ -542,6 +573,16 @@ function Shell({
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
+        {state.game && state.room?.scenario && (
+          <button
+            type="button"
+            className="button app-header__button"
+            aria-pressed={scenarioOpen}
+            onClick={() => setScenarioOpen(!scenarioOpen)}
+          >
+            {t("scenario.toggle")}
+          </button>
+        )}
         {state.game && (
           <button
             type="button"

@@ -1,7 +1,21 @@
 [
   {
     "type": "welcome",
-    "protocolVersion": 2
+    "protocolVersion": 2,
+    "scenario": null
+  },
+  {
+    "type": "welcome",
+    "protocolVersion": 55,
+    "scenario": {
+      "name": "try-combat",
+      "goal": "Trample damage with several blockers.",
+      "steps": [
+        "Attack with Colossal Dreadmaw.",
+        "Split the damage among the blockers."
+      ],
+      "expect": "The rest of the damage goes to the AI."
+    }
   },
   {
     "type": "state",
@@ -44,7 +58,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Lightning Bolt deals 3 damage to any target."
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -76,7 +91,8 @@
               "keywords": [],
               "emblem": true,
               "otherFace": null,
-              "currentText": "Whenever you gain life, target opponent loses that much life."
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -136,7 +152,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": null
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -176,7 +193,8 @@
               ],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Flying\r\n\r\nWard {2}"
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -218,7 +236,8 @@
                   }
                 ]
               },
-              "currentText": "Trample, haste"
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -338,7 +357,8 @@
       "keywords": [],
       "emblem": false,
       "otherFace": null,
-      "currentText": "Scry 1. Draw a card."
+      "currentText": "Scry 1. Draw a card.",
+      "rarity": "C"
     }
   },
   {
@@ -499,7 +519,8 @@
         "keywords": [],
         "emblem": false,
         "otherFace": null,
-        "currentText": "Scry 1. Draw a card."
+        "currentText": "Scry 1. Draw a card.",
+        "rarity": "C"
       },
       {
         "id": 131,
@@ -526,7 +547,8 @@
         "keywords": [],
         "emblem": false,
         "otherFace": null,
-        "currentText": "Scry 1. Draw a card."
+        "currentText": "Scry 1. Draw a card.",
+        "rarity": "C"
       }
     ],
     "dropTargets": []
@@ -572,7 +594,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Lightning Bolt deals 3 damage to any target."
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -604,7 +627,8 @@
               "keywords": [],
               "emblem": true,
               "otherFace": null,
-              "currentText": "Whenever you gain life, target opponent loses that much life."
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -664,7 +688,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": null
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -704,7 +729,8 @@
               ],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Flying\r\n\r\nWard {2}"
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -746,7 +772,8 @@
                   }
                 ]
               },
-              "currentText": "Trample, haste"
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -823,7 +850,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Lightning Bolt deals 3 damage to any target."
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -855,7 +883,8 @@
               "keywords": [],
               "emblem": true,
               "otherFace": null,
-              "currentText": "Whenever you gain life, target opponent loses that much life."
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -915,7 +944,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": null
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -955,7 +985,8 @@
               ],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Flying\r\n\r\nWard {2}"
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -997,7 +1028,8 @@
                   }
                 ]
               },
-              "currentText": "Trample, haste"
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -1138,7 +1170,8 @@
           "keywords": [],
           "emblem": false,
           "otherFace": null,
-          "currentText": "Scry 1. Draw a card."
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         }
       ],
       "format": null
@@ -1334,7 +1367,8 @@
           "keywords": [],
           "emblem": false,
           "otherFace": null,
-          "currentText": "Scry 1. Draw a card."
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         },
         {
           "id": 131,
@@ -1361,7 +1395,8 @@
           "keywords": [],
           "emblem": false,
           "otherFace": null,
-          "currentText": "Scry 1. Draw a card."
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         }
       ],
       "toTop": true,
@@ -1692,7 +1727,8 @@
     ],
     "mode": "commander",
     "puzzle": null,
-    "spectators": []
+    "spectators": [],
+    "scenario": null
   },
   {
     "type": "room",
@@ -1731,7 +1767,44 @@
     },
     "spectators": [
       "Kim"
-    ]
+    ],
+    "scenario": null
+  },
+  {
+    "type": "room",
+    "code": "M2VT6C",
+    "phase": "playing",
+    "seats": [
+      {
+        "seat": 0,
+        "kind": "human",
+        "name": "Alex",
+        "ready": true,
+        "connected": true,
+        "deckOk": true,
+        "cardBack": null,
+        "background": null
+      },
+      {
+        "seat": 1,
+        "kind": "ai",
+        "name": "Scenario (AI)",
+        "ready": true,
+        "connected": true,
+        "deckOk": true,
+        "cardBack": null,
+        "background": null
+      }
+    ],
+    "mode": "constructed",
+    "puzzle": null,
+    "spectators": [],
+    "scenario": {
+      "name": "block",
+      "goal": "Declaring blockers.",
+      "steps": [],
+      "expect": null
+    }
   },
   {
     "type": "deckResult",
@@ -2064,7 +2137,11 @@
         "rating": null
       }
     ],
-    "secondsLeft": 45
+    "secondsLeft": 45,
+    "topPicks": [
+      1,
+      0
+    ]
   },
   {
     "type": "draftPack",
@@ -2072,7 +2149,8 @@
     "round": 1,
     "pick": 5,
     "cards": [],
-    "secondsLeft": null
+    "secondsLeft": null,
+    "topPicks": []
   },
   {
     "type": "draftPool",

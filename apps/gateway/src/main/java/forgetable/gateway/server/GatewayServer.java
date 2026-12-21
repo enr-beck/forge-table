@@ -95,7 +95,7 @@ public final class GatewayServer {
                 Session session = new Session(transport(ctx), registry, settings);
                 sessions.put(ctx.sessionId(), session);
                 contexts.put(ctx.sessionId(), ctx);
-                send(ctx, new ServerMessage.Welcome(ProtocolVersion.VALUE));
+                send(ctx, new ServerMessage.Welcome(ProtocolVersion.VALUE, registry.scenario()));
             });
             ws.onMessage(ctx -> {
                 Session session = sessions.get(ctx.sessionId());

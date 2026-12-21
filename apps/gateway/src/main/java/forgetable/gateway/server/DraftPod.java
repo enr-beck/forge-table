@@ -14,6 +14,7 @@ import forgetable.gateway.draft.DraftEngine;
 import forgetable.gateway.draft.DraftSeeds;
 import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.draft.DraftTips;
 import forgetable.gateway.draft.SealedPools;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.DraftLogSeat;
@@ -697,12 +698,15 @@ final class DraftPod {
             if (pickTimer != null) {
                 secondsLeft = (int) Math.max(0, (pickDeadlineMillis - System.currentTimeMillis() + 999) / 1000);
             }
+            List<PaperCard> pack = engine.pack(s.index);
             s.send(new ServerMessage.DraftPack(
                     engine.step(),
                     engine.round(),
                     engine.pickInRound(),
-                    DraftCards.of(engine.pack(s.index), images),
-                    secondsLeft));
+                    DraftCards.of(pack, images),
+                    secondsLeft,
+                    // Only from this seat's own pack and picks: nothing about other seats.
+                    DraftTips.topPicks(pack, pool(s.index))));
         }
         s.send(new ServerMessage.DraftPool(DraftCards.of(pool(s.index), images)));
     }
