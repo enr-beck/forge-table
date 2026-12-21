@@ -119,3 +119,4 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
 - 2026-12-21: Checked "Attack with all" with 3 players: Forge's `alphaStrike` (second button of `InputAttack`, built in
   phase 046) sends every creature at the current defender, so clicking an opponent first picks the target. Covered by
   `ScenarioMultiplayerTest.attackWithAllGoesToTheOpponentClickedFirst`; no code change needed.
+- 2026-12-21: Two flaky gateway tests on main traced to this phase's multiplayer games: two concedes at once ran side by side (`InputGate` now runs one `runWhenGameWaits` action at a time), and a game whose humans were all out played on after its room was closed (`Room.close` ends it). Details in `learnings/gateway-tests.md`; open questions about asking players who are out in `backlog.md` (B, D).
