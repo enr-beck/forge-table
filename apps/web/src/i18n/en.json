@@ -323,7 +323,7 @@
   "settings.keywordIcons.off": "Off",
   "settings.keywordIcons.medallions": "Medallions, bottom left",
   "settings.keywordIcons.strip": "Strip across the picture",
-  "settings.keywordIcons.chips": "Chips above power/toughness",
+  "settings.keywordIcons.chips": "Chips, bottom left",
   "settings.keywordIconsHint": "Small icons on cards for abilities such as Flying, First strike or Trample. All abilities stay listed in the large view.",
   "settings.standardArtHint": "Show every card in a regular printing, without Secret Lair, promo or showcase versions. Only the picture changes.",
   "settings.backgroundMotif": "Background motif",

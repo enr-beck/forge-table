@@ -3775,7 +3775,7 @@ button.mana-symbol {
 }
 
 /* Keyword ability icons, in the layout chosen in the settings: gold medallions down the left edge (default),
-   a dark strip across the lower art, or light chips above the P/T box. Sizes in em: they shrink with the card's
+   a dark strip across the lower art, or light chips from the bottom left corner to the right. Sizes in em: they shrink with the card's
    font, which follows the card's width on a crowded battlefield (--card-w). */
 .card__keywords {
   position: absolute;
@@ -3824,7 +3824,8 @@ button.mana-symbol {
   box-shadow: 0 1px 3px var(--color-backdrop);
 }
 /* A text face keeps its badges (tapped, damage …) in a strip at the bottom: the medallions start above it. */
-.card:not(.card--image):has(.card__overlays) .card__keywords--medallions {
+.card:not(.card--image):has(.card__overlays) .card__keywords--medallions,
+.card:not(.card--image):has(.card__overlays) .card__keywords--chips {
   bottom: calc(8% + 1.1rem);
 }
 /* Strip */
@@ -3852,13 +3853,16 @@ button.mana-symbol {
 .card__keywords--strip .card__keyword-amount {
   color: var(--color-keyword-bg);
 }
-/* Chips above P/T */
+/* Chips */
 .card__keywords--chips {
-  left: auto;
-  right: 0.3em;
+  left: 0.3em;
   top: auto;
-  bottom: calc(8% + 1.1rem); /* above the P/T badge, which keeps its size */
+  bottom: 8%;
+  /* Never under the P/T badge, which keeps its size on a small card: what does not fit goes up a row. */
+  right: 2.4rem;
+  /* The first chip sits at the bottom left corner, more follow to the right, level with the P/T badge. */
   flex-direction: row;
+  flex-wrap: wrap-reverse;
   gap: 0.15em;
 }
 .card__keywords--chips .card__keyword {
