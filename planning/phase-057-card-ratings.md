@@ -28,6 +28,7 @@ Out of scope: our own rating, the context score with earlier picks and colours, 
 ## Status log
 - 2026-12-21: Phase created after phase 056 was merged; protocol 53.
 - 2026-12-21: Built. `browser-check` scene: a Foundations draft shows 14 scores in the first pack (no basic land in it), *Score* sorts them 89 … 1; a sealed pool shows 72 scores in the deck builder. README screenshots current: the ratings are off by default, so `draft.webp` and `deck-builder.webp` look the same; those two have no scene in `doc-images.ts` and were last taken before phase 055.
+- 2026-12-21: Phase done. `scripts/check.sh --full` passed (290 gateway tests in 73 classes, 508 web tests); CI green on the branch.
 
 ## Open items
 - `draft.webp` and `deck-builder.webp` have no scene in `apps/web/e2e/doc-images.ts`; when they are renewed, the draft one could show the scores.
