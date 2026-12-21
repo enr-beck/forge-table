@@ -84,6 +84,8 @@ public final class JsonGuiRemote implements IRemote {
     private RequestMapper mapper;
     /** Forge's game log for this player (phase 036). */
     private GameLogFeed logFeed;
+    /** Forge's game events for sounds (phase 049). */
+    private final GameEventFeed eventFeed = new GameEventFeed();
 
     public JsonGuiRemote(Outbox out, Duration replyTimeout) {
         this(out, replyTimeout, null);
@@ -168,6 +170,20 @@ public final class JsonGuiRemote implements IRemote {
             default -> {
                 // Display-only calls without meaning for the protocol yet (overlays, highlights, ...).
             }
+        }
+    }
+
+    /**
+     * Game thread: a batch of Forge's game events, as Forge hands it to the GUI (GameEventForwarder). Sends what
+     * makes a sound (phase 049); the game state itself comes through Forge's own calls as before.
+     */
+    public void gameEvents(List<GameEvent> events) {
+        if (closed) {
+            return;
+        }
+        ServerMessage.GameEvents message = eventFeed.translate(events);
+        if (message != null) {
+            out.send(message);
         }
     }
 

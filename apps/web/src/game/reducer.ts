@@ -532,6 +532,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         text: message.playerName,
         code: "tip_taken",
       });
+    case "gameEvents":
+      return state; // sounds only (App, game/sounds.ts)
     case "drawOffer": {
       const next = {
         ...state,

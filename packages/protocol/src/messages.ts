@@ -490,6 +490,11 @@ export type ServerMessage =
    * first; reset = drop the log shown so far first (new game of a match, reconnect, Forge's undo).
    */
   | { readonly type: "gameLog"; readonly reset: boolean; readonly entries: readonly LogEntry[] }
+  /**
+   * What just happened in the game, for sounds (phase 049): one message per batch of Forge's game events, to every
+   * player. Not sent again after a reconnect.
+   */
+  | { readonly type: "gameEvents"; readonly events: readonly GameEventEntry[] }
   /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */
   | { readonly type: "gameOver"; readonly winner: string | null; readonly match: MatchInfo | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
@@ -823,6 +828,19 @@ export interface LogEntry {
   readonly cardId: number | null;
 }
 
+/**
+ * One kind of game event in a "gameEvents" batch (phase 049). playerId = the player who drew, was dealt the damage or
+ * whose spell or ability was countered; count = how often in this batch (at least 1). Never a card.
+ */
+export interface GameEventEntry {
+  readonly kind: GameEventKind;
+  readonly playerId: number;
+  readonly count: number;
+}
+
+/** draw = a card from a library to a hand; damage = to a player, not in combat; countered = left the stack unresolved. */
+export type GameEventKind = "draw" | "damage" | "combatDamage" | "countered";
+
 /** Forge's log entry type (GameLogEntryType in camel case); the gateway sends those of Forge's default detail level. */
 export type LogKind =
   | "gameOutcome"
@@ -881,6 +899,7 @@ export const SERVER_MESSAGE_TYPES = [
   "tipTaken",
   "drawOffer",
   "gameLog",
+  "gameEvents",
   "gameOver",
   "error",
   "pong",

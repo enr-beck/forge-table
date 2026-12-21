@@ -142,6 +142,7 @@ final class Seat {
             public void handleGameEvents(List<GameEvent> events) {
                 super.handleGameEvents(events);
                 remote.sendCoinFlips(events);
+                remote.gameEvents(events); // sounds (phase 049)
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck));

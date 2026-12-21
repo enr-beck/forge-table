@@ -525,6 +525,15 @@ export const serverMessages: readonly ServerMessage[] = [
     reset: false,
     entries: [{ kind: "damage", text: "Lightning Bolt (12) deals 3 damage to Sam.", cardId: 12 }],
   },
+  {
+    type: "gameEvents",
+    events: [
+      { kind: "draw", playerId: 1, count: 7 },
+      { kind: "damage", playerId: 2, count: 1 },
+      { kind: "combatDamage", playerId: 2, count: 2 },
+      { kind: "countered", playerId: 1, count: 1 },
+    ],
+  },
   { type: "gameOver", winner: "AI", match: null },
   {
     type: "gameOver",
