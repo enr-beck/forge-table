@@ -4,66 +4,37 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import forgetable.gateway.server.GatewayServer;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Duration;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * buttons.autoPass: true exactly when Forge asks for priority with something on the stack and marks no card as
- * playable. The deck gives both cases whatever the lands: the first Mishra's Bauble (costs 0) on the stack (cannot
- * respond), and the next one while a Bauble is in play, which can be activated at any time (can respond).
- * buttons.autoEndMain: the same with an empty stack, only in the player's own main phases.
+ * playable. buttons.autoEndMain: the same with an empty stack, only in the player's own main phases. A fixed board
+ * (scenario auto-pass) gives every case: Ornithopter (costs 0) on the stack while Shock could answer it (can
+ * respond), Shock on top with the only Mountain tapped (nothing to do), then the own main phase with an empty hand.
  */
 @ExtendWith(TestSeed.class)
 class AutoPassTest {
 
-    private static final String DECK = "24 Mountain\n36 Mishra's Bauble\n";
-
     @Test
     void marksOnlyStackPromptsWithoutAnythingToDo() throws Exception {
-        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
-        int port = server.start("127.0.0.1", 0);
-        TestClient bot = TestClient.connect(port);
-        try {
-            bot.msg(
-                    "type",
-                    "createRoom",
-                    "playerName",
-                    "Bot",
-                    "opponent",
-                    "ai",
-                    "aiDeck",
-                    null,
-                    "aiLevel",
-                    null,
-                    "mode",
-                    "constructed",
-                    "seats",
-                    null);
-            bot.await("joined", m -> true, Duration.ofSeconds(10));
-            bot.msg("type", "setDeck", "deck", DECK);
-            bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
-            bot.autoPlay = true;
-            bot.playCards = true;
-            bot.msg("type", "setReady", "ready", true);
-            bot.await(
-                    "state",
-                    m -> m.path("state").path("turn").asInt() >= 8
-                            || m.path("state").path("gameOver").asBoolean(),
-                    GameHarness.timeout());
-        } finally {
-            bot.close();
-            server.stop();
-            synchronized (bot.received) {
-                Files.writeString(
-                        Path.of("target", "auto-pass-transcript.jsonl"),
-                        bot.received.stream().map(JsonNode::toString).collect(Collectors.joining("\n")));
-            }
+        TestClient bot;
+        try (Scenario s = Scenario.start("auto-pass")) {
+            bot = s.bot;
+            int opponent = s.opponent().path("id").asInt();
+            s.click(s.card("Ornithopter"));
+            s.awaitPrompt("Stack: 1");
+            s.settle();
+            s.click(s.card("Shock"));
+            s.await("selection", m -> Scenario.containsPlayer(m.path("targets"), opponent));
+            s.clickPlayer(opponent);
+            s.await("buttons", m -> m.path("okEnabled").asBoolean());
+            s.ok(); // pay with Auto
+            s.awaitPrompt("Stack: 2");
+            s.settle();
+            s.passUntilStackEmpty();
+            assertEquals(18, s.opponent().path("life").asInt(), "Shock resolved");
         }
 
         int marked = 0;
