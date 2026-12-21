@@ -1,6 +1,5 @@
 package forgetable.gateway.forge;
 
-import forge.LobbyPlayer;
 import forge.game.GameFormat;
 import forge.game.GameOutcome;
 import forge.game.GameView;
@@ -8,6 +7,7 @@ import forge.game.card.CardView;
 import forge.game.event.GameEvent;
 import forge.game.event.GameEventFlipCoin;
 import forge.game.phase.PhaseHandler;
+import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.input.Input;
@@ -476,14 +476,16 @@ public final class JsonGuiRemote implements IRemote {
      * The winner's name from Forge's outcome of this game, null for a draw. Not GameView.getWinningPlayerName:
      * Forge sets the view's game-over flag before the winner's name, so another thread sending in between
      * would report a game without a winner (RoomGameTest, rarely). The outcome is complete before that flag.
+     * The name is the in-game player's, fixed when the game began, not the lobby player's (which can change):
+     * puzzle rooms share Forge's single GUI lobby player and rename it whenever another puzzle starts.
      */
     static String winner(GameView game) {
         GameOutcome outcome = game.getMatch() == null ? null : game.getMatch().getOutcomeById(game.getId());
         if (outcome == null) {
             return game.getWinningPlayerName();
         }
-        LobbyPlayer winner = outcome.getWinningLobbyPlayer();
-        return winner == null ? null : winner.getName();
+        RegisteredPlayer winner = outcome.getWinningPlayer();
+        return winner == null ? null : outcome.getPlayerNames().get(winner);
     }
 
     private void sendGameOver() {

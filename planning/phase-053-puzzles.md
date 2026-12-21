@@ -11,7 +11,7 @@ Out of scope: the two puzzles with `HumanControl` (the human also decides for th
 
 ## Decisions
 - **Forge enforces the goal:** `Puzzle.applyToGame` on Forge's start-game hook, as Forge's own puzzle mode does. `Puzzle.addGoalEnforcement` gives the goal card to the player whose lobby player is Forge's single GUI player (`GamePlayerUtil.getGuiPlayer()`), so the puzzle room seats its human as that player and names it just before `startMatch` creates the players (static lock against two puzzle rooms starting at once). No Forge patch.
-- **Known limit:** Forge reads the winner's name from the lobby player at the end of the game; if another puzzle room starts in between, the game-over dialog may show the other player's name as the winner. Rare with a few friends; the game itself is not affected.
+- **Winner name:** gameOver takes the winner's name from the in-game player that Forge's outcome recorded, not from the lobby player: the lobby player is shared by all puzzle rooms and renamed by the next puzzle start (was a known limit, fixed afterwards, `WinnerNameTest`).
 - **Empty decks** for both players with starting hand 0, as in Forge's puzzle mode; the puzzle sets every zone.
 - **Solved marks only in the browser:** the gateway keeps no per-player data.
 - **Protocol:** version 50 (46 before main took 44–47 and open branches 48–49): `getPuzzles`/`puzzles`, `startPuzzle`, `puzzle` in `room` (null for normal rooms).
@@ -25,6 +25,7 @@ Out of scope: the two puzzles with `HumanControl` (the human also decides for th
 
 ## Status log
 - 2026-12-21: Phase created and built; `scripts/check.sh` green; browser check of the list and a started puzzle.
+- 2026-12-21: Follow-up: wrong winner name when another puzzle starts during a game fixed in `JsonGuiRemote.winner`.
 
 ## Open items
 - None.
