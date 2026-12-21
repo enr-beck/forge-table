@@ -1,4 +1,4 @@
-# Phase 050 – More game state at the table
+# Phase 054 – More game state at the table
 
 ## Scope
 Players lacked information Forge has: the back face of double-faced cards, what lies under their own face-down cards, counters on players other than poison, day/night, the storm count and extra turns. With such cards one could not play correctly.

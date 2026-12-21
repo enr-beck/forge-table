@@ -57,7 +57,7 @@ describe("PhaseBar", () => {
     expect(screen.getByText("Turn 4")).toBeDefined();
   });
 
-  it("shows day or night, the storm count and an extra turn beside the turn number only when there is one (phase 050)", () => {
+  it("shows day or night, the storm count and an extra turn beside the turn number only when there is one (phase 054)", () => {
     show("MAIN1", true);
     expect(document.querySelectorAll(".phase-bar__state")).toHaveLength(0);
     cleanup();

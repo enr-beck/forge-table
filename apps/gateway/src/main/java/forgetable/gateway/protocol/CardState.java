@@ -10,7 +10,7 @@ import java.util.Map;
  * to Scryfall or images are switched off.
  * keywords: the current keywords of the shown face (phase 025); empty when hidden.
  * emblem: an emblem in the command zone (Forge's CardView.isEmblem, phase 046); false when hidden.
- * otherFace: the card's other face as this player may see it (phase 050), see CardFace; null otherwise.
+ * otherFace: the card's other face as this player may see it (phase 054), see CardFace; null otherwise.
  */
 public record CardState(
         int id,

@@ -77,14 +77,14 @@ export interface CardState {
   /** An emblem in the command zone (phase 046); false when hidden. The client shows emblems on the battlefield. */
   readonly emblem: boolean;
   /**
-   * The card's other face as this player may see it (phase 050): the back of a double-faced card (transforming,
+   * The card's other face as this player may see it (phase 054): the back of a double-faced card (transforming,
    * meld or modal; its front while transformed), or the real card behind your own face-down card. Null otherwise,
    * also for split, adventure and flip cards, whose halves are on the one printed card.
    */
   readonly otherFace: CardFace | null;
 }
 
-/** One face of a card (phase 050), filled like the matching fields of CardState. */
+/** One face of a card (phase 054), filled like the matching fields of CardState. */
 export interface CardFace {
   readonly name: string | null;
   readonly manaCost: string | null;
@@ -130,8 +130,13 @@ export interface PlayerState {
   readonly commanders: readonly CommanderState[];
   /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
   readonly commanderDamage: readonly CommanderDamage[];
-  /** The player's counters other than poison (phase 050), Forge's name ("Energy", "Experience", "Rad") → how many; only above 0. */
+  /** The player's counters other than poison (phase 054), Forge's name ("Energy", "Experience", "Rad") → how many; only above 0. */
   readonly counters: Readonly<Record<string, number>>;
+  /**
+   * The player has lost and is out of the game (phase 050, Forge's PlayerView.getHasLost). With more than two players
+   * the game goes on for the others; the player stays in the list, Forge has removed their cards from the game.
+   */
+  readonly out: boolean;
 }
 
 /** A commander as Forge's PlayerView tracks it; its name is public from the start of the game. */
@@ -194,11 +199,11 @@ export interface GameState {
   /** Your own auto-yields in this game, in the order you chose them. */
   readonly autoYields: readonly AutoYieldState[];
   readonly gameOver: boolean;
-  /** Forge's day/night (phase 050); null until a card makes it day or night. */
+  /** Forge's day/night (phase 054); null until a card makes it day or night. */
   readonly dayTime: "day" | "night" | null;
-  /** Spells cast this turn so far, Forge's storm count (phase 050). */
+  /** Spells cast this turn so far, Forge's storm count (phase 054). */
   readonly stormCount: number;
-  /** The active player is taking an extra turn (phase 050). */
+  /** The active player is taking an extra turn (phase 054). */
   readonly extraTurn: boolean;
 }
 
@@ -341,7 +346,7 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 export type GameMode = "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders";
 
 export interface SeatState {
-  /** 0 = room creator, 1 = second player. */
+  /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 050: up to four seats). */
   readonly seat: number;
   readonly kind: SeatKind;
   /** null = seat still free. */
@@ -1005,8 +1010,8 @@ export type AiLevel = "normal" | "hard" | "hardest";
 
 export type ClientMessage =
   /**
-   * Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the
-   * Forge AI (`aiDeck: null` = gateway default, in Commander a random commander precon, in Brawl a deck Forge builds
+   * Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills every other seat
+   * with the Forge AI (the first gets `aiDeck`, the others Forge's choice for the mode) (`aiDeck: null` = gateway default, in Commander a random commander precon, in Brawl a deck Forge builds
    * around a random Brawl commander; `aiLevel: null` = Forge's default profile). `mode` (phase 039): every deck of
    * the room must fit it.
    */
@@ -1017,8 +1022,18 @@ export type ClientMessage =
       readonly aiDeck: string | null;
       readonly aiLevel: AiLevel | null;
       readonly mode: GameMode;
+      /**
+       * Number of seats (phase 050): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
+       * sets the starting life for the player count.
+       */
+      readonly seats: number | null;
     }
-  /** Takes the free seat of a room. The code is case-insensitive. */
+  /**
+   * The room's creator fills every free seat with the Forge AI (phase 050), each with Forge's choice of deck for the
+   * room's mode. Only in the lobby; the game starts if every seat is then ready.
+   */
+  | { readonly type: "fillWithAi" }
+  /** Takes a free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
   /** Re-attaches this connection to the seat the token was issued for. */
   | { readonly type: "resume"; readonly token: string }
@@ -1119,6 +1134,7 @@ export type ClientMessage =
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
+  "fillWithAi",
   "joinRoom",
   "resume",
   "setDeck",

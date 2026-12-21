@@ -237,7 +237,7 @@ export function CardBack({ ownerId, design }: { ownerId?: number | null; design?
   return <div className={`card__back card__back--${design ?? backOf(ownerId)}`} aria-hidden="true" />;
 }
 
-/** Two arrows chasing each other: the card has a second face (phase 050). */
+/** Two arrows chasing each other: the card has a second face (phase 054). */
 function FlipIcon() {
   return (
     <svg viewBox="0 0 16 16" width="100%" height="100%" aria-hidden="true">

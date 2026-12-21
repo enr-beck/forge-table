@@ -336,7 +336,7 @@ describe("Card images setting", () => {
   });
 });
 
-describe("second face (phase 050)", () => {
+describe("second face (phase 054)", () => {
   const werewolf = opponent!.battlefield[1]!; // transformed: its other face is the front
 
   it("marks a card with a second face on the table, not a face-down or ordinary one", () => {

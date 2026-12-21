@@ -370,6 +370,86 @@
 .player-area--you {
   grid-area: you;
 }
+/* The opponents' half (phase 050): one opponent fills it; several sit side by side in turn order, one of them large */
+.opponents {
+  grid-area: opponent;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+.opponents > .player-area {
+  flex: 1;
+  min-width: 0;
+}
+.opponent-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.opponent-slot + .opponent-slot {
+  border-left: 1px solid var(--color-border);
+}
+.opponent-slot--large {
+  flex-grow: 2.6;
+}
+.opponent-slot > .player-area {
+  flex: 1;
+  min-height: 0;
+}
+.opponent-slot--small {
+  background: var(--color-surface-shade);
+}
+.opponent-slot__focus {
+  position: absolute;
+  z-index: 3;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.opponent-slot__focus:hover,
+.opponent-slot__focus--pinned {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+/* A small opponent: the edge keeps name, life and zones, just narrower */
+.player-area--compact .player-area__info {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.player-area--compact .player-area__edge {
+  gap: 0.3rem;
+}
+.player-area--compact .zones {
+  gap: 0.15rem;
+}
+.player-area--compact .zone-counter {
+  width: 2.4rem;
+}
+/* The zone names give way to the player name; each counter keeps its name for screen readers and when pointed at */
+.player-area--compact .zone-counter__label {
+  display: none;
+}
+.player-area--compact .avatar {
+  gap: 0.35rem;
+  padding-right: 0.6rem;
+}
+.player-area--compact .avatar__life {
+  min-width: 2.7rem;
+  height: 2.7rem;
+  font-size: 1.5rem;
+}
 /* In the header */
 .turn-info {
   display: flex;
@@ -443,7 +523,7 @@
   left: 0.3rem;
   flex-direction: row;
 }
-/* Day/night, storm count and extra turn beside the turn number (phase 050) */
+/* Day/night, storm count and extra turn beside the turn number (phase 054) */
 .phase-bar__state {
   font-weight: 600;
   font-size: 0.85rem;
@@ -1250,6 +1330,30 @@
   --scene-light: var(--color-scene-c-light);
 }
 
+/* A player who lost while the others play on (phase 050): dimmed, marked at the name. */
+.player-area--out {
+  opacity: 0.55;
+}
+.avatar__out {
+  font-size: 0.75rem;
+  color: var(--color-danger);
+  white-space: nowrap;
+}
+/* You lost and the game goes on (phase 050): a lasting note at the bottom of the table. */
+.out-notice {
+  position: absolute;
+  z-index: 6;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5rem 1.2rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-danger);
+  border-radius: 0.6rem;
+  pointer-events: none;
+}
+
 /* Short notices in the middle of the table (phase 047). */
 .turn-notice {
   position: absolute;
@@ -1830,7 +1934,7 @@ button.mana-symbol {
 .card-preview--left {
   left: var(--preview-gap);
 }
-/* The card's other face beside the preview, a little smaller, towards the middle (phase 050) */
+/* The card's other face beside the preview, a little smaller, towards the middle (phase 054) */
 .card-preview,
 .card-preview-keywords {
   --preview-other-width: calc(var(--preview-width) * 0.8);
@@ -1921,7 +2025,7 @@ button.mana-symbol {
   height: 100%;
   font-size: 1rem;
 }
-/* The card has a second face (phase 050): a small round symbol on the right edge, over the art */
+/* The card has a second face (phase 054): a small round symbol on the right edge, over the art */
 .card__flip {
   position: absolute;
   z-index: 2;
@@ -3172,7 +3276,7 @@ button.mana-symbol {
   color: var(--color-text);
   box-shadow: 0 6px 24px var(--color-backdrop);
 }
-/* One face: image and its text beside it; a second face of the card follows below (phase 050) */
+/* One face: image and its text beside it; a second face of the card follows below (phase 054) */
 .card-overlay__face {
   display: flex;
   gap: 1.2rem;

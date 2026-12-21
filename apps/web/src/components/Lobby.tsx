@@ -13,7 +13,7 @@ const DECK_SETTLE_MS = 800;
 /**
  * The room before the game: invite code to share, who sits where, the deck check from the
  * gateway and the ready button. Nothing is decided here; the gateway starts the game when
- * every seat is ready. The deck can be changed here (phase 047): picked from the own and sample decks or typed; it
+ * every seat is ready (2 to 4 seats, phase 050; the creator can fill free seats with the AI). The deck can be changed here (phase 047): picked from the own and sample decks or typed; it
  * goes to the gateway on its own once the text rests, and the gateway's verdict (Forge's rules of the room's mode)
  * shows below it.
  */
@@ -25,6 +25,7 @@ export function Lobby({
   savedDecks = [],
   onSetDeck,
   onReady,
+  onFillWithAi,
   onLeave,
 }: {
   room: RoomInfo;
@@ -35,6 +36,8 @@ export function Lobby({
   savedDecks?: readonly SavedDeck[];
   onSetDeck: (deck: string) => void;
   onReady: (ready: boolean) => void;
+  /** The host fills every free seat with the AI (phase 047). */
+  onFillWithAi: () => void;
   onLeave: () => void;
 }) {
   const t = useT();
@@ -116,6 +119,11 @@ export function Lobby({
         >
           {me?.ready ? t("lobby.notReady") : t("lobby.ready")}
         </button>
+        {seat === 0 && waitingForFriend && (
+          <button type="button" className="button" onClick={onFillWithAi}>
+            {t("lobby.fillWithAi")}
+          </button>
+        )}
         <button type="button" className="button" onClick={onLeave}>
           {t("lobby.leave")}
         </button>

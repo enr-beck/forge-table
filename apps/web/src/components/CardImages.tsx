@@ -141,7 +141,7 @@ export function CardImagesProvider({
 
 /**
  * The large preview: the full, unaltered card image, or the text face while it loads or when there is none. A card
- * with a second face you may see (phase 050) shows it right beside, a little smaller, towards the middle.
+ * with a second face you may see (phase 054) shows it right beside, a little smaller, towards the middle.
  */
 function CardPreview({
   target,
@@ -236,7 +236,7 @@ function KeywordList({
   keywords: readonly KeywordState[];
   words: readonly AbilityWord[];
   side: "left" | "right";
-  /** The preview shows a second face (phase 050): the list moves past it. */
+  /** The preview shows a second face (phase 054): the list moves past it. */
   besideOther: boolean;
 }) {
   const t = useT();
@@ -284,7 +284,7 @@ function KeywordEntries({ keywords, words }: { keywords: readonly KeywordState[]
 /**
  * The card large in an overlay (right-click, phase 048): the image, beside it the card's text as selectable text
  * (name, cost, type, rules text and printed P/T from Forge, as on the text face) and the keyword explanations.
- * A second face you may see (phase 050) follows below the first, with its own image and text.
+ * A second face you may see (phase 054) follows below the first, with its own image and text.
  * Stays open until Escape, the close button or a click beside it.
  */
 function CardOverlay({

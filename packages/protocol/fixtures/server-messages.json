@@ -98,7 +98,8 @@
           "counters": {
             "Energy": 3,
             "Experience": 1
-          }
+          },
+          "out": false
         },
         {
           "id": 2,
@@ -235,7 +236,8 @@
             }
           ],
           "commanderDamage": [],
-          "counters": {}
+          "counters": {},
+          "out": false
         }
       ],
       "stack": [
@@ -616,7 +618,8 @@
           "counters": {
             "Energy": 3,
             "Experience": 1
-          }
+          },
+          "out": false
         },
         {
           "id": 2,
@@ -753,7 +756,8 @@
             }
           ],
           "commanderDamage": [],
-          "counters": {}
+          "counters": {},
+          "out": false
         }
       ],
       "stack": [],
@@ -860,7 +864,8 @@
           "counters": {
             "Energy": 3,
             "Experience": 1
-          }
+          },
+          "out": false
         },
         {
           "id": 2,
@@ -997,7 +1002,8 @@
             }
           ],
           "commanderDamage": [],
-          "counters": {}
+          "counters": {},
+          "out": false
         }
       ],
       "stack": [

@@ -1,4 +1,4 @@
-# Phase 050: more game state at the table. Double-faced cards (transformed, modal, daybound), face-down cards on
+# Phase 054: more game state at the table. Double-faced cards (transformed, modal, daybound), face-down cards on
 # both sides, energy counters; casting Tavern Ruffian makes it day and counts one spell for storm.
 activeplayer=human
 activephase=MAIN1

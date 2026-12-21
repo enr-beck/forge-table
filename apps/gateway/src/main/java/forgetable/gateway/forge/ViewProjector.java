@@ -126,7 +126,7 @@ public final class ViewProjector {
     }
 
     /**
-     * Forge's day/night as the client names it (phase 050): "day", "night", or null before a card has made it day.
+     * Forge's day/night as the client names it (phase 054): "day", "night", or null before a card has made it day.
      * Forge tells the GUI with updateDayTime("Day"/"Night"), which AbstractGuiGame keeps; null at the start of a game.
      */
     static String dayTime(String forgeDayTime) {
@@ -164,11 +164,14 @@ public final class ViewProjector {
                 colors(p), // last: the zones above have just been noted in seenColors
                 commanders(p),
                 commanderDamage(p),
-                playerCounters(p));
+                playerCounters(p),
+                // Phase 050: Forge keeps a player who lost in the view's player list and marks them; the game goes on
+                // for the others when more than two play.
+                p.getHasLost());
     }
 
     /**
-     * The player's counters except poison, which has its own field (phase 050): energy, experience, rad, tickets, ...
+     * The player's counters except poison, which has its own field (phase 054): energy, experience, rad, tickets, ...
      * Counters on players are public, like life; Forge's own player details list them all.
      */
     private static Map<String, Integer> playerCounters(PlayerView p) {
@@ -328,7 +331,9 @@ public final class ViewProjector {
                 creature ? s.getPower() : null,
                 creature ? s.getToughness() : null,
                 planeswalker ? s.getLoyalty() : null,
-                s.getSetCode(),
+                // A face-down card's set would hint at the card below (phase 050), like its image; the owner does not
+                // need it either.
+                c.isFaceDown() ? null : s.getSetCode(),
                 imageKey(c),
                 c.isTapped(),
                 c.isFaceDown(),
@@ -343,7 +348,7 @@ public final class ViewProjector {
     }
 
     /**
-     * The card's other face, if this player may see it (phase 050). Two cases, both decided by Forge's visibility:
+     * The card's other face, if this player may see it (phase 054). Two cases, both decided by Forge's visibility:
      * a double-faced card (transforming, meld or modal) shows its other side to everybody who sees the card
      * (IMayViewCards.mayFlip); a face-down card shows its real face only to players Forge lets look at it
      * (CardView.canFaceDownBeShownTo: its controller, or a player with a "look at" effect). Split, adventure and
@@ -377,7 +382,7 @@ public final class ViewProjector {
                 keywords(alt.getKeywords()));
     }
 
-    /** Image id of one face for this player (phase 050); the caller has already checked that the face may be seen. */
+    /** Image id of one face for this player (phase 054); the caller has already checked that the face may be seen. */
     private String faceImageKey(CardStateView face) {
         PlayerView you = you();
         if (images == null || you == null) {

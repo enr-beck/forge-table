@@ -1,7 +1,7 @@
 import type { CardState, KeywordState } from "@forge-table/protocol";
 
 /**
- * The other face of a card (phase 050) as a card of its own, so the preview and the overlay can draw it like any
+ * The other face of a card (phase 054) as a card of its own, so the preview and the overlay can draw it like any
  * card: the back of a double-faced card, or the real card behind your own face-down card. Which face that is and
  * whether you may see it, the gateway decides (Forge's visibility); null when it sent none.
  */
@@ -21,7 +21,7 @@ export function otherFaceCard(card: CardState): CardState | null {
 }
 
 /**
- * Whether a card on the table gets the small flip symbol (phase 050): it has a second face you may see. Not for
+ * Whether a card on the table gets the small flip symbol (phase 054): it has a second face you may see. Not for
  * face-down cards, which show their card back anyway.
  */
 export function hasFlipSymbol(card: CardState): boolean {

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * Phase 050: the other face of double-faced cards, the real face of your own face-down cards (and nothing of the
+ * Phase 054: the other face of double-faced cards, the real face of your own face-down cards (and nothing of the
  * opponent's), player counters, day/night and the storm count, all as Forge reports them.
  */
 @ExtendWith(TestSeed.class)

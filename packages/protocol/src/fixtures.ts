@@ -159,7 +159,7 @@ const bears: CardState = {
   ],
 };
 
-/** A transformed double-faced card: the other face is its front (phase 050). */
+/** A transformed double-faced card: the other face is its front (phase 054). */
 const werewolf: CardState = {
   ...bears,
   id: 204,
@@ -211,6 +211,7 @@ const state: GameState = {
       commanders: [],
       commanderDamage: [{ commander: "Lathril, Blade of the Elves", ownerId: 2, damage: 4 }],
       counters: { Energy: 3, Experience: 1 },
+      out: false,
     },
     {
       id: 2,
@@ -230,6 +231,7 @@ const state: GameState = {
       commanders: [{ name: "Lathril, Blade of the Elves", casts: 1 }],
       commanderDamage: [],
       counters: {},
+      out: false,
     },
   ],
   stack: [
@@ -955,7 +957,15 @@ export const serverMessages: readonly ServerMessage[] = [
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
-  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null, mode: "constructed" },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "constructed",
+    seats: null,
+  },
   {
     type: "createRoom",
     playerName: "Alex",
@@ -963,11 +973,46 @@ export const clientMessages: readonly ClientMessage[] = [
     aiDeck: "20 Forest\n4 Grizzly Bears",
     aiLevel: "hard",
     mode: "constructed",
+    seats: null,
   },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "commander" },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "brawl" },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "oathbreaker" },
-  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null, mode: "tinyLeaders" },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "ai",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "commander",
+    seats: null,
+  },
+  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "brawl", seats: null },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "ai",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "oathbreaker",
+    seats: null,
+  },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "tinyLeaders",
+    seats: null,
+  },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "commander",
+    seats: 4,
+  },
+  { type: "fillWithAi" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
   { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
   { type: "setDeck", deck: "20 Mountain\n4 Lightning Bolt" },

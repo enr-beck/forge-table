@@ -10,7 +10,7 @@ const SIDES: readonly TurnSide[] = ["opponentTurn", "ownTurn"];
  * The strip between the two halves: the phases of the opponent's turn above the line, yours below it, the current
  * one highlighted. Every icon is also the switch for the stop there (coloured = on): only a preference sent to
  * Forge (setPhaseStops); Forge still asks whenever it needs a decision. The turn number is at the edge, with the
- * state of the whole game beside it as Forge reports it (phase 050): day or night once a card has started it, the
+ * state of the whole game beside it as Forge reports it (phase 054): day or night once a card has started it, the
  * storm count from the first spell of the turn, and an extra turn while one is taken.
  */
 export function PhaseBar({
