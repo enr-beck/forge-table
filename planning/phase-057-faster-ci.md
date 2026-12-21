@@ -46,6 +46,8 @@ Out of scope: more JVMs (a 4th brought nothing), splitting jobs.
   local test time suggested (−27 %): with 3 JVMs on 4 CPUs the game tests compete for CPU. Phase done.
 
 - 2026-12-21: After the merge: CI step "Slowest gateway tests" (`scripts/slowest-tests.mjs`) prints the slowest classes
-  and single tests from the surefire reports, also on failure.
+  and single tests from the surefire reports, also on failure. First result: 613 s test time, FuzzTest 159 s in one JVM.
+- 2026-12-21: Fuzz games in two classes: `FuzzTest` (constructed) and `FuzzCommanderPuzzleTest` (Commander, puzzles),
+  so CI plays them in two JVMs; a repeated game runs only in the class of its mode. CI "Gateway tests" 192 → 174 s.
 
 ## Open items
