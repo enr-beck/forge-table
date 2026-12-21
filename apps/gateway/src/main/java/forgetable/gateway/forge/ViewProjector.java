@@ -324,6 +324,7 @@ public final class ViewProjector {
                     Map.of(),
                     List.of(),
                     false,
+                    null,
                     null);
         }
         noteColors(c);
@@ -357,7 +358,8 @@ public final class ViewProjector {
                 counters(c.getCounters()),
                 keywords(s.getKeywords()),
                 c.isEmblem(),
-                otherFace(c));
+                otherFace(c),
+                currentText(s));
     }
 
     /**
@@ -402,6 +404,28 @@ public final class ViewProjector {
             return null;
         }
         return images.idFor(face.getImageKey(List.of(you)));
+    }
+
+    /**
+     * The card's text as it is now (phase 056): Forge's rules text and ability text of the shown face, the two parts
+     * of CardView.getText() that describe the card itself. The ability text is built from the abilities the card has
+     * right now, so it includes abilities gained or lost during the game. The rest of getText() is left out on
+     * purpose: its "Remembered" list names cards by CardView.toString, which also names cards in hidden zones (only
+     * face-down cards are masked there). Null when Forge has no text. Forge adds HTML for disabled triggers only when
+     * the game rule useGrayText is on; the gateway never switches it on.
+     */
+    private static String currentText(CardStateView s) {
+        String rules = s.getRulesText();
+        String abilities = s.getAbilityText();
+        StringBuilder text = new StringBuilder();
+        if (rules != null && !rules.isBlank()) {
+            text.append(rules.strip()).append("\r\n\r\n");
+        }
+        if (abilities != null) {
+            text.append(abilities.strip());
+        }
+        String result = text.toString().strip();
+        return result.isEmpty() ? null : result;
     }
 
     /**

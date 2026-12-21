@@ -30,6 +30,7 @@ const bolt: CardState = {
   keywords: [],
   emblem: false,
   otherFace: null,
+  currentText: "Lightning Bolt deals 3 damage to any target.",
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -40,6 +41,7 @@ const libraryCard: CardState = {
   name: "Opt",
   manaCost: "{U}",
   text: "Scry 1. Draw a card.",
+  currentText: "Scry 1. Draw a card.",
   setCode: "DOM",
   imageKey: null,
 };
@@ -113,6 +115,7 @@ const hiddenCard: CardState = {
   keywords: [],
   emblem: false,
   otherFace: null,
+  currentText: null,
 };
 
 /** An emblem in the command zone (phase 046). */
@@ -124,6 +127,7 @@ const emblem: CardState = {
   manaCost: "no cost",
   typeLine: "",
   text: "Whenever you gain life, target opponent loses that much life.",
+  currentText: "Whenever you gain life, target opponent loses that much life.",
   setCode: "SOS",
   imageKey: null,
   emblem: true,
@@ -139,6 +143,8 @@ const bears: CardState = {
   manaCost: "{1}{G}",
   typeLine: "Creature - Bear",
   text: "",
+  // Abilities gained during the game (phase 056): the printed text is empty.
+  currentText: "Flying\r\n\r\nWard {2}",
   power: 2,
   toughness: 2,
   setCode: "M10",
@@ -168,6 +174,7 @@ const werewolf: CardState = {
   manaCost: null,
   typeLine: "Creature - Werewolf",
   text: "Trample, haste",
+  currentText: "Trample, haste",
   power: 8,
   toughness: 8,
   tapped: false,

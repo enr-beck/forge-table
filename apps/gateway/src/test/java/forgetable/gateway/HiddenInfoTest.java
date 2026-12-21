@@ -39,6 +39,7 @@ class HiddenInfoTest {
         "setCode",
         "imageKey",
         "attachedToId",
+        "currentText",
         "otherFace"
     };
 
@@ -589,6 +590,22 @@ class HiddenInfoTest {
             assertTrue(theirs.path("imageKey").isNull(), theirs.toString());
             assertFalse(
                     s.state().toString().contains("Llanowar Elves"), s.state().toString());
+            assertFilteredFor(s.state());
+        }
+    }
+
+    /**
+     * Phase 056: the current text of the opponent's face-down card says nothing about the card below, also not its
+     * morph cost (scenario current-text: a face-down Exalted Angel on each side).
+     */
+    @Test
+    void aFaceDownCardsCurrentTextHidesTheCardBelow() throws Exception {
+        try (Scenario s = Scenario.start("current-text")) {
+            JsonNode theirs = firstFaceDown(s.opponent());
+            assertTrue(theirs.path("currentText").isNull(), theirs.toString());
+            assertFalse(
+                    s.opponent().toString().contains("Exalted"), s.opponent().toString());
+            assertFalse(s.opponent().toString().contains("Morph"), s.opponent().toString());
             assertFilteredFor(s.state());
         }
     }

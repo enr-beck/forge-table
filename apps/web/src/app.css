@@ -3684,6 +3684,19 @@ button.mana-symbol {
   margin: 0 0 0.6rem;
   white-space: pre-line;
 }
+/* Current or printed text (phase 056): only when the card gained or lost abilities. */
+.card-overlay__text-switch {
+  align-self: flex-start;
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+.card-overlay__text-switch .segmented__option span {
+  padding: 0.25rem 0.7rem;
+}
+.card-overlay__rules--none {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
 .card-overlay__stats {
   margin: 0 0 0.8rem;
   font-weight: 700;

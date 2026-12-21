@@ -82,6 +82,12 @@ export interface CardState {
    * also for split, adventure and flip cards, whose halves are on the one printed card.
    */
   readonly otherFace: CardFace | null;
+  /**
+   * Forge's text of the shown face as it is now (phase 056): includes abilities the card gained or lost during the
+   * game, unlike `text` (the printed Oracle text). Null when hidden or when Forge has no text. Forge formats it
+   * itself, so it can differ from `text` in layout even when nothing changed.
+   */
+  readonly currentText: string | null;
 }
 
 /** One face of a card (phase 054), filled like the matching fields of CardState. */

@@ -43,7 +43,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target."
             }
           ],
           "battlefield": [],
@@ -74,7 +75,8 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life."
             }
           ],
           "manaPool": {
@@ -133,7 +135,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null
             }
           ],
           "battlefield": [
@@ -172,7 +175,8 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}"
             },
             {
               "id": 204,
@@ -213,7 +217,8 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste"
             }
           ],
           "graveyard": [],
@@ -332,7 +337,8 @@
       "counters": {},
       "keywords": [],
       "emblem": false,
-      "otherFace": null
+      "otherFace": null,
+      "currentText": "Scry 1. Draw a card."
     }
   },
   {
@@ -492,7 +498,8 @@
         "counters": {},
         "keywords": [],
         "emblem": false,
-        "otherFace": null
+        "otherFace": null,
+        "currentText": "Scry 1. Draw a card."
       },
       {
         "id": 131,
@@ -518,7 +525,8 @@
         "counters": {},
         "keywords": [],
         "emblem": false,
-        "otherFace": null
+        "otherFace": null,
+        "currentText": "Scry 1. Draw a card."
       }
     ],
     "dropTargets": []
@@ -563,7 +571,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target."
             }
           ],
           "battlefield": [],
@@ -594,7 +603,8 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life."
             }
           ],
           "manaPool": {
@@ -653,7 +663,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null
             }
           ],
           "battlefield": [
@@ -692,7 +703,8 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}"
             },
             {
               "id": 204,
@@ -733,7 +745,8 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste"
             }
           ],
           "graveyard": [],
@@ -809,7 +822,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target."
             }
           ],
           "battlefield": [],
@@ -840,7 +854,8 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life."
             }
           ],
           "manaPool": {
@@ -899,7 +914,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null
             }
           ],
           "battlefield": [
@@ -938,7 +954,8 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}"
             },
             {
               "id": 204,
@@ -979,7 +996,8 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste"
             }
           ],
           "graveyard": [],
@@ -1114,7 +1132,8 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card."
         }
       ],
       "format": null
@@ -1265,7 +1284,8 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card."
         },
         {
           "id": 131,
@@ -1291,7 +1311,8 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card."
         }
       ],
       "toTop": true,

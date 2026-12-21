@@ -1,4 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { CardState, KeywordState } from "@forge-table/protocol";
 import { abilityWords, type AbilityWord } from "../game/abilityWords.ts";
 import { useT } from "../i18n/I18nContext.tsx";
@@ -7,6 +17,7 @@ import { ManaCost, ManaText } from "./ManaCost.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { cardImageUrl } from "../game/cardImages.ts";
 import { keywordsOfFaces, otherFaceCard } from "../game/cardFaces.ts";
+import { textChanged } from "../game/cardText.ts";
 
 /**
  * The "Card images" setting and the large card preview, shared by every card on the page.
@@ -327,7 +338,7 @@ function CardOverlay({
         aria-modal="true"
         aria-label={card?.name ?? t("preview.label")}
       >
-        <OverlayFace url={enabled ? target.url : null} card={card} />
+        <OverlayFace url={enabled ? target.url : null} card={card} currentText={card?.currentText ?? null} />
         {other && (
           <>
             <h2 className="card-overlay__other-heading">{t("preview.otherFace")}</h2>
@@ -344,13 +355,29 @@ function CardOverlay({
   );
 }
 
-/** One face in the overlay: image (or text face) and its text beside it. */
-function OverlayFace({ url: wantedUrl, card }: { url: string | null; card: CardState | null }) {
+/**
+ * One face in the overlay: image (or text face) and its text beside it. currentText is Forge's text of the face as
+ * it is now (phase 056), given only for the shown face; when it differs from the printed text, the overlay shows it
+ * and a switch to the printed text. The other face has only its printed text.
+ */
+function OverlayFace({
+  url: wantedUrl,
+  card,
+  currentText = null,
+}: {
+  url: string | null;
+  card: CardState | null;
+  currentText?: string | null;
+}) {
   const t = useT();
+  const id = useId();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [printed, setPrinted] = useState(false);
   const url = failedUrl !== wantedUrl ? wantedUrl : null;
   const keywords = card?.keywords ?? [];
-  const words = abilityWords(card?.text ?? null);
+  const changed = card !== null && !card.hidden && textChanged(card.text, currentText);
+  const shownText = changed && !printed ? currentText : (card?.text ?? null);
+  const words = abilityWords(shownText);
   const pt = card ? powerToughness(card) : null;
   const loyalty = card ? loyaltyText(card.loyalty) : null;
   return (
@@ -374,10 +401,23 @@ function OverlayFace({ url: wantedUrl, card }: { url: string | null; card: CardS
               {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
             </h2>
             {card.typeLine && <p className="card-overlay__type">{card.typeLine}</p>}
-            {card.text && (
+            {changed && (
+              <div className="segmented card-overlay__text-switch" role="radiogroup" aria-label={t("overlay.text")}>
+                {[false, true].map((p) => (
+                  <label key={String(p)} className="segmented__option">
+                    <input type="radio" name={`${id}-text`} checked={printed === p} onChange={() => setPrinted(p)} />
+                    <span>{t(p ? "overlay.textPrinted" : "overlay.textCurrent")}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {shownText ? (
               <p className="card-overlay__rules">
-                <ManaText text={card.text} />
+                <ManaText text={shownText} />
               </p>
+            ) : (
+              changed &&
+              !printed && <p className="card-overlay__rules card-overlay__rules--none">{t("overlay.noAbilities")}</p>
             )}
             {(pt !== null || loyalty !== null) && (
               <p className="card-overlay__stats">
