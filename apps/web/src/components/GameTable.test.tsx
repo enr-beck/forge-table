@@ -8,6 +8,8 @@ import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import type { CoinFlipState, SelectionState } from "../game/reducer.ts";
 import { COIN_FLIP_MS } from "./CoinFlip.tsx";
+import { DICE_ROLL_MS } from "./DiceRoll.tsx";
+import { CARD_FLIP_MS } from "./CardFlip.tsx";
 
 afterEach(() => {
   cleanup();
@@ -475,6 +477,33 @@ describe("GameTable notices (phase 047)", () => {
       vi.advanceTimersByTime(COIN_FLIP_MS);
     });
     expect(view.container.querySelector(".coin-flip")).toBeNull();
+  });
+
+  it("shows dice and a card flipped onto the battlefield for a moment, stacked, without the turn notice (phase 056)", () => {
+    vi.useFakeTimers();
+    renderIn(
+      <GameTable
+        game={fixtureState}
+        prompt={null}
+        buttons={null}
+        onAction={() => {}}
+        diceRoll={{ id: 1, dice: [{ sides: 20, result: 17 }] }}
+        cardFlip={{ id: 1, cardId: 150, cardName: "Chaos Orb", timesFlipped: 2, hitNames: ["Grizzly Bears", null] }}
+      />,
+    );
+    expect(screen.getByRole("status", { name: "Dice roll" }).textContent).toContain("17");
+    expect(screen.getByLabelText("20-sided die: 17")).toBeDefined();
+    expect(screen.getByText("Chaos Orb turned over 2× and landed on: Grizzly Bears, a face-down card")).toBeDefined();
+    expect(document.querySelectorAll(".table-chance > .chance-box")).toHaveLength(2);
+    act(() => {
+      vi.advanceTimersByTime(DICE_ROLL_MS);
+    });
+    expect(screen.queryByRole("status", { name: "Dice roll" })).toBeNull();
+    expect(screen.getByText(/^Chaos Orb turned over/)).toBeDefined();
+    act(() => {
+      vi.advanceTimersByTime(CARD_FLIP_MS);
+    });
+    expect(document.querySelector(".table-chance")).toBeNull();
   });
 });
 

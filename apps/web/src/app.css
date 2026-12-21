@@ -3722,13 +3722,21 @@ button.mana-symbol {
   }
 }
 
-/* Coin flips Forge shows: the coin spins and lands on heads or tails. */
-.coin-flip {
+/* Chance at the table (coin flips; dice and cards flipped onto the battlefield, phase 056): centred, stacked when
+   two come at once. */
+.table-chance {
   position: absolute;
   z-index: 25; /* above the prompt box: the toss comes with the mulligan, which fills the table */
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  pointer-events: none;
+}
+.chance-box {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3769,7 +3777,7 @@ button.mana-symbol {
 .coin-flip__face--tails {
   transform: rotateY(180deg);
 }
-.coin-flip__text {
+.chance-box__text {
   text-align: center;
 }
 @keyframes coin-flip-heads {
@@ -3788,8 +3796,87 @@ button.mana-symbol {
     transform: rotateY(1980deg);
   }
 }
+/* Dice (phase 056): each die tumbles once, then shows its result. */
+.dice-roll__dice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dice-roll__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.dice-roll__die {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 0.6rem;
+  border: 3px solid var(--color-book-gold-dark);
+  background: radial-gradient(circle at 35% 30%, var(--color-book-gold-light), var(--color-book-gold));
+  color: var(--color-book-gold-dark);
+  font-weight: bold;
+  font-size: 1.5rem;
+  animation: dice-tumble 0.9s ease-out;
+}
+.dice-roll__sides {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+@keyframes dice-tumble {
+  0% {
+    transform: rotate(0deg) scale(0.6);
+    color: transparent;
+  }
+  70% {
+    transform: rotate(600deg) scale(1.05);
+    color: transparent;
+  }
+  100% {
+    transform: rotate(720deg) scale(1);
+  }
+}
+/* A card flipped onto the battlefield (phase 056): a card shape that turns over as often as Forge says. */
+.card-flip__card {
+  width: 3rem;
+  height: 4.2rem;
+  border-radius: 0.3rem;
+  border: 2px solid var(--color-book-gold-dark);
+  background: linear-gradient(135deg, var(--color-book-gold-light), var(--color-book-gold));
+  animation: card-flip-drop 0.6s ease-out;
+}
+.card-flip__card--turns {
+  animation: card-flip-turn 1.2s ease-out;
+}
+@keyframes card-flip-drop {
+  from {
+    transform: translateY(-1.5rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes card-flip-turn {
+  from {
+    transform: translateY(-1.5rem) rotateX(0deg);
+  }
+  to {
+    transform: translateY(0) rotateX(720deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .coin-flip__coin {
+  .coin-flip__coin,
+  .dice-roll__die,
+  .card-flip__card {
     animation-duration: 0.01s;
   }
 }

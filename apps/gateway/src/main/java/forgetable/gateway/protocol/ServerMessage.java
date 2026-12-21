@@ -16,6 +16,8 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.RequestCancelled.class, name = "requestCancelled"),
     @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
     @JsonSubTypes.Type(value = ServerMessage.CoinFlip.class, name = "coinFlip"),
+    @JsonSubTypes.Type(value = ServerMessage.DiceRoll.class, name = "diceRoll"),
+    @JsonSubTypes.Type(value = ServerMessage.FlipOntoBattlefield.class, name = "flipOntoBattlefield"),
     @JsonSubTypes.Type(value = ServerMessage.Tip.class, name = "tip"),
     @JsonSubTypes.Type(value = ServerMessage.TipTaken.class, name = "tipTaken"),
     @JsonSubTypes.Type(value = ServerMessage.DrawOffer.class, name = "drawOffer"),
@@ -116,6 +118,22 @@ public sealed interface ServerMessage {
      * for who goes first; heads is then true. Public, sent to everyone at the table.
      */
     record CoinFlip(int playerId, boolean heads, boolean startingToss) implements ServerMessage {}
+
+    /**
+     * Dice rolled (phase 056, Forge's GameEventRollDie): sides and result of each die rolled in one batch of game
+     * events. Forge's event does not say who rolled. Public, sent to everyone at the table.
+     */
+    record DiceRoll(List<DieRoll> dice) implements ServerMessage {}
+
+    record DieRoll(int sides, int result) {}
+
+    /**
+     * A card flipped onto the battlefield (phase 056; Chaos Orb, Falling Star; Forge's GameEventFlipOntoBattlefield
+     * once it is finished): how often it turned over (0 = not at all, no effect) and the names of the cards it
+     * landed on, null for a face-down card. All of them are on the battlefield or the stack, so public.
+     */
+    record FlipOntoBattlefield(int cardId, String cardName, int timesFlipped, List<String> hitNames)
+            implements ServerMessage {}
 
     /**
      * Answer to askTip, only to the player who asked. kind is "land", "spell", "ability", "pass" or "none" (no

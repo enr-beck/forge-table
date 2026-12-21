@@ -748,7 +748,7 @@ final class Room {
 
     /**
      * Seat 0 got a message from its game (game or seat thread): spectators get the same moment of the game as far as
-     * every player may see it, and coin flips as they are (public). Not synchronized: Forge's threads must not wait
+     * every player may see it, and coin flips, dice rolls and flips onto the battlefield as they are (public). Not synchronized: Forge's threads must not wait
      * for the room's lock here; the feed and the list are safe for several threads.
      */
     void watchedSeatSent(ServerMessage message) {
@@ -757,7 +757,9 @@ final class Room {
             return;
         }
         List<ServerMessage> out;
-        if (message instanceof ServerMessage.CoinFlip) {
+        if (message instanceof ServerMessage.CoinFlip
+                || message instanceof ServerMessage.DiceRoll
+                || message instanceof ServerMessage.FlipOntoBattlefield) {
             out = List.of(message);
         } else if (message instanceof ServerMessage.State
                 || message instanceof ServerMessage.GameLogMessage

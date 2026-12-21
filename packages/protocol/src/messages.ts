@@ -215,6 +215,12 @@ export interface GameState {
 
 // ---------------------------------------------------------------- requests (server asks, client replies)
 
+/** One die (phase 056): how many sides and what it showed. */
+export interface DieRoll {
+  readonly sides: number;
+  readonly result: number;
+}
+
 export interface ChoiceOption {
   /** Display text; null for a card this player may not see. */
   readonly label: string | null;
@@ -525,6 +531,23 @@ export type ServerMessage =
       readonly playerId: number;
       readonly heads: boolean;
       readonly startingToss: boolean;
+    }
+  /**
+   * Dice rolled (phase 056, Forge's game event GameEventRollDie): sides and result of each die rolled at one moment
+   * of the game. Forge does not say who rolled. Public: everyone at the table gets it.
+   */
+  | { readonly type: "diceRoll"; readonly dice: readonly DieRoll[] }
+  /**
+   * A card flipped onto the battlefield (phase 056; Chaos Orb, Falling Star; Forge's GameEventFlipOntoBattlefield
+   * once finished): how often it turned over (0 = not at all, then it has no effect) and the names of the cards it
+   * landed on (null for a face-down card). Sent before Forge destroys them, so they may be gone from the state.
+   */
+  | {
+      readonly type: "flipOntoBattlefield";
+      readonly cardId: number;
+      readonly cardName: string;
+      readonly timesFlipped: number;
+      readonly hitNames: readonly (string | null)[];
     }
   /** Another player has taken a tip (not which one). */
   | { readonly type: "tipTaken"; readonly playerName: string }
@@ -993,6 +1016,8 @@ export const SERVER_MESSAGE_TYPES = [
   "requestCancelled",
   "notice",
   "coinFlip",
+  "diceRoll",
+  "flipOntoBattlefield",
   "tip",
   "tipTaken",
   "drawOffer",

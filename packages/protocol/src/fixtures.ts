@@ -586,6 +586,20 @@ export const serverMessages: readonly ServerMessage[] = [
   },
   { type: "tip", kind: "pass", cardId: null, cardName: null, ability: null },
   { type: "coinFlip", playerId: 2, heads: false, startingToss: false },
+  {
+    type: "diceRoll",
+    dice: [
+      { sides: 6, result: 4 },
+      { sides: 20, result: 17 },
+    ],
+  },
+  {
+    type: "flipOntoBattlefield",
+    cardId: 150,
+    cardName: "Chaos Orb",
+    timesFlipped: 2,
+    hitNames: ["Grizzly Bears", null],
+  },
   { type: "tipTaken", playerName: "Sam" },
   {
     type: "drawOffer",

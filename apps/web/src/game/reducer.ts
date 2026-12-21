@@ -197,6 +197,14 @@ export interface ReplayState {
 /** A coin flip (server message coinFlip) with a number that goes up with every flip. */
 export type CoinFlipState = Omit<Extract<ServerMessage, { type: "coinFlip" }>, "type"> & { readonly id: number };
 
+/** Dice Forge rolled (server message diceRoll, phase 056), numbered like coin flips. */
+export type DiceRollState = Omit<Extract<ServerMessage, { type: "diceRoll" }>, "type"> & { readonly id: number };
+
+/** A card flipped onto the battlefield (server message flipOntoBattlefield, phase 056), numbered like coin flips. */
+export type CardFlipState = Omit<Extract<ServerMessage, { type: "flipOntoBattlefield" }>, "type"> & {
+  readonly id: number;
+};
+
 export interface ClientState {
   readonly connection: ConnectionStatus;
   /** Version the gateway announced in `welcome`, null before. */
@@ -225,6 +233,10 @@ export interface ClientState {
    * each one once.
    */
   readonly coinFlip: CoinFlipState | null;
+  /** The last dice Forge rolled (phase 056), shown once like the coin. */
+  readonly diceRoll: DiceRollState | null;
+  /** The last card Forge flipped onto the battlefield (phase 056), shown once like the coin. */
+  readonly cardFlip: CardFlipState | null;
   /** Forge's game log of the current game, filtered for you by the gateway (server message gameLog), oldest first. */
   readonly gameLog: readonly LogEntry[];
   readonly request: OpenRequest | null;
@@ -336,6 +348,8 @@ export const initialState: ClientState = {
   tip: null,
   canTip: false,
   coinFlip: null,
+  diceRoll: null,
+  cardFlip: null,
   gameLog: [],
   request: null,
   notices: [],
@@ -374,6 +388,8 @@ const NO_ROOM = {
   tip: null,
   canTip: false,
   coinFlip: null,
+  diceRoll: null,
+  cardFlip: null,
   gameLog: [],
   request: null,
   gameOver: null,
@@ -536,6 +552,19 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           startingToss: message.startingToss,
         },
       };
+    case "diceRoll":
+      return { ...state, diceRoll: { id: (state.diceRoll?.id ?? 0) + 1, dice: message.dice } };
+    case "flipOntoBattlefield":
+      return {
+        ...state,
+        cardFlip: {
+          id: (state.cardFlip?.id ?? 0) + 1,
+          cardId: message.cardId,
+          cardName: message.cardName,
+          timesFlipped: message.timesFlipped,
+          hitNames: message.hitNames,
+        },
+      };
     case "tip":
       return {
         ...state,
@@ -570,6 +599,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         gameOver: { winner: message.winner, match: message.match, nextGameSent: false },
         drawOffer: null,
         coinFlip: null,
+        diceRoll: null,
+        cardFlip: null,
         request: null,
         prompt: null,
         buttons: null,
