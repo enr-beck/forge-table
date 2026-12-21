@@ -458,7 +458,8 @@ export type ServerMessage =
       readonly autoPay: boolean;
       /**
        * OK passes priority while something is on the stack, and Forge found nothing this player could cast or
-       * activate in response. Never true with an empty stack.
+       * activate in response. With an empty stack only after blockers are declared, where the gateway always stops
+       * for combat tricks, unless the player set a stop there.
        */
       readonly autoPass: boolean;
       /**

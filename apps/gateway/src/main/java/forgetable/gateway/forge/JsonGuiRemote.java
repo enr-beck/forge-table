@@ -9,6 +9,7 @@ import forge.game.event.GameEventFlipCoin;
 import forge.game.event.GameEventFlipOntoBattlefield;
 import forge.game.event.GameEventRollDie;
 import forge.game.phase.PhaseHandler;
+import forge.game.phase.PhaseType;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.Selection;
@@ -81,6 +82,10 @@ public final class JsonGuiRemote implements IRemote {
     private volatile boolean closed;
     /** The room's gate (Seat sets it); the game thread counts as waiting while it waits for an answer here. */
     private volatile InputGate gate;
+    /** The player's own stops after blockers are declared, in their own turns and in the others' (setPhaseStops). */
+    private volatile boolean blockersStopOwn = true;
+
+    private volatile boolean blockersStopOthers = true;
 
     private final ImageRegistry images;
     private ProtocolGuiGame gui;
@@ -318,15 +323,36 @@ public final class JsonGuiRemote implements IRemote {
     }
 
     /**
-     * Whether Forge asks for priority with something on the stack although this player cannot do anything.
+     * Whether Forge asks for priority with something on the stack although this player cannot do anything, or
+     * after blockers are declared without a stop of the player's there (isUnchosenBlockersStop).
      * The answer is Forge's own (hasAvailableActions, from the same scan as the playable-card highlights, made
      * just before each priority prompt). Forge's matching setting YIELD_AUTO_PASS_NO_ACTIONS is not used: it
      * also passes with an empty stack and would skip the player's main phases.
      */
     private boolean nothingToRespond() {
-        return gui.getGameController() instanceof PlayerControllerHuman controller
-                && hasPriorityWithoutActions(controller)
-                && !controller.getGame().getStack().isEmpty();
+        if (!(gui.getGameController() instanceof PlayerControllerHuman controller)
+                || !hasPriorityWithoutActions(controller)) {
+            return false;
+        }
+        return !controller.getGame().getStack().isEmpty() || isUnchosenBlockersStop(controller);
+    }
+
+    /**
+     * Whether Forge stops after blockers are declared although the player set no stop there: the gateway always
+     * keeps that stop for combat tricks (Seat.setPhaseStops), so with nothing to do the client passes on.
+     */
+    private boolean isUnchosenBlockersStop(PlayerControllerHuman controller) {
+        PhaseHandler phases = controller.getGame().getPhaseHandler();
+        if (phases.getPhase() != PhaseType.COMBAT_DECLARE_BLOCKERS) {
+            return false;
+        }
+        return phases.isPlayerTurn(controller.getPlayer()) ? !blockersStopOwn : !blockersStopOthers;
+    }
+
+    /** The stops the player chose after blockers are declared (the gateway stops there in any case). */
+    public void setBlockersStops(boolean ownTurn, boolean otherTurns) {
+        blockersStopOwn = ownTurn;
+        blockersStopOthers = otherTurns;
     }
 
     /** Whether Forge asks for priority in this player's own main phase, stack empty, with nothing left to play. */

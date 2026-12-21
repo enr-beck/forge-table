@@ -67,7 +67,8 @@ public sealed interface ServerMessage {
 
     /**
      * autoPay: OK is Forge's Auto button for the mana of a spell or ability the player is casting (see PaymentInfo).
-     * autoPass: OK passes priority with something on the stack and Forge found nothing this player could do.
+     * autoPass: OK passes priority with something on the stack and Forge found nothing this player could do; with
+     * an empty stack only after blockers are declared where the player set no stop (JsonGuiRemote).
      * autoEndMain: the same with an empty stack in this player's own main phase.
      * question: the buttons answer a yes/no question of Forge's (pay 2 life? keep the hand?).
      * mulligan: the step of the mulligan the buttons answer: "keep" (keep the opening hand? question is true too) or
