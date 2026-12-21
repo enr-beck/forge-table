@@ -19,7 +19,10 @@ export function useAutoPass(
   turn: number,
   phase: string | null,
   onAction: (action: ClientAction) => void,
-  /** Pass as for autoPass / autoEndMain although Forge did not say so: only skipped cards are left (phase 047). */
+  /**
+   * Pass as for autoPass / autoEndMain although Forge did not say so, and also with those settings off: only skipped
+   * cards are left (phase 047).
+   */
   skipped: { readonly pass: boolean; readonly endMain: boolean } = { pass: false, endMain: false },
 ) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -47,9 +50,12 @@ export function useAutoPass(
   useEffect(() => {
     if (paused.current || buttons === null || !buttons.okEnabled) return;
     const sawDraw = playedIn.current === phaseKey || (phase === "MAIN2" && actedInTurn.current === turn);
+    // Skipped cards (phase 047) pass whatever the settings say: the player chose it for this turn. The rule for the
+    // draw still holds, so a skipped card never runs the turn through before you saw your draw.
     const due =
-      (autoPass && (buttons.autoPass || skippedPass)) ||
-      (autoEndMain && (buttons.autoEndMain || skippedEndMain) && sawDraw);
+      skippedPass ||
+      (autoPass && buttons.autoPass) ||
+      ((skippedEndMain || (autoEndMain && buttons.autoEndMain)) && sawDraw);
     if (!due) return;
     timer.current = setTimeout(() => pass(), AUTO_PASS_DELAY_MS);
     return () => clearTimeout(timer.current);

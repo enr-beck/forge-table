@@ -141,7 +141,7 @@
   "prompt.waiting": "Warten …",
   "prompt.priority": "Du hast Priorität.",
   "prompt.skipCard": "Diesen Zug überspringen: {name}",
-  "prompt.skipCardHint": "Bis zum Ende des Zuges hältst du für diese Karte nicht mehr an. Wenn nur noch übersprungene Karten etwas tun könnten, wird automatisch gepasst.",
+  "prompt.skipCardHint": "Bis zum Ende des Zuges hältst du für diese Karte nicht mehr an. Wenn nur noch übersprungene Karten etwas tun könnten, wird automatisch gepasst, auch wenn Auto-Pass aus ist.",
   "prompt.skipped": "Übersprungen: {name}",
   "prompt.unskip": "{name} wieder beachten",
   "prompt.ok": "OK",
