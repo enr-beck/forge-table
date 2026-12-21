@@ -11,6 +11,7 @@ import { useCardBackOf } from "./CardBacks.tsx";
 import type { CardBackDesign } from "../game/cardBacks.ts";
 import { grabPoint, type Grab } from "../game/dragPlay.ts";
 import { hasFlipSymbol } from "../game/cardFaces.ts";
+import { KeywordIcons } from "./KeywordIcons.tsx";
 
 /** A transparent pixel instead of the browser's drag image. Created early: it must be loaded when a drag starts. */
 const NO_DRAG_IMAGE = new Image();
@@ -143,6 +144,7 @@ export function Card({
           )}
         </>
       )}
+      {!showBack && !printed && <KeywordIcons keywords={card.keywords} />}
       {hasFlipSymbol(card) && (
         <span className="card__flip" title={t("card.otherFace")} aria-label={t("card.otherFace")} role="img">
           <FlipIcon />

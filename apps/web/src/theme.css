@@ -74,6 +74,13 @@
   --color-back-plain: #34495a;
   --color-back-plain-line: #5f7a8f;
   --color-card-image-bg: #0b0b0c;
+  /* Keyword ability icons on cards (draft variants) */
+  --color-keyword-bg: #241d14;
+  --color-keyword-ring: #c9a227;
+  --color-keyword-icon: #f0cf68;
+  --color-keyword-strip: rgb(20 16 11 / 82%);
+  --color-keyword-light-bg: #f1ede4;
+  --color-keyword-light-icon: #3a2c12;
 
   /* Badges on cards */
   --color-badge-damage: #b3261e;

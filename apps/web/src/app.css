@@ -3773,3 +3773,103 @@ button.mana-symbol {
     animation-duration: 0.01s;
   }
 }
+
+/* Keyword ability icons (draft): variant a = gold medallions down the left edge (default), b = a dark strip across
+   the lower art, c = light chips above the P/T box. Chosen with data-kw-variant on <html>. */
+.card__keywords {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  pointer-events: none;
+}
+.card__keyword {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-weight: 700;
+  line-height: 1;
+}
+.card__keyword svg {
+  width: 100%;
+  height: 100%;
+}
+.card__keyword-amount {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  color: var(--color-keyword-bg);
+}
+/* a: medallions */
+.card__keywords {
+  left: 0.2rem;
+  top: 24%;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.card__keyword {
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0.2rem;
+  border: 1.5px solid var(--color-keyword-ring);
+  border-radius: 50%;
+  background: var(--color-keyword-bg);
+  color: var(--color-keyword-icon);
+  box-shadow: 0 1px 3px var(--color-backdrop);
+  font-size: 0.55rem;
+}
+.card--compact .card__keyword {
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0.16rem;
+}
+/* b: strip */
+[data-kw-variant="b"] .card__keywords {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 44%;
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0;
+  background: var(--color-keyword-strip);
+  border-top: 1px solid var(--color-keyword-ring);
+  border-bottom: 1px solid var(--color-keyword-ring);
+}
+[data-kw-variant="b"] .card__keyword {
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+[data-kw-variant="b"] .card__keyword-amount {
+  color: var(--color-keyword-bg);
+}
+/* c: chips above P/T */
+[data-kw-variant="c"] .card__keywords {
+  left: auto;
+  right: 0.2rem;
+  top: auto;
+  bottom: calc(8% + 1.05rem);
+  flex-direction: row;
+  gap: 0.1rem;
+}
+[data-kw-variant="c"] .card__keyword {
+  width: 1.05rem;
+  height: 1.05rem;
+  padding: 0.12rem;
+  border: 1px solid var(--color-card-border);
+  border-radius: 0.2rem;
+  background: var(--color-keyword-light-bg);
+  color: var(--color-keyword-light-icon);
+}
+[data-kw-variant="c"] .card__keyword-amount {
+  color: var(--color-keyword-light-bg);
+}
