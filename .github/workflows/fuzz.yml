@@ -1,7 +1,7 @@
 name: Fuzz
 
 # Nightly fuzz run (phase 037): a seeded random bot plays many games against Forge's AI through the gateway
-# (FuzzTest), also Commander with 3-4 seats and Forge's puzzles (FuzzCommanderPuzzleTest), each watched by a spectator. A new random run seed
+# (FuzzTest), also Commander with 3-4 seats and Forge's puzzles, each watched by a spectator. A new random run seed
 # every night; every failed game prints the command that repeats exactly that game, and its transcript is in the
 # uploaded artifact. Normal CI plays only the 6 games of the fixed default seed.
 on:
@@ -61,7 +61,7 @@ jobs:
         # fuzz.quietMillis: CI plays with 50 ms (phase 057), the nightly run with the slower 100 ms of phase 037.
         run: >-
           mkdir -p target;
-          mvn -q -B test -Dtest=FuzzTest,FuzzCommanderPuzzleTest -Dsurefire.failIfNoSpecifiedTests=false
+          mvn -q -B test -Dtest=FuzzTest -Dsurefire.failIfNoSpecifiedTests=false
           -Dfuzz.games=${{ inputs.games || '100' }}
           -Dfuzz.commanderGames=${{ inputs.commanderGames || '10' }} -Dfuzz.puzzleGames=${{ inputs.puzzleGames || '30' }}
           -Dfuzz.seed=${{ inputs.seed || 'random' }} -Dfuzz.quietMillis=100
@@ -70,7 +70,7 @@ jobs:
       - name: Summary
         if: always()
         working-directory: apps/gateway
-        run: cat target/fuzz/summary.txt target/fuzz/summary-commander-puzzle.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+        run: cat target/fuzz/summary.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@v7
         if: failure() || cancelled()
         with:

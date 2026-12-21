@@ -46,8 +46,14 @@ Out of scope: more JVMs (a 4th brought nothing), splitting jobs.
   local test time suggested (−27 %): with 3 JVMs on 4 CPUs the game tests compete for CPU. Phase done.
 
 - 2026-12-21: After the merge: CI step "Slowest gateway tests" (`scripts/slowest-tests.mjs`) prints the slowest classes
-  and single tests from the surefire reports, also on failure. First result: 613 s test time, FuzzTest 159 s in one JVM.
-- 2026-12-21: Fuzz games in two classes: `FuzzTest` (constructed) and `FuzzCommanderPuzzleTest` (Commander, puzzles),
-  so CI plays them in two JVMs; a repeated game runs only in the class of its mode. CI "Gateway tests" 192 → 174 s.
+  and single tests from the surefire reports, also on failure.
+- 2026-12-21: Discarded: fuzz games in two classes (`FuzzTest` constructed, `FuzzCommanderPuzzleTest` Commander and
+  puzzles; merged as PR #91 before the measurement was done, reverted). CI "Gateway tests"
+  226–234 s against 206 s on main with the same base: two fuzz games at once take CPU from the other tests; FuzzTest
+  was no bottleneck of its own, the CPU load on 4 cores is. Only less work helps, not more parallelism.
+- 2026-12-21: `ScenarioRemoteTest.unansweredQuestionFallsBack` (25–29 s in CI) is no slow test: 3.5 s locally, its reply
+  timeout is 2 s already. Surefire starts the classes in file-system order, and the first test of each JVM pays for
+  Forge loading every card script (also `HiddenInfoTest.visibleCardsHaveScryfallImageKeys`, 34–37 s). Backlog: lazy
+  card scripts.
 
 ## Open items
