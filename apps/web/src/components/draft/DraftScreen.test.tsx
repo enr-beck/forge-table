@@ -28,7 +28,7 @@ function draftState(
   phase: "lobby" | "drafting" | "building",
   extra: Partial<DraftState> = {},
 ): DraftState {
-  return { seat, info: info(phase), pack: null, pool, log: null, suggestedLands: null, ...extra };
+  return { seat, info: info(phase), pack: null, pool, log: null, suggestedLands: null, suggestedDeck: null, ...extra };
 }
 
 function renderDraft(draft: DraftState, ratings?: DraftRatings) {
@@ -127,6 +127,7 @@ describe("DraftScreen", () => {
       pool,
       log: null,
       suggestedLands: null,
+      suggestedDeck: null,
     });
     const list = screen.getByRole("list", { name: "Drawn sets" });
     expect(
@@ -223,6 +224,38 @@ describe("DraftScreen", () => {
     fireEvent.click(region("Sideboard").getByRole("button", { name: "Grizzly Bears" }));
     fireEvent.click(screen.getByRole("button", { name: "Use this deck" }));
     expect(sent.at(-1)).toEqual({ type: "submitDraftDeck", main: [0, 1], lands: [0, 0, 0, 0, 0] });
+  });
+
+  it("phase 061: fills in Forge's deck suggestion and brings the own deck back", () => {
+    const sent: ClientMessage[] = [];
+    const screenFor = (suggestedDeck: DraftState["suggestedDeck"]) => (
+      <LocaleProvider value="en">
+        <DraftScreen
+          draft={draftState(2, "building", { suggestedDeck })}
+          sets={null}
+          deckResult={null}
+          onSend={(m) => void sent.push(m)}
+          onLeave={() => {}}
+        />
+      </LocaleProvider>
+    );
+    const submitted = () => {
+      fireEvent.click(screen.getByRole("button", { name: "Use this deck" }));
+      return sent.at(-1);
+    };
+    const suggestion = { main: [0], lands: [0, 0, 8, 0, 9] };
+    // an answer from before this screen was opened changes nothing
+    const view = render(screenFor({ ...suggestion }));
+    expect(submitted()).toEqual({ type: "submitDraftDeck", main: [], lands: [0, 0, 0, 0, 0] });
+    fireEvent.click(screen.getByRole("button", { name: "Grizzly Bears" })); // the own deck: card 1
+    expect(screen.queryByRole("button", { name: "Back to my deck" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Suggest deck" }));
+    expect(sent.at(-1)).toEqual({ type: "suggestDeck" });
+    view.rerender(screenFor({ ...suggestion }));
+    expect(submitted()).toEqual({ type: "submitDraftDeck", ...suggestion });
+    fireEvent.click(screen.getByRole("button", { name: "Back to my deck" }));
+    expect(submitted()).toEqual({ type: "submitDraftDeck", main: [1], lands: [0, 0, 0, 0, 0] });
+    expect(screen.queryByRole("button", { name: "Back to my deck" })).toBeNull();
   });
 
   it("fills in Forge's land suggestion once per click", () => {

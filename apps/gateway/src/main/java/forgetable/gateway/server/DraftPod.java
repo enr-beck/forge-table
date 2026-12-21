@@ -9,6 +9,7 @@ import forge.deck.DeckgenUtil;
 import forge.game.GameType;
 import forge.item.PaperCard;
 import forge.model.FModel;
+import forgetable.gateway.draft.DeckSuggestion;
 import forgetable.gateway.draft.DraftCards;
 import forgetable.gateway.draft.DraftEngine;
 import forgetable.gateway.draft.DraftSeeds;
@@ -383,6 +384,21 @@ final class DraftPod {
                 lands.get(ManaCostShard.BLACK),
                 lands.get(ManaCostShard.RED),
                 lands.get(ManaCostShard.GREEN)));
+    }
+
+    /** The deck Forge's AI would build from the seat's own pool (phase 061); asking again gives the same deck. */
+    synchronized ServerMessage.SuggestedDeck suggestDeck(DraftSeat seat) {
+        requirePhase(Phase.BUILDING, "Decks are built after the draft.");
+        touch();
+        DeckSuggestion s;
+        try {
+            s = DeckSuggestion.of(
+                    pool(seat.index), landSetCode(), DraftSeeds.derive(seed, "suggest-deck", seat.index), BASIC_LANDS);
+        } catch (RuntimeException e) { // Forge gives up on pools it finds no two colours in
+            System.err.println("Forge could not suggest a deck: " + e);
+            throw new RoomException("no_suggestion", "Forge could not build a deck from this pool.");
+        }
+        return new ServerMessage.SuggestedDeck(s.main(), s.lands());
     }
 
     /** Puts the pool cards with these indices into the main deck; returns the indices, each allowed once. */

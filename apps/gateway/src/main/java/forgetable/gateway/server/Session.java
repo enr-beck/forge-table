@@ -347,6 +347,8 @@ public final class Session {
             send(requireDraft().submitDeck(requireDraftSeat(), m.main(), m.lands()));
         } else if (message instanceof ClientMessage.SuggestLands m) {
             send(requireDraft().suggestLands(requireDraftSeat(), m.main()));
+        } else if (message instanceof ClientMessage.SuggestDeck) {
+            send(requireDraft().suggestDeck(requireDraftSeat()));
         } else if (message instanceof ClientMessage.ChooseOpponent m) {
             requireDraft().chooseOpponent(requireDraftSeat(), m.seat());
         } else if (message instanceof ClientMessage.LeaveDraft) {

@@ -3103,6 +3103,12 @@ button.mana-symbol {
   background: var(--color-surface-raised);
   border-radius: 0.3rem;
 }
+.deck-builder__suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
 .deck-builder__lands {
   display: flex;
   flex-wrap: wrap;

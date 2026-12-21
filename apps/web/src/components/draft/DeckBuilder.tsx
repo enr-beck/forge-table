@@ -83,6 +83,25 @@ export function DeckBuilder({
     setDeck((d) => ({ ...d, lands: suggested.lands }));
   }, [suggested]);
 
+  // The same for a whole deck; what was chosen before stays at hand until this screen closes.
+  const askedForDeck = useRef(false);
+  const [ownDeck, setOwnDeck] = useState<DeckDraft | null>(null);
+  const suggestDeck = () => {
+    askedForDeck.current = true;
+    if (deck.main.length > 0) setOwnDeck((own) => own ?? deck);
+    onSend({ type: "suggestDeck" });
+  };
+  const suggestedDeck = draft.suggestedDeck;
+  useEffect(() => {
+    if (suggestedDeck === null || !askedForDeck.current) return;
+    askedForDeck.current = false;
+    setDeck(() => ({ main: suggestedDeck.main, lands: suggestedDeck.lands }));
+  }, [suggestedDeck]);
+  const restoreOwnDeck = () => {
+    if (ownDeck) setDeck(ownDeck);
+    setOwnDeck(null);
+  };
+
   const download = () => {
     if (!draft.log) return;
     const url = URL.createObjectURL(new Blob([pickLogJson(draft.log)], { type: "application/json" }));
@@ -109,6 +128,16 @@ export function DeckBuilder({
       <section aria-label={t("draft.main")}>
         <h3>{t("draft.mainCount", { n: count })}</h3>
         <p className="muted">{t("draft.buildHint")}</p>
+        <div className="deck-builder__suggest">
+          <button type="button" className="button" title={t("draft.suggestDeckHint")} onClick={suggestDeck}>
+            {t("draft.suggestDeck")}
+          </button>
+          {ownDeck && (
+            <button type="button" className="button" onClick={restoreOwnDeck}>
+              {t("draft.restoreDeck")}
+            </button>
+          )}
+        </div>
         <RatingSortSwitch />
         <CardStacks pool={pool} indices={sorted.filter((i) => main.has(i))} onClick={toggle} />
         <div className="deck-builder__lands">

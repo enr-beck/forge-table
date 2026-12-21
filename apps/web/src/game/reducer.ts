@@ -173,6 +173,8 @@ export interface DraftState {
   readonly log: DraftLog | null;
   /** Forge's last answer to suggestLands; a new object for every answer. */
   readonly suggestedLands: { readonly lands: readonly number[] } | null;
+  /** Forge's last answer to suggestDeck; a new object for every answer. */
+  readonly suggestedDeck: { readonly main: readonly number[]; readonly lands: readonly number[] } | null;
 }
 
 /** Why the seat is gone: token no longer valid, opened in another window, or room removed. */
@@ -701,7 +703,15 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         draft:
           state.draft?.seat === message.seat && state.draft.info?.code === message.code
             ? state.draft
-            : { seat: message.seat, info: null, pack: null, pool: [], log: null, suggestedLands: null },
+            : {
+                seat: message.seat,
+                info: null,
+                pack: null,
+                pool: [],
+                log: null,
+                suggestedLands: null,
+                suggestedDeck: null,
+              },
       };
     case "draft": {
       const { type: _type, ...info } = message;
@@ -715,6 +725,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       return updateDraft(state, (d) => ({ ...d, pool: message.cards }));
     case "suggestedLands":
       return updateDraft(state, (d) => ({ ...d, suggestedLands: { lands: message.lands } }));
+    case "suggestedDeck":
+      return updateDraft(state, (d) => ({ ...d, suggestedDeck: { main: message.main, lands: message.lands } }));
     case "draftLog":
       return updateDraft(state, (d) => ({ ...d, log: message.log }));
     case "draftReplay":

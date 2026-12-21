@@ -21,8 +21,10 @@ describe("draft state", () => {
       fixture("draftPool"),
       fixture("draftLog"),
       fixture("suggestedLands"),
+      fixture("suggestedDeck"),
     );
     expect(s.draft?.suggestedLands).toEqual({ lands: [0, 0, 8, 0, 9] });
+    expect(s.draft?.suggestedDeck).toEqual({ main: [1], lands: [0, 0, 8, 0, 9] });
     expect(s.draftEntering).toBe(false);
     expect(s.draft?.seat).toBe(2);
     expect(s.draft?.info?.phase).toBe("drafting");

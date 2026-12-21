@@ -664,6 +664,8 @@ export type ServerMessage =
   | { readonly type: "draftPool"; readonly cards: readonly DraftCard[] }
   /** Answer to suggestLands: Forge's number of each basic land, in the order of submitDraftDeck.lands. */
   | { readonly type: "suggestedLands"; readonly lands: readonly number[] }
+  /** Answer to suggestDeck: the deck Forge's AI would build from your pool, as in submitDraftDeck. */
+  | { readonly type: "suggestedDeck"; readonly main: readonly number[]; readonly lands: readonly number[] }
   /** The pick log, sent to everyone when the draft is over. */
   | { readonly type: "draftLog"; readonly log: DraftLog }
   /** Answer to replayDraft: the draft as Forge replayed it (phase 015). */
@@ -1031,6 +1033,7 @@ export const SERVER_MESSAGE_TYPES = [
   "draftPack",
   "draftPool",
   "suggestedLands",
+  "suggestedDeck",
   "draftLog",
   "draftReplay",
   "cardSearch",
@@ -1233,6 +1236,8 @@ export type ClientMessage =
   | { readonly type: "submitDraftDeck"; readonly main: readonly number[]; readonly lands: readonly number[] }
   /** Asks Forge which basic lands fit these pool cards (indices into draftPool). Answer: suggestedLands. */
   | { readonly type: "suggestLands"; readonly main: readonly number[] }
+  /** Asks for the deck Forge's AI would build from your pool. Answer: suggestedDeck, or error no_suggestion. */
+  | { readonly type: "suggestDeck" }
   /** Building only: the seat to play against (null = none). AI seats start a match at once. */
   | { readonly type: "chooseOpponent"; readonly seat: number | null }
   /** Replays a downloaded pick log (needs no room or draft seat). Answer: draftReplay, or error replay_running/replay_busy/bad_log/bad_set/replay_mismatch. */
@@ -1299,6 +1304,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "handToAi",
   "submitDraftDeck",
   "suggestLands",
+  "suggestDeck",
   "chooseOpponent",
   "replayDraft",
   "searchCards",
