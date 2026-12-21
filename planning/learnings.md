@@ -20,6 +20,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - `kill -INT` does nothing to a background script: use `kill -TERM`
 - "LF will be replaced by CRLF" warnings, fixture test fails because of CRLF
 - Testing while the owner's servers run: never build in `apps/gateway/target`, no second Vite dev server
+- Git worktree in the scratchpad: no Forge assets (CI runs `HiddenInfoTest`), plain `npm ci`, never junction `node_modules`
 
 ## Forge: build, version, threads → [forge.md](learnings/forge.md)
 - Clone the submodule shallow
