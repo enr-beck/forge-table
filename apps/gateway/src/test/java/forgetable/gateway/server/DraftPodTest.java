@@ -187,6 +187,13 @@ class DraftPodTest {
         assertEquals(1, pack.step());
         assertNull(pack.secondsLeft(), "no pick timer");
         assertFalse(pack.cards().isEmpty());
+        // Forge's pick tip (phase 060): three different positions in this pack, best first.
+        assertEquals(3, pack.topPicks().size());
+        assertEquals(3, pack.topPicks().stream().distinct().count());
+        assertTrue(
+                pack.topPicks().stream()
+                        .allMatch(i -> i >= 0 && i < pack.cards().size()),
+                pack.topPicks().toString());
 
         Player late = connect();
         late.send(new ClientMessage.JoinDraft(d.code(), "Kim"));

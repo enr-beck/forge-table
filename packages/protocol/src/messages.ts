@@ -88,6 +88,11 @@ export interface CardState {
    * itself, so it can differ from `text` in layout even when nothing changed.
    */
   readonly currentText: string | null;
+  /**
+   * Forge's short rarity of the printing (phase 060), as DraftCard.rarity: L (basic land), C, U, R, M, S, T (token),
+   * ?. Null when hidden or face down, like setCode.
+   */
+  readonly rarity: string | null;
 }
 
 /** One face of a card (phase 054), filled like the matching fields of CardState. */
@@ -649,6 +654,11 @@ export type ServerMessage =
       readonly pick: number;
       readonly cards: readonly DraftCard[];
       readonly secondsLeft: number | null;
+      /**
+       * Forge's pick tip (phase 060): indices into cards of what Forge's draft AI would pick in your place, best
+       * first, at most 3. Counts your earlier picks and colours (CardRanker.rankCardsInPack). Empty with no cards.
+       */
+      readonly topPicks: readonly number[];
     }
   /** Your picks so far, in pick order (only ever sent to their seat). Deck building refers to these indices. */
   | { readonly type: "draftPool"; readonly cards: readonly DraftCard[] }

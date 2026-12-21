@@ -239,8 +239,11 @@ public sealed interface ServerMessage {
             List<DraftSet> sets)
             implements ServerMessage {}
 
-    /** The seat's current pack, only ever sent to that seat. cards empty = waiting for the others. */
-    record DraftPack(int step, int round, int pick, List<DraftCard> cards, Integer secondsLeft)
+    /**
+     * The seat's current pack, only ever sent to that seat. cards empty = waiting for the others. topPicks: indices
+     * into cards of the cards Forge's draft AI would pick in this seat's place, best first, at most 3 (phase 060).
+     */
+    record DraftPack(int step, int round, int pick, List<DraftCard> cards, Integer secondsLeft, List<Integer> topPicks)
             implements ServerMessage {}
 
     /** The seat's picks in order, only ever sent to that seat. */

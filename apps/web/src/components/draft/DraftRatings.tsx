@@ -41,6 +41,18 @@ export function RatingBadge({ card }: { card: DraftCard }) {
   );
 }
 
+/** Forge's pick tip on a pack card (phase 060): its place 1-3 among the cards Forge's AI would pick for you. */
+export function PickTipBadge({ rank }: { rank: number }) {
+  const t = useT();
+  const { show } = useDraftRatings();
+  if (!show || rank < 1) return null;
+  return (
+    <span className={`pick-tip pick-tip--${rank}`} title={t("draft.pickTipTitle", { n: rank })}>
+      {rank}
+    </span>
+  );
+}
+
 /** "Sort: colour | score" above a pack or pool; only while scores are shown. */
 export function RatingSortSwitch() {
   const t = useT();

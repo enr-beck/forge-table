@@ -31,6 +31,7 @@ const bolt: CardState = {
   emblem: false,
   otherFace: null,
   currentText: "Lightning Bolt deals 3 damage to any target.",
+  rarity: "C",
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -118,6 +119,7 @@ const hiddenCard: CardState = {
   emblem: false,
   otherFace: null,
   currentText: null,
+  rarity: null,
 };
 
 /** An emblem in the command zone (phase 046). */
@@ -132,6 +134,7 @@ const emblem: CardState = {
   currentText: "Whenever you gain life, target opponent loses that much life.",
   setCode: "SOS",
   imageKey: null,
+  rarity: "T",
   emblem: true,
 };
 
@@ -177,6 +180,7 @@ const werewolf: CardState = {
   typeLine: "Creature - Werewolf",
   text: "Trample, haste",
   currentText: "Trample, haste",
+  rarity: "M",
   power: 8,
   toughness: 8,
   tapped: false,
@@ -960,8 +964,8 @@ export const serverMessages: readonly ServerMessage[] = [
       { seat: 1, matchWins: 0, matchLosses: 0, gameWins: 0, gameLosses: 0 },
     ],
   },
-  { type: "draftPack", step: 4, round: 1, pick: 4, cards: [draftBear, draftWalker], secondsLeft: 45 },
-  { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null },
+  { type: "draftPack", step: 4, round: 1, pick: 4, cards: [draftBear, draftWalker], secondsLeft: 45, topPicks: [1, 0] },
+  { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null, topPicks: [] },
   { type: "draftPool", cards: [draftWalker, draftBear] },
   { type: "suggestedLands", lands: [0, 0, 8, 0, 9] },
   { type: "draftLog", log: draftLog },
