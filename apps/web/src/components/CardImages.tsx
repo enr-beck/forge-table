@@ -17,6 +17,7 @@ import { ManaCost, ManaText } from "./ManaCost.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { cardImageUrl } from "../game/cardImages.ts";
 import { keywordsOfFaces, otherFaceCard } from "../game/cardFaces.ts";
+import { KeywordListIcon } from "./KeywordIcons.tsx";
 import { textChanged } from "../game/cardText.ts";
 
 /**
@@ -271,6 +272,7 @@ function KeywordEntries({ keywords, words }: { keywords: readonly KeywordState[]
       {keywords.map((k) => (
         <div key={k.title + "|" + k.reminder} className="card-preview-keywords__entry">
           <dt className="card-preview-keywords__title">
+            <KeywordListIcon title={k.title} />
             <ManaText text={k.title} />
           </dt>
           {k.reminder !== "" && (

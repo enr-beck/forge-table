@@ -35,6 +35,8 @@ import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadLiftPlayable, saveLiftPlayable } from "./game/liftPlayable.ts";
+import { loadKeywordIcons, saveKeywordIcons, type KeywordIconStyle } from "./game/keywordIcons.ts";
+import { KeywordIconsSetting } from "./components/KeywordIcons.tsx";
 import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
 import { loadTableOptions, saveTableOption, type TableOptions } from "./game/tableOptions.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
@@ -96,18 +98,27 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
     saveStandardArtSetting(on);
     setStandardArt(on);
   };
+  const [keywordIcons, setKeywordIcons] = useState(loadKeywordIcons);
+  const changeKeywordIcons = (style: KeywordIconStyle) => {
+    saveKeywordIcons(style);
+    setKeywordIcons(style);
+  };
   return (
     <LocaleProvider value={locale}>
       <CardImagesProvider enabled={cardImages} standardArt={standardArt}>
-        <Shell
-          locale={locale}
-          onLocale={setLocale}
-          cardImages={cardImages}
-          onCardImages={changeCardImages}
-          standardArt={standardArt}
-          onStandardArt={changeStandardArt}
-          {...(createSocket ? { createSocket } : {})}
-        />
+        <KeywordIconsSetting.Provider value={keywordIcons}>
+          <Shell
+            locale={locale}
+            onLocale={setLocale}
+            cardImages={cardImages}
+            onCardImages={changeCardImages}
+            standardArt={standardArt}
+            onStandardArt={changeStandardArt}
+            keywordIcons={keywordIcons}
+            onKeywordIcons={changeKeywordIcons}
+            {...(createSocket ? { createSocket } : {})}
+          />
+        </KeywordIconsSetting.Provider>
       </CardImagesProvider>
     </LocaleProvider>
   );
@@ -120,6 +131,8 @@ function Shell({
   onCardImages,
   standardArt,
   onStandardArt,
+  keywordIcons,
+  onKeywordIcons,
   createSocket,
 }: {
   locale: Locale;
@@ -128,6 +141,8 @@ function Shell({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
+  keywordIcons: KeywordIconStyle;
+  onKeywordIcons: (style: KeywordIconStyle) => void;
   createSocket?: SocketFactory;
 }) {
   const t = useT();
@@ -677,6 +692,8 @@ function Shell({
           onCardImages={onCardImages}
           standardArt={standardArt}
           onStandardArt={onStandardArt}
+          keywordIcons={keywordIcons}
+          onKeywordIcons={onKeywordIcons}
           backgrounds={backgrounds}
           previewColors={state.game?.players.find((p) => p.id === state.game?.youId)?.colors ?? SAMPLE_COLORS}
           brightness={brightness}
