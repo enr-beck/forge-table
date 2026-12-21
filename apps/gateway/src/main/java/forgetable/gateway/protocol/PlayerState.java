@@ -20,4 +20,5 @@ public record PlayerState(
         String colors,
         List<CommanderState> commanders,
         List<CommanderDamage> commanderDamage,
+        Map<String, Integer> counters,
         boolean out) {}
