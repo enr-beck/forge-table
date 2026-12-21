@@ -177,11 +177,22 @@ function add(path, id, format, source, ...options) {
   console.log(`written: decks/${id}.txt`);
 }
 
-/** Card names from the deck that a guide text mentions, whole or by the part before the comma. */
-function mentioned(text, names) {
+/**
+ * Card markup in guide texts (as apps/web/src/decks/cardMentions.ts): [[Name]] or [[shown text|Name]]. The client
+ * shows the card on hover over a marked name.
+ */
+const MARKUP = /\[\[([^[\]|]+?)(?:\|([^[\]|]+?))?\]\]/g;
+/** The cards a guide text marks, each once. */
+const marked = (text) => [...new Set([...text.matchAll(MARKUP)].map((m) => (m[2] ?? m[1]).trim()))];
+/** The text as shown, without markup. */
+const shown = (text) => text.replace(MARKUP, (_, a) => a.trim());
+/** Deck card names in the text outside markup: probably forgotten markup. */
+function unmarked(text, names) {
+  const rest = text.replace(MARKUP, " ");
   return names.filter((name) => {
     const front = name.split(" // ")[0];
-    return text.includes(front) || (front.includes(",") && text.includes(front.split(",")[0]));
+    const escaped = front.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![\\p{L}])${escaped}(?![\\p{L}])`, "u").test(rest);
   });
 }
 
@@ -209,10 +220,16 @@ function verify(only) {
     for (const part of PARTS) {
       const [en, de] = ["en", "de"].map((lang) => texts[lang][`samples.guide.${id}.${part}`] ?? "");
       for (const [lang, t] of [["en", en], ["de", de]]) {
-        if (t.length > MAX_LENGTH[part]) problems.push(`${id}.${part} (${lang}): ${t.length} characters, at most ${MAX_LENGTH[part]}`);
+        const length = shown(t).length;
+        if (length > MAX_LENGTH[part]) problems.push(`${id}.${part} (${lang}): ${length} characters, at most ${MAX_LENGTH[part]}`);
+        if (/\[\[|\]\]|\|/.test(shown(t))) problems.push(`${id}.${part} (${lang}): broken [[…]] markup`);
+        const strangers = marked(t).filter((n) => !names.includes(n));
+        if (strangers.length > 0) problems.push(`${id}.${part} (${lang}): marked but not in the deck: ${strangers.join(", ")}`);
+        const forgotten = unmarked(t, names);
+        if (forgotten.length > 0) problems.push(`${id}.${part} (${lang}): not marked with [[…]]: ${forgotten.join(", ")}`);
       }
-      const inEn = mentioned(en, names);
-      const inDe = mentioned(de, names);
+      const inEn = marked(en).filter((n) => names.includes(n));
+      const inDe = marked(de).filter((n) => names.includes(n));
       const differ = [...inEn.filter((n) => !inDe.includes(n)), ...inDe.filter((n) => !inEn.includes(n))];
       if (differ.length > 0) problems.push(`${id}.${part}: named in only one language: ${differ.join(", ")}`);
       if (part === "cards" && inEn.length < 2) problems.push(`${id}.cards: names fewer than 2 cards of the deck`);
