@@ -1,0 +1,18 @@
+# Goal: A chain on the stack: your spell, the AI's counterspell, your answer.
+# Try: 1. Cast Lightning Bolt on the AI's Grizzly Bears.
+#      2. The AI holds Counterspell and Mana Leak with two open Islands: if it counters, answer with your
+#         Counterspell (or pay for Mana Leak).
+#      3. Look at the stack while it holds two or three spells: which spell targets what?
+# Expect: The stack shows every spell with its target; arrows point at the right spell or card; it resolves from
+#         the top down, and the game log tells the same story.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Lightning Bolt;Counterspell;Giant Growth
+humanbattlefield=Mountain;Island;Island;Forest;Forest
+aihand=Counterspell;Mana Leak
+aibattlefield=Island;Island;Grizzly Bears
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Island;Island;Island;Island;Island

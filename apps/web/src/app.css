@@ -3948,3 +3948,49 @@ button.mana-symbol {
     animation-duration: 0.01s;
   }
 }
+
+/* Guide of a test scenario (phase 058, dev.sh --scenario): top left over the table, away from the game log. */
+.scenario-guide {
+  position: fixed;
+  z-index: 6; /* like the game log: above the arrows, below the prompt box */
+  top: 3.2rem;
+  left: 0.75rem;
+  width: min(22rem, 40vw);
+  max-height: 60vh;
+  overflow: auto;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--color-panel-glass);
+  border: 1px solid var(--color-dialog-border);
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 16px var(--color-shadow);
+  font-size: 0.9rem;
+}
+.scenario-guide__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.scenario-guide__title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-title);
+}
+.scenario-guide__label {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+.scenario-guide__goal,
+.scenario-guide__expect {
+  margin: 0.3rem 0 0;
+}
+.scenario-guide__steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.scenario-guide__steps li + li {
+  margin-top: 0.2rem;
+}

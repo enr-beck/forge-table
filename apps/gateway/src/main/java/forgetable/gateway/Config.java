@@ -79,6 +79,15 @@ public final class Config {
         return file.isBlank() ? null : Path.of(file).toAbsolutePath().normalize();
     }
 
+    /**
+     * Manual tests (phase 058, set by dev.sh --scenario): the web client starts the FT_START_STATE file against the AI
+     * as soon as it connects and shows the guide from the file's comment lines at the table. Off for screenshots and
+     * tests, which start their rooms themselves.
+     */
+    public static boolean scenarioGuide() {
+        return Boolean.parseBoolean(env("FT_SCENARIO_GUIDE", "false"));
+    }
+
     // ------------------------------------------------------------------ rooms (phase 005)
 
     /** How long a disconnected player's seat is kept during a game before Forge concedes for them. */

@@ -887,5 +887,13 @@
   "puzzle.retry": "Noch einmal",
   "start.puzzles": "Puzzles",
   "start.puzzlesHint": "Löse eines von Forges Puzzles gegen die KI: ein festes Spielfeld und ein Ziel. Kein Deck nötig.",
-  "start.choosePuzzle": "Puzzle wählen …"
+  "start.choosePuzzle": "Puzzle wählen …",
+  "scenario.title": "Szenario: {name}",
+  "scenario.steps": "Ausprobieren",
+  "scenario.expect": "Erwartet",
+  "scenario.close": "Szenario-Hinweise schließen",
+  "scenario.toggle": "Szenario",
+  "scenario.defaultName": "Tester",
+  "start.scenario": "Test-Szenario {name}",
+  "start.startScenario": "Szenario starten"
 }

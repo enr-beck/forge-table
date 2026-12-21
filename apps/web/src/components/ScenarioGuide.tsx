@@ -1,0 +1,45 @@
+import type { ScenarioInfo } from "@forge-table/protocol";
+import { useT } from "../i18n/I18nContext.tsx";
+
+/**
+ * What a test scenario is for (phase 058, dev.sh --scenario): goal, steps and expectation from the comment lines of
+ * its start-state file, in a small panel over the table. The text is the file's own (English), not translated.
+ */
+export function ScenarioGuide({ scenario, onClose }: { scenario: ScenarioInfo; onClose: () => void }) {
+  const t = useT();
+  return (
+    <aside className="scenario-guide" aria-label={t("scenario.title", { name: scenario.name })}>
+      <header className="scenario-guide__head">
+        <h2 className="scenario-guide__title">{t("scenario.title", { name: scenario.name })}</h2>
+        <button
+          type="button"
+          className="button button--ghost button--icon"
+          aria-label={t("scenario.close")}
+          title={t("scenario.close")}
+          onClick={onClose}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      </header>
+      {scenario.goal !== "" && <p className="scenario-guide__goal">{scenario.goal}</p>}
+      {scenario.steps.length > 0 && (
+        <>
+          <h3 className="scenario-guide__label">{t("scenario.steps")}</h3>
+          <ol className="scenario-guide__steps">
+            {scenario.steps.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      {scenario.expect !== null && (
+        <>
+          <h3 className="scenario-guide__label">{t("scenario.expect")}</h3>
+          <p className="scenario-guide__expect">{scenario.expect}</p>
+        </>
+      )}
+    </aside>
+  );
+}

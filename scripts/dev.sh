@@ -11,6 +11,8 @@
 # Start from a test scenario (a board from apps/gateway/src/test/resources/scenarios/NAME.txt, as the gateway
 # tests use) instead of shuffled decks; without NAME it lists them:
 #   cd <repo> && ./scripts/dev.sh --scenario dice-and-orb
+# The page then starts the board against the AI by itself and shows the guide from the file's comment lines
+# (Goal / Try / Expect, see docs/development.md) at the table.
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 . "$repo/scripts/lib.sh"
@@ -21,8 +23,8 @@ list_scenarios() {
     echo "Scenarios in $scenario_dir:"
     for f in "$scenario_dir"/*.txt; do
         name="$(basename "$f" .txt)"
-        # The first comment line says what the scenario is about.
-        about="$(grep -m1 "^#" "$f" | sed "s/^# *//")"
+        # The first comment line says what the scenario is about ("# Goal: ..." in newer files).
+        about="$(grep -m1 "^#" "$f" | sed -e "s/^# *//" -e "s/^Goal: *//")"
         printf "  %-24s %s\n" "$name" "$about"
     done
 }
@@ -52,6 +54,8 @@ if [ -n "$scenario" ]; then
     # Every game in this run starts from this board. Relative to apps/gateway, where the gateway runs: a /c/...
     # path from Git Bash would not be a path for Java on Windows.
     export FT_START_STATE="src/test/resources/scenarios/$scenario.txt"
+    # The client starts it at once and shows its guide (phase 058).
+    export FT_SCENARIO_GUIDE=true
 fi
 gateway_port=8080
 web_port=5173
@@ -122,7 +126,11 @@ fi
 echo
 echo "  Play:  http://localhost:$web_port"
 if [ -n "$scenario" ]; then
-    echo "  Scenario $scenario: create a room against the AI, any deck (the board replaces it), Ready."
+    echo "  Scenario $scenario: the page starts it against the AI by itself; after the game: Start scenario."
+    echo
+    # The guide: the comment block before the first game line.
+    sed -n "/^[^#]/q; s/^# \\{0,1\\}/    /p" "$scenario_dir/$scenario.txt"
+    echo
 fi
 echo "  Ctrl+C stops both. Logs: $logdir"
 echo
