@@ -15,8 +15,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * A spectator (phase 051) in every fuzz game: it watches the room and, after the game, says what it saw that it must
  * not have seen. A spectator may see only what every player may see, so the main check compares it with the fuzz
- * bots' own views: every card name the spectator saw for a card id, each bot must have seen for that id at some point
- * of the game. With two bots (Commander) that also catches a spectator who sees what only seat 0 may see; the feed is
+ * bots' own views: every card name the spectator saw for a hand, library or face-down card (and every other face), each
+ * bot must have seen for that card id at some point of the game. With two bots (Commander) that also catches a spectator who sees what only seat 0 may see; the feed is
  * read from seat 0's GUI. With one bot it catches cards only the AI may see, and a named card in a human player's hand
  * is reported on its own (it may be right after a "reveal your hand", so the transcript says which).
  */
@@ -80,7 +80,7 @@ final class FuzzSpectator {
         for (TestClient bot : bots) {
             Map<Integer, Set<String>> names = new HashMap<>();
             for (JsonNode m : bot.ofType("state")) {
-                names(m.path("state"), names);
+                names(m.path("state"), names, false);
             }
             seen.add(names);
         }
@@ -110,7 +110,7 @@ final class FuzzSpectator {
                 }
             }
             Map<Integer, Set<String>> spectatorNames = new HashMap<>();
-            names(state, spectatorNames);
+            names(state, spectatorNames, true);
             spectatorNames.forEach((id, names) -> {
                 for (String name : names) {
                     for (int seat = 0; seat < seen.size(); seat++) {
@@ -153,14 +153,23 @@ final class FuzzSpectator {
         return -1;
     }
 
-    /** Every card id in this state with the names shown for it: the card's name and "other face: " + its other face. */
-    private static void names(JsonNode node, Map<Integer, Set<String>> out) {
+    /**
+     * Every card id in this state with the names shown for it: the card's name and "other face: " + its other face.
+     * secretOnly: only where a name can be a secret (a hand or library card, a face-down card, an other face). A card
+     * in a public zone is public anyway, and the spectator's snapshot may be a moment newer than a bot's last state
+     * (e.g. an effect card Forge creates just before the game ends), so it is not compared.
+     */
+    private static void names(JsonNode node, Map<Integer, Set<String>> out, boolean secretOnly) {
         if (node.isObject()
                 && node.has("zone")
                 && node.has("hidden")
                 && node.path("id").isInt()) {
             int id = node.path("id").asInt();
-            if (named(node.path("name"))) {
+            String zone = node.path("zone").asText();
+            boolean secretPlace = zone.equals("hand")
+                    || zone.equals("library")
+                    || node.path("faceDown").asBoolean();
+            if (named(node.path("name")) && (secretPlace || !secretOnly)) {
                 out.computeIfAbsent(id, k -> new HashSet<>())
                         .add(node.path("name").asText());
             }
@@ -169,7 +178,7 @@ final class FuzzSpectator {
                 out.computeIfAbsent(id, k -> new HashSet<>()).add("other face: " + other.asText());
             }
         }
-        node.forEach(n -> names(n, out));
+        node.forEach(n -> names(n, out, secretOnly));
     }
 
     private static boolean named(JsonNode name) {

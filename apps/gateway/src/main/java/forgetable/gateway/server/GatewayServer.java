@@ -15,7 +15,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -33,6 +35,21 @@ public final class GatewayServer {
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
     private final Map<String, WsContext> contexts = new ConcurrentHashMap<>();
     private ScheduledExecutorService heartbeat;
+
+    /**
+     * Runs Session.onClose, one closed connection after the other. Jetty may report a connection as closed on the
+     * thread whose send just failed, inside GatewayServer.send, which holds that connection's lock. onClose then
+     * takes the room's lock, while another thread holding the room's lock may be sending to the same connection:
+     * both wait for ever, and with them Forge's game thread (found by FuzzTest: a spectator's connection broke while a
+     * player's dropped). On a thread of its own, onClose never runs inside a send. (An ExecutorService runs submitted
+     * tasks on its own threads; a single-thread one keeps them in order.)
+     */
+    private final ExecutorService closes = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ws-close");
+        t.setDaemon(true);
+        return t;
+    });
+
     private Javalin app;
 
     public GatewayServer(GatewaySettings settings) {
@@ -104,7 +121,11 @@ public final class GatewayServer {
                 contexts.remove(ctx.sessionId());
                 Session session = sessions.remove(ctx.sessionId());
                 if (session != null) {
-                    session.onClose();
+                    try {
+                        closes.execute(session::onClose);
+                    } catch (RejectedExecutionException e) {
+                        // the server is stopping: nothing to clean up any more
+                    }
                 }
             });
         });
@@ -152,6 +173,7 @@ public final class GatewayServer {
             app.stop();
         }
         registry.shutdown();
+        closes.shutdownNow();
     }
 
     /** For tests: the room registry behind this server. */
