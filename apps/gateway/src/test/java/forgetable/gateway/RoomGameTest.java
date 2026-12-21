@@ -56,7 +56,9 @@ class RoomGameTest {
                 "aiLevel",
                 null,
                 "mode",
-                "constructed");
+                "constructed",
+                "seats",
+                null);
         JsonNode joined = alex.await("joined", m -> true, SHORT);
         String code = joined.path("roomCode").asText();
         assertEquals(0, joined.path("seat").asInt());

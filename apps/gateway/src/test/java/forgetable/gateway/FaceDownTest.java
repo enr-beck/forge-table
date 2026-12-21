@@ -121,7 +121,9 @@ class FaceDownTest {
                 "aiLevel",
                 null,
                 "mode",
-                "constructed");
+                "constructed",
+                "seats",
+                null);
         String code = alex.await("joined", m -> true, SHORT).path("roomCode").asText();
         sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
         sam.await("joined", m -> true, SHORT);

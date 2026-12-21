@@ -210,7 +210,9 @@ class AiTipsTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             String token = bot.await("joined", m -> true, SHORT).path("token").asText();
             bot.msg("type", "setDeck", "deck", GameHarness.deck(deck));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), SHORT);

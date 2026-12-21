@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { Precon } from "@forge-table/protocol";
 import { guideKey, loadPreconGuide } from "../../decks/preconGuides.ts";
+import { plainText } from "../../decks/cardMentions.ts";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 import de from "../../i18n/preconGuides/de.json";
 import en from "../../i18n/preconGuides/en.json";
@@ -30,6 +31,18 @@ describe("PreconGuide", () => {
       expect(Object.keys(guide)).toEqual(["plan", "cards", "tips"]);
       expect(Object.values(guide).every((text) => text.trim() !== "")).toBe(true);
     }
+  });
+
+  it("has well-formed card markup", () => {
+    const problems: string[] = [];
+    for (const [lang, guides] of Object.entries({ de, en })) {
+      for (const [name, guide] of Object.entries(guides)) {
+        for (const text of Object.values(guide)) {
+          if (/\[\[|\]\]|\|/.test(plainText(text))) problems.push(`${lang} ${name}: broken markup`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
   });
 
   it("finds a deck without the set and year in Forge's name, so reprints share a guide", async () => {
