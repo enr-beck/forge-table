@@ -18,7 +18,7 @@ Out of scope: monarch, initiative, city's blessing and speed (Forge keeps them a
 - **Assumed, not objected to:** player counters as `Stat` chips like poison, names translated for energy, experience, rad, tickets and contract, else Forge's; no other face for split, adventure and flip cards (both halves are on the printed image).
 - **Visibility:** Forge's own. A double-faced card's other face goes with `IMayViewCards.mayFlip` (only for cards `mayView` allows); a face-down card's real face only if `CardView.canFaceDownBeShownTo(you)` – checked directly, because `AbstractGuiGame.mayFlip` allows every face-down card while no current player is set.
 - **Day/night:** `ProtocolGuiGame` forwards game events to the remote instead of `FControlGameEventHandler`, so `updateDayTime` is never called; the seat's `handleGameEvents` passes `GameEventDayTimeChanged` on (as the desktop handler does) and sends the state, since nothing else in the view changes with it. Storm count from `GameView.getStormCount`, extra turn from `PlayerView.getIsExtraTurn` of the active player.
-- **Protocol:** version 44: `otherFace` (`CardFace`) per card, `counters` per player (without poison), `dayTime`, `stormCount`, `extraTurn` in the state. `HiddenInfoTest` checks hidden cards carry no `otherFace` and the opponent's face-down card shows nothing.
+- **Protocol:** version 47 (first 44, renumbered after phase 050 landed): `otherFace` (`CardFace`) per card, `counters` per player (without poison), `dayTime`, `stormCount`, `extraTurn` in the state. `HiddenInfoTest` checks hidden cards carry no `otherFace` and the opponent's face-down card shows nothing.
 
 ## Work packages
 - [x] Gateway: `ViewProjector.otherFace`, `playerCounters`, `dayTime`; `Seat` passes day/night on + `ScenarioGameStateTest` (scenario `game-state.txt`)
@@ -29,7 +29,7 @@ Out of scope: monarch, initiative, city's blessing and speed (Forge keeps them a
 - [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
 
 ## Status log
-- 2026-12-21: Phase created after the owner's four decisions. Gateway, protocol 44 and web done. `ScenarioGameStateTest` and `HiddenInfoTest` pass (seeds 101 and 7), web tests 460 passed. Looked at in the browser (`browser-check` with `FT_START_STATE=game-state.txt`): both faces in the preview for a transformed card and for an own face-down card, overlay with both faces, *Storm 1* and *Day* at the phase strip, *Energy 3* beside life.
+- 2026-12-21: Phase created after the owner's four decisions. Gateway, protocol 44 (now 47) and web done. `ScenarioGameStateTest` and `HiddenInfoTest` pass (seeds 101 and 7), web tests 460 passed. Looked at in the browser (`browser-check` with `FT_START_STATE=game-state.txt`): both faces in the preview for a transformed card and for an own face-down card, overlay with both faces, *Storm 1* and *Day* at the phase strip, *Energy 3* beside life.
 
 ## Open items
 - README screenshots: `stack-and-preview` and `text-cards` may now show a *Storm* pill at the phase strip; renewing needs Scryfall images (`browser-check --images`), not reachable from the cloud workspace.
