@@ -10,6 +10,7 @@ import { useDropZone } from "./useDropZone.ts";
 import { useCardBackOf } from "./CardBacks.tsx";
 import type { CardBackDesign } from "../game/cardBacks.ts";
 import { grabPoint, type Grab } from "../game/dragPlay.ts";
+import { hasFlipSymbol } from "../game/cardFaces.ts";
 
 /** A transparent pixel instead of the browser's drag image. Created early: it must be loaded when a drag starts. */
 const NO_DRAG_IMAGE = new Image();
@@ -142,6 +143,11 @@ export function Card({
           )}
         </>
       )}
+      {hasFlipSymbol(card) && (
+        <span className="card__flip" title={t("card.otherFace")} aria-label={t("card.otherFace")} role="img">
+          <FlipIcon />
+        </span>
+      )}
       {(pt !== null || loyalty !== null) && (
         <div className="card__stats">
           {loyalty !== null && <span className="card__loyalty">{t("card.loyalty", { n: loyalty })}</span>}
@@ -229,6 +235,28 @@ export function Card({
 export function CardBack({ ownerId, design }: { ownerId?: number | null; design?: CardBackDesign }) {
   const backOf = useCardBackOf();
   return <div className={`card__back card__back--${design ?? backOf(ownerId)}`} aria-hidden="true" />;
+}
+
+/** Two arrows chasing each other: the card has a second face (phase 054). */
+function FlipIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="100%" height="100%" aria-hidden="true">
+      <path
+        d="M3 7a5 5 0 0 1 9-3M13 9a5 5 0 0 1-9 3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12.5 1.5v3h-3M3.5 14.5v-3h3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
 export function TextCardFace({ card }: { card: CardState }) {

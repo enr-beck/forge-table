@@ -76,6 +76,25 @@ export interface CardState {
   readonly keywords: readonly KeywordState[];
   /** An emblem in the command zone (phase 046); false when hidden. The client shows emblems on the battlefield. */
   readonly emblem: boolean;
+  /**
+   * The card's other face as this player may see it (phase 054): the back of a double-faced card (transforming,
+   * meld or modal; its front while transformed), or the real card behind your own face-down card. Null otherwise,
+   * also for split, adventure and flip cards, whose halves are on the one printed card.
+   */
+  readonly otherFace: CardFace | null;
+}
+
+/** One face of a card (phase 054), filled like the matching fields of CardState. */
+export interface CardFace {
+  readonly name: string | null;
+  readonly manaCost: string | null;
+  readonly typeLine: string | null;
+  readonly text: string | null;
+  readonly power: number | null;
+  readonly toughness: number | null;
+  readonly loyalty: string | null;
+  readonly imageKey: string | null;
+  readonly keywords: readonly KeywordState[];
 }
 
 /** A keyword ability as Forge names and explains it (phase 025). Forge's English texts, not translated. */
@@ -111,6 +130,8 @@ export interface PlayerState {
   readonly commanders: readonly CommanderState[];
   /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
   readonly commanderDamage: readonly CommanderDamage[];
+  /** The player's counters other than poison (phase 054), Forge's name ("Energy", "Experience", "Rad") → how many; only above 0. */
+  readonly counters: Readonly<Record<string, number>>;
   /**
    * The player has lost and is out of the game (phase 050, Forge's PlayerView.getHasLost). With more than two players
    * the game goes on for the others; the player stays in the list, Forge has removed their cards from the game.
@@ -178,6 +199,12 @@ export interface GameState {
   /** Your own auto-yields in this game, in the order you chose them. */
   readonly autoYields: readonly AutoYieldState[];
   readonly gameOver: boolean;
+  /** Forge's day/night (phase 054); null until a card makes it day or night. */
+  readonly dayTime: "day" | "night" | null;
+  /** Spells cast this turn so far, Forge's storm count (phase 054). */
+  readonly stormCount: number;
+  /** The active player is taking an extra turn (phase 054). */
+  readonly extraTurn: boolean;
 }
 
 // ---------------------------------------------------------------- requests (server asks, client replies)
