@@ -321,7 +321,7 @@
   "settings.standardArt": "Standard-Kartenbilder",
   "settings.keywordIcons": "Fähigkeitssymbole",
   "settings.keywordIcons.off": "Aus",
-  "settings.keywordIcons.medallions": "Medaillen am Rand",
+  "settings.keywordIcons.medallions": "Medaillen unten links",
   "settings.keywordIcons.strip": "Leiste über dem Bild",
   "settings.keywordIcons.chips": "Kästchen über Stärke/Widerstand",
   "settings.keywordIconsHint": "Kleine Symbole auf Karten für Fähigkeiten wie Fliegend, Erstschlag oder Trampelschaden. Alle Fähigkeiten stehen weiterhin in der Großansicht.",

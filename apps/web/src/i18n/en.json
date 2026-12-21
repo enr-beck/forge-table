@@ -321,7 +321,7 @@
   "settings.standardArt": "Standard card art",
   "settings.keywordIcons": "Keyword icons",
   "settings.keywordIcons.off": "Off",
-  "settings.keywordIcons.medallions": "Medallions at the edge",
+  "settings.keywordIcons.medallions": "Medallions, bottom left",
   "settings.keywordIcons.strip": "Strip across the picture",
   "settings.keywordIcons.chips": "Chips above power/toughness",
   "settings.keywordIconsHint": "Small icons on cards for abilities such as Flying, First strike or Trample. All abilities stay listed in the large view.",

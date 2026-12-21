@@ -3808,8 +3808,9 @@ button.mana-symbol {
 /* Medallions (also the base for the other layouts) */
 .card__keywords {
   left: 0.3em;
-  top: 24%;
-  flex-direction: column;
+  bottom: 8%;
+  /* The first icon sits at the bottom left corner, more follow upwards. */
+  flex-direction: column-reverse;
   gap: 0.2em;
 }
 .card__keyword {
@@ -3821,6 +3822,10 @@ button.mana-symbol {
   background: var(--color-keyword-bg);
   color: var(--color-keyword-icon);
   box-shadow: 0 1px 3px var(--color-backdrop);
+}
+/* A text face keeps its badges (tapped, damage …) in a strip at the bottom: the medallions start above it. */
+.card:not(.card--image):has(.card__overlays) .card__keywords--medallions {
+  bottom: calc(8% + 1.1rem);
 }
 /* Strip */
 .card__keywords--strip {
