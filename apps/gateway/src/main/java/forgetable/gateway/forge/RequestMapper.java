@@ -8,6 +8,7 @@ import forge.game.spellability.SpellAbilityView;
 import forge.gamemodes.net.ProtocolMethod;
 import forge.gui.interfaces.IGuiGame;
 import forge.item.PaperCard;
+import forge.util.Localizer;
 import forgetable.gateway.draft.DraftCards;
 import forgetable.gateway.protocol.CardNameFormat;
 import forgetable.gateway.protocol.CardState;
@@ -207,7 +208,7 @@ final class RequestMapper {
                 // Without an answer everything goes to the first blocker, which is always allowed. Not null: Forge
                 // reads that as "ask me again later", and with a player who is gone it would ask forever.
                 Map<CardView, Integer> allOnFirst = Map.of(blockers.get(0), total);
-                return distribute(attacker, total, maySkip, 0, targets, split, allOnFirst, amounts -> {
+                return distribute(attacker, "", total, maySkip, 0, targets, split, allOnFirst, amounts -> {
                     int tooLittle = split.firstShort(amounts);
                     if (tooLittle >= 0) {
                         String name =
@@ -235,13 +236,15 @@ final class RequestMapper {
                 for (Object target : targets) {
                     restOnFirst.put(target, restOnFirst.isEmpty() ? total - least * (targets.size() - 1) : least);
                 }
-                return distribute((CardView) a[0], total, false, least, targets, null, restOnFirst, amounts -> {
-                    Map<Object, Integer> result = new LinkedHashMap<>();
-                    for (int i = 0; i < targets.size(); i++) {
-                        result.put(targets.get(i), amounts.get(i));
-                    }
-                    return result;
-                });
+                CardView source = (CardView) a[0];
+                return distribute(
+                        source, amountText(source, a[4]), total, false, least, targets, null, restOnFirst, amounts -> {
+                            Map<Object, Integer> result = new LinkedHashMap<>();
+                            for (int i = 0; i < targets.size(); i++) {
+                                result.put(targets.get(i), amounts.get(i));
+                            }
+                            return result;
+                        });
             }
             case sideboard: {
                 // (CardPool sideboard, CardPool main, String message) – between the games of a match (phase 012)
@@ -436,6 +439,7 @@ final class RequestMapper {
      */
     private Prepared distribute(
             CardView source,
+            String text,
             int total,
             boolean maySkip,
             int least,
@@ -450,7 +454,7 @@ final class RequestMapper {
         return new Prepared(
                 new RequestPayload.Distribute(
                         null,
-                        "",
+                        text,
                         source == null ? null : source.getId(),
                         total,
                         maySkip,
@@ -513,6 +517,18 @@ final class RequestMapper {
         List<T> out = new ArrayList<>();
         items.forEach(out::add);
         return out;
+    }
+
+    /**
+     * Forge's own dialog sentence for dividing an amount, e.g. "Assign damage by Death to Our Enemies" (the label is
+     * only "damage", "counters", "shield" or "mana"); the bare label if there is no named source.
+     */
+    private static String amountText(CardView source, Object label) {
+        String name = source == null ? null : source.getName();
+        if (name == null || name.isBlank()) {
+            return text(label);
+        }
+        return Localizer.getInstance().getMessage("lbLAssignAmountForEffect", text(label), name);
     }
 
     private static String text(Object o) {

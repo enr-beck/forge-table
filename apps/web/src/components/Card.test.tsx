@@ -122,6 +122,42 @@ describe("counter names", () => {
   });
 });
 
+describe("card overlay on right-click (phase 048)", () => {
+  it("opens the card large with its rules text and keywords until it is closed, instead of the browser's menu", () => {
+    const view = renderCard(bears);
+    const card = view.container.querySelector(".card")!;
+    expect(fireEvent.contextMenu(card)).toBe(false); // the browser's menu stays shut
+    const overlay = screen.getByRole("dialog", { name: bears.name! });
+    expect(overlay.querySelector(".card-overlay__image")?.getAttribute("alt")).toBe(bears.name);
+    if (bears.text) expect(overlay.querySelector(".card-overlay__rules")?.textContent).toBe(bears.text);
+    expect([...overlay.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Flying", "Ward 2"]);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.contextMenu(card);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.contextMenu(card);
+    fireEvent.click(view.container.ownerDocument.querySelector(".card-overlay-backdrop")!); // beside the card
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("shows the text face without images, and nothing for a hidden card", () => {
+    const view = renderCard(bolt, false);
+    fireEvent.contextMenu(view.container.querySelector(".card")!);
+    expect(screen.getByRole("dialog").querySelector(".card-overlay__text-face .card__name")?.textContent).toBe(
+      "Lightning Bolt",
+    );
+    cleanup();
+    const hiddenView = renderCard(hidden);
+    expect(fireEvent.contextMenu(hiddenView.container.querySelector(".card")!)).toBe(false);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
 describe("large preview", () => {
   it("closes when a clickable card is clicked (it may move away without a mouseleave)", () => {
     vi.useFakeTimers();

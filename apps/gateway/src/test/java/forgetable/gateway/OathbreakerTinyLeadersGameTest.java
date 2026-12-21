@@ -77,7 +77,9 @@ class OathbreakerTinyLeadersGameTest {
                     "aiLevel",
                     null,
                     "mode",
-                    mode);
+                    mode,
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(30));
             JsonNode room = bot.await("room", m -> true, Duration.ofSeconds(10));
             assertEquals(mode, room.path("mode").asText());

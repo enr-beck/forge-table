@@ -77,7 +77,9 @@ class PhaseStopsTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", GameHarness.deck("backup/red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
@@ -168,7 +170,9 @@ class PhaseStopsTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", GameHarness.deck("backup/red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));

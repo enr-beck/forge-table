@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { sampleDecks } from "../../decks/sampleDecks.ts";
+import { markedNames, plainText } from "../../decks/cardMentions.ts";
+import { parseDeckText } from "../../decks/deckText.ts";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
+import de from "../../i18n/de.json";
 import en from "../../i18n/en.json";
 import { isMessageKey } from "../../i18n/index.ts";
 import { SampleDeckGuide } from "./SampleDeckGuide.tsx";
@@ -17,6 +20,22 @@ describe("SampleDeckGuide", () => {
         .filter((key) => key.startsWith("samples.guide."))
         .sort(),
     ).toEqual(keys.sort());
+  });
+
+  it("marks only cards of the deck, with well-formed markup", () => {
+    const problems: string[] = [];
+    for (const [lang, texts] of Object.entries({ en, de })) {
+      for (const d of sampleDecks) {
+        const list = parseDeckText(d.text);
+        const cards = new Set([...list.commander, ...list.main, ...list.sideboard].map((e) => e.name));
+        for (const part of ["plan", "cards", "tips"]) {
+          const text = (texts as Record<string, string>)[`samples.guide.${d.id}.${part}`] ?? "";
+          if (/\[\[|\]\]|\|/.test(plainText(text))) problems.push(`${lang} ${d.id}.${part}: broken markup`);
+          for (const name of markedNames(text)) if (!cards.has(name)) problems.push(`${lang} ${d.id}.${part}: ${name}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
   });
 
   it("shows plan, key cards and tips in the player's language", () => {

@@ -92,7 +92,8 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "out": false
         },
         {
           "id": 2,
@@ -185,7 +186,8 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "out": false
         }
       ],
       "stack": [
@@ -554,7 +556,8 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "out": false
         },
         {
           "id": 2,
@@ -647,7 +650,8 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "out": false
         }
       ],
       "stack": [],
@@ -745,7 +749,8 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "out": false
         },
         {
           "id": 2,
@@ -838,7 +843,8 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "out": false
         }
       ],
       "stack": [
@@ -1240,8 +1246,36 @@
     "ability": null
   },
   {
+    "type": "coinFlip",
+    "playerId": 2,
+    "heads": false,
+    "startingToss": false
+  },
+  {
     "type": "tipTaken",
     "playerName": "Sam"
+  },
+  {
+    "type": "drawOffer",
+    "offererId": 1,
+    "votes": [
+      {
+        "playerId": 2,
+        "vote": "pending"
+      }
+    ],
+    "result": null
+  },
+  {
+    "type": "drawOffer",
+    "offererId": 1,
+    "votes": [
+      {
+        "playerId": 2,
+        "vote": "declined"
+      }
+    ],
+    "result": "declined"
   },
   {
     "type": "gameLog",
@@ -1272,6 +1306,31 @@
         "kind": "damage",
         "text": "Lightning Bolt (12) deals 3 damage to Sam.",
         "cardId": 12
+      }
+    ]
+  },
+  {
+    "type": "gameEvents",
+    "events": [
+      {
+        "kind": "draw",
+        "playerId": 1,
+        "count": 7
+      },
+      {
+        "kind": "damage",
+        "playerId": 2,
+        "count": 1
+      },
+      {
+        "kind": "combatDamage",
+        "playerId": 2,
+        "count": 2
+      },
+      {
+        "kind": "countered",
+        "playerId": 1,
+        "count": 1
       }
     ]
   },

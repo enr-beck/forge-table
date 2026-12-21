@@ -112,6 +112,14 @@ export function Card({
     },
     onFocus: () => images.preview(previewTarget),
     onBlur: () => images.preview(null),
+    // Right-click, the context menu key or a long press: the card large until closed (phase 048), never the
+    // browser's menu. A hidden card opens nothing.
+    onContextMenu: (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      waitsForMove.current = false;
+      if (previewTarget !== null) images.inspect(previewTarget);
+    },
   };
 
   const content = (

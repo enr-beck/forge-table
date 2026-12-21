@@ -163,7 +163,9 @@ final class GameHarness {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", active ? ACTIVE_DECK : deck("backup/red-aggro.txt"));
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));

@@ -163,6 +163,7 @@ describe("App", () => {
       aiDeck: null,
       aiLevel: "normal",
       mode: "constructed",
+      seats: null,
     });
     expect(screen.getByText("Partie wird gestartet …")).toBeDefined();
 
@@ -466,6 +467,37 @@ describe("App", () => {
     expect(current().sent.some((m) => m.type === "action" && m.action.kind === "concede")).toBe(false);
     fireEvent.click(screen.getAllByRole("button", { name: "Aufgeben" }).at(-1)!);
     expect(current().sent.at(-1)).toEqual({ type: "action", action: { kind: "concede" } });
+  });
+
+  it("offer a draw; the other player's offer asks for an answer; a declined own offer is reported (phase 048)", () => {
+    const { current } = setup();
+    current().open();
+    startVsAi(current());
+    fireEvent.click(screen.getByRole("button", { name: "Remis anbieten" }));
+    expect(current().sent.at(-1)).toEqual({ type: "action", action: { kind: "offerDraw" } });
+    current().receive({ type: "drawOffer", offererId: 1, votes: [{ playerId: 2, vote: "pending" }], result: null });
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Remis angeboten" }).disabled).toBe(true);
+    current().receive({
+      type: "drawOffer",
+      offererId: 1,
+      votes: [{ playerId: 2, vote: "declined" }],
+      result: "declined",
+    });
+    expect(screen.getByText("Dein Remis-Angebot wurde abgelehnt.")).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Remis anbieten" }).disabled).toBe(false);
+
+    current().receive({ type: "drawOffer", offererId: 2, votes: [{ playerId: 1, vote: "pending" }], result: null });
+    const dialog = screen.getByRole("dialog", { name: "Remis angeboten" });
+    expect(dialog.textContent).toContain("AI bietet ein Remis an");
+    fireEvent.click(screen.getByRole("button", { name: "Remis annehmen" }));
+    expect(current().sent.at(-1)).toEqual({ type: "action", action: { kind: "answerDraw", accept: true } });
+    current().receive({
+      type: "drawOffer",
+      offererId: 2,
+      votes: [{ playerId: 1, vote: "accepted" }],
+      result: "accepted",
+    });
+    expect(screen.queryByRole("dialog", { name: "Remis angeboten" })).toBeNull();
   });
 
   it("gateway errors appear as notices", () => {
