@@ -5,6 +5,7 @@ import { BRIGHTNESS_MAX, BRIGHTNESS_STEP, type BackgroundLook } from "../game/ba
 import type { CardImageStyle } from "../game/cardImages.ts";
 import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
 import type { StackSide } from "../game/stackSide.ts";
+import { KEYWORD_ICON_STYLES, toKeywordIconStyle, type KeywordIconStyle } from "../game/keywordIcons.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { BackgroundPicker } from "./BackgroundPicker.tsx";
@@ -56,6 +57,8 @@ export function SettingsDialog({
   onStandardArt,
   imageStyle,
   onImageStyle,
+  keywordIcons,
+  onKeywordIcons,
   backgrounds,
   previewColors,
   onBackgrounds,
@@ -87,6 +90,8 @@ export function SettingsDialog({
   onStandardArt: (on: boolean) => void;
   imageStyle: CardImageStyle;
   onImageStyle: (style: CardImageStyle) => void;
+  keywordIcons: KeywordIconStyle;
+  onKeywordIcons: (style: KeywordIconStyle) => void;
   backgrounds: BackgroundLook;
   /** Colours of the small pictures of the backgrounds. */
   previewColors: string;
@@ -194,6 +199,19 @@ export function SettingsDialog({
             on={standardArt}
             onChange={onStandardArt}
           />
+          <div className="settings__item">
+            <label className="lang">
+              <span className="lang__label">{t("settings.keywordIcons")}</span>
+              <select value={keywordIcons} onChange={(e) => onKeywordIcons(toKeywordIconStyle(e.target.value))}>
+                {KEYWORD_ICON_STYLES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`settings.keywordIcons.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="settings__hint">{t("settings.keywordIconsHint")}</p>
+          </div>
           <div className="settings__item">
             <BackgroundPicker value={backgrounds} colors={previewColors} onChange={onBackgrounds} />
             <p className="settings__hint">{t("settings.backgroundsHint")}</p>
