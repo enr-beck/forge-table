@@ -72,11 +72,24 @@ public final class ViewProjector {
 
     private final AutoYields autoYields;
 
+    /** For spectators (phase 051): no player of their own, so the gui's mayView alone decides (SpectatorFeed). */
+    private final boolean forSpectators;
+
     public ViewProjector(AbstractGuiGame gui, ImageRegistry images, String deckColors) {
+        this(gui, images, deckColors, false);
+    }
+
+    private ViewProjector(AbstractGuiGame gui, ImageRegistry images, String deckColors, boolean forSpectators) {
         this.gui = gui;
         this.images = images;
         this.deckColors = deckColors;
         this.autoYields = new AutoYields(gui);
+        this.forSpectators = forSpectators;
+    }
+
+    /** A projector for spectators: youId null, no deck colours of their own, images of the cards they may see. */
+    static ViewProjector forSpectators(AbstractGuiGame gui, ImageRegistry images) {
+        return new ViewProjector(gui, images, "", true);
     }
 
     public AutoYields autoYields() {
@@ -431,11 +444,17 @@ public final class ViewProjector {
      */
     private String imageKey(CardView c) {
         PlayerView you = you();
-        if (images == null || c == null || you == null || c.isFaceDown() || !gui.mayView(c)) {
+        if (images == null || c == null || (you == null && !forSpectators) || c.isFaceDown() || !gui.mayView(c)) {
             return null;
         }
         CardStateView s = c.getCurrentState();
-        return s == null ? null : images.idFor(s.getImageKey(List.of(you)));
+        if (s == null) {
+            return null;
+        }
+        // Spectators (phase 051) see a card only when every player may: the key as all of them see it.
+        Iterable<PlayerView> viewers =
+                you != null ? List.of(you) : gui.getGameView().getPlayers();
+        return images.idFor(s.getImageKey(viewers));
     }
 
     private StackItemState stackItem(StackItemView item) {

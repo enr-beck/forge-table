@@ -17,6 +17,7 @@ export function GameOverDialog({
   nextGameSent = false,
   onNextGame,
   onRetry,
+  watching = false,
 }: {
   winner: string | null;
   youName: string | null;
@@ -30,6 +31,8 @@ export function GameOverDialog({
   onNextGame?: () => void;
   /** A puzzle (phase 053): start the same puzzle again. */
   onRetry?: () => void;
+  /** A spectator (phase 051): no next game of their own; they keep watching or leave (onNewGame). */
+  watching?: boolean;
 }) {
   const t = useT();
   const text =
@@ -68,8 +71,17 @@ export function GameOverDialog({
             {t("gameOver.waitingForNextGame")}
           </p>
         )}
+        {watching && matchRunning && (
+          <p className="muted" role="status">
+            {t("gameOver.waitingForNextGame")}
+          </p>
+        )}
         <div className="modal__buttons">
-          {matchRunning ? (
+          {watching ? (
+            <button type="button" className="button" onClick={onNewGame}>
+              {t("watch.leave")}
+            </button>
+          ) : matchRunning ? (
             <>
               <button
                 type="button"

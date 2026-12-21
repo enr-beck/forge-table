@@ -10,12 +10,13 @@ import {
 } from "./game/reducer.ts";
 import { cardIndex, seats } from "./game/display.ts";
 import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.ts";
-import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, writeStored } from "./net/storage.ts";
+import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, WATCH_KEY, writeStored } from "./net/storage.ts";
 import type { Locale } from "./i18n/index.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
 import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
 import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
 import { markSolved } from "./puzzles/puzzles.ts";
+import { WatchingRoom } from "./components/WatchingRoom.tsx";
 import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
@@ -61,6 +62,25 @@ const SESSION_ERROR_CODES = new Set(["invalid_token", "replaced", "room_closed"]
 const ANSWERS_PROMPT: ReadonlySet<ClientAction["kind"]> = new Set(["ok", "cancel", "passUntilEndOfTurn"]);
 /** Gateway errors after which this tab's draft seat is gone. */
 const DRAFT_ERROR_CODES = new Set(["invalid_draft_token", "draft_replaced", "draft_closed"]);
+
+/** Gateway errors after which a watched room is not watched again. */
+const WATCH_ERROR_CODES: ReadonlySet<string> = new Set(["room_not_found", "too_many_spectators", "room_closed"]);
+
+const ignoreAction = () => {};
+
+/** The room this tab watches, from session storage (phase 051); null when none or unreadable. */
+function readWatched(): { code: string; name: string } | null {
+  try {
+    const v: unknown = JSON.parse(readStored("session", WATCH_KEY) ?? "null");
+    if (typeof v === "object" && v !== null && "code" in v && "name" in v) {
+      const { code, name } = v;
+      if (typeof code === "string" && typeof name === "string") return { code, name };
+    }
+  } catch {
+    // not JSON: nothing to watch
+  }
+  return null;
+}
 
 export function App({ initialLocale, createSocket }: { initialLocale: Locale; createSocket?: SocketFactory }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -196,6 +216,8 @@ function Shell({
       if (message.type === "draftJoined") writeStored("session", DRAFT_TOKEN_KEY, message.token);
       if (message.type === "error" && DRAFT_ERROR_CODES.has(message.code))
         writeStored("session", DRAFT_TOKEN_KEY, null);
+      // A room that cannot be watched (any more): no new try after the next reconnect.
+      if (message.type === "error" && WATCH_ERROR_CODES.has(message.code)) writeStored("session", WATCH_KEY, null);
       dispatch({ type: "server", message });
       if (message.type === "gameEvents")
         soundsForEvents(message.events, youIdRef.current).forEach((k) => player.play(k));
@@ -222,6 +244,11 @@ function Shell({
       if (draftToken && send({ type: "resumeDraft", token: draftToken })) dispatch({ type: "draftEntering" });
       const token = readStored("session", TOKEN_KEY);
       if (token && send({ type: "resume", token })) dispatch({ type: "entering" });
+      // Spectators (phase 051) have no token: they watch the same room again.
+      const watched = readWatched();
+      if (watched && send({ type: "watchRoom", code: watched.code, playerName: watched.name })) {
+        dispatch({ type: "entering" });
+      }
     }
   }, []);
 
@@ -264,14 +291,20 @@ function Shell({
    */
   const backToStart = () => {
     setConfirmConcede(false);
-    if (state.seat !== null) gateway.send({ type: "leaveRoom" });
+    if (state.seat !== null || state.watching !== null) gateway.send({ type: "leaveRoom" });
     writeStored("session", TOKEN_KEY, null);
+    writeStored("session", WATCH_KEY, null);
     pending.current = null;
     if (state.draft !== null && state.sessionLost === null) dispatch({ type: "leaveMatch" });
     else {
       writeStored("session", DRAFT_TOKEN_KEY, null);
       dispatch({ type: "reset" });
     }
+  };
+  const watch = (code: string, playerName: string) => {
+    if (!gateway.send({ type: "watchRoom", code, playerName })) return;
+    writeStored("session", WATCH_KEY, JSON.stringify({ code, name: playerName }));
+    dispatch({ type: "entering" });
   };
   const leaveDraft = () => {
     gateway.send({ type: "leaveDraft" });
@@ -375,10 +408,13 @@ function Shell({
           coinFlip={state.coinFlip}
           logOpen={logOpen}
           onCloseLog={() => changeLogOpen(false)}
-          onAction={act}
+          // Spectators (phase 051) only look: nothing they click goes to the gateway.
+          onAction={state.watching ? ignoreAction : act}
         />
       </>
     );
+  } else if (state.watching !== null) {
+    main = <WatchingRoom code={state.watching.roomCode} room={state.room} onLeave={backToStart} />;
   } else if (state.room?.phase === "lobby" && state.seat !== null) {
     main = (
       <Lobby
@@ -437,6 +473,7 @@ function Shell({
           onSend={send}
           onManageDecks={() => setDecksOpen(true)}
           onStart={enter}
+          onWatch={watch}
           onDraft={send}
           onReplay={(log) => {
             if (gateway.send({ type: "replayDraft", log })) dispatch({ type: "replayRequested", log });
@@ -471,6 +508,7 @@ function Shell({
           </span>
         )}
         {state.room && <span className="app-header__room">{t("lobby.codeShort", { code: state.room.code })}</span>}
+        {state.watching && state.game && <span className="app-header__room">{t("watch.youAreWatching")}</span>}
         {!state.room && state.draft?.info && (
           <span className="app-header__room">{t("draft.codeShort", { code: state.draft.info.code })}</span>
         )}
@@ -487,7 +525,7 @@ function Shell({
             {t("log.toggle")}
           </button>
         )}
-        {state.game && !state.gameOver && !youOut && (
+        {state.game && !state.gameOver && state.watching === null && !youOut && (
           // Draw offer (phase 049): greyed while your own offer waits for an answer.
           <button
             type="button"
@@ -498,7 +536,7 @@ function Shell({
             {ownDrawOfferOpen ? t("draw.offered") : t("draw.offer")}
           </button>
         )}
-        {state.game && !state.gameOver && !youOut && (
+        {state.game && !state.gameOver && state.watching === null && !youOut && (
           <button
             type="button"
             className="button button--danger app-header__button"
@@ -507,7 +545,12 @@ function Shell({
             {t("actions.concede")}
           </button>
         )}
-        {state.game && !state.gameOver && youOut && (
+        {state.game && state.watching !== null && (
+          <button type="button" className="button app-header__button" onClick={backToStart}>
+            {t("watch.leave")}
+          </button>
+        )}
+        {state.game && !state.gameOver && state.watching === null && youOut && (
           <button type="button" className="button app-header__button" onClick={backToStart}>
             {t("actions.leaveTable")}
           </button>
@@ -560,6 +603,7 @@ function Shell({
                 enterPuzzle({ type: "startPuzzle", playerName: youName, puzzleId: puzzle.id });
               },
             })}
+          watching={state.watching !== null}
           backToDraft={state.draft !== null}
           match={state.gameOver.match}
           roomFinished={state.room?.phase === "finished"}

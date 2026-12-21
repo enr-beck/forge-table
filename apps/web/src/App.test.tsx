@@ -87,6 +87,7 @@ function startVsAi(socket: FakeSocket) {
   socket.receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
   socket.receive({
     type: "room",
+    spectators: [],
     mode: "constructed",
     puzzle: null,
     code: "P4HN8R",
@@ -101,6 +102,7 @@ function startMatch(socket: FakeSocket) {
   socket.receive({ type: "joined", roomCode: "P4HN8R", seat: 0, token: TOKEN });
   socket.receive({
     type: "room",
+    spectators: [],
     mode: "constructed",
     puzzle: null,
     code: "P4HN8R",
@@ -337,6 +339,7 @@ describe("App", () => {
     current().receive({ type: "joined", roomCode: "K7QX2M", seat: 0, token: TOKEN });
     current().receive({
       type: "room",
+      spectators: [],
       code: "K7QX2M",
       phase: "lobby",
       seats: [seat(0, "Alex"), seat(1, null)],
@@ -356,6 +359,7 @@ describe("App", () => {
     current().receive({ type: "deckResult", ok: true, cardCount: 60, text: null });
     current().receive({
       type: "room",
+      spectators: [],
       mode: "constructed",
       puzzle: null,
       code: "K7QX2M",
@@ -425,6 +429,7 @@ describe("App", () => {
     startVsAi(current());
     current().receive({
       type: "room",
+      spectators: [],
       mode: "constructed",
       puzzle: null,
       code: "P4HN8R",
@@ -445,6 +450,7 @@ describe("App", () => {
     expect(current().last("setCardBack")).toEqual({ type: "setCardBack", cardBack: "stars" });
     current().receive({
       type: "room",
+      spectators: [],
       mode: "constructed",
       puzzle: null,
       code: "P4HN8R",
@@ -573,6 +579,7 @@ describe("App", () => {
       type: "room",
       mode: "constructed",
       puzzle,
+      spectators: [],
       code: "Q2W3E4",
       phase: "playing",
       seats: [

@@ -603,6 +603,7 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "error", code: "bad_message", text: "Unknown message type." },
   { type: "pong" },
   { type: "joined", roomCode: "K7QX2M", seat: 1, token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
+  { type: "watching", roomCode: "P4HN8R", name: "Kim" },
   {
     type: "room",
     code: "K7QX2M",
@@ -631,6 +632,7 @@ export const serverMessages: readonly ServerMessage[] = [
     ],
     mode: "commander",
     puzzle: null,
+    spectators: [],
   },
   {
     type: "room",
@@ -658,6 +660,7 @@ export const serverMessages: readonly ServerMessage[] = [
       turns: 1,
       description: "Win this turn.\nAssume your opponent has no cards in hand.",
     },
+    spectators: ["Kim"],
   },
   { type: "deckResult", ok: true, cardCount: 60, text: null },
   { type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards in deck 'player': Lightnig Bolt" },
@@ -1037,6 +1040,7 @@ export const clientMessages: readonly ClientMessage[] = [
   },
   { type: "fillWithAi" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
+  { type: "watchRoom", code: "p4hn8r", playerName: "Kim" },
   { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
   { type: "setDeck", deck: "20 Mountain\n4 Lightning Bolt" },
   { type: "setReady", ready: true },
