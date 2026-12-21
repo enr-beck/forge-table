@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Copy the game log:** *Copy* in the game log puts its lines on the clipboard, in the order shown, e.g. for a bug report.
 - **Puzzles:** *Choose a puzzle …* on the start page lists Forge's 375 puzzles (search, difficulty filter, *Hide solved*). A puzzle starts at once against Forge's AI from a fixed board, usually with the goal to win this turn; the header shows the goal, and Forge's *Puzzle Goal* card in your command zone has the full text and enforces the goal and the turn limit. Puzzles you win are marked as solved in this browser; *Try again* restarts the puzzle (phase 053).
 - **Format filter for card names:** when a card asks you to name a card (*Pithing Needle*, *Petrified Hamlet*), the list shows at first only the cards of the narrowest format your own deck is legal in (Standard, Pioneer, Modern, Legacy or Vintage), without Alchemy versions; untick **Only cards from …** for every name. Names Forge listed twice now appear once. The opponent's deck plays no part, so the list gives nothing away about it.
 - **Spectators:** enter a room's invite code on the start page and press **Watch** to follow the game without playing: in the lobby, during the game or between the games of a match. Spectators see only what both players may see (no hand cards, no face-down cards), plus the game log; the players see who is watching in the lobby. New setting `FT_MAX_SPECTATORS` (default 4 per room) (phase 051).
@@ -96,6 +97,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- The *You have priority* notice stayed on the table when the spell or ability it named resolved within a moment (e.g. a landfall trigger before the opponent attacked); it now disappears after a moment in any case.
 - A face-down card no longer tells the other players which set the card below comes from (phase 050).
 - **Dividing damage among targets** (e.g. *Arc Lightning*, *Death to Our Enemies*): the dialog showed no text. It now says what is divided, with Forge's sentence, e.g. *Assign damage by Arc Lightning*; the same for counters, shields and mana divided this way.
 - **No buttons at the start of a game:** when Forge asked for priority before anybody had passed (a game started from a fixed board, or a stop in the first upkeep), the prompt box showed no buttons for anybody and the game could not go on. The gateway now takes who has priority from Forge's priority player instead of a flag Forge sets only after a round of priority.

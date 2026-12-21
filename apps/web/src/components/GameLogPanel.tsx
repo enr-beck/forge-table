@@ -1,12 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GameState, LogEntry } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { useCardImages } from "./CardImages.tsx";
 import { cardImageUrl } from "../game/cardImages.ts";
 import { findCard, logText } from "../game/gameLog.ts";
+import { copyText } from "../game/clipboard.ts";
 
 /** Closer to the newest end than this (px) counts as reading the newest lines: new lines scroll into view. */
 const STICK_PX = 24;
+/** How long the copy button says whether copying worked (ms). */
+const COPIED_MS = 2000;
 
 /**
  * Forge's game log of the current game (phase 036), newest line at the top or, with the setting off, at the bottom
@@ -30,6 +33,13 @@ export function GameLogPanel({
   const list = useRef<HTMLOListElement>(null);
   /** Whether the reader is at the newest lines; scrolled up, the list stays where it is. */
   const atEnd = useRef(true);
+  const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
+
+  useEffect(() => {
+    if (copied === null) return;
+    const timer = window.setTimeout(() => setCopied(null), COPIED_MS);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   useEffect(() => {
     const el = list.current;
@@ -38,11 +48,22 @@ export function GameLogPanel({
   // The log only grows (a reset replaces it), so the position in it is a stable key in either order.
   const ordered = entries.map((entry, i) => ({ entry, i }));
   if (newestFirst) ordered.reverse();
+  // The lines as shown, in the order shown: for pasting into a bug report or a chat.
+  const copy = () => {
+    void copyText(ordered.map(({ entry }) => logText(entry.text)).join("\n")).then((ok) =>
+      setCopied(ok ? "copied" : "failed"),
+    );
+  };
 
   return (
     <section className="game-log" aria-label={t("log.heading")}>
       <header className="game-log__header">
         <h2 className="game-log__heading">{t("log.heading")}</h2>
+        {entries.length > 0 && (
+          <button type="button" className="game-log__copy" onClick={copy}>
+            {copied === null ? t("log.copy") : t(copied === "copied" ? "log.copied" : "log.copyFailed")}
+          </button>
+        )}
         <button type="button" className="game-log__close" onClick={onClose} aria-label={t("log.close")}>
           ×
         </button>
