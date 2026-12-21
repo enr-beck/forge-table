@@ -323,6 +323,13 @@ final class Seat {
                 room.cancelOpenRequests(); // the game ends: nobody is asked anything any more
             } else {
                 cancelOpenRequests(); // the game goes on for the others, with their open questions
+                // Forge's game thread may still wait for this player's input (e.g. their priority). Forge releases
+                // such inputs only once the whole game is over (DrawOfferCoordinator.releaseInputQueues), so with
+                // three or four players the game would wait for the player who left for ever (found by FuzzTest).
+                // Released, the input counts as "pass", and Forge skips a player who lost from then on.
+                if (controller instanceof PlayerControllerHuman human) {
+                    human.getInputQueue().onGameOver(true);
+                }
             }
         });
     }

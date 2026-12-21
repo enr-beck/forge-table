@@ -21,8 +21,8 @@ import org.junit.jupiter.api.Test;
 class FuzzRepeatTest {
 
     /** A game of 16 turns with spells, combat, ability and mana choices and ignored clicks (game 5 of run seed 1). */
-    private static final FuzzGame.Setup SETUP =
-            new FuzzGame.Setup(595744385, 521901431, "mardu-planeswalker-control.txt", "azorius-control.txt", "hard");
+    private static final FuzzGame.Setup SETUP = FuzzGame.Setup.constructed(
+            595744385, 521901431, "mardu-planeswalker-control.txt", "azorius-control.txt", "hard");
 
     @Test
     void sameSeedsPlayTheSameGame() throws Exception {

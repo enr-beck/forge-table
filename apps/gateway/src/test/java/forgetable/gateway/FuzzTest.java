@@ -12,7 +12,8 @@ import org.junit.jupiter.api.TestFactory;
 /**
  * Fuzz test (phase 037): plays games of a seeded random bot (FuzzBot) against Forge's AI, with sample decks on
  * both sides, and fails for every game that stalls, gets a protocol error, makes Forge report a crash, times out or
- * ends without gameOver. Each failure prints the command that repeats exactly that game; the transcript goes to
+ * ends without gameOver. Also Commander games with 3 or 4 seats and Forge puzzles (FuzzGame), and in every game a
+ * spectator and the bots themselves must not see hidden cards (FuzzSpectator, FuzzBot). Each failure prints the command that repeats exactly that game; the transcript goes to
  * target/fuzz/.
  *
  * <p>Default: 3 games with a fixed seed, so normal CI stays short and repeatable. More:
@@ -34,17 +35,27 @@ class FuzzTest {
             setups = List.of(settings.only());
         } else {
             List<String> decks = FuzzGame.sampleDecks();
-            System.err.println("FUZZ seed " + settings.seed() + ", " + settings.games() + " games");
-            setups = IntStream.range(0, settings.games())
-                    .mapToObj(i -> FuzzGame.setup(settings.seed(), i, decks))
-                    .toList();
+            System.err.println("FUZZ seed " + settings.seed() + ", " + settings.games() + " constructed, "
+                    + settings.commanderGames() + " Commander, " + settings.puzzleGames() + " puzzle games");
+            List<FuzzGame.Setup> all = new ArrayList<>();
+            IntStream.range(0, settings.games()).forEach(i -> all.add(FuzzGame.setup(settings.seed(), i, decks)));
+            IntStream.range(0, settings.commanderGames())
+                    .forEach(i -> all.add(FuzzGame.setup(FuzzGame.COMMANDER, settings.seed(), i)));
+            IntStream.range(0, settings.puzzleGames())
+                    .forEach(i -> all.add(FuzzGame.setup(FuzzGame.PUZZLE, settings.seed(), i)));
+            setups = all;
         }
         return setups.stream().map(setup -> DynamicTest.dynamicTest(name(setup), () -> run(setup, settings)));
     }
 
     private static String name(FuzzGame.Setup s) {
-        return s.deck() + " vs " + s.aiDeck() + " (AI " + (s.aiLevel() == null ? "default" : s.aiLevel())
-                + ", game seed " + s.gameSeed() + ", bot seed " + s.botSeed() + ")";
+        String what = switch (s.mode()) {
+            case FuzzGame.CONSTRUCTED -> s.deck() + " vs " + s.aiDeck();
+            case FuzzGame.COMMANDER -> "Commander, " + s.seats() + " seats";
+            default -> s.mode();
+        };
+        return what + " (AI " + (s.aiLevel() == null ? "default" : s.aiLevel()) + ", game seed " + s.gameSeed()
+                + ", bot seed " + s.botSeed() + ")";
     }
 
     private static void run(FuzzGame.Setup setup, FuzzSettings settings) throws Exception {

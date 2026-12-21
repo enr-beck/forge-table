@@ -83,6 +83,68 @@ class PuzzleGameTest {
         }
     }
 
+    /**
+     * A spectator of a puzzle (phases 051, 053): the room starts at once, so the spectator always comes in late. It
+     * sees the board and Forge's goal card, never the puzzle's hand or library (INQ01's description tells its top
+     * cards, but the cards themselves stay hidden), and the same end of the game.
+     */
+    @Test
+    void aSpectatorSeesThePuzzleBoardButNotTheHandOrLibrary() throws Exception {
+        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
+        int port = server.start("127.0.0.1", 0);
+        TestClient bot = TestClient.connect(port);
+        FuzzSpectator watcher = null;
+        try {
+            bot.msg("type", "startPuzzle", "playerName", "Bot", "puzzleId", "INQ01");
+            String code = bot.await("joined", m -> true, Duration.ofSeconds(10))
+                    .path("roomCode")
+                    .asText();
+            watcher = FuzzSpectator.watch(port, code);
+            JsonNode seen = watcher.client
+                    .await(
+                            "state",
+                            m -> hasCard(player(m.path("state"), "Bot"), "command", "Puzzle Goal"),
+                            Duration.ofSeconds(30))
+                    .path("state");
+            JsonNode botSeen = player(seen, "Bot");
+            assertTrue(hasCard(botSeen, "battlefield", "City of Traitors"), botSeen.toString());
+            assertEquals(0, botSeen.path("hand").size(), botSeen.toString());
+            assertEquals(4, botSeen.path("handSize").asInt(), botSeen.toString());
+            bot.resume(); // only now: the spectator sees the start before the bot passes through its turn
+
+            JsonNode over = bot.await("gameOver", m -> true, Duration.ofSeconds(60));
+            assertEquals(
+                    List.of(),
+                    watcher.problems(List.of(bot), over.path("winner").asText("")));
+            // No hand card (FuzzSpectator.problems) and no library card: card names only, as the puzzle's description
+            // (room, goal card) names the top cards on purpose. Broodstar may be public: Teferi's Imp phases out in
+            // the upkeep and the bot discards the first card.
+            java.util.Set<String> names = new java.util.TreeSet<>();
+            for (JsonNode m : watcher.client.ofType("state")) {
+                MessageChecks.cardNames(m.path("state"), names);
+            }
+            for (String secret : List.of("Ancient Tomb", "Channel", "Welding Jar")) {
+                assertFalse(names.contains(secret), "the spectator saw " + secret + ": " + names);
+            }
+            assertTrue(names.contains("Teferi's Imp"), names.toString());
+        } finally {
+            if (watcher != null) {
+                watcher.close();
+            }
+            bot.close();
+            server.stop();
+        }
+    }
+
+    private static JsonNode player(JsonNode state, String name) {
+        for (JsonNode p : state.path("players")) {
+            if (name.equals(p.path("name").asText())) {
+                return p;
+            }
+        }
+        return TestClient.JSON.createObjectNode();
+    }
+
     private static JsonNode you(JsonNode state) {
         for (JsonNode p : state.path("players")) {
             if (p.path("id").asInt() == state.path("youId").asInt()) {
