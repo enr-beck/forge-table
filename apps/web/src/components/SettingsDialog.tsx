@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import type { AutoYieldState } from "@forge-table/protocol";
 import type { AutoSettings } from "../game/autoSettings.ts";
 import { BRIGHTNESS_MAX, BRIGHTNESS_STEP, type BackgroundLook } from "../game/backgrounds.ts";
+import type { CardImageStyle } from "../game/cardImages.ts";
 import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
 import type { StackSide } from "../game/stackSide.ts";
 import { KEYWORD_ICON_STYLES, toKeywordIconStyle, type KeywordIconStyle } from "../game/keywordIcons.ts";
@@ -54,6 +55,8 @@ export function SettingsDialog({
   onCardImages,
   standardArt,
   onStandardArt,
+  imageStyle,
+  onImageStyle,
   keywordIcons,
   onKeywordIcons,
   backgrounds,
@@ -85,6 +88,8 @@ export function SettingsDialog({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
+  imageStyle: CardImageStyle;
+  onImageStyle: (style: CardImageStyle) => void;
   keywordIcons: KeywordIconStyle;
   onKeywordIcons: (style: KeywordIconStyle) => void;
   backgrounds: BackgroundLook;
@@ -174,6 +179,20 @@ export function SettingsDialog({
             on={cardImages}
             onChange={onCardImages}
           />
+          <div className="settings__item">
+            <label className="lang">
+              <span className="lang__label">{t("settings.imageStyle")}</span>
+              <select
+                value={imageStyle}
+                disabled={!cardImages}
+                onChange={(e) => onImageStyle(e.target.value === "art" ? "art" : "full")}
+              >
+                <option value="full">{t("settings.imageStyle.full")}</option>
+                <option value="art">{t("settings.imageStyle.art")}</option>
+              </select>
+            </label>
+            <p className="settings__hint">{t("settings.imageStyleHint")}</p>
+          </div>
           <Switch
             label={t("settings.standardArt")}
             hint={t("settings.standardArtHint")}
