@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import forgetable.gateway.server.GatewayServer;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -13,43 +12,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 /**
  * buttons.autoPay tells the mana payment of an own spell (the client may press Auto by itself) from a cost
  * asked while something resolves, where paying is a decision. Mogg War Marshal has both: {1}{R} to cast it,
- * and echo {1}{R} in the next own upkeep.
+ * and echo {1}{R} in the next own upkeep. Starts from a fixed board (scenario auto-pay); the AI has only lands.
  */
 @ExtendWith(TestSeed.class)
 class AutoPayTest {
 
-    private static final String DECK = "26 Mountain\n34 Mogg War Marshal\n";
-
-    /** Only lands: the AI never attacks, so the bot cannot lose before it is asked for echo, whatever the shuffle. */
-    private static final String HARMLESS_AI_DECK = "60 Forest\n";
-
     @Test
     void onlyTheOwnSpellIsMarkedForAutoPay() throws Exception {
-        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
-        int port = server.start("127.0.0.1", 0);
-        TestClient bot = TestClient.connect(port);
-        try {
-            bot.msg(
-                    "type",
-                    "createRoom",
-                    "playerName",
-                    "Bot",
-                    "opponent",
-                    "ai",
-                    "aiDeck",
-                    HARMLESS_AI_DECK,
-                    "aiLevel",
-                    null,
-                    "mode",
-                    "constructed",
-                    "seats",
-                    null);
-            bot.await("joined", m -> true, Duration.ofSeconds(10));
-            bot.msg("type", "setDeck", "deck", DECK);
-            bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
-            bot.autoPlay = true;
+        try (Scenario s = Scenario.start("auto-pay")) {
+            TestClient bot = s.bot;
             bot.playCards = true;
-            bot.msg("type", "setReady", "ready", true);
+            bot.resume(); // also decides on the prompt that is already open
 
             JsonNode echo = bot.await(
                     "prompt",
@@ -68,9 +41,6 @@ class AutoPayTest {
                                 || "Auto".equals(b.path("okLabel").asText()),
                         "not a payment: " + b);
             }
-        } finally {
-            bot.close();
-            server.stop();
         }
     }
 

@@ -20,7 +20,8 @@ import java.time.Duration;
  * @param maxTurns      the bot concedes after this turn (a long game is no bug, but costs time)
  * @param commanderTurns the same with three or four players, where every player's turn counts
  * @param stall         no message from the gateway for this long while the bot has nothing to answer = stall
- * @param quiet         the bot decides once the gateway has sent nothing for this long, see FuzzBot
+ * @param quiet         the bot decides once the gateway has sent nothing for this long, see FuzzBot (50 ms like
+ *                      TestClient.QUIET; the nightly run keeps the 100 ms of phase 037)
  * @param ignoredClick  a click that gets no message at all for this long was ignored by Forge: decide again
  * @param out           where failed games' transcripts and the summary go
  */
@@ -69,7 +70,7 @@ record FuzzSettings(
                 intProperty("fuzz.maxTurns", 30),
                 intProperty("fuzz.commanderTurns", 16),
                 Duration.ofSeconds(intProperty("fuzz.stallSeconds", 15)),
-                Duration.ofMillis(intProperty("fuzz.quietMillis", 100)),
+                Duration.ofMillis(intProperty("fuzz.quietMillis", 50)),
                 Duration.ofMillis(intProperty("fuzz.ignoredClickMillis", 1500)),
                 Path.of(System.getProperty("fuzz.out", "target/fuzz")));
     }

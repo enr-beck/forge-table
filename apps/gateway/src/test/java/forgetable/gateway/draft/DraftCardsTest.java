@@ -17,7 +17,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Card ratings (phase 057): Forge's raw pick score per card in its set, null for basic lands. No network. */
+/** Card ratings (phase 058): Forge's raw pick score per card in its set, null for basic lands. No network. */
 class DraftCardsTest {
 
     @BeforeAll

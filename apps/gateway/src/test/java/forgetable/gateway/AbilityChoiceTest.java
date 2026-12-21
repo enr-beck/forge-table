@@ -89,44 +89,17 @@ class AbilityChoiceTest {
 
     /**
      * Clicks beside the open menu: Forge waits for the menu's answer, so they queue up behind it. Once the
-     * menu is cancelled the old prompt is open again, but they must not be carried out then.
+     * menu is cancelled the old prompt is open again, but they must not be carried out then. Starts from a fixed
+     * board (scenario ability-choice): two Caves in hand, a Mountain for cycling.
      */
     @Test
     void clicksWhileTheMenuIsOpenAreDropped() throws Exception {
-        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
-        int port = server.start("127.0.0.1", 0);
-        TestClient bot = TestClient.connect(port);
-        try {
-            bot.msg(
-                    "type",
-                    "createRoom",
-                    "playerName",
-                    "Bot",
-                    "opponent",
-                    "ai",
-                    "aiDeck",
-                    null,
-                    "aiLevel",
-                    null,
-                    "mode",
-                    "constructed",
-                    "seats",
-                    null);
-            bot.await("joined", m -> true, Duration.ofSeconds(10));
-            bot.msg("type", "setDeck", "deck", DECK);
-            bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
-            bot.autoPlay = true;
-            bot.playCards = true; // plays a land in the first own turn; from the second on there is mana for cycling
-            bot.holdAtPrompt = text -> text.matches(
-                    "(?s)Priority: Bot\\s+Turn: ([3-9]|\\d\\d) \\(Bot\\)\\s+Phase: Main phase, precombat.*");
-            bot.msg("type", "setReady", "ready", true);
-            bot.await("prompt", m -> !bot.autoPlay, Duration.ofSeconds(60)); // plays on until it holds
-            Thread.sleep(300); // selection and buttons of this prompt
-            JsonNode last = bot.received.get(bot.received.size() - 1);
-            List<Integer> hand = List.copyOf(handBefore(bot, last));
+        try (Scenario s = Scenario.start("ability-choice")) {
+            TestClient bot = s.bot;
+            List<Integer> hand = List.copyOf(handBefore(bot, null));
             int requests = bot.ofType("request").size();
 
-            bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + hand.get(0) + "}}");
+            s.click(hand.get(0));
             waitFor(() -> bot.ofType("request").size() > requests, "no ability menu");
             int prompts = bot.ofType("prompt").size();
             bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + hand.get(1) + "}}");
@@ -144,11 +117,8 @@ class AbilityChoiceTest {
 
             // The prompt still works: a new OK passes priority.
             int before = bot.ofType("prompt").size();
-            bot.send("{\"type\":\"action\",\"action\":{\"kind\":\"ok\"}}");
+            s.ok();
             waitFor(() -> bot.ofType("prompt").size() > before, "OK after the menu had no effect");
-        } finally {
-            bot.close();
-            server.stop();
         }
     }
 
@@ -160,7 +130,7 @@ class AbilityChoiceTest {
         assertTrue(condition.getAsBoolean(), message);
     }
 
-    /** Ids of the bot's own hand cards in the last state before the given message. */
+    /** Ids of the bot's own hand cards in the last state before the given message (null: the last state). */
     private static Set<Integer> handBefore(TestClient bot, JsonNode message) {
         JsonNode state = null;
         synchronized (bot.received) {

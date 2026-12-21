@@ -6,7 +6,7 @@ export interface TableOptions {
   readonly logNewestFirst: boolean;
   /** Your zones: graveyard before the library (on, the default since phase 047) or library first (off). */
   readonly graveyardFirst: boolean;
-  /** Draft and sealed (phase 057): Forge's pick score as a badge on pack and pool cards. Off by default, so numbers don't steer a draft among friends. */
+  /** Draft and sealed (phase 058): Forge's pick score as a badge on pack and pool cards. Off by default, so numbers don't steer a draft among friends. */
   readonly showRatings: boolean;
   /** Draft and sealed: pack and pool sorted by Forge's pick score (on) or by colour (off); the switch shows only while ratings are shown. */
   readonly sortByRating: boolean;

@@ -1,4 +1,4 @@
-# Phase 057 – Card ratings in draft and sealed
+# Phase 058 – Card ratings in draft and sealed
 
 ## Scope
 Players cannot tell how strong a card is in its set while drafting or building from a sealed pool. Forge's draft AI picks by a per-set score; showing that score (optionally) helps new players.
@@ -29,6 +29,7 @@ Out of scope: our own rating, the context score with earlier picks and colours, 
 - 2026-12-21: Phase created after phase 056 was merged; protocol 53.
 - 2026-12-21: Built. `browser-check` scene: a Foundations draft shows 14 scores in the first pack (no basic land in it), *Score* sorts them 89 … 1; a sealed pool shows 72 scores in the deck builder. README screenshots current: the ratings are off by default, so `draft.webp` and `deck-builder.webp` look the same; those two have no scene in `doc-images.ts` and were last taken before phase 055.
 - 2026-12-21: Phase done. `scripts/check.sh --full` passed (290 gateway tests in 73 classes, 508 web tests); CI green on the branch.
+- 2026-12-21: Renumbered from 057 to 058 when merging main (main took 057 = faster CI); protocol stays 53 (main is at 52).
 
 ## Open items
 - `draft.webp` and `deck-builder.webp` have no scene in `apps/web/e2e/doc-images.ts`; when they are renewed, the draft one could show the scores.

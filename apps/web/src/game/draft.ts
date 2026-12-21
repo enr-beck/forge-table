@@ -91,7 +91,7 @@ export function sortedPackIndices(cards: readonly DraftCard[]): number[] {
 }
 
 /**
- * The same indices by Forge's pick score (phase 057), highest first; cards without one (basic lands, unranked)
+ * The same indices by Forge's pick score (phase 058), highest first; cards without one (basic lands, unranked)
  * last. Equal scores keep the given order, so the colour order stays the tie-break.
  */
 export function byRating(cards: readonly DraftCard[], indices: readonly number[]): number[] {

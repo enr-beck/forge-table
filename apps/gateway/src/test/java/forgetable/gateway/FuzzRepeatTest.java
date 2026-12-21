@@ -20,9 +20,12 @@ import org.junit.jupiter.api.Test;
  */
 class FuzzRepeatTest {
 
-    /** A game of 16 turns with spells, combat, ability and mana choices and ignored clicks (game 5 of run seed 1). */
-    private static final FuzzGame.Setup SETUP = FuzzGame.Setup.constructed(
-            595744385, 521901431, "mardu-planeswalker-control.txt", "azorius-control.txt", "hard");
+    /**
+     * A game of 12 turns with spells, combat, choices, cancelled prompts and ignored clicks (game 4 of run seed 1,
+     * about 15 s; phase 057 chose it instead of a 16-turn game to keep CI short).
+     */
+    private static final FuzzGame.Setup SETUP =
+            FuzzGame.Setup.constructed(194110086, 424411514, "esper-bounce.txt", "rakdos-lizards.txt", "hard");
 
     @Test
     void sameSeedsPlayTheSameGame() throws Exception {

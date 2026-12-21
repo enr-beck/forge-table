@@ -94,6 +94,8 @@ class FuzzTest {
                         .append(o.turn())
                         .append(" decisions ")
                         .append(o.decisions())
+                        .append(" ")
+                        .append(o.tally())
                         .append(" | ")
                         .append(name(r.setup()))
                         .append(

@@ -27,7 +27,7 @@ const card = (name: string, colors: string): DraftCard => ({
 });
 
 describe("draft helpers", () => {
-  it("phase 057: sorts by Forge's score, unranked cards last, ties in the given order", () => {
+  it("phase 058: sorts by Forge's score, unranked cards last, ties in the given order", () => {
     const cards = [
       { ...card("A", "G"), rating: 40 },
       { ...card("B", "G"), rating: null },

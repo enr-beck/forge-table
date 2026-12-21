@@ -3,7 +3,7 @@ import type { DraftCard } from "@forge-table/protocol";
 import { useT } from "../../i18n/I18nContext.tsx";
 
 /**
- * Card ratings in draft and sealed (phase 057): whether Forge's pick score is shown on the cards and whether
+ * Card ratings in draft and sealed (phase 058): whether Forge's pick score is shown on the cards and whether
  * packs and pools are sorted by it. The score itself comes from the gateway (DraftCard.rating); nothing is
  * computed here. Both settings live in the table options, App provides them.
  */

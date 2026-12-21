@@ -157,13 +157,13 @@ describe("DraftScreen", () => {
     expect(screen.getByText("Your picks (2)")).toBeTruthy();
   });
 
-  it("phase 057: no scores unless switched on", () => {
+  it("phase 058: no scores unless switched on", () => {
     renderDraft(draftState(2, "drafting", { pack: { ...pack, receivedAt: Date.now() } }));
     expect(screen.queryByTitle(/pick score/)).toBeNull();
     expect(screen.queryByRole("group", { name: "Sort:" })).toBeNull();
   });
 
-  it("phase 057: shows Forge's score on ranked cards and sorts the pack by it", () => {
+  it("phase 058: shows Forge's score on ranked cards and sorts the pack by it", () => {
     const onSortByRating = vi.fn();
     const pending = { ...pack, receivedAt: Date.now() };
     renderDraft(draftState(2, "drafting", { pack: pending }), { show: true, sortByRating: false, onSortByRating });

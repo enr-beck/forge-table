@@ -381,7 +381,7 @@ function Shell({
     youName,
   });
 
-  // Card ratings in draft and sealed (phase 057): both switches are table options.
+  // Card ratings in draft and sealed (phase 058): both switches are table options.
   const draftRatings = {
     show: tableOptions.showRatings,
     sortByRating: tableOptions.sortByRating,
