@@ -51,10 +51,11 @@ export function StackView({
       <ol className="stack__list">
         {stack.map((item) => {
           const owner = playerName(item.controllerId);
-          const url = images.enabled && item.imageKey !== null ? imageUrl(item.imageKey, images.standardArt) : null;
+          const url =
+            images.enabled && item.imageKey !== null ? imageUrl(item.imageKey, images.standardArt, images.style) : null;
           const body = (
             <>
-              {url !== null && <StackThumb url={url} />}
+              {url !== null && <StackThumb url={url} art={images.style === "art"} />}
               <span className="stack__body">
                 {owner && <span className="stack__owner">{owner}</span>}
                 <span className="stack__text">{item.text}</span>
@@ -109,8 +110,16 @@ export function StackView({
 }
 
 /** Small image of the spell's source card; hidden again if it cannot be loaded (the text stays). */
-function StackThumb({ url }: { url: string }) {
+function StackThumb({ url, art }: { url: string; art: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
-  return <img className="stack__thumb" src={url} alt="" loading="lazy" onError={() => setFailed(true)} />;
+  return (
+    <img
+      className={`stack__thumb ${art ? "stack__thumb--art" : ""}`}
+      src={url}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
 }

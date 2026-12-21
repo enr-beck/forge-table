@@ -1118,6 +1118,16 @@ input[type="range"] {
   text-align: left;
   overflow-wrap: anywhere;
 }
+.zone-pile__art {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.zone-pile__art .zone-pile__image {
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+}
 .zone-pile__count {
   position: absolute;
   left: 50%;
@@ -1787,6 +1797,10 @@ button.stack__item {
   flex: none;
   background: var(--color-card-image-bg);
 }
+.stack__thumb--art {
+  aspect-ratio: 626 / 457;
+  object-fit: cover;
+}
 .stack__owner {
   color: var(--color-accent);
   font-weight: 600;
@@ -2141,11 +2155,53 @@ button.mana-symbol {
 .card__image--ready {
   opacity: 1;
 }
+/* "Cards show: only the artwork": Scryfall's art crop (626 x 457) inside the text face; the rules text gets the rest. */
+.card__art {
+  display: block;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 626 / 457;
+  object-fit: cover;
+  border-radius: 0.15rem;
+  background: var(--color-card-image-bg);
+  pointer-events: none;
+}
+/* The name keeps to two lines and the cost stays whole, so that the artwork sits at nearly the same height everywhere. */
+.card__face--art .card__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card__face--art .mana-cost {
+  flex: none;
+}
+.card__face--art .card__title .mana-symbol {
+  min-width: 1.35em;
+  height: 1.35em;
+  padding: 0;
+  font-size: 0.75em;
+}
+.card__face--art .card__footer {
+  margin-top: auto;
+}
+.card__face--art .card__type {
+  flex: none;
+}
+.card__face--art .card__type-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .card--image {
   background: var(--color-card-image-bg);
 }
 /* On an image, badges sit over the art box, so the artist and copyright line at the bottom stay visible. */
-.card--image .card__overlays {
+/* The artwork in the text face gets them too, below a name of two lines. */
+.card--image .card__overlays,
+.card:has(.card__face--art) .card__overlays {
   position: absolute;
   left: 0;
   right: 0;
@@ -2153,8 +2209,12 @@ button.mana-symbol {
   margin: 0;
   border-top: none;
 }
+.card:has(.card__face--art) .card__overlays {
+  top: 22%;
+}
 /* Tapped image: the card turns, but its badges stay level and readable. */
-.card--tapped.card--image .card__overlays {
+.card--tapped.card--image .card__overlays,
+.card--tapped:has(.card__face--art) .card__overlays {
   transform: rotate(-15deg);
 }
 .card__stats {
@@ -4159,6 +4219,15 @@ button.mana-symbol {
 .card:not(.card--image):has(.card__overlays) .card__keywords--medallions,
 .card:not(.card--image):has(.card__overlays) .card__keywords--chips {
   bottom: calc(8% + 1.1rem);
+}
+/* Only the artwork as a picture: the badges lie over its upper edge, so the medallions stand in a row on its lower
+   edge and leave type and text readable; the chips keep their corner. */
+.card:not(.card--image):has(.card__face--art) .card__keywords--medallions {
+  bottom: 41%;
+  flex-direction: row;
+}
+.card:not(.card--image):has(.card__face--art) .card__keywords--chips {
+  bottom: 0.3rem;
 }
 /* Strip */
 .card__keywords--strip {

@@ -80,7 +80,9 @@ public final class GatewayServer {
             }
         });
         if (images != null) {
-            app.get("/img/{id}", ctx -> serveImage(ctx, images, ctx.pathParam("id"), ctx.queryParam("art")));
+            app.get(
+                    "/img/{id}",
+                    ctx -> serveImage(ctx, images, ctx.pathParam("id"), ctx.queryParam("art"), ctx.queryParam("crop")));
         }
         app.ws("/ws", ws -> {
             ws.onConnect(ctx -> {
@@ -140,8 +142,10 @@ public final class GatewayServer {
      * else is a 404. An id always means the same image, so browsers may keep it for a year.
      * With ?art=standard it is the image of a regular printing of the same card (client setting
      * "Standard card art"); see {@link forgetable.gateway.images.StandardArt}.
+     * With ?crop=art it is only the artwork (client setting "Cards show").
      */
-    static void serveImage(Context ctx, CardImages images, String id, String art) throws InterruptedException {
+    static void serveImage(Context ctx, CardImages images, String id, String art, String crop)
+            throws InterruptedException {
         boolean sure = true;
         if ("standard".equals(art)) {
             String standardId = images.registry().standardIdFor(id);
@@ -149,7 +153,7 @@ public final class GatewayServer {
             sure = standardId != null;
             id = sure ? standardId : id;
         }
-        ImageCache.Image image = images.cache().get(id);
+        ImageCache.Image image = images.cache().get(id, "art".equals(crop));
         if (image == null) {
             ctx.status(404);
             ctx.header("Cache-Control", "no-store"); // may work later (network back, retry time passed)
