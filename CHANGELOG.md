@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Copy the game log:** *Copy* in the game log puts its lines on the clipboard, in the order shown, e.g. for a bug report.
 - **More game state at the table** (phase 054): double-faced cards (transforming, modal, meld) show their other face beside the large preview, a little smaller, and below the first face in the right-click overlay; a small flip symbol on the card at the table says that it has one. Your own face-down cards (morph, manifest, foretold …) show you the real card in the preview; the opponent sees nothing of it. Energy, experience, rad and other counters on a player stand beside life, like poison. The phase strip shows day or night once a card has started it, the storm count (spells cast this turn) from the first spell, and *Extra turn* while one is taken.
 - **Card names in deck guides show the card:** in the guides of the sample decks and of Forge's Commander decks, in Forge's deck descriptions and in your own deck notes, card names are underlined; hovering one (or tapping it) shows the large card preview, also for short names such as *Felothar*. In notes the deck's card names are found by themselves; write `[[Felothar|Felothar the Steadfast]]` to mark a short or other form. Needs a connection to the gateway.
 - **Sounds:** short sounds made in the browser (no sound files) when your turn begins and when it passes to the opponent, when Forge waits for you while you are in another tab or have not clicked for a few seconds (a question, blockers, an opponent's spell to respond to), for draws, damage by spells and in combat, countered spells, and winning or losing. In a background tab the tab title also shows when it is your move. *Settings → Sound*: on or off and the volume (on at 30 % by default). Browsers play sound only after the first click in the tab (phase 049).
@@ -93,6 +94,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- The *You have priority* notice stayed on the table when the spell or ability it named resolved within a moment (e.g. a landfall trigger before the opponent attacked); it now disappears after a moment in any case.
 - A face-down card no longer tells the other players which set the card below comes from (phase 050).
 - **Dividing damage among targets** (e.g. *Arc Lightning*, *Death to Our Enemies*): the dialog showed no text. It now says what is divided, with Forge's sentence, e.g. *Assign damage by Arc Lightning*; the same for counters, shields and mana divided this way.
 - **No buttons at the start of a game:** when Forge asked for priority before anybody had passed (a game started from a fixed board, or a stop in the first upkeep), the prompt box showed no buttons for anybody and the game could not go on. The gateway now takes who has priority from Forge's priority player instead of a flag Forge sets only after a round of priority.
