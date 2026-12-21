@@ -40,6 +40,8 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.GetPrecons.class, name = "getPrecons"),
     @JsonSubTypes.Type(value = ClientMessage.GetPreconDeck.class, name = "getPreconDeck"),
     @JsonSubTypes.Type(value = ClientMessage.LookupCards.class, name = "lookupCards"),
+    @JsonSubTypes.Type(value = ClientMessage.GetPuzzles.class, name = "getPuzzles"),
+    @JsonSubTypes.Type(value = ClientMessage.StartPuzzle.class, name = "startPuzzle"),
 })
 public sealed interface ClientMessage {
 
@@ -156,4 +158,15 @@ public sealed interface ClientMessage {
 
     /** names = card names, e.g. a deck list's. Answered with CardLookup. */
     record LookupCards(List<String> names) implements ClientMessage {}
+
+    // ------------------------------------------------------------------ puzzles (phase 053)
+
+    /** Answered with Puzzles. */
+    record GetPuzzles() implements ClientMessage {}
+
+    /**
+     * Opens a room with Forge's puzzle puzzleId (an id from Puzzles) against Forge's AI and starts it at once;
+     * answered like CreateRoom (Joined, Room, then the game).
+     */
+    record StartPuzzle(String playerName, String puzzleId) implements ClientMessage {}
 }

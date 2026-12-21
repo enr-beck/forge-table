@@ -15,6 +15,7 @@ import type {
   MatchResult,
   PodFormat,
   Precon,
+  PuzzleInfo,
   RequestPayload,
   Standing,
   RoomPhase,
@@ -110,6 +111,8 @@ export interface RoomInfo {
   readonly seats: readonly SeatState[];
   /** Constructed or Commander (phase 039), chosen by the room's creator. */
   readonly mode: GameMode;
+  /** The Forge puzzle this room plays (phase 053), null for normal games. */
+  readonly puzzle: PuzzleInfo | null;
   /** Names of the people watching (phase 051). */
   readonly spectators: readonly string[];
 }
@@ -241,6 +244,8 @@ export interface ClientState {
   readonly sessionLost: SessionLost | null;
   /** Sets a draft can use (answer to getDraftSets); null until asked. */
   readonly draftSets: { readonly sets: readonly DraftSet[]; readonly defaultSet: string } | null;
+  /** Forge's puzzles (answer to getPuzzles, phase 053); null until asked. */
+  readonly puzzles: readonly PuzzleInfo[] | null;
   /** The draft this tab sits in; null = none. */
   readonly draft: DraftState | null;
   /** createDraft/joinDraft sent, waiting for `draftJoined`. */
@@ -335,6 +340,7 @@ export const initialState: ClientState = {
   drawOffer: null,
   sessionLost: null,
   draftSets: null,
+  puzzles: null,
   draft: null,
   draftEntering: false,
   replay: null,
@@ -400,6 +406,7 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
         connection: state.connection,
         nextNoticeId: state.nextNoticeId,
         draftSets: state.draftSets,
+        puzzles: state.puzzles,
         deckEditor: state.deckEditor,
       };
     case "draftEntering":
@@ -619,6 +626,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           phase: message.phase,
           seats: message.seats,
           mode: message.mode,
+          puzzle: message.puzzle,
           spectators: message.spectators,
         },
       };
@@ -629,6 +637,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         watching: { roomCode: message.roomCode, name: message.name },
         sessionLost: null,
       };
+    case "puzzles":
+      return { ...state, puzzles: message.puzzles };
     case "deckResult":
       return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
     case "draftSets":

@@ -466,5 +466,13 @@
       "Grizzly Bears",
       "Lightnig Bolt"
     ]
+  },
+  {
+    "type": "getPuzzles"
+  },
+  {
+    "type": "startPuzzle",
+    "playerName": "Alex",
+    "puzzleId": "INQ01"
   }
 ]

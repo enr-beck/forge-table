@@ -282,6 +282,7 @@ describe("reducer: rooms", () => {
       phase: room.phase,
       seats: room.seats,
       mode: room.mode,
+      puzzle: null,
       spectators: room.spectators,
     });
     expect(s.deckResult).toEqual({ ok: true, cardCount: 60, text: null });
@@ -331,6 +332,7 @@ describe("reducer: rooms", () => {
         type: "room",
         spectators: [],
         mode: "constructed",
+        puzzle: null,
         code: "K7QX2M",
         phase: "playing",
         seats: [

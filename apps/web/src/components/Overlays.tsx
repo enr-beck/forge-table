@@ -16,6 +16,7 @@ export function GameOverDialog({
   roomFinished = false,
   nextGameSent = false,
   onNextGame,
+  onRetry,
   watching = false,
 }: {
   winner: string | null;
@@ -28,6 +29,8 @@ export function GameOverDialog({
   roomFinished?: boolean;
   nextGameSent?: boolean;
   onNextGame?: () => void;
+  /** A puzzle (phase 053): start the same puzzle again. */
+  onRetry?: () => void;
   /** A spectator (phase 051): no next game of their own; they keep watching or leave (onNewGame). */
   watching?: boolean;
 }) {
@@ -94,9 +97,16 @@ export function GameOverDialog({
               </button>
             </>
           ) : (
-            <button type="button" className="button button--primary" autoFocus onClick={onNewGame}>
-              {backToDraft ? t("gameOver.backToDraft") : t("gameOver.newGame")}
-            </button>
+            <>
+              {onRetry && (
+                <button type="button" className="button" onClick={onRetry}>
+                  {t("puzzle.retry")}
+                </button>
+              )}
+              <button type="button" className="button button--primary" autoFocus onClick={onNewGame}>
+                {backToDraft ? t("gameOver.backToDraft") : t("gameOver.newGame")}
+              </button>
+            </>
           )}
         </div>
       </div>

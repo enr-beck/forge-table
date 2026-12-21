@@ -16,8 +16,10 @@ import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.MatchScores;
+import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.forge.SpectatorFeed;
 import forgetable.gateway.images.ImageRegistry;
+import forgetable.gateway.protocol.PuzzleInfo;
 import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
@@ -95,6 +97,16 @@ final class Room {
 
     private int bestOf = 1;
     private ResultListener resultListener;
+    /** The Forge puzzle this room plays (phase 053), null for normal games. */
+    private PuzzleInfo puzzle;
+
+    /**
+     * Forge's puzzle goal goes to the player whose lobby player is Forge's single "GUI player" (Puzzle.addGoalEnforcement
+     * looks for it), so a puzzle room seats its human as that player. The lobby player's name is global; this lock
+     * keeps two puzzle rooms from naming it at the same time while Forge creates the players.
+     */
+    private static final Object GUI_PLAYER_LOCK = new Object();
+
     private HostedMatch hostedMatch;
     /** Seat that left the match early (it loses the match); null = nobody. */
     private Integer quitter;
@@ -195,6 +207,12 @@ final class Room {
         this.gameType = type;
         this.bestOf = bestOf;
         this.resultListener = listener;
+    }
+
+    /** Puzzle rooms (phase 053): every game starts from Forge's puzzle instead of shuffled decks. */
+    synchronized void configurePuzzle(PuzzleInfo puzzle) {
+        requireLobby();
+        this.puzzle = puzzle;
     }
 
     /** Draft matches (phase 010): the deck was built in the draft and counts as confirmed. */
@@ -332,10 +350,16 @@ final class Room {
         GameRules rules;
         HostedMatch match = new HostedMatch();
         // Tests and visual checks: the game starts from a fixed board (FT_START_STATE) instead of shuffled decks.
-        GameState start = settings.startState() == null ? null : loadStartState(settings.startState());
+        GameState start;
         GameType type;
         int handSize = 0; // Forge's usual starting hand, noted for a start state
         synchronized (this) {
+            if (puzzle != null) {
+                // A Forge Puzzle is a game state that also adds Forge's goal card and turn limit when applied.
+                start = Puzzles.load(puzzle.id());
+            } else {
+                start = settings.startState() == null ? null : loadStartState(settings.startState());
+            }
             // Forge's game type Puzzle skips the mulligan and lets seat 0 begin, like Forge's own puzzle mode.
             type = start == null ? gameType : GameType.Puzzle;
             for (Seat s : seats) {
@@ -349,7 +373,15 @@ final class Room {
                     handSize = rp.getStartingHand();
                     rp.setStartingHand(0); // the state file decides every zone
                 }
-                if (s.isHuman()) {
+                if (s.isHuman() && puzzle != null) {
+                    rp.setPlayer(GamePlayerUtil.getGuiPlayer()); // named below, see GUI_PLAYER_LOCK
+                    guis.put(
+                            rp,
+                            s.createGui(
+                                    Duration.ofSeconds(settings.replyTimeoutSeconds()),
+                                    Duration.ofMillis(settings.tipTimeoutMs()),
+                                    images));
+                } else if (s.isHuman()) {
                     rp.setPlayer(GamePlayerUtil.getGuiPlayer(s.name, 0, 0, false));
                     guis.put(
                             rp,
@@ -389,7 +421,15 @@ final class Room {
         }
         // HostedMatch wires each GUI to its human's PlayerControllerHuman and runs the game on its own thread.
         // With several games per match it waits between games for every human's "next game" (Seat.nextGame).
-        match.startMatch(rules, EnumSet.of(type), players, guis, null);
+        if (puzzle == null) {
+            match.startMatch(rules, EnumSet.of(type), players, guis, null);
+            return;
+        }
+        synchronized (GUI_PLAYER_LOCK) {
+            // startMatch creates the players (and copies this name) before it hands the game to its own thread.
+            GamePlayerUtil.getGuiPlayer().setName(seats[0].name);
+            match.startMatch(rules, EnumSet.of(type), players, guis, null);
+        }
     }
 
     /** Reads a Forge game-state file (the format of Forge's puzzles). */
@@ -631,7 +671,7 @@ final class Room {
         for (Spectator sp : spectators) {
             watching.add(sp.name);
         }
-        return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode), watching);
+        return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode), puzzle, watching);
     }
 
     GameType mode() {

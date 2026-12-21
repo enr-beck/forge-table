@@ -653,6 +653,7 @@ export const serverMessages: readonly ServerMessage[] = [
       },
     ],
     mode: "commander",
+    puzzle: null,
     spectators: [],
   },
   {
@@ -673,6 +674,14 @@ export const serverMessages: readonly ServerMessage[] = [
       { seat: 1, kind: "ai", name: "AI", ready: true, connected: true, deckOk: true, cardBack: null, background: null },
     ],
     mode: "constructed",
+    puzzle: {
+      id: "PS_DOM1",
+      name: "Possibility Storm - Dominaria #01",
+      difficulty: "Uncommon",
+      goal: "Win",
+      turns: 1,
+      description: "Win this turn.\nAssume your opponent has no cards in hand.",
+    },
     spectators: ["Kim"],
   },
   { type: "deckResult", ok: true, cardCount: 60, text: null },
@@ -979,6 +988,20 @@ export const serverMessages: readonly ServerMessage[] = [
       { name: "Lightnig Bolt", card: null },
     ],
   },
+  {
+    type: "puzzles",
+    puzzles: [
+      {
+        id: "INQ01",
+        name: "Inquest Gamer - Dead Man's Hand #01",
+        difficulty: "Rare",
+        goal: "Play the Specified Permanent",
+        turns: 1,
+        description: "You can't win the game. Instead, play Broodstar before the end of your turn.",
+      },
+      { id: "PP00", name: "Pauper Puzzles #00", difficulty: null, goal: "Win", turns: 2, description: null },
+    ],
+  },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
@@ -1109,4 +1132,6 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "getPrecons" },
   { type: "getPreconDeck", id: "quest:Grave Power" },
   { type: "lookupCards", names: ["Grizzly Bears", "Lightnig Bolt"] },
+  { type: "getPuzzles" },
+  { type: "startPuzzle", playerName: "Alex", puzzleId: "INQ01" },
 ];
