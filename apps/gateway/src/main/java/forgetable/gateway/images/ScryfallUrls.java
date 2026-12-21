@@ -45,6 +45,14 @@ public final class ScryfallUrls {
         return null; // icons, boosters, ...: not card faces
     }
 
+    /**
+     * The same picture as Scryfall's "art_crop": only the artwork, without frame and text. Done on the
+     * finished URL because Forge's builder for tokens has no such option (the one for cards has).
+     */
+    static String artOnly(String url) {
+        return url.replace("version=normal", "version=art_crop");
+    }
+
     private static String card(String key) {
         String face = "";
         String base = key;
