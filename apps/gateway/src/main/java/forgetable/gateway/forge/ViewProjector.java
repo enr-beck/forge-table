@@ -428,12 +428,33 @@ public final class ViewProjector {
             for (KeywordView k : keywords) {
                 String title = k.title();
                 if (k.keyword() != Keyword.UNDEFINED && title != null && !title.isBlank()) {
-                    String reminder = k.reminderText();
-                    out.add(new KeywordState(title.strip(), reminder == null ? "" : reminder.strip()));
+                    String reminder = k.reminderText() == null ? "" : k.reminderText();
+                    String doubled = doubledFrom(k, title);
+                    if (doubled != null) {
+                        String single = doubled.substring("from ".length());
+                        title = title.replace(doubled, single);
+                        reminder = reminder.replace(doubled, single);
+                    }
+                    out.add(new KeywordState(title.strip(), reminder.strip()));
                 }
             }
         }
         return List.copyOf(out);
+    }
+
+    /**
+     * Forge 2.0.16 text bug: a keyword written as "Protection from red" (card scripts, ProtectEffect) keeps "from
+     * red" as its type, so the title reads "Protection from from red" and the reminder "... by from red" (same for
+     * Hexproof). Returns that "from red" when Forge's title has the doubled word, else null. Only the shown text is
+     * mended; the keyword itself stays Forge's. Drop this once Forge fixes KeywordWithType.parse.
+     */
+    private static String doubledFrom(KeywordView k, String title) {
+        String original = k.original();
+        String prefix = k.keyword() + " ";
+        if (original == null || !title.contains("from from ") || !original.startsWith(prefix + "from ")) {
+            return null;
+        }
+        return original.substring(prefix.length());
     }
 
     /**
