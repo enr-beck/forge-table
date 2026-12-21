@@ -1,7 +1,9 @@
 package forgetable.gateway.draft;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -160,6 +162,65 @@ class DraftEngineTest {
         DraftLog back = ProtocolJson.mapper().readValue(json, DraftLog.class);
         assertEquals(live.log(), back);
         assertEquals(pools(live), pools(DraftEngine.replay(set, back)));
+    }
+
+    /** Phase 052: one set per pack round; every seat opens the same set in a round, and the log replays. */
+    @Test
+    void aSetPerRoundOpensEachRoundsSet() throws Exception {
+        List<CardEdition> editions = new ArrayList<>(List.of(set));
+        for (var s : DraftSets.cached()) {
+            if (editions.size() < 3 && !s.code().equals(set.getCode())) {
+                editions.add(DraftSets.find(s.code()));
+            }
+        }
+        DraftSetList sets = DraftSetList.perRound(editions);
+        assertFalse(sets.single());
+        DraftEngine live = new DraftEngine(sets, 77L, seats(0));
+        Random choices = new Random(1);
+        while (!live.isFinished()) {
+            List<PaperCard> pack = live.pack(0);
+            if (live.pickInRound() == 1) {
+                String code = editions.get(live.round() - 1).getCode();
+                long fromRoundSet =
+                        pack.stream().filter(c -> c.getEdition().equals(code)).count();
+                // A booster may hold a few bonus cards of other sets; most of it is the round's set.
+                assertTrue(fromRoundSet > pack.size() / 2, "round " + live.round() + ": " + pack);
+            }
+            live.pick(0, live.step(), choices.nextInt(pack.size()));
+        }
+        DraftLog log = live.log();
+        assertEquals(set.getCode(), log.setCode());
+        assertEquals(sets.codes(), log.setCodes());
+        DraftLog back = ProtocolJson.mapper().readValue(ProtocolJson.mapper().writeValueAsString(log), DraftLog.class);
+        DraftEngine replayed = DraftEngine.replay(DraftSetList.fromLog(back), back);
+        assertEquals(log, replayed.log());
+        assertEquals(pools(live), pools(replayed));
+    }
+
+    /** A single-set draft writes no setCodes, so its log looks as before phase 052 and old logs replay. */
+    @Test
+    void singleSetLogsKeepTheirLayout() throws Exception {
+        DraftEngine e = new DraftEngine(set, 5L, seats());
+        assertNull(e.log().setCodes());
+        assertFalse(ProtocolJson.mapper().writeValueAsString(e.log()).contains("setCodes\":["));
+        DraftLog old = DraftReplayMain.readLog("{\"format\":1,\"setCode\":\"" + set.getCode()
+                + "\",\"seed\":\"5\",\"seats\":[{\"seat\":0,\"kind\":\"ai\",\"name\":\"a\"},"
+                + "{\"seat\":1,\"kind\":\"ai\",\"name\":\"b\"}],\"picks\":[]}");
+        assertEquals(
+                List.of(set.getCode(), set.getCode(), set.getCode()),
+                DraftSetList.fromLog(old).codes());
+    }
+
+    @Test
+    void randomSetsFollowTheSeed() {
+        DraftSetList a = DraftSetList.random(42L);
+        assertEquals(a.codes(), DraftSetList.random(42L).codes());
+        assertEquals(3, a.codes().stream().distinct().count());
+        boolean differs = false;
+        for (long seed = 43; seed < 53 && !differs; seed++) {
+            differs = !DraftSetList.random(seed).codes().equals(a.codes());
+        }
+        assertTrue(differs, "ten other seeds drew the same sets");
     }
 
     @Test

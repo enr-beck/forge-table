@@ -2520,6 +2520,10 @@ button.mana-symbol {
   flex-direction: column;
   gap: 0.7rem;
 }
+.draft-lobby__sets {
+  margin: 0.2rem 0 0.4rem;
+  padding-left: 1.4rem;
+}
 .draft-lobby__seed {
   font-family: ui-monospace, monospace;
   letter-spacing: 0.08em;

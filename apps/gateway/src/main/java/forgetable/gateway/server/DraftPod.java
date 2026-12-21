@@ -12,6 +12,7 @@ import forge.model.FModel;
 import forgetable.gateway.draft.DraftCards;
 import forgetable.gateway.draft.DraftEngine;
 import forgetable.gateway.draft.DraftSeeds;
+import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.draft.SealedPools;
 import forgetable.gateway.images.ImageRegistry;
@@ -111,7 +112,10 @@ final class DraftPod {
     /** Sealed pools (null in the lobby and for drafts). */
     private SealedPools sealed;
 
-    private CardEdition edition;
+    private DraftSetList sets;
+    /** How the sets were chosen: DraftSetList.ONE, PER_ROUND or RANDOM (phase 052). */
+    private String setMode;
+
     private long seed;
     private Phase phase = Phase.LOBBY;
     private DraftEngine engine;
@@ -124,7 +128,8 @@ final class DraftPod {
             String code,
             Format format,
             int bestOf,
-            CardEdition edition,
+            String setMode,
+            DraftSetList sets,
             long seed,
             int seatCount,
             GatewaySettings settings,
@@ -135,7 +140,8 @@ final class DraftPod {
         this.code = code;
         this.format = format;
         this.bestOf = bestOf;
-        this.edition = edition;
+        this.setMode = setMode;
+        this.sets = sets;
         this.seed = seed;
         this.settings = settings;
         this.draftSettings = draftSettings;
@@ -165,16 +171,21 @@ final class DraftPod {
     }
 
     synchronized void configure(
-            DraftSeat by, String formatJson, int games, String setCode, String seedText, int seatCount) {
+            DraftSeat by,
+            String formatJson,
+            int games,
+            String setCode,
+            String seedText,
+            int seatCount,
+            String mode,
+            List<String> setCodes) {
         requirePhase(Phase.LOBBY, "The draft has already started.");
         requireHost(by);
         Format f = Format.parse(formatJson);
         int b = checkBestOf(games);
-        CardEdition e = DraftSets.find(setCode);
-        if (e == null) {
-            throw new RoomException("bad_set", "Forge has no draftable set " + setCode + ".");
-        }
+        String m = parseSetMode(mode);
         long s = parseSeed(seedText);
+        DraftSetList chosen = chooseSets(m, setCode, setCodes, s);
         if (seatCount < 2 || seatCount > 8) {
             throw new RoomException("bad_seats", "A draft has 2 to 8 seats.");
         }
@@ -185,7 +196,8 @@ final class DraftPod {
         }
         format = f;
         bestOf = b;
-        edition = e;
+        setMode = m;
+        sets = chosen;
         seed = s;
         resize(seatCount);
         touch();
@@ -210,7 +222,7 @@ final class DraftPod {
         }
         touch();
         if (format == Format.SEALED) {
-            sealed = new SealedPools(edition, seed, seats.size());
+            sealed = new SealedPools(sets, seed, seats.size());
             phase = Phase.BUILDING;
             for (DraftSeat s : seats) {
                 if (!s.isHuman()) {
@@ -223,7 +235,7 @@ final class DraftPod {
             }
             return;
         }
-        engine = new DraftEngine(edition, seed, logSeats);
+        engine = new DraftEngine(sets, seed, logSeats);
         phase = Phase.DRAFTING;
         afterPicks(0);
     }
@@ -640,8 +652,8 @@ final class DraftPod {
                 host,
                 format.json,
                 bestOf,
-                edition.getCode(),
-                edition.getName(),
+                sets.first().getCode(),
+                sets.names(),
                 DraftSeeds.format(seed),
                 list,
                 round,
@@ -649,7 +661,9 @@ final class DraftPod {
                 rounds,
                 draftSettings.pickTimerSeconds(),
                 List.copyOf(results),
-                standings());
+                standings(),
+                setMode,
+                sets.asProtocol());
     }
 
     synchronized Phase phase() {
@@ -728,6 +742,44 @@ final class DraftPod {
             throw new RoomException("bad_best_of", "A match has 1 or 3 games.");
         }
         return games;
+    }
+
+    /** null = DraftSetList.ONE. */
+    static String parseSetMode(String mode) {
+        if (mode == null || DraftSetList.ONE.equals(mode)) {
+            return DraftSetList.ONE;
+        }
+        if (DraftSetList.PER_ROUND.equals(mode) || DraftSetList.RANDOM.equals(mode)) {
+            return mode;
+        }
+        throw new RoomException("bad_set", "Unknown set choice " + mode + ".");
+    }
+
+    /** The sets for a set mode (from parseSetMode): setCode for "one", setCodes for "perRound", drawn from seed for "random". */
+    static DraftSetList chooseSets(String mode, String setCode, List<String> setCodes, long seed) {
+        if (DraftSetList.RANDOM.equals(mode)) {
+            return DraftSetList.random(seed);
+        }
+        if (DraftSetList.PER_ROUND.equals(mode)) {
+            if (setCodes == null || setCodes.size() != DraftSetList.ROUNDS) {
+                throw new RoomException(
+                        "bad_set", "Choose one set for each of the " + DraftSetList.ROUNDS + " pack rounds.");
+            }
+            List<CardEdition> editions = new ArrayList<>();
+            for (String code : setCodes) {
+                editions.add(findSet(code));
+            }
+            return DraftSetList.perRound(editions);
+        }
+        return DraftSetList.of(findSet(setCode));
+    }
+
+    private static CardEdition findSet(String code) {
+        CardEdition e = DraftSets.find(code);
+        if (e == null) {
+            throw new RoomException("bad_set", "Forge has no draftable set " + code + ".");
+        }
+        return e;
     }
 
     static long parseSeed(String seedText) {

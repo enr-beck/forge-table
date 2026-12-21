@@ -12,27 +12,31 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Forge's BoosterDraft for one set, without any dialog: Forge's own factory methods ask the user for
+ * Forge's BoosterDraft for one set per pack round (phase 052: the rounds may differ), without any dialog: Forge's own factory methods ask the user for
  * the set through the GUI. "extends" makes this a subclass, so it may use BoosterDraft's protected
  * constructor and its product list. Everything else (packs, passing, AI drafters) is Forge's.
  */
 final class ForgeDraft extends BoosterDraft {
 
-    static final int ROUNDS = 3;
+    static final int ROUNDS = DraftSetList.ROUNDS;
 
-    ForgeDraft(CardEdition edition, int seats, Set<Integer> humanSeats, long seed) {
+    ForgeDraft(DraftSetList sets, int seats, Set<Integer> humanSeats, long seed) {
         super(LimitedPoolType.Block, seats);
+        for (int round = 0; round < ROUNDS; round++) {
+            product.add(new SeededPack(booster(sets.round(round)), seed, round));
+        }
+        setDoublePick(sets.first().getDraftOptions().getDoublePick());
+        setHumanSeats(humanSeats);
+        // Opens round 1: every seat gets its first pack. Forge calls our SeededPack once per seat and round.
+        initializeBoosters();
+    }
+
+    static SealedTemplate booster(CardEdition edition) {
         SealedTemplate booster = FModel.getMagicDb().getBoosters().get(edition.getCode());
         if (booster == null) {
             throw new IllegalArgumentException("Forge has no booster for " + edition.getCode());
         }
-        for (int round = 0; round < ROUNDS; round++) {
-            product.add(new SeededPack(booster, seed, round));
-        }
-        setDoublePick(edition.getDraftOptions().getDoublePick());
-        setHumanSeats(humanSeats);
-        // Opens round 1: every seat gets its first pack. Forge calls our SeededPack once per seat and round.
-        initializeBoosters();
+        return booster;
     }
 
     /**

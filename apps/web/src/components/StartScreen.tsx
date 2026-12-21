@@ -579,6 +579,8 @@ export function StartScreen({
                   setCode: null,
                   seed: null,
                   seats: null,
+                  setMode: null,
+                  setCodes: null,
                 })
               }
             >
@@ -597,6 +599,8 @@ export function StartScreen({
                   setCode: null,
                   seed: null,
                   seats: null,
+                  setMode: null,
+                  setCodes: null,
                 })
               }
             >

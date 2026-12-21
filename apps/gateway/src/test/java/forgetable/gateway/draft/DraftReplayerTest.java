@@ -56,7 +56,7 @@ class DraftReplayerTest {
     void everyPackAndPickOfTheDraftIsShown() {
         DraftEngine played = play();
         DraftLog log = played.log();
-        DraftReplay r = DraftReplayer.replay(set, log, null);
+        DraftReplay r = DraftReplayer.replay(DraftSetList.of(set), log, null);
 
         assertNull(r.firstDifference());
         assertEquals(log.picks(), r.picks());
@@ -101,7 +101,7 @@ class DraftReplayerTest {
         assertEquals(1, p.seat());
         picks.set(ai, new DraftPick(p.step(), p.seat(), p.index(), "Not " + p.card(), p.auto()));
         DraftReplay r = DraftReplayer.replay(
-                set, new DraftLog(log.format(), log.setCode(), log.seed(), log.seats(), picks), null);
+                DraftSetList.of(set), new DraftLog(log.format(), log.setCode(), log.seed(), log.seats(), picks), null);
         assertEquals(ai, r.firstDifference());
     }
 

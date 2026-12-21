@@ -539,6 +539,8 @@ describe("App", () => {
       setCode: null,
       seed: null,
       seats: null,
+      setMode: null,
+      setCodes: null,
     });
     expect(screen.getByText("Draft wird geöffnet …")).toBeDefined();
     current().receive({ type: "draftJoined", code: "D3KQ7P", seat: 0, token: "draft-tok" });

@@ -72,6 +72,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 049 | [phase-049-sounds.md](phase-049-sounds.md) | Sounds for game events: your turn, Forge waiting for you, draws, damage, countered spells, win and lose; tab title in the background | in progress |
 | 050 | [phase-050-commander-multiplayer.md](phase-050-commander-multiplayer.md) | Commander, Brawl and Oathbreaker with 3–4 players: 2–4 seats chosen by the host, AI for empty seats, table with up to three opponents, defender choice when attacking | in progress |
 | 051 | [phase-051-spectators.md](phase-051-spectators.md) | Spectators: watch a room with its invite code, only what every player may see | done |
+| 052 | [phase-052-multi-set-draft.md](phase-052-multi-set-draft.md) | Drafts and sealed with a set per pack round, chosen by the host or drawn at random from the seed | done |
 | 053 | [phase-053-puzzles.md](phase-053-puzzles.md) | Forge's puzzles: a fixed board against the AI with a goal Forge enforces, chosen from a list on the start page | done |
 | 054 | [phase-054-game-state.md](phase-054-game-state.md) | More game state at the table: other face of double-faced and own face-down cards, flip symbol, player counters, day/night, storm, extra turn | in progress |
 

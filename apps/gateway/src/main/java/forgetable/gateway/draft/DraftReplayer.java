@@ -1,6 +1,5 @@
 package forgetable.gateway.draft;
 
-import forge.card.CardEdition;
 import forge.item.PaperCard;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.DraftCard;
@@ -32,10 +31,10 @@ public final class DraftReplayer {
      *
      * @throws DraftEngine.PickException if a human pick of the log does not fit the replayed draft
      */
-    public static DraftReplay replay(CardEdition edition, DraftLog log, ImageRegistry images) {
+    public static DraftReplay replay(DraftSetList sets, DraftLog log, ImageRegistry images) {
         List<Step> steps = new ArrayList<>();
         DraftEngine engine = DraftEngine.replay(
-                edition, log, (step, round, pick, packs) -> steps.add(new Step(step, round, pick, packs)));
+                sets, log, (step, round, pick, packs) -> steps.add(new Step(step, round, pick, packs)));
 
         // Every distinct card once; packs refer to it by index.
         Map<DraftCard, Integer> cardIndex = new LinkedHashMap<>();
@@ -54,14 +53,15 @@ public final class DraftReplayer {
             outSteps.add(new DraftReplayStep(s.step(), s.round(), s.pick(), packs));
         }
         return new DraftReplay(
-                edition.getCode(),
-                edition.getName(),
+                sets.first().getCode(),
+                sets.first().getName(),
                 log.seed(),
                 log.seats(),
                 List.copyOf(cardIndex.keySet()),
                 outSteps,
                 picks,
-                firstDifference(log.picks(), picks));
+                firstDifference(log.picks(), picks),
+                sets.asProtocol());
     }
 
     /**
@@ -98,6 +98,9 @@ public final class DraftReplayer {
     public static String problem(DraftLog log) {
         if (log == null || log.format() != DraftLog.FORMAT) {
             return "Unknown pick log format.";
+        }
+        if (log.setCodes() != null && log.setCodes().size() != DraftSetList.ROUNDS) {
+            return "A pick log names " + DraftSetList.ROUNDS + " sets, one per pack round.";
         }
         if (log.setCode() == null || log.seed() == null || log.seats() == null || log.picks() == null) {
             return "The pick log is incomplete.";

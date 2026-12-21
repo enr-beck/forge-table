@@ -63,7 +63,11 @@ class BestOfThreeTest {
                 "seed",
                 "B03",
                 "seats",
-                2);
+                2,
+                "setMode",
+                null,
+                "setCodes",
+                null);
         alex.await("draftJoined", m -> true, SHORT);
         alex.msg("type", "startDraft");
         JsonNode pod =

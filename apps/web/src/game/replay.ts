@@ -17,9 +17,11 @@ export function parsePickLog(text: string): DraftLog | null {
     return null;
   }
   if (!isObject(value)) return null;
-  const { format, setCode, seed, seats, picks } = value;
+  const { format, setCode, seed, seats, picks, setCodes } = value;
   if (typeof format !== "number" || typeof setCode !== "string" || typeof seed !== "string") return null;
   if (!Array.isArray(seats) || !Array.isArray(picks)) return null;
+  // Logs written before phase 052 have no setCodes (= setCode in every round).
+  if (setCodes !== undefined && setCodes !== null && !Array.isArray(setCodes)) return null;
   if (!seats.every((s) => isObject(s) && typeof s.seat === "number" && typeof s.kind === "string")) return null;
   if (!picks.every((p) => isObject(p) && typeof p.step === "number" && typeof p.seat === "number")) return null;
   // Send only the fields of the protocol: the gateway refuses unknown ones.
@@ -39,6 +41,7 @@ export function parsePickLog(text: string): DraftLog | null {
       card: typeof p.card === "string" ? p.card : "",
       auto: p.auto === true,
     })),
+    setCodes: Array.isArray(setCodes) ? setCodes.map(String) : null,
   };
 }
 

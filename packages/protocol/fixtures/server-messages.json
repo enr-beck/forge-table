@@ -1676,6 +1676,21 @@
     "bestOf": 3,
     "setCode": "FDN",
     "setName": "Foundations",
+    "setMode": "one",
+    "sets": [
+      {
+        "code": "FDN",
+        "name": "Foundations"
+      },
+      {
+        "code": "FDN",
+        "name": "Foundations"
+      },
+      {
+        "code": "FDN",
+        "name": "Foundations"
+      }
+    ],
     "seed": "3F2A09C1D4E5B677",
     "seats": [
       {
@@ -1749,7 +1764,22 @@
     "format": "draft",
     "bestOf": 1,
     "setCode": "FDN",
-    "setName": "Foundations",
+    "setName": "Foundations / Duskmourn: House of Horror / Core Set 2021",
+    "setMode": "random",
+    "sets": [
+      {
+        "code": "FDN",
+        "name": "Foundations"
+      },
+      {
+        "code": "DSK",
+        "name": "Duskmourn: House of Horror"
+      },
+      {
+        "code": "M21",
+        "name": "Core Set 2021"
+      }
+    ],
     "seed": "3F2A09C1D4E5B677",
     "seats": [
       {
@@ -1839,6 +1869,21 @@
     "bestOf": 3,
     "setCode": "FDN",
     "setName": "Foundations",
+    "setMode": "one",
+    "sets": [
+      {
+        "code": "FDN",
+        "name": "Foundations"
+      },
+      {
+        "code": "FDN",
+        "name": "Foundations"
+      },
+      {
+        "code": "FDN",
+        "name": "Foundations"
+      }
+    ],
     "seed": "00000000005EA1ED",
     "seats": [
       {
@@ -2010,7 +2055,8 @@
           "card": "Llanowar Elves",
           "auto": true
         }
-      ]
+      ],
+      "setCodes": null
     }
   },
   {
@@ -2018,6 +2064,20 @@
     "replay": {
       "setCode": "FDN",
       "setName": "Foundations",
+      "sets": [
+        {
+          "code": "FDN",
+          "name": "Foundations"
+        },
+        {
+          "code": "FDN",
+          "name": "Foundations"
+        },
+        {
+          "code": "FDN",
+          "name": "Foundations"
+        }
+      ],
       "seed": "3F2A09C1D4E5B677",
       "seats": [
         {
@@ -2140,6 +2200,20 @@
     "replay": {
       "setCode": "FDN",
       "setName": "Foundations",
+      "sets": [
+        {
+          "code": "FDN",
+          "name": "Foundations"
+        },
+        {
+          "code": "FDN",
+          "name": "Foundations"
+        },
+        {
+          "code": "FDN",
+          "name": "Foundations"
+        }
+      ],
       "seed": "3F2A09C1D4E5B677",
       "seats": [
         {

@@ -85,6 +85,7 @@ const draftLog: DraftLog = {
     { step: 1, seat: 1, index: 0, card: "Liliana, Dreadhorde General", auto: false },
     { step: 2, seat: 0, index: 7, card: "Llanowar Elves", auto: true },
   ],
+  setCodes: null,
 };
 
 const hiddenCard: CardState = {
@@ -704,6 +705,12 @@ export const serverMessages: readonly ServerMessage[] = [
     bestOf: 3,
     setCode: "FDN",
     setName: "Foundations",
+    setMode: "one",
+    sets: [
+      { code: "FDN", name: "Foundations" },
+      { code: "FDN", name: "Foundations" },
+      { code: "FDN", name: "Foundations" },
+    ],
     seed: "3F2A09C1D4E5B677",
     seats: [
       {
@@ -759,7 +766,13 @@ export const serverMessages: readonly ServerMessage[] = [
     format: "draft",
     bestOf: 1,
     setCode: "FDN",
-    setName: "Foundations",
+    setName: "Foundations / Duskmourn: House of Horror / Core Set 2021",
+    setMode: "random",
+    sets: [
+      { code: "FDN", name: "Foundations" },
+      { code: "DSK", name: "Duskmourn: House of Horror" },
+      { code: "M21", name: "Core Set 2021" },
+    ],
     seed: "3F2A09C1D4E5B677",
     seats: [
       {
@@ -819,6 +832,12 @@ export const serverMessages: readonly ServerMessage[] = [
     bestOf: 3,
     setCode: "FDN",
     setName: "Foundations",
+    setMode: "one",
+    sets: [
+      { code: "FDN", name: "Foundations" },
+      { code: "FDN", name: "Foundations" },
+      { code: "FDN", name: "Foundations" },
+    ],
     seed: "00000000005EA1ED",
     seats: [
       {
@@ -864,6 +883,11 @@ export const serverMessages: readonly ServerMessage[] = [
     replay: {
       setCode: "FDN",
       setName: "Foundations",
+      sets: [
+        { code: "FDN", name: "Foundations" },
+        { code: "FDN", name: "Foundations" },
+        { code: "FDN", name: "Foundations" },
+      ],
       seed: "3F2A09C1D4E5B677",
       seats: draftLog.seats,
       cards: [draftBear, draftWalker],
@@ -896,6 +920,11 @@ export const serverMessages: readonly ServerMessage[] = [
     replay: {
       setCode: "FDN",
       setName: "Foundations",
+      sets: [
+        { code: "FDN", name: "Foundations" },
+        { code: "FDN", name: "Foundations" },
+        { code: "FDN", name: "Foundations" },
+      ],
       seed: "3F2A09C1D4E5B677",
       seats: draftLog.seats,
       cards: [],
@@ -1095,7 +1124,17 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "reply", requestId: 6, value: { kind: "amounts", amounts: null } },
   { type: "ping" },
   { type: "getDraftSets" },
-  { type: "createDraft", playerName: "Alex", format: null, bestOf: null, setCode: null, seed: null, seats: null },
+  {
+    type: "createDraft",
+    playerName: "Alex",
+    format: null,
+    bestOf: null,
+    setCode: null,
+    seed: null,
+    seats: null,
+    setMode: null,
+    setCodes: null,
+  },
   {
     type: "createDraft",
     playerName: "Alex",
@@ -1104,8 +1143,19 @@ export const clientMessages: readonly ClientMessage[] = [
     setCode: "FDN",
     seed: "3f2a09c1d4e5b677",
     seats: 6,
+    setMode: "perRound",
+    setCodes: ["FDN", "DSK", "FDN"],
   },
-  { type: "configureDraft", format: "draft", bestOf: 3, setCode: "M21", seed: null, seats: 4 },
+  {
+    type: "configureDraft",
+    format: "draft",
+    bestOf: 3,
+    setCode: "M21",
+    seed: null,
+    seats: 4,
+    setMode: "random",
+    setCodes: null,
+  },
   { type: "joinDraft", code: "d3kq7p", playerName: "Sam" },
   { type: "resumeDraft", token: "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE" },
   { type: "leaveDraft" },
@@ -1117,6 +1167,7 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "chooseOpponent", seat: 1 },
   { type: "chooseOpponent", seat: null },
   { type: "replayDraft", log: draftLog },
+  { type: "replayDraft", log: { ...draftLog, setCodes: ["FDN", "DSK", "M21"] } },
   { type: "searchCards", searchId: 7, query: "bolt", colors: "", format: null },
   { type: "searchCards", searchId: 8, query: "goblin", colors: "RC", format: "Modern" },
   { type: "getDeckFormats" },

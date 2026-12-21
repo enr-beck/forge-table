@@ -67,6 +67,8 @@ describe("DraftScreen", () => {
       setCode: "M21",
       seed: "BEEF",
       seats: 3,
+      setMode: "one",
+      setCodes: null,
     });
     fireEvent.click(screen.getByRole("button", { name: "New random seed" }));
     expect(sent.at(-1)).toEqual({
@@ -76,6 +78,8 @@ describe("DraftScreen", () => {
       setCode: "M21",
       seed: null,
       seats: 3,
+      setMode: "one",
+      setCodes: null,
     });
     // Phase 012: format and match length.
     fireEvent.change(screen.getByRole("combobox", { name: /^Format/ }), { target: { value: "sealed" } });
@@ -89,9 +93,45 @@ describe("DraftScreen", () => {
       setCode: "M21",
       seed: "BEEF",
       seats: 3,
+      setMode: "one",
+      setCodes: null,
     });
     fireEvent.click(screen.getByRole("button", { name: "Start draft" }));
     expect(sent.at(-1)).toEqual({ type: "startDraft" });
+  });
+
+  it("lets the host choose a set per pack round or random sets (phase 052)", () => {
+    const sent = renderDraft(draftState(0, "lobby"));
+    fireEvent.change(screen.getByRole("combobox", { name: /^Sets/ }), { target: { value: "perRound" } });
+    expect(screen.queryByRole("combobox", { name: "Set" })).toBeNull();
+    fireEvent.change(screen.getByRole("combobox", { name: "Pack 2" }), { target: { value: "M21" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply settings" }));
+    expect(sent.at(-1)).toMatchObject({ setMode: "perRound", setCodes: ["FDN", "M21", "FDN"] });
+
+    fireEvent.change(screen.getByRole("combobox", { name: /^Sets/ }), { target: { value: "random" } });
+    expect(screen.getByText("Apply to draw the sets.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Draw new sets" }));
+    expect(sent.at(-1)).toMatchObject({ setMode: "random", setCodes: null, seed: null });
+  });
+
+  it("shows the drawn sets of a random draft", () => {
+    const random = serverMessages.find((m) => m.type === "draft" && m.setMode === "random");
+    if (random?.type !== "draft") throw new Error("fixture missing");
+    const { type: _type, ...rest } = random;
+    renderDraft({
+      seat: 0,
+      info: { ...rest, phase: "lobby", host: 0 },
+      pack: null,
+      pool,
+      log: null,
+      suggestedLands: null,
+    });
+    const list = screen.getByRole("list", { name: "Drawn sets" });
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Foundations (FDN)", "Duskmourn: House of Horror (DSK)", "Core Set 2021 (M21)"]);
   });
 
   it("shows the settings read-only to everyone else", () => {

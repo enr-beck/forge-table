@@ -187,6 +187,8 @@ public sealed interface ServerMessage {
     /**
      * phase is "lobby", "drafting" or "building". round/pick are 1-based. timerSeconds 0 = no pick timer.
      * format "draft" or "sealed", bestOf = games per match (phase 012); results and standings of finished matches.
+     * setMode "one", "perRound" or "random" and sets = the set of each pack round (phase 052); setCode/setName =
+     * the first round's set.
      */
     record Draft(
             String code,
@@ -203,7 +205,9 @@ public sealed interface ServerMessage {
             int rounds,
             int timerSeconds,
             List<MatchResult> results,
-            List<Standing> standings)
+            List<Standing> standings,
+            String setMode,
+            List<DraftSet> sets)
             implements ServerMessage {}
 
     /** The seat's current pack, only ever sent to that seat. cards empty = waiting for the others. */

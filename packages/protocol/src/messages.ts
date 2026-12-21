@@ -593,6 +593,10 @@ export type ServerMessage =
       readonly results: readonly MatchResult[];
       /** One row per seat, best first (match wins, then fewer match losses, then game difference, then seat). */
       readonly standings: readonly Standing[];
+      /** How the sets were chosen (phase 052); setCode/setName = the first round's set. */
+      readonly setMode: DraftSetMode;
+      /** The set of each pack round, in round order. */
+      readonly sets: readonly DraftSet[];
     }
   /**
    * Your current pack (only ever sent to its seat). `cards` is empty while you wait for the others.
@@ -740,6 +744,13 @@ export interface DraftSet {
   readonly name: string;
 }
 
+/**
+ * How a draft's sets are chosen (phase 052): one set for every round, one set per round chosen by the host, or
+ * three different sets drawn at random from the seed (a new seed draws new sets).
+ */
+export type DraftSetMode = "one" | "perRound" | "random";
+export const DRAFT_SET_MODES = ["one", "perRound", "random"] as const;
+
 /** draft = booster draft, sealed = every player opens six boosters (phase 012). */
 export type PodFormat = "draft" | "sealed";
 export const POD_FORMATS = ["draft", "sealed"] as const;
@@ -851,6 +862,8 @@ export interface DraftLog {
   readonly seed: string;
   readonly seats: readonly DraftLogSeat[];
   readonly picks: readonly DraftPick[];
+  /** The set of each pack round when they differ (phase 052); null = setCode in every round (also older logs). */
+  readonly setCodes: readonly string[] | null;
 }
 
 /**
@@ -886,6 +899,8 @@ export interface DraftReplay {
   readonly steps: readonly DraftReplayStep[];
   readonly picks: readonly DraftPick[];
   readonly firstDifference: number | null;
+  /** The set of each pack round (phase 052); setCode/setName = the first one. */
+  readonly sets: readonly DraftSet[];
 }
 
 /**
@@ -1103,6 +1118,7 @@ export type ClientMessage =
   /**
    * Opens a draft and takes seat 0 as host. format null = "draft", bestOf null = 3 (1 or 3), setCode null =
    * gateway default, seed null = random (1-16 hex digits otherwise), seats null = gateway default (2-8).
+   * setMode null = "one"; setCodes = one set per round for "perRound", otherwise null.
    */
   | {
       readonly type: "createDraft";
@@ -1112,8 +1128,13 @@ export type ClientMessage =
       readonly setCode: string | null;
       readonly seed: string | null;
       readonly seats: number | null;
+      readonly setMode: DraftSetMode | null;
+      readonly setCodes: readonly string[] | null;
     }
-  /** Host only, in the lobby: change format, match length, set, seed (null = new random seed) and number of seats. */
+  /**
+   * Host only, in the lobby: change format, match length, sets, seed (null = new random seed, in "random" mode
+   * also new sets) and number of seats. setCodes = one set per round for "perRound", otherwise null.
+   */
   | {
       readonly type: "configureDraft";
       readonly format: PodFormat;
@@ -1121,6 +1142,8 @@ export type ClientMessage =
       readonly setCode: string;
       readonly seed: string | null;
       readonly seats: number;
+      readonly setMode: DraftSetMode;
+      readonly setCodes: readonly string[] | null;
     }
   /** Takes a free seat of a draft lobby. The code is case-insensitive. */
   | { readonly type: "joinDraft"; readonly code: string; readonly playerName: string }

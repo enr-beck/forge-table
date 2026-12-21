@@ -1,10 +1,9 @@
 package forgetable.gateway.server;
 
-import forge.card.CardEdition;
 import forgetable.gateway.draft.DraftEngine;
 import forgetable.gateway.draft.DraftReplayer;
 import forgetable.gateway.draft.DraftSeeds;
-import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.DraftLog;
 import forgetable.gateway.protocol.ServerMessage;
@@ -32,14 +31,18 @@ final class DraftReplays {
      * Checks the log now (throws RoomException) and replays it in the background; send gets the
      * draftReplay message or an error.
      */
+    private static String setNames(DraftLog log) {
+        return log.setCodes() == null ? log.setCode() : String.join(", ", log.setCodes());
+    }
+
     void start(DraftLog log, Consumer<ServerMessage> send) {
         String problem = DraftReplayer.problem(log);
         if (problem != null) {
             throw new RoomException("bad_log", problem);
         }
-        CardEdition edition = DraftSets.find(log.setCode());
-        if (edition == null) {
-            throw new RoomException("bad_set", "Forge has no draftable set " + log.setCode() + ".");
+        DraftSetList sets = DraftSetList.fromLog(log);
+        if (sets == null) {
+            throw new RoomException("bad_set", "Forge has no draftable set " + setNames(log) + ".");
         }
         if (registry.seedIsSecret(DraftSeeds.parse(log.seed()))) {
             throw new RoomException(
@@ -51,7 +54,7 @@ final class DraftReplays {
         Thread t = new Thread(
                 () -> {
                     try {
-                        send.accept(new ServerMessage.DraftReplayMessage(DraftReplayer.replay(edition, log, images)));
+                        send.accept(new ServerMessage.DraftReplayMessage(DraftReplayer.replay(sets, log, images)));
                     } catch (DraftEngine.PickException e) {
                         send.accept(new ServerMessage.ProtocolError(
                                 "replay_mismatch",
