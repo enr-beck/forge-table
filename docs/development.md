@@ -22,7 +22,15 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 
 ## Run gateway and web client by hand
 
-`scripts/dev.sh` starts both. In two terminals instead:
+`scripts/dev.sh` starts both. To try a fixed board instead of shuffled decks, start it with one of the test scenarios in `apps/gateway/src/test/resources/scenarios/` (the files the gateway tests start from; `--scenario` without a name lists them):
+
+```bash
+cd forge-table && ./scripts/dev.sh --scenario dice-and-orb
+```
+
+Every game of that run then starts from the board (`FT_START_STATE`): create a room against the AI, choose any deck (the board replaces it) and press *Ready*; you sit in the file's `human` seat. For another scenario, stop with Ctrl+C and start again.
+
+In two terminals instead:
 
 ```bash
 # Terminal 1: gateway on port 8080 (first time: run ./scripts/build-forge.sh before, see the README)

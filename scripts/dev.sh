@@ -7,9 +7,52 @@
 # Needs npm, Maven and JDK 17+ (found by itself in the usual places, see lib.sh). Run from Git Bash:
 #   cd <repo> && ./scripts/dev.sh
 # Any FT_* setting (see .env.example) can be exported before, except FT_PORT: the dev server expects 8080.
+#
+# Start from a test scenario (a board from apps/gateway/src/test/resources/scenarios/NAME.txt, as the gateway
+# tests use) instead of shuffled decks; without NAME it lists them:
+#   cd <repo> && ./scripts/dev.sh --scenario dice-and-orb
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 . "$repo/scripts/lib.sh"
+scenario_dir="$repo/apps/gateway/src/test/resources/scenarios"
+scenario=""
+
+list_scenarios() {
+    echo "Scenarios in $scenario_dir:"
+    for f in "$scenario_dir"/*.txt; do
+        name="$(basename "$f" .txt)"
+        # The first comment line says what the scenario is about.
+        about="$(grep -m1 "^#" "$f" | sed "s/^# *//")"
+        printf "  %-24s %s\n" "$name" "$about"
+    done
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+    --scenario)
+        if [ $# -lt 2 ]; then
+            list_scenarios
+            exit 0
+        fi
+        scenario="$2"
+        shift 2
+        ;;
+    *)
+        echo "error: unknown option $1 (known: --scenario [NAME])" >&2
+        exit 1
+        ;;
+    esac
+done
+if [ -n "$scenario" ]; then
+    if [ ! -f "$scenario_dir/$scenario.txt" ]; then
+        echo "error: no scenario $scenario" >&2
+        list_scenarios >&2
+        exit 1
+    fi
+    # Every game in this run starts from this board. Relative to apps/gateway, where the gateway runs: a /c/...
+    # path from Git Bash would not be a path for Java on Windows.
+    export FT_START_STATE="src/test/resources/scenarios/$scenario.txt"
+fi
 gateway_port=8080
 web_port=5173
 logdir="$(mktemp -d)"
@@ -78,6 +121,9 @@ fi
 
 echo
 echo "  Play:  http://localhost:$web_port"
+if [ -n "$scenario" ]; then
+    echo "  Scenario $scenario: create a room against the AI, any deck (the board replaces it), Ready."
+fi
 echo "  Ctrl+C stops both. Logs: $logdir"
 echo
 while true; do
