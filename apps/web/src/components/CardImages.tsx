@@ -5,6 +5,8 @@ import { useT } from "../i18n/I18nContext.tsx";
 import { TextCardFace } from "./Card.tsx";
 import { ManaCost, ManaText } from "./ManaCost.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
+import { cardImageUrl } from "../game/cardImages.ts";
+import { keywordsOfFaces, otherFaceCard } from "../game/cardFaces.ts";
 
 /**
  * The "Card images" setting and the large card preview, shared by every card on the page.
@@ -122,40 +124,101 @@ export function CardImagesProvider({
   return (
     <CardImagesContext.Provider value={value}>
       {children}
-      {shown && !inspected && <CardPreview target={shown.target} side={shown.side} enabled={enabled} />}
-      {inspected && <CardOverlay target={inspected} enabled={enabled} onClose={() => setInspected(null)} />}
+      {shown && !inspected && (
+        <CardPreview target={shown.target} side={shown.side} enabled={enabled} standardArt={standardArt} />
+      )}
+      {inspected && (
+        <CardOverlay
+          target={inspected}
+          enabled={enabled}
+          standardArt={standardArt}
+          onClose={() => setInspected(null)}
+        />
+      )}
     </CardImagesContext.Provider>
   );
 }
 
-/** The large preview: the full, unaltered card image, or the text face while it loads or when there is none. */
-function CardPreview({ target, side, enabled }: { target: PreviewTarget; side: "left" | "right"; enabled: boolean }) {
+/**
+ * The large preview: the full, unaltered card image, or the text face while it loads or when there is none. A card
+ * with a second face you may see (phase 050) shows it right beside, a little smaller, towards the middle.
+ */
+function CardPreview({
+  target,
+  side,
+  enabled,
+  standardArt,
+}: {
+  target: PreviewTarget;
+  side: "left" | "right";
+  enabled: boolean;
+  standardArt: boolean;
+}) {
   const t = useT();
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const url = enabled && failedUrl !== target.url ? target.url : null;
-  const imageReady = url !== null && loadedUrl === url;
-  if (url === null && target.card === null) return null;
+  const other = target.card ? otherFaceCard(target.card) : null;
+  if (target.url === null && target.card === null) return null;
+  const words = [...abilityWords(target.card?.text ?? null), ...abilityWords(other?.text ?? null)].filter(
+    (w, i, all) => all.findIndex((o) => o.id === w.id) === i,
+  );
   return (
     <>
-      <div className={`card-preview card-preview--${side}`} role="tooltip" aria-label={t("preview.label")}>
-        {!imageReady && target.card && (
-          <div className="card card-preview__text">
-            <TextCardFace card={target.card} />
-          </div>
-        )}
-        {url !== null && (
-          <img
-            className={`card-preview__image ${imageReady ? "card-preview__image--ready" : ""}`}
-            src={url}
-            alt={target.card?.name ?? ""}
-            onLoad={() => setLoadedUrl(url)}
-            onError={() => setFailedUrl(url)}
-          />
-        )}
-      </div>
-      <KeywordList keywords={target.card?.keywords ?? []} words={abilityWords(target.card?.text ?? null)} side={side} />
+      <PreviewFace
+        className={`card-preview card-preview--${side}`}
+        label={t("preview.label")}
+        url={enabled ? target.url : null}
+        card={target.card}
+      />
+      {other && (
+        <PreviewFace
+          className={`card-preview card-preview--other card-preview--other-${side}`}
+          label={t("preview.otherFace")}
+          url={enabled ? cardImageUrl(other, standardArt) : null}
+          card={other}
+        />
+      )}
+      <KeywordList
+        keywords={keywordsOfFaces(target.card, other)}
+        words={words}
+        side={side}
+        besideOther={other !== null}
+      />
     </>
+  );
+}
+
+/** One face in the preview: the image once it has loaded, the text face before and without one. */
+function PreviewFace({
+  className,
+  label,
+  url: wantedUrl,
+  card,
+}: {
+  className: string;
+  label: string;
+  url: string | null;
+  card: CardState | null;
+}) {
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const url = failedUrl !== wantedUrl ? wantedUrl : null;
+  const imageReady = url !== null && loadedUrl === url;
+  return (
+    <div className={className} role="tooltip" aria-label={label}>
+      {!imageReady && card && (
+        <div className="card card-preview__text">
+          <TextCardFace card={card} />
+        </div>
+      )}
+      {url !== null && (
+        <img
+          className={`card-preview__image ${imageReady ? "card-preview__image--ready" : ""}`}
+          src={url}
+          alt={card?.name ?? ""}
+          onLoad={() => setLoadedUrl(url)}
+          onError={() => setFailedUrl(url)}
+        />
+      )}
+    </div>
   );
 }
 
@@ -168,15 +231,21 @@ function KeywordList({
   keywords,
   words,
   side,
+  besideOther,
 }: {
   keywords: readonly KeywordState[];
   words: readonly AbilityWord[];
   side: "left" | "right";
+  /** The preview shows a second face (phase 050): the list moves past it. */
+  besideOther: boolean;
 }) {
   const t = useT();
   if (keywords.length === 0 && words.length === 0) return null;
   return (
-    <section className={`card-preview-keywords card-preview-keywords--${side}`} aria-label={t("preview.keywords")}>
+    <section
+      className={`card-preview-keywords card-preview-keywords--${side} ${besideOther ? "card-preview-keywords--beside-other" : ""}`}
+      aria-label={t("preview.keywords")}
+    >
       <h2 className="card-preview-keywords__heading">{t("preview.keywords")}</h2>
       <KeywordEntries keywords={keywords} words={words} />
     </section>
@@ -215,14 +284,24 @@ function KeywordEntries({ keywords, words }: { keywords: readonly KeywordState[]
 /**
  * The card large in an overlay (right-click, phase 048): the image, beside it the card's text as selectable text
  * (name, cost, type, rules text and printed P/T from Forge, as on the text face) and the keyword explanations.
+ * A second face you may see (phase 050) follows below the first, with its own image and text.
  * Stays open until Escape, the close button or a click beside it.
  */
-function CardOverlay({ target, enabled, onClose }: { target: PreviewTarget; enabled: boolean; onClose: () => void }) {
+function CardOverlay({
+  target,
+  enabled,
+  standardArt,
+  onClose,
+}: {
+  target: PreviewTarget;
+  enabled: boolean;
+  standardArt: boolean;
+  onClose: () => void;
+}) {
   const t = useT();
   const closeButton = useRef<HTMLButtonElement>(null);
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const url = enabled && failedUrl !== target.url ? target.url : null;
   const card = target.card;
+  const other = card ? otherFaceCard(card) : null;
   useEffect(() => {
     closeButton.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -231,10 +310,6 @@ function CardOverlay({ target, enabled, onClose }: { target: PreviewTarget; enab
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  const keywords = card?.keywords ?? [];
-  const words = abilityWords(card?.text ?? null);
-  const pt = card ? powerToughness(card) : null;
-  const loyalty = card ? loyaltyText(card.loyalty) : null;
   return (
     <div
       className="modal-backdrop card-overlay-backdrop"
@@ -246,51 +321,78 @@ function CardOverlay({ target, enabled, onClose }: { target: PreviewTarget; enab
         onClose();
       }}
     >
-      <div className="card-overlay" role="dialog" aria-modal="true" aria-label={card?.name ?? t("preview.label")}>
-        <div className="card-overlay__card">
-          {url !== null ? (
-            <img className="card-overlay__image" src={url} alt={card?.name ?? ""} onError={() => setFailedUrl(url)} />
-          ) : (
-            card && (
-              <div className="card card-overlay__text-face">
-                <TextCardFace card={card} />
-              </div>
-            )
-          )}
+      <div
+        className={`card-overlay ${other ? "card-overlay--two-faces" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={card?.name ?? t("preview.label")}
+      >
+        <OverlayFace url={enabled ? target.url : null} card={card} />
+        {other && (
+          <>
+            <h2 className="card-overlay__other-heading">{t("preview.otherFace")}</h2>
+            <OverlayFace url={enabled ? cardImageUrl(other, standardArt) : null} card={other} />
+          </>
+        )}
+        <div className="modal__buttons card-overlay__buttons">
+          <button ref={closeButton} type="button" className="button" onClick={onClose}>
+            {t("overlay.close")}
+          </button>
         </div>
-        <div className="card-overlay__info">
-          {card && (
-            <>
-              <h2 className="card-overlay__name">
-                <span>{card.name}</span>
-                {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
-              </h2>
-              {card.typeLine && <p className="card-overlay__type">{card.typeLine}</p>}
-              {card.text && (
-                <p className="card-overlay__rules">
-                  <ManaText text={card.text} />
-                </p>
-              )}
-              {(pt !== null || loyalty !== null) && (
-                <p className="card-overlay__stats">
-                  {loyalty !== null && t("card.loyalty", { n: loyalty })}
-                  {pt}
-                </p>
-              )}
-              {(keywords.length > 0 || words.length > 0) && (
-                <section aria-label={t("preview.keywords")}>
-                  <h3 className="card-preview-keywords__heading">{t("preview.keywords")}</h3>
-                  <KeywordEntries keywords={keywords} words={words} />
-                </section>
-              )}
-            </>
-          )}
-          <div className="modal__buttons">
-            <button ref={closeButton} type="button" className="button" onClick={onClose}>
-              {t("overlay.close")}
-            </button>
-          </div>
-        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One face in the overlay: image (or text face) and its text beside it. */
+function OverlayFace({ url: wantedUrl, card }: { url: string | null; card: CardState | null }) {
+  const t = useT();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const url = failedUrl !== wantedUrl ? wantedUrl : null;
+  const keywords = card?.keywords ?? [];
+  const words = abilityWords(card?.text ?? null);
+  const pt = card ? powerToughness(card) : null;
+  const loyalty = card ? loyaltyText(card.loyalty) : null;
+  return (
+    <div className="card-overlay__face">
+      <div className="card-overlay__card">
+        {url !== null ? (
+          <img className="card-overlay__image" src={url} alt={card?.name ?? ""} onError={() => setFailedUrl(url)} />
+        ) : (
+          card && (
+            <div className="card card-overlay__text-face">
+              <TextCardFace card={card} />
+            </div>
+          )
+        )}
+      </div>
+      <div className="card-overlay__info">
+        {card && (
+          <>
+            <h2 className="card-overlay__name">
+              <span>{card.name}</span>
+              {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
+            </h2>
+            {card.typeLine && <p className="card-overlay__type">{card.typeLine}</p>}
+            {card.text && (
+              <p className="card-overlay__rules">
+                <ManaText text={card.text} />
+              </p>
+            )}
+            {(pt !== null || loyalty !== null) && (
+              <p className="card-overlay__stats">
+                {loyalty !== null && t("card.loyalty", { n: loyalty })}
+                {pt}
+              </p>
+            )}
+            {(keywords.length > 0 || words.length > 0) && (
+              <section aria-label={t("preview.keywords")}>
+                <h3 className="card-preview-keywords__heading">{t("preview.keywords")}</h3>
+                <KeywordEntries keywords={keywords} words={words} />
+              </section>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

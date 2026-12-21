@@ -46,6 +46,18 @@ describe("GameTable from the state fixture", () => {
     expect(within(yours as HTMLElement).queryByRole("button", { name: /^Command zone/ })).toBeNull();
   });
 
+  it("shows player counters beside life, translated where there is a name, and the game's state at the phase bar (phase 050)", () => {
+    const { view } = setup();
+    const yours = view.container.querySelector(".player-area--you")!;
+    const stats = [...yours.querySelectorAll(".stat")].map((e) => e.textContent);
+    expect(stats).toContain("Energy 3");
+    expect(stats).toContain("Experience 1");
+    expect([...view.container.querySelectorAll(".phase-bar__state")].map((e) => e.textContent)).toEqual([
+      "☾ Night",
+      "Storm 2",
+    ]);
+  });
+
   it("shows players, turn, stack and card details", () => {
     setup();
     expect(screen.getByText("Turn 3")).toBeDefined();

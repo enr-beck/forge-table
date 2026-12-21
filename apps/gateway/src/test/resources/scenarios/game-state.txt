@@ -1,0 +1,13 @@
+# Phase 050: more game state at the table. Double-faced cards (transformed, modal, daybound), face-down cards on
+# both sides, energy counters; casting Tavern Ruffian makes it day and counts one spell for storm.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humancounters=ENERGY=3
+humanhand=Tavern Ruffian;Shatterskull Smashing
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Delver of Secrets|Transformed;Grizzly Bears|FaceDown
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Delver of Secrets;Llanowar Elves|FaceDown
+ailibrary=Forest;Forest;Forest;Forest;Forest

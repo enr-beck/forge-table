@@ -291,6 +291,9 @@ export function GameTable({
         currentPhase={game.phase}
         yourTurn={game.activePlayerId === null || game.youId === null ? null : game.activePlayerId === game.youId}
         onToggle={(side, p) => setStops((s) => togglePhaseStop(s, side, p))}
+        dayTime={game.dayTime}
+        stormCount={game.stormCount}
+        extraTurn={game.extraTurn}
       />
       {me && (
         <PlayerArea

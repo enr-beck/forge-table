@@ -335,3 +335,48 @@ describe("Card images setting", () => {
     expect(view.container.querySelector("img.card__image")?.getAttribute("src")).toBe(cardImageUrl(bolt, true));
   });
 });
+
+describe("second face (phase 050)", () => {
+  const werewolf = opponent!.battlefield[1]!; // transformed: its other face is the front
+
+  it("marks a card with a second face on the table, not a face-down or ordinary one", () => {
+    renderCard(werewolf);
+    expect(screen.getByRole("img", { name: /second face/ })).not.toBeNull();
+    cleanup();
+    renderCard(bears);
+    expect(screen.queryByRole("img", { name: /second face/ })).toBeNull();
+    cleanup();
+    renderCard({ ...werewolf, faceDown: true, imageKey: null });
+    expect(screen.queryByRole("img", { name: /second face/ })).toBeNull();
+  });
+
+  it("shows both faces side by side in the preview, with the keywords of both", () => {
+    vi.useFakeTimers();
+    const view = renderCard(werewolf);
+    fireEvent.mouseEnter(view.container.querySelector(".card")!, { clientX: 10 });
+    act(() => void vi.advanceTimersByTime(PREVIEW_DELAY_MS + 10));
+    const [current, other] = screen.getAllByRole("tooltip");
+    expect(current!.className).toContain("card-preview--right");
+    expect(current!.querySelector("img")?.getAttribute("alt")).toBe("Ulvenwald Behemoth");
+    expect(other!.getAttribute("aria-label")).toBe("Other face");
+    expect(other!.className).toContain("card-preview--other-right");
+    expect(other!.querySelector("img")?.getAttribute("src")).toMatch(
+      new RegExp(`/img/${werewolf.otherFace!.imageKey}$`),
+    );
+    expect(other!.querySelector(".card__name")?.textContent).toBe("Ulvenwald Captive"); // text face until loaded
+    const list = screen.getByRole("region", { name: "Keywords" });
+    expect(list.className).toContain("card-preview-keywords--beside-other");
+    expect([...list.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Defender"]);
+  });
+
+  it("shows the other face below the first in the overlay", () => {
+    const view = renderCard(werewolf, false);
+    fireEvent.contextMenu(view.container.querySelector(".card")!);
+    const overlay = screen.getByRole("dialog", { name: "Ulvenwald Behemoth" });
+    expect([...overlay.querySelectorAll(".card-overlay__name > span:first-child")].map((n) => n.textContent)).toEqual([
+      "Ulvenwald Behemoth",
+      "Ulvenwald Captive",
+    ]);
+    expect(overlay.querySelector(".card-overlay__other-heading")?.textContent).toBe("Other face");
+  });
+});

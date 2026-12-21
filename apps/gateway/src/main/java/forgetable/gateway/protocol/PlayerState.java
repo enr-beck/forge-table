@@ -19,4 +19,5 @@ public record PlayerState(
         boolean hasPriority,
         String colors,
         List<CommanderState> commanders,
-        List<CommanderDamage> commanderDamage) {}
+        List<CommanderDamage> commanderDamage,
+        Map<String, Integer> counters) {}
