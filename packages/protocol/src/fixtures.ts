@@ -432,6 +432,7 @@ export const serverMessages: readonly ServerMessage[] = [
       ],
       sourceId: null,
       shownCards: [libraryCard],
+      format: null,
     },
   },
   {
@@ -449,6 +450,27 @@ export const serverMessages: readonly ServerMessage[] = [
       ],
       sourceId: 101,
       shownCards: [],
+      format: null,
+    },
+  },
+  {
+    type: "request",
+    requestId: 8,
+    request: {
+      kind: "choose",
+      title: null,
+      text: "Choose a land card name",
+      min: 1,
+      max: 1,
+      options: [
+        { label: "A-Base Camp", ref: null },
+        { label: "Academy Ruins", ref: null },
+        { label: "Base Camp", ref: null },
+        { label: "Forest", ref: null },
+      ],
+      sourceId: null,
+      shownCards: [],
+      format: { name: "Standard", inFormat: [2, 3] },
     },
   },
   {

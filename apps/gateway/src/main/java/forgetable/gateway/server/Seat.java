@@ -23,6 +23,7 @@ import forge.interfaces.IGameController;
 import forge.player.PlayerControllerHuman;
 import forgetable.gateway.forge.AiTips;
 import forgetable.gateway.forge.CardColors;
+import forgetable.gateway.forge.ChoiceFormat;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.JsonGuiRemote;
 import forgetable.gateway.images.ImageRegistry;
@@ -157,7 +158,7 @@ final class Seat {
                 }
             }
         };
-        remote.attach(gui, CardColors.ofDeck(deck));
+        remote.attach(gui, CardColors.ofDeck(deck), ChoiceFormat.narrowestFor(deck));
         remote.useGate(inputGate);
         actions = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "seat-actions-" + room.code + "-" + index);
