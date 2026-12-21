@@ -132,9 +132,14 @@ export function GameTable({
     if (dueKey === null || dueKey === shownKey.current) return;
     shownKey.current = dueKey;
     showNotice();
+  }, [dueKey]);
+  // The timer belongs to the notice on screen, not to the occasion: keyed on dueKey, a stack item that resolved
+  // within NOTICE_MS cancelled it and the notice stayed until the next action.
+  useEffect(() => {
+    if (notice === null) return;
     const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
     return () => window.clearTimeout(timer);
-  }, [dueKey]);
+  }, [notice]);
   const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform, {
     pass: extraPass,
     endMain: extraEndMain,

@@ -11,7 +11,7 @@ work="$(mktemp -d)"
 usage() {
     cat <<'TEXT'
 sample-deck.sh check <list.txt>                       Forge's verdict, similar sample decks, the cards' texts
-sample-deck.sh add <list.txt> <id> <format> <source>  write decks/<id>.txt in the common pattern (--replace: overwrite)
+sample-deck.sh add <list.txt> <id> <format> <source>  write decks/<id>.txt in the common pattern (--replace: overwrite, --name "<Name>": other display name)
 sample-deck.sh verify [id]                            header, guide texts (de + en), README count
 sample-deck.sh play <id>                              the bot plays 2 games with the deck, reports crashes and stalls
 sample-deck.sh winrate <id> [games per opponent]      Forge's AI plays it against all other sample decks (default 3)

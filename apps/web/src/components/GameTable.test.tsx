@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
+import { NOTICE_MS } from "../game/notices.ts";
 import { blockState, fixture, fixtureState, serverMessages } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
@@ -373,6 +374,30 @@ describe("GameTable phase stops and pass turn", () => {
   });
 });
 
+describe("GameTable notices (phase 047)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("'you have priority' goes away after a moment even when the stack item resolves before that", () => {
+    vi.useFakeTimers();
+    const opponentItem = { ...fixtureState.stack[1]!, text: "Landfall — double the power." };
+    const game = { ...fixtureState, activePlayerId: 2, stack: [opponentItem] };
+    const table = (g: typeof fixtureState) => <GameTable game={g} prompt={null} buttons={null} onAction={() => {}} />;
+    const view = renderIn(table(game));
+    expect(screen.getByText("You have priority")).toBeDefined();
+    // The trigger resolves and combat goes on, without any action from this player.
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    view.rerender(<LocaleProvider value="en">{table({ ...game, stack: [] })}</LocaleProvider>);
+    act(() => {
+      vi.advanceTimersByTime(NOTICE_MS);
+    });
+    expect(screen.queryByText("You have priority")).toBeNull();
+  });
+});
+
 describe("GameTable with cards to choose that are not on the table", () => {
   const { type: _type, ...selection } = serverMessages
     .filter((m) => m.type === "selection")
@@ -688,9 +713,26 @@ describe("game log (phase 036)", () => {
     expect(onCloseLog).toHaveBeenCalledOnce();
   });
 
+  it("copies the lines as shown, newest first, and says so", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    try {
+      renderIn(
+        <GameTable game={fixtureState} prompt={null} buttons={null} gameLog={entries} logOpen onAction={() => {}} />,
+      );
+      const log = screen.getByRole("region", { name: "Game log" });
+      fireEvent.click(within(log).getByRole("button", { name: "Copy" }));
+      expect(writeText).toHaveBeenCalledExactlyOnceWith("Sam cast Grizzly Bears\nTurn 3 (Sam)");
+      expect(await within(log).findByRole("button", { name: "Copied" })).toBeDefined();
+    } finally {
+      Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
   it("says so while nothing has happened", () => {
     renderIn(<GameTable game={fixtureState} prompt={null} buttons={null} logOpen onAction={() => {}} />);
     expect(screen.getByText("Nothing has happened yet.")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
   });
 });
 

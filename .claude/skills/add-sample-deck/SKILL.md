@@ -32,7 +32,7 @@ Ask the owner (single choice, `AskUserQuestion`) when:
 
 ## 2. Name and file
 - **Format:** the owner's, else the first in `LEGAL` (Forge's order: Standard, Pioneer, Modern, …).
-- **Id** (kebab-case, also the display name: `mono-white-hero-auras` → *Mono White Hero Auras*): the play style (`auras`,
+- **Id** (kebab-case file name; by default also the display name: `mono-white-hero-auras` → *Mono White Hero Auras*): the play style (`auras`,
   `lifegain`, `planeswalkers`, `ramp`, `control`, …, from the card texts), by default with `COLOR NAME` in front,
   e.g. `grixis-planeswalkers`. Combine a theme with the style when card effects depend on it: a creature type
   (`mono-black-demon-control`: many Demons, and cards check for a Demon), legendary creatures
@@ -40,10 +40,13 @@ Ask the owner (single choice, `AskUserQuestion`) when:
   (`abzan-lifegain-planeswalkers`). The colour prefix is optional: leave it out when the owner says so ("ohne
   Farbpräfix", "no colour prefix") or gives a name without one. A name the owner gives wins. If `decks/<id>.txt`
   exists, ask. Use Forge's colours, except a colour only the sideboard or one card needs.
+- **Name:** the client shows the name from line 1 (`# <Name> - <format>`), not the file name. A different name,
+  even one another deck already has (two lists of one archetype), goes in with `--name "<Name>"`; the id stays
+  unique, as guide keys and favourites (`sample:<id>`) use it.
 - **Source:** the link, else `own list (owner, YYYY-MM-DD)`. Statistics the owner or the page gives (meta share,
   wins/losses, period) go into the first line after the format, as in the existing decks, written by hand:
   `# Name - Standard BO1, 6.95% of the meta, 22 wins / 9 losses (30 days up to 2026-12-18)`.
-- `sample-deck.sh add <list> <id> "<format>" "<source>"` (`--replace` to overwrite) writes
+- `sample-deck.sh add <list> <id> "<format>" "<source>"` (`--replace` to overwrite, `--name "<Name>"` for a name other than the id) writes
   `decks/<id>.txt`: `# <Name> - <format>`, `# Source: …`, main deck, empty line, `Sideboard`. Then add the
   statistics to line 1 if there are any.
 
@@ -51,17 +54,23 @@ Ask the owner (single choice, `AskUserQuestion`) when:
 Three texts per language in `apps/web/src/i18n/en.json` and `de.json`, keys `samples.guide.<id>.plan|cards|tips`,
 sorted by id among the other `samples.guide.*` keys (find the place with `grep -n 'samples.guide\.' …`).
 Work it out from the card texts printed by `check`, not from memory; read 2 existing guides for style.
+If the plan stays unclear (how the deck wins, which cards carry it, what a card is there for), ask the owner
+(`AskUserQuestion`, choices with your best guesses first) instead of guessing; several decks: one question round.
 - **plan** (≤ 160 characters): one sentence, how the deck wins.
 - **cards** (≤ 360): 3–5 key cards and what each does for the plan.
 - **tips** (≤ 340): opening hand (what to keep), order of plays, what to hold back or protect.
 - Plain words, "you"/"du", card names in English in both languages, game terms as on German cards ("Abwehr",
   "Lebensverknüpfung"). Both languages name the same cards. A 1-2 sentence note on how it plays as an AI deck
   is not part of the guide.
+- **Mark every card name** so the client shows the card on hover: `[[Assault Formation]]`; a short name, plural or
+  other form with the card's full name after `|`: `[[Felothar|Felothar the Steadfast]]`, `[[Gev|Gev, Scaled
+  Scorch]]`. A possessive stays outside: `[[Gev|Gev, Scaled Scorch]]s Schaden`. Lengths count the shown text.
 
 ## 4. Check, play, measure
 `verify` and the web test together in one tool call. The games run one after the other, never at the same time:
 the AI thinks within a time limit and the game tests fail on long silences, so a busy machine changes the results.
-- `sample-deck.sh verify <id>` - header, guide keys, lengths, the same cards in both languages, README count.
+- `sample-deck.sh verify <id>` - header, guide keys, lengths, `[[…]]` markup (every deck card marked, only deck
+  cards marked), the same cards in both languages, README count.
 - `sample-deck.sh play <id>` (~1.5 min) - 2 bot games through the gateway. Exit 1 = a finding (exception, stall,
   refused reply): read the `.jsonl` named there with `node -e` before guessing; a Forge bug goes to the owner, not
   around it. `TO CHECK` only needs a look (mostly a card that reveals hands).

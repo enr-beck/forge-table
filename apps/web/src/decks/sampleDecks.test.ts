@@ -32,6 +32,19 @@ describe("toSampleDecks", () => {
     expect(decks[1]).toEqual({ id: "green-stompy", name: "Green Stompy", text: "20 Forest" });
   });
 
+  it("takes the name from the first comment line, so two files can share a name", () => {
+    const decks = toSampleDecks({
+      "../decks/b-file.txt": "# Angel Lifegain - Standard\r\n# Source: own list\r\n20 Plains",
+      "../decks/a-file.txt": "# Angel Lifegain - Pioneer\n20 Plains",
+      "../decks/c-file.txt": "# Source: no name line\n20 Plains",
+    });
+    expect(decks.map((d) => [d.id, d.name])).toEqual([
+      ["a-file", "Angel Lifegain"],
+      ["b-file", "Angel Lifegain"],
+      ["c-file", "C File"],
+    ]);
+  });
+
   it("returns an empty list without files", () => {
     expect(toSampleDecks({})).toEqual([]);
   });

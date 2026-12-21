@@ -13,6 +13,7 @@ import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
 import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
 import { CardImagesProvider } from "./components/CardImages.tsx";
+import { DeckLookupProvider } from "./components/decks/DeckLookup.tsx";
 import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
 import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
@@ -422,7 +423,11 @@ function Shell({
       <Notices notices={state.notices} onDismiss={(id) => dispatch({ type: "dismissNotice", id })} />
 
       <main className="app-main">
-        <CardBacksProvider value={cardBackOf}>{main}</CardBacksProvider>
+        <CardBacksProvider value={cardBackOf}>
+          <DeckLookupProvider editor={state.deckEditor} connected={state.connection === "open"} send={send}>
+            {main}
+          </DeckLookupProvider>
+        </CardBacksProvider>
       </main>
 
       {state.request &&

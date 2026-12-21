@@ -65,7 +65,7 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 - The strip in the middle shows the phases of the turn: the opponent's above the line, yours below it. The current phase has a golden frame; the turn number is at the edge. The header names the phase and the active player.
 - The box at the bottom right shows Forge's prompt and its two buttons (e.g. *OK* / *End Turn*). While somebody else has priority it shows only *Waiting …* and *Pass until end of turn*. When your turn begins, or an opponent's spell or ability gives you priority, a short banner says so in the middle of the table; it disappears after a moment or with your next action.
 - While something is on the stack, it appears at the left edge; *Settings* can move it to the right. When only your own spells and abilities are on it, it shows just a small header *Stack (n, all yours)*; click it to open the list (e.g. for *Always pass*).
-- Missed what happened? **Game log** in the header opens Forge's log of the game in a corner of the table: spells cast, attacks and blocks, damage, cards dying, turn by turn, newest at the top (*Settings*: *Game log: newest entries at the top*; off puts the newest at the bottom). It shows only what you may know (no names of the opponent's hidden cards). Point at a line about a card to see the card. Forge writes the log in English, also with the German interface; the button closes it again, and the browser remembers whether it is open.
+- Missed what happened? **Game log** in the header opens Forge's log of the game in a corner of the table: spells cast, attacks and blocks, damage, cards dying, turn by turn, newest at the top (*Settings*: *Game log: newest entries at the top*; off puts the newest at the bottom). It shows only what you may know (no names of the opponent's hidden cards). Point at a line about a card to see the card; *Copy* puts the log on the clipboard (e.g. for a bug report). Forge writes the log in English, also with the German interface; the button closes it again, and the browser remembers whether it is open.
 
 ## What the colours mean
 
@@ -145,6 +145,8 @@ Sam (gold border: their turn) attacks with two creatures (red arrows); one is bl
 ## My decks and the deck editor
 
 **Manage decks** on the start page lists the decks saved in this browser. **New deck** starts an empty one, **Import text list** saves a pasted list, **Copy a sample deck…** opens the sample decks with a short guide on how to play each, their colours, legal formats and the reasons for the others, filterable by format and colour, and copies the one you pick, **Copy one of Forge's decks…** from one of Forge's decks. Each deck can be looked at (**View cards**, also in the sample deck list), edited, duplicated, copied as text (to move it to another browser or send it to a friend) and deleted. Decks are stored only in this browser; clearing the site data deletes them.
+
+In the deck guides, Forge's deck descriptions and your notes, card names are underlined: hover one (or tap it) to see the card. In your notes the deck's card names are found by themselves; for a short or other form write the card's full name after a `|` in double brackets, e.g. `[[Felothar|Felothar the Steadfast]]`.
 
 The star in front of a deck marks it as a favourite, in **My decks**, in the sample deck list and in Forge's decks. Favourites come first in these lists and in a group of their own in the deck lists on the start page. **The AI plays: a random favourite** draws one of your favourites that fits the game mode, a new one for every game.
 
