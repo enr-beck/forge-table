@@ -17,6 +17,7 @@ import type {
   PodFormat,
   Precon,
   PuzzleInfo,
+  ScenarioInfo,
   RequestPayload,
   Standing,
   RoomPhase,
@@ -116,6 +117,8 @@ export interface RoomInfo {
   readonly puzzle: PuzzleInfo | null;
   /** Names of the people watching (phase 051). */
   readonly spectators: readonly string[];
+  /** The test scenario this room plays (phase 059), null for normal games and puzzles. */
+  readonly scenario: ScenarioInfo | null;
 }
 
 export interface DeckCheck {
@@ -209,6 +212,8 @@ export interface ClientState {
   readonly connection: ConnectionStatus;
   /** Version the gateway announced in `welcome`, null before. */
   readonly serverProtocolVersion: number | null;
+  /** The test scenario the gateway offers (phase 059, `welcome`), null on a normal gateway. */
+  readonly serverScenario: ScenarioInfo | null;
   /** createRoom/joinRoom sent, waiting for `joined` (or an error). */
   readonly entering: boolean;
   /** Watching a room without a seat (phase 051), after `watching`; null = not watching. */
@@ -359,6 +364,7 @@ export const initialState: ClientState = {
   sessionLost: null,
   draftSets: null,
   puzzles: null,
+  serverScenario: null,
   draft: null,
   draftEntering: false,
   replay: null,
@@ -427,6 +433,7 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
         nextNoticeId: state.nextNoticeId,
         draftSets: state.draftSets,
         puzzles: state.puzzles,
+        serverScenario: state.serverScenario,
         deckEditor: state.deckEditor,
       };
     case "draftEntering":
@@ -462,7 +469,11 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
   const state = before.tip !== null && ENDS_TIP.has(message.type) ? { ...before, tip: null } : before;
   switch (message.type) {
     case "welcome": {
-      const next = { ...state, serverProtocolVersion: message.protocolVersion };
+      const next = {
+        ...state,
+        serverProtocolVersion: message.protocolVersion,
+        serverScenario: message.scenario ?? null,
+      };
       if (message.protocolVersion !== PROTOCOL_VERSION) {
         return addNotice(next, {
           level: "error",
@@ -629,6 +640,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           ...initialState,
           connection: state.connection,
           serverProtocolVersion: state.serverProtocolVersion,
+          serverScenario: state.serverScenario,
           notices: state.notices,
           nextNoticeId: state.nextNoticeId,
           sessionLost: wasInRoom && state.draft === null ? lost : null,
@@ -663,6 +675,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           mode: message.mode,
           puzzle: message.puzzle,
           spectators: message.spectators,
+          scenario: message.scenario ?? null,
         },
       };
     case "watching":

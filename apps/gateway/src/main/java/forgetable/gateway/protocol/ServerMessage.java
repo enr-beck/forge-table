@@ -49,7 +49,11 @@ import java.util.List;
 })
 public sealed interface ServerMessage {
 
-    record Welcome(int protocolVersion) implements ServerMessage {}
+    /**
+     * First message on every connection. scenario (phase 059): the test scenario every game of this gateway starts
+     * from (FT_START_STATE), null on a normal gateway; the client can then start it at once with StartScenario.
+     */
+    record Welcome(int protocolVersion, ScenarioInfo scenario) implements ServerMessage {}
 
     record State(GameState state) implements ServerMessage {}
 
@@ -186,10 +190,17 @@ public sealed interface ServerMessage {
     /** phase is "lobby", "playing" or "finished". */
     /**
      * mode: the room's game mode, as in ClientMessage.CreateRoom. puzzle: the Forge puzzle the room plays (phase
-     * 053), null for normal games. spectators: names of the people watching (phase 051).
+     * 053), null for normal games. spectators: names of the people watching (phase 051). scenario: the test scenario
+     * the room plays (phase 059), null for normal games and puzzles.
      */
     record Room(
-            String code, String phase, List<SeatState> seats, String mode, PuzzleInfo puzzle, List<String> spectators)
+            String code,
+            String phase,
+            List<SeatState> seats,
+            String mode,
+            PuzzleInfo puzzle,
+            List<String> spectators,
+            ScenarioInfo scenario)
             implements ServerMessage {}
 
     /** Answer to setDeck; text = reason when not ok. */

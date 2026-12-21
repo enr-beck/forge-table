@@ -10,6 +10,7 @@ import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.PuzzleInfo;
+import forgetable.gateway.protocol.ScenarioInfo;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -170,6 +171,31 @@ public final class RoomRegistry {
         Room room = newRoom(Seat.AI, 2, AiLevels.FORGE_DEFAULT, GameType.Constructed);
         room.configurePuzzle(puzzle);
         room.seatAi(new Deck(), "Puzzle (AI)", AiLevels.FORGE_DEFAULT);
+        Membership m = takeSeat(room, playerName);
+        room.presetDeck(m.seat(), new Deck());
+        return m;
+    }
+
+    /**
+     * The test scenario of this gateway (phase 059, FT_START_STATE with FT_SCENARIO_GUIDE), null otherwise. Read on each call, so
+     * an edited guide shows without a restart.
+     */
+    ScenarioInfo scenario() {
+        return settings.startState() == null || !settings.scenarioGuide()
+                ? null
+                : ScenarioGuide.read(settings.startState());
+    }
+
+    /**
+     * A scenario room (phase 059): like a puzzle room, the player against Forge's AI with empty decks, because the
+     * start state sets every zone. The room starts at once.
+     */
+    Membership startScenario(String playerName) {
+        if (scenario() == null) {
+            throw new RoomException("no_scenario", "This gateway runs no test scenario.");
+        }
+        Room room = newRoom(Seat.AI, 2, AiLevels.FORGE_DEFAULT, GameType.Constructed);
+        room.seatAi(new Deck(), "Scenario (AI)", AiLevels.FORGE_DEFAULT);
         Membership m = takeSeat(room, playerName);
         room.presetDeck(m.seat(), new Deck());
         return m;

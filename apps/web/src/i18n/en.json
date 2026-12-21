@@ -893,5 +893,13 @@
   "puzzle.retry": "Try again",
   "start.puzzles": "Puzzles",
   "start.puzzlesHint": "Solve one of Forge's puzzles against the AI: a fixed board and a goal. No deck needed.",
-  "start.choosePuzzle": "Choose a puzzle …"
+  "start.choosePuzzle": "Choose a puzzle …",
+  "scenario.title": "Scenario: {name}",
+  "scenario.steps": "Try",
+  "scenario.expect": "Expected",
+  "scenario.close": "Close the scenario guide",
+  "scenario.toggle": "Scenario",
+  "scenario.defaultName": "Tester",
+  "start.scenario": "Test scenario {name}",
+  "start.startScenario": "Start scenario"
 }

@@ -1,0 +1,16 @@
+# Goal: The end of a game: the win dialog and starting the scenario again.
+# Try: 1. Cast Lightning Bolt at the AI (3 life left).
+#      2. Read the dialog, then go back to the start page.
+#      3. Press Start scenario.
+# Expect: The game ends at once with you as the winner, with the winning sound; the start page offers the scenario
+#         again, and it starts from the same board.
+activeplayer=human
+activephase=MAIN1
+turn=4
+humanlife=20
+ailife=3
+humanhand=Lightning Bolt
+humanbattlefield=Mountain
+aibattlefield=Forest;Forest;Grizzly Bears
+humanlibrary=Mountain;Mountain;Mountain;Mountain;Mountain
+ailibrary=Forest;Forest;Forest;Forest;Forest

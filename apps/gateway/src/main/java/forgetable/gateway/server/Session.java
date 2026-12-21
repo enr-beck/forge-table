@@ -185,6 +185,13 @@ public final class Session {
             if (puzzle.room().setReady(puzzle.seat(), true)) {
                 puzzle.room().startGameInBackground();
             }
+        } else if (message instanceof ClientMessage.StartScenario m) {
+            requireNoSeat();
+            RoomRegistry.Membership scenario = registry.startScenario(m.playerName());
+            enter(scenario);
+            if (scenario.room().setReady(scenario.seat(), true)) {
+                scenario.room().startGameInBackground();
+            }
         } else if (message instanceof ClientMessage.GetPuzzles) {
             send(new ServerMessage.Puzzles(Puzzles.list()));
         } else if (message instanceof ClientMessage.FillWithAi) {

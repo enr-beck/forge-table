@@ -35,6 +35,7 @@ Out of scope: <deliberately left out>.
 - [ ] Gateway: <translation only, no rules logic> + JUnit test
 - [ ] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, fixtures, contract test
 - [ ] Web: <view>, texts in `i18n/de.json` and `en.json`, colours via `theme.css`
+- [ ] Scenario to try it by hand (`CLAUDE.md` section 8): `./scripts/dev.sh --scenario <name>`
 - [ ] Playwright smoke test still green
 - [ ] Version, `CHANGELOG.md`
 - [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
