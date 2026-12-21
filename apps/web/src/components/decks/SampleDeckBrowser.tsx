@@ -11,6 +11,7 @@ import { SampleDeckGuide } from "./SampleDeckGuide.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
 import { FavouriteStar } from "./FavouriteStar.tsx";
 import { favouritesFirst, sampleKey, useFavourites } from "../../decks/favourites.ts";
+import { ModalHead } from "../dialogs/ModalHead.tsx";
 
 /** Sample decks are checked under their own ids, so they never meet a saved deck's answer. */
 export function sampleCheckable(deck: SampleDeck): { id: string; text: string } {
@@ -60,9 +61,12 @@ export function SampleDeckBrowser({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="samples-title">
-        <h2 id="samples-title" className="modal__title">
-          {t("samples.title")}
-        </h2>
+        <ModalHead
+          id="samples-title"
+          title={t("samples.title")}
+          closeLabel={t("precons.close")}
+          onClose={onClose}
+        />
         <div className="precons__filters">
           <select
             className="input"
@@ -123,11 +127,6 @@ export function SampleDeckBrowser({
               })}
             </ul>
           )}
-        </div>
-        <div className="modal__buttons">
-          <button type="button" className="button" onClick={onClose}>
-            {t("precons.close")}
-          </button>
         </div>
       </div>
     </div>

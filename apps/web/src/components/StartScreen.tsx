@@ -4,6 +4,7 @@ import defaultDeck from "../../../../decks/mono-red-ramp.txt?raw";
 import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PuzzleBrowser } from "./PuzzleBrowser.tsx";
+import { SingleLandscape } from "./SingleLandscape.tsx";
 import { readSolved } from "../puzzles/puzzles.ts";
 import type { MessageKey } from "../i18n/index.ts";
 import { readStored, writeStored } from "../net/storage.ts";
@@ -290,54 +291,21 @@ export function StartScreen({
           onClose={viewer.close}
         />
       )}
-      <h2>{t("start.heading")}</h2>
-      <div className="start__columns">
-        <div className="start__deck">
+      <section className="start__hero">
+        <div className="start__hero-art" aria-hidden="true">
+          <SingleLandscape color="W" />
+        </div>
+        <div className="start__intro">
+          <h2 className="start__title">{t("start.heading")}</h2>
+          <p className="start__tagline">{t("app.tagline")}</p>
+        </div>
+        <div className="start__player">
           <label className="field">
-            <span className="field__label">{t("start.name")}</span>
+            <span className="field__label start__caps">{t("start.name")}</span>
             <input className="input" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} />
           </label>
-          <div className="field start__mode" role="radiogroup" aria-labelledby={`${id}-mode`}>
-            <span id={`${id}-mode`} className="field__label">
-              {t("mode.label")}
-            </span>
-            <div className="start__mode-options">
-              {MODES.map((m) => (
-                <label key={m} className="start__mode-option">
-                  <input
-                    type="radio"
-                    name={`${id}-mode`}
-                    value={m}
-                    checked={mode === m}
-                    onChange={() => {
-                      setMode(m);
-                      // No sample deck has a commander: the gateway picks a deck for the mode instead.
-                      if (m !== "constructed" && aiDeckSource === "random") setAiDeckSource("default");
-                    }}
-                  />
-                  <span>{t(`mode.${m}`)}</span>
-                </label>
-              ))}
-            </div>
-            <span className="muted small">{t(`mode.${mode}Hint`)}</span>
-          </div>
-          {MULTIPLAYER_MODES.has(mode) && (
-            <label className="field field--inline">
-              <span className="field__label">{t("start.players")}</span>
-              <select className="input" value={players} onChange={(e) => setPlayers(Number(e.target.value))}>
-                {PLAYER_COUNTS.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-              <span className="muted small">{t("start.playersHint")}</span>
-            </label>
-          )}
           <div className="field start__deck-text">
-            <label className="field__label" htmlFor={`${id}-deck`}>
-              {t("start.deck")}
-            </label>
+            <span className="field__label start__caps">{t("start.deckHeading")}</span>
             <div className="start__deck-pick">
               <DeckSelect deck={deck} saved={savedDecks} mode={mode} onPick={setDeck} />
               <button
@@ -364,208 +332,269 @@ export function StartScreen({
             </div>
             {sample && <SampleDeckGuide id={sample.id} />}
             {ownDeck && <DeckNotes deck={ownDeck} />}
-            <textarea
-              id={`${id}-deck`}
-              className="input deck-input"
-              rows={12}
-              value={deck}
-              aria-describedby={`${id}-deck-hint`}
-              onChange={(e) => setDeck(e.target.value)}
-            />
             <DeckTextFacts scope="player" text={deck} editor={editor} connected={connected} onSend={onSend} />
-            <span id={`${id}-deck-hint`} className="muted">
-              {t("start.deckHint")}
-            </span>
+            <details className="start__deck-list">
+              <summary>{t("start.deckEdit")}</summary>
+              <label className="field__label" htmlFor={`${id}-deck`}>
+                {t("start.deck")}
+              </label>
+              <textarea
+                id={`${id}-deck`}
+                className="input deck-input"
+                rows={12}
+                value={deck}
+                aria-describedby={`${id}-deck-hint`}
+                onChange={(e) => setDeck(e.target.value)}
+              />
+              <span id={`${id}-deck-hint`} className="muted small">
+                {t("start.deckHint")}
+              </span>
+            </details>
           </div>
         </div>
+      </section>
 
-        <div className="start__options">
-          <section className="start__option">
-            <h3>{t("start.friends")}</h3>
+      <div className="start__mode-bar">
+        <div className="start__mode" role="radiogroup" aria-labelledby={`${id}-mode`}>
+          <span id={`${id}-mode`} className="field__label start__caps">
+            {t("mode.label")}
+          </span>
+          <div className="segmented">
+            {MODES.map((m) => (
+              <label key={m} className="segmented__option">
+                <input
+                  type="radio"
+                  name={`${id}-mode`}
+                  value={m}
+                  checked={mode === m}
+                  onChange={() => {
+                    setMode(m);
+                    // No sample deck has a commander: the gateway picks a deck for the mode instead.
+                    if (m !== "constructed" && aiDeckSource === "random") setAiDeckSource("default");
+                  }}
+                />
+                <span>{t(`mode.${m}`)}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        {MULTIPLAYER_MODES.has(mode) && (
+          <label className="field field--inline">
+            <span className="field__label">{t("start.players")}</span>
+            <select className="input" value={players} onChange={(e) => setPlayers(Number(e.target.value))}>
+              {PLAYER_COUNTS.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <p className="muted small start__mode-hint">
+          {t(`mode.${mode}Hint`)}
+          {MULTIPLAYER_MODES.has(mode) && ` ${t("start.playersHint")}`}
+        </p>
+      </div>
+
+      <div className="start__tiles">
+        <section className="start__tile">
+          <h3 className="start__tile-title">
+            <TileIcon kind="friends" />
+            {t("start.friends")}
+          </h3>
+          <p className="muted">{t("start.friendsHint")}</p>
+          <button
+            type="button"
+            className="button button--primary"
+            disabled={!connected}
+            onClick={() =>
+              start(
+                {
+                  type: "createRoom",
+                  playerName: name,
+                  opponent: "human",
+                  aiDeck: null,
+                  aiLevel: null,
+                  mode,
+                  seats,
+                },
+                false,
+              )
+            }
+          >
+            {t("start.createRoom")}
+          </button>
+          <div className="start__join">
+            <label className="field field--inline">
+              <span className="field__label">{t("start.code")}</span>
+              <input
+                className="input start__code"
+                value={code}
+                maxLength={6}
+                autoCapitalize="characters"
+                spellCheck={false}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+              />
+            </label>
             <button
               type="button"
-              className="button button--primary"
-              disabled={!connected}
-              onClick={() =>
-                start(
-                  {
-                    type: "createRoom",
-                    playerName: name,
-                    opponent: "human",
-                    aiDeck: null,
-                    aiLevel: null,
-                    mode,
-                    seats,
-                  },
-                  false,
-                )
-              }
+              className="button"
+              disabled={!connected || code.trim().length !== 6}
+              onClick={() => start({ type: "joinRoom", code: code.trim(), playerName: name }, false)}
             >
-              {t("start.createRoom")}
+              {t("start.join")}
             </button>
-            <div className="start__join">
-              <label className="field field--inline">
-                <span className="field__label">{t("start.code")}</span>
-                <input
-                  className="input start__code"
-                  value={code}
-                  maxLength={6}
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                />
-              </label>
+            <button
+              type="button"
+              className="button button--ghost"
+              disabled={!connected || code.trim().length !== 6}
+              title={t("start.watchHint")}
+              onClick={() => {
+                writeStored("local", NAME_KEY, name);
+                onWatch(code.trim(), name);
+              }}
+            >
+              {t("start.watch")}
+            </button>
+          </div>
+        </section>
+
+        <section className="start__tile start__tile--main">
+          <h3 className="start__tile-title">
+            <TileIcon kind="ai" />
+            {t("start.ai")}
+          </h3>
+          <label className="field field--inline">
+            <span className="field__label">{t("start.aiLevel")}</span>
+            <select className="input" value={aiLevel} onChange={(e) => setAiLevel(e.target.value as AiLevel)}>
+              {AI_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {t(`start.aiLevel.${level}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {aiLevel !== "normal" && <p className="muted">{t("start.aiLevelHint")}</p>}
+          <label className="field field--inline">
+            <span className="field__label">{t("start.aiDeckSource")}</span>
+            <select
+              className="input"
+              value={aiDeckSource}
+              onChange={(e) => {
+                const source = e.target.value as AiDeckSource;
+                setAiDeckSource(source);
+                if (source === "precon" || source === "randomPrecon" || source === "favourite") needList();
+              }}
+            >
+              <option value="default">{t("start.aiDeckSource.default")}</option>
+              {modeFormat === null && <option value="random">{t("start.aiDeckSource.random")}</option>}
+              <option value="own">{t("start.aiDeckSource.own")}</option>
+              <option value="precon">{t("start.aiDeckSource.precon")}</option>
+              <option value="randomPrecon">{t("start.aiDeckSource.randomPrecon")}</option>
+              <option value="favourite">{t("start.aiDeckSource.favourite")}</option>
+            </select>
+          </label>
+          {aiDeckSource === "precon" ? (
+            <div className="field start__ai-precon">
+              <span className="muted">
+                {aiPrecon === null ? t("start.aiPreconNone") : t("start.aiPrecon", { name: aiPrecon.name })}
+              </span>
               <button
                 type="button"
                 className="button"
-                disabled={!connected || code.trim().length !== 6}
-                onClick={() => start({ type: "joinRoom", code: code.trim(), playerName: name }, false)}
-              >
-                {t("start.join")}
-              </button>
-              <button
-                type="button"
-                className="button"
-                disabled={!connected || code.trim().length !== 6}
-                title={t("start.watchHint")}
+                disabled={!connected}
                 onClick={() => {
-                  writeStored("local", NAME_KEY, name);
-                  onWatch(code.trim(), name);
+                  needList();
+                  setBrowsing("ai");
                 }}
               >
-                {t("start.watch")}
+                {t("start.aiPreconChoose")}
               </button>
             </div>
-          </section>
-
-          <section className="start__option">
-            <h3>{t("start.ai")}</h3>
-            <label className="field field--inline">
-              <span className="field__label">{t("start.aiLevel")}</span>
-              <select className="input" value={aiLevel} onChange={(e) => setAiLevel(e.target.value as AiLevel)}>
-                {AI_LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {t(`start.aiLevel.${level}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {aiLevel !== "normal" && <p className="muted">{t("start.aiLevelHint")}</p>}
-            <label className="field field--inline">
-              <span className="field__label">{t("start.aiDeckSource")}</span>
-              <select
-                className="input"
-                value={aiDeckSource}
-                onChange={(e) => {
-                  const source = e.target.value as AiDeckSource;
-                  setAiDeckSource(source);
-                  if (source === "precon" || source === "randomPrecon" || source === "favourite") needList();
-                }}
-              >
-                <option value="default">{t("start.aiDeckSource.default")}</option>
-                {modeFormat === null && <option value="random">{t("start.aiDeckSource.random")}</option>}
-                <option value="own">{t("start.aiDeckSource.own")}</option>
-                <option value="precon">{t("start.aiDeckSource.precon")}</option>
-                <option value="randomPrecon">{t("start.aiDeckSource.randomPrecon")}</option>
-                <option value="favourite">{t("start.aiDeckSource.favourite")}</option>
-              </select>
-            </label>
-            {aiDeckSource === "precon" ? (
-              <div className="field start__ai-precon">
-                <span className="muted">
-                  {aiPrecon === null ? t("start.aiPreconNone") : t("start.aiPrecon", { name: aiPrecon.name })}
-                </span>
-                <button
-                  type="button"
-                  className="button"
-                  disabled={!connected}
-                  onClick={() => {
-                    needList();
-                    setBrowsing("ai");
-                  }}
-                >
-                  {t("start.aiPreconChoose")}
-                </button>
-              </div>
-            ) : aiDeckSource === "randomPrecon" ? (
-              <>
-                {modeFormat === null && (
-                  <label className="field field--inline">
-                    <span className="field__label">{t("start.aiPreconFormat")}</span>
-                    <select
-                      className="input"
-                      value={aiPreconFormat}
-                      disabled={editor.formats === null}
-                      onChange={(e) => setAiPreconFormat(e.target.value)}
-                    >
-                      <option value="">{t("precons.allFormats")}</option>
-                      {(editor.formats ?? []).map((f) => (
-                        <option key={f} value={f}>
-                          {f}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                <p className="muted">
-                  {randomPool === null
-                    ? t("precons.loading")
-                    : randomPool === 0
-                      ? t("start.aiPreconRandomNone", { format: randomFormat })
-                      : t("start.aiPreconRandom", { count: randomPool })}
-                </p>
-              </>
-            ) : aiDeckSource === "favourite" ? (
-              <p className="muted">
-                {favouritePool.length === 0
-                  ? t("start.aiDeckFavouriteNone")
-                  : t("start.aiDeckFavourite", { count: favouritePool.length })}
-              </p>
-            ) : aiDeckSource === "own" ? (
-              <div className="field start__ai-deck">
-                <label className="field__label" htmlFor={`${id}-ai-deck`}>
-                  {t("start.aiDeck")}
+          ) : aiDeckSource === "randomPrecon" ? (
+            <>
+              {modeFormat === null && (
+                <label className="field field--inline">
+                  <span className="field__label">{t("start.aiPreconFormat")}</span>
+                  <select
+                    className="input"
+                    value={aiPreconFormat}
+                    disabled={editor.formats === null}
+                    onChange={(e) => setAiPreconFormat(e.target.value)}
+                  >
+                    <option value="">{t("precons.allFormats")}</option>
+                    {(editor.formats ?? []).map((f) => (
+                      <option key={f} value={f}>
+                        {f}
+                      </option>
+                    ))}
+                  </select>
                 </label>
-                <DeckSelect deck={aiDeck} saved={savedDecks} mode={mode} onPick={setAiDeck} />
-                <textarea
-                  id={`${id}-ai-deck`}
-                  className="input deck-input"
-                  rows={8}
-                  value={aiDeck}
-                  onChange={(e) => setAiDeck(e.target.value)}
-                />
-                <DeckTextFacts scope="ai" text={aiDeck} editor={editor} connected={connected} onSend={onSend} />
-              </div>
-            ) : (
+              )}
               <p className="muted">
-                {t(
-                  mode !== "constructed"
-                    ? AI_DEFAULT_TEXT[mode]
-                    : aiDeckSource === "random"
-                      ? "start.aiDeckRandom"
-                      : "start.aiDeckDefault",
-                )}
+                {randomPool === null
+                  ? t("precons.loading")
+                  : randomPool === 0
+                    ? t("start.aiPreconRandomNone", { format: randomFormat })
+                    : t("start.aiPreconRandom", { count: randomPool })}
               </p>
-            )}
-            <button
-              type="button"
-              className="button button--primary button--large"
-              disabled={!connected || aiDeckMissing}
-              onClick={() =>
-                aiDeckSource === "randomPrecon"
-                  ? playAiWithRandomPrecon()
-                  : aiDeckSource === "favourite"
-                    ? playAiWithRandomFavourite()
-                    : playAi(chosenAiDeck())
-              }
-            >
-              {t("start.play")}
-            </button>
-            {preconMissing && <p className="modal__error">{t("precons.missing")}</p>}
-          </section>
-          <section className="start__option">
-            <h3>{t("start.draft")}</h3>
-            <p className="muted">{t("start.draftHint")}</p>
+            </>
+          ) : aiDeckSource === "favourite" ? (
+            <p className="muted">
+              {favouritePool.length === 0
+                ? t("start.aiDeckFavouriteNone")
+                : t("start.aiDeckFavourite", { count: favouritePool.length })}
+            </p>
+          ) : aiDeckSource === "own" ? (
+            <div className="field start__ai-deck">
+              <label className="field__label" htmlFor={`${id}-ai-deck`}>
+                {t("start.aiDeck")}
+              </label>
+              <DeckSelect deck={aiDeck} saved={savedDecks} mode={mode} onPick={setAiDeck} />
+              <textarea
+                id={`${id}-ai-deck`}
+                className="input deck-input"
+                rows={8}
+                value={aiDeck}
+                onChange={(e) => setAiDeck(e.target.value)}
+              />
+              <DeckTextFacts scope="ai" text={aiDeck} editor={editor} connected={connected} onSend={onSend} />
+            </div>
+          ) : (
+            <p className="muted">
+              {t(
+                mode !== "constructed"
+                  ? AI_DEFAULT_TEXT[mode]
+                  : aiDeckSource === "random"
+                    ? "start.aiDeckRandom"
+                    : "start.aiDeckDefault",
+              )}
+            </p>
+          )}
+          <button
+            type="button"
+            className="button button--primary button--large"
+            disabled={!connected || aiDeckMissing}
+            onClick={() =>
+              aiDeckSource === "randomPrecon"
+                ? playAiWithRandomPrecon()
+                : aiDeckSource === "favourite"
+                  ? playAiWithRandomFavourite()
+                  : playAi(chosenAiDeck())
+            }
+          >
+            {t("start.play")}
+          </button>
+          {preconMissing && <p className="modal__error">{t("precons.missing")}</p>}
+        </section>
+
+        <section className="start__tile">
+          <h3 className="start__tile-title">
+            <TileIcon kind="draft" />
+            {t("start.draft")}
+          </h3>
+          <p className="muted">{t("start.draftHint")}</p>
+          <div className="start__join">
             <button
               type="button"
               className="button button--primary"
@@ -606,41 +635,44 @@ export function StartScreen({
             >
               {t("start.createSealed")}
             </button>
-            <div className="start__join">
-              <label className="field field--inline">
-                <span className="field__label">{t("start.draftCode")}</span>
-                <input
-                  className="input start__code"
-                  value={draftCode}
-                  maxLength={6}
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  onChange={(e) => setDraftCode(e.target.value.toUpperCase())}
-                />
-              </label>
-              <button
-                type="button"
-                className="button"
-                disabled={!connected || draftCode.trim().length !== 6}
-                onClick={() => draft({ type: "joinDraft", code: draftCode.trim(), playerName: name })}
-              >
-                {t("start.joinDraft")}
-              </button>
-            </div>
-          </section>
-          <ReplayOption connected={connected} onReplay={onReplay} />
-          {onPuzzle && (
-            <PuzzleOption
-              connected={connected}
-              puzzles={puzzles}
-              onSend={onSend}
-              onStart={(puzzleId) => {
-                writeStored("local", NAME_KEY, name);
-                onPuzzle({ type: "startPuzzle", playerName: name, puzzleId });
-              }}
-            />
-          )}
-        </div>
+          </div>
+          <div className="start__join">
+            <label className="field field--inline">
+              <span className="field__label">{t("start.draftCode")}</span>
+              <input
+                className="input start__code"
+                value={draftCode}
+                maxLength={6}
+                autoCapitalize="characters"
+                spellCheck={false}
+                onChange={(e) => setDraftCode(e.target.value.toUpperCase())}
+              />
+            </label>
+            <button
+              type="button"
+              className="button"
+              disabled={!connected || draftCode.trim().length !== 6}
+              onClick={() => draft({ type: "joinDraft", code: draftCode.trim(), playerName: name })}
+            >
+              {t("start.joinDraft")}
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div className="start__more">
+        <ReplayOption connected={connected} onReplay={onReplay} />
+        {onPuzzle && (
+          <PuzzleOption
+            connected={connected}
+            puzzles={puzzles}
+            onSend={onSend}
+            onStart={(puzzleId) => {
+              writeStored("local", NAME_KEY, name);
+              onPuzzle({ type: "startPuzzle", playerName: name, puzzleId });
+            }}
+          />
+        )}
       </div>
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
     </div>
@@ -663,8 +695,11 @@ function PuzzleOption({
   const [open, setOpen] = useState(false);
   const [solved] = useState(readSolved);
   return (
-    <section className="start__option">
-      <h3>{t("start.puzzles")}</h3>
+    <section className="start__tile start__tile--small">
+      <h3 className="start__tile-title">
+        <TileIcon kind="puzzle" />
+        {t("start.puzzles")}
+      </h3>
       <p className="muted">{t("start.puzzlesHint")}</p>
       <button
         type="button"
@@ -702,8 +737,11 @@ function ReplayOption({ connected, onReplay }: { connected: boolean; onReplay: (
     if (log) onReplay(log);
   };
   return (
-    <section className="start__option">
-      <h3>{t("start.replay")}</h3>
+    <section className="start__tile start__tile--small">
+      <h3 className="start__tile-title">
+        <TileIcon kind="replay" />
+        {t("start.replay")}
+      </h3>
       <p className="muted" id={`${id}-hint`}>
         {t("start.replayHint")}
       </p>
@@ -727,3 +765,47 @@ function ReplayOption({ connected, onReplay }: { connected: boolean; onReplay: (
     </section>
   );
 }
+
+/** Line drawings for the tiles of the start page (phase 055); decoration, the heading says what the tile is. */
+function TileIcon({ kind }: { kind: "friends" | "ai" | "draft" | "puzzle" | "replay" }) {
+  return (
+    <span className="start__tile-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        {TILE_ICONS[kind]}
+      </svg>
+    </span>
+  );
+}
+
+const TILE_ICONS = {
+  friends: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M2.5 20c.5-4 3.3-6 6.5-6s6 2 6.5 6M15.5 14.5c3 0 5.3 1.7 6 5" />
+    </>
+  ),
+  ai: (
+    <>
+      <rect x="5" y="7" width="14" height="11" rx="2" />
+      <path d="M12 7V4M2 12v3M22 12v3" />
+      <circle cx="12" cy="3" r="1" />
+      <circle cx="9.5" cy="12" r="1.2" />
+      <circle cx="14.5" cy="12" r="1.2" />
+    </>
+  ),
+  draft: (
+    <>
+      <rect x="4" y="6" width="10" height="14" rx="1.5" />
+      <path d="M8 4h9.5A1.5 1.5 0 0 1 19 5.5V17M7 11h4M7 14h4" />
+    </>
+  ),
+  puzzle: (
+    <path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3z" />
+  ),
+  replay: (
+    <>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" />
+    </>
+  ),
+} as const;

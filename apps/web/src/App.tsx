@@ -465,7 +465,6 @@ function Shell({
   } else {
     main = (
       <div className="start-page">
-        <p className="muted">{t("app.tagline")}</p>
         <StartScreen
           connected={state.connection === "open"}
           savedDecks={decks}

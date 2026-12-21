@@ -11,6 +11,7 @@ import { CardBackPicker } from "./CardBackPicker.tsx";
 import type { CardBackDesign } from "../game/cardBacks.ts";
 import type { TableOptions } from "../game/tableOptions.ts";
 import { SOUND_VOLUME_STEP, type SoundSettings } from "../game/sounds.ts";
+import { ModalHead } from "./dialogs/ModalHead.tsx";
 
 /** A switch with its explanation below. */
 function Switch({
@@ -124,9 +125,13 @@ export function SettingsDialog({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-        <h2 id="settings-title" className="modal__title">
-          {t("settings.title")}
-        </h2>
+        <ModalHead
+          id="settings-title"
+          title={t("settings.title")}
+          closeLabel={t("settings.close")}
+          onClose={onClose}
+          closeRef={closeButton}
+        />
         <Group title={t("settings.groupPlay")}>
           {(["autoPay", "autoPass", "autoEndMain", "orderTriggers"] as const).map((name) => (
             <Switch
@@ -274,11 +279,6 @@ export function SettingsDialog({
             </label>
           </div>
         </Group>
-        <div className="modal__buttons">
-          <button ref={closeButton} type="button" className="button button--primary" onClick={onClose}>
-            {t("settings.close")}
-          </button>
-        </div>
       </div>
     </div>
   );

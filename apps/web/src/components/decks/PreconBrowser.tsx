@@ -9,6 +9,7 @@ import { PreconGuide } from "./PreconGuide.tsx";
 import { LegalFormats } from "./DeckFacts.tsx";
 import { FavouriteStar } from "./FavouriteStar.tsx";
 import { favouritesFirst, preconKey, useFavourites } from "../../decks/favourites.ts";
+import { ModalHead } from "../dialogs/ModalHead.tsx";
 
 /**
  * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
@@ -56,9 +57,12 @@ export function PreconBrowser({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="precons-title">
-        <h2 id="precons-title" className="modal__title">
-          {title}
-        </h2>
+        <ModalHead
+          id="precons-title"
+          title={title}
+          closeLabel={t("precons.close")}
+          onClose={onClose}
+        />
         <div className="precons__filters">
           <input
             className="input"
@@ -111,11 +115,6 @@ export function PreconBrowser({
             </div>
           </>
         )}
-        <div className="modal__buttons">
-          <button type="button" className="button" onClick={onClose}>
-            {t("precons.close")}
-          </button>
-        </div>
       </div>
     </div>
   );

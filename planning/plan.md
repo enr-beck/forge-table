@@ -75,6 +75,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 052 | [phase-052-multi-set-draft.md](phase-052-multi-set-draft.md) | Drafts and sealed with a set per pack round, chosen by the host or drawn at random from the seed | done |
 | 053 | [phase-053-puzzles.md](phase-053-puzzles.md) | Forge's puzzles: a fixed board against the AI with a goal Forge enforces, chosen from a list on the start page | done |
 | 054 | [phase-054-game-state.md](phase-054-game-state.md) | More game state at the table: other face of double-faced and own face-down cards, flip symbol, player counters, day/night, storm, extra turn | in progress |
+| 055 | [phase-055-forge-look.md](phase-055-forge-look.md) | Look "Forge": warm palette, embossed buttons, dialogs with close cross and gilded title, start page with landscape, deck panel and tiles | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
