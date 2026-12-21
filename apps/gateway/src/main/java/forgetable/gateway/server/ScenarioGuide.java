@@ -11,7 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads the guide of a test scenario (phase 058) from the comment lines at the top of its start-state file, so
+ * Reads the guide of a test scenario (phase 059) from the comment lines at the top of its start-state file, so
  * the table can show what to try. Forge ignores these lines; only our own comments are read here, no game data.
  *
  * <pre>

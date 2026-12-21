@@ -1,4 +1,4 @@
-# Phase 058 – Scenario guides
+# Phase 059 – Scenario guides
 
 ## Scope
 Since phase 056 `dev.sh --scenario` starts every game from a fixed board, but the owner still creates a room, picks a
@@ -28,7 +28,7 @@ this phase prepares the format, the start message and the panel); multiplayer sc
 - **`try-` prefix** for files only meant for people: a test scenario stays as small as its test needs; changing it for
   a nicer manual board could break the test.
 - **Room for the quick start** like a puzzle room: the player against Forge's AI with empty decks, ready at once.
-- **Protocol:** version 54 (53 is taken by another open branch): `scenario` in `welcome` and `room`, `startScenario`.
+- **Protocol:** version 55 (53 is on main, 54 taken by another open branch): `scenario` in `welcome` and `room`, `startScenario`.
   The guide is the host's own file text, sent alike to every player and spectator; it refers to no game card, so
   `HiddenInfoTest` needs no change.
 
@@ -48,11 +48,13 @@ this phase prepares the format, the start message and the panel); multiplayer sc
 - [x] README screenshots checked: current (tile and panel only appear with `FT_SCENARIO_GUIDE`, which the screenshot scenes do not set)
 
 ## Status log
-- 2026-12-21: Phase created in its own worktree (`claude/phase-058-scenario-guides`, from `main`), while phase 057
+- 2026-12-21: Phase created in its own worktree (`claude/phase-059-scenario-guides`, from `main`), while phase 057
   works on CI. `check.sh java ScenarioGuideTest,ScenarioStartTest,PuzzleGameTest` and `check.sh web` (reducer, App)
   green; all nine `try-*` files load in Forge with every card. `check.sh full`: 291 of 292 green; `FuzzRepeatTest`
   (same seeds, same game) differed at decision 13 while another session loaded the machine, and passed when run alone
   (phase 057 is reworking that test).
+- 2026-12-21: Merged main (phases 057 and card ratings): renumbered from phase 058 to 059 (card ratings took 058)
+  and protocol 54 to 55 (`protocol-version.sh`). `check.sh quick` and `check.sh protocol` green.
 
 ## Open items
 - The expectations in the `try-*` files depend on the AI (whether it blocks, counters or attacks); the steps say

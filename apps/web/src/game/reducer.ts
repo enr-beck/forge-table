@@ -117,7 +117,7 @@ export interface RoomInfo {
   readonly puzzle: PuzzleInfo | null;
   /** Names of the people watching (phase 051). */
   readonly spectators: readonly string[];
-  /** The test scenario this room plays (phase 058), null for normal games and puzzles. */
+  /** The test scenario this room plays (phase 059), null for normal games and puzzles. */
   readonly scenario: ScenarioInfo | null;
 }
 
@@ -212,7 +212,7 @@ export interface ClientState {
   readonly connection: ConnectionStatus;
   /** Version the gateway announced in `welcome`, null before. */
   readonly serverProtocolVersion: number | null;
-  /** The test scenario the gateway offers (phase 058, `welcome`), null on a normal gateway. */
+  /** The test scenario the gateway offers (phase 059, `welcome`), null on a normal gateway. */
   readonly serverScenario: ScenarioInfo | null;
   /** createRoom/joinRoom sent, waiting for `joined` (or an error). */
   readonly entering: boolean;

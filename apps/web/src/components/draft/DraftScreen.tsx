@@ -10,11 +10,12 @@ import type {
 } from "@forge-table/protocol";
 import { DRAFT_SET_MODES, POD_FORMATS } from "@forge-table/protocol";
 import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
-import { draftCardState, secondsLeft, sortedPackIndices, sortedPoolIndices } from "../../game/draft.ts";
+import { draftCardState, packOrder, poolOrder, secondsLeft } from "../../game/draft.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
 import { CardStacks } from "./CardStacks.tsx";
 import { DeckBuilder } from "./DeckBuilder.tsx";
+import { RatingBadge, RatingSortSwitch, useDraftRatings } from "./DraftRatings.tsx";
 
 export interface DraftScreenProps {
   readonly draft: DraftState;
@@ -298,6 +299,7 @@ function DraftPicking({
   onLeave: () => void;
 }) {
   const t = useT();
+  const ratings = useDraftRatings();
   const pack = draft.pack;
   // One click per pack: the next click is possible once the gateway sent the next pack.
   const [pickedStep, setPickedStep] = useState<number | null>(null);
@@ -339,19 +341,22 @@ function DraftPicking({
         {canPick ? (
           <>
             <p className="muted">{t("draft.pickHint")}</p>
+            <RatingSortSwitch />
             <div className="draft__cards">
-              {sortedPackIndices(pack.cards).map((i) => {
+              {packOrder(pack.cards, ratings.sortByRating).map((i) => {
                 const card = pack.cards[i];
                 return card ? (
-                  <Card
-                    key={`${pack.step}-${i}`}
-                    card={draftCardState(card, i)}
-                    printed
-                    onClick={() => {
-                      setPickedStep(pack.step);
-                      onSend({ type: "draftPick", step: pack.step, index: i });
-                    }}
-                  />
+                  <div key={`${pack.step}-${i}`} className="draft__card">
+                    <Card
+                      card={draftCardState(card, i)}
+                      printed
+                      onClick={() => {
+                        setPickedStep(pack.step);
+                        onSend({ type: "draftPick", step: pack.step, index: i });
+                      }}
+                    />
+                    <RatingBadge card={card} />
+                  </div>
                 ) : null;
               })}
             </div>
@@ -419,10 +424,11 @@ function seatStatus(t: ReturnType<typeof useT>, s: DraftSeatState): string {
 /** title: heading instead of "Your picks (n)" (the replay shows other seats' pools too). */
 export function PoolView({ pool, title }: { pool: readonly DraftCard[]; title?: string }) {
   const t = useT();
+  const { sortByRating } = useDraftRatings();
   return (
     <section className="draft__pool" aria-label={t("draft.pool")}>
       <h3>{title ?? t("draft.poolCount", { n: pool.length })}</h3>
-      <CardStacks pool={pool} indices={sortedPoolIndices(pool)} />
+      <CardStacks pool={pool} indices={poolOrder(pool, sortByRating)} />
     </section>
   );
 }

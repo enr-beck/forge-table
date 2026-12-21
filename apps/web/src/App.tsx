@@ -28,6 +28,7 @@ import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
 import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
+import { DraftRatingsProvider } from "./components/draft/DraftRatings.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
 import { loadGameLogOpen, saveGameLogOpen } from "./game/gameLog.ts";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
@@ -196,11 +197,11 @@ function Shell({
     [auto, settingsOpen],
   );
   const [confirmConcede, setConfirmConcede] = useState(false);
-  // The guide of a test scenario (phase 058) is open at the start; the header button opens it again.
+  // The guide of a test scenario (phase 059) is open at the start; the header button opens it again.
   const [scenarioOpen, setScenarioOpen] = useState(true);
   // The start page's choice, kept until the seat is ours and the deck has been sent.
   const pending = useRef<StartRequest | null>(null);
-  // dev.sh --scenario (phase 058): the gateway names its test scenario in `welcome`, and the first one of this page
+  // dev.sh --scenario (phase 059): the gateway names its test scenario in `welcome`, and the first one of this page
   // starts it at once, unless a seat, draft or watched room is resumed. Later ones (reconnects) do not.
   const scenarioOffered = useRef(false);
   const defaultScenarioName = useRef("");
@@ -403,6 +404,13 @@ function Shell({
     youName,
   });
 
+  // Card ratings in draft and sealed (phase 058): both switches are table options.
+  const draftRatings = {
+    show: tableOptions.showRatings,
+    sortByRating: tableOptions.sortByRating,
+    onSortByRating: (on: boolean) => changeTableOption("sortByRating", on),
+  };
+
   let main;
   if (state.game) {
     main = (
@@ -461,21 +469,25 @@ function Shell({
     main = <p className="muted">{t("table.waiting")}</p>;
   } else if (state.draft !== null) {
     main = (
-      <DraftScreen
-        draft={state.draft}
-        sets={state.draftSets}
-        deckResult={state.deckResult}
-        onSend={send}
-        onLeave={leaveDraft}
-      />
+      <DraftRatingsProvider value={draftRatings}>
+        <DraftScreen
+          draft={state.draft}
+          sets={state.draftSets}
+          deckResult={state.deckResult}
+          onSend={send}
+          onLeave={leaveDraft}
+        />
+      </DraftRatingsProvider>
     );
   } else if (state.replay !== null) {
     main = (
-      <ReplayScreen
-        log={state.replay.log}
-        replay={state.replay.replay}
-        onClose={() => dispatch({ type: "closeReplay" })}
-      />
+      <DraftRatingsProvider value={draftRatings}>
+        <ReplayScreen
+          log={state.replay.log}
+          replay={state.replay.replay}
+          onClose={() => dispatch({ type: "closeReplay" })}
+        />
+      </DraftRatingsProvider>
     );
   } else if (state.draftEntering) {
     main = <p className="muted">{t("draft.loading")}</p>;

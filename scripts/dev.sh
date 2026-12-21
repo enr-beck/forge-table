@@ -54,7 +54,7 @@ if [ -n "$scenario" ]; then
     # Every game in this run starts from this board. Relative to apps/gateway, where the gateway runs: a /c/...
     # path from Git Bash would not be a path for Java on Windows.
     export FT_START_STATE="src/test/resources/scenarios/$scenario.txt"
-    # The client starts it at once and shows its guide (phase 058).
+    # The client starts it at once and shows its guide (phase 059).
     export FT_SCENARIO_GUIDE=true
 fi
 gateway_port=8080

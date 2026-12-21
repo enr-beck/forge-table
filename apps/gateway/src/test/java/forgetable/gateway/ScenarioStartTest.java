@@ -9,7 +9,7 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
 /**
- * dev.sh --scenario (phase 058): with FT_SCENARIO_GUIDE the gateway names its start-state file in welcome and starts
+ * dev.sh --scenario (phase 059): with FT_SCENARIO_GUIDE the gateway names its start-state file in welcome and starts
  * it against Forge's AI on startScenario, without deck or ready; without the setting it offers nothing.
  */
 class ScenarioStartTest {

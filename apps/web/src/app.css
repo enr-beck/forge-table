@@ -2978,6 +2978,37 @@ button.mana-symbol {
 .card-stack {
   position: relative;
 }
+/* A pack card with its score badge (phase 058). */
+.draft__card {
+  position: relative;
+}
+/* Forge's pick score: bottom left, beside power/toughness (text cards) or over the artist line (images), so name, type and rules text stay readable. */
+.rating-badge {
+  position: absolute;
+  left: 0.3rem;
+  bottom: 0.3rem;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--color-rating-border);
+  border-radius: 0.3rem;
+  background: var(--color-rating-bg);
+  color: var(--color-rating-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.draft__cards--small .rating-badge {
+  font-size: 0.75rem;
+  min-width: 1.3rem;
+}
+.rating-sort {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
 /* Number of copies: over the art, so name, text and (on images) the artist line stay readable. */
 .card-stack__count {
   position: absolute;
@@ -3949,7 +3980,7 @@ button.mana-symbol {
   }
 }
 
-/* Guide of a test scenario (phase 058, dev.sh --scenario): top left over the table, away from the game log. */
+/* Guide of a test scenario (phase 059, dev.sh --scenario): top left over the table, away from the game log. */
 .scenario-guide {
   position: fixed;
   z-index: 6; /* like the game log: above the arrows, below the prompt box */

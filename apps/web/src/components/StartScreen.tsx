@@ -147,7 +147,7 @@ export function StartScreen({
   puzzles?: readonly PuzzleInfo[] | null;
   /** Starts one of Forge's puzzles (phase 053); getPuzzles goes through onSend. */
   onPuzzle?: (message: Extract<ClientMessage, { type: "startPuzzle" }>) => void;
-  /** The gateway's test scenario (phase 058, dev.sh --scenario), null on a normal gateway. */
+  /** The gateway's test scenario (phase 059, dev.sh --scenario), null on a normal gateway. */
   scenario?: ScenarioInfo | null;
   /** Starts that scenario against the AI. */
   onScenario?: (playerName: string) => void;

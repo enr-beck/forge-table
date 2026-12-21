@@ -10,7 +10,7 @@ import java.util.List;
  * (A Java "record" is a small class whose fields are fixed at construction; Java writes the
  * constructor, getters such as maxRooms(), equals and toString for us.)
  * startState: null = normal games; otherwise every game starts from that Forge game-state file. scenarioGuide
- * (phase 058, dev.sh --scenario): the client starts that file at once and shows its guide at the table.
+ * (phase 059, dev.sh --scenario): the client starts that file at once and shows its guide at the table.
  */
 public record GatewaySettings(
         List<String> allowedOrigins,
@@ -86,7 +86,7 @@ public record GatewaySettings(
                 false);
     }
 
-    /** The same settings, with the scenario guide on (phase 058, see Config.scenarioGuide). */
+    /** The same settings, with the scenario guide on (phase 059, see Config.scenarioGuide). */
     public GatewaySettings withScenarioGuide() {
         return new GatewaySettings(
                 allowedOrigins,

@@ -177,7 +177,7 @@ public final class RoomRegistry {
     }
 
     /**
-     * The test scenario of this gateway (phase 058, FT_START_STATE with FT_SCENARIO_GUIDE), null otherwise. Read on each call, so
+     * The test scenario of this gateway (phase 059, FT_START_STATE with FT_SCENARIO_GUIDE), null otherwise. Read on each call, so
      * an edited guide shows without a restart.
      */
     ScenarioInfo scenario() {
@@ -187,7 +187,7 @@ public final class RoomRegistry {
     }
 
     /**
-     * A scenario room (phase 058): like a puzzle room, the player against Forge's AI with empty decks, because the
+     * A scenario room (phase 059): like a puzzle room, the player against Forge's AI with empty decks, because the
      * start state sets every zone. The room starts at once.
      */
     Membership startScenario(String playerName) {

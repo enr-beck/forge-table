@@ -609,7 +609,7 @@ describe("App", () => {
     expect(current().sent.at(-1)?.type).toBe("startPuzzle");
   });
 
-  it("test scenario (phase 058): starts at once, shows its guide at the table, and again from the start page", () => {
+  it("test scenario (phase 059): starts at once, shows its guide at the table, and again from the start page", () => {
     vi.useFakeTimers();
     localStorage.setItem("forge-table.playerName", "Enrico");
     const { current } = setup();
@@ -656,7 +656,7 @@ describe("App", () => {
     expect(current().last("startScenario")).toBeUndefined();
   });
 
-  it("test scenario (phase 058): a resumed seat wins over the start; the start page offers it again", () => {
+  it("test scenario (phase 059): a resumed seat wins over the start; the start page offers it again", () => {
     sessionStorage.setItem(TOKEN_KEY, TOKEN);
     const { current } = setup();
     current().open();

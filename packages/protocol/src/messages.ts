@@ -422,7 +422,7 @@ export interface DrawVote {
 
 export type ServerMessage =
   /**
-   * First message on every connection. scenario (phase 058): the test scenario every game of this gateway starts from
+   * First message on every connection. scenario (phase 059): the test scenario every game of this gateway starts from
    * (FT_START_STATE), null on a normal gateway; send startScenario to play it at once.
    */
   | { readonly type: "welcome"; readonly protocolVersion: number; readonly scenario: ScenarioInfo | null }
@@ -600,7 +600,7 @@ export type ServerMessage =
       readonly puzzle: PuzzleInfo | null;
       /** Names of the people watching (phase 051). */
       readonly spectators: readonly string[];
-      /** The test scenario this room plays (phase 058), null for normal games and puzzles. */
+      /** The test scenario this room plays (phase 059), null for normal games and puzzles. */
       readonly scenario: ScenarioInfo | null;
     }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
@@ -717,7 +717,7 @@ export interface PuzzleInfo {
 }
 
 /**
- * What a test scenario is for (phase 058), from the comment lines at the top of its start-state file: name = file
+ * What a test scenario is for (phase 059), from the comment lines at the top of its start-state file: name = file
  * name without ".txt"; goal = what it is about; steps = what to do, in order (may be empty); expect = what should
  * happen, null when the file does not say. Written by whoever wrote the file, in English, not translated.
  */
@@ -863,6 +863,11 @@ export interface DraftCard {
   readonly setCode: string;
   /** Image id for /img/<imageKey>, as CardState.imageKey; null = show text. */
   readonly imageKey: string | null;
+  /**
+   * Forge's pick score for the card in its set (CardRanker.getRawScore: 0-100, higher = picked earlier), a whole
+   * number. Relative to the set, not a deck fit. null (or missing, protocol 52 and older) = basic land or no ranking.
+   */
+  readonly rating?: number | null;
 }
 
 /** One seat of a draft as everyone sees it: never the seat's cards, only counts. */
@@ -1255,7 +1260,7 @@ export type ClientMessage =
   | { readonly type: "getPuzzles" }
   /** Opens a room with one of Forge's puzzles (id from puzzles) against Forge's AI; it starts at once. */
   | { readonly type: "startPuzzle"; readonly playerName: string; readonly puzzleId: string }
-  // ---- test scenarios (phase 058)
+  // ---- test scenarios (phase 059)
   /** Opens a room with the gateway's test scenario (only when welcome names one) against Forge's AI; it starts at once. */
   | { readonly type: "startScenario"; readonly playerName: string };
 

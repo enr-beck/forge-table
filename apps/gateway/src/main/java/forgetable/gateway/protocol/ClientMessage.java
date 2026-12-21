@@ -198,7 +198,7 @@ public sealed interface ClientMessage {
     record StartPuzzle(String playerName, String puzzleId) implements ClientMessage {}
 
     /**
-     * Opens a room with the gateway's test scenario (phase 058; only when Welcome names one) against Forge's AI and
+     * Opens a room with the gateway's test scenario (phase 059; only when Welcome names one) against Forge's AI and
      * starts it at once; answered like StartPuzzle.
      */
     record StartScenario(String playerName) implements ClientMessage {}

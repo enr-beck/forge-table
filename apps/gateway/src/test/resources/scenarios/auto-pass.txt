@@ -1,0 +1,11 @@
+# buttons.autoPass and autoEndMain: Ornithopter (costs 0) on the stack while Shock can still answer, then Shock
+# with the only Mountain (nothing left to respond with), then an own main phase with nothing to play.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Ornithopter;Shock
+humanbattlefield=Mountain
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

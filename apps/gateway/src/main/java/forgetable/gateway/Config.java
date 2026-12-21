@@ -80,7 +80,7 @@ public final class Config {
     }
 
     /**
-     * Manual tests (phase 058, set by dev.sh --scenario): the web client starts the FT_START_STATE file against the AI
+     * Manual tests (phase 059, set by dev.sh --scenario): the web client starts the FT_START_STATE file against the AI
      * as soon as it connects and shows the guide from the file's comment lines at the table. Off for screenshots and
      * tests, which start their rooms themselves.
      */

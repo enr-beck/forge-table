@@ -50,7 +50,7 @@ import java.util.List;
 public sealed interface ServerMessage {
 
     /**
-     * First message on every connection. scenario (phase 058): the test scenario every game of this gateway starts
+     * First message on every connection. scenario (phase 059): the test scenario every game of this gateway starts
      * from (FT_START_STATE), null on a normal gateway; the client can then start it at once with StartScenario.
      */
     record Welcome(int protocolVersion, ScenarioInfo scenario) implements ServerMessage {}
@@ -191,7 +191,7 @@ public sealed interface ServerMessage {
     /**
      * mode: the room's game mode, as in ClientMessage.CreateRoom. puzzle: the Forge puzzle the room plays (phase
      * 053), null for normal games. spectators: names of the people watching (phase 051). scenario: the test scenario
-     * the room plays (phase 058), null for normal games and puzzles.
+     * the room plays (phase 059), null for normal games and puzzles.
      */
     record Room(
             String code,

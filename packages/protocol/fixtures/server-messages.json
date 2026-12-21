@@ -6,7 +6,7 @@
   },
   {
     "type": "welcome",
-    "protocolVersion": 54,
+    "protocolVersion": 55,
     "scenario": {
       "name": "try-combat",
       "goal": "Trample damage with several blockers.",
@@ -1439,7 +1439,8 @@
           "rarity": "C",
           "colors": "G",
           "setCode": "FDN",
-          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "rating": 31
         },
         {
           "name": "Grizzly Bears",
@@ -1452,7 +1453,8 @@
           "rarity": "C",
           "colors": "G",
           "setCode": "FDN",
-          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "rating": 31
         }
       ],
       "sideboard": [
@@ -1467,7 +1469,8 @@
           "rarity": "M",
           "colors": "B",
           "setCode": "FDN",
-          "imageKey": null
+          "imageKey": null,
+          "rating": null
         }
       ]
     }
@@ -2095,7 +2098,8 @@
         "rarity": "C",
         "colors": "G",
         "setCode": "FDN",
-        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+        "rating": 31
       },
       {
         "name": "Liliana, Dreadhorde General",
@@ -2108,7 +2112,8 @@
         "rarity": "M",
         "colors": "B",
         "setCode": "FDN",
-        "imageKey": null
+        "imageKey": null,
+        "rating": null
       }
     ],
     "secondsLeft": 45
@@ -2135,7 +2140,8 @@
         "rarity": "M",
         "colors": "B",
         "setCode": "FDN",
-        "imageKey": null
+        "imageKey": null,
+        "rating": null
       },
       {
         "name": "Grizzly Bears",
@@ -2148,7 +2154,8 @@
         "rarity": "C",
         "colors": "G",
         "setCode": "FDN",
-        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+        "rating": 31
       }
     ]
   },
@@ -2250,7 +2257,8 @@
           "rarity": "C",
           "colors": "G",
           "setCode": "FDN",
-          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "rating": 31
         },
         {
           "name": "Liliana, Dreadhorde General",
@@ -2263,7 +2271,8 @@
           "rarity": "M",
           "colors": "B",
           "setCode": "FDN",
-          "imageKey": null
+          "imageKey": null,
+          "rating": null
         }
       ],
       "steps": [
@@ -2395,7 +2404,8 @@
         "rarity": "C",
         "colors": "G",
         "setCode": "FDN",
-        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+        "rating": 31
       },
       {
         "name": "Liliana, Dreadhorde General",
@@ -2408,7 +2418,8 @@
         "rarity": "M",
         "colors": "B",
         "setCode": "FDN",
-        "imageKey": null
+        "imageKey": null,
+        "rating": null
       }
     ],
     "more": true
@@ -2551,7 +2562,8 @@
           "rarity": "C",
           "colors": "G",
           "setCode": "FDN",
-          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "rating": 31
         }
       },
       {

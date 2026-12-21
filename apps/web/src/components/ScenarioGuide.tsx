@@ -2,7 +2,7 @@ import type { ScenarioInfo } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 
 /**
- * What a test scenario is for (phase 058, dev.sh --scenario): goal, steps and expectation from the comment lines of
+ * What a test scenario is for (phase 059, dev.sh --scenario): goal, steps and expectation from the comment lines of
  * its start-state file, in a small panel over the table. The text is the file's own (English), not translated.
  */
 export function ScenarioGuide({ scenario, onClose }: { scenario: ScenarioInfo; onClose: () => void }) {

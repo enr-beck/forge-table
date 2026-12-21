@@ -296,7 +296,7 @@ describe("reducer: rooms", () => {
     expect(s.entering).toBe(false);
   });
 
-  it("a scenario room and the scenario of welcome are stored (phase 058)", () => {
+  it("a scenario room and the scenario of welcome are stored (phase 059)", () => {
     const room = serverMessages.find((m) => m.type === "room" && m.scenario !== null);
     const welcome = serverMessages.find((m) => m.type === "welcome" && m.scenario !== null);
     if (room?.type !== "room" || welcome?.type !== "welcome") throw new Error("fixtures without a scenario");

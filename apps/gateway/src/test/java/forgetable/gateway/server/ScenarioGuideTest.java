@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The guide in the comment lines of a scenario file (phase 058): labels, steps, continuation lines, old files. */
+/** The guide in the comment lines of a scenario file (phase 059): labels, steps, continuation lines, old files. */
 class ScenarioGuideTest {
 
     @Test
