@@ -48,6 +48,7 @@ Out of scope: skipping for more than one turn (Forge's auto-yield covers stack i
 - 2026-12-20: Implemented. `check.sh full` green (243 Java tests in 62 classes; 426 web and protocol tests after the last fix). Browser check from the `drop-targets` scenario: *Your turn* banner shows, Shock dropped on the hexproof Gladecover Scout does nothing, dropped on Grizzly Bears kills them; it also showed the *Tip* / *Pass until end of turn* buttons still visible while waiting (`hidden` lost against `display: flex`), fixed. Screenshots: outdated, see open items.
 - 2026-12-20: After the merge: the prompt box showed no buttons for anybody when a game started with a priority prompt (all documentation scenes stalled): Forge's `hasPriority` flag is set only after a round of priority. The gateway now reports Forge's priority player (`ViewProjector.hasPriority`, `ScenarioPriorityTest`; `planning/learnings/forge.md`).
 - 2026-12-20: README screenshots renewed (all scenes of `apps/web/e2e/doc-images.ts`): `combat`, `colours`, `commander`, `backgrounds`, `table-overview`, `text-cards`, `stack-and-preview` (graveyard before the library, log newest first, *Skip this turn* in the prompt box); `start` and `stops` unchanged. The scenes open a collapsed own-only stack, and in `backgrounds` both players choose the style, since each half now shows its own player's choice.
+- 2026-12-21: *Skip this turn* passes also with the settings *Auto-pass* and *End my main phase* off (owner); the rule for the draw in main phases stays. Test in `useAutoPass.test.tsx`.
 
 ## Open items
-- *Skip this turn* passes only while the settings *Auto-pass* (stack) and *End my main phase* (own main phase) are on, as their own passes do. If that surprises in play, it could pass regardless.
+- None.

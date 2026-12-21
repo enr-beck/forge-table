@@ -141,7 +141,7 @@
   "prompt.waiting": "Waiting …",
   "prompt.priority": "You have priority.",
   "prompt.skipCard": "Skip this turn: {name}",
-  "prompt.skipCardHint": "You no longer stop for this card until the turn ends. When only skipped cards could do something, priority is passed for you.",
+  "prompt.skipCardHint": "You no longer stop for this card until the turn ends. When only skipped cards could do something, priority is passed for you, also with auto-pass off.",
   "prompt.skipped": "Skipped: {name}",
   "prompt.unskip": "Stop for {name} again",
   "prompt.ok": "OK",
