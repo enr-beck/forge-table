@@ -3775,7 +3775,8 @@ button.mana-symbol {
 }
 
 /* Keyword ability icons, in the layout chosen in the settings: gold medallions down the left edge (default),
-   a dark strip across the lower art, or light chips above the P/T box. */
+   a dark strip across the lower art, or light chips above the P/T box. Sizes in em: they shrink with the card's
+   font, which follows the card's width on a crowded battlefield (--card-w). */
 .card__keywords {
   position: absolute;
   z-index: 2;
@@ -3801,31 +3802,25 @@ button.mana-symbol {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.5rem;
+  font-size: 0.85em;
   color: var(--color-keyword-bg);
 }
 /* Medallions (also the base for the other layouts) */
 .card__keywords {
-  left: 0.2rem;
+  left: 0.3em;
   top: 24%;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.2em;
 }
 .card__keyword {
-  width: 1.35rem;
-  height: 1.35rem;
-  padding: 0.2rem;
+  width: 2.4em;
+  height: 2.4em;
+  padding: 0.35em;
   border: 1.5px solid var(--color-keyword-ring);
   border-radius: 50%;
   background: var(--color-keyword-bg);
   color: var(--color-keyword-icon);
   box-shadow: 0 1px 3px var(--color-backdrop);
-  font-size: 0.55rem;
-}
-.card--compact .card__keyword {
-  width: 1.15rem;
-  height: 1.15rem;
-  padding: 0.16rem;
 }
 /* Strip */
 .card__keywords--strip {
@@ -3835,15 +3830,15 @@ button.mana-symbol {
   bottom: 44%;
   flex-direction: row;
   justify-content: center;
-  gap: 0.3rem;
-  padding: 0.12rem 0;
+  gap: 0.5em;
+  padding: 0.2em 0;
   background: var(--color-keyword-strip);
   border-top: 1px solid var(--color-keyword-ring);
   border-bottom: 1px solid var(--color-keyword-ring);
 }
 .card__keywords--strip .card__keyword {
-  width: 1rem;
-  height: 1rem;
+  width: 1.8em;
+  height: 1.8em;
   padding: 0;
   border: none;
   background: none;
@@ -3855,18 +3850,18 @@ button.mana-symbol {
 /* Chips above P/T */
 .card__keywords--chips {
   left: auto;
-  right: 0.2rem;
+  right: 0.3em;
   top: auto;
-  bottom: calc(8% + 1.05rem);
+  bottom: calc(8% + 1.1rem); /* above the P/T badge, which keeps its size */
   flex-direction: row;
-  gap: 0.1rem;
+  gap: 0.15em;
 }
 .card__keywords--chips .card__keyword {
-  width: 1.05rem;
-  height: 1.05rem;
-  padding: 0.12rem;
+  width: 1.85em;
+  height: 1.85em;
+  padding: 0.2em;
   border: 1px solid var(--color-card-border);
-  border-radius: 0.2rem;
+  border-radius: 0.3em;
   background: var(--color-keyword-light-bg);
   color: var(--color-keyword-light-icon);
 }
