@@ -169,10 +169,14 @@ function cards(path) {
 }
 
 function add(path, id, format, source, ...options) {
+  // --name "<Name>": display name in line 1 when it should differ from the id (several files may share a name).
+  const n = options.indexOf("--name");
+  const name = n >= 0 ? options[n + 1] : displayName(id);
+  if (!name || name.includes(" - ")) fail(`name "${name ?? ""}" is empty or contains " - "`);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) fail(`id "${id}" is not kebab-case`);
   const file = join(decksDir, `${id}.txt`);
   if (existsSync(file) && !options.includes("--replace")) fail(`decks/${id}.txt exists (overwrite it with --replace)`);
-  const text = `# ${displayName(id)} - ${format}\n# Source: ${source}\n${body(readList(path))}`;
+  const text = `# ${name} - ${format}\n# Source: ${source}\n${body(readList(path))}`;
   writeFileSync(file, text);
   console.log(`written: decks/${id}.txt`);
 }
@@ -213,7 +217,7 @@ function verify(only) {
   for (const id of only === undefined ? ids : [only]) {
     const text = read(join(decksDir, `${id}.txt`));
     const [first, second] = text.split("\n");
-    if (!first.startsWith(`# ${displayName(id)} - `)) problems.push(`${id}: first line is not "# ${displayName(id)} - <format>"`);
+    if (!/^# \S.*? - \S/.test(first)) problems.push(`${id}: first line is not "# <Name> - <format>"`);
     if (!/^# Source: \S/.test(second)) problems.push(`${id}: second line is not "# Source: …"`);
     const deck = parse(text);
     const names = [...new Set([...deck.main.keys(), ...deck.side.keys()])];

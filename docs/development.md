@@ -10,7 +10,7 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 | `apps/web` | React + Vite + TypeScript client. |
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
-| `decks/` | Sample decks as plain-text lists, named after the file. Each needs its guide in both language files (`samples.guide.<file name>.plan`, `.cards`, `.tips`); a test checks that. Those in `decks/backup/` are not offered on the start page. |
+| `decks/` | Sample decks as plain-text lists; the name shown is the first line `# <Name> - <format>` (without one: the file name), so names may repeat, file names not. Each needs its guide in both language files (`samples.guide.<file name>.plan`, `.cards`, `.tips`); a test checks that. Those in `decks/backup/` are not offered on the start page. |
 | `scripts/` | `build-forge.sh` (install Forge into `~/.m2`), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel), `check-forge-release.sh` (is there a newer Forge release tag? GitHub runs it every day and opens an issue, see `.github/workflows/forge-release.yml`). |
 | `planning/` | Plan, one file per phase, backlog, learnings (environment problems and workarounds). |
 
