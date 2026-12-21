@@ -1,0 +1,36 @@
+# Phase 056 – Table details
+
+## Scope
+Four small things at the table that Forge already knows but the client does not show well: the card's current text, colour and land type choices as plain text buttons, dice rolls and Chaos Orb flips that only appear in the log, and a coin flip banner that can stay up.
+
+- **Coin flip banner:** fix the coin staying up when `coinFlip` becomes `null` within `COIN_FLIP_MS` (e.g. a flip that ends the game; the reducer clears it on `gameOver` and on a reset).
+- **Current card text:** the card overlay shows Forge's current text (`CardView.getText()`, abilities gained or lost during the game); a small switch shows the printed text (`CardState.text`) when the two differ.
+- **Colour and basic land type choices:** `ChooseDialog` shows mana symbols (`ManaShape`) for colours and the matching mana symbol plus the name for basic land types (Plains = W, Island = U, …).
+- **Dice rolls and flip onto the battlefield:** show Forge's `GameEventRollDie` (sides, result) and `GameEventFlipOntoBattlefield` (*Chaos Orb*) at the table like the coin flip.
+
+Out of scope: who rolled the die (Forge's event does not say, and guessing from the stack could be wrong); land card images in the choice dialog; any change to which options Forge offers.
+
+## Decisions
+- **Coin flip timer:** as for the *You have priority* notice: a second effect keyed on the shown flip owns the timer, so clearing `coinFlip` no longer cancels it.
+- **Card text:** current text by default, printed text on a toggle that only shows when they differ (owner, 2026-12-21). The current text is sent only for cards the viewer may see, with the same filter as the other card fields.
+- **Choice kind:** additive field `optionKind: "color" | "basicLandType" | null` in `ChooseRequest`, set by the gateway from Forge's types (`MagicColor.Color` for colours; for land types from the calling method, `chooseSomeType`), not by reading the labels (owner, 2026-12-21). Display only: every option and its order stay Forge's.
+- **Land types:** mana symbol + name via `ManaShape`, no new images (owner, 2026-12-21).
+- **Dice:** shown like the coin, without the roller; the log already names the source (owner, 2026-12-21).
+- **Protocol:** version 52 (once for the phase): new field for the current card text, `optionKind` in `ChooseRequest`, new messages (or a common message with the coin) for die rolls and flips onto the battlefield. Both sides + fixtures + contract test, `HiddenInfoTest` for the card text.
+
+## Work packages
+- [ ] Web: coin flip timer fix + Vitest test
+- [ ] Gateway: current card text in the card mapping, only for visible cards + JUnit test, `HiddenInfoTest`
+- [ ] Gateway: `optionKind` for colour and basic land type choices + JUnit test
+- [ ] Gateway: die rolls and flips onto the battlefield from `handleGameEvents` (as `sendCoinFlips`) + JUnit test
+- [ ] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, version 52, fixtures, contract test
+- [ ] Web: overlay toggle current/printed text; `ChooseDialog` with symbols; die and Chaos Orb display; texts in `i18n/de.json` and `en.json`, colours via `theme.css`
+- [ ] Playwright smoke test still green
+- [ ] Version, `CHANGELOG.md`, `docs/playing.md`
+- [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
+
+## Status log
+- 2026-12-21: Phase created from four backlog items of section A; decisions on card text, choice kind, land types and dice settled with the owner.
+
+## Open items
+- Whether die rolls and Chaos Orb flips get their own messages or share one with the coin flip: decide when reading `JsonGuiRemote.sendCoinFlips`.
