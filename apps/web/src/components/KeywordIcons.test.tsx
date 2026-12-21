@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, screen } from "@testing-library/react";
-import { KeywordIcons, KeywordIconsSetting, KeywordListIcon, keywordIcon } from "./KeywordIcons.tsx";
+import {
+  KeywordIconLayoutsSetting,
+  KeywordIcons,
+  KeywordIconsSetting,
+  KeywordListIcon,
+  keywordIcon,
+} from "./KeywordIcons.tsx";
 import { renderIn } from "../test/render.tsx";
-import { toKeywordIconStyle } from "../game/keywordIcons.ts";
+import { DEFAULT_KEYWORD_ICON_LAYOUTS, toKeywordIconLayouts, toKeywordIconStyle } from "../game/keywordIcons.ts";
 
 afterEach(cleanup);
 
@@ -56,5 +62,33 @@ describe("keyword icons", () => {
       </KeywordIconsSetting.Provider>,
     );
     expect(screen.queryByRole("img", { name: "Lifelink" })).toBeNull();
+  });
+});
+
+describe("keyword icon layouts", () => {
+  it("keeps the defaults for missing or broken stored values", () => {
+    expect(toKeywordIconLayouts(null)).toEqual(DEFAULT_KEYWORD_ICON_LAYOUTS);
+    expect(toKeywordIconLayouts("{oops")).toEqual(DEFAULT_KEYWORD_ICON_LAYOUTS);
+    expect(toKeywordIconLayouts('{"chips":{"direction":"vertical","x":"middle"}}').chips).toEqual({
+      direction: "vertical",
+      x: "left",
+      y: "bottom",
+    });
+  });
+
+  it("puts direction and corner of the chosen style on the icons", () => {
+    const { container } = renderIn(
+      <KeywordIconsSetting.Provider value="strip">
+        <KeywordIconLayoutsSetting.Provider
+          value={{ ...DEFAULT_KEYWORD_ICON_LAYOUTS, strip: { direction: "vertical", x: "right", y: "top" } }}
+        >
+          <KeywordIcons keywords={[{ title: "Flying", reminder: "" }]} />
+        </KeywordIconLayoutsSetting.Provider>
+      </KeywordIconsSetting.Provider>,
+    );
+    const box = container.querySelector(".card__keywords");
+    expect(box?.className).toContain("card__keywords--vertical");
+    expect(box?.className).toContain("card__keywords--right");
+    expect(box?.className).toContain("card__keywords--top");
   });
 });

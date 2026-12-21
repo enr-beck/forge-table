@@ -2242,23 +2242,74 @@ button.mana-symbol {
   padding: 0.15rem 0.8rem;
   font-size: 0.85rem;
 }
+/* One height for all pages, so the popup does not jump; only the page scrolls, head and tabs stay. */
 .modal.settings {
-  width: min(34rem, 92vw);
+  width: min(38rem, 92vw);
+  height: min(44rem, 86vh);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.settings__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 0 0.3rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.settings__tab {
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.settings__tab:hover {
+  color: var(--color-text);
+}
+.settings__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+}
+/* The side padding leaves room for focus outlines, which the scroll area would cut off. */
+.settings__page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0 -0.5rem;
+  padding: 0.3rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.settings__page > * {
+  flex: none;
 }
 .settings__group {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
-.settings__group .setting,
-.settings__group .lang {
+.settings__page .setting,
+.settings__page .lang {
   font-size: 0.95rem;
+}
+/* Direction and corner of the keyword icons: three small selects in a row below the style */
+.settings__keyword-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0.4rem 0 0 1rem;
+}
+.settings__keyword-layout .lang {
+  font-size: 0.85rem;
 }
 .settings__value {
   min-width: 3.5rem;
   font-variant-numeric: tabular-nums;
 }
-.settings__group input {
+.settings__page input {
   accent-color: var(--color-accent);
 }
 .settings__hint {
@@ -4122,14 +4173,17 @@ button.mana-symbol {
   }
 }
 
-/* Keyword ability icons, in the layout chosen in the settings: gold medallions down the left edge (default),
-   a dark strip across the lower art, or light chips from the bottom left corner to the right. Sizes in em: they shrink with the card's
-   font, which follows the card's width on a crowded battlefield (--card-w). */
+/* Keyword ability icons in the style chosen in the settings: gold medallions, a dark strip, or light chips. Each
+   style starts in the corner chosen there and grows horizontally or vertically. Sizes in em: they shrink with the
+   card's font, which follows the card's width on a crowded battlefield (--card-w). */
 .card__keywords {
   position: absolute;
   z-index: 2;
   display: flex;
+  gap: 0.2em;
   pointer-events: none;
+  /* Lowest point of icons at the bottom: level with the P/T badge */
+  --keyword-low: 8%;
 }
 .card__keyword {
   position: relative;
@@ -4153,14 +4207,7 @@ button.mana-symbol {
   font-size: 0.85em;
   color: var(--color-keyword-bg);
 }
-/* Medallions (also the base for the other layouts) */
-.card__keywords {
-  left: 0.3em;
-  bottom: 8%;
-  /* The first icon sits at the bottom left corner, more follow upwards. */
-  flex-direction: column-reverse;
-  gap: 0.2em;
-}
+/* Medallion (also the base of the other looks) */
 .card__keyword {
   width: 2.4em;
   height: 2.4em;
@@ -4180,33 +4227,9 @@ button.mana-symbol {
   vertical-align: middle;
   box-shadow: none;
 }
-/* A text face keeps its badges (tapped, damage …) in a strip at the bottom: the medallions start above it. */
-.card:not(.card--image):has(.card__overlays) .card__keywords--medallions,
-.card:not(.card--image):has(.card__overlays) .card__keywords--chips {
-  bottom: calc(8% + 1.1rem);
-}
-/* Only the artwork as a picture: the badges lie over its upper edge, so the medallions stand in a row on its lower
-   edge and leave type and text readable; the chips keep their corner. */
-.card:not(.card--image):has(.card__face--art) .card__keywords--medallions {
-  bottom: 41%;
-  flex-direction: row;
-}
-.card:not(.card--image):has(.card__face--art) .card__keywords--chips {
-  bottom: 0.3rem;
-}
-/* Strip */
 .card__keywords--strip {
-  left: 0;
-  right: 0;
-  top: auto;
-  bottom: 44%;
-  flex-direction: row;
-  justify-content: center;
   gap: 0.5em;
-  padding: 0.2em 0;
   background: var(--color-keyword-strip);
-  border-top: 1px solid var(--color-keyword-ring);
-  border-bottom: 1px solid var(--color-keyword-ring);
 }
 .card__keywords--strip .card__keyword {
   width: 1.8em;
@@ -4216,19 +4239,7 @@ button.mana-symbol {
   background: none;
   box-shadow: none;
 }
-.card__keywords--strip .card__keyword-amount {
-  color: var(--color-keyword-bg);
-}
-/* Chips */
 .card__keywords--chips {
-  left: 0.3em;
-  top: auto;
-  bottom: 8%;
-  /* Never under the P/T badge, which keeps its size on a small card: what does not fit goes up a row. */
-  right: 2.4rem;
-  /* The first chip sits at the bottom left corner, more follow to the right, level with the P/T badge. */
-  flex-direction: row;
-  flex-wrap: wrap-reverse;
   gap: 0.15em;
 }
 .card__keywords--chips .card__keyword {
@@ -4242,6 +4253,103 @@ button.mana-symbol {
 }
 .card__keywords--chips .card__keyword-amount {
   color: var(--color-keyword-light-bg);
+}
+
+/* Direction: the first icon sits in the chosen corner, more follow away from it; what does not fit wraps inwards. */
+.card__keywords--horizontal.card__keywords--left {
+  flex-direction: row;
+}
+.card__keywords--horizontal.card__keywords--right {
+  flex-direction: row-reverse;
+}
+.card__keywords--horizontal.card__keywords--top {
+  flex-wrap: wrap;
+}
+.card__keywords--horizontal.card__keywords--bottom {
+  flex-wrap: wrap-reverse;
+}
+.card__keywords--vertical.card__keywords--top {
+  flex-direction: column;
+}
+.card__keywords--vertical.card__keywords--bottom {
+  flex-direction: column-reverse;
+}
+.card__keywords--vertical.card__keywords--left {
+  flex-wrap: wrap;
+}
+.card__keywords--vertical.card__keywords--right {
+  flex-wrap: wrap-reverse;
+}
+
+/* Medallions and chips: in a corner of the card. Below the name and type line at the top; at the bottom on the right
+   above the P/T badge, which keeps its size, and on a text face above its strip of badges (tapped, damage …). */
+.card__keywords--right:not(.card__keywords--strip),
+.card:not(.card--image):has(.card__overlays) .card__keywords {
+  --keyword-low: calc(8% + 1.1rem);
+}
+/* On a text face with that strip, P/T sits in the footer just above it */
+.card:not(.card--image):has(.card__overlays) .card__keywords--right:not(.card__keywords--strip) {
+  --keyword-low: calc(8% + 2.2rem);
+}
+.card__keywords--horizontal:not(.card__keywords--strip) {
+  left: 0.3em;
+  right: 0.3em;
+}
+.card__keywords--horizontal.card__keywords--left.card__keywords--bottom:not(.card__keywords--strip) {
+  right: 2.4rem; /* the P/T badge */
+}
+.card__keywords--horizontal.card__keywords--top:not(.card__keywords--strip),
+.card__keywords--vertical:not(.card__keywords--strip) {
+  top: 24%;
+}
+.card__keywords--horizontal.card__keywords--bottom:not(.card__keywords--strip),
+.card__keywords--vertical:not(.card__keywords--strip) {
+  bottom: var(--keyword-low);
+}
+.card__keywords--vertical.card__keywords--left:not(.card__keywords--strip) {
+  left: 0.3em;
+}
+.card__keywords--vertical.card__keywords--right:not(.card__keywords--strip) {
+  right: 0.3em;
+}
+
+/* Only the artwork as a picture: the icons stay on the artwork (its badges lie over its upper edge), so they leave
+   type and text readable; "bottom" is the lower edge of the artwork. */
+.card:not(.card--image):has(.card__face--art) .card__keywords:not(.card__keywords--strip) {
+  --keyword-low: 41%;
+}
+.card:not(.card--image):has(.card__face--art) .card__keywords--strip.card__keywords--horizontal.card__keywords--bottom {
+  bottom: 41%;
+}
+.card:not(.card--image):has(.card__face--art) .card__keywords--strip.card__keywords--vertical {
+  bottom: 41%;
+}
+/* Strip: a band across the card (at the top below the type line, at the bottom over the lower art) or down one side. */
+.card__keywords--strip.card__keywords--horizontal {
+  left: 0;
+  right: 0;
+  padding: 0.2em 0.5em;
+  border-top: 1px solid var(--color-keyword-ring);
+  border-bottom: 1px solid var(--color-keyword-ring);
+}
+.card__keywords--strip.card__keywords--horizontal.card__keywords--top {
+  top: 24%;
+}
+.card__keywords--strip.card__keywords--horizontal.card__keywords--bottom {
+  bottom: 44%;
+}
+.card__keywords--strip.card__keywords--vertical {
+  top: 0;
+  bottom: 0;
+  padding: 0.5em 0.2em;
+}
+.card__keywords--strip.card__keywords--vertical.card__keywords--left {
+  left: 0;
+  border-right: 1px solid var(--color-keyword-ring);
+}
+.card__keywords--strip.card__keywords--vertical.card__keywords--right {
+  right: 0;
+  border-left: 1px solid var(--color-keyword-ring);
 }
 
 /* Guide of a test scenario (phase 059, dev.sh --scenario): top left over the table, away from the game log. */

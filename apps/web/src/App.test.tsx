@@ -472,6 +472,7 @@ describe("App", () => {
     expect(new Set(backs(".hand--others"))).toEqual(new Set(["card__back--woodblock"]));
     // Changed in the settings: sent again at once.
     fireEvent.click(screen.getByRole("button", { name: "Einstellungen" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Karten" }));
     fireEvent.click(screen.getByRole("radio", { name: "Einfarbig" }));
     expect(current().last("setCardBack")).toEqual({ type: "setCardBack", cardBack: "plain" });
     expect(localStorage.getItem("forge-table.cardBack")).toBe("plain");
@@ -528,6 +529,7 @@ describe("App", () => {
   it("language switch changes the texts", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Einstellungen" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Ton & Sprache" }));
     fireEvent.change(screen.getByLabelText("Sprache"), { target: { value: "en" } });
     expect(screen.getByRole("button", { name: "Play vs AI" })).toBeDefined();
   });

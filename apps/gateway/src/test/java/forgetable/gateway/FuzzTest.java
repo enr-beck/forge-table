@@ -14,7 +14,8 @@ import org.junit.jupiter.api.TestFactory;
  * both sides, and fails for every game that stalls, gets a protocol error, makes Forge report a crash, times out or
  * ends without gameOver. Also Commander games with 3 or 4 seats and Forge puzzles (FuzzGame), and in every game a
  * spectator and the bots themselves must not see hidden cards (FuzzSpectator, FuzzBot). Each failure prints the command that repeats exactly that game; the transcript goes to
- * target/fuzz/.
+ * target/fuzz/. This class plays the constructed games, {@link FuzzCommanderPuzzleTest} the Commander and puzzle
+ * games: two classes, so CI runs them in two JVMs at the same time (phase 057).
  *
  * <p>Default: 3 games with a fixed seed, so normal CI stays short and repeatable. More:
  * {@code mvn -q test -Dtest=FuzzTest -Dfuzz.games=200 -Dfuzz.seed=random} (other limits: FuzzSettings).
@@ -30,22 +31,26 @@ class FuzzTest {
     @TestFactory
     Stream<DynamicTest> games() throws Exception {
         FuzzSettings settings = FuzzSettings.fromProperties();
+        List<String> decks = FuzzGame.sampleDecks();
+        List<FuzzGame.Setup> all = new ArrayList<>();
+        IntStream.range(0, settings.games()).forEach(i -> all.add(FuzzGame.setup(settings.seed(), i, decks)));
+        return games(settings, FuzzGame.CONSTRUCTED, all, results);
+    }
+
+    /**
+     * One test per game: the repeated game if -Dfuzz.gameSeed is set and its mode is one of this class's (the other
+     * class then plays nothing), else the run's games. Shared with FuzzCommanderPuzzleTest.
+     */
+    static Stream<DynamicTest> games(
+            FuzzSettings settings, String modes, List<FuzzGame.Setup> run, List<FuzzGame.Result> results) {
         List<FuzzGame.Setup> setups;
         if (settings.only() != null) {
-            setups = List.of(settings.only());
+            setups = List.of(modes.split(",")).contains(settings.only().mode()) ? List.of(settings.only()) : List.of();
         } else {
-            List<String> decks = FuzzGame.sampleDecks();
-            System.err.println("FUZZ seed " + settings.seed() + ", " + settings.games() + " constructed, "
-                    + settings.commanderGames() + " Commander, " + settings.puzzleGames() + " puzzle games");
-            List<FuzzGame.Setup> all = new ArrayList<>();
-            IntStream.range(0, settings.games()).forEach(i -> all.add(FuzzGame.setup(settings.seed(), i, decks)));
-            IntStream.range(0, settings.commanderGames())
-                    .forEach(i -> all.add(FuzzGame.setup(FuzzGame.COMMANDER, settings.seed(), i)));
-            IntStream.range(0, settings.puzzleGames())
-                    .forEach(i -> all.add(FuzzGame.setup(FuzzGame.PUZZLE, settings.seed(), i)));
-            setups = all;
+            System.err.println("FUZZ seed " + settings.seed() + ": " + run.size() + " games (" + modes + ")");
+            setups = run;
         }
-        return setups.stream().map(setup -> DynamicTest.dynamicTest(name(setup), () -> run(setup, settings)));
+        return setups.stream().map(setup -> DynamicTest.dynamicTest(name(setup), () -> run(setup, settings, results)));
     }
 
     private static String name(FuzzGame.Setup s) {
@@ -58,7 +63,8 @@ class FuzzTest {
                 + ", bot seed " + s.botSeed() + ")";
     }
 
-    private static void run(FuzzGame.Setup setup, FuzzSettings settings) throws Exception {
+    private static void run(FuzzGame.Setup setup, FuzzSettings settings, List<FuzzGame.Result> results)
+            throws Exception {
         FuzzGame.Result result = FuzzGame.play(setup, settings, false);
         synchronized (results) {
             results.add(result);
@@ -76,9 +82,16 @@ class FuzzTest {
         }
     }
 
-    /** One line per game in target/fuzz/summary.txt and a count on stderr. */
     @AfterAll
     static void summary() throws Exception {
+        summary(results, "summary.txt");
+    }
+
+    /** One line per game in target/fuzz/FILE and a count on stderr. Shared with FuzzCommanderPuzzleTest. */
+    static void summary(List<FuzzGame.Result> results, String file) throws Exception {
+        if (results.isEmpty()) {
+            return; // e.g. a repeated game of the other class
+        }
         FuzzSettings settings = FuzzSettings.fromProperties();
         StringBuilder out = new StringBuilder();
         int failed = 0;
@@ -109,6 +122,6 @@ class FuzzTest {
         }
         out.append("The bot did (all games): ").append(total).append('\n');
         Files.createDirectories(settings.out());
-        Files.writeString(settings.out().resolve("summary.txt"), out);
+        Files.writeString(settings.out().resolve(file), out);
     }
 }

@@ -1,0 +1,20 @@
+# Goal: Keyword ability icons on cards, in every style, direction and corner the settings offer.
+# Try: 1. Look at both battlefields: Serra Angel (flying, vigilance), Baneslayer Angel (four keywords: "+2"),
+#         Tolarian Terror (ward with its cost), the tapped Boros Swiftblade and Ambush Viper.
+#      2. Settings → Keyword icons: switch between Medallions, Strip and Chips, and for each one between horizontal
+#         and vertical, left and right, top and bottom.
+#      3. Right-click Baneslayer Angel: each keyword in the list has its icon.
+#      4. Choose Off.
+# Expect: The first icon sits in the chosen corner, more follow in the chosen direction; nothing covers the P/T badge
+#         or the "tapped" strip of a text card; with Off no icons, neither on the cards nor in the list.
+activeplayer=human
+activephase=MAIN1
+turn=8
+humanlife=20
+ailife=20
+humanhand=Lightning Bolt;Giant Growth;Opt;Ambush Viper;Serra Angel
+humanbattlefield=Plains;Plains;Plains;Forest;Forest;Mountain;Island;Serra Angel;Baneslayer Angel;Vampire Nighthawk;White Knight;Boros Swiftblade|Tapped;Colossal Dreadmaw;Giant Spider;Darksteel Myr;Grizzly Bears
+humanlibrary=Plains;Forest;Island;Mountain;Plains;Forest;Island;Mountain;Plains;Forest;Island;Mountain
+aihand=Shock;Opt;Duress
+aibattlefield=Island;Island;Island;Swamp;Swamp;Mountain;Mountain;Forest;Tolarian Terror;Boggart Brute;Raging Goblin;Wall of Omens;Gladecover Scout;Ambush Viper|Tapped;Craw Wurm
+ailibrary=Island;Swamp;Mountain;Forest;Island;Swamp;Mountain;Forest;Island;Swamp;Mountain;Forest

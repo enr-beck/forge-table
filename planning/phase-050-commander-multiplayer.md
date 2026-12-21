@@ -62,10 +62,10 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
 - [x] **WP 4 – Attack choice:** current defender marked, click and drag onto players/planeswalkers, arrows per
   defender. Vitest, gateway test that a chosen defender reaches Forge.
 - [x] **WP 5 – Eliminated players:** notice, leave without ending the game, result at the end. Gateway test.
-- [ ] Playwright smoke test still green
+- [x] Playwright smoke test still green
 - [x] Version, `CHANGELOG.md`, `docs/playing.md`, README ("one against one" line)
 - [x] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9): current (the changes show only with more than two players)
-- [ ] `scripts/check.sh` green; `--full` at the end; CI via push to the phase branch and `ci-watch`
+- [x] `scripts/check.sh` green; `--full` at the end; CI via push to the phase branch and `ci-watch`
 
 ## Status log
 - 2026-12-20: Phase created; decisions settled with the owner (see Decisions). Next: WP 1, starting with what
@@ -77,6 +77,8 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
   (2 bots + 2 AI via fillWithAi, 40 life, commanders, every player gets a turn, a concede leaves the game running;
   ~18 s, green with seeds 101, 202, 303, random). `TestClient` answers a player choice with no button (who starts).
   `scripts/check.sh` green.
+- 2026-12-21: Phase done. CI of the merge into main (9a7da54, PR #60) green in every job: all gateway tests, web
+  tests, build and the Playwright smoke test; main's CI is still green today (b5a5fe4).
 
 ## Open items
 - A room whose humans have all lost or left keeps running its AI-only game until Forge ends it (no harm, but it holds a game thread).
