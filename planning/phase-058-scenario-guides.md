@@ -44,8 +44,8 @@ this phase prepares the format, the start message and the panel); multiplayer sc
 - [x] `CHANGELOG.md`
 - [ ] Owner plays the `try-*` scenarios and reports what does not fit
 - [x] `scripts/check.sh --full` (see status log)
-- [ ] CI
-- [ ] README screenshots checked (`CLAUDE.md` section 9)
+- [x] CI (run 50893659365, all jobs green)
+- [x] README screenshots checked: current (tile and panel only appear with `FT_SCENARIO_GUIDE`, which the screenshot scenes do not set)
 
 ## Status log
 - 2026-12-21: Phase created in its own worktree (`claude/phase-058-scenario-guides`, from `main`), while phase 057
