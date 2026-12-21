@@ -160,6 +160,7 @@ describe("DraftScreen", () => {
   it("phase 058: no scores unless switched on", () => {
     renderDraft(draftState(2, "drafting", { pack: { ...pack, receivedAt: Date.now() } }));
     expect(screen.queryByTitle(/pick score/)).toBeNull();
+    expect(screen.queryByTitle(/pick tip/)).toBeNull();
     expect(screen.queryByRole("group", { name: "Sort:" })).toBeNull();
   });
 
@@ -171,6 +172,9 @@ describe("DraftScreen", () => {
     // Grizzly Bears is ranked (31), Liliana has no ranking in the fixture: no badge
     expect(region.getByTitle("Forge's pick score in this set: 31 of 100").textContent).toBe("31");
     expect(region.getAllByTitle(/pick score/)).toHaveLength(1);
+    // Forge's pick tip (phase 059): the fixture's topPicks [1, 0] put Liliana first, the bears second
+    expect(region.getByTitle(/pick tip: its AI would take this card as no\. 1/).textContent).toBe("1");
+    expect(region.getByTitle(/as no\. 2/).textContent).toBe("2");
     fireEvent.click(region.getByRole("button", { name: "Score" }));
     expect(onSortByRating).toHaveBeenCalledWith(true);
     cleanup();

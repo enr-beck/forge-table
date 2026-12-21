@@ -38,6 +38,7 @@ export function draftCardState(card: DraftCard, id: number): CardState {
     emblem: false,
     otherFace: null,
     currentText: null,
+    rarity: card.rarity,
   };
 }
 

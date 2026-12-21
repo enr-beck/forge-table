@@ -44,7 +44,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Lightning Bolt deals 3 damage to any target."
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -76,7 +77,8 @@
               "keywords": [],
               "emblem": true,
               "otherFace": null,
-              "currentText": "Whenever you gain life, target opponent loses that much life."
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -136,7 +138,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": null
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -176,7 +179,8 @@
               ],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Flying\r\n\r\nWard {2}"
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -218,7 +222,8 @@
                   }
                 ]
               },
-              "currentText": "Trample, haste"
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -338,7 +343,8 @@
       "keywords": [],
       "emblem": false,
       "otherFace": null,
-      "currentText": "Scry 1. Draw a card."
+      "currentText": "Scry 1. Draw a card.",
+      "rarity": "C"
     }
   },
   {
@@ -499,7 +505,8 @@
         "keywords": [],
         "emblem": false,
         "otherFace": null,
-        "currentText": "Scry 1. Draw a card."
+        "currentText": "Scry 1. Draw a card.",
+        "rarity": "C"
       },
       {
         "id": 131,
@@ -526,7 +533,8 @@
         "keywords": [],
         "emblem": false,
         "otherFace": null,
-        "currentText": "Scry 1. Draw a card."
+        "currentText": "Scry 1. Draw a card.",
+        "rarity": "C"
       }
     ],
     "dropTargets": []
@@ -572,7 +580,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Lightning Bolt deals 3 damage to any target."
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -604,7 +613,8 @@
               "keywords": [],
               "emblem": true,
               "otherFace": null,
-              "currentText": "Whenever you gain life, target opponent loses that much life."
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -664,7 +674,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": null
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -704,7 +715,8 @@
               ],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Flying\r\n\r\nWard {2}"
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -746,7 +758,8 @@
                   }
                 ]
               },
-              "currentText": "Trample, haste"
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -823,7 +836,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Lightning Bolt deals 3 damage to any target."
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -855,7 +869,8 @@
               "keywords": [],
               "emblem": true,
               "otherFace": null,
-              "currentText": "Whenever you gain life, target opponent loses that much life."
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -915,7 +930,8 @@
               "keywords": [],
               "emblem": false,
               "otherFace": null,
-              "currentText": null
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -955,7 +971,8 @@
               ],
               "emblem": false,
               "otherFace": null,
-              "currentText": "Flying\r\n\r\nWard {2}"
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -997,7 +1014,8 @@
                   }
                 ]
               },
-              "currentText": "Trample, haste"
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -1138,7 +1156,8 @@
           "keywords": [],
           "emblem": false,
           "otherFace": null,
-          "currentText": "Scry 1. Draw a card."
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         }
       ],
       "format": null
@@ -1334,7 +1353,8 @@
           "keywords": [],
           "emblem": false,
           "otherFace": null,
-          "currentText": "Scry 1. Draw a card."
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         },
         {
           "id": 131,
@@ -1361,7 +1381,8 @@
           "keywords": [],
           "emblem": false,
           "otherFace": null,
-          "currentText": "Scry 1. Draw a card."
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         }
       ],
       "toTop": true,
@@ -2064,7 +2085,11 @@
         "rating": null
       }
     ],
-    "secondsLeft": 45
+    "secondsLeft": 45,
+    "topPicks": [
+      1,
+      0
+    ]
   },
   {
     "type": "draftPack",
@@ -2072,7 +2097,8 @@
     "round": 1,
     "pick": 5,
     "cards": [],
-    "secondsLeft": null
+    "secondsLeft": null,
+    "topPicks": []
   },
   {
     "type": "draftPool",

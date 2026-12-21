@@ -89,6 +89,19 @@
   --color-badge-sick: #6b5ca5;
   --color-badge-tapped: #555b66;
   --color-badge-text: #ffffff;
+  /* Rarity of a printing on text cards (phase 059), as on printed set symbols; text colour on top of each */
+  --color-rarity-neutral: #8a8170;
+  --color-rarity-neutral-text: #f1ede4;
+  --color-rarity-c: #2b2b2e;
+  --color-rarity-c-text: #f1ede4;
+  --color-rarity-u: #8d9aa6;
+  --color-rarity-u-text: #15181b;
+  --color-rarity-r: #c9a227;
+  --color-rarity-r-text: #1a1308;
+  --color-rarity-m: #d4561b;
+  --color-rarity-m-text: #fff6ee;
+  --color-rarity-s: #7b4fa3;
+  --color-rarity-s-text: #f6efff;
   /* Forge's pick score on draft cards (phase 058): dark plate with gold figures, readable over any art */
   --color-rating-bg: rgb(21 18 14 / 85%);
   --color-rating-text: #f0cf68;

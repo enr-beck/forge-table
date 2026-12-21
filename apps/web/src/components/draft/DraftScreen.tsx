@@ -15,7 +15,7 @@ import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
 import { CardStacks } from "./CardStacks.tsx";
 import { DeckBuilder } from "./DeckBuilder.tsx";
-import { RatingBadge, RatingSortSwitch, useDraftRatings } from "./DraftRatings.tsx";
+import { PickTipBadge, RatingBadge, RatingSortSwitch, useDraftRatings } from "./DraftRatings.tsx";
 
 export interface DraftScreenProps {
   readonly draft: DraftState;
@@ -356,6 +356,7 @@ function DraftPicking({
                       }}
                     />
                     <RatingBadge card={card} />
+                    <PickTipBadge rank={pack.topPicks.indexOf(i) + 1} />
                   </div>
                 ) : null;
               })}

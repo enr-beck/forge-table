@@ -2023,6 +2023,7 @@ button.mana-symbol {
   background: var(--color-back-plain);
 }
 .card__face {
+  container: card-face / inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -2046,9 +2047,61 @@ button.mana-symbol {
   font-size: 0.6rem;
 }
 .card__type {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
   font-style: italic;
   border-bottom: 1px solid var(--color-card-border);
   padding-bottom: 0.1rem;
+}
+.card__type-line {
+  flex: 1;
+  min-width: 0;
+}
+/* Set code in the rarity colour (phase 059), where a printed card has its set symbol. */
+.set-mark {
+  flex: none;
+  padding: 0 0.25em;
+  border-radius: 0.25em;
+  background: var(--color-rarity-neutral);
+  color: var(--color-rarity-neutral-text);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.8em;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+.set-mark--C {
+  background: var(--color-rarity-c);
+  color: var(--color-rarity-c-text);
+}
+.set-mark--U {
+  background: var(--color-rarity-u);
+  color: var(--color-rarity-u-text);
+}
+.set-mark--R {
+  background: var(--color-rarity-r);
+  color: var(--color-rarity-r-text);
+}
+.set-mark--M {
+  background: var(--color-rarity-m);
+  color: var(--color-rarity-m-text);
+}
+.set-mark--S {
+  background: var(--color-rarity-s);
+  color: var(--color-rarity-s-text);
+}
+/* Narrow cards (pool stacks, crowded battlefield): only a dot in the rarity colour. */
+@container card-face (max-width: 6.5rem) {
+  .set-mark {
+    width: 0.6em;
+    height: 0.6em;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .set-mark__code {
+    display: none;
+  }
 }
 .card__text {
   flex: 1;
@@ -3002,6 +3055,29 @@ button.mana-symbol {
 .draft__cards--small .rating-badge {
   font-size: 0.75rem;
   min-width: 1.3rem;
+}
+/* Forge's pick tip (phase 059): 1-3 in a round gold medal at the right edge, below type line and set code. */
+.pick-tip {
+  position: absolute;
+  right: 0.3rem;
+  top: 32%;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--color-rating-border);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.4rem;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-rating-bg);
+  pointer-events: none;
+}
+.pick-tip--2,
+.pick-tip--3 {
+  background: var(--color-rating-bg);
+  color: var(--color-rating-text);
 }
 .rating-sort {
   display: flex;

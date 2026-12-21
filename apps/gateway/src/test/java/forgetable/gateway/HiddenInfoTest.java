@@ -40,6 +40,7 @@ class HiddenInfoTest {
         "imageKey",
         "attachedToId",
         "currentText",
+        "rarity",
         "otherFace"
     };
 
@@ -820,6 +821,7 @@ class HiddenInfoTest {
             if (node.path("faceDown").asBoolean(false)) {
                 assertTrue(node.path("imageKey").isNull(), "face-down card exposes its image: " + node);
                 assertTrue(node.path("setCode").isNull(), "face-down card exposes its set: " + node);
+                assertTrue(node.path("rarity").isNull(), "face-down card exposes its rarity: " + node);
             }
             if (node.path("hidden").asBoolean(false)) {
                 for (String field : DETAIL_FIELDS) {

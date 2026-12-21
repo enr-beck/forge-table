@@ -155,6 +155,8 @@ export interface DraftPackState {
   readonly pick: number;
   readonly cards: readonly DraftCard[];
   readonly secondsLeft: number | null;
+  /** Forge's pick tip (phase 059): pack indices, best first. */
+  readonly topPicks: readonly number[];
   readonly receivedAt: number;
 }
 
