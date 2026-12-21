@@ -12,6 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
     "@forge-table/protocol": "0.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

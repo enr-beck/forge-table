@@ -13,7 +13,11 @@ export async function openStart(page: Page, name: string, deckText?: string): Pr
   await page.goto("/");
   await expect(page.getByRole("status").filter({ hasText: "Connected" })).toBeVisible();
   await page.getByLabel("Your name").fill(name);
-  if (deckText !== undefined) await page.getByLabel("Your deck (text list)").fill(deckText);
+  if (deckText !== undefined) {
+    // The list is folded away under the deck choice (phase 055).
+    await page.getByText("Show and edit the list").click();
+    await page.getByLabel("Your deck (text list)").fill(deckText);
+  }
 }
 
 /** One player against the AI, up to the visible game table. */

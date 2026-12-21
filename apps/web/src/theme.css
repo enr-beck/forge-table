@@ -1,21 +1,48 @@
 /* All colours live here. Components use only these variables. */
 :root {
-  --color-bg: #14161a;
-  --color-surface: #1e2127;
-  --color-surface-raised: #272b33;
+  /* Look "Forge" (phase 055): warm dark brown, gold, embossed metal */
+  --color-bg: #15120e;
+  --color-surface: #1f1b15;
+  --color-surface-raised: #2a241b;
   /* A small opponent beside the large one (phase 050): a little darker than the table */
   --color-surface-shade: rgb(0 0 0 / 18%);
-  --color-border: #3a3f49;
-  --color-text: #e8e6e3;
-  --color-text-muted: #9a9ea6;
+  --color-border: #4a3f2c;
+  --color-text: #efe7d8;
+  --color-text-muted: #b3a88f;
   --color-accent: #c9a227;
-  --color-accent-text: #14161a;
+  --color-accent-text: #1a1308;
+  /* Buttons, fields and dialogs (phase 055): light from above, a darker edge below */
+  --color-accent-light: #f0cf68;
+  --color-accent-dark: #b58c22;
+  --color-accent-edge: #6e5212;
+  --color-accent-glow: rgb(212 173 58 / 35%);
+  --color-accent-ring: rgb(212 173 58 / 20%);
+  --color-title: #fbe6a0;
+  --color-button-top: #352d21;
+  --color-button-bottom: #262017;
+  --color-button-border: #5a4c34;
+  --color-button-edge: #0c0a07;
+  --color-danger-light: #d65a53;
+  --color-danger-dark: #a8342e;
+  --color-danger-edge: #5c1a17;
+  --color-danger-border: #e0716b;
+  --color-input-bg: #120f0b;
+  --color-shine: rgb(255 255 255 / 40%);
+  --color-shine-soft: rgb(255 255 255 / 7%);
+  --color-shadow: rgb(0 0 0 / 45%);
+  --color-shadow-inset: rgb(0 0 0 / 50%);
+  --color-dialog-top: #2a2319;
+  --color-dialog-border: #7a6334;
+  --color-dialog-footer: rgb(0 0 0 / 20%);
+  --color-hero-shade: rgb(21 18 14 / 30%);
+  --color-hero-text-shadow: rgb(0 0 0 / 65%);
+  --color-panel-glass: rgb(27 23 18 / 88%);
   --color-danger: #d0504a;
   --color-ok: #4caf6a;
   --color-life-loss: #ff5a50;
   --color-life-gain: #5fe08a;
   --color-warning: #d9932b;
-  --color-backdrop: rgb(0 0 0 / 55%);
+  --color-backdrop: rgb(10 8 5 / 72%);
   --color-highlight: #5aa9e6;
 
   /* Cards */
@@ -216,6 +243,8 @@
   --color-book-gold-dark: #7d5a1a;
 
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Headings of the start page and dialogs (phase 055); bundled with the client, not loaded from a font service */
+  --font-display: "Cinzel", Georgia, serif;
 }
 
 body {

@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { detectLocale } from "./i18n/index.ts";
+import "@fontsource/cinzel/700.css";
 import "./theme.css";
 import "./app.css";
 

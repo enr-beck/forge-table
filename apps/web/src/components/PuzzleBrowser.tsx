@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { PuzzleInfo } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { DIFFICULTIES, searchPuzzles } from "../puzzles/puzzles.ts";
+import { ModalHead } from "./dialogs/ModalHead.tsx";
 
 /**
  * Forge's puzzles (phase 053) in a dialog: search in name and description, filter by Forge's difficulty, hide the
@@ -34,9 +35,7 @@ export function PuzzleBrowser({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="puzzles-title">
-        <h2 id="puzzles-title" className="modal__title">
-          {t("puzzle.title")}
-        </h2>
+        <ModalHead id="puzzles-title" title={t("puzzle.title")} closeLabel={t("puzzle.close")} onClose={onClose} />
         <p className="muted small">{t("puzzle.intro")}</p>
         <div className="precons__filters">
           <input
@@ -90,11 +89,6 @@ export function PuzzleBrowser({
             </div>
           </>
         )}
-        <div className="modal__buttons">
-          <button type="button" className="button" onClick={onClose}>
-            {t("puzzle.close")}
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -119,7 +119,7 @@ export function DrawOfferDialog({ offerer, onAnswer }: { offerer: string; onAnsw
   const t = useT();
   return (
     <div className="modal-backdrop">
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="draw-offer-title">
+      <div className="modal modal--confirm" role="dialog" aria-modal="true" aria-labelledby="draw-offer-title">
         <h2 id="draw-offer-title" className="modal__title">
           {t("draw.title")}
         </h2>
@@ -141,7 +141,7 @@ export function ConcedeDialog({ onConfirm, onBack }: { onConfirm: () => void; on
   const t = useT();
   return (
     <div className="modal-backdrop">
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="concede-title">
+      <div className="modal modal--confirm" role="dialog" aria-modal="true" aria-labelledby="concede-title">
         <h2 id="concede-title" className="modal__title">
           {t("concede.title")}
         </h2>

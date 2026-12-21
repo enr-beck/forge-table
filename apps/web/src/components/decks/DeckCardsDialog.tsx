@@ -6,6 +6,7 @@ import { groupEntries, namesToLookUp } from "../../decks/deckCards.ts";
 import { countCards, parseDeckText, type DeckEntry } from "../../decks/deckText.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { ModalHead } from "../dialogs/ModalHead.tsx";
 
 /**
  * The cards of one deck in a dialog (phase 041): commander, main deck by card type, sideboard, each card once with
@@ -60,9 +61,12 @@ export function DeckCardsDialog({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal deck-cards" role="dialog" aria-modal="true" aria-labelledby="deck-cards-title">
-        <h2 id="deck-cards-title" className="modal__title">
-          {title}
-        </h2>
+        <ModalHead
+          id="deck-cards-title"
+          title={title}
+          closeLabel={t("deckCards.close")}
+          onClose={onClose}
+        />
         {text === undefined ? (
           <p className="muted">{t("deckCards.loading")}</p>
         ) : text === null ? (
@@ -95,11 +99,6 @@ export function DeckCardsDialog({
             )}
           </div>
         )}
-        <div className="modal__buttons">
-          <button type="button" className="button" onClick={onClose}>
-            {t("deckCards.close")}
-          </button>
-        </div>
       </div>
     </div>
   );
