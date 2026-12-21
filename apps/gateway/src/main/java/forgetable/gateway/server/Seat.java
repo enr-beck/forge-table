@@ -176,6 +176,11 @@ final class Seat {
         }
     }
 
+    /** This seat's Forge GUI (null before the match starts). */
+    ProtocolGuiGame gui() {
+        return gui;
+    }
+
     boolean hasGame() {
         return gui != null;
     }
@@ -193,6 +198,15 @@ final class Seat {
             room.onGameOver();
         }
         send(message);
+        if (index == 0) {
+            try {
+                room.watchedSeatSent(message); // spectators watch through seat 0 (phase 051)
+            } catch (RuntimeException e) {
+                // A fault in the spectators' view must never stop the player's game.
+                System.err.println("spectator update failed:");
+                e.printStackTrace();
+            }
+        }
     }
 
     /** Sends to the current browser connection, if any. */

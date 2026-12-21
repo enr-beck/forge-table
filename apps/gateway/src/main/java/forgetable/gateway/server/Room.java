@@ -11,10 +11,12 @@ import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.GamePlayerUtil;
+import forgetable.gateway.Config;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.MatchScores;
+import forgetable.gateway.forge.SpectatorFeed;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.SeatState;
@@ -29,6 +31,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -97,6 +100,10 @@ final class Room {
     private Integer quitter;
     /** Between the seats' actions and Forge's game thread; one per room, because there is one game thread. */
     private final InputGate inputGate = new InputGate();
+    /** People watching (phase 051); a list several threads may read while one changes it. */
+    private final List<Spectator> spectators = new CopyOnWriteArrayList<>();
+    /** What spectators see, read from seat 0's GUI; null before the match starts. */
+    private volatile SpectatorFeed spectatorFeed;
 
     Room(
             String code,
@@ -355,6 +362,8 @@ final class Room {
                 }
                 players.add(rp);
             }
+            // Spectators watch through seat 0, always a human: its GUI holds the game view (SpectatorFeed).
+            spectatorFeed = new SpectatorFeed(seats[0].gui(), images);
             rules = new GameRules(type);
             rules.setAppliedVariants(EnumSet.of(type));
             rules.setGamesPerMatch(bestOf);
@@ -603,6 +612,11 @@ final class Room {
             }
             s.shutdown();
         }
+        for (Spectator sp : spectators) {
+            sp.connection.send(new ServerMessage.ProtocolError("room_closed", "The room was closed."));
+            sp.connection.leftRoom();
+        }
+        spectators.clear();
         return hashes;
     }
 
@@ -613,7 +627,11 @@ final class Room {
         for (Seat s : seats) {
             list.add(s.view());
         }
-        return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode));
+        List<String> watching = new ArrayList<>();
+        for (Spectator sp : spectators) {
+            watching.add(sp.name);
+        }
+        return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode), watching);
     }
 
     GameType mode() {
@@ -628,6 +646,67 @@ final class Room {
         ServerMessage.Room view = view();
         for (Seat s : seats) {
             s.send(view);
+        }
+        for (Spectator sp : spectators) {
+            sp.connection.send(view);
+        }
+    }
+
+    // ------------------------------------------------------------------ spectators (phase 051)
+
+    /**
+     * Somebody watches this room: in the lobby, during the game (they get the state at once) or after it. At most
+     * FT_MAX_SPECTATORS per room; names are made unique among players and spectators.
+     */
+    synchronized Spectator watch(String name, Session session) {
+        if (spectators.size() >= Config.maxSpectators()) {
+            throw new RoomException("too_many_spectators", "This room has no place for another spectator.");
+        }
+        Spectator sp = new Spectator(uniqueName(name), session);
+        spectators.add(sp);
+        touch();
+        session.send(new ServerMessage.Watching(code, sp.name));
+        broadcastRoom();
+        SpectatorFeed feed = spectatorFeed;
+        if (feed != null) {
+            for (ServerMessage m : feed.all()) {
+                session.send(m);
+            }
+        }
+        return sp;
+    }
+
+    /** A spectator left or lost the connection. */
+    synchronized void unwatch(Spectator sp) {
+        if (spectators.remove(sp)) {
+            broadcastRoom();
+        }
+    }
+
+    /**
+     * Seat 0 got a message from its game (game or seat thread): spectators get the same moment of the game as far as
+     * every player may see it, and coin flips as they are (public). Not synchronized: Forge's threads must not wait
+     * for the room's lock here; the feed and the list are safe for several threads.
+     */
+    void watchedSeatSent(ServerMessage message) {
+        SpectatorFeed feed = spectatorFeed;
+        if (feed == null || spectators.isEmpty()) {
+            return;
+        }
+        List<ServerMessage> out;
+        if (message instanceof ServerMessage.CoinFlip) {
+            out = List.of(message);
+        } else if (message instanceof ServerMessage.State
+                || message instanceof ServerMessage.GameLogMessage
+                || message instanceof ServerMessage.GameOver) {
+            out = feed.update();
+        } else {
+            return;
+        }
+        for (Spectator sp : spectators) {
+            for (ServerMessage m : out) {
+                sp.connection.send(m);
+            }
         }
     }
 
@@ -659,6 +738,11 @@ final class Room {
     private boolean nameTaken(String name) {
         for (Seat s : seats) {
             if (name.equalsIgnoreCase(s.name)) {
+                return true;
+            }
+        }
+        for (Spectator sp : spectators) {
+            if (name.equalsIgnoreCase(sp.name)) {
                 return true;
             }
         }

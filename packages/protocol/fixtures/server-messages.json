@@ -1519,6 +1519,11 @@
     "token": "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM"
   },
   {
+    "type": "watching",
+    "roomCode": "P4HN8R",
+    "name": "Kim"
+  },
+  {
     "type": "room",
     "code": "K7QX2M",
     "phase": "lobby",
@@ -1547,7 +1552,8 @@
         "background": null
       }
     ],
-    "mode": "commander"
+    "mode": "commander",
+    "spectators": []
   },
   {
     "type": "room",
@@ -1575,7 +1581,10 @@
         "background": null
       }
     ],
-    "mode": "constructed"
+    "mode": "constructed",
+    "spectators": [
+      "Kim"
+    ]
   },
   {
     "type": "deckResult",
