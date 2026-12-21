@@ -46,8 +46,7 @@ final class FuzzGame {
 
         /** The one command that plays exactly this game again (Commander: the same seeds and bot decks). */
         String repeatCommand() {
-            String test = mode.equals(CONSTRUCTED) ? "FuzzTest" : "FuzzCommanderPuzzleTest";
-            String common = "cd apps/gateway && mvn -q test -Dtest=" + test + " -Dfuzz.gameSeed=" + gameSeed
+            String common = "cd apps/gateway && mvn -q test -Dtest=FuzzTest -Dfuzz.gameSeed=" + gameSeed
                     + " -Dfuzz.botSeed=" + botSeed + (aiLevel == null ? "" : " -Dfuzz.aiLevel=" + aiLevel);
             if (mode.equals(CONSTRUCTED)) {
                 return common + " -Dfuzz.deck=" + deck + " -Dfuzz.aiDeck=" + aiDeck;
