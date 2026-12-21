@@ -29,6 +29,7 @@ const bolt: CardState = {
   counters: {},
   keywords: [],
   emblem: false,
+  otherFace: null,
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -110,6 +111,7 @@ const hiddenCard: CardState = {
   counters: {},
   keywords: [],
   emblem: false,
+  otherFace: null,
 };
 
 /** An emblem in the command zone (phase 046). */
@@ -157,6 +159,34 @@ const bears: CardState = {
   ],
 };
 
+/** A transformed double-faced card: the other face is its front (phase 054). */
+const werewolf: CardState = {
+  ...bears,
+  id: 204,
+  name: "Ulvenwald Behemoth",
+  manaCost: null,
+  typeLine: "Creature - Werewolf",
+  text: "Trample, haste",
+  power: 8,
+  toughness: 8,
+  tapped: false,
+  sick: false,
+  damage: 0,
+  counters: {},
+  keywords: [],
+  otherFace: {
+    name: "Ulvenwald Captive",
+    manaCost: "{1}{G}",
+    typeLine: "Creature - Werewolf Horror",
+    text: "Defender",
+    power: 1,
+    toughness: 2,
+    loyalty: null,
+    imageKey: "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
+    keywords: [{ title: "Defender", reminder: "This creature can't attack." }],
+  },
+};
+
 const state: GameState = {
   youId: 1,
   turn: 3,
@@ -180,6 +210,8 @@ const state: GameState = {
       colors: "UR",
       commanders: [],
       commanderDamage: [{ commander: "Lathril, Blade of the Elves", ownerId: 2, damage: 4 }],
+      counters: { Energy: 3, Experience: 1 },
+      out: false,
     },
     {
       id: 2,
@@ -189,7 +221,7 @@ const state: GameState = {
       handSize: 5,
       librarySize: 50,
       hand: [hiddenCard],
-      battlefield: [bears],
+      battlefield: [bears, werewolf],
       graveyard: [],
       exile: [],
       command: [],
@@ -198,6 +230,8 @@ const state: GameState = {
       colors: "G",
       commanders: [{ name: "Lathril, Blade of the Elves", casts: 1 }],
       commanderDamage: [],
+      counters: {},
+      out: false,
     },
   ],
   stack: [
@@ -228,6 +262,9 @@ const state: GameState = {
   },
   autoYields: [],
   gameOver: false,
+  dayTime: "night",
+  stormCount: 2,
+  extraTurn: false,
 };
 
 export const serverMessages: readonly ServerMessage[] = [
@@ -943,7 +980,15 @@ export const serverMessages: readonly ServerMessage[] = [
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
-  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null, mode: "constructed" },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "constructed",
+    seats: null,
+  },
   {
     type: "createRoom",
     playerName: "Alex",
@@ -951,11 +996,46 @@ export const clientMessages: readonly ClientMessage[] = [
     aiDeck: "20 Forest\n4 Grizzly Bears",
     aiLevel: "hard",
     mode: "constructed",
+    seats: null,
   },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "commander" },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "brawl" },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "oathbreaker" },
-  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null, mode: "tinyLeaders" },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "ai",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "commander",
+    seats: null,
+  },
+  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "brawl", seats: null },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "ai",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "oathbreaker",
+    seats: null,
+  },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "tinyLeaders",
+    seats: null,
+  },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "commander",
+    seats: 4,
+  },
+  { type: "fillWithAi" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
   { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
   { type: "setDeck", deck: "20 Mountain\n4 Lightning Bolt" },

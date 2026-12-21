@@ -5,6 +5,7 @@ import forge.deck.Deck;
 import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.game.event.GameEvent;
+import forge.game.event.GameEventDayTimeChanged;
 import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
@@ -57,7 +58,9 @@ final class Seat {
     static final String AI = "ai";
 
     final int index;
-    final String kind;
+    /** "human" or "ai"; a free human seat becomes "ai" when the host fills it (phase 050). Changed under the room's lock. */
+    String kind;
+
     private final Room room;
 
     String name;
@@ -143,6 +146,15 @@ final class Seat {
                 super.handleGameEvents(events);
                 remote.sendCoinFlips(events);
                 remote.gameEvents(events); // sounds (phase 049)
+                // Day/night (phase 054): a desktop GUI learns it from this event (FControlGameEventHandler ->
+                // updateDayTime); here the gateway passes it on the same way. Nothing else in the view changes
+                // with it, so the state goes out at once.
+                for (GameEvent event : events) {
+                    if (event instanceof GameEventDayTimeChanged dayTime) {
+                        updateDayTime(dayTime.daytime() ? "Day" : "Night");
+                        remote.sendState();
+                    }
+                }
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck));
@@ -285,11 +297,29 @@ final class Seat {
         }
         inputGate.runWhenGameWaits(game, room.gameThreadWait(), () -> {
             IGameController controller = gui.getGameController();
-            if (controller != null && !game.isGameOver()) {
+            PlayerView you = remote == null ? null : remote.projector().you();
+            // With more than two players a player who lost stays at the table (phase 050); conceding again would
+            // only change Forge's reason for the loss.
+            boolean out = you != null && you.getHasLost();
+            if (controller != null && !game.isGameOver() && !out) {
                 controller.concede();
             }
-            room.cancelOpenRequests();
+            if (othersStillIn(game, you) <= 1) {
+                room.cancelOpenRequests(); // the game ends: nobody is asked anything any more
+            } else {
+                cancelOpenRequests(); // the game goes on for the others, with their open questions
+            }
         });
+    }
+
+    /** How many players other than this one have not lost yet (Forge's PlayerView.getHasLost). */
+    private static long othersStillIn(GameView game, PlayerView you) {
+        if (game.getPlayers() == null) {
+            return 0;
+        }
+        return game.getPlayers().stream()
+                .filter(p -> !p.equals(you) && !p.getHasLost())
+                .count();
     }
 
     /**

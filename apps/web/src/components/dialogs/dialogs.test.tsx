@@ -270,6 +270,12 @@ describe("distribute", () => {
     expect(screen.queryByText(/^lethal: /)).toBeNull();
   });
 
+  it("shows Forge's text for damage divided among targets", () => {
+    const { requestId, request } = requestFixture("distribute");
+    open(requestId, { ...request, text: "Assign damage by Arc Lightning", lethal: null, suggested: null });
+    expect(screen.getByText("Assign damage by Arc Lightning")).toBeDefined();
+  });
+
   it("skip only when allowed, sends null", () => {
     const { requestId, request } = requestFixture("distribute");
     open(requestId, request);

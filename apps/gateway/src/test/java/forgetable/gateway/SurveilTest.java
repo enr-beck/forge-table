@@ -69,7 +69,9 @@ class SurveilTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             String token = bot.await("joined", m -> true, WAIT).path("token").asText();
             bot.msg("type", "setDeck", "deck", CURATE);
             bot.await("deckResult", m -> m.path("ok").asBoolean(), WAIT);

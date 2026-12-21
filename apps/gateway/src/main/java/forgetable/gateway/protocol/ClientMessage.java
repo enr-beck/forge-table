@@ -8,6 +8,7 @@ import java.util.List;
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
     @JsonSubTypes.Type(value = ClientMessage.CreateRoom.class, name = "createRoom"),
+    @JsonSubTypes.Type(value = ClientMessage.FillWithAi.class, name = "fillWithAi"),
     @JsonSubTypes.Type(value = ClientMessage.JoinRoom.class, name = "joinRoom"),
     @JsonSubTypes.Type(value = ClientMessage.Resume.class, name = "resume"),
     @JsonSubTypes.Type(value = ClientMessage.SetDeck.class, name = "setDeck"),
@@ -49,10 +50,14 @@ public sealed interface ClientMessage {
      */
     /**
      * mode: "constructed", "commander" (phase 039), "brawl" (phase 040), "oathbreaker" or "tinyLeaders" (phase 043);
-     * null = constructed.
+     * null = constructed. seats (phase 050): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2.
+     * Against the AI every seat but the creator's is an AI player.
      */
-    record CreateRoom(String playerName, String opponent, String aiDeck, String aiLevel, String mode)
+    record CreateRoom(String playerName, String opponent, String aiDeck, String aiLevel, String mode, Integer seats)
             implements ClientMessage {}
+
+    /** The room's creator fills every free seat with Forge's AI (phase 050); only in the lobby. */
+    record FillWithAi() implements ClientMessage {}
 
     /** code is case-insensitive. */
     record JoinRoom(String code, String playerName) implements ClientMessage {}

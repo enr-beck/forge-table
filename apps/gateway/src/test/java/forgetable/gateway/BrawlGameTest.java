@@ -36,7 +36,9 @@ class BrawlGameTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "brawl");
+                    "brawl",
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(30));
             JsonNode room = bot.await("room", m -> true, Duration.ofSeconds(10));
             assertEquals("brawl", room.path("mode").asText());

@@ -14,7 +14,7 @@ Out of scope: the two puzzles with `HumanControl` (the human also decides for th
 - **Known limit:** Forge reads the winner's name from the lobby player at the end of the game; if another puzzle room starts in between, the game-over dialog may show the other player's name as the winner. Rare with a few friends; the game itself is not affected.
 - **Empty decks** for both players with starting hand 0, as in Forge's puzzle mode; the puzzle sets every zone.
 - **Solved marks only in the browser:** the gateway keeps no per-player data.
-- **Protocol:** version 46: `getPuzzles`/`puzzles`, `startPuzzle`, `puzzle` in `room` (null for normal rooms).
+- **Protocol:** version 50 (46 before main took 44–47 and open branches 48–49): `getPuzzles`/`puzzles`, `startPuzzle`, `puzzle` in `room` (null for normal rooms).
 
 ## Work packages
 - [x] Gateway: `forge/Puzzles` (list, metadata, load), `Room.configurePuzzle` + start with Forge's `Puzzle`, `RoomRegistry.startPuzzle`, `Session`; `PuzzleGameTest` (list without HumanControl puzzles, unknown id, a puzzle starts from Forge's state with the goal card and Forge's turn limit ends it)

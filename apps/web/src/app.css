@@ -390,6 +390,86 @@
 .player-area--you {
   grid-area: you;
 }
+/* The opponents' half (phase 050): one opponent fills it; several sit side by side in turn order, one of them large */
+.opponents {
+  grid-area: opponent;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+.opponents > .player-area {
+  flex: 1;
+  min-width: 0;
+}
+.opponent-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.opponent-slot + .opponent-slot {
+  border-left: 1px solid var(--color-border);
+}
+.opponent-slot--large {
+  flex-grow: 2.6;
+}
+.opponent-slot > .player-area {
+  flex: 1;
+  min-height: 0;
+}
+.opponent-slot--small {
+  background: var(--color-surface-shade);
+}
+.opponent-slot__focus {
+  position: absolute;
+  z-index: 3;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.opponent-slot__focus:hover,
+.opponent-slot__focus--pinned {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+/* A small opponent: the edge keeps name, life and zones, just narrower */
+.player-area--compact .player-area__info {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.player-area--compact .player-area__edge {
+  gap: 0.3rem;
+}
+.player-area--compact .zones {
+  gap: 0.15rem;
+}
+.player-area--compact .zone-counter {
+  width: 2.4rem;
+}
+/* The zone names give way to the player name; each counter keeps its name for screen readers and when pointed at */
+.player-area--compact .zone-counter__label {
+  display: none;
+}
+.player-area--compact .avatar {
+  gap: 0.35rem;
+  padding-right: 0.6rem;
+}
+.player-area--compact .avatar__life {
+  min-width: 2.7rem;
+  height: 2.7rem;
+  font-size: 1.5rem;
+}
 /* In the header */
 .turn-info {
   display: flex;
@@ -440,20 +520,40 @@
   font-weight: 700;
 }
 /* At the edge opposite the stack, which would cover it */
-.phase-bar__turn {
+.phase-bar__edge {
   position: absolute;
   top: 50%;
   right: 0.8rem;
   transform: translateY(-50%);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.3rem;
+}
+.phase-bar__turn,
+.phase-bar__state {
   padding: 0.1rem 0.6rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 1rem;
   font-weight: 700;
 }
-.table--stack-right .phase-bar__turn {
+.table--stack-right .phase-bar__edge {
   right: auto;
   left: 0.3rem;
+  flex-direction: row;
+}
+/* Day/night, storm count and extra turn beside the turn number (phase 054) */
+.phase-bar__state {
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.phase-bar__state--night,
+.phase-bar__state--day,
+.phase-bar__state--storm,
+.phase-bar__state--extra {
+  color: var(--color-accent);
 }
 .phase-bar__phase {
   display: grid;
@@ -1250,6 +1350,30 @@
   --scene-light: var(--color-scene-c-light);
 }
 
+/* A player who lost while the others play on (phase 050): dimmed, marked at the name. */
+.player-area--out {
+  opacity: 0.55;
+}
+.avatar__out {
+  font-size: 0.75rem;
+  color: var(--color-danger);
+  white-space: nowrap;
+}
+/* You lost and the game goes on (phase 050): a lasting note at the bottom of the table. */
+.out-notice {
+  position: absolute;
+  z-index: 6;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5rem 1.2rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-danger);
+  border-radius: 0.6rem;
+  pointer-events: none;
+}
+
 /* Short notices in the middle of the table (phase 047). */
 .turn-notice {
   position: absolute;
@@ -1830,6 +1954,20 @@ button.mana-symbol {
 .card-preview--left {
   left: var(--preview-gap);
 }
+/* The card's other face beside the preview, a little smaller, towards the middle (phase 054) */
+.card-preview,
+.card-preview-keywords {
+  --preview-other-width: calc(var(--preview-width) * 0.8);
+}
+.card-preview.card-preview--other {
+  width: var(--preview-other-width);
+}
+.card-preview--other-right {
+  right: calc(var(--preview-width) + 2 * var(--preview-gap));
+}
+.card-preview--other-left {
+  left: calc(var(--preview-width) + 2 * var(--preview-gap));
+}
 /* Keywords beside the preview, towards the middle of the screen, top edge level with the preview (phase 025) */
 .card-preview-keywords {
   position: fixed;
@@ -1853,6 +1991,15 @@ button.mana-symbol {
 }
 .card-preview-keywords--left {
   left: calc(var(--preview-width) + 2 * var(--preview-gap));
+}
+.card-preview-keywords--beside-other {
+  width: min(18rem, calc(100vw - var(--preview-width) - var(--preview-other-width) - 4 * var(--preview-gap)));
+}
+.card-preview-keywords--right.card-preview-keywords--beside-other {
+  right: calc(var(--preview-width) + var(--preview-other-width) + 3 * var(--preview-gap));
+}
+.card-preview-keywords--left.card-preview-keywords--beside-other {
+  left: calc(var(--preview-width) + var(--preview-other-width) + 3 * var(--preview-gap));
 }
 .card-preview-keywords__heading {
   margin: 0 0 0.4rem;
@@ -1897,6 +2044,27 @@ button.mana-symbol {
   width: 100%;
   height: 100%;
   font-size: 1rem;
+}
+/* The card has a second face (phase 054): a small round symbol on the right edge, over the art */
+.card__flip {
+  position: absolute;
+  z-index: 2;
+  top: 42%;
+  right: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0.15rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px var(--color-backdrop);
+  pointer-events: none;
+}
+.card--compact .card__flip {
+  width: 0.95rem;
+  height: 0.95rem;
+  padding: 0.1rem;
 }
 .card__overlays {
   position: relative;
@@ -2950,6 +3118,16 @@ button.mana-symbol {
 .deck-guide p {
   margin: 0.2rem 0;
 }
+/* A card name in a deck guide or note: the card shows on hover. */
+.card-mention {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
+  cursor: help;
+}
+.card-mention:hover,
+.card-mention:focus-visible {
+  color: var(--color-accent);
+}
 .deck-why {
   font-size: 0.8rem;
   color: var(--color-text-muted);
@@ -3106,16 +3284,37 @@ button.mana-symbol {
 .card-overlay {
   position: relative;
   display: flex;
-  gap: 1.2rem;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.8rem;
   max-width: 94vw;
   max-height: 92vh;
+  overflow: auto;
   padding: 1.2rem;
   border: 1px solid var(--color-border);
   border-radius: 0.8rem;
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: 0 6px 24px var(--color-backdrop);
+}
+/* One face: image and its text beside it; a second face of the card follows below (phase 054) */
+.card-overlay__face {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+.card-overlay__other-heading {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.card-overlay--two-faces .card-overlay__card {
+  width: min(20rem, 40vw, calc((92vh - 8rem) / 2 * 63 / 88));
+}
+.card-overlay--two-faces .card-overlay__info {
+  max-height: calc((92vh - 8rem) / 2);
 }
 .card-overlay__card {
   flex: none;
@@ -3168,15 +3367,13 @@ button.mana-symbol {
   margin: 0 0 0.8rem;
   font-weight: 700;
 }
-.card-overlay__info .modal__buttons {
-  margin-top: auto;
-  padding-top: 0.8rem;
+.card-overlay__buttons {
+  margin-top: 0;
 }
 @media (max-width: 40rem) {
-  .card-overlay {
+  .card-overlay__face {
     flex-direction: column;
     align-items: center;
-    overflow: auto;
   }
   .card-overlay__card,
   .card-overlay__info {

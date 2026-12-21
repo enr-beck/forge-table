@@ -1,0 +1,11 @@
+# Damage divided among targets (assignGenericAmount): Arc Lightning, 3 damage among the AI and its Llanowar Elves.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Arc Lightning
+humanbattlefield=Mountain;Mountain;Mountain
+aibattlefield=Llanowar Elves
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

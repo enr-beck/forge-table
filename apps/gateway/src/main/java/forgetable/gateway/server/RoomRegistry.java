@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
@@ -120,7 +121,13 @@ public final class RoomRegistry {
 
     // ------------------------------------------------------------------ create / join / resume
 
-    Membership create(String playerName, String opponent, String aiDeckText, String aiLevel, String mode) {
+    /**
+     * A new room; its creator takes seat 0. seats: 2 to Room.MAX_SEATS (null = 2), more than two only in Commander,
+     * Brawl and Oathbreaker (phase 050). Against the AI every other seat is an AI player: the first gets aiDeckText
+     * (null = Forge's choice for the mode), the others Forge's choice.
+     */
+    Membership create(
+            String playerName, String opponent, String aiDeckText, String aiLevel, String mode, Integer seats) {
         if (!Seat.HUMAN.equals(opponent) && !Seat.AI.equals(opponent)) {
             throw new RoomException("bad_message", "opponent must be \"human\" or \"ai\".");
         }
@@ -130,14 +137,24 @@ public final class RoomRegistry {
         } catch (IllegalArgumentException e) {
             throw new RoomException("bad_message", e.getMessage());
         }
-        String aiProfile = AiLevels.profileOf(aiLevel);
-        Deck aiDeck = null;
-        if (Seat.AI.equals(opponent)) {
-            aiDeck = loadAiDeck(aiDeckText, type);
+        int seatCount = seats == null ? 2 : seats;
+        if (seatCount < 2 || seatCount > Room.MAX_SEATS) {
+            throw new RoomException("bad_seats", "A room has 2 to " + Room.MAX_SEATS + " seats.");
         }
-        Room room = newRoom(opponent, type);
-        if (aiDeck != null) {
-            room.seatAi(aiDeck, AiNames.forDeck(aiDeck, random), aiProfile);
+        if (seatCount > 2 && !GameModes.allowsMultiplayer(type)) {
+            throw new RoomException(
+                    "bad_seats", "Only Commander, Brawl and Oathbreaker rooms can have more than two seats.");
+        }
+        String aiProfile = AiLevels.profileOf(aiLevel);
+        List<Deck> aiDecks = new ArrayList<>();
+        if (Seat.AI.equals(opponent)) {
+            for (int i = 1; i < seatCount; i++) {
+                aiDecks.add(loadAiDeck(i == 1 ? aiDeckText : null, type));
+            }
+        }
+        Room room = newRoom(opponent, seatCount, aiProfile, type);
+        for (int i = 0; i < aiDecks.size(); i++) {
+            room.seatAi(i + 1, aiDecks.get(i), AiNames.forDeck(aiDecks.get(i), random));
         }
         return takeSeat(room, playerName);
     }
@@ -151,7 +168,7 @@ public final class RoomRegistry {
         if (puzzle == null) {
             throw new RoomException("bad_puzzle", "Forge has no puzzle " + puzzleId + ".");
         }
-        Room room = newRoom(Seat.AI, GameType.Constructed);
+        Room room = newRoom(Seat.AI, 2, AiLevels.FORGE_DEFAULT, GameType.Constructed);
         room.configurePuzzle(puzzle);
         room.seatAi(new Deck(), "Puzzle (AI)", AiLevels.FORGE_DEFAULT);
         Membership m = takeSeat(room, playerName);
@@ -159,11 +176,35 @@ public final class RoomRegistry {
         return m;
     }
 
-    private synchronized Room newRoom(String opponent, GameType mode) {
+    /**
+     * The host fills the room's free seats with Forge's AI (phase 050), each with Forge's choice of deck for the room's
+     * mode. The decks are built outside the room's lock (Forge may take a moment); starts the game if all are ready.
+     */
+    void fillWithAi(Room room, Seat host) {
+        if (host.index != 0) {
+            throw new RoomException("not_host", "Only the player who created the room can fill seats with the AI.");
+        }
+        int free = room.freeSeats();
+        if (free == 0) {
+            throw new RoomException("no_free_seat", "Every seat is taken.");
+        }
+        List<Deck> decks = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < free; i++) {
+            Deck deck = loadAiDeck(null, room.mode());
+            decks.add(deck);
+            names.add(AiNames.forDeck(deck, random));
+        }
+        if (room.fillWithAi(host, decks, names)) {
+            room.startGameInBackground();
+        }
+    }
+
+    private synchronized Room newRoom(String opponent, int seatCount, String aiProfile, GameType mode) {
         if (rooms.size() >= settings.maxRooms()) {
             throw new RoomException("too_many_rooms", "The gateway has no room left. Try again later.");
         }
-        Room room = new Room(freeCode(), opponent, mode, settings, timers, images);
+        Room room = new Room(freeCode(), opponent, seatCount, aiProfile, mode, settings, timers, images);
         rooms.put(room.code, room);
         return room;
     }
@@ -195,7 +236,7 @@ public final class RoomRegistry {
         if (a == null) {
             throw new RoomException("not_connected", "The player is not connected.");
         }
-        Room room = newRoom(b == null ? Seat.AI : Seat.HUMAN, GameType.Constructed);
+        Room room = newRoom(b == null ? Seat.AI : Seat.HUMAN, 2, AiLevels.FORGE_DEFAULT, GameType.Constructed);
         // Phase 012: Forge changes the Deck object when someone sideboards, so every match gets copies and
         // starts with the decks as built ("new Deck(other)" copies all sections).
         room.configureMatch(type, bestOf, listener);

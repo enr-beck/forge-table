@@ -165,6 +165,7 @@ describe("App", () => {
       aiDeck: null,
       aiLevel: "normal",
       mode: "constructed",
+      seats: null,
     });
     expect(screen.getByText("Partie wird gestartet …")).toBeDefined();
 

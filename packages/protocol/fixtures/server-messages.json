@@ -42,7 +42,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [],
@@ -72,7 +73,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": true
+              "emblem": true,
+              "otherFace": null
             }
           ],
           "manaPool": {
@@ -92,7 +94,12 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "counters": {
+            "Energy": 3,
+            "Experience": 1
+          },
+          "out": false
         },
         {
           "id": 2,
@@ -125,7 +132,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [
@@ -163,7 +171,49 @@
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
               ],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
+            },
+            {
+              "id": 204,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Ulvenwald Behemoth",
+              "manaCost": null,
+              "typeLine": "Creature - Werewolf",
+              "text": "Trample, haste",
+              "power": 8,
+              "toughness": 8,
+              "loyalty": null,
+              "setCode": "M10",
+              "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": false,
+              "otherFace": {
+                "name": "Ulvenwald Captive",
+                "manaCost": "{1}{G}",
+                "typeLine": "Creature - Werewolf Horror",
+                "text": "Defender",
+                "power": 1,
+                "toughness": 2,
+                "loyalty": null,
+                "imageKey": "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
+                "keywords": [
+                  {
+                    "title": "Defender",
+                    "reminder": "This creature can't attack."
+                  }
+                ]
+              }
             }
           ],
           "graveyard": [],
@@ -185,7 +235,9 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "counters": {},
+          "out": false
         }
       ],
       "stack": [
@@ -238,7 +290,10 @@
         ]
       },
       "autoYields": [],
-      "gameOver": false
+      "gameOver": false,
+      "dayTime": "night",
+      "stormCount": 2,
+      "extraTurn": false
     }
   },
   {
@@ -276,7 +331,8 @@
       "attachedToId": null,
       "counters": {},
       "keywords": [],
-      "emblem": false
+      "emblem": false,
+      "otherFace": null
     }
   },
   {
@@ -435,7 +491,8 @@
         "attachedToId": null,
         "counters": {},
         "keywords": [],
-        "emblem": false
+        "emblem": false,
+        "otherFace": null
       },
       {
         "id": 131,
@@ -460,7 +517,8 @@
         "attachedToId": null,
         "counters": {},
         "keywords": [],
-        "emblem": false
+        "emblem": false,
+        "otherFace": null
       }
     ],
     "dropTargets": []
@@ -504,7 +562,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [],
@@ -534,7 +593,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": true
+              "emblem": true,
+              "otherFace": null
             }
           ],
           "manaPool": {
@@ -554,7 +614,12 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "counters": {
+            "Energy": 3,
+            "Experience": 1
+          },
+          "out": false
         },
         {
           "id": 2,
@@ -587,7 +652,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [
@@ -625,7 +691,49 @@
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
               ],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
+            },
+            {
+              "id": 204,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Ulvenwald Behemoth",
+              "manaCost": null,
+              "typeLine": "Creature - Werewolf",
+              "text": "Trample, haste",
+              "power": 8,
+              "toughness": 8,
+              "loyalty": null,
+              "setCode": "M10",
+              "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": false,
+              "otherFace": {
+                "name": "Ulvenwald Captive",
+                "manaCost": "{1}{G}",
+                "typeLine": "Creature - Werewolf Horror",
+                "text": "Defender",
+                "power": 1,
+                "toughness": 2,
+                "loyalty": null,
+                "imageKey": "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
+                "keywords": [
+                  {
+                    "title": "Defender",
+                    "reminder": "This creature can't attack."
+                  }
+                ]
+              }
             }
           ],
           "graveyard": [],
@@ -647,13 +755,18 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "counters": {},
+          "out": false
         }
       ],
       "stack": [],
       "combat": null,
       "autoYields": [],
-      "gameOver": false
+      "gameOver": false,
+      "dayTime": "night",
+      "stormCount": 2,
+      "extraTurn": false
     }
   },
   {
@@ -695,7 +808,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [],
@@ -725,7 +839,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": true
+              "emblem": true,
+              "otherFace": null
             }
           ],
           "manaPool": {
@@ -745,7 +860,12 @@
               "ownerId": 2,
               "damage": 4
             }
-          ]
+          ],
+          "counters": {
+            "Energy": 3,
+            "Experience": 1
+          },
+          "out": false
         },
         {
           "id": 2,
@@ -778,7 +898,8 @@
               "attachedToId": null,
               "counters": {},
               "keywords": [],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
             }
           ],
           "battlefield": [
@@ -816,7 +937,49 @@
                   "reminder": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}."
                 }
               ],
-              "emblem": false
+              "emblem": false,
+              "otherFace": null
+            },
+            {
+              "id": 204,
+              "hidden": false,
+              "zone": "battlefield",
+              "ownerId": 2,
+              "controllerId": 2,
+              "name": "Ulvenwald Behemoth",
+              "manaCost": null,
+              "typeLine": "Creature - Werewolf",
+              "text": "Trample, haste",
+              "power": 8,
+              "toughness": 8,
+              "loyalty": null,
+              "setCode": "M10",
+              "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+              "tapped": false,
+              "faceDown": false,
+              "sick": false,
+              "token": false,
+              "damage": 0,
+              "attachedToId": null,
+              "counters": {},
+              "keywords": [],
+              "emblem": false,
+              "otherFace": {
+                "name": "Ulvenwald Captive",
+                "manaCost": "{1}{G}",
+                "typeLine": "Creature - Werewolf Horror",
+                "text": "Defender",
+                "power": 1,
+                "toughness": 2,
+                "loyalty": null,
+                "imageKey": "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
+                "keywords": [
+                  {
+                    "title": "Defender",
+                    "reminder": "This creature can't attack."
+                  }
+                ]
+              }
             }
           ],
           "graveyard": [],
@@ -838,7 +1001,9 @@
               "casts": 1
             }
           ],
-          "commanderDamage": []
+          "commanderDamage": [],
+          "counters": {},
+          "out": false
         }
       ],
       "stack": [
@@ -859,7 +1024,10 @@
           "text": "At the beginning of your upkeep, scry 1."
         }
       ],
-      "gameOver": false
+      "gameOver": false,
+      "dayTime": "night",
+      "stormCount": 2,
+      "extraTurn": false
     }
   },
   {
@@ -945,7 +1113,8 @@
           "attachedToId": null,
           "counters": {},
           "keywords": [],
-          "emblem": false
+          "emblem": false,
+          "otherFace": null
         }
       ]
     }
@@ -1055,7 +1224,8 @@
           "attachedToId": null,
           "counters": {},
           "keywords": [],
-          "emblem": false
+          "emblem": false,
+          "otherFace": null
         },
         {
           "id": 131,
@@ -1080,7 +1250,8 @@
           "attachedToId": null,
           "counters": {},
           "keywords": [],
-          "emblem": false
+          "emblem": false,
+          "otherFace": null
         }
       ],
       "toTop": true,

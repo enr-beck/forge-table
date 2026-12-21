@@ -160,7 +160,7 @@ public final class Session {
             send(new ServerMessage.Pong());
         } else if (message instanceof ClientMessage.CreateRoom m) {
             requireNoSeat();
-            enter(registry.create(m.playerName(), m.opponent(), m.aiDeck(), m.aiLevel(), m.mode()));
+            enter(registry.create(m.playerName(), m.opponent(), m.aiDeck(), m.aiLevel(), m.mode(), m.seats()));
         } else if (message instanceof ClientMessage.StartPuzzle m) {
             requireNoSeat();
             RoomRegistry.Membership puzzle = registry.startPuzzle(m.playerName(), m.puzzleId());
@@ -170,6 +170,8 @@ public final class Session {
             }
         } else if (message instanceof ClientMessage.GetPuzzles) {
             send(new ServerMessage.Puzzles(Puzzles.list()));
+        } else if (message instanceof ClientMessage.FillWithAi) {
+            registry.fillWithAi(requireRoom(), requireSeat());
         } else if (message instanceof ClientMessage.JoinRoom m) {
             requireNoSeat();
             try {

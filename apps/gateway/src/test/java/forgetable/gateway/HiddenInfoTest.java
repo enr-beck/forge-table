@@ -29,7 +29,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class HiddenInfoTest {
 
     private static final String[] DETAIL_FIELDS = {
-        "name", "manaCost", "typeLine", "text", "power", "toughness", "loyalty", "setCode", "imageKey", "attachedToId"
+        "name",
+        "manaCost",
+        "typeLine",
+        "text",
+        "power",
+        "toughness",
+        "loyalty",
+        "setCode",
+        "imageKey",
+        "attachedToId",
+        "otherFace"
     };
 
     @Test
@@ -144,7 +154,9 @@ class HiddenInfoTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
             sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
             sam.await("joined", m -> true, wait);
@@ -216,7 +228,9 @@ class HiddenInfoTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
             sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
             sam.await("joined", m -> true, wait);
@@ -289,7 +303,9 @@ class HiddenInfoTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             JsonNode joined = alex.await("joined", m -> true, wait);
             sam.msg("type", "joinRoom", "code", joined.path("roomCode").asText(), "playerName", "Sam");
             sam.await("joined", m -> true, wait);
@@ -338,6 +354,107 @@ class HiddenInfoTest {
                     assertFilteredFor(m.path("state"));
                 }
             }
+        } finally {
+            alex.close();
+            sam.close();
+            server.stop();
+        }
+    }
+
+    /**
+     * Phase 050: four players, two bots and two AI (scenario hidden-info-four). Each bot sees for each of the other
+     * three only the hand size, the library size and that a face-down card is there; no card name of another player's
+     * hand, library or face-down card reaches it in any message, over several turns of every player.
+     */
+    @Test
+    void withFourPlayersNoBotSeesAHiddenCardOfTheOtherThree() throws Exception {
+        List<List<String>> secrets = List.of(
+                List.of("Lightning Bolt", "Colossal Dreadmaw", "Grizzly Bears"),
+                List.of("Giant Growth", "Craw Wurm", "Hill Giant"),
+                List.of("Doom Blade", "Serra Angel", "Gray Ogre"),
+                List.of("Counterspell", "Shivan Dragon", "Ornithopter"));
+        Duration wait = Duration.ofSeconds(60);
+        GatewayServer server =
+                GameHarness.startServer(GameHarness.settings(120).withStartState(Scenario.file("hidden-info-four")));
+        int port = server.start("127.0.0.1", 0);
+        TestClient alex = TestClient.connect(port);
+        TestClient sam = TestClient.connect(port);
+        try {
+            alex.msg(
+                    "type",
+                    "createRoom",
+                    "playerName",
+                    "Alex",
+                    "opponent",
+                    "human",
+                    "aiDeck",
+                    null,
+                    "aiLevel",
+                    null,
+                    "mode",
+                    "commander",
+                    "seats",
+                    4);
+            String code = alex.await("joined", m -> true, wait).path("roomCode").asText();
+            sam.msg("type", "joinRoom", "code", code, "playerName", "Sam");
+            sam.await("joined", m -> true, wait);
+            alex.msg("type", "fillWithAi");
+            // Any legal deck: the state file replaces every zone.
+            String deck = "99 Mountain\nCommander\n1 Krenko, Mob Boss";
+            for (TestClient bot : List.of(alex, sam)) {
+                bot.msg("type", "setDeck", "deck", deck);
+                bot.await("deckResult", m -> m.path("ok").asBoolean(), wait);
+                bot.autoPlay = true;
+            }
+            alex.msg("type", "setReady", "ready", true);
+            sam.msg("type", "setReady", "ready", true);
+
+            // Turn 3 is p2's; by turn 7 every player has had a turn and drawn from the library.
+            sam.await("state", m -> m.path("state").path("turn").asInt() >= 7, GameHarness.timeout());
+            alex.await("state", m -> m.path("state").path("turn").asInt() >= 7, wait);
+
+            List<TestClient> bots = List.of(alex, sam);
+            for (int seat = 0; seat < 2; seat++) {
+                TestClient bot = bots.get(seat);
+                List<JsonNode> states = bot.ofType("state");
+                JsonNode last = states.get(states.size() - 1).path("state");
+                assertEquals(4, last.path("players").size(), last.toString());
+                for (JsonNode message : states) {
+                    assertFilteredFor(message.path("state"));
+                }
+                for (JsonNode p : last.path("players")) {
+                    int id = p.path("id").asInt();
+                    if (id == last.path("youId").asInt()) {
+                        continue;
+                    }
+                    assertTrue(p.path("handSize").asInt() >= 1, p.toString());
+                    assertTrue(p.path("librarySize").asInt() >= 1, p.toString());
+                    // The bots' face-down creatures show as nameless 2/2s, the AI's exiled ones as hidden cards.
+                    JsonNode faceDown = p.path(id < 2 ? "battlefield" : "exile").path(0);
+                    assertTrue(faceDown.path("faceDown").asBoolean(), "another player's face-down card: " + p);
+                    assertTrue(
+                            faceDown.path("hidden").asBoolean()
+                                    || faceDown.path("name").asText().isEmpty(),
+                            "another player's face-down card: " + p);
+                }
+                synchronized (bot.received) {
+                    for (JsonNode message : bot.received) {
+                        String text = message.toString();
+                        for (int other = 0; other < 4; other++) {
+                            if (other == seat) {
+                                continue;
+                            }
+                            for (String name : secrets.get(other)) {
+                                assertFalse(
+                                        text.contains(name),
+                                        "seat " + seat + " learned " + name + " of seat " + other + ": " + text);
+                            }
+                        }
+                    }
+                }
+            }
+            alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
+            sam.send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
         } finally {
             alex.close();
             sam.close();
@@ -458,6 +575,33 @@ class HiddenInfoTest {
     }
 
     /** No card with one of these ids, no reference to one and no shown cards at all in what the client received. */
+    /**
+     * Phase 054: a face-down card shows its real face (otherFace) only to its controller; the opponent's face-down
+     * card comes with no trace of it, also not by name anywhere in the state.
+     */
+    @Test
+    void aFaceDownCardShowsItsFaceOnlyToItsController() throws Exception {
+        try (Scenario s = Scenario.start("game-state")) {
+            JsonNode own = firstFaceDown(s.me());
+            assertEquals("Grizzly Bears", own.path("otherFace").path("name").asText(), own.toString());
+            JsonNode theirs = firstFaceDown(s.opponent());
+            assertTrue(theirs.path("otherFace").isNull(), theirs.toString());
+            assertTrue(theirs.path("imageKey").isNull(), theirs.toString());
+            assertFalse(
+                    s.state().toString().contains("Llanowar Elves"), s.state().toString());
+            assertFilteredFor(s.state());
+        }
+    }
+
+    private static JsonNode firstFaceDown(JsonNode player) {
+        for (JsonNode c : player.path("battlefield")) {
+            if (c.path("faceDown").asBoolean()) {
+                return c;
+            }
+        }
+        throw new AssertionError("no face-down card: " + player.path("battlefield"));
+    }
+
     private static void assertNothingAbout(List<Integer> cardIds, TestClient client) {
         synchronized (client.received) {
             for (JsonNode m : client.received) {
@@ -553,6 +697,7 @@ class HiddenInfoTest {
         if (node.isObject()) {
             if (node.path("faceDown").asBoolean(false)) {
                 assertTrue(node.path("imageKey").isNull(), "face-down card exposes its image: " + node);
+                assertTrue(node.path("setCode").isNull(), "face-down card exposes its set: " + node);
             }
             if (node.path("hidden").asBoolean(false)) {
                 for (String field : DETAIL_FIELDS) {
