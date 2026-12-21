@@ -62,8 +62,11 @@ import {
 } from "./game/backgrounds.ts";
 import {
   loadCardImagesSetting,
+  loadCardImageStyle,
   loadStandardArtSetting,
   saveCardImagesSetting,
+  saveCardImageStyle,
+  type CardImageStyle,
   saveStandardArtSetting,
 } from "./game/cardImages.ts";
 
@@ -105,6 +108,11 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
     saveStandardArtSetting(on);
     setStandardArt(on);
   };
+  const [imageStyle, setImageStyle] = useState(loadCardImageStyle);
+  const changeImageStyle = (style: CardImageStyle) => {
+    saveCardImageStyle(style);
+    setImageStyle(style);
+  };
   const [keywordIcons, setKeywordIcons] = useState(loadKeywordIcons);
   const changeKeywordIcons = (style: KeywordIconStyle) => {
     saveKeywordIcons(style);
@@ -117,7 +125,7 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
   };
   return (
     <LocaleProvider value={locale}>
-      <CardImagesProvider enabled={cardImages} standardArt={standardArt}>
+      <CardImagesProvider enabled={cardImages} standardArt={standardArt} style={imageStyle}>
         <KeywordIconsSetting.Provider value={keywordIcons}>
           <KeywordIconLayoutsSetting.Provider value={keywordIconLayouts}>
             <Shell
@@ -127,6 +135,8 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
               onCardImages={changeCardImages}
               standardArt={standardArt}
               onStandardArt={changeStandardArt}
+              imageStyle={imageStyle}
+              onImageStyle={changeImageStyle}
               keywordIcons={keywordIcons}
               onKeywordIcons={changeKeywordIcons}
               keywordIconLayouts={keywordIconLayouts}
@@ -147,6 +157,8 @@ function Shell({
   onCardImages,
   standardArt,
   onStandardArt,
+  imageStyle,
+  onImageStyle,
   keywordIcons,
   onKeywordIcons,
   keywordIconLayouts,
@@ -159,6 +171,8 @@ function Shell({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
+  imageStyle: CardImageStyle;
+  onImageStyle: (style: CardImageStyle) => void;
   keywordIcons: KeywordIconStyle;
   onKeywordIcons: (style: KeywordIconStyle) => void;
   keywordIconLayouts: KeywordIconLayouts;
@@ -712,6 +726,8 @@ function Shell({
           onCardImages={onCardImages}
           standardArt={standardArt}
           onStandardArt={onStandardArt}
+          imageStyle={imageStyle}
+          onImageStyle={onImageStyle}
           keywordIcons={keywordIcons}
           onKeywordIcons={onKeywordIcons}
           keywordIconLayouts={keywordIconLayouts}

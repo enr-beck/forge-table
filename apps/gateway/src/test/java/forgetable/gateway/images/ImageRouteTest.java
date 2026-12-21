@@ -22,8 +22,8 @@ class ImageRouteTest {
 
     private static final String KEY = "c:Grizzly Bears|M10|1";
     private static final String PROMO = "c:Grizzly Bears|PRM|1";
-    private static final String KEY_URL = "https://api.scryfall.com/cards/m10/189/en";
-    private static final String PROMO_URL = "https://api.scryfall.com/cards/prm/1/en";
+    private static final String KEY_URL = "https://api.scryfall.com/cards/m10/189/en?format=image&version=normal";
+    private static final String PROMO_URL = "https://api.scryfall.com/cards/prm/1/en?format=image&version=normal";
 
     @TempDir
     Path dir;
@@ -95,11 +95,31 @@ class ImageRouteTest {
     }
 
     @Test
+    void cropArtServesOnlyTheArtwork() throws Exception {
+        String bears = registry.idFor(KEY);
+        String artUrl = "https://api.scryfall.com/cards/m10/189/en?format=image&version=art_crop";
+        HttpResponse<byte[]> res = get("/img/" + bears + "?crop=art");
+        assertEquals(200, res.statusCode());
+        assertTrue(res.headers().firstValue("Cache-Control").orElse("").contains("immutable"));
+        assertEquals(List.of(artUrl), fake.urls);
+
+        assertEquals(200, get("/img/" + bears).statusCode());
+        assertEquals(List.of(artUrl, KEY_URL), fake.urls, "the whole card is a file of its own");
+
+        // Together with ?art=standard: the artwork of the regular printing, here cached already.
+        String promo = registry.idFor(PROMO);
+        assertEquals(200, get("/img/" + promo + "?art=standard&crop=art").statusCode());
+        assertEquals(2, fake.urls.size());
+    }
+
+    @Test
     void unknownOrMaliciousIdsAreRefused() throws Exception {
         for (String path : new String[] {
             "/img/" + ImageRegistry.idOf("c:Other|M10|1"),
             "/img/" + ImageRegistry.idOf("c:Other|M10|1") + "?art=standard",
+            "/img/" + ImageRegistry.idOf("c:Other|M10|1") + "?crop=art",
             "/img/nothex",
+            "/img/nothex?crop=art",
             "/img/nothex?art=standard",
             "/img/https:%2F%2Fexample.org%2Fx.jpg"
         }) {

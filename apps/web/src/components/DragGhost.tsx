@@ -25,6 +25,8 @@ export function DragGhost({ card, grab }: { card: CardState; grab: Grab }) {
 
   const showBack = card.hidden || (images.enabled && card.faceDown);
   const url = images.enabled && !showBack ? cardImageUrl(card, images.standardArt) : null;
+  const artUrl =
+    images.enabled && images.style === "art" && !showBack ? cardImageUrl(card, images.standardArt, "art") : null;
   return (
     <div
       className="drag-ghost"
@@ -36,8 +38,8 @@ export function DragGhost({ card, grab }: { card: CardState; grab: Grab }) {
       }}
     >
       <div className={`card ${showBack ? "card--back" : ""} ${loaded ? "card--image" : ""}`}>
-        {showBack ? <CardBack ownerId={card.ownerId} /> : !loaded && <TextCardFace card={card} />}
-        {url !== null && (
+        {showBack ? <CardBack ownerId={card.ownerId} /> : !loaded && <TextCardFace card={card} artUrl={artUrl} />}
+        {url !== null && artUrl === null && (
           <img
             className={`card__image ${loaded ? "card__image--ready" : ""}`}
             src={url}
