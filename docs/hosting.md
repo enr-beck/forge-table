@@ -69,6 +69,7 @@ For tests and visual checks only:
 | Setting | Default | Meaning |
 |---|---|---|
 | `FT_START_STATE` | empty | Path to a Forge game-state file (the format of Forge's puzzles, e.g. `src/test/resources/scenarios/modal-spell.txt`). Every game then starts from that board instead of shuffled decks. Leave it empty when you host for friends. |
+| `FT_SCENARIO_GUIDE` | `false` | With `FT_START_STATE`: the web client starts that board against the AI as soon as it connects and shows the guide from the file's comment lines at the table (`scripts/dev.sh --scenario` sets it). Leave it off when you host for friends. |
 
 Each image is downloaded once and then served from the cache to every player. The gateway only fetches images of cards it has itself sent in a game state (no open proxy).
 

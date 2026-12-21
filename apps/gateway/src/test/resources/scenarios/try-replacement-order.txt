@@ -1,0 +1,14 @@
+# Goal: Two replacement effects at once: Forge asks which one applies first.
+# Try: 1. Cast Walking Ballista with X = 1 (two Forests).
+#      2. Hardened Scales and Doubling Season both change the counters it enters with: choose the order.
+#      3. Start the scenario again and choose the other order.
+# Expect: The question names both effects; Scales first gives 4 counters ((1+1)x2), Season first gives 3 (1x2+1).
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Walking Ballista
+humanbattlefield=Forest;Forest;Forest;Forest;Hardened Scales;Doubling Season
+humanlibrary=Forest;Forest;Forest;Forest;Forest
+ailibrary=Island;Island;Island;Island;Island

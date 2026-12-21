@@ -1,0 +1,17 @@
+# Goal: A combat trick after blocks, and that the stops let you act there.
+# Try: 1. End your turn. In the AI's turn its Hill Giant (3/3) attacks.
+#      2. Block with Grizzly Bears (2/2).
+#      3. After blockers are declared, cast Giant Growth on the Bears.
+#      4. Optional: switch auto-pass on and see whether you are still asked during the AI's combat.
+# Expect: You get priority after the blocks; Giant Growth resolves before damage: the Hill Giant dies, the Bears
+#         live as 5/5 until end of turn.
+activeplayer=human
+activephase=MAIN2
+turn=3
+humanlife=20
+ailife=20
+humanhand=Giant Growth
+humanbattlefield=Forest;Forest;Grizzly Bears
+aibattlefield=Mountain;Mountain;Mountain;Hill Giant
+humanlibrary=Forest;Forest;Forest;Forest;Forest
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain

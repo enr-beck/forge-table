@@ -15,8 +15,9 @@ import { useT } from "../i18n/I18nContext.tsx";
 import { TextCardFace } from "./Card.tsx";
 import { ManaCost, ManaText } from "./ManaCost.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
-import { cardImageUrl } from "../game/cardImages.ts";
+import { cardImageUrl, type CardImageStyle } from "../game/cardImages.ts";
 import { keywordsOfFaces, otherFaceCard } from "../game/cardFaces.ts";
+import { KeywordListIcon } from "./KeywordIcons.tsx";
 import { textChanged } from "../game/cardText.ts";
 
 /**
@@ -27,6 +28,8 @@ interface CardImagesValue {
   readonly enabled: boolean;
   /** The "Standard card art" setting: ask the gateway for regular printings (see cardImageUrl). */
   readonly standardArt: boolean;
+  /** The "Cards show" setting: the whole card as a picture, or only the artwork. Not for the large preview. */
+  readonly style: CardImageStyle;
   /** Show the large preview for this card (null hides it). x = pointer position, to pick the free side. */
   readonly preview: (target: PreviewTarget | null, x?: number) => void;
   /**
@@ -57,6 +60,7 @@ export interface PreviewTarget {
 const CardImagesContext = createContext<CardImagesValue>({
   enabled: true,
   standardArt: false,
+  style: "full",
   preview: () => {},
   hover: () => true,
   closeOnClick: () => {},
@@ -75,10 +79,12 @@ export const PREVIEW_MOVE_PX = 4;
 export function CardImagesProvider({
   enabled,
   standardArt = false,
+  style = "full",
   children,
 }: {
   enabled: boolean;
   standardArt?: boolean;
+  style?: CardImageStyle;
   children: ReactNode;
 }) {
   const [shown, setShown] = useState<{ target: PreviewTarget; side: "left" | "right" } | null>(null);
@@ -129,8 +135,8 @@ export function CardImagesProvider({
     [],
   );
   const value = useMemo(
-    () => ({ enabled, standardArt, preview, hover, closeOnClick, inspect }),
-    [enabled, standardArt, preview, hover, closeOnClick, inspect],
+    () => ({ enabled, standardArt, style, preview, hover, closeOnClick, inspect }),
+    [enabled, standardArt, style, preview, hover, closeOnClick, inspect],
   );
   return (
     <CardImagesContext.Provider value={value}>
@@ -271,6 +277,7 @@ function KeywordEntries({ keywords, words }: { keywords: readonly KeywordState[]
       {keywords.map((k) => (
         <div key={k.title + "|" + k.reminder} className="card-preview-keywords__entry">
           <dt className="card-preview-keywords__title">
+            <KeywordListIcon title={k.title} />
             <ManaText text={k.title} />
           </dt>
           {k.reminder !== "" && (

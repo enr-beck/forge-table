@@ -11,6 +11,7 @@ import { useCardBackOf } from "./CardBacks.tsx";
 import type { CardBackDesign } from "../game/cardBacks.ts";
 import { grabPoint, type Grab } from "../game/dragPlay.ts";
 import { hasFlipSymbol } from "../game/cardFaces.ts";
+import { KeywordIcons } from "./KeywordIcons.tsx";
 
 /** A transparent pixel instead of the browser's drag image. Created early: it must be loaded when a drag starts. */
 const NO_DRAG_IMAGE = new Image();
@@ -41,7 +42,7 @@ interface CardProps {
 
 /**
  * One card: frame, tapped rotation, overlays and click handling. The face is the card image from the gateway
- * (phase 009) or, as fallback, the text face: images switched off, no image known, still loading or failed.
+ * (phase 009), our own face with only the artwork as an image (setting "Cards show"), or, as fallback, the text face: images switched off, no image known, still loading or failed.
  * Hidden cards – and face-down cards while images are on – show our own card back.
  * Hovering (or focusing) a card opens the large preview; a click on a card that has no action opens it too.
  */
@@ -65,7 +66,9 @@ export function Card({
   // Remember which URL loaded or failed, so a card that changes face (transform) starts over.
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const tryImage = url !== null && failedUrl !== url;
+  // "Cards show: only the artwork": our own face with the artwork in it, instead of the image of the whole card.
+  const artUrl = images.enabled && images.style === "art" ? cardImageUrl(card, images.standardArt, "art") : null;
+  const tryImage = url !== null && artUrl === null && failedUrl !== url;
   const imageReady = tryImage && loadedUrl === url;
   const showBack = card.hidden || (images.enabled && card.faceDown);
   const classes = [
@@ -97,7 +100,7 @@ export function Card({
   const loyalty = statBadges ? loyaltyText(card.loyalty) : null;
 
   // Large preview: on hover/focus, and on click for cards without an action of their own.
-  const previewTarget = card.hidden ? null : { url: tryImage ? url : null, card };
+  const previewTarget = card.hidden ? null : { url: tryImage || artUrl !== null ? url : null, card };
   // A card that moved under the resting pointer after a click waits for the mouse to move.
   const waitsForMove = useRef(false);
   const preview = {
@@ -129,7 +132,7 @@ export function Card({
         <CardBack ownerId={card.ownerId} />
       ) : (
         <>
-          {!imageReady && <TextCardFace card={card} />}
+          {!imageReady && <TextCardFace card={card} artUrl={artUrl} />}
           {tryImage && (
             <img
               className={`card__image ${imageReady ? "card__image--ready" : ""}`}
@@ -143,6 +146,7 @@ export function Card({
           )}
         </>
       )}
+      {!showBack && !printed && <KeywordIcons keywords={card.keywords} />}
       {hasFlipSymbol(card) && (
         <span className="card__flip" title={t("card.otherFace")} aria-label={t("card.otherFace")} role="img">
           <FlipIcon />
@@ -259,17 +263,66 @@ function FlipIcon() {
   );
 }
 
-export function TextCardFace({ card }: { card: CardState }) {
+const RARITY_NAMES: Readonly<Record<string, Parameters<ReturnType<typeof useT>>[0]>> = {
+  L: "card.rarity.L",
+  C: "card.rarity.C",
+  U: "card.rarity.U",
+  R: "card.rarity.R",
+  M: "card.rarity.M",
+  S: "card.rarity.S",
+  T: "card.rarity.T",
+};
+
+/** Forge's rarity letters that get a colour of their own; L (basic land), T (token) and ? stay neutral. */
+const RARITY_COLOURS = new Set(["C", "U", "R", "M", "S"]);
+
+/**
+ * Set code where a printed card has its set symbol (phase 060): a small label in the colour of the printing's
+ * rarity, as Forge reports it. On narrow cards only a dot in that colour.
+ */
+function SetMark({ setCode, rarity }: { setCode: string | null; rarity: string | null }) {
   const t = useT();
+  if (!setCode) return null;
+  const coloured = rarity !== null && RARITY_COLOURS.has(rarity);
+  const rarityKey = RARITY_NAMES[rarity ?? ""];
+  const rarityName = rarityKey ? t(rarityKey) : null;
+  const title = rarityName ? `${setCode} · ${rarityName}` : setCode;
+  return (
+    <span className={`set-mark ${coloured ? `set-mark--${rarity}` : ""}`} title={title} aria-label={title}>
+      <span className="set-mark__code">{setCode}</span>
+    </span>
+  );
+}
+
+/** The card's data from Forge as text; with artUrl the artwork between name and type, left out if it fails to load. */
+export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?: string | null }) {
+  const t = useT();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showArt = artUrl !== null && failedUrl !== artUrl;
   const pt = powerToughness(card);
   const loyalty = loyaltyText(card.loyalty);
   return (
-    <div className="card__face">
+    <div className={`card__face ${showArt ? "card__face--art" : ""}`}>
       <div className="card__title">
         <span className="card__name">{card.name}</span>
         {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
       </div>
-      {card.typeLine && <div className="card__type">{card.typeLine}</div>}
+      {showArt && (
+        <img
+          className="card__art"
+          src={artUrl}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          onError={() => setFailedUrl(artUrl)}
+        />
+      )}
+      {(card.typeLine || card.setCode) && (
+        <div className="card__type">
+          <span className="card__type-line">{card.typeLine}</span>
+          <SetMark setCode={card.setCode} rarity={card.rarity} />
+        </div>
+      )}
       {card.text && <div className="card__text">{card.text}</div>}
       <div className="card__footer">
         {card.token && <span className="card__token">{t("card.token")}</span>}

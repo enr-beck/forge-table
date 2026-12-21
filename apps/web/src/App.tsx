@@ -13,8 +13,9 @@ import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.t
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, WATCH_KEY, writeStored } from "./net/storage.ts";
 import type { Locale } from "./i18n/index.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
-import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
+import { StartScreen, storedDeck, storedPlayerName, type StartRequest } from "./components/StartScreen.tsx";
 import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
+import { ScenarioGuide } from "./components/ScenarioGuide.tsx";
 import { markSolved } from "./puzzles/puzzles.ts";
 import { WatchingRoom } from "./components/WatchingRoom.tsx";
 import { Lobby } from "./components/Lobby.tsx";
@@ -27,12 +28,22 @@ import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
 import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
+import { DraftRatingsProvider } from "./components/draft/DraftRatings.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
 import { loadGameLogOpen, saveGameLogOpen } from "./game/gameLog.ts";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadLiftPlayable, saveLiftPlayable } from "./game/liftPlayable.ts";
+import {
+  loadKeywordIconLayouts,
+  loadKeywordIcons,
+  saveKeywordIconLayouts,
+  saveKeywordIcons,
+  type KeywordIconLayouts,
+  type KeywordIconStyle,
+} from "./game/keywordIcons.ts";
+import { KeywordIconLayoutsSetting, KeywordIconsSetting } from "./components/KeywordIcons.tsx";
 import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
 import { loadTableOptions, saveTableOption, type TableOptions } from "./game/tableOptions.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
@@ -51,8 +62,11 @@ import {
 } from "./game/backgrounds.ts";
 import {
   loadCardImagesSetting,
+  loadCardImageStyle,
   loadStandardArtSetting,
   saveCardImagesSetting,
+  saveCardImageStyle,
+  type CardImageStyle,
   saveStandardArtSetting,
 } from "./game/cardImages.ts";
 
@@ -94,18 +108,43 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
     saveStandardArtSetting(on);
     setStandardArt(on);
   };
+  const [imageStyle, setImageStyle] = useState(loadCardImageStyle);
+  const changeImageStyle = (style: CardImageStyle) => {
+    saveCardImageStyle(style);
+    setImageStyle(style);
+  };
+  const [keywordIcons, setKeywordIcons] = useState(loadKeywordIcons);
+  const changeKeywordIcons = (style: KeywordIconStyle) => {
+    saveKeywordIcons(style);
+    setKeywordIcons(style);
+  };
+  const [keywordIconLayouts, setKeywordIconLayouts] = useState(loadKeywordIconLayouts);
+  const changeKeywordIconLayouts = (layouts: KeywordIconLayouts) => {
+    saveKeywordIconLayouts(layouts);
+    setKeywordIconLayouts(layouts);
+  };
   return (
     <LocaleProvider value={locale}>
-      <CardImagesProvider enabled={cardImages} standardArt={standardArt}>
-        <Shell
-          locale={locale}
-          onLocale={setLocale}
-          cardImages={cardImages}
-          onCardImages={changeCardImages}
-          standardArt={standardArt}
-          onStandardArt={changeStandardArt}
-          {...(createSocket ? { createSocket } : {})}
-        />
+      <CardImagesProvider enabled={cardImages} standardArt={standardArt} style={imageStyle}>
+        <KeywordIconsSetting.Provider value={keywordIcons}>
+          <KeywordIconLayoutsSetting.Provider value={keywordIconLayouts}>
+            <Shell
+              locale={locale}
+              onLocale={setLocale}
+              cardImages={cardImages}
+              onCardImages={changeCardImages}
+              standardArt={standardArt}
+              onStandardArt={changeStandardArt}
+              imageStyle={imageStyle}
+              onImageStyle={changeImageStyle}
+              keywordIcons={keywordIcons}
+              onKeywordIcons={changeKeywordIcons}
+              keywordIconLayouts={keywordIconLayouts}
+              onKeywordIconLayouts={changeKeywordIconLayouts}
+              {...(createSocket ? { createSocket } : {})}
+            />
+          </KeywordIconLayoutsSetting.Provider>
+        </KeywordIconsSetting.Provider>
       </CardImagesProvider>
     </LocaleProvider>
   );
@@ -118,6 +157,12 @@ function Shell({
   onCardImages,
   standardArt,
   onStandardArt,
+  imageStyle,
+  onImageStyle,
+  keywordIcons,
+  onKeywordIcons,
+  keywordIconLayouts,
+  onKeywordIconLayouts,
   createSocket,
 }: {
   locale: Locale;
@@ -126,6 +171,12 @@ function Shell({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
+  imageStyle: CardImageStyle;
+  onImageStyle: (style: CardImageStyle) => void;
+  keywordIcons: KeywordIconStyle;
+  onKeywordIcons: (style: KeywordIconStyle) => void;
+  keywordIconLayouts: KeywordIconLayouts;
+  onKeywordIconLayouts: (layouts: KeywordIconLayouts) => void;
   createSocket?: SocketFactory;
 }) {
   const t = useT();
@@ -195,8 +246,17 @@ function Shell({
     [auto, settingsOpen],
   );
   const [confirmConcede, setConfirmConcede] = useState(false);
+  // The guide of a test scenario (phase 059) is open at the start; the header button opens it again.
+  const [scenarioOpen, setScenarioOpen] = useState(true);
   // The start page's choice, kept until the seat is ours and the deck has been sent.
   const pending = useRef<StartRequest | null>(null);
+  // dev.sh --scenario (phase 059): the gateway names its test scenario in `welcome`, and the first one of this page
+  // starts it at once, unless a seat, draft or watched room is resumed. Later ones (reconnects) do not.
+  const scenarioOffered = useRef(false);
+  const defaultScenarioName = useRef("");
+  useEffect(() => {
+    defaultScenarioName.current = t("scenario.defaultName");
+  }, [t]);
   const [lobbyDeck, setLobbyDeck] = useState(() => storedDeck());
   // Decks saved in this browser (phase 016) and whether the deck list is open instead of the start page.
   const [decks, setDecks] = useState<readonly SavedDeck[]>(loadDecks);
@@ -219,6 +279,19 @@ function Shell({
       // A room that cannot be watched (any more): no new try after the next reconnect.
       if (message.type === "error" && WATCH_ERROR_CODES.has(message.code)) writeStored("session", WATCH_KEY, null);
       dispatch({ type: "server", message });
+      if (message.type === "welcome" && message.scenario && !scenarioOffered.current) {
+        scenarioOffered.current = true;
+        const resuming =
+          readStored("session", TOKEN_KEY) !== null ||
+          readStored("session", DRAFT_TOKEN_KEY) !== null ||
+          readWatched() !== null;
+        if (
+          !resuming &&
+          send({ type: "startScenario", playerName: storedPlayerName() ?? defaultScenarioName.current })
+        ) {
+          dispatch({ type: "entering" });
+        }
+      }
       if (message.type === "gameEvents")
         soundsForEvents(message.events, youIdRef.current).forEach((k) => player.play(k));
 
@@ -380,6 +453,13 @@ function Shell({
     youName,
   });
 
+  // Card ratings in draft and sealed (phase 058): both switches are table options.
+  const draftRatings = {
+    show: tableOptions.showRatings,
+    sortByRating: tableOptions.sortByRating,
+    onSortByRating: (on: boolean) => changeTableOption("sortByRating", on),
+  };
+
   let main;
   if (state.game) {
     main = (
@@ -413,6 +493,9 @@ function Shell({
           // Spectators (phase 051) only look: nothing they click goes to the gateway.
           onAction={state.watching ? ignoreAction : act}
         />
+        {state.room?.scenario && scenarioOpen && (
+          <ScenarioGuide scenario={state.room.scenario} onClose={() => setScenarioOpen(false)} />
+        )}
       </>
     );
   } else if (state.watching !== null) {
@@ -435,21 +518,25 @@ function Shell({
     main = <p className="muted">{t("table.waiting")}</p>;
   } else if (state.draft !== null) {
     main = (
-      <DraftScreen
-        draft={state.draft}
-        sets={state.draftSets}
-        deckResult={state.deckResult}
-        onSend={send}
-        onLeave={leaveDraft}
-      />
+      <DraftRatingsProvider value={draftRatings}>
+        <DraftScreen
+          draft={state.draft}
+          sets={state.draftSets}
+          deckResult={state.deckResult}
+          onSend={send}
+          onLeave={leaveDraft}
+        />
+      </DraftRatingsProvider>
     );
   } else if (state.replay !== null) {
     main = (
-      <ReplayScreen
-        log={state.replay.log}
-        replay={state.replay.replay}
-        onClose={() => dispatch({ type: "closeReplay" })}
-      />
+      <DraftRatingsProvider value={draftRatings}>
+        <ReplayScreen
+          log={state.replay.log}
+          replay={state.replay.replay}
+          onClose={() => dispatch({ type: "closeReplay" })}
+        />
+      </DraftRatingsProvider>
     );
   } else if (state.draftEntering) {
     main = <p className="muted">{t("draft.loading")}</p>;
@@ -481,6 +568,11 @@ function Shell({
           }}
           puzzles={state.puzzles}
           onPuzzle={enterPuzzle}
+          scenario={state.serverScenario}
+          onScenario={(playerName) => {
+            setScenarioOpen(true);
+            if (gateway.send({ type: "startScenario", playerName })) dispatch({ type: "entering" });
+          }}
         />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </div>
@@ -516,6 +608,16 @@ function Shell({
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
+        {state.game && state.room?.scenario && (
+          <button
+            type="button"
+            className="button app-header__button"
+            aria-pressed={scenarioOpen}
+            onClick={() => setScenarioOpen(!scenarioOpen)}
+          >
+            {t("scenario.toggle")}
+          </button>
+        )}
         {state.game && (
           <button
             type="button"
@@ -624,6 +726,12 @@ function Shell({
           onCardImages={onCardImages}
           standardArt={standardArt}
           onStandardArt={onStandardArt}
+          imageStyle={imageStyle}
+          onImageStyle={onImageStyle}
+          keywordIcons={keywordIcons}
+          onKeywordIcons={onKeywordIcons}
+          keywordIconLayouts={keywordIconLayouts}
+          onKeywordIconLayouts={onKeywordIconLayouts}
           backgrounds={backgrounds}
           previewColors={state.game?.players.find((p) => p.id === state.game?.youId)?.colors ?? SAMPLE_COLORS}
           brightness={brightness}

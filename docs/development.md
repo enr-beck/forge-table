@@ -11,7 +11,7 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
 | `decks/` | Sample decks as plain-text lists; the name shown is the first line `# <Name> - <format>` (without one: the file name), so names may repeat, file names not. Each needs its guide in both language files (`samples.guide.<file name>.plan`, `.cards`, `.tips`); a test checks that. Those in `decks/backup/` are not offered on the start page. |
-| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`; skipped if this submodule commit is installed already, `FT_FORGE_REBUILD=1` builds anyway), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel), `check-forge-release.sh` (is there a newer Forge release tag? GitHub runs it every day and opens an issue, see `.github/workflows/forge-release.yml`). |
+| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`; skipped if this submodule commit is installed already, `FT_FORGE_REBUILD=1` builds anyway), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel), `slowest-tests.mjs` (slowest gateway test classes and tests from the surefire reports; CI prints it after the gateway tests), `check-forge-release.sh` (is there a newer Forge release tag? GitHub runs it every day and opens an issue, see `.github/workflows/forge-release.yml`). |
 | `planning/` | Plan, one file per phase, backlog, learnings (environment problems and workarounds). |
 
 ## Principles
@@ -28,7 +28,18 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 cd forge-table && ./scripts/dev.sh --scenario dice-and-orb
 ```
 
-Every game of that run then starts from the board (`FT_START_STATE`): create a room against the AI, choose any deck (the board replaces it) and press *Ready*; you sit in the file's `human` seat. For another scenario, stop with Ctrl+C and start again.
+Every game of that run then starts from the board (`FT_START_STATE`). The page starts it against the AI by itself, without deck or *Ready*, and shows the scenario's guide at the table (*Scenario* in the header opens it again); you sit in the file's `human` seat. After the game, *Start scenario* on the start page plays it again. For another scenario, stop with Ctrl+C and start again. (`dev.sh` sets `FT_SCENARIO_GUIDE=true` for this; without it, as for the screenshots, the board applies to rooms you create yourself.)
+
+The guide comes from the comment lines at the top of the file, before the first game line:
+
+```
+# Goal: Trample damage with several blockers and a double block.
+# Try: 1. Attack with Colossal Dreadmaw.
+#      2. The AI blocks with three creatures: split the damage.
+# Expect: The trample excess goes to the AI; the arrows show who blocks whom.
+```
+
+A line without a label continues the one above; in *Try* a line starting with a number starts the next step. Older files without labels show their whole comment as the goal. Files named `try-*.txt` are for playing by hand only, no test reads them, so they can hold a richer board than a test needs; the other files belong to gateway tests and stay as small as their test needs.
 
 In two terminals instead:
 

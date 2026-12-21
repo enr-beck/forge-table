@@ -1,0 +1,15 @@
+# Goal: Your own planeswalker: the menu of its loyalty abilities, a target, loyalty at the table.
+# Try: 1. Click Chandra, Torch of Defiance: the menu lists her abilities with their loyalty cost.
+#      2. Use -3 (4 damage to target creature) on the AI's Hill Giant.
+#      3. Next turn: use a +1 ability. In between the AI's creatures may attack Chandra.
+# Expect: Only one loyalty ability per turn is offered; the loyalty on the card goes 4 -> 1 -> 2; an attack on
+#         Chandra shows an arrow to her, not to you.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Mountain;Mountain;Mountain;Chandra, Torch of Defiance|Counters:LOYALTY=4
+aibattlefield=Forest;Forest;Hill Giant;Grizzly Bears
+humanlibrary=Mountain;Lightning Bolt;Mountain;Mountain;Mountain
+ailibrary=Forest;Forest;Forest;Forest;Forest

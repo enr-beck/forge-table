@@ -45,6 +45,7 @@ Out of scope: more JVMs (a 4th brought nothing), splitting jobs.
   gateway and e2e jobs (skipped), "Gateway tests" 239–287 s → 192 s, gateway job about 5.5 → 4 min. Less than the
   local test time suggested (−27 %): with 3 JVMs on 4 CPUs the game tests compete for CPU. Phase done.
 
+- 2026-12-21: After the merge: CI step "Slowest gateway tests" (`scripts/slowest-tests.mjs`) prints the slowest classes
+  and single tests from the surefire reports, also on failure.
+
 ## Open items
-- Find out where the remaining 192 s in CI go: surefire reports are uploaded only on failure; a step that prints the
-  slowest classes would show it.

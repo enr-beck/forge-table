@@ -1118,6 +1118,16 @@ input[type="range"] {
   text-align: left;
   overflow-wrap: anywhere;
 }
+.zone-pile__art {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.zone-pile__art .zone-pile__image {
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+}
 .zone-pile__count {
   position: absolute;
   left: 50%;
@@ -1787,6 +1797,10 @@ button.stack__item {
   flex: none;
   background: var(--color-card-image-bg);
 }
+.stack__thumb--art {
+  aspect-ratio: 626 / 457;
+  object-fit: cover;
+}
 .stack__owner {
   color: var(--color-accent);
   font-weight: 600;
@@ -2023,6 +2037,7 @@ button.mana-symbol {
   background: var(--color-back-plain);
 }
 .card__face {
+  container: card-face / inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -2046,9 +2061,61 @@ button.mana-symbol {
   font-size: 0.6rem;
 }
 .card__type {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
   font-style: italic;
   border-bottom: 1px solid var(--color-card-border);
   padding-bottom: 0.1rem;
+}
+.card__type-line {
+  flex: 1;
+  min-width: 0;
+}
+/* Set code in the rarity colour (phase 060), where a printed card has its set symbol. */
+.set-mark {
+  flex: none;
+  padding: 0 0.25em;
+  border-radius: 0.25em;
+  background: var(--color-rarity-neutral);
+  color: var(--color-rarity-neutral-text);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.8em;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+.set-mark--C {
+  background: var(--color-rarity-c);
+  color: var(--color-rarity-c-text);
+}
+.set-mark--U {
+  background: var(--color-rarity-u);
+  color: var(--color-rarity-u-text);
+}
+.set-mark--R {
+  background: var(--color-rarity-r);
+  color: var(--color-rarity-r-text);
+}
+.set-mark--M {
+  background: var(--color-rarity-m);
+  color: var(--color-rarity-m-text);
+}
+.set-mark--S {
+  background: var(--color-rarity-s);
+  color: var(--color-rarity-s-text);
+}
+/* Narrow cards (pool stacks, crowded battlefield): only a dot in the rarity colour. */
+@container card-face (max-width: 6.5rem) {
+  .set-mark {
+    width: 0.6em;
+    height: 0.6em;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .set-mark__code {
+    display: none;
+  }
 }
 .card__text {
   flex: 1;
@@ -2088,11 +2155,53 @@ button.mana-symbol {
 .card__image--ready {
   opacity: 1;
 }
+/* "Cards show: only the artwork": Scryfall's art crop (626 x 457) inside the text face; the rules text gets the rest. */
+.card__art {
+  display: block;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 626 / 457;
+  object-fit: cover;
+  border-radius: 0.15rem;
+  background: var(--color-card-image-bg);
+  pointer-events: none;
+}
+/* The name keeps to two lines and the cost stays whole, so that the artwork sits at nearly the same height everywhere. */
+.card__face--art .card__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card__face--art .mana-cost {
+  flex: none;
+}
+.card__face--art .card__title .mana-symbol {
+  min-width: 1.35em;
+  height: 1.35em;
+  padding: 0;
+  font-size: 0.75em;
+}
+.card__face--art .card__footer {
+  margin-top: auto;
+}
+.card__face--art .card__type {
+  flex: none;
+}
+.card__face--art .card__type-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .card--image {
   background: var(--color-card-image-bg);
 }
 /* On an image, badges sit over the art box, so the artist and copyright line at the bottom stay visible. */
-.card--image .card__overlays {
+/* The artwork in the text face gets them too, below a name of two lines. */
+.card--image .card__overlays,
+.card:has(.card__face--art) .card__overlays {
   position: absolute;
   left: 0;
   right: 0;
@@ -2100,8 +2209,12 @@ button.mana-symbol {
   margin: 0;
   border-top: none;
 }
+.card:has(.card__face--art) .card__overlays {
+  top: 22%;
+}
 /* Tapped image: the card turns, but its badges stay level and readable. */
-.card--tapped.card--image .card__overlays {
+.card--tapped.card--image .card__overlays,
+.card--tapped:has(.card__face--art) .card__overlays {
   transform: rotate(-15deg);
 }
 .card__stats {
@@ -2140,6 +2253,16 @@ button.mana-symbol {
 .settings__group .setting,
 .settings__group .lang {
   font-size: 0.95rem;
+}
+/* Direction and corner of the keyword icons: three small selects in a row below the style */
+.settings__keyword-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0.4rem 0 0 1rem;
+}
+.settings__keyword-layout .lang {
+  font-size: 0.85rem;
 }
 .settings__value {
   min-width: 3.5rem;
@@ -2977,6 +3100,60 @@ button.mana-symbol {
 }
 .card-stack {
   position: relative;
+}
+/* A pack card with its score badge (phase 058). */
+.draft__card {
+  position: relative;
+}
+/* Forge's pick score: bottom left, beside power/toughness (text cards) or over the artist line (images), so name, type and rules text stay readable. */
+.rating-badge {
+  position: absolute;
+  left: 0.3rem;
+  bottom: 0.3rem;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--color-rating-border);
+  border-radius: 0.3rem;
+  background: var(--color-rating-bg);
+  color: var(--color-rating-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.draft__cards--small .rating-badge {
+  font-size: 0.75rem;
+  min-width: 1.3rem;
+}
+/* Forge's pick tip (phase 060): 1-3 in a round gold medal at the right edge, below type line and set code. */
+.pick-tip {
+  position: absolute;
+  right: 0.3rem;
+  top: 32%;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--color-rating-border);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.4rem;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-rating-bg);
+  pointer-events: none;
+}
+.pick-tip--2,
+.pick-tip--3 {
+  background: var(--color-rating-bg);
+  color: var(--color-rating-text);
+}
+.rating-sort {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
 }
 /* Number of copies: over the art, so name, text and (on images) the artist line stay readable. */
 .card-stack__count {
@@ -3947,4 +4124,229 @@ button.mana-symbol {
   .card-flip__card {
     animation-duration: 0.01s;
   }
+}
+
+/* Keyword ability icons in the style chosen in the settings: gold medallions, a dark strip, or light chips. Each
+   style starts in the corner chosen there and grows horizontally or vertically. Sizes in em: they shrink with the
+   card's font, which follows the card's width on a crowded battlefield (--card-w). */
+.card__keywords {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 0.2em;
+  pointer-events: none;
+  /* Lowest point of icons at the bottom: level with the P/T badge */
+  --keyword-low: 8%;
+}
+.card__keyword {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-weight: 700;
+  line-height: 1;
+}
+.card__keyword svg {
+  width: 100%;
+  height: 100%;
+}
+.card__keyword-amount {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85em;
+  color: var(--color-keyword-bg);
+}
+/* Medallion (also the base of the other looks) */
+.card__keyword {
+  width: 2.4em;
+  height: 2.4em;
+  padding: 0.35em;
+  border: 1.5px solid var(--color-keyword-ring);
+  border-radius: 50%;
+  background: var(--color-keyword-bg);
+  color: var(--color-keyword-icon);
+  box-shadow: 0 1px 3px var(--color-backdrop);
+}
+/* Before a keyword's explanation in the preview and the overlay: a small medallion in the line */
+.card__keyword--list {
+  width: 1.7em;
+  height: 1.7em;
+  padding: 0.25em;
+  margin-right: 0.4em;
+  vertical-align: middle;
+  box-shadow: none;
+}
+.card__keywords--strip {
+  gap: 0.5em;
+  background: var(--color-keyword-strip);
+}
+.card__keywords--strip .card__keyword {
+  width: 1.8em;
+  height: 1.8em;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.card__keywords--chips {
+  gap: 0.15em;
+}
+.card__keywords--chips .card__keyword {
+  width: 1.85em;
+  height: 1.85em;
+  padding: 0.2em;
+  border: 1px solid var(--color-card-border);
+  border-radius: 0.3em;
+  background: var(--color-keyword-light-bg);
+  color: var(--color-keyword-light-icon);
+}
+.card__keywords--chips .card__keyword-amount {
+  color: var(--color-keyword-light-bg);
+}
+
+/* Direction: the first icon sits in the chosen corner, more follow away from it; what does not fit wraps inwards. */
+.card__keywords--horizontal.card__keywords--left {
+  flex-direction: row;
+}
+.card__keywords--horizontal.card__keywords--right {
+  flex-direction: row-reverse;
+}
+.card__keywords--horizontal.card__keywords--top {
+  flex-wrap: wrap;
+}
+.card__keywords--horizontal.card__keywords--bottom {
+  flex-wrap: wrap-reverse;
+}
+.card__keywords--vertical.card__keywords--top {
+  flex-direction: column;
+}
+.card__keywords--vertical.card__keywords--bottom {
+  flex-direction: column-reverse;
+}
+.card__keywords--vertical.card__keywords--left {
+  flex-wrap: wrap;
+}
+.card__keywords--vertical.card__keywords--right {
+  flex-wrap: wrap-reverse;
+}
+
+/* Medallions and chips: in a corner of the card. Below the name and type line at the top; at the bottom on the right
+   above the P/T badge, which keeps its size, and on a text face above its strip of badges (tapped, damage …). */
+.card__keywords--right:not(.card__keywords--strip),
+.card:not(.card--image):has(.card__overlays) .card__keywords {
+  --keyword-low: calc(8% + 1.1rem);
+}
+/* On a text face with that strip, P/T sits in the footer just above it */
+.card:not(.card--image):has(.card__overlays) .card__keywords--right:not(.card__keywords--strip) {
+  --keyword-low: calc(8% + 2.2rem);
+}
+.card__keywords--horizontal:not(.card__keywords--strip) {
+  left: 0.3em;
+  right: 0.3em;
+}
+.card__keywords--horizontal.card__keywords--left.card__keywords--bottom:not(.card__keywords--strip) {
+  right: 2.4rem; /* the P/T badge */
+}
+.card__keywords--horizontal.card__keywords--top:not(.card__keywords--strip),
+.card__keywords--vertical:not(.card__keywords--strip) {
+  top: 24%;
+}
+.card__keywords--horizontal.card__keywords--bottom:not(.card__keywords--strip),
+.card__keywords--vertical:not(.card__keywords--strip) {
+  bottom: var(--keyword-low);
+}
+.card__keywords--vertical.card__keywords--left:not(.card__keywords--strip) {
+  left: 0.3em;
+}
+.card__keywords--vertical.card__keywords--right:not(.card__keywords--strip) {
+  right: 0.3em;
+}
+
+/* Only the artwork as a picture: the icons stay on the artwork (its badges lie over its upper edge), so they leave
+   type and text readable; "bottom" is the lower edge of the artwork. */
+.card:not(.card--image):has(.card__face--art) .card__keywords:not(.card__keywords--strip) {
+  --keyword-low: 41%;
+}
+.card:not(.card--image):has(.card__face--art) .card__keywords--strip.card__keywords--horizontal.card__keywords--bottom {
+  bottom: 41%;
+}
+.card:not(.card--image):has(.card__face--art) .card__keywords--strip.card__keywords--vertical {
+  bottom: 41%;
+}
+/* Strip: a band across the card (at the top below the type line, at the bottom over the lower art) or down one side. */
+.card__keywords--strip.card__keywords--horizontal {
+  left: 0;
+  right: 0;
+  padding: 0.2em 0.5em;
+  border-top: 1px solid var(--color-keyword-ring);
+  border-bottom: 1px solid var(--color-keyword-ring);
+}
+.card__keywords--strip.card__keywords--horizontal.card__keywords--top {
+  top: 24%;
+}
+.card__keywords--strip.card__keywords--horizontal.card__keywords--bottom {
+  bottom: 44%;
+}
+.card__keywords--strip.card__keywords--vertical {
+  top: 0;
+  bottom: 0;
+  padding: 0.5em 0.2em;
+}
+.card__keywords--strip.card__keywords--vertical.card__keywords--left {
+  left: 0;
+  border-right: 1px solid var(--color-keyword-ring);
+}
+.card__keywords--strip.card__keywords--vertical.card__keywords--right {
+  right: 0;
+  border-left: 1px solid var(--color-keyword-ring);
+}
+
+/* Guide of a test scenario (phase 059, dev.sh --scenario): top left over the table, away from the game log. */
+.scenario-guide {
+  position: fixed;
+  z-index: 6; /* like the game log: above the arrows, below the prompt box */
+  top: 3.2rem;
+  left: 0.75rem;
+  width: min(22rem, 40vw);
+  max-height: 60vh;
+  overflow: auto;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--color-panel-glass);
+  border: 1px solid var(--color-dialog-border);
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 16px var(--color-shadow);
+  font-size: 0.9rem;
+}
+.scenario-guide__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.scenario-guide__title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-title);
+}
+.scenario-guide__label {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+.scenario-guide__goal,
+.scenario-guide__expect {
+  margin: 0.3rem 0 0;
+}
+.scenario-guide__steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.scenario-guide__steps li + li {
+  margin-top: 0.2rem;
 }

@@ -31,6 +31,7 @@ const bolt: CardState = {
   emblem: false,
   otherFace: null,
   currentText: "Lightning Bolt deals 3 damage to any target.",
+  rarity: "C",
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -58,6 +59,7 @@ const draftBear: DraftCard = {
   colors: "G",
   setCode: "FDN",
   imageKey: "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+  rating: 31,
 };
 
 const draftWalker: DraftCard = {
@@ -72,6 +74,7 @@ const draftWalker: DraftCard = {
   colors: "B",
   setCode: "FDN",
   imageKey: null,
+  rating: null,
 };
 
 const draftLog: DraftLog = {
@@ -116,6 +119,7 @@ const hiddenCard: CardState = {
   emblem: false,
   otherFace: null,
   currentText: null,
+  rarity: null,
 };
 
 /** An emblem in the command zone (phase 046). */
@@ -130,6 +134,7 @@ const emblem: CardState = {
   currentText: "Whenever you gain life, target opponent loses that much life.",
   setCode: "SOS",
   imageKey: null,
+  rarity: "T",
   emblem: true,
 };
 
@@ -175,6 +180,7 @@ const werewolf: CardState = {
   typeLine: "Creature - Werewolf",
   text: "Trample, haste",
   currentText: "Trample, haste",
+  rarity: "M",
   power: 8,
   toughness: 8,
   tapped: false,
@@ -276,7 +282,17 @@ const state: GameState = {
 };
 
 export const serverMessages: readonly ServerMessage[] = [
-  { type: "welcome", protocolVersion: 2 },
+  { type: "welcome", protocolVersion: 2, scenario: null },
+  {
+    type: "welcome",
+    protocolVersion: 55,
+    scenario: {
+      name: "try-combat",
+      goal: "Trample damage with several blockers.",
+      steps: ["Attack with Colossal Dreadmaw.", "Split the damage among the blockers."],
+      expect: "The rest of the damage goes to the AI.",
+    },
+  },
   { type: "state", state },
   { type: "prompt", text: "Play a spell or pass priority.", cardId: null, priority: true, shownCard: null },
   {
@@ -698,6 +714,7 @@ export const serverMessages: readonly ServerMessage[] = [
     mode: "commander",
     puzzle: null,
     spectators: [],
+    scenario: null,
   },
   {
     type: "room",
@@ -726,6 +743,38 @@ export const serverMessages: readonly ServerMessage[] = [
       description: "Win this turn.\nAssume your opponent has no cards in hand.",
     },
     spectators: ["Kim"],
+    scenario: null,
+  },
+  {
+    type: "room",
+    code: "M2VT6C",
+    phase: "playing",
+    seats: [
+      {
+        seat: 0,
+        kind: "human",
+        name: "Alex",
+        ready: true,
+        connected: true,
+        deckOk: true,
+        cardBack: null,
+        background: null,
+      },
+      {
+        seat: 1,
+        kind: "ai",
+        name: "Scenario (AI)",
+        ready: true,
+        connected: true,
+        deckOk: true,
+        cardBack: null,
+        background: null,
+      },
+    ],
+    mode: "constructed",
+    puzzle: null,
+    spectators: [],
+    scenario: { name: "block", goal: "Declaring blockers.", steps: [], expect: null },
   },
   { type: "deckResult", ok: true, cardCount: 60, text: null },
   { type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards in deck 'player': Lightnig Bolt" },
@@ -915,8 +964,8 @@ export const serverMessages: readonly ServerMessage[] = [
       { seat: 1, matchWins: 0, matchLosses: 0, gameWins: 0, gameLosses: 0 },
     ],
   },
-  { type: "draftPack", step: 4, round: 1, pick: 4, cards: [draftBear, draftWalker], secondsLeft: 45 },
-  { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null },
+  { type: "draftPack", step: 4, round: 1, pick: 4, cards: [draftBear, draftWalker], secondsLeft: 45, topPicks: [1, 0] },
+  { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null, topPicks: [] },
   { type: "draftPool", cards: [draftWalker, draftBear] },
   { type: "suggestedLands", lands: [0, 0, 8, 0, 9] },
   { type: "draftLog", log: draftLog },
@@ -1227,4 +1276,5 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "lookupCards", names: ["Grizzly Bears", "Lightnig Bolt"] },
   { type: "getPuzzles" },
   { type: "startPuzzle", playerName: "Alex", puzzleId: "INQ01" },
+  { type: "startScenario", playerName: "Alex" },
 ];

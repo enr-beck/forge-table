@@ -82,6 +82,13 @@
   --color-back-plain: #34495a;
   --color-back-plain-line: #5f7a8f;
   --color-card-image-bg: #0b0b0c;
+  /* Keyword ability icons on cards (draft variants) */
+  --color-keyword-bg: #241d14;
+  --color-keyword-ring: #c9a227;
+  --color-keyword-icon: #f0cf68;
+  --color-keyword-strip: rgb(20 16 11 / 82%);
+  --color-keyword-light-bg: #f1ede4;
+  --color-keyword-light-icon: #3a2c12;
 
   /* Badges on cards */
   --color-badge-damage: #b3261e;
@@ -89,6 +96,23 @@
   --color-badge-sick: #6b5ca5;
   --color-badge-tapped: #555b66;
   --color-badge-text: #ffffff;
+  /* Rarity of a printing on text cards (phase 060), as on printed set symbols; text colour on top of each */
+  --color-rarity-neutral: #8a8170;
+  --color-rarity-neutral-text: #f1ede4;
+  --color-rarity-c: #2b2b2e;
+  --color-rarity-c-text: #f1ede4;
+  --color-rarity-u: #8d9aa6;
+  --color-rarity-u-text: #15181b;
+  --color-rarity-r: #c9a227;
+  --color-rarity-r-text: #1a1308;
+  --color-rarity-m: #d4561b;
+  --color-rarity-m-text: #fff6ee;
+  --color-rarity-s: #7b4fa3;
+  --color-rarity-s-text: #f6efff;
+  /* Forge's pick score on draft cards (phase 058): dark plate with gold figures, readable over any art */
+  --color-rating-bg: rgb(21 18 14 / 85%);
+  --color-rating-text: #f0cf68;
+  --color-rating-border: #b58c22;
 
   /* Highlights from Forge's selection (game/marks.ts) */
   --color-mark-actionable: #3ef07f;

@@ -38,6 +38,7 @@ export function draftCardState(card: DraftCard, id: number): CardState {
     emblem: false,
     otherFace: null,
     currentText: null,
+    rarity: card.rarity,
   };
 }
 
@@ -88,6 +89,27 @@ export function sortedPackIndices(cards: readonly DraftCard[]): number[] {
     return at === -1 ? RARITY_ORDER.length : at; // token or unknown: last
   };
   return sortedPoolIndices(cards).sort((a, b) => rank(a) - rank(b)); // sort keeps the order of equal cards
+}
+
+/**
+ * The same indices by Forge's pick score (phase 058), highest first; cards without one (basic lands, unranked)
+ * last. Equal scores keep the given order, so the colour order stays the tie-break.
+ */
+export function byRating(cards: readonly DraftCard[], indices: readonly number[]): number[] {
+  const score = (i: number) => cards[i]?.rating ?? -1;
+  return [...indices].sort((a, b) => score(b) - score(a));
+}
+
+/** Pack indices in the chosen order: rarity and colour, or by score. */
+export function packOrder(cards: readonly DraftCard[], sortByRating: boolean): number[] {
+  const sorted = sortedPackIndices(cards);
+  return sortByRating ? byRating(cards, sorted) : sorted;
+}
+
+/** Pool indices in the chosen order: colour, or by score. */
+export function poolOrder(pool: readonly DraftCard[], sortByRating: boolean): number[] {
+  const sorted = sortedPoolIndices(pool);
+  return sortByRating ? byRating(pool, sorted) : sorted;
 }
 
 /** Cards in the deck: chosen pool cards plus basic lands. Only a count for display; the gateway checks the deck. */

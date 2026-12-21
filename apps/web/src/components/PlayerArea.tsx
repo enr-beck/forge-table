@@ -338,9 +338,16 @@ function PileTop({ card }: { card: CardState | undefined }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (!card) return null;
   if (card.hidden || card.faceDown) return <CardBack ownerId={card.ownerId} />;
-  const url = images.enabled ? cardImageUrl(card, images.standardArt) : null;
+  const url = images.enabled ? cardImageUrl(card, images.standardArt, images.style) : null;
   if (url === null || url === failedUrl) return <span className="zone-pile__name">{card.name}</span>;
-  return <img className="zone-pile__image" src={url} alt="" onError={() => setFailedUrl(url)} />;
+  const image = <img className="zone-pile__image" src={url} alt="" onError={() => setFailedUrl(url)} />;
+  if (images.style === "full") return image;
+  return (
+    <span className="zone-pile__art">
+      <span className="zone-pile__name">{card.name}</span>
+      {image}
+    </span>
+  );
 }
 
 /** Floating mana, only the colours there is some of; in your own pool each one is a button → useMana. */

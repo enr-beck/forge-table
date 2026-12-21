@@ -1,0 +1,17 @@
+# Goal: Face-down cards: you see your own, nobody sees the other side's.
+# Try: 1. Point at your face-down card: the preview shows Exalted Angel.
+#      2. Point at the AI's face-down card: only a 2/2 without a name.
+#      3. Open a second browser (private window), enter this room's code (header) and press Watch: the spectator
+#         sees neither face-down card.
+#      4. Turn your Exalted Angel face up (morph {2}{W}{W}, four Plains).
+# Expect: Your face-down card is readable only for you, the AI's for nobody; after turning it face up everyone sees
+#         the Angel.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Plains;Plains;Plains;Plains;Exalted Angel|FaceDown
+aibattlefield=Mountain;Mountain;Skirk Commando|FaceDown
+humanlibrary=Plains;Plains;Plains;Plains;Plains
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain

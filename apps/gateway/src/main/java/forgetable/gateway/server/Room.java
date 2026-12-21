@@ -23,6 +23,7 @@ import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.forge.SpectatorFeed;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.PuzzleInfo;
+import forgetable.gateway.protocol.ScenarioInfo;
 import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
@@ -694,7 +695,17 @@ final class Room {
         for (Spectator sp : spectators) {
             watching.add(sp.name);
         }
-        return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode), puzzle, watching);
+        return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode), puzzle, watching, scenario());
+    }
+
+    /**
+     * The test scenario this room plays (phase 059): the guide of the start-state file, read each time so an edited
+     * guide shows without a restart. Null for normal games, puzzles and without FT_SCENARIO_GUIDE.
+     */
+    private ScenarioInfo scenario() {
+        return puzzle != null || settings.startState() == null || !settings.scenarioGuide()
+                ? null
+                : ScenarioGuide.read(settings.startState());
     }
 
     GameType mode() {

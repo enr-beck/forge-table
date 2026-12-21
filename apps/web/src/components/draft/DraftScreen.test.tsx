@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ClientMessage } from "@forge-table/protocol";
 import { DraftScreen } from "./DraftScreen.tsx";
+import { DraftRatingsProvider, type DraftRatings } from "./DraftRatings.tsx";
 import type { DraftInfo, DraftState } from "../../game/reducer.ts";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 import { renderIn } from "../../test/render.tsx";
@@ -30,12 +31,12 @@ function draftState(
   return { seat, info: info(phase), pack: null, pool, log: null, suggestedLands: null, ...extra };
 }
 
-function renderDraft(draft: DraftState) {
+function renderDraft(draft: DraftState, ratings?: DraftRatings) {
   const sent: ClientMessage[] = [];
   const onSend = vi.fn((m: ClientMessage) => {
     sent.push(m);
   });
-  renderIn(
+  const screenUi = (
     <DraftScreen
       draft={draft}
       sets={{
@@ -48,8 +49,9 @@ function renderDraft(draft: DraftState) {
       deckResult={null}
       onSend={onSend}
       onLeave={() => {}}
-    />,
+    />
   );
+  renderIn(ratings ? <DraftRatingsProvider value={ratings}>{screenUi}</DraftRatingsProvider> : screenUi);
   return sent;
 }
 
@@ -153,6 +155,34 @@ describe("DraftScreen", () => {
     // after the click the pack is gone until the gateway sends the next one
     expect(screen.queryByRole("button", { name: "Grizzly Bears" })).toBeNull();
     expect(screen.getByText("Your picks (2)")).toBeTruthy();
+  });
+
+  it("phase 058: no scores unless switched on", () => {
+    renderDraft(draftState(2, "drafting", { pack: { ...pack, receivedAt: Date.now() } }));
+    expect(screen.queryByTitle(/pick score/)).toBeNull();
+    expect(screen.queryByTitle(/pick tip/)).toBeNull();
+    expect(screen.queryByRole("group", { name: "Sort:" })).toBeNull();
+  });
+
+  it("phase 058: shows Forge's score on ranked cards and sorts the pack by it", () => {
+    const onSortByRating = vi.fn();
+    const pending = { ...pack, receivedAt: Date.now() };
+    renderDraft(draftState(2, "drafting", { pack: pending }), { show: true, sortByRating: false, onSortByRating });
+    const region = within(screen.getByRole("region", { name: "Your pack" }));
+    // Grizzly Bears is ranked (31), Liliana has no ranking in the fixture: no badge
+    expect(region.getByTitle("Forge's pick score in this set: 31 of 100").textContent).toBe("31");
+    expect(region.getAllByTitle(/pick score/)).toHaveLength(1);
+    // Forge's pick tip (phase 060): the fixture's topPicks [1, 0] put Liliana first, the bears second
+    expect(region.getByTitle(/pick tip: its AI would take this card as no\. 1/).textContent).toBe("1");
+    expect(region.getByTitle(/as no\. 2/).textContent).toBe("2");
+    fireEvent.click(region.getByRole("button", { name: "Score" }));
+    expect(onSortByRating).toHaveBeenCalledWith(true);
+    cleanup();
+    renderDraft(draftState(2, "drafting", { pack: pending }), { show: true, sortByRating: true, onSortByRating });
+    const cards = within(screen.getByRole("region", { name: "Your pack" }))
+      .getAllByRole("button")
+      .filter((b) => b.getAttribute("aria-pressed") === null);
+    expect(cards[0]).toBe(screen.getByRole("button", { name: "Grizzly Bears" }));
   });
 
   it("waits while others pick; the host may hand an absent seat to the AI", () => {
