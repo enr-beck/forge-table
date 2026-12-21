@@ -65,6 +65,7 @@ Only Forge knows the game rules; everything else would drift from it.
   4. Report "screenshots current" or which were renewed in the closing message and the phase's status log; if renewing has to wait, put it under the phase's open items.
 - Git tags only on explicit instruction (a tag is a release for the friends).
 - Ask before pushing to `main` and before merging into it; the owner reviews what lands there. Pushes to a phase or `claude/*` branch need no confirmation; after a push run `ci-watch`.
+- Branch names say what the work is: `claude/phase-NNN-<shortname>` for a phase, otherwise `claude/<topic>` in 2–4 kebab-case words (e.g. `claude/divide-damage-text`). Cloud sessions start on a generated branch (`claude/project-thread-<id>`, `claude/<adjective>-<name>-<id>`): as soon as the topic is clear and before the first push, switch with `git checkout -b claude/<topic>` (check `git ls-remote --heads origin claude/<topic>` first: the name must be new), push only that branch and name it in the reply. If the push of the new name is refused, stay on the generated branch and say so.
 
 ## 10. Licence and name
 - GPL-3.0 (embeds Forge).
