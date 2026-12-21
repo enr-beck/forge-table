@@ -5,7 +5,13 @@ import { BRIGHTNESS_MAX, BRIGHTNESS_STEP, type BackgroundLook } from "../game/ba
 import type { CardImageStyle } from "../game/cardImages.ts";
 import { HAND_ZOOM_MAX, HAND_ZOOM_STEP } from "../game/handZoom.ts";
 import type { StackSide } from "../game/stackSide.ts";
-import { KEYWORD_ICON_STYLES, toKeywordIconStyle, type KeywordIconStyle } from "../game/keywordIcons.ts";
+import {
+  KEYWORD_ICON_STYLES,
+  toKeywordIconStyle,
+  type KeywordIconLayout,
+  type KeywordIconLayouts,
+  type KeywordIconStyle,
+} from "../game/keywordIcons.ts";
 import { LOCALES, type Locale } from "../i18n/index.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { BackgroundPicker } from "./BackgroundPicker.tsx";
@@ -59,6 +65,8 @@ export function SettingsDialog({
   onImageStyle,
   keywordIcons,
   onKeywordIcons,
+  keywordIconLayouts,
+  onKeywordIconLayouts,
   backgrounds,
   previewColors,
   onBackgrounds,
@@ -92,6 +100,9 @@ export function SettingsDialog({
   onImageStyle: (style: CardImageStyle) => void;
   keywordIcons: KeywordIconStyle;
   onKeywordIcons: (style: KeywordIconStyle) => void;
+  /** Direction and starting corner of each style (all three kept, the chosen one edited). */
+  keywordIconLayouts: KeywordIconLayouts;
+  onKeywordIconLayouts: (layouts: KeywordIconLayouts) => void;
   backgrounds: BackgroundLook;
   /** Colours of the small pictures of the backgrounds. */
   previewColors: string;
@@ -210,6 +221,12 @@ export function SettingsDialog({
                 ))}
               </select>
             </label>
+            {keywordIcons !== "off" && (
+              <KeywordLayoutPicker
+                layout={keywordIconLayouts[keywordIcons]}
+                onChange={(layout) => onKeywordIconLayouts({ ...keywordIconLayouts, [keywordIcons]: layout })}
+              />
+            )}
             <p className="settings__hint">{t("settings.keywordIconsHint")}</p>
           </div>
           <div className="settings__item">
@@ -317,6 +334,53 @@ export function SettingsDialog({
           </div>
         </Group>
       </div>
+    </div>
+  );
+}
+
+/** Direction and starting corner of the keyword icons of the chosen style: three small selects in one row. */
+function KeywordLayoutPicker({
+  layout,
+  onChange,
+}: {
+  layout: KeywordIconLayout;
+  onChange: (layout: KeywordIconLayout) => void;
+}) {
+  const t = useT();
+  return (
+    <div className="settings__keyword-layout">
+      <label className="lang">
+        <span className="lang__label">{t("settings.keywordIcons.direction")}</span>
+        <select
+          value={layout.direction}
+          onChange={(e) =>
+            onChange({ ...layout, direction: e.target.value === "vertical" ? "vertical" : "horizontal" })
+          }
+        >
+          <option value="horizontal">{t("settings.keywordIcons.horizontal")}</option>
+          <option value="vertical">{t("settings.keywordIcons.vertical")}</option>
+        </select>
+      </label>
+      <label className="lang">
+        <span className="lang__label">{t("settings.keywordIcons.side")}</span>
+        <select
+          value={layout.x}
+          onChange={(e) => onChange({ ...layout, x: e.target.value === "right" ? "right" : "left" })}
+        >
+          <option value="left">{t("settings.keywordIcons.left")}</option>
+          <option value="right">{t("settings.keywordIcons.right")}</option>
+        </select>
+      </label>
+      <label className="lang">
+        <span className="lang__label">{t("settings.keywordIcons.edge")}</span>
+        <select
+          value={layout.y}
+          onChange={(e) => onChange({ ...layout, y: e.target.value === "top" ? "top" : "bottom" })}
+        >
+          <option value="top">{t("settings.keywordIcons.top")}</option>
+          <option value="bottom">{t("settings.keywordIcons.bottom")}</option>
+        </select>
+      </label>
     </div>
   );
 }
