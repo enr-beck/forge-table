@@ -2244,8 +2244,8 @@ button.mana-symbol {
 }
 /* One height for all pages, so the popup does not jump; only the page scrolls, head and tabs stay. */
 .modal.settings {
-  width: min(38rem, 92vw);
-  height: min(44rem, 86vh);
+  width: min(60rem, 92vw);
+  height: min(45rem, 86vh);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -2272,19 +2272,24 @@ button.mana-symbol {
   border-bottom-color: var(--color-accent);
   color: var(--color-accent);
 }
-/* The side padding leaves room for focus outlines, which the scroll area would cut off. */
+/* Two columns where there is room, one in a narrow window. The side padding leaves room for focus outlines, which
+   the scroll area would cut off. */
 .settings__page {
   flex: 1;
   min-height: 0;
   overflow: auto;
   margin: 0 -0.5rem;
   padding: 0.3rem 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
+  align-content: start;
+  align-items: start;
+  gap: 1rem 2rem;
 }
-.settings__page > * {
-  flex: none;
+/* The pictures and the list of auto-yields take the whole width. */
+.settings__page > .settings__group,
+.settings__page > :has(.bg-picker, .card-back-picker) {
+  grid-column: 1 / -1;
 }
 .settings__group {
   display: flex;

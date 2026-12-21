@@ -44,6 +44,8 @@ editor layouts, custom select arrows.
 - 2026-12-21: Settings popup divided into four pages (owner: too long by now): *Game*, *Cards*, *Table*, *Sound &
   language*, as tabs with a fixed popup height; the last page is kept in `sessionStorage` (`settingsPages.ts`). A new
   setting goes on the page of its topic. No README screenshot shows the settings.
+- 2026-12-21: Settings popup widened to 60rem on the owner's wish, settings in two columns where there is room; at
+  1440×900 no page scrolls.
 
 ## Open items
 - The table screenshots in `docs/images/` (combat, stack-and-preview, text-cards, commander, stops, …) now show the
