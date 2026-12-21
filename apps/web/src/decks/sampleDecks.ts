@@ -2,7 +2,7 @@
 export interface SampleDeck {
   /** File name without folder and `.txt`, e.g. `red-aggro`. Stable value for the `<select>`. */
   readonly id: string;
-  /** Display name derived from the file name, e.g. `Red Aggro`. */
+  /** Display name from the first line `# Red Aggro - Standard`, else derived from the file name. Not unique. */
   readonly name: string;
   /** The deck list as text, exactly as in the file. */
   readonly text: string;
@@ -23,12 +23,22 @@ export function deckDisplayName(id: string): string {
     .join(" ");
 }
 
-/** Turns Vite's `{ path: text }` map into sample decks, sorted by display name. */
+/**
+ * The name from the deck's first line `# <Name> - <format>`, e.g. `# Red Aggro - Standard` → `Red Aggro`;
+ * without such a line the name derived from the id. So two files can carry the same name.
+ */
+export function sampleDeckName(id: string, text: string): string {
+  const first = text.split("\n", 1)[0] ?? "";
+  const match = /^#\s*(.+?)\s+-\s/.exec(first);
+  return match?.[1] ?? deckDisplayName(id);
+}
+
+/** Turns Vite's `{ path: text }` map into sample decks, sorted by display name, then by id. */
 export function toSampleDecks(files: Readonly<Record<string, string>>): SampleDeck[] {
   return Object.entries(files)
     .map(([path, text]) => {
       const id = deckId(path);
-      return { id, name: deckDisplayName(id), text };
+      return { id, name: sampleDeckName(id, text), text };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "en") || a.id.localeCompare(b.id, "en"));
 }
