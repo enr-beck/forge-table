@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DraftCard } from "@forge-table/protocol";
 import {
+  byRating,
   deckCount,
   draftCardState,
   pickLogFileName,
@@ -26,6 +27,18 @@ const card = (name: string, colors: string): DraftCard => ({
 });
 
 describe("draft helpers", () => {
+  it("phase 058: sorts by Forge's score, unranked cards last, ties in the given order", () => {
+    const cards = [
+      { ...card("A", "G"), rating: 40 },
+      { ...card("B", "G"), rating: null },
+      { ...card("C", "G"), rating: 90 },
+      card("D", "G"), // older gateway: no field
+      { ...card("E", "G"), rating: 40 },
+      { ...card("F", "G"), rating: 0 },
+    ];
+    expect(byRating(cards, [4, 3, 2, 1, 0, 5])).toEqual([2, 4, 0, 5, 3, 1]);
+  });
+
   it("shows a draft card as a printed card state", () => {
     const s = draftCardState(card("Bear", "G"), 3);
     expect(s).toMatchObject({ id: 3, hidden: false, name: "Bear", power: 2, toughness: null, tapped: false });

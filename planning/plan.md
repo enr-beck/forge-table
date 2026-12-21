@@ -78,6 +78,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 055 | [phase-055-forge-look.md](phase-055-forge-look.md) | Look "Forge": warm palette, embossed buttons, dialogs with close cross and gilded title, start page with landscape, deck panel and tiles | in progress |
 | 056 | [phase-056-table-details.md](phase-056-table-details.md) | Table details: current card text in the overlay, colour and land type choices with symbols, dice rolls and Chaos Orb flips, coin flip banner fix | done |
 | 057 | [phase-057-faster-ci.md](phase-057-faster-ci.md) | Faster CI: shorter gateway tests (fuzz quiet time, scenarios instead of whole games), Forge modules cached | done |
+| 058 | [phase-058-card-ratings.md](phase-058-card-ratings.md) | Card ratings in draft and sealed: Forge's pick score on pack and pool cards (setting, off by default), sort by colour or score | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

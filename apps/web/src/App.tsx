@@ -27,6 +27,7 @@ import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
 import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
+import { DraftRatingsProvider } from "./components/draft/DraftRatings.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
 import { loadGameLogOpen, saveGameLogOpen } from "./game/gameLog.ts";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
@@ -380,6 +381,13 @@ function Shell({
     youName,
   });
 
+  // Card ratings in draft and sealed (phase 058): both switches are table options.
+  const draftRatings = {
+    show: tableOptions.showRatings,
+    sortByRating: tableOptions.sortByRating,
+    onSortByRating: (on: boolean) => changeTableOption("sortByRating", on),
+  };
+
   let main;
   if (state.game) {
     main = (
@@ -435,21 +443,25 @@ function Shell({
     main = <p className="muted">{t("table.waiting")}</p>;
   } else if (state.draft !== null) {
     main = (
-      <DraftScreen
-        draft={state.draft}
-        sets={state.draftSets}
-        deckResult={state.deckResult}
-        onSend={send}
-        onLeave={leaveDraft}
-      />
+      <DraftRatingsProvider value={draftRatings}>
+        <DraftScreen
+          draft={state.draft}
+          sets={state.draftSets}
+          deckResult={state.deckResult}
+          onSend={send}
+          onLeave={leaveDraft}
+        />
+      </DraftRatingsProvider>
     );
   } else if (state.replay !== null) {
     main = (
-      <ReplayScreen
-        log={state.replay.log}
-        replay={state.replay.replay}
-        onClose={() => dispatch({ type: "closeReplay" })}
-      />
+      <DraftRatingsProvider value={draftRatings}>
+        <ReplayScreen
+          log={state.replay.log}
+          replay={state.replay.replay}
+          onClose={() => dispatch({ type: "closeReplay" })}
+        />
+      </DraftRatingsProvider>
     );
   } else if (state.draftEntering) {
     main = <p className="muted">{t("draft.loading")}</p>;

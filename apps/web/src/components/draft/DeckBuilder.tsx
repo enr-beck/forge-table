@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
-import { deckCount, LAND_COLORS, pickLogFileName, pickLogJson, sortedPoolIndices } from "../../game/draft.ts";
+import { deckCount, LAND_COLORS, pickLogFileName, pickLogJson, poolOrder } from "../../game/draft.ts";
 import { readStored, writeStored } from "../../net/storage.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { CardStacks } from "./CardStacks.tsx";
+import { RatingSortSwitch, useDraftRatings } from "./DraftRatings.tsx";
 import { CopyValue } from "./DraftScreen.tsx";
 import { Standings } from "./Standings.tsx";
 
@@ -59,7 +60,8 @@ export function DeckBuilder({
 
   const pool = draft.pool;
   const main = new Set(deck.main.filter((i) => i < pool.length));
-  const sorted = sortedPoolIndices(pool);
+  const { sortByRating } = useDraftRatings();
+  const sorted = poolOrder(pool, sortByRating);
   const count = deckCount(main, deck.lands);
   const me = info.seats.find((s) => s.seat === draft.seat);
   const toggle = (i: number) =>
@@ -107,6 +109,7 @@ export function DeckBuilder({
       <section aria-label={t("draft.main")}>
         <h3>{t("draft.mainCount", { n: count })}</h3>
         <p className="muted">{t("draft.buildHint")}</p>
+        <RatingSortSwitch />
         <CardStacks pool={pool} indices={sorted.filter((i) => main.has(i))} onClick={toggle} />
         <div className="deck-builder__lands">
           {LAND_COLORS.map((c, ci) => (

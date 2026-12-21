@@ -2,6 +2,7 @@ import type { DraftCard } from "@forge-table/protocol";
 import { draftCardState, stackCopies } from "../../game/draft.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { RatingBadge } from "./DraftRatings.tsx";
 
 /**
  * Cards of a draft pool, small, each name once with a "×3" badge for its copies.
@@ -31,6 +32,7 @@ export function CardStacks({
               compact
               {...(onClick && { onClick: () => onClick(index) })}
             />
+            <RatingBadge card={card} />
             {copies.length > 1 && <span className="card-stack__count">{t("draft.copies", { n: copies.length })}</span>}
           </div>
         );
