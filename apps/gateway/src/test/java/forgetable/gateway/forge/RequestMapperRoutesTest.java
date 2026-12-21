@@ -153,6 +153,7 @@ class RequestMapperRoutesTest {
                 mapper.prepare(ProtocolMethod.assignGenericAmount, new Object[] {null, targets, 3, false, "counters"});
         RequestPayload.Distribute request = assertInstanceOf(RequestPayload.Distribute.class, p.payload());
         assertEquals(3, request.total());
+        assertEquals("counters", request.text(), "Forge's label; no source card here to name");
         assertEquals(false, request.maySkip());
         assertRefused(p, new ReplyValue.Amounts(null)); // cannot be skipped
         assertRefused(p, new ReplyValue.Amounts(List.of(3))); // one amount per target

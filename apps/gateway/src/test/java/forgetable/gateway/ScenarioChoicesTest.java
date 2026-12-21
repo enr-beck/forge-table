@@ -12,8 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Choices Forge asks while a spell or land resolves, each from a fixed board (Scenario): colour, card name,
- * creature type, which creature to sacrifice, a coin flip call; and casting a modal double-faced card's land face
- * and a spell with flashback from the graveyard.
+ * creature type, which creature to sacrifice, a coin flip call; dividing damage among targets while casting; and
+ * casting a modal double-faced card's land face and a spell with flashback from the graveyard.
  */
 @ExtendWith(TestSeed.class)
 class ScenarioChoicesTest {
@@ -103,6 +103,45 @@ class ScenarioChoicesTest {
             JsonNode after = s.passUntilStackEmpty();
             assertTrue(after.path("priority").asBoolean(), "the game goes on: " + after);
             assertEquals(List.of("Stitch in Time"), Scenario.names(s.me(), "graveyard"));
+        }
+    }
+
+    /**
+     * "Divided as you choose among one or two targets": the dialog carries Forge's sentence with the label it passes
+     * ("damage"), not an empty text (bot run finding "distribute without any text").
+     */
+    @Test
+    void divideDamageAmongTargets() throws Exception {
+        try (Scenario s = Scenario.start("divide-damage")) {
+            int opponent = s.opponent().path("id").asInt();
+            int elves = s.card("Llanowar Elves");
+            s.click(s.card("Arc Lightning"));
+            s.await("selection", m -> Scenario.containsPlayer(m.path("targets"), opponent));
+            s.clickPlayer(opponent);
+            s.await("selection", m -> Scenario.offers(m, elves));
+            s.click(elves);
+            s.await("selection", m -> m.path("chosen").toString().contains("\"id\":" + elves));
+            s.settle();
+            s.ok(); // no third target
+            JsonNode divide = s.awaitRequest("distribute");
+            JsonNode request = divide.path("request");
+            assertEquals(3, request.path("total").asInt(), divide.toString());
+            assertEquals(2, request.path("targets").size(), divide.toString());
+            assertTrue(request.path("lethal").isNull() || request.path("lethal").isMissingNode(), divide.toString());
+            String text = request.path("text").asText();
+            assertTrue(text.contains("damage") && text.contains("Arc Lightning"), divide.toString());
+            // Forge's targets come in no fixed order (a HashMap): 1 for the Elves, 2 for the player.
+            boolean elvesFirst = "card"
+                    .equals(request.path("targets")
+                            .get(0)
+                            .path("ref")
+                            .path("kind")
+                            .asText());
+            String amounts = elvesFirst ? "[1,2]" : "[2,1]";
+            s.reply(divide, "{\"kind\":\"amounts\",\"amounts\":" + amounts + "}");
+            s.payAndResolve();
+            assertEquals(18, s.opponent().path("life").asInt());
+            assertEquals(List.of("Llanowar Elves"), Scenario.names(s.opponent(), "graveyard"));
         }
     }
 
