@@ -39,6 +39,11 @@ export default defineConfig(
     },
   },
   {
+    // Node scripts run by CI and by hand (e.g. slowest-tests.mjs)
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ["apps/web/src/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
