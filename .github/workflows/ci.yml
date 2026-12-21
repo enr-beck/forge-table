@@ -14,10 +14,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lazy: ["false", "true"]
+        nomatrix: ["false", "true"]
         run: [1, 2]
     env:
-      FT_PROBE_LAZY: ${{ matrix.lazy }}
+      FT_PROBE_NOMATRIX: ${{ matrix.nomatrix }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: reports-lazy-${{ matrix.lazy }}-${{ matrix.run }}
+          name: reports-lazy-${{ matrix.nomatrix }}-${{ matrix.run }}
           path: |
             apps/gateway/target/gateway-tests.log
             apps/gateway/target/surefire-reports

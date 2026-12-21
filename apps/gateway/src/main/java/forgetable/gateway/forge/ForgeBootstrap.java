@@ -35,6 +35,9 @@ public final class ForgeBootstrap {
         long t0 = System.nanoTime();
         FModel.initialize(null, prefs -> {
             prefs.setPref(FPref.LOAD_CARD_SCRIPTS_LAZILY, lazy);
+            if ("true".equals(System.getenv("FT_PROBE_NOMATRIX"))) {
+                prefs.setPref(FPref.DECKGEN_CARDBASED, false);
+            }
             return null;
         });
         System.out.printf(
