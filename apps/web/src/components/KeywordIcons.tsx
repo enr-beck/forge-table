@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { KeywordState } from "@forge-table/protocol";
 
 /*
@@ -111,10 +111,15 @@ export function keywordIcon(title: string): { key: string; amount: string | null
   return { key, amount };
 }
 
+/** The setting "Keyword icons on cards" (default on), provided once in App. */
+export const KeywordIconsSetting = createContext(true);
+
 /** At most this many icons; beyond that the last one becomes "+N" (the rest are in the large preview). */
 const MAX_ICONS = 3;
 
 export function KeywordIcons({ keywords }: { keywords: readonly KeywordState[] }) {
+  const enabled = useContext(KeywordIconsSetting);
+  if (!enabled) return null;
   const found: { key: string; amount: string | null; title: string }[] = [];
   for (const k of keywords) {
     const icon = keywordIcon(k.title);

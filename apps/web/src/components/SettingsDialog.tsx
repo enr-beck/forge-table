@@ -53,6 +53,8 @@ export function SettingsDialog({
   onCardImages,
   standardArt,
   onStandardArt,
+  keywordIcons,
+  onKeywordIcons,
   backgrounds,
   previewColors,
   onBackgrounds,
@@ -82,6 +84,8 @@ export function SettingsDialog({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
+  keywordIcons: boolean;
+  onKeywordIcons: (on: boolean) => void;
   backgrounds: BackgroundLook;
   /** Colours of the small pictures of the backgrounds. */
   previewColors: string;
@@ -174,6 +178,12 @@ export function SettingsDialog({
             hint={t("settings.standardArtHint")}
             on={standardArt}
             onChange={onStandardArt}
+          />
+          <Switch
+            label={t("settings.keywordIcons")}
+            hint={t("settings.keywordIconsHint")}
+            on={keywordIcons}
+            onChange={onKeywordIcons}
           />
           <div className="settings__item">
             <BackgroundPicker value={backgrounds} colors={previewColors} onChange={onBackgrounds} />
