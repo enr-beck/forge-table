@@ -171,9 +171,14 @@ export function GameTable({
     if (flipId === null || flipId === shownFlip.current) return;
     shownFlip.current = flipId;
     showFlip();
+  }, [flipId]);
+  // As for the notice, the timer belongs to the coin on screen: keyed on flipId, a coinFlip cleared within
+  // COIN_FLIP_MS (the reducer does so on gameOver and on a reset) cancelled it and the coin stayed.
+  useEffect(() => {
+    if (flip === null) return;
     const timer = window.setTimeout(() => setFlip(null), COIN_FLIP_MS);
     return () => window.clearTimeout(timer);
-  }, [flipId]);
+  }, [flip]);
   const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform, {
     pass: extraPass,
     endMain: extraEndMain,

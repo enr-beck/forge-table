@@ -19,7 +19,7 @@ Out of scope: who rolled the die (Forge's event does not say, and guessing from 
 - **Protocol:** version 52 (once for the phase): new field for the current card text, `optionKind` in `ChooseRequest`, new messages (or a common message with the coin) for die rolls and flips onto the battlefield. Both sides + fixtures + contract test, `HiddenInfoTest` for the card text.
 
 ## Work packages
-- [ ] Web: coin flip timer fix + Vitest test
+- [x] Web: coin flip timer fix + Vitest test
 - [ ] Gateway: current card text in the card mapping, only for visible cards + JUnit test, `HiddenInfoTest`
 - [ ] Gateway: `optionKind` for colour and basic land type choices + JUnit test
 - [ ] Gateway: die rolls and flips onto the battlefield from `handleGameEvents` (as `sendCoinFlips`) + JUnit test
@@ -31,6 +31,7 @@ Out of scope: who rolled the die (Forge's event does not say, and guessing from 
 
 ## Status log
 - 2026-12-21: Phase created from four backlog items of section A; decisions on card text, choice kind, land types and dice settled with the owner.
+- 2026-12-21: Coin flip banner fixed: a second effect keyed on the shown flip owns the timer (`GameTable.tsx`), test in `GameTable.test.tsx` (fails without the fix); no CHANGELOG entry, the coin flips themselves are still unreleased. GameTable tests 47/47.
 
 ## Open items
 - Whether die rolls and Chaos Orb flips get their own messages or share one with the coin flip: decide when reading `JsonGuiRemote.sendCoinFlips`.

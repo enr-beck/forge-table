@@ -6,7 +6,8 @@ import { NOTICE_MS } from "../game/notices.ts";
 import { blockState, fixture, fixtureState, fourPlayerState, serverMessages } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
-import type { SelectionState } from "../game/reducer.ts";
+import type { CoinFlipState, SelectionState } from "../game/reducer.ts";
+import { COIN_FLIP_MS } from "./CoinFlip.tsx";
 
 afterEach(() => {
   cleanup();
@@ -456,6 +457,24 @@ describe("GameTable notices (phase 047)", () => {
       vi.advanceTimersByTime(NOTICE_MS);
     });
     expect(screen.queryByText("You have priority")).toBeNull();
+  });
+
+  it("the coin goes away after a moment even when the flip is cleared before that (phase 056)", () => {
+    vi.useFakeTimers();
+    const table = (coinFlip: CoinFlipState | null) => (
+      <GameTable game={fixtureState} prompt={null} buttons={null} onAction={() => {}} coinFlip={coinFlip} />
+    );
+    const view = renderIn(table({ id: 1, playerId: 2, heads: true, startingToss: false }));
+    expect(view.container.querySelector(".coin-flip")).not.toBeNull();
+    // The flip ends the game: the reducer clears coinFlip on gameOver, well before the coin's time is up.
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    view.rerender(<LocaleProvider value="en">{table(null)}</LocaleProvider>);
+    act(() => {
+      vi.advanceTimersByTime(COIN_FLIP_MS);
+    });
+    expect(view.container.querySelector(".coin-flip")).toBeNull();
   });
 });
 
