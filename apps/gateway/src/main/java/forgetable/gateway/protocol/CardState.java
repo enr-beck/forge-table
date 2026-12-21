@@ -11,6 +11,10 @@ import java.util.Map;
  * keywords: the current keywords of the shown face (phase 025); empty when hidden.
  * emblem: an emblem in the command zone (Forge's CardView.isEmblem, phase 046); false when hidden.
  * otherFace: the card's other face as this player may see it (phase 054), see CardFace; null otherwise.
+ * currentText: Forge's text of the shown face as it is now, with abilities gained or lost during the game
+ * (phase 056); null when hidden or when Forge has no text.
+ * rarity: Forge's short rarity of the printing (L, C, U, R, M, S, T, ?; phase 060), as DraftCard.rarity; null when
+ * hidden or face down, like setCode.
  */
 public record CardState(
         int id,
@@ -36,4 +40,6 @@ public record CardState(
         Map<String, Integer> counters,
         List<KeywordState> keywords,
         boolean emblem,
-        CardFace otherFace) {}
+        CardFace otherFace,
+        String currentText,
+        String rarity) {}

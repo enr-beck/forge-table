@@ -22,12 +22,12 @@ export function CoinFlip({ flip, game }: { flip: CoinFlipState; game: GameState 
       ? t("coinFlip.youFlipped", { side })
       : t("coinFlip.flipped", { name, side });
   return (
-    <div className="coin-flip" role="status">
+    <div className="chance-box coin-flip" role="status">
       <div className={`coin-flip__coin coin-flip__coin--${flip.heads ? "heads" : "tails"}`} aria-hidden="true">
         <span className="coin-flip__face coin-flip__face--heads">{t("coinFlip.heads")}</span>
         <span className="coin-flip__face coin-flip__face--tails">{t("coinFlip.tails")}</span>
       </div>
-      <span className="coin-flip__text">{text}</span>
+      <span className="chance-box__text">{text}</span>
     </div>
   );
 }

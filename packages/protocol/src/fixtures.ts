@@ -30,6 +30,8 @@ const bolt: CardState = {
   keywords: [],
   emblem: false,
   otherFace: null,
+  currentText: "Lightning Bolt deals 3 damage to any target.",
+  rarity: "C",
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -40,6 +42,7 @@ const libraryCard: CardState = {
   name: "Opt",
   manaCost: "{U}",
   text: "Scry 1. Draw a card.",
+  currentText: "Scry 1. Draw a card.",
   setCode: "DOM",
   imageKey: null,
 };
@@ -56,6 +59,7 @@ const draftBear: DraftCard = {
   colors: "G",
   setCode: "FDN",
   imageKey: "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+  rating: 31,
 };
 
 const draftWalker: DraftCard = {
@@ -70,6 +74,7 @@ const draftWalker: DraftCard = {
   colors: "B",
   setCode: "FDN",
   imageKey: null,
+  rating: null,
 };
 
 const draftLog: DraftLog = {
@@ -113,6 +118,8 @@ const hiddenCard: CardState = {
   keywords: [],
   emblem: false,
   otherFace: null,
+  currentText: null,
+  rarity: null,
 };
 
 /** An emblem in the command zone (phase 046). */
@@ -124,8 +131,10 @@ const emblem: CardState = {
   manaCost: "no cost",
   typeLine: "",
   text: "Whenever you gain life, target opponent loses that much life.",
+  currentText: "Whenever you gain life, target opponent loses that much life.",
   setCode: "SOS",
   imageKey: null,
+  rarity: "T",
   emblem: true,
 };
 
@@ -139,6 +148,8 @@ const bears: CardState = {
   manaCost: "{1}{G}",
   typeLine: "Creature - Bear",
   text: "",
+  // Abilities gained during the game (phase 056): the printed text is empty.
+  currentText: "Flying\r\n\r\nWard {2}",
   power: 2,
   toughness: 2,
   setCode: "M10",
@@ -168,6 +179,8 @@ const werewolf: CardState = {
   manaCost: null,
   typeLine: "Creature - Werewolf",
   text: "Trample, haste",
+  currentText: "Trample, haste",
+  rarity: "M",
   power: 8,
   toughness: 8,
   tapped: false,
@@ -269,7 +282,17 @@ const state: GameState = {
 };
 
 export const serverMessages: readonly ServerMessage[] = [
-  { type: "welcome", protocolVersion: 2 },
+  { type: "welcome", protocolVersion: 2, scenario: null },
+  {
+    type: "welcome",
+    protocolVersion: 55,
+    scenario: {
+      name: "try-combat",
+      goal: "Trample damage with several blockers.",
+      steps: ["Attack with Colossal Dreadmaw.", "Split the damage among the blockers."],
+      expect: "The rest of the damage goes to the AI.",
+    },
+  },
   { type: "state", state },
   { type: "prompt", text: "Play a spell or pass priority.", cardId: null, priority: true, shownCard: null },
   {
@@ -425,11 +448,11 @@ export const serverMessages: readonly ServerMessage[] = [
       min: 1,
       max: 1,
       options: [
-        { label: "Grizzly Bears", ref: { kind: "card", id: 203 } },
-        { label: "AI", ref: { kind: "player", id: 2 } },
-        { label: null, ref: { kind: "card", id: 202 } },
-        { label: "Any color", ref: null },
-        { label: "Opt", ref: { kind: "card", id: 130 } },
+        { label: "Grizzly Bears", ref: { kind: "card", id: 203 }, mana: null },
+        { label: "AI", ref: { kind: "player", id: 2 }, mana: null },
+        { label: null, ref: { kind: "card", id: 202 }, mana: null },
+        { label: "Any color", ref: null, mana: null },
+        { label: "Opt", ref: { kind: "card", id: 130 }, mana: null },
       ],
       sourceId: null,
       shownCards: [libraryCard],
@@ -446,8 +469,8 @@ export const serverMessages: readonly ServerMessage[] = [
       min: 0,
       max: 1,
       options: [
-        { label: "Play land", ref: { kind: "card", id: 101 } },
-        { label: "Cycling {R}", ref: { kind: "card", id: 101 } },
+        { label: "Play land", ref: { kind: "card", id: 101 }, mana: null },
+        { label: "Cycling {R}", ref: { kind: "card", id: 101 }, mana: null },
       ],
       sourceId: 101,
       shownCards: [],
@@ -464,14 +487,35 @@ export const serverMessages: readonly ServerMessage[] = [
       min: 1,
       max: 1,
       options: [
-        { label: "A-Base Camp", ref: null },
-        { label: "Academy Ruins", ref: null },
-        { label: "Base Camp", ref: null },
-        { label: "Forest", ref: null },
+        { label: "A-Base Camp", ref: null, mana: null },
+        { label: "Academy Ruins", ref: null, mana: null },
+        { label: "Base Camp", ref: null, mana: null },
+        { label: "Forest", ref: null, mana: null },
       ],
       sourceId: null,
       shownCards: [],
       format: { name: "Standard", inFormat: [2, 3] },
+    },
+  },
+  {
+    type: "request",
+    requestId: 9,
+    request: {
+      kind: "choose",
+      title: null,
+      text: "Choose a color",
+      min: 1,
+      max: 1,
+      // Colours and basic land types carry their mana symbol (phase 056).
+      options: [
+        { label: "White", ref: null, mana: "W" },
+        { label: "Blue", ref: null, mana: "U" },
+        { label: "Colorless", ref: null, mana: "C" },
+        { label: "Plains", ref: null, mana: "W" },
+      ],
+      sourceId: null,
+      shownCards: [],
+      format: null,
     },
   },
   {
@@ -496,8 +540,8 @@ export const serverMessages: readonly ServerMessage[] = [
       min: 2,
       max: 2,
       items: [
-        { label: "Mountain", ref: { kind: "card", id: 110 } },
-        { label: "Shock", ref: { kind: "card", id: 111 } },
+        { label: "Mountain", ref: { kind: "card", id: 110 }, mana: null },
+        { label: "Shock", ref: { kind: "card", id: 111 }, mana: null },
       ],
       shownCards: [],
       simultaneousAbilities: false,
@@ -529,8 +573,8 @@ export const serverMessages: readonly ServerMessage[] = [
       total: 4,
       maySkip: false,
       targets: [
-        { label: "Grizzly Bears", ref: { kind: "card", id: 203 } },
-        { label: "AI", ref: { kind: "player", id: 2 } },
+        { label: "Grizzly Bears", ref: { kind: "card", id: 203 }, mana: null },
+        { label: "AI", ref: { kind: "player", id: 2 }, mana: null },
       ],
       lethal: [2, null],
       suggested: [2, 2],
@@ -558,6 +602,20 @@ export const serverMessages: readonly ServerMessage[] = [
   },
   { type: "tip", kind: "pass", cardId: null, cardName: null, ability: null },
   { type: "coinFlip", playerId: 2, heads: false, startingToss: false },
+  {
+    type: "diceRoll",
+    dice: [
+      { sides: 6, result: 4 },
+      { sides: 20, result: 17 },
+    ],
+  },
+  {
+    type: "flipOntoBattlefield",
+    cardId: 150,
+    cardName: "Chaos Orb",
+    timesFlipped: 2,
+    hitNames: ["Grizzly Bears", null],
+  },
   { type: "tipTaken", playerName: "Sam" },
   {
     type: "drawOffer",
@@ -656,6 +714,7 @@ export const serverMessages: readonly ServerMessage[] = [
     mode: "commander",
     puzzle: null,
     spectators: [],
+    scenario: null,
   },
   {
     type: "room",
@@ -684,6 +743,38 @@ export const serverMessages: readonly ServerMessage[] = [
       description: "Win this turn.\nAssume your opponent has no cards in hand.",
     },
     spectators: ["Kim"],
+    scenario: null,
+  },
+  {
+    type: "room",
+    code: "M2VT6C",
+    phase: "playing",
+    seats: [
+      {
+        seat: 0,
+        kind: "human",
+        name: "Alex",
+        ready: true,
+        connected: true,
+        deckOk: true,
+        cardBack: null,
+        background: null,
+      },
+      {
+        seat: 1,
+        kind: "ai",
+        name: "Scenario (AI)",
+        ready: true,
+        connected: true,
+        deckOk: true,
+        cardBack: null,
+        background: null,
+      },
+    ],
+    mode: "constructed",
+    puzzle: null,
+    spectators: [],
+    scenario: { name: "block", goal: "Declaring blockers.", steps: [], expect: null },
   },
   { type: "deckResult", ok: true, cardCount: 60, text: null },
   { type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards in deck 'player': Lightnig Bolt" },
@@ -873,8 +964,8 @@ export const serverMessages: readonly ServerMessage[] = [
       { seat: 1, matchWins: 0, matchLosses: 0, gameWins: 0, gameLosses: 0 },
     ],
   },
-  { type: "draftPack", step: 4, round: 1, pick: 4, cards: [draftBear, draftWalker], secondsLeft: 45 },
-  { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null },
+  { type: "draftPack", step: 4, round: 1, pick: 4, cards: [draftBear, draftWalker], secondsLeft: 45, topPicks: [1, 0] },
+  { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null, topPicks: [] },
   { type: "draftPool", cards: [draftWalker, draftBear] },
   { type: "suggestedLands", lands: [0, 0, 8, 0, 9] },
   { type: "draftLog", log: draftLog },
@@ -1185,4 +1276,5 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "lookupCards", names: ["Grizzly Bears", "Lightnig Bolt"] },
   { type: "getPuzzles" },
   { type: "startPuzzle", playerName: "Alex", puzzleId: "INQ01" },
+  { type: "startScenario", playerName: "Alex" },
 ];

@@ -11,7 +11,7 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
 | `decks/` | Sample decks as plain-text lists; the name shown is the first line `# <Name> - <format>` (without one: the file name), so names may repeat, file names not. Each needs its guide in both language files (`samples.guide.<file name>.plan`, `.cards`, `.tips`); a test checks that. Those in `decks/backup/` are not offered on the start page. |
-| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel), `check-forge-release.sh` (is there a newer Forge release tag? GitHub runs it every day and opens an issue, see `.github/workflows/forge-release.yml`). |
+| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`; skipped if this submodule commit is installed already, `FT_FORGE_REBUILD=1` builds anyway), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel), `slowest-tests.mjs` (slowest gateway test classes and tests from the surefire reports; CI prints it after the gateway tests), `check-forge-release.sh` (is there a newer Forge release tag? GitHub runs it every day and opens an issue, see `.github/workflows/forge-release.yml`). |
 | `planning/` | Plan, one file per phase, backlog, learnings (environment problems and workarounds). |
 
 ## Principles
@@ -22,7 +22,26 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 
 ## Run gateway and web client by hand
 
-`scripts/dev.sh` starts both. In two terminals instead:
+`scripts/dev.sh` starts both. To try a fixed board instead of shuffled decks, start it with one of the test scenarios in `apps/gateway/src/test/resources/scenarios/` (the files the gateway tests start from; `--scenario` without a name lists them):
+
+```bash
+cd forge-table && ./scripts/dev.sh --scenario dice-and-orb
+```
+
+Every game of that run then starts from the board (`FT_START_STATE`). The page starts it against the AI by itself, without deck or *Ready*, and shows the scenario's guide at the table (*Scenario* in the header opens it again); you sit in the file's `human` seat. After the game, *Start scenario* on the start page plays it again. For another scenario, stop with Ctrl+C and start again. (`dev.sh` sets `FT_SCENARIO_GUIDE=true` for this; without it, as for the screenshots, the board applies to rooms you create yourself.)
+
+The guide comes from the comment lines at the top of the file, before the first game line:
+
+```
+# Goal: Trample damage with several blockers and a double block.
+# Try: 1. Attack with Colossal Dreadmaw.
+#      2. The AI blocks with three creatures: split the damage.
+# Expect: The trample excess goes to the AI; the arrows show who blocks whom.
+```
+
+A line without a label continues the one above; in *Try* a line starting with a number starts the next step. Older files without labels show their whole comment as the goal. Files named `try-*.txt` are for playing by hand only, no test reads them, so they can hold a richer board than a test needs; the other files belong to gateway tests and stay as small as their test needs.
+
+In two terminals instead:
 
 ```bash
 # Terminal 1: gateway on port 8080 (first time: run ./scripts/build-forge.sh before, see the README)
@@ -131,7 +150,7 @@ mvn -q test -Dtest=FuzzTest -Dfuzz.games=0 -Dfuzz.puzzleGames=0 -Dfuzz.commander
 mvn -q test -Dtest=FuzzTest -Dfuzz.gameSeed=804312428 -Dfuzz.botSeed=16115356 -Dfuzz.deck=bant-artifact-ramp.txt -Dfuzz.aiDeck=rakdos-lizards.txt -Dfuzz.aiLevel=normal
 ```
 
-Other limits (defaults in `FuzzSettings`): `-Dfuzz.gameSeconds=240` (time per game), `-Dfuzz.maxTurns=30` (the bot concedes after this turn), `-Dfuzz.commanderTurns=16` (the same with 3 or 4 players, where every player's turn counts), `-Dfuzz.stallSeconds=15`. A failed game is written to `apps/gateway/target/fuzz/fuzz-<gameSeed>-<botSeed>.jsonl` (Commander and puzzles: `fuzz-commander-…`, `fuzz-puzzle-…`; the second bot's connection in `…-seat1.jsonl`, the spectator's in `…-spectator.jsonl`): a first line with seeds, decks, outcome and the repeat command, then every message in order (the bot's own as `_sent`), then the bot's decisions (`_decision`). `target/fuzz/summary.txt` lists every game of the run. The same seeds give the same constructed game (`FuzzRepeatTest`; in Commander two bots and several AI players act at the same time, so a repeat command gives the same decks but not always the same game), as long as the Forge version, the decks and the Java version are the same (CI uses Java 17). For that the fuzz games use Forge's AI profiles without the Monte Carlo search, whose result depends on how fast the machine is (`FuzzAiProfiles`); the AI plays a little weaker there than in real games.
+Other limits (defaults in `FuzzSettings`): `-Dfuzz.gameSeconds=240` (time per game), `-Dfuzz.maxTurns=30` (the bot concedes after this turn), `-Dfuzz.commanderTurns=16` (the same with 3 or 4 players, where every player's turn counts), `-Dfuzz.stallSeconds=15`, `-Dfuzz.quietMillis=50` (silence before the bot decides; the nightly run uses 100). A failed game is written to `apps/gateway/target/fuzz/fuzz-<gameSeed>-<botSeed>.jsonl` (Commander and puzzles: `fuzz-commander-…`, `fuzz-puzzle-…`; the second bot's connection in `…-seat1.jsonl`, the spectator's in `…-spectator.jsonl`): a first line with seeds, decks, outcome and the repeat command, then every message in order (the bot's own as `_sent`), then the bot's decisions (`_decision`). `target/fuzz/summary.txt` lists every game of the run. The same seeds give the same constructed game (`FuzzRepeatTest`; in Commander two bots and several AI players act at the same time, so a repeat command gives the same decks but not always the same game), as long as the Forge version, the decks and the Java version are the same (CI uses Java 17). For that the fuzz games use Forge's AI profiles without the Monte Carlo search, whose result depends on how fast the machine is (`FuzzAiProfiles`); the AI plays a little weaker there than in real games.
 
 ## Bot run with the sample decks
 

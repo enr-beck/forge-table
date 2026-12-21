@@ -261,6 +261,37 @@ function FlipIcon() {
   );
 }
 
+const RARITY_NAMES: Readonly<Record<string, Parameters<ReturnType<typeof useT>>[0]>> = {
+  L: "card.rarity.L",
+  C: "card.rarity.C",
+  U: "card.rarity.U",
+  R: "card.rarity.R",
+  M: "card.rarity.M",
+  S: "card.rarity.S",
+  T: "card.rarity.T",
+};
+
+/** Forge's rarity letters that get a colour of their own; L (basic land), T (token) and ? stay neutral. */
+const RARITY_COLOURS = new Set(["C", "U", "R", "M", "S"]);
+
+/**
+ * Set code where a printed card has its set symbol (phase 060): a small label in the colour of the printing's
+ * rarity, as Forge reports it. On narrow cards only a dot in that colour.
+ */
+function SetMark({ setCode, rarity }: { setCode: string | null; rarity: string | null }) {
+  const t = useT();
+  if (!setCode) return null;
+  const coloured = rarity !== null && RARITY_COLOURS.has(rarity);
+  const rarityKey = RARITY_NAMES[rarity ?? ""];
+  const rarityName = rarityKey ? t(rarityKey) : null;
+  const title = rarityName ? `${setCode} · ${rarityName}` : setCode;
+  return (
+    <span className={`set-mark ${coloured ? `set-mark--${rarity}` : ""}`} title={title} aria-label={title}>
+      <span className="set-mark__code">{setCode}</span>
+    </span>
+  );
+}
+
 export function TextCardFace({ card }: { card: CardState }) {
   const t = useT();
   const pt = powerToughness(card);
@@ -271,7 +302,12 @@ export function TextCardFace({ card }: { card: CardState }) {
         <span className="card__name">{card.name}</span>
         {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
       </div>
-      {card.typeLine && <div className="card__type">{card.typeLine}</div>}
+      {(card.typeLine || card.setCode) && (
+        <div className="card__type">
+          <span className="card__type-line">{card.typeLine}</span>
+          <SetMark setCode={card.setCode} rarity={card.rarity} />
+        </div>
+      )}
       {card.text && <div className="card__text">{card.text}</div>}
       <div className="card__footer">
         {card.token && <span className="card__token">{t("card.token")}</span>}

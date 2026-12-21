@@ -13,9 +13,9 @@ const triggers: OrderRequest = {
   min: 3,
   max: 3,
   items: [
-    { label: "Soul Warden: you gain 1 life", ref: { kind: "card", id: 1 } },
-    { label: "Essence Warden: you gain 1 life", ref: { kind: "card", id: 2 } },
-    { label: "Impact Tremors: 1 damage", ref: { kind: "card", id: 3 } },
+    { label: "Soul Warden: you gain 1 life", ref: { kind: "card", id: 1 }, mana: null },
+    { label: "Essence Warden: you gain 1 life", ref: { kind: "card", id: 2 }, mana: null },
+    { label: "Impact Tremors: 1 damage", ref: { kind: "card", id: 3 }, mana: null },
   ],
   shownCards: [],
   simultaneousAbilities: true,

@@ -51,19 +51,20 @@ jobs:
       - uses: actions/cache/restore@v6
         with:
           path: /home/runner/.m2/repository
-          key: setup-java-Linux-x64-maven-${{ hashFiles('**/pom.xml', '.github/workflows/ci.yml') }}
+          key: setup-java-Linux-x64-maven-${{ hashFiles('**/pom.xml', '.github/workflows/ci.yml', 'scripts/build-forge.sh') }}
           restore-keys: setup-java-Linux-x64-maven-
       - name: Install Forge modules into ~/.m2
         run: ./scripts/build-forge.sh 2>&1 | tail -40
       - name: Fuzz games
         working-directory: apps/gateway
-        # surefire.timeout: the whole run is one test JVM; each game has its own limit (fuzz.gameSeconds)
+        # surefire.timeout: the whole run is one test JVM; each game has its own limit (fuzz.gameSeconds).
+        # fuzz.quietMillis: CI plays with 50 ms (phase 057), the nightly run with the slower 100 ms of phase 037.
         run: >-
           mkdir -p target;
           mvn -q -B test -Dtest=FuzzTest -Dsurefire.failIfNoSpecifiedTests=false
           -Dfuzz.games=${{ inputs.games || '100' }}
           -Dfuzz.commanderGames=${{ inputs.commanderGames || '10' }} -Dfuzz.puzzleGames=${{ inputs.puzzleGames || '30' }}
-          -Dfuzz.seed=${{ inputs.seed || 'random' }}
+          -Dfuzz.seed=${{ inputs.seed || 'random' }} -Dfuzz.quietMillis=100
           -Dsurefire.timeout=17000 2>&1 | tee target/fuzz-tests.log | grep -a "^FUZZ" | tail -200;
           exit ${PIPESTATUS[0]}
       - name: Summary

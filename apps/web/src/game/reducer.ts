@@ -17,6 +17,7 @@ import type {
   PodFormat,
   Precon,
   PuzzleInfo,
+  ScenarioInfo,
   RequestPayload,
   Standing,
   RoomPhase,
@@ -116,6 +117,8 @@ export interface RoomInfo {
   readonly puzzle: PuzzleInfo | null;
   /** Names of the people watching (phase 051). */
   readonly spectators: readonly string[];
+  /** The test scenario this room plays (phase 059), null for normal games and puzzles. */
+  readonly scenario: ScenarioInfo | null;
 }
 
 export interface DeckCheck {
@@ -155,6 +158,8 @@ export interface DraftPackState {
   readonly pick: number;
   readonly cards: readonly DraftCard[];
   readonly secondsLeft: number | null;
+  /** Forge's pick tip (phase 060): pack indices, best first. */
+  readonly topPicks: readonly number[];
   readonly receivedAt: number;
 }
 
@@ -197,10 +202,20 @@ export interface ReplayState {
 /** A coin flip (server message coinFlip) with a number that goes up with every flip. */
 export type CoinFlipState = Omit<Extract<ServerMessage, { type: "coinFlip" }>, "type"> & { readonly id: number };
 
+/** Dice Forge rolled (server message diceRoll, phase 056), numbered like coin flips. */
+export type DiceRollState = Omit<Extract<ServerMessage, { type: "diceRoll" }>, "type"> & { readonly id: number };
+
+/** A card flipped onto the battlefield (server message flipOntoBattlefield, phase 056), numbered like coin flips. */
+export type CardFlipState = Omit<Extract<ServerMessage, { type: "flipOntoBattlefield" }>, "type"> & {
+  readonly id: number;
+};
+
 export interface ClientState {
   readonly connection: ConnectionStatus;
   /** Version the gateway announced in `welcome`, null before. */
   readonly serverProtocolVersion: number | null;
+  /** The test scenario the gateway offers (phase 059, `welcome`), null on a normal gateway. */
+  readonly serverScenario: ScenarioInfo | null;
   /** createRoom/joinRoom sent, waiting for `joined` (or an error). */
   readonly entering: boolean;
   /** Watching a room without a seat (phase 051), after `watching`; null = not watching. */
@@ -225,6 +240,10 @@ export interface ClientState {
    * each one once.
    */
   readonly coinFlip: CoinFlipState | null;
+  /** The last dice Forge rolled (phase 056), shown once like the coin. */
+  readonly diceRoll: DiceRollState | null;
+  /** The last card Forge flipped onto the battlefield (phase 056), shown once like the coin. */
+  readonly cardFlip: CardFlipState | null;
   /** Forge's game log of the current game, filtered for you by the gateway (server message gameLog), oldest first. */
   readonly gameLog: readonly LogEntry[];
   readonly request: OpenRequest | null;
@@ -336,6 +355,8 @@ export const initialState: ClientState = {
   tip: null,
   canTip: false,
   coinFlip: null,
+  diceRoll: null,
+  cardFlip: null,
   gameLog: [],
   request: null,
   notices: [],
@@ -345,6 +366,7 @@ export const initialState: ClientState = {
   sessionLost: null,
   draftSets: null,
   puzzles: null,
+  serverScenario: null,
   draft: null,
   draftEntering: false,
   replay: null,
@@ -374,6 +396,8 @@ const NO_ROOM = {
   tip: null,
   canTip: false,
   coinFlip: null,
+  diceRoll: null,
+  cardFlip: null,
   gameLog: [],
   request: null,
   gameOver: null,
@@ -411,6 +435,7 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
         nextNoticeId: state.nextNoticeId,
         draftSets: state.draftSets,
         puzzles: state.puzzles,
+        serverScenario: state.serverScenario,
         deckEditor: state.deckEditor,
       };
     case "draftEntering":
@@ -446,7 +471,11 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
   const state = before.tip !== null && ENDS_TIP.has(message.type) ? { ...before, tip: null } : before;
   switch (message.type) {
     case "welcome": {
-      const next = { ...state, serverProtocolVersion: message.protocolVersion };
+      const next = {
+        ...state,
+        serverProtocolVersion: message.protocolVersion,
+        serverScenario: message.scenario ?? null,
+      };
       if (message.protocolVersion !== PROTOCOL_VERSION) {
         return addNotice(next, {
           level: "error",
@@ -536,6 +565,19 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           startingToss: message.startingToss,
         },
       };
+    case "diceRoll":
+      return { ...state, diceRoll: { id: (state.diceRoll?.id ?? 0) + 1, dice: message.dice } };
+    case "flipOntoBattlefield":
+      return {
+        ...state,
+        cardFlip: {
+          id: (state.cardFlip?.id ?? 0) + 1,
+          cardId: message.cardId,
+          cardName: message.cardName,
+          timesFlipped: message.timesFlipped,
+          hitNames: message.hitNames,
+        },
+      };
     case "tip":
       return {
         ...state,
@@ -570,6 +612,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         gameOver: { winner: message.winner, match: message.match, nextGameSent: false },
         drawOffer: null,
         coinFlip: null,
+        diceRoll: null,
+        cardFlip: null,
         request: null,
         prompt: null,
         buttons: null,
@@ -598,6 +642,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           ...initialState,
           connection: state.connection,
           serverProtocolVersion: state.serverProtocolVersion,
+          serverScenario: state.serverScenario,
           notices: state.notices,
           nextNoticeId: state.nextNoticeId,
           sessionLost: wasInRoom && state.draft === null ? lost : null,
@@ -632,6 +677,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           mode: message.mode,
           puzzle: message.puzzle,
           spectators: message.spectators,
+          scenario: message.scenario ?? null,
         },
       };
     case "watching":

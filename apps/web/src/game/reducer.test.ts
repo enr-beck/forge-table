@@ -23,10 +23,10 @@ describe("reducer: server messages", () => {
   });
 
   it("welcome stores the version; a mismatch adds an error notice", () => {
-    const ok = server(initialState, { type: "welcome", protocolVersion: PROTOCOL_VERSION });
+    const ok = server(initialState, { type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario: null });
     expect(ok.serverProtocolVersion).toBe(PROTOCOL_VERSION);
     expect(ok.notices).toEqual([]);
-    const bad = server(initialState, { type: "welcome", protocolVersion: PROTOCOL_VERSION + 1 });
+    const bad = server(initialState, { type: "welcome", protocolVersion: PROTOCOL_VERSION + 1, scenario: null });
     expect(bad.notices[0]).toMatchObject({ level: "error", code: "protocol_mismatch" });
   });
 
@@ -114,6 +114,28 @@ describe("reducer: server messages", () => {
     const twice = server(once, fixture("coinFlip"));
     expect(twice.coinFlip?.id).toBe(2);
     expect(server(twice, fixture("gameOver")).coinFlip).toBeNull();
+  });
+
+  it("numbers dice rolls and cards flipped onto the battlefield like coin flips (phase 056)", () => {
+    const rolled = server(server(initialState, fixture("diceRoll")), fixture("diceRoll"));
+    expect(rolled.diceRoll).toEqual({
+      id: 2,
+      dice: [
+        { sides: 6, result: 4 },
+        { sides: 20, result: 17 },
+      ],
+    });
+    const flipped = server(rolled, fixture("flipOntoBattlefield"));
+    expect(flipped.cardFlip).toEqual({
+      id: 1,
+      cardId: 150,
+      cardName: "Chaos Orb",
+      timesFlipped: 2,
+      hitNames: ["Grizzly Bears", null],
+    });
+    const over = server(flipped, fixture("gameOver"));
+    expect(over.diceRoll).toBeNull();
+    expect(over.cardFlip).toBeNull();
   });
 
   it("a tip stays until the state, the prompt or anything Forge asks changes", () => {
@@ -274,6 +296,16 @@ describe("reducer: rooms", () => {
     expect(s.entering).toBe(false);
   });
 
+  it("a scenario room and the scenario of welcome are stored (phase 059)", () => {
+    const room = serverMessages.find((m) => m.type === "room" && m.scenario !== null);
+    const welcome = serverMessages.find((m) => m.type === "welcome" && m.scenario !== null);
+    if (room?.type !== "room" || welcome?.type !== "welcome") throw new Error("fixtures without a scenario");
+    const s = server(server(initialState, welcome), room);
+    expect(s.room?.scenario).toEqual(room.scenario);
+    expect(s.serverScenario).toEqual(welcome.scenario);
+    expect(reducer(s, { type: "reset" }).serverScenario).toEqual(welcome.scenario);
+  });
+
   it("room and deckResult are stored as sent", () => {
     const room = fixture("room");
     const s = server(server(initialState, room), fixture("deckResult"));
@@ -284,6 +316,7 @@ describe("reducer: rooms", () => {
       mode: room.mode,
       puzzle: null,
       spectators: room.spectators,
+      scenario: null,
     });
     expect(s.deckResult).toEqual({ ok: true, cardCount: 60, text: null });
   });
@@ -331,6 +364,7 @@ describe("reducer: rooms", () => {
       server(base, {
         type: "room",
         spectators: [],
+        scenario: null,
         mode: "constructed",
         puzzle: null,
         code: "K7QX2M",

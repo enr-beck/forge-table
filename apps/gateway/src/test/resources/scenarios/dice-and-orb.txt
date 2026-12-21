@@ -1,0 +1,12 @@
+# Phase 056: chance at the table. Growth Spurt rolls a six-sided die; Chaos Orb flips onto the battlefield and may
+# land on the AI's creatures.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Growth Spurt
+humanbattlefield=Forest;Forest;Island;Grizzly Bears;Chaos Orb
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Hill Giant;Llanowar Elves;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest

@@ -23,6 +23,7 @@ import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.forge.SpectatorFeed;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.PuzzleInfo;
+import forgetable.gateway.protocol.ScenarioInfo;
 import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
@@ -694,7 +695,17 @@ final class Room {
         for (Spectator sp : spectators) {
             watching.add(sp.name);
         }
-        return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode), puzzle, watching);
+        return new ServerMessage.Room(code, phase.json, list, GameModes.modeOf(mode), puzzle, watching, scenario());
+    }
+
+    /**
+     * The test scenario this room plays (phase 059): the guide of the start-state file, read each time so an edited
+     * guide shows without a restart. Null for normal games, puzzles and without FT_SCENARIO_GUIDE.
+     */
+    private ScenarioInfo scenario() {
+        return puzzle != null || settings.startState() == null || !settings.scenarioGuide()
+                ? null
+                : ScenarioGuide.read(settings.startState());
     }
 
     GameType mode() {
@@ -748,7 +759,7 @@ final class Room {
 
     /**
      * Seat 0 got a message from its game (game or seat thread): spectators get the same moment of the game as far as
-     * every player may see it, and coin flips as they are (public). Not synchronized: Forge's threads must not wait
+     * every player may see it, and coin flips, dice rolls and flips onto the battlefield as they are (public). Not synchronized: Forge's threads must not wait
      * for the room's lock here; the feed and the list are safe for several threads.
      */
     void watchedSeatSent(ServerMessage message) {
@@ -757,7 +768,9 @@ final class Room {
             return;
         }
         List<ServerMessage> out;
-        if (message instanceof ServerMessage.CoinFlip) {
+        if (message instanceof ServerMessage.CoinFlip
+                || message instanceof ServerMessage.DiceRoll
+                || message instanceof ServerMessage.FlipOntoBattlefield) {
             out = List.of(message);
         } else if (message instanceof ServerMessage.State
                 || message instanceof ServerMessage.GameLogMessage

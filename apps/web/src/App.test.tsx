@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ClientMessage, SeatState, ServerMessage } from "@forge-table/protocol";
+import { PROTOCOL_VERSION, type ClientMessage, type SeatState, type ServerMessage } from "@forge-table/protocol";
 import { App } from "./App.tsx";
 import type { SocketLike } from "./net/useGateway.ts";
 import { sampleDecks } from "./decks/sampleDecks.ts";
@@ -88,6 +88,7 @@ function startVsAi(socket: FakeSocket) {
   socket.receive({
     type: "room",
     spectators: [],
+    scenario: null,
     mode: "constructed",
     puzzle: null,
     code: "P4HN8R",
@@ -103,6 +104,7 @@ function startMatch(socket: FakeSocket) {
   socket.receive({
     type: "room",
     spectators: [],
+    scenario: null,
     mode: "constructed",
     puzzle: null,
     code: "P4HN8R",
@@ -340,6 +342,7 @@ describe("App", () => {
     current().receive({
       type: "room",
       spectators: [],
+      scenario: null,
       code: "K7QX2M",
       phase: "lobby",
       seats: [seat(0, "Alex"), seat(1, null)],
@@ -360,6 +363,7 @@ describe("App", () => {
     current().receive({
       type: "room",
       spectators: [],
+      scenario: null,
       mode: "constructed",
       puzzle: null,
       code: "K7QX2M",
@@ -430,6 +434,7 @@ describe("App", () => {
     current().receive({
       type: "room",
       spectators: [],
+      scenario: null,
       mode: "constructed",
       puzzle: null,
       code: "P4HN8R",
@@ -451,6 +456,7 @@ describe("App", () => {
     current().receive({
       type: "room",
       spectators: [],
+      scenario: null,
       mode: "constructed",
       puzzle: null,
       code: "P4HN8R",
@@ -582,6 +588,7 @@ describe("App", () => {
       mode: "constructed",
       puzzle,
       spectators: [],
+      scenario: null,
       code: "Q2W3E4",
       phase: "playing",
       seats: [
@@ -600,6 +607,66 @@ describe("App", () => {
     expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
     expect(current().last("startPuzzle")).toEqual({ type: "startPuzzle", playerName: me.name, puzzleId: "INQ01" });
     expect(current().sent.at(-1)?.type).toBe("startPuzzle");
+  });
+
+  it("test scenario (phase 059): starts at once, shows its guide at the table, and again from the start page", () => {
+    vi.useFakeTimers();
+    localStorage.setItem("forge-table.playerName", "Enrico");
+    const { current } = setup();
+    current().open();
+    const scenario = {
+      name: "try-combat",
+      goal: "Trample damage.",
+      steps: ["Attack.", "Split the damage."],
+      expect: "The rest goes to the AI.",
+    };
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario });
+    expect(current().last("startScenario")).toEqual({ type: "startScenario", playerName: "Enrico" });
+    current().receive({ type: "joined", roomCode: "Q2W3E4", seat: 0, token: TOKEN });
+    current().receive({
+      type: "room",
+      mode: "constructed",
+      puzzle: null,
+      spectators: [],
+      scenario,
+      code: "Q2W3E4",
+      phase: "playing",
+      seats: [
+        seat(0, "Enrico", { ready: true, deckOk: true }),
+        seat(1, "Scenario (AI)", { kind: "ai", ready: true, deckOk: true }),
+      ],
+    });
+    current().receive(fixture("state"));
+    const guide = screen.getByRole("complementary", { name: "Szenario: try-combat" });
+    expect(guide.textContent).toContain("Split the damage.");
+    expect(guide.textContent).toContain("The rest goes to the AI.");
+    fireEvent.click(screen.getByRole("button", { name: "Szenario-Hinweise schließen" }));
+    expect(screen.queryByRole("complementary", { name: "Szenario: try-combat" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Szenario" }));
+    expect(screen.getByRole("complementary", { name: "Szenario: try-combat" })).toBeDefined();
+
+    // A reconnect resumes the seat and does not start a second scenario.
+    current().drop();
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
+    current().open();
+    expect(current().sent[0]).toEqual({ type: "resume", token: TOKEN });
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario });
+    expect(current().last("startScenario")).toBeUndefined();
+  });
+
+  it("test scenario (phase 059): a resumed seat wins over the start; the start page offers it again", () => {
+    sessionStorage.setItem(TOKEN_KEY, TOKEN);
+    const { current } = setup();
+    current().open();
+    const scenario = { name: "block", goal: "Declaring blockers.", steps: [], expect: null };
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario });
+    expect(current().last("startScenario")).toBeUndefined();
+    current().receive({ type: "error", code: "invalid_token", text: "gone" });
+    fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Kim" } });
+    fireEvent.click(screen.getByRole("button", { name: "Szenario starten" }));
+    expect(current().last("startScenario")).toEqual({ type: "startScenario", playerName: "Kim" });
   });
 
   it("a stored draft token is resumed after loading the page; leaving forgets it", () => {

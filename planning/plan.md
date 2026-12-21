@@ -76,6 +76,11 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 053 | [phase-053-puzzles.md](phase-053-puzzles.md) | Forge's puzzles: a fixed board against the AI with a goal Forge enforces, chosen from a list on the start page | done |
 | 054 | [phase-054-game-state.md](phase-054-game-state.md) | More game state at the table: other face of double-faced and own face-down cards, flip symbol, player counters, day/night, storm, extra turn | in progress |
 | 055 | [phase-055-forge-look.md](phase-055-forge-look.md) | Look "Forge": warm palette, embossed buttons, dialogs with close cross and gilded title, start page with landscape, deck panel and tiles | in progress |
+| 056 | [phase-056-table-details.md](phase-056-table-details.md) | Table details: current card text in the overlay, colour and land type choices with symbols, dice rolls and Chaos Orb flips, coin flip banner fix | done |
+| 057 | [phase-057-faster-ci.md](phase-057-faster-ci.md) | Faster CI: shorter gateway tests (fuzz quiet time, scenarios instead of whole games), Forge modules cached | done |
+| 058 | [phase-058-card-ratings.md](phase-058-card-ratings.md) | Card ratings in draft and sealed: Forge's pick score on pack and pool cards (setting, off by default), sort by colour or score | done |
+| 059 | [phase-059-scenario-guides.md](phase-059-scenario-guides.md) | Test scenarios for playing by hand: quick start from `dev.sh --scenario`, guide (goal, steps, expectation) at the table, nine `try-*` boards | in progress |
+| 060 | [phase-060-rarity-and-pick-tip.md](phase-060-rarity-and-pick-tip.md) | Set code in the rarity's colour on text cards; Forge's pick tip (its AI's top 3 for your pack, counting your picks) in drafts | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

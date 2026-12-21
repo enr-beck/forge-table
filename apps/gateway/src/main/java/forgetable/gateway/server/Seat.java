@@ -139,13 +139,13 @@ final class Seat {
 
             /**
              * Forge's game events for this player (game thread). A desktop GUI shows coin flips from them
-             * (FControlGameEventHandler -> showCoinFlip); ProtocolGuiGame only packs them for a remote client,
+             * (FControlGameEventHandler -> showCoinFlip, dice, Chaos Orb); ProtocolGuiGame only packs them for a remote client,
              * so the gateway picks out the flips itself.
              */
             @Override
             public void handleGameEvents(List<GameEvent> events) {
                 super.handleGameEvents(events);
-                remote.sendCoinFlips(events);
+                remote.sendPublicEvents(events);
                 remote.gameEvents(events); // sounds (phase 049)
                 // Day/night (phase 054): a desktop GUI learns it from this event (FControlGameEventHandler ->
                 // updateDayTime); here the gateway passes it on the same way. Nothing else in the view changes

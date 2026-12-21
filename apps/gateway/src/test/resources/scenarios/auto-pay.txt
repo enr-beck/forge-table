@@ -1,0 +1,11 @@
+# buttons.autoPay: Mogg War Marshal costs {1}{R} to cast (an own spell: Auto) and echo {1}{R} in the next own upkeep
+# (a decision). The AI has only lands in its library, so it cannot attack.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Mogg War Marshal
+humanbattlefield=Mountain;Mountain
+humanlibrary=Mountain;Mountain;Mountain;Mountain;Mountain
+ailibrary=Forest;Forest;Forest;Forest;Forest

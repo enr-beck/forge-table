@@ -30,7 +30,7 @@ jobs:
   gateway:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    # the gateway tests include 5 fuzz games (phase 037), about 4 minutes in 3 JVMs
+    # the gateway tests include 6 fuzz games (phase 037), about 2.5 minutes in 3 JVMs (phase 057)
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -43,9 +43,13 @@ jobs:
           cache: maven
           # The key is a hash of these files. This file is listed only to get another key than the e2e job:
           # that one ends first and would save its cache, without Spotless and the test plugins, for both.
+          # build-forge.sh: the cache holds the Forge modules it installed, with the marker that lets it skip
+          # the build next time (phase 057); a new script gets a new cache.
           cache-dependency-path: |
             **/pom.xml
             .github/workflows/ci.yml
+            scripts/build-forge.sh
+      # skipped if the Maven cache holds the modules of this submodule commit already (phase 057)
       - name: Install Forge modules into ~/.m2
         run: ./scripts/build-forge.sh 2>&1 | tail -40
       - name: Java formatting (fix with mvn spotless:apply)
@@ -57,6 +61,10 @@ jobs:
         # forkCount: the test classes run in 3 JVMs at the same time (the runner has 4 CPUs; a 4th brought nothing).
         # Safe because each JVM has its own Forge and random numbers, and every test writes its own files.
         run: mkdir -p target; mvn -q -B test -DforkCount=3 2>&1 | tee target/gateway-tests.log | tail -40; exit ${PIPESTATUS[0]}
+      # where the test time goes (phase 057): the surefire reports themselves are uploaded only on failure
+      - name: Slowest gateway tests
+        if: always()
+        run: node scripts/slowest-tests.mjs apps/gateway/target/surefire-reports 15
       - uses: actions/upload-artifact@v7
         if: failure() || cancelled()
         with:
@@ -112,6 +120,10 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
+          # with build-forge.sh, see the gateway job
+          cache-dependency-path: |
+            **/pom.xml
+            scripts/build-forge.sh
       - uses: actions/setup-node@v5
         with:
           node-version: "22"

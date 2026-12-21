@@ -1,7 +1,21 @@
 [
   {
     "type": "welcome",
-    "protocolVersion": 2
+    "protocolVersion": 2,
+    "scenario": null
+  },
+  {
+    "type": "welcome",
+    "protocolVersion": 55,
+    "scenario": {
+      "name": "try-combat",
+      "goal": "Trample damage with several blockers.",
+      "steps": [
+        "Attack with Colossal Dreadmaw.",
+        "Split the damage among the blockers."
+      ],
+      "expect": "The rest of the damage goes to the AI."
+    }
   },
   {
     "type": "state",
@@ -43,7 +57,9 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -74,7 +90,9 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -133,7 +151,9 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -172,7 +192,9 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -213,7 +235,9 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -332,7 +356,9 @@
       "counters": {},
       "keywords": [],
       "emblem": false,
-      "otherFace": null
+      "otherFace": null,
+      "currentText": "Scry 1. Draw a card.",
+      "rarity": "C"
     }
   },
   {
@@ -492,7 +518,9 @@
         "counters": {},
         "keywords": [],
         "emblem": false,
-        "otherFace": null
+        "otherFace": null,
+        "currentText": "Scry 1. Draw a card.",
+        "rarity": "C"
       },
       {
         "id": 131,
@@ -518,7 +546,9 @@
         "counters": {},
         "keywords": [],
         "emblem": false,
-        "otherFace": null
+        "otherFace": null,
+        "currentText": "Scry 1. Draw a card.",
+        "rarity": "C"
       }
     ],
     "dropTargets": []
@@ -563,7 +593,9 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -594,7 +626,9 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -653,7 +687,9 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -692,7 +728,9 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -733,7 +771,9 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -809,7 +849,9 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target.",
+              "rarity": "C"
             }
           ],
           "battlefield": [],
@@ -840,7 +882,9 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life.",
+              "rarity": "T"
             }
           ],
           "manaPool": {
@@ -899,7 +943,9 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null,
+              "rarity": null
             }
           ],
           "battlefield": [
@@ -938,7 +984,9 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}",
+              "rarity": "C"
             },
             {
               "id": 204,
@@ -979,7 +1027,9 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste",
+              "rarity": "M"
             }
           ],
           "graveyard": [],
@@ -1060,32 +1110,37 @@
           "ref": {
             "kind": "card",
             "id": 203
-          }
+          },
+          "mana": null
         },
         {
           "label": "AI",
           "ref": {
             "kind": "player",
             "id": 2
-          }
+          },
+          "mana": null
         },
         {
           "label": null,
           "ref": {
             "kind": "card",
             "id": 202
-          }
+          },
+          "mana": null
         },
         {
           "label": "Any color",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Opt",
           "ref": {
             "kind": "card",
             "id": 130
-          }
+          },
+          "mana": null
         }
       ],
       "sourceId": null,
@@ -1114,7 +1169,9 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         }
       ],
       "format": null
@@ -1135,14 +1192,16 @@
           "ref": {
             "kind": "card",
             "id": 101
-          }
+          },
+          "mana": null
         },
         {
           "label": "Cycling {R}",
           "ref": {
             "kind": "card",
             "id": 101
-          }
+          },
+          "mana": null
         }
       ],
       "sourceId": 101,
@@ -1162,19 +1221,23 @@
       "options": [
         {
           "label": "A-Base Camp",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Academy Ruins",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Base Camp",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Forest",
-          "ref": null
+          "ref": null,
+          "mana": null
         }
       ],
       "sourceId": null,
@@ -1186,6 +1249,42 @@
           3
         ]
       }
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 9,
+    "request": {
+      "kind": "choose",
+      "title": null,
+      "text": "Choose a color",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "label": "White",
+          "ref": null,
+          "mana": "W"
+        },
+        {
+          "label": "Blue",
+          "ref": null,
+          "mana": "U"
+        },
+        {
+          "label": "Colorless",
+          "ref": null,
+          "mana": "C"
+        },
+        {
+          "label": "Plains",
+          "ref": null,
+          "mana": "W"
+        }
+      ],
+      "sourceId": null,
+      "shownCards": [],
+      "format": null
     }
   },
   {
@@ -1219,14 +1318,16 @@
           "ref": {
             "kind": "card",
             "id": 110
-          }
+          },
+          "mana": null
         },
         {
           "label": "Shock",
           "ref": {
             "kind": "card",
             "id": 111
-          }
+          },
+          "mana": null
         }
       ],
       "shownCards": [],
@@ -1265,7 +1366,9 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         },
         {
           "id": 131,
@@ -1291,7 +1394,9 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card.",
+          "rarity": "C"
         }
       ],
       "toTop": true,
@@ -1314,14 +1419,16 @@
           "ref": {
             "kind": "card",
             "id": 203
-          }
+          },
+          "mana": null
         },
         {
           "label": "AI",
           "ref": {
             "kind": "player",
             "id": 2
-          }
+          },
+          "mana": null
         }
       ],
       "lethal": [
@@ -1353,7 +1460,8 @@
           "rarity": "C",
           "colors": "G",
           "setCode": "FDN",
-          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "rating": 31
         },
         {
           "name": "Grizzly Bears",
@@ -1366,7 +1474,8 @@
           "rarity": "C",
           "colors": "G",
           "setCode": "FDN",
-          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "rating": 31
         }
       ],
       "sideboard": [
@@ -1381,7 +1490,8 @@
           "rarity": "M",
           "colors": "B",
           "setCode": "FDN",
-          "imageKey": null
+          "imageKey": null,
+          "rating": null
         }
       ]
     }
@@ -1415,6 +1525,29 @@
     "playerId": 2,
     "heads": false,
     "startingToss": false
+  },
+  {
+    "type": "diceRoll",
+    "dice": [
+      {
+        "sides": 6,
+        "result": 4
+      },
+      {
+        "sides": 20,
+        "result": 17
+      }
+    ]
+  },
+  {
+    "type": "flipOntoBattlefield",
+    "cardId": 150,
+    "cardName": "Chaos Orb",
+    "timesFlipped": 2,
+    "hitNames": [
+      "Grizzly Bears",
+      null
+    ]
   },
   {
     "type": "tipTaken",
@@ -1594,7 +1727,8 @@
     ],
     "mode": "commander",
     "puzzle": null,
-    "spectators": []
+    "spectators": [],
+    "scenario": null
   },
   {
     "type": "room",
@@ -1633,7 +1767,44 @@
     },
     "spectators": [
       "Kim"
-    ]
+    ],
+    "scenario": null
+  },
+  {
+    "type": "room",
+    "code": "M2VT6C",
+    "phase": "playing",
+    "seats": [
+      {
+        "seat": 0,
+        "kind": "human",
+        "name": "Alex",
+        "ready": true,
+        "connected": true,
+        "deckOk": true,
+        "cardBack": null,
+        "background": null
+      },
+      {
+        "seat": 1,
+        "kind": "ai",
+        "name": "Scenario (AI)",
+        "ready": true,
+        "connected": true,
+        "deckOk": true,
+        "cardBack": null,
+        "background": null
+      }
+    ],
+    "mode": "constructed",
+    "puzzle": null,
+    "spectators": [],
+    "scenario": {
+      "name": "block",
+      "goal": "Declaring blockers.",
+      "steps": [],
+      "expect": null
+    }
   },
   {
     "type": "deckResult",
@@ -1948,7 +2119,8 @@
         "rarity": "C",
         "colors": "G",
         "setCode": "FDN",
-        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+        "rating": 31
       },
       {
         "name": "Liliana, Dreadhorde General",
@@ -1961,10 +2133,15 @@
         "rarity": "M",
         "colors": "B",
         "setCode": "FDN",
-        "imageKey": null
+        "imageKey": null,
+        "rating": null
       }
     ],
-    "secondsLeft": 45
+    "secondsLeft": 45,
+    "topPicks": [
+      1,
+      0
+    ]
   },
   {
     "type": "draftPack",
@@ -1972,7 +2149,8 @@
     "round": 1,
     "pick": 5,
     "cards": [],
-    "secondsLeft": null
+    "secondsLeft": null,
+    "topPicks": []
   },
   {
     "type": "draftPool",
@@ -1988,7 +2166,8 @@
         "rarity": "M",
         "colors": "B",
         "setCode": "FDN",
-        "imageKey": null
+        "imageKey": null,
+        "rating": null
       },
       {
         "name": "Grizzly Bears",
@@ -2001,7 +2180,8 @@
         "rarity": "C",
         "colors": "G",
         "setCode": "FDN",
-        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+        "rating": 31
       }
     ]
   },
@@ -2103,7 +2283,8 @@
           "rarity": "C",
           "colors": "G",
           "setCode": "FDN",
-          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "rating": 31
         },
         {
           "name": "Liliana, Dreadhorde General",
@@ -2116,7 +2297,8 @@
           "rarity": "M",
           "colors": "B",
           "setCode": "FDN",
-          "imageKey": null
+          "imageKey": null,
+          "rating": null
         }
       ],
       "steps": [
@@ -2248,7 +2430,8 @@
         "rarity": "C",
         "colors": "G",
         "setCode": "FDN",
-        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+        "rating": 31
       },
       {
         "name": "Liliana, Dreadhorde General",
@@ -2261,7 +2444,8 @@
         "rarity": "M",
         "colors": "B",
         "setCode": "FDN",
-        "imageKey": null
+        "imageKey": null,
+        "rating": null
       }
     ],
     "more": true
@@ -2404,7 +2588,8 @@
           "rarity": "C",
           "colors": "G",
           "setCode": "FDN",
-          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "rating": 31
         }
       },
       {

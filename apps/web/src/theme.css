@@ -15,7 +15,6 @@
   --color-accent-light: #f0cf68;
   --color-accent-dark: #b58c22;
   --color-accent-edge: #6e5212;
-  --color-accent-glow: rgb(212 173 58 / 35%);
   --color-accent-ring: rgb(212 173 58 / 20%);
   --color-title: #fbe6a0;
   --color-button-top: #352d21;
@@ -34,9 +33,18 @@
   --color-dialog-top: #2a2319;
   --color-dialog-border: #7a6334;
   --color-dialog-footer: rgb(0 0 0 / 20%);
-  --color-hero-shade: rgb(21 18 14 / 30%);
   --color-hero-text-shadow: rgb(0 0 0 / 65%);
   --color-panel-glass: rgb(27 23 18 / 88%);
+  /* Glow of the forge (phase 055): sparks over the start page landscape, warm light on the main buttons and dialogs */
+  --color-ember: #ffcf70;
+  --color-ember-glow: rgb(255 140 40 / 80%);
+  --color-forge-glow: rgb(255 120 40 / 45%);
+  --color-forge-glow-soft: rgb(255 110 30 / 22%);
+  --color-forge-rim: rgb(255 140 40 / 20%);
+  --color-title-light: #fff3c4;
+  --color-title-dark: #b5791e;
+  --color-hero-fade: rgb(21 18 14 / 85%);
+  --color-hero-fade-mid: rgb(21 18 14 / 30%);
   --color-danger: #d0504a;
   --color-ok: #4caf6a;
   --color-life-loss: #ff5a50;
@@ -88,6 +96,23 @@
   --color-badge-sick: #6b5ca5;
   --color-badge-tapped: #555b66;
   --color-badge-text: #ffffff;
+  /* Rarity of a printing on text cards (phase 060), as on printed set symbols; text colour on top of each */
+  --color-rarity-neutral: #8a8170;
+  --color-rarity-neutral-text: #f1ede4;
+  --color-rarity-c: #2b2b2e;
+  --color-rarity-c-text: #f1ede4;
+  --color-rarity-u: #8d9aa6;
+  --color-rarity-u-text: #15181b;
+  --color-rarity-r: #c9a227;
+  --color-rarity-r-text: #1a1308;
+  --color-rarity-m: #d4561b;
+  --color-rarity-m-text: #fff6ee;
+  --color-rarity-s: #7b4fa3;
+  --color-rarity-s-text: #f6efff;
+  /* Forge's pick score on draft cards (phase 058): dark plate with gold figures, readable over any art */
+  --color-rating-bg: rgb(21 18 14 / 85%);
+  --color-rating-text: #f0cf68;
+  --color-rating-border: #b58c22;
 
   /* Highlights from Forge's selection (game/marks.ts) */
   --color-mark-actionable: #3ef07f;

@@ -4,7 +4,7 @@ import { afterEach } from "vitest";
 import type { ClientMessage, RequestPayload } from "@forge-table/protocol";
 import { RequestDialog } from "./RequestDialog.tsx";
 import { cardIndex } from "../../game/display.ts";
-import { fixtureState, requestFixture } from "../../test/fixtures.ts";
+import { fixtureState, requestFixture, serverMessages } from "../../test/fixtures.ts";
 import { renderIn } from "../../test/render.tsx";
 
 afterEach(cleanup);
@@ -69,6 +69,32 @@ describe("choose", () => {
   });
 });
 
+describe("choose a colour or basic land type (phase 056)", () => {
+  it("shows each option's mana symbol beside Forge's label and answers with its index", () => {
+    const message = serverMessages.find((m) => m.type === "request" && m.requestId === 9);
+    if (message?.type !== "request" || message.request.kind !== "choose") throw new Error("no colour fixture");
+    const onSend = open(message.requestId, message.request);
+    const symbol = (name: string) => screen.getByRole("button", { name }).querySelector(".option__mana");
+    expect(symbol("White")?.className).toContain("mana-symbol--w");
+    expect(symbol("Blue")?.className).toContain("mana-symbol--u");
+    expect(symbol("Colorless")?.className).toContain("mana-symbol--c");
+    expect(symbol("Plains")?.className).toContain("mana-symbol--w");
+    // The symbol is decoration: the button's name stays Forge's label.
+    fireEvent.click(screen.getByRole("button", { name: "Blue" }));
+    expect(onSend).toHaveBeenCalledWith({
+      type: "reply",
+      requestId: message.requestId,
+      value: { kind: "indices", indices: [1] },
+    });
+  });
+
+  it("other options get no symbol", () => {
+    const { requestId, request } = requestFixture("choose");
+    open(requestId, request);
+    expect(document.querySelector(".option__mana")).toBeNull();
+  });
+});
+
 describe("choose with a long list (search)", () => {
   const names = (n: number) => Array.from({ length: n }, (_, i) => `Land ${String(i).padStart(3, "0")}`);
   const longRequest = (labels: string[], min = 1, max = 1): RequestPayload => ({
@@ -77,7 +103,7 @@ describe("choose with a long list (search)", () => {
     text: "",
     min,
     max,
-    options: labels.map((label) => ({ label, ref: null })),
+    options: labels.map((label) => ({ label, ref: null, mana: null })),
     sourceId: null,
     shownCards: [],
     format: null,
@@ -316,7 +342,7 @@ describe("reveal (choose with max 0)", () => {
       text: "Looking at cards in AI's library",
       min: 0,
       max: 0,
-      options: [{ label: "Forest", ref: { kind: "card", id: 999 } }],
+      options: [{ label: "Forest", ref: { kind: "card", id: 999 }, mana: null }],
       sourceId: null,
       shownCards: [],
       format: null,
@@ -337,7 +363,7 @@ describe("reveal (choose with max 0)", () => {
       text: "Revealed for Explore - AI's library",
       min: 0,
       max: 0,
-      options: [{ label: "Escape Tunnel", ref: { kind: "card", id: 998 } }],
+      options: [{ label: "Escape Tunnel", ref: { kind: "card", id: 998 }, mana: null }],
       sourceId: null,
       shownCards: [shown],
       format: null,
@@ -363,8 +389,8 @@ describe("ability choice at the card (choose with sourceId)", () => {
     min,
     max: 1,
     options: [
-      { label: "Play land", ref: { kind: "card", id: 101 } },
-      { label: "Cycling {R}", ref: { kind: "card", id: 101 } },
+      { label: "Play land", ref: { kind: "card", id: 101 }, mana: null },
+      { label: "Cycling {R}", ref: { kind: "card", id: 101 }, mana: null },
     ],
     sourceId: 101,
     shownCards: [],

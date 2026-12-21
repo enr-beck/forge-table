@@ -39,6 +39,8 @@ class HiddenInfoTest {
         "setCode",
         "imageKey",
         "attachedToId",
+        "currentText",
+        "rarity",
         "otherFace"
     };
 
@@ -593,6 +595,22 @@ class HiddenInfoTest {
         }
     }
 
+    /**
+     * Phase 056: the current text of the opponent's face-down card says nothing about the card below, also not its
+     * morph cost (scenario current-text: a face-down Exalted Angel on each side).
+     */
+    @Test
+    void aFaceDownCardsCurrentTextHidesTheCardBelow() throws Exception {
+        try (Scenario s = Scenario.start("current-text")) {
+            JsonNode theirs = firstFaceDown(s.opponent());
+            assertTrue(theirs.path("currentText").isNull(), theirs.toString());
+            assertFalse(
+                    s.opponent().toString().contains("Exalted"), s.opponent().toString());
+            assertFalse(s.opponent().toString().contains("Morph"), s.opponent().toString());
+            assertFilteredFor(s.state());
+        }
+    }
+
     private static JsonNode firstFaceDown(JsonNode player) {
         for (JsonNode c : player.path("battlefield")) {
             if (c.path("faceDown").asBoolean()) {
@@ -803,6 +821,7 @@ class HiddenInfoTest {
             if (node.path("faceDown").asBoolean(false)) {
                 assertTrue(node.path("imageKey").isNull(), "face-down card exposes its image: " + node);
                 assertTrue(node.path("setCode").isNull(), "face-down card exposes its set: " + node);
+                assertTrue(node.path("rarity").isNull(), "face-down card exposes its rarity: " + node);
             }
             if (node.path("hidden").asBoolean(false)) {
                 for (String field : DETAIL_FIELDS) {

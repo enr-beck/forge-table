@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import type { DraftLog, DraftReplay } from "@forge-table/protocol";
-import { draftCardState, sortedPackIndices } from "../../game/draft.ts";
+import { draftCardState, packOrder } from "../../game/draft.ts";
 import { differenceStep, firstHumanSeat, packAt, pickedCards, poolAfter } from "../../game/replay.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { RatingBadge, RatingSortSwitch, useDraftRatings } from "./DraftRatings.tsx";
 import { PoolView } from "./DraftScreen.tsx";
 
 /**
@@ -40,6 +41,7 @@ export function ReplayScreen({
 
 function ReplayView({ log, replay, onClose }: { log: DraftLog; replay: DraftReplay; onClose: () => void }) {
   const t = useT();
+  const { sortByRating } = useDraftRatings();
   const [stepIndex, setStepIndex] = useState(0);
   const [seat, setSeat] = useState(() => firstHumanSeat(replay));
   const last = replay.steps.length - 1;
@@ -130,11 +132,12 @@ function ReplayView({ log, replay, onClose }: { log: DraftLog; replay: DraftRepl
 
           <section aria-label={t("replay.pack")}>
             <h3>{t("replay.packOf", { name: seatName(seat), n: packCards.length })}</h3>
+            <RatingSortSwitch />
             {packCards.length === 0 ? (
               <p className="muted">{t("replay.noPack")}</p>
             ) : (
               <div className="draft__cards">
-                {sortedPackIndices(packCards).map((i) => {
+                {packOrder(packCards, sortByRating).map((i) => {
                   const card = packCards[i];
                   if (!card) return null;
                   const isPick = picked.has(i);
@@ -145,6 +148,7 @@ function ReplayView({ log, replay, onClose }: { log: DraftLog; replay: DraftRepl
                       {...(isPick && { "aria-label": t("replay.picked", { name: card.name }) })}
                     >
                       <Card card={draftCardState(card, i)} printed />
+                      <RatingBadge card={card} />
                       {isPick && <span className="replay__badge">{t("replay.pickedBadge")}</span>}
                     </div>
                   );

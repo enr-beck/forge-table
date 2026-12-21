@@ -27,8 +27,9 @@ class ScenarioChoicesTest {
             assertEquals(
                     List.of("black", "blue", "green", "red", "white"),
                     labels(colours).stream().map(String::toLowerCase).sorted().toList());
-            // Forge's own labels (upper case: WHITE, BLUE, ...)
-            s.choose(colours, Scenario.option(colours, "BLUE"));
+            // Forge's colour names, each with its mana symbol (phase 056).
+            assertEquals(List.of("W", "U", "B", "R", "G"), manaSymbols(colours), colours.toString());
+            s.choose(colours, Scenario.option(colours, "Blue"));
             s.passUntilStackEmpty();
             assertTrue(Scenario.names(s.me(), "battlefield").contains("Painter's Servant"));
         }
@@ -44,6 +45,8 @@ class ScenarioChoicesTest {
             List<String> labels = labels(names);
             assertTrue(labels.size() > 1000, "every card name: " + labels.size());
             assertEquals(labels.size(), new java.util.HashSet<>(labels).size(), "every name once");
+            // A card name is no land type, even "Island" (phase 056).
+            assertEquals("", manaSymbols(names).get(labels.indexOf("Island")), "no mana symbol on card names");
             // The deck (60 Islands) is legal in Standard: Forge's Standard filter marks which names belong to it.
             JsonNode format = names.path("request").path("format");
             assertEquals("Standard", format.path("name").asText(), format.toString());
@@ -69,6 +72,25 @@ class ScenarioChoicesTest {
             s.choose(types, labels.indexOf("Elf"));
             s.awaitState(st -> st.path("players").get(0).path("battlefield").size() == 1);
             assertEquals(List.of("Cavern of Souls"), Scenario.names(s.me(), "battlefield"));
+        }
+    }
+
+    /** Phase 056: Forge's basic land types as plain strings, each with its mana symbol. */
+    @Test
+    void chooseABasicLandType() throws Exception {
+        try (Scenario s = Scenario.start("basic-land-type")) {
+            s.click(s.card("Realmwright"));
+            JsonNode types = s.payAndResolve();
+            assertEquals("choose", types.path("request").path("kind").asText(), types.toString());
+            List<String> labels = labels(types);
+            assertEquals(List.of("Forest", "Island", "Mountain", "Plains", "Swamp"), sorted(labels), labels.toString());
+            List<String> symbols = manaSymbols(types);
+            assertEquals("W", symbols.get(labels.indexOf("Plains")), types.toString());
+            assertEquals("G", symbols.get(labels.indexOf("Forest")), types.toString());
+            s.choose(types, labels.indexOf("Swamp"));
+            s.passUntilStackEmpty();
+            assertTrue(Scenario.names(s.me(), "battlefield").contains("Realmwright"));
+            s.assertNoCrash();
         }
     }
 
@@ -189,6 +211,16 @@ class ScenarioChoicesTest {
         request.path("request")
                 .path("options")
                 .forEach(o -> out.add(o.path("label").asText()));
+        return out;
+    }
+
+    /** The mana symbol of each option, "" where there is none. */
+    private static List<String> manaSymbols(JsonNode request) {
+        List<String> out = new ArrayList<>();
+        request.path("request")
+                .path("options")
+                .forEach(o ->
+                        out.add(o.path("mana").isNull() ? "" : o.path("mana").asText()));
         return out;
     }
 

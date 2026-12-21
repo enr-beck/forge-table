@@ -125,14 +125,14 @@
   box-shadow:
     inset 0 1px 0 var(--color-shine),
     0 2px 0 var(--color-accent-edge),
-    0 4px 12px var(--color-shadow);
+    0 0 18px var(--color-forge-glow);
 }
 .button--primary:hover:not(:disabled) {
   filter: brightness(1.08);
   box-shadow:
     inset 0 1px 0 var(--color-shine),
     0 2px 0 var(--color-accent-edge),
-    0 6px 18px var(--color-accent-glow);
+    0 0 26px var(--color-forge-glow);
 }
 .button--danger {
   background: linear-gradient(180deg, var(--color-danger-light), var(--color-danger-dark));
@@ -249,12 +249,75 @@ input[type="range"] {
 .start__hero-art {
   position: absolute;
   inset: 0;
+  /* Its own stacking context: the glow and the sparks stay behind the title and the panel, and never take clicks. */
+  z-index: 0;
+  pointer-events: none;
 }
 .start__hero-art::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--color-hero-shade);
+  background: linear-gradient(90deg, var(--color-hero-fade) 10%, var(--color-hero-fade-mid) 50%, transparent 70%);
+}
+/* The forge glows from below; slowly breathing */
+.start__hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 60% 70% at 50% 120%, var(--color-forge-glow), transparent 70%);
+  animation: forge-glow 4s ease-in-out infinite alternate;
+}
+@keyframes forge-glow {
+  to {
+    opacity: 0.55;
+  }
+}
+.embers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+.embers__spark {
+  position: absolute;
+  bottom: -0.5rem;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-ember);
+  box-shadow: 0 0 8px 2px var(--color-ember-glow);
+  opacity: 0;
+  animation: ember-rise 6s linear infinite;
+}
+.embers__spark--small {
+  width: 3px;
+  height: 3px;
+}
+.embers__spark--large {
+  width: 5px;
+  height: 5px;
+}
+@keyframes ember-rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(2.5rem, -22rem);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .embers {
+    display: none;
+  }
+  .start__hero-art::before {
+    animation: none;
+  }
 }
 .start__intro {
   position: relative;
@@ -268,8 +331,11 @@ input[type="range"] {
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 5vw, 3.6rem);
   line-height: 1.05;
-  color: var(--color-title);
-  text-shadow: 0 2px 12px var(--color-hero-text-shadow);
+  /* Gold that catches the light of the forge */
+  background: linear-gradient(180deg, var(--color-title-light), var(--color-accent-light) 45%, var(--color-title-dark));
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px var(--color-forge-glow));
 }
 .start__tagline {
   margin: 0;
@@ -354,7 +420,7 @@ input[type="range"] {
   border-color: var(--color-dialog-border);
   box-shadow:
     inset 0 1px 0 var(--color-shine-soft),
-    0 0 0 1px var(--color-accent-ring),
+    0 0 30px var(--color-forge-glow-soft),
     0 8px 24px var(--color-shadow);
 }
 .start__tile--small {
@@ -1957,6 +2023,7 @@ button.mana-symbol {
   background: var(--color-back-plain);
 }
 .card__face {
+  container: card-face / inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -1980,9 +2047,61 @@ button.mana-symbol {
   font-size: 0.6rem;
 }
 .card__type {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
   font-style: italic;
   border-bottom: 1px solid var(--color-card-border);
   padding-bottom: 0.1rem;
+}
+.card__type-line {
+  flex: 1;
+  min-width: 0;
+}
+/* Set code in the rarity colour (phase 060), where a printed card has its set symbol. */
+.set-mark {
+  flex: none;
+  padding: 0 0.25em;
+  border-radius: 0.25em;
+  background: var(--color-rarity-neutral);
+  color: var(--color-rarity-neutral-text);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.8em;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+.set-mark--C {
+  background: var(--color-rarity-c);
+  color: var(--color-rarity-c-text);
+}
+.set-mark--U {
+  background: var(--color-rarity-u);
+  color: var(--color-rarity-u-text);
+}
+.set-mark--R {
+  background: var(--color-rarity-r);
+  color: var(--color-rarity-r-text);
+}
+.set-mark--M {
+  background: var(--color-rarity-m);
+  color: var(--color-rarity-m-text);
+}
+.set-mark--S {
+  background: var(--color-rarity-s);
+  color: var(--color-rarity-s-text);
+}
+/* Narrow cards (pool stacks, crowded battlefield): only a dot in the rarity colour. */
+@container card-face (max-width: 6.5rem) {
+  .set-mark {
+    width: 0.6em;
+    height: 0.6em;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .set-mark__code {
+    display: none;
+  }
 }
 .card__text {
   flex: 1;
@@ -2421,6 +2540,8 @@ button.mana-symbol {
   gap: 0.7rem;
   box-shadow:
     inset 0 1px 0 var(--color-shine-soft),
+    0 0 0 1px var(--color-forge-rim),
+    0 0 60px var(--color-forge-glow-soft),
     0 24px 64px var(--color-shadow);
   animation: modal-in 0.18s ease-out;
 }
@@ -2580,6 +2701,13 @@ button.mana-symbol {
   border-radius: 0.35rem;
   padding: 0.35rem 0.6rem;
   cursor: pointer;
+}
+/* A colour or basic land type in a choice (phase 056): its mana symbol, larger than in a cost. */
+.option__mana {
+  flex: none;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  font-size: 1rem;
 }
 /* Long choice lists (ChooseDialog with search): only the list scrolls, the rest of the modal stays in place. */
 /* "Only cards from Standard" above a list of card names */
@@ -2902,6 +3030,60 @@ button.mana-symbol {
 }
 .card-stack {
   position: relative;
+}
+/* A pack card with its score badge (phase 058). */
+.draft__card {
+  position: relative;
+}
+/* Forge's pick score: bottom left, beside power/toughness (text cards) or over the artist line (images), so name, type and rules text stay readable. */
+.rating-badge {
+  position: absolute;
+  left: 0.3rem;
+  bottom: 0.3rem;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--color-rating-border);
+  border-radius: 0.3rem;
+  background: var(--color-rating-bg);
+  color: var(--color-rating-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.draft__cards--small .rating-badge {
+  font-size: 0.75rem;
+  min-width: 1.3rem;
+}
+/* Forge's pick tip (phase 060): 1-3 in a round gold medal at the right edge, below type line and set code. */
+.pick-tip {
+  position: absolute;
+  right: 0.3rem;
+  top: 32%;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--color-rating-border);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.4rem;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-rating-bg);
+  pointer-events: none;
+}
+.pick-tip--2,
+.pick-tip--3 {
+  background: var(--color-rating-bg);
+  color: var(--color-rating-text);
+}
+.rating-sort {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
 }
 /* Number of copies: over the art, so name, text and (on images) the artist line stay readable. */
 .card-stack__count {
@@ -3684,6 +3866,19 @@ button.mana-symbol {
   margin: 0 0 0.6rem;
   white-space: pre-line;
 }
+/* Current or printed text (phase 056): only when the card gained or lost abilities. */
+.card-overlay__text-switch {
+  align-self: flex-start;
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+.card-overlay__text-switch .segmented__option span {
+  padding: 0.25rem 0.7rem;
+}
+.card-overlay__rules--none {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
 .card-overlay__stats {
   margin: 0 0 0.8rem;
   font-weight: 700;
@@ -3702,13 +3897,21 @@ button.mana-symbol {
   }
 }
 
-/* Coin flips Forge shows: the coin spins and lands on heads or tails. */
-.coin-flip {
+/* Chance at the table (coin flips; dice and cards flipped onto the battlefield, phase 056): centred, stacked when
+   two come at once. */
+.table-chance {
   position: absolute;
   z-index: 25; /* above the prompt box: the toss comes with the mulligan, which fills the table */
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  pointer-events: none;
+}
+.chance-box {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3749,7 +3952,7 @@ button.mana-symbol {
 .coin-flip__face--tails {
   transform: rotateY(180deg);
 }
-.coin-flip__text {
+.chance-box__text {
   text-align: center;
 }
 @keyframes coin-flip-heads {
@@ -3768,8 +3971,87 @@ button.mana-symbol {
     transform: rotateY(1980deg);
   }
 }
+/* Dice (phase 056): each die tumbles once, then shows its result. */
+.dice-roll__dice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dice-roll__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.dice-roll__die {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 0.6rem;
+  border: 3px solid var(--color-book-gold-dark);
+  background: radial-gradient(circle at 35% 30%, var(--color-book-gold-light), var(--color-book-gold));
+  color: var(--color-book-gold-dark);
+  font-weight: bold;
+  font-size: 1.5rem;
+  animation: dice-tumble 0.9s ease-out;
+}
+.dice-roll__sides {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+@keyframes dice-tumble {
+  0% {
+    transform: rotate(0deg) scale(0.6);
+    color: transparent;
+  }
+  70% {
+    transform: rotate(600deg) scale(1.05);
+    color: transparent;
+  }
+  100% {
+    transform: rotate(720deg) scale(1);
+  }
+}
+/* A card flipped onto the battlefield (phase 056): a card shape that turns over as often as Forge says. */
+.card-flip__card {
+  width: 3rem;
+  height: 4.2rem;
+  border-radius: 0.3rem;
+  border: 2px solid var(--color-book-gold-dark);
+  background: linear-gradient(135deg, var(--color-book-gold-light), var(--color-book-gold));
+  animation: card-flip-drop 0.6s ease-out;
+}
+.card-flip__card--turns {
+  animation: card-flip-turn 1.2s ease-out;
+}
+@keyframes card-flip-drop {
+  from {
+    transform: translateY(-1.5rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes card-flip-turn {
+  from {
+    transform: translateY(-1.5rem) rotateX(0deg);
+  }
+  to {
+    transform: translateY(0) rotateX(720deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .coin-flip__coin {
+  .coin-flip__coin,
+  .dice-roll__die,
+  .card-flip__card {
     animation-duration: 0.01s;
   }
 }
@@ -3885,4 +4167,50 @@ button.mana-symbol {
 }
 .card__keywords--chips .card__keyword-amount {
   color: var(--color-keyword-light-bg);
+}
+
+/* Guide of a test scenario (phase 059, dev.sh --scenario): top left over the table, away from the game log. */
+.scenario-guide {
+  position: fixed;
+  z-index: 6; /* like the game log: above the arrows, below the prompt box */
+  top: 3.2rem;
+  left: 0.75rem;
+  width: min(22rem, 40vw);
+  max-height: 60vh;
+  overflow: auto;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--color-panel-glass);
+  border: 1px solid var(--color-dialog-border);
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 16px var(--color-shadow);
+  font-size: 0.9rem;
+}
+.scenario-guide__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.scenario-guide__title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-title);
+}
+.scenario-guide__label {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+.scenario-guide__goal,
+.scenario-guide__expect {
+  margin: 0.3rem 0 0;
+}
+.scenario-guide__steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+.scenario-guide__steps li + li {
+  margin-top: 0.2rem;
 }

@@ -244,7 +244,7 @@ export function SettingsDialog({
             on={liftPlayable}
             onChange={onLiftPlayable}
           />
-          {(["logNewestFirst", "graveyardFirst"] as const).map((name) => (
+          {(["logNewestFirst", "graveyardFirst", "showRatings"] as const).map((name) => (
             <Switch
               key={name}
               label={t(`settings.${name}`)}

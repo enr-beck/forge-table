@@ -82,6 +82,17 @@ export interface CardState {
    * also for split, adventure and flip cards, whose halves are on the one printed card.
    */
   readonly otherFace: CardFace | null;
+  /**
+   * Forge's text of the shown face as it is now (phase 056): includes abilities the card gained or lost during the
+   * game, unlike `text` (the printed Oracle text). Null when hidden or when Forge has no text. Forge formats it
+   * itself, so it can differ from `text` in layout even when nothing changed.
+   */
+  readonly currentText: string | null;
+  /**
+   * Forge's short rarity of the printing (phase 060), as DraftCard.rarity: L (basic land), C, U, R, M, S, T (token),
+   * ?. Null when hidden or face down, like setCode.
+   */
+  readonly rarity: string | null;
 }
 
 /** One face of a card (phase 054), filled like the matching fields of CardState. */
@@ -209,10 +220,21 @@ export interface GameState {
 
 // ---------------------------------------------------------------- requests (server asks, client replies)
 
+/** One die (phase 056): how many sides and what it showed. */
+export interface DieRoll {
+  readonly sides: number;
+  readonly result: number;
+}
+
 export interface ChoiceOption {
   /** Display text; null for a card this player may not see. */
   readonly label: string | null;
   readonly ref: EntityRef | null;
+  /**
+   * The mana symbol of an option that is a colour or a basic land type (phase 056), from Forge's own types
+   * (MagicColor.Color), not from the label; null for every other option. Display only.
+   */
+  readonly mana: ManaColor | null;
 }
 
 /** Yes/no question. Reply: `{ kind: "confirm" }`. */
@@ -404,7 +426,11 @@ export interface DrawVote {
 }
 
 export type ServerMessage =
-  | { readonly type: "welcome"; readonly protocolVersion: number }
+  /**
+   * First message on every connection. scenario (phase 059): the test scenario every game of this gateway starts from
+   * (FT_START_STATE), null on a normal gateway; send startScenario to play it at once.
+   */
+  | { readonly type: "welcome"; readonly protocolVersion: number; readonly scenario: ScenarioInfo | null }
   | { readonly type: "state"; readonly state: GameState }
   | {
       readonly type: "prompt";
@@ -515,6 +541,23 @@ export type ServerMessage =
       readonly heads: boolean;
       readonly startingToss: boolean;
     }
+  /**
+   * Dice rolled (phase 056, Forge's game event GameEventRollDie): sides and result of each die rolled at one moment
+   * of the game. Forge does not say who rolled. Public: everyone at the table gets it.
+   */
+  | { readonly type: "diceRoll"; readonly dice: readonly DieRoll[] }
+  /**
+   * A card flipped onto the battlefield (phase 056; Chaos Orb, Falling Star; Forge's GameEventFlipOntoBattlefield
+   * once finished): how often it turned over (0 = not at all, then it has no effect) and the names of the cards it
+   * landed on (null for a face-down card). Sent before Forge destroys them, so they may be gone from the state.
+   */
+  | {
+      readonly type: "flipOntoBattlefield";
+      readonly cardId: number;
+      readonly cardName: string;
+      readonly timesFlipped: number;
+      readonly hitNames: readonly (string | null)[];
+    }
   /** Another player has taken a tip (not which one). */
   | { readonly type: "tipTaken"; readonly playerName: string }
   /**
@@ -562,6 +605,8 @@ export type ServerMessage =
       readonly puzzle: PuzzleInfo | null;
       /** Names of the people watching (phase 051). */
       readonly spectators: readonly string[];
+      /** The test scenario this room plays (phase 059), null for normal games and puzzles. */
+      readonly scenario: ScenarioInfo | null;
     }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
   | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null }
@@ -609,6 +654,11 @@ export type ServerMessage =
       readonly pick: number;
       readonly cards: readonly DraftCard[];
       readonly secondsLeft: number | null;
+      /**
+       * Forge's pick tip (phase 060): indices into cards of what Forge's draft AI would pick in your place, best
+       * first, at most 3. Counts your earlier picks and colours (CardRanker.rankCardsInPack). Empty with no cards.
+       */
+      readonly topPicks: readonly number[];
     }
   /** Your picks so far, in pick order (only ever sent to their seat). Deck building refers to these indices. */
   | { readonly type: "draftPool"; readonly cards: readonly DraftCard[] }
@@ -674,6 +724,18 @@ export interface PuzzleInfo {
   readonly goal: string;
   readonly turns: number;
   readonly description: string | null;
+}
+
+/**
+ * What a test scenario is for (phase 059), from the comment lines at the top of its start-state file: name = file
+ * name without ".txt"; goal = what it is about; steps = what to do, in order (may be empty); expect = what should
+ * happen, null when the file does not say. Written by whoever wrote the file, in English, not translated.
+ */
+export interface ScenarioInfo {
+  readonly name: string;
+  readonly goal: string;
+  readonly steps: readonly string[];
+  readonly expect: string | null;
 }
 
 /**
@@ -811,6 +873,11 @@ export interface DraftCard {
   readonly setCode: string;
   /** Image id for /img/<imageKey>, as CardState.imageKey; null = show text. */
   readonly imageKey: string | null;
+  /**
+   * Forge's pick score for the card in its set (CardRanker.getRawScore: 0-100, higher = picked earlier), a whole
+   * number. Relative to the set, not a deck fit. null (or missing, protocol 52 and older) = basic land or no ranking.
+   */
+  readonly rating?: number | null;
 }
 
 /** One seat of a draft as everyone sees it: never the seat's cards, only counts. */
@@ -982,6 +1049,8 @@ export const SERVER_MESSAGE_TYPES = [
   "requestCancelled",
   "notice",
   "coinFlip",
+  "diceRoll",
+  "flipOntoBattlefield",
   "tip",
   "tipTaken",
   "drawOffer",
@@ -1200,7 +1269,10 @@ export type ClientMessage =
   /** Answered with puzzles. */
   | { readonly type: "getPuzzles" }
   /** Opens a room with one of Forge's puzzles (id from puzzles) against Forge's AI; it starts at once. */
-  | { readonly type: "startPuzzle"; readonly playerName: string; readonly puzzleId: string };
+  | { readonly type: "startPuzzle"; readonly playerName: string; readonly puzzleId: string }
+  // ---- test scenarios (phase 059)
+  /** Opens a room with the gateway's test scenario (only when welcome names one) against Forge's AI; it starts at once. */
+  | { readonly type: "startScenario"; readonly playerName: string };
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
@@ -1238,6 +1310,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "lookupCards",
   "getPuzzles",
   "startPuzzle",
+  "startScenario",
 ] as const;
 
 // ---------------------------------------------------------------- compile-time checks: lists == unions
