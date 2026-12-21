@@ -478,6 +478,11 @@ export type ServerMessage =
   | { readonly type: "pong" }
   /** Sent once after createRoom/joinRoom. Keep `token` to resume the seat after a lost connection. */
   | { readonly type: "joined"; readonly roomCode: string; readonly seat: number; readonly token: string }
+  /**
+   * Sent once after watchRoom (phase 051), with the name the players see. From then on room, and while a game runs
+   * state (youId null), gameLog, coinFlip and gameOver, with only the cards every player may see.
+   */
+  | { readonly type: "watching"; readonly roomCode: string; readonly name: string }
   /** Room overview; sent to everyone in the room whenever a seat or the phase changes. */
   | {
       readonly type: "room";
@@ -486,6 +491,8 @@ export type ServerMessage =
       readonly seats: readonly SeatState[];
       /** Chosen by the room's creator (phase 039); every deck must fit it. */
       readonly mode: GameMode;
+      /** Names of the people watching (phase 051). */
+      readonly spectators: readonly string[];
     }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
   | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null }
@@ -834,6 +841,7 @@ export type TipKind = "land" | "spell" | "ability" | "pass" | "none";
 export const SERVER_MESSAGE_TYPES = [
   "welcome",
   "joined",
+  "watching",
   "room",
   "deckResult",
   "draftSets",
@@ -940,6 +948,8 @@ export type ClientMessage =
     }
   /** Takes the free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
+  /** Watch a room without a seat (phase 051): only what every player may see. Leave with leaveRoom. */
+  | { readonly type: "watchRoom"; readonly code: string; readonly playerName: string }
   /** Re-attaches this connection to the seat the token was issued for. */
   | { readonly type: "resume"; readonly token: string }
   /** Deck as plain text list; only in the lobby. Answered with deckResult. */
@@ -1040,6 +1050,7 @@ export type ClientMessage =
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
   "joinRoom",
+  "watchRoom",
   "resume",
   "setDeck",
   "setReady",

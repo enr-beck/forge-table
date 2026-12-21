@@ -517,6 +517,109 @@ class HiddenInfoTest {
     }
 
     /** Checks one state message from the point of view of its receiver (youId). Also used by RoomGameTest. */
+    /**
+     * Spectators (phase 051) see only what every player may see: no hand cards of either player, no library, no
+     * question, prompt or button of a player; but the battlefield, the log and the end of the game. One spectator
+     * watches from the lobby, a second one comes in during the game and gets the state at once.
+     */
+    @Test
+    void spectatorsSeeOnlyWhatEveryPlayerMaySee() throws Exception {
+        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
+        int port = server.start("127.0.0.1", 0);
+        TestClient bot = TestClient.connect(port);
+        TestClient kim = TestClient.connect(port);
+        TestClient late = TestClient.connect(port);
+        // A spectator sends nothing by itself; the browser pings, so do we, or the heartbeat closes the connection.
+        java.util.concurrent.ScheduledExecutorService pings =
+                java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+        pings.scheduleAtFixedRate(() -> kim.send("{\"type\":\"ping\"}"), 10, 10, java.util.concurrent.TimeUnit.SECONDS);
+        try {
+            bot.msg(
+                    "type",
+                    "createRoom",
+                    "playerName",
+                    "Bot",
+                    "opponent",
+                    "ai",
+                    "aiDeck",
+                    null,
+                    "aiLevel",
+                    null,
+                    "mode",
+                    "constructed");
+            String code = bot.await("joined", m -> true, Duration.ofSeconds(10))
+                    .path("roomCode")
+                    .asText();
+            kim.msg("type", "watchRoom", "code", code.toLowerCase(), "playerName", "Kim");
+            assertEquals(
+                    "Kim",
+                    kim.await("watching", m -> true, Duration.ofSeconds(10))
+                            .path("name")
+                            .asText());
+            bot.await("room", m -> m.path("spectators").toString().contains("Kim"), Duration.ofSeconds(10));
+
+            bot.msg("type", "setDeck", "deck", GameHarness.deck("backup/red-aggro.txt"));
+            bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
+            // A passive bot (it answers in its own message handler; an active one needs its own await loop).
+            bot.autoPlay = true;
+            bot.msg("type", "setReady", "ready", true);
+
+            // Once the AI has a permanent on the battlefield, a latecomer gets that board at once.
+            kim.await("state", HiddenInfoTest::anyNamedPermanent, GameHarness.timeout());
+            late.msg("type", "watchRoom", "code", code, "playerName", "Kim");
+            assertEquals(
+                    "Kim 2",
+                    late.await("watching", m -> true, Duration.ofSeconds(10))
+                            .path("name")
+                            .asText());
+            late.await("state", HiddenInfoTest::anyNamedPermanent, Duration.ofSeconds(10));
+            late.await("gameLog", m -> m.path("reset").asBoolean(), Duration.ofSeconds(10));
+            late.msg("type", "leaveRoom");
+            bot.await("room", m -> !m.path("spectators").toString().contains("Kim 2"), Duration.ofSeconds(10));
+
+            JsonNode botOver = bot.await("gameOver", m -> true, GameHarness.timeout());
+            JsonNode kimOver = kim.await("gameOver", m -> true, Duration.ofSeconds(10));
+            assertEquals(botOver.path("winner").asText(), kimOver.path("winner").asText());
+
+            assertFalse(kim.ofType("gameLog").isEmpty(), "spectators get the game log");
+            for (String type : List.of("prompt", "buttons", "selection", "request", "tip", "error")) {
+                assertEquals(List.of(), kim.ofType(type), "a spectator got " + type);
+            }
+            for (JsonNode message : kim.ofType("state")) {
+                JsonNode state = message.path("state");
+                assertTrue(state.path("youId").isNull(), "a spectator has no player: " + state);
+                for (JsonNode player : state.path("players")) {
+                    assertEquals(0, player.path("hand").size(), "hand shown to a spectator: " + player);
+                    assertFalse(player.has("library"), "library contents must never be sent");
+                }
+                assertNoLibraryCards(state);
+                assertHiddenCardsHaveNoDetails(state);
+            }
+        } finally {
+            pings.shutdownNow();
+            for (TestClient c : List.of(bot, kim, late)) {
+                try {
+                    c.close();
+                } catch (RuntimeException e) {
+                    // already closed by the server
+                }
+            }
+            server.stop();
+        }
+    }
+
+    /** A state with a permanent whose name the spectator may see. */
+    private static boolean anyNamedPermanent(JsonNode stateMessage) {
+        for (JsonNode player : stateMessage.path("state").path("players")) {
+            for (JsonNode card : player.path("battlefield")) {
+                if (!card.path("name").isNull() && !"".equals(card.path("name").asText())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     static void assertFilteredFor(JsonNode state) {
         int you = state.path("youId").asInt();
         assertFalse(state.path("youId").isNull(), "youId missing");

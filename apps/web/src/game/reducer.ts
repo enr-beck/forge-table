@@ -109,6 +109,8 @@ export interface RoomInfo {
   readonly seats: readonly SeatState[];
   /** Constructed or Commander (phase 039), chosen by the room's creator. */
   readonly mode: GameMode;
+  /** Names of the people watching (phase 051). */
+  readonly spectators: readonly string[];
 }
 
 export interface DeckCheck {
@@ -193,6 +195,8 @@ export interface ClientState {
   readonly serverProtocolVersion: number | null;
   /** createRoom/joinRoom sent, waiting for `joined` (or an error). */
   readonly entering: boolean;
+  /** Watching a room without a seat (phase 051), after `watching`; null = not watching. */
+  readonly watching: { readonly roomCode: string; readonly name: string } | null;
   /** Our seat in the room after `joined`; null = not in a room. */
   readonly seat: number | null;
   readonly room: RoomInfo | null;
@@ -292,6 +296,7 @@ export const initialState: ClientState = {
   connection: "connecting",
   serverProtocolVersion: null,
   entering: false,
+  watching: null,
   seat: null,
   room: null,
   deckResult: null,
@@ -327,6 +332,7 @@ export const initialState: ClientState = {
 /** The parts of the state that belong to a room and its game (cleared when a drafted match is left). */
 const NO_ROOM = {
   entering: false,
+  watching: null,
   seat: null,
   room: null,
   deckResult: null,
@@ -533,7 +539,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       const lost = SESSION_ERRORS[message.code];
       if (lost !== undefined) {
         // Without a seat (e.g. a stale token after reloading the page) there is nothing to report.
-        const wasInRoom = state.seat !== null;
+        const wasInRoom = state.seat !== null || state.watching !== null;
         // A drafted match ends this way too: the draft itself stays.
         return {
           ...initialState,
@@ -564,7 +570,23 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     case "joined":
       return { ...state, entering: false, seat: message.seat, sessionLost: null };
     case "room":
-      return { ...state, room: { code: message.code, phase: message.phase, seats: message.seats, mode: message.mode } };
+      return {
+        ...state,
+        room: {
+          code: message.code,
+          phase: message.phase,
+          seats: message.seats,
+          mode: message.mode,
+          spectators: message.spectators,
+        },
+      };
+    case "watching":
+      return {
+        ...state,
+        entering: false,
+        watching: { roomCode: message.roomCode, name: message.name },
+        sessionLost: null,
+      };
     case "deckResult":
       return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
     case "draftSets":

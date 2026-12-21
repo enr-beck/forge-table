@@ -68,6 +68,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 045 | [phase-045-small-ui.md](phase-045-small-ui.md) | Favourite decks, dragging the card itself, choosable card backs shown like sleeves | done |
 | 046 | [phase-046-test-game-fixes.md](phase-046-test-game-fixes.md) | Fixes from a test game: ability words, emblems, explore questions show the card, trigger order setting, larger life totals | in progress |
 | 047 | [phase-047-first-friend-game.md](phase-047-first-friend-game.md) | Feedback from the first game with a friend: skip a card for the turn, drag targets from Forge, deck in the room, notices, backgrounds per player | in progress |
+| 051 | [phase-051-spectators.md](phase-051-spectators.md) | Spectators: watch a room with its invite code, only what every player may see | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

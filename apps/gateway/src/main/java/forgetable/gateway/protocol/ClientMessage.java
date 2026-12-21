@@ -9,6 +9,7 @@ import java.util.List;
 @JsonSubTypes({
     @JsonSubTypes.Type(value = ClientMessage.CreateRoom.class, name = "createRoom"),
     @JsonSubTypes.Type(value = ClientMessage.JoinRoom.class, name = "joinRoom"),
+    @JsonSubTypes.Type(value = ClientMessage.WatchRoom.class, name = "watchRoom"),
     @JsonSubTypes.Type(value = ClientMessage.Resume.class, name = "resume"),
     @JsonSubTypes.Type(value = ClientMessage.SetDeck.class, name = "setDeck"),
     @JsonSubTypes.Type(value = ClientMessage.SetReady.class, name = "setReady"),
@@ -54,6 +55,9 @@ public sealed interface ClientMessage {
 
     /** code is case-insensitive. */
     record JoinRoom(String code, String playerName) implements ClientMessage {}
+
+    /** Watch a room without a seat (phase 051); code is case-insensitive. Leave with leaveRoom. */
+    record WatchRoom(String code, String playerName) implements ClientMessage {}
 
     record Resume(String token) implements ClientMessage {}
 
