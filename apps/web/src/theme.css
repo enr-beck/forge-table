@@ -15,7 +15,6 @@
   --color-accent-light: #f0cf68;
   --color-accent-dark: #b58c22;
   --color-accent-edge: #6e5212;
-  --color-accent-glow: rgb(212 173 58 / 35%);
   --color-accent-ring: rgb(212 173 58 / 20%);
   --color-title: #fbe6a0;
   --color-button-top: #352d21;
@@ -34,9 +33,18 @@
   --color-dialog-top: #2a2319;
   --color-dialog-border: #7a6334;
   --color-dialog-footer: rgb(0 0 0 / 20%);
-  --color-hero-shade: rgb(21 18 14 / 30%);
   --color-hero-text-shadow: rgb(0 0 0 / 65%);
   --color-panel-glass: rgb(27 23 18 / 88%);
+  /* Glow of the forge (phase 055): sparks over the start page landscape, warm light on the main buttons and dialogs */
+  --color-ember: #ffcf70;
+  --color-ember-glow: rgb(255 140 40 / 80%);
+  --color-forge-glow: rgb(255 120 40 / 45%);
+  --color-forge-glow-soft: rgb(255 110 30 / 22%);
+  --color-forge-rim: rgb(255 140 40 / 20%);
+  --color-title-light: #fff3c4;
+  --color-title-dark: #b5791e;
+  --color-hero-fade: rgb(21 18 14 / 85%);
+  --color-hero-fade-mid: rgb(21 18 14 / 30%);
   --color-danger: #d0504a;
   --color-ok: #4caf6a;
   --color-life-loss: #ff5a50;

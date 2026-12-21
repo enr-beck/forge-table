@@ -5,6 +5,7 @@ import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PuzzleBrowser } from "./PuzzleBrowser.tsx";
 import { SingleLandscape } from "./SingleLandscape.tsx";
+import { DeckLandscape } from "./TableBackground.tsx";
 import { readSolved } from "../puzzles/puzzles.ts";
 import type { MessageKey } from "../i18n/index.ts";
 import { readStored, writeStored } from "../net/storage.ts";
@@ -140,6 +141,8 @@ export function StartScreen({
     onDraft(message);
   };
   const [deck, setDeck] = useState(storedDeck);
+  /** Forge's colours of the chosen deck, for the landscape behind the title; null until Forge has answered. */
+  const [deckColors, setDeckColors] = useState<string | null>(null);
   const [mode, setMode] = useState(storedMode);
   /** A mode with a commander: decks with a commander, the format Forge checks them against. */
   const modeFormat = mode === "constructed" ? null : MODE_FORMAT[mode];
@@ -293,7 +296,8 @@ export function StartScreen({
       )}
       <section className="start__hero">
         <div className="start__hero-art" aria-hidden="true">
-          <SingleLandscape color="W" />
+          {deckColors === null ? <SingleLandscape color="W" /> : <DeckLandscape colors={deckColors} />}
+          <Embers />
         </div>
         <div className="start__intro">
           <h2 className="start__title">{t("start.heading")}</h2>
@@ -332,7 +336,14 @@ export function StartScreen({
             </div>
             {sample && <SampleDeckGuide id={sample.id} />}
             {ownDeck && <DeckNotes deck={ownDeck} />}
-            <DeckTextFacts scope="player" text={deck} editor={editor} connected={connected} onSend={onSend} />
+            <DeckTextFacts
+              scope="player"
+              text={deck}
+              editor={editor}
+              connected={connected}
+              onSend={onSend}
+              onColors={setDeckColors}
+            />
             <details className="start__deck-list">
               <summary>{t("start.deckEdit")}</summary>
               <label className="field__label" htmlFor={`${id}-deck`}>
@@ -809,3 +820,26 @@ const TILE_ICONS = {
     </>
   ),
 } as const;
+
+/** Where each spark starts and how long it takes to rise: fixed, so the picture is the same on every visit. */
+const EMBERS = Array.from({ length: 24 }, (_, i) => ({
+  left: `${(i * 37) % 100}%`,
+  delay: `${(-((i * 0.73) % 6)).toFixed(2)}s`,
+  duration: `${5 + ((i * 7) % 4)}s`,
+  size: i % 5 === 0 ? "large" : i % 3 === 0 ? "small" : "",
+}));
+
+/** Sparks rising from the bottom of the start page's landscape (phase 055); decoration, hidden with reduced motion. */
+function Embers() {
+  return (
+    <div className="embers">
+      {EMBERS.map((e, i) => (
+        <span
+          key={i}
+          className={e.size === "" ? "embers__spark" : `embers__spark embers__spark--${e.size}`}
+          style={{ left: e.left, animationDelay: e.delay, animationDuration: e.duration }}
+        />
+      ))}
+    </div>
+  );
+}

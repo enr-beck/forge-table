@@ -37,6 +37,10 @@ editor layouts, custom select arrows.
 ## Status log
 - 2026-12-21: Phase created after the owner chose direction A from the design mock-ups. Web tests 493 passed; start
   page, Forge's decks, settings, narrow window, table and concede dialog checked with `browser-check`.
+- 2026-12-21: PR 73 merged. Second round "more atmosphere": the owner chose glow and deck colours (over ornaments and
+  texture) from screenshots of three variants. Hero landscape in the deck's colours (`DeckLandscape`, colours from
+  `DeckTextFacts.onColors`), rising sparks (`Embers`, hidden with reduced motion), gold title gradient, warm glow on
+  primary buttons, dialogs and the AI tile. `start.webp` renewed.
 
 ## Open items
 - The table screenshots in `docs/images/` (combat, stack-and-preview, text-cards, commander, stops, …) now show the
