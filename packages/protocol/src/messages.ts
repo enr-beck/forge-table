@@ -219,6 +219,11 @@ export interface ChoiceOption {
   /** Display text; null for a card this player may not see. */
   readonly label: string | null;
   readonly ref: EntityRef | null;
+  /**
+   * The mana symbol of an option that is a colour or a basic land type (phase 056), from Forge's own types
+   * (MagicColor.Color), not from the label; null for every other option. Display only.
+   */
+  readonly mana: ManaColor | null;
 }
 
 /** Yes/no question. Reply: `{ kind: "confirm" }`. */

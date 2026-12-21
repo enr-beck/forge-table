@@ -2581,6 +2581,13 @@ button.mana-symbol {
   padding: 0.35rem 0.6rem;
   cursor: pointer;
 }
+/* A colour or basic land type in a choice (phase 056): its mana symbol, larger than in a cost. */
+.option__mana {
+  flex: none;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  font-size: 1rem;
+}
 /* Long choice lists (ChooseDialog with search): only the list scrolls, the rest of the modal stays in place. */
 /* "Only cards from Standard" above a list of card names */
 .choose-format {

@@ -707,7 +707,28 @@ public final class ViewProjector {
         if (o instanceof GameEntityView e) {
             return new ChoiceOption(displayOverride != null ? displayOverride : e.getName(), null);
         }
-        return new ChoiceOption(displayOverride != null ? displayOverride : String.valueOf(o), null);
+        if (o instanceof MagicColor.Color color) {
+            // Forge's colour choices (PlayerControllerHuman.chooseColor, chooseColors) offer the colours themselves;
+            // without a label of our own the option would read like the enum constant ("WHITE").
+            return new ChoiceOption(
+                    displayOverride != null ? displayOverride : color.getTranslatedName(), null, color.getShortName());
+        }
+        String label = displayOverride != null ? displayOverride : String.valueOf(o);
+        return new ChoiceOption(label, null, o instanceof String type ? basicLandMana(type) : null);
+    }
+
+    /**
+     * The mana symbol of a basic land type (phase 056): Forge's type choices (chooseSomeType) offer the types as
+     * plain strings, Forge's own type names ("Plains", …, not translated), and Forge's MagicColor.Color knows which
+     * colour each basic land type belongs to. Null for every other string.
+     */
+    private static String basicLandMana(String type) {
+        for (MagicColor.Color color : MagicColor.Color.values()) {
+            if (type.equals(color.getBasicLandType())) {
+                return color.getShortName();
+            }
+        }
+        return null;
     }
 
     /**

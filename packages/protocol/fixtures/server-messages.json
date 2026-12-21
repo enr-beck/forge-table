@@ -1078,32 +1078,37 @@
           "ref": {
             "kind": "card",
             "id": 203
-          }
+          },
+          "mana": null
         },
         {
           "label": "AI",
           "ref": {
             "kind": "player",
             "id": 2
-          }
+          },
+          "mana": null
         },
         {
           "label": null,
           "ref": {
             "kind": "card",
             "id": 202
-          }
+          },
+          "mana": null
         },
         {
           "label": "Any color",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Opt",
           "ref": {
             "kind": "card",
             "id": 130
-          }
+          },
+          "mana": null
         }
       ],
       "sourceId": null,
@@ -1154,14 +1159,16 @@
           "ref": {
             "kind": "card",
             "id": 101
-          }
+          },
+          "mana": null
         },
         {
           "label": "Cycling {R}",
           "ref": {
             "kind": "card",
             "id": 101
-          }
+          },
+          "mana": null
         }
       ],
       "sourceId": 101,
@@ -1181,19 +1188,23 @@
       "options": [
         {
           "label": "A-Base Camp",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Academy Ruins",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Base Camp",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Forest",
-          "ref": null
+          "ref": null,
+          "mana": null
         }
       ],
       "sourceId": null,
@@ -1205,6 +1216,42 @@
           3
         ]
       }
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 9,
+    "request": {
+      "kind": "choose",
+      "title": null,
+      "text": "Choose a color",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "label": "White",
+          "ref": null,
+          "mana": "W"
+        },
+        {
+          "label": "Blue",
+          "ref": null,
+          "mana": "U"
+        },
+        {
+          "label": "Colorless",
+          "ref": null,
+          "mana": "C"
+        },
+        {
+          "label": "Plains",
+          "ref": null,
+          "mana": "W"
+        }
+      ],
+      "sourceId": null,
+      "shownCards": [],
+      "format": null
     }
   },
   {
@@ -1238,14 +1285,16 @@
           "ref": {
             "kind": "card",
             "id": 110
-          }
+          },
+          "mana": null
         },
         {
           "label": "Shock",
           "ref": {
             "kind": "card",
             "id": 111
-          }
+          },
+          "mana": null
         }
       ],
       "shownCards": [],
@@ -1335,14 +1384,16 @@
           "ref": {
             "kind": "card",
             "id": 203
-          }
+          },
+          "mana": null
         },
         {
           "label": "AI",
           "ref": {
             "kind": "player",
             "id": 2
-          }
+          },
+          "mana": null
         }
       ],
       "lethal": [
