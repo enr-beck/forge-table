@@ -71,6 +71,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 048 | [phase-048-card-overlay-table-actions.md](phase-048-card-overlay-table-actions.md) | Card overlay on right-click, draw offer, sorting the hand by dragging | in progress |
 | 049 | [phase-049-sounds.md](phase-049-sounds.md) | Sounds for game events: your turn, Forge waiting for you, draws, damage, countered spells, win and lose; tab title in the background | in progress |
 | 050 | [phase-050-commander-multiplayer.md](phase-050-commander-multiplayer.md) | Commander, Brawl and Oathbreaker with 3–4 players: 2–4 seats chosen by the host, AI for empty seats, table with up to three opponents, defender choice when attacking | in progress |
+| 051 | [phase-051-spectators.md](phase-051-spectators.md) | Spectators: watch a room with its invite code, only what every player may see | done |
 | 054 | [phase-054-game-state.md](phase-054-game-state.md) | More game state at the table: other face of double-faced and own face-down cards, flip symbol, player counters, day/night, storm, extra turn | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).

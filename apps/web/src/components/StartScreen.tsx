@@ -102,6 +102,7 @@ export function StartScreen({
   onSend,
   onManageDecks,
   onStart,
+  onWatch,
   onDraft,
   onReplay,
 }: {
@@ -114,6 +115,8 @@ export function StartScreen({
   onSend: (message: ClientMessage) => void;
   onManageDecks: () => void;
   onStart: (request: StartRequest) => void;
+  /** Watch a friend's room with its code (phase 051). */
+  onWatch: (code: string, playerName: string) => void;
   /** createDraft / joinDraft (phase 010). */
   onDraft: (message: Extract<ClientMessage, { type: "createDraft" | "joinDraft" }>) => void;
   /** A pick log file was opened (phase 015). */
@@ -411,6 +414,18 @@ export function StartScreen({
                 onClick={() => start({ type: "joinRoom", code: code.trim(), playerName: name }, false)}
               >
                 {t("start.join")}
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={!connected || code.trim().length !== 6}
+                title={t("start.watchHint")}
+                onClick={() => {
+                  writeStored("local", NAME_KEY, name);
+                  onWatch(code.trim(), name);
+                }}
+              >
+                {t("start.watch")}
               </button>
             </div>
           </section>

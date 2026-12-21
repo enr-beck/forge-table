@@ -16,6 +16,8 @@ import { useDropZone } from "./useDropZone.ts";
 interface PlayerAreaProps {
   readonly player: PlayerState;
   readonly isYou: boolean;
+  /** A spectator's table (phase 051): this lower player's hand is shown face down, like an opponent's. */
+  readonly handFaceDown?: boolean;
   readonly isActive: boolean;
   /** Card id Forge's prompt points at. */
   readonly highlightCardId: number | null;
@@ -146,7 +148,7 @@ export function PlayerArea(props: PlayerAreaProps) {
   );
   const stats = (
     <div className="player-area__stats">
-      {!isYou && <Stat label={t("player.hand")} value={player.handSize} />}
+      {(!isYou || props.handFaceDown) && <Stat label={t("player.hand")} value={player.handSize} />}
       {player.poison > 0 && <Stat label={t("player.poison")} value={player.poison} />}
       {/* Other counters on the player (phase 054): energy, experience, rad, ... with Forge's name where we have none. */}
       {Object.entries(player.counters)
@@ -209,26 +211,32 @@ export function PlayerArea(props: PlayerAreaProps) {
         </div>
         {zones}
       </div>
-      <Hand
-        cards={props.handHidden ? [] : player.hand}
-        zoom={props.handZoom ?? 0}
-        dragging={dragged !== null}
-        lift={props.liftPlayable ?? false}
-      >
-        {(card) => (
-          <Card
-            key={card.id}
-            card={card}
-            highlighted={card.id === highlightCardId}
-            mark={marks.card(card.id)}
-            dimmed={dimmed(card)}
-            onClick={onSelectCard}
-            drag={DRAGGABLE.has(marks.card(card.id)) ? dragHandlers : reorderHandlers}
-            lifted={drag?.liftedId === card.id}
-            onDropHere={dropInHand(card, player.hand.indexOf(card))}
-          />
-        )}
-      </Hand>
+      {props.handFaceDown ? (
+        <OpponentHand cards={player.hand} size={player.handSize} ownerId={player.id}>
+          {(card) => <Card key={card.id} card={card} />}
+        </OpponentHand>
+      ) : (
+        <Hand
+          cards={props.handHidden ? [] : player.hand}
+          zoom={props.handZoom ?? 0}
+          dragging={dragged !== null}
+          lift={props.liftPlayable ?? false}
+        >
+          {(card) => (
+            <Card
+              key={card.id}
+              card={card}
+              highlighted={card.id === highlightCardId}
+              mark={marks.card(card.id)}
+              dimmed={dimmed(card)}
+              onClick={onSelectCard}
+              drag={DRAGGABLE.has(marks.card(card.id)) ? dragHandlers : reorderHandlers}
+              lifted={drag?.liftedId === card.id}
+              onDropHere={dropInHand(card, player.hand.indexOf(card))}
+            />
+          )}
+        </Hand>
+      )}
     </div>
   ) : (
     <div className="player-area__edge">

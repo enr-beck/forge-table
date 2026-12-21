@@ -26,6 +26,20 @@ function setup(game: Partial<typeof fixtureState> = {}) {
   return { onAction, view };
 }
 
+describe("GameTable for a spectator (phase 051)", () => {
+  it("seats the first player below with the hand face down, and has no prompt box", () => {
+    const [first, second] = fixtureState.players;
+    const { view } = setup({ youId: null, players: [{ ...first!, hand: [] }, second!] });
+    const lower = view.container.querySelector(".player-area--you")!;
+    expect(lower.getAttribute("aria-label")).toBe(first!.name);
+    expect(lower.querySelector(".hand:not(.hand--others)")).toBeNull();
+    expect(lower.querySelector(".hand--others")).not.toBeNull();
+    expect(within(lower as HTMLElement).getAllByText("Hand").length).toBeGreaterThan(0);
+    expect(view.container.querySelector(".player-area--opponent")?.getAttribute("aria-label")).toBe(second!.name);
+    expect(view.container.querySelector(".prompt-bar")).toBeNull();
+  });
+});
+
 describe("GameTable from the state fixture", () => {
   it("the hidden opponent card shows no name, only a card back", () => {
     const { view } = setup();

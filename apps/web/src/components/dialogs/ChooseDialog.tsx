@@ -16,11 +16,17 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
   const t = useT();
   const [selected, setSelected] = useState<number[]>([]);
   const [query, setQuery] = useState("");
+  // A list of card names comes with the format of your own deck: only its cards at first, the rest on demand.
+  const [onlyFormat, setOnlyFormat] = useState(true);
   const searchable = request.options.length >= SEARCH_FROM;
-  const matches = useMemo(
-    () => (searchable ? searchOptions(request.options, cards, t, query) : request.options.map((_, i) => i)),
-    [searchable, request.options, cards, t, query],
+  const inFormat = useMemo(
+    () => (request.format && onlyFormat ? new Set(request.format.inFormat) : null),
+    [request.format, onlyFormat],
   );
+  const matches = useMemo(() => {
+    const found = searchable ? searchOptions(request.options, cards, t, query) : request.options.map((_, i) => i);
+    return inFormat ? found.filter((i) => inFormat.has(i)) : found;
+  }, [searchable, request.options, cards, t, query, inFormat]);
   const shown = searchable ? matches.slice(0, SHOWN_MATCHES) : matches;
   const single = request.max === 1 && request.min === 1;
   const countOk = selected.length >= request.min && selected.length <= request.max;
@@ -67,6 +73,12 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
 
   return (
     <>
+      {request.format && (
+        <label className="choose-format">
+          <input type="checkbox" checked={onlyFormat} onChange={(e) => setOnlyFormat(e.target.checked)} />
+          {t("dialog.choose.onlyFormat", { format: request.format.name })}
+        </label>
+      )}
       {searchable ? (
         <>
           <input

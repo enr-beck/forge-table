@@ -1116,7 +1116,8 @@
           "emblem": false,
           "otherFace": null
         }
-      ]
+      ],
+      "format": null
     }
   },
   {
@@ -1145,7 +1146,46 @@
         }
       ],
       "sourceId": 101,
-      "shownCards": []
+      "shownCards": [],
+      "format": null
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 8,
+    "request": {
+      "kind": "choose",
+      "title": null,
+      "text": "Choose a land card name",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "label": "A-Base Camp",
+          "ref": null
+        },
+        {
+          "label": "Academy Ruins",
+          "ref": null
+        },
+        {
+          "label": "Base Camp",
+          "ref": null
+        },
+        {
+          "label": "Forest",
+          "ref": null
+        }
+      ],
+      "sourceId": null,
+      "shownCards": [],
+      "format": {
+        "name": "Standard",
+        "inFormat": [
+          2,
+          3
+        ]
+      }
     }
   },
   {
@@ -1519,6 +1559,11 @@
     "token": "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM"
   },
   {
+    "type": "watching",
+    "roomCode": "P4HN8R",
+    "name": "Kim"
+  },
+  {
     "type": "room",
     "code": "K7QX2M",
     "phase": "lobby",
@@ -1547,7 +1592,8 @@
         "background": null
       }
     ],
-    "mode": "commander"
+    "mode": "commander",
+    "spectators": []
   },
   {
     "type": "room",
@@ -1575,7 +1621,10 @@
         "background": null
       }
     ],
-    "mode": "constructed"
+    "mode": "constructed",
+    "spectators": [
+      "Kim"
+    ]
   },
   {
     "type": "deckResult",

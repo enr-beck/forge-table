@@ -226,6 +226,16 @@ export interface ConfirmRequest {
   readonly defaultYes: boolean;
 }
 
+/**
+ * For a list of card names ("choose a land card name"): the narrowest format the player's own deck is legal in
+ * (Standard, Pioneer, Modern, Legacy or Vintage) and the indices of the options Forge counts as part of it. A filter
+ * for the eye; every option stays allowed.
+ */
+export interface CardNameFormat {
+  readonly name: string;
+  readonly inFormat: readonly number[];
+}
+
 /** Pick between `min` and `max` options. Reply: `{ kind: "indices" }`. */
 export interface ChooseRequest {
   readonly kind: "choose";
@@ -245,6 +255,8 @@ export interface ChooseRequest {
    * (e.g. a card revealed from a library for explore). Usually empty.
    */
   readonly shownCards: readonly CardState[];
+  /** For a list of card names: which of them belong to the format of the player's deck; null for other choices. */
+  readonly format: CardNameFormat | null;
 }
 
 /** Free text or number. Reply: `{ kind: "text" }` (null = cancel). */
@@ -533,6 +545,11 @@ export type ServerMessage =
   | { readonly type: "pong" }
   /** Sent once after createRoom/joinRoom. Keep `token` to resume the seat after a lost connection. */
   | { readonly type: "joined"; readonly roomCode: string; readonly seat: number; readonly token: string }
+  /**
+   * Sent once after watchRoom (phase 051), with the name the players see. From then on room, and while a game runs
+   * state (youId null), gameLog, coinFlip and gameOver, with only the cards every player may see.
+   */
+  | { readonly type: "watching"; readonly roomCode: string; readonly name: string }
   /** Room overview; sent to everyone in the room whenever a seat or the phase changes. */
   | {
       readonly type: "room";
@@ -541,6 +558,8 @@ export type ServerMessage =
       readonly seats: readonly SeatState[];
       /** Chosen by the room's creator (phase 039); every deck must fit it. */
       readonly mode: GameMode;
+      /** Names of the people watching (phase 051). */
+      readonly spectators: readonly string[];
     }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
   | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null }
@@ -902,6 +921,7 @@ export type TipKind = "land" | "spell" | "ability" | "pass" | "none";
 export const SERVER_MESSAGE_TYPES = [
   "welcome",
   "joined",
+  "watching",
   "room",
   "deckResult",
   "draftSets",
@@ -1035,6 +1055,8 @@ export type ClientMessage =
   | { readonly type: "fillWithAi" }
   /** Takes a free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
+  /** Watch a room without a seat (phase 051): only what every player may see. Leave with leaveRoom. */
+  | { readonly type: "watchRoom"; readonly code: string; readonly playerName: string }
   /** Re-attaches this connection to the seat the token was issued for. */
   | { readonly type: "resume"; readonly token: string }
   /** Deck as plain text list; only in the lobby. Answered with deckResult. */
@@ -1136,6 +1158,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
   "fillWithAi",
   "joinRoom",
+  "watchRoom",
   "resume",
   "setDeck",
   "setReady",

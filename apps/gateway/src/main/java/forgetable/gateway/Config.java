@@ -106,6 +106,11 @@ public final class Config {
         return positiveIntEnv("FT_MAX_ROOMS", 20);
     }
 
+    /** Most people watching one room at the same time (phase 051). */
+    public static int maxSpectators() {
+        return positiveIntEnv("FT_MAX_SPECTATORS", 4);
+    }
+
     /** A room still in the lobby without any message for this long is removed. */
     public static int roomIdleTimeoutSeconds() {
         return positiveIntEnv("FT_ROOM_IDLE_TIMEOUT_SECONDS", 1800);
