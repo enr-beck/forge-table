@@ -27,9 +27,9 @@ Out of scope: who rolled the die (Forge's event does not say, and guessing from 
 - [x] Gateway: die rolls and flips onto the battlefield from `handleGameEvents` (as `sendCoinFlips`) + JUnit test
 - [x] Protocol: `packages/protocol` and `forgetable.gateway.protocol`, version 52, fixtures, contract test
 - [x] Web: overlay toggle current/printed text; `ChooseDialog` with symbols; die and Chaos Orb display; texts in `i18n/de.json` and `en.json`, colours via `theme.css`
-- [ ] Playwright smoke test still green
+- [x] Playwright smoke test still green
 - [x] Version, `CHANGELOG.md`, `docs/playing.md`
-- [ ] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
+- [x] README screenshots checked, renewed if outdated (`CLAUDE.md` section 9)
 
 ## Status log
 - 2026-12-21: Phase created from four backlog items of section A; decisions on card text, choice kind, land types and dice settled with the owner.
@@ -38,6 +38,8 @@ Out of scope: who rolled the die (Forge's event does not say, and guessing from 
 - 2026-12-21: Colour and basic land type choices: protocol 52 `mana` per `ChoiceOption` (`ViewProjector.option`), `ScenarioChoicesTest` (Painter's Servant W U B R G, Realmwright land types, card names without symbols, 9/9), chip in `OptionPreview`, dialog tests 38/38.
 - 2026-12-21: Dice and Chaos Orb: `diceRoll` and `flipOntoBattlefield` (`JsonGuiRemote.sendPublicEvents`, also to spectators), `ScenarioChanceTest` (Growth Spurt: the rolled die is the +X/+X; Chaos Orb: one finished flip, hits only near the aimed card and destroyed; both for any result), `DiceRoll`/`CardFlip` with `useShownOnce`, reducer, GameTable and CardFlip tests.
 - 2026-12-21: `scripts/dev.sh --scenario NAME` starts gateway and client with a test scenario as `FT_START_STATE` (without a name it lists them with their first comment line), `docs/development.md`; a list in the browser went to the backlog (owner).
+
+- 2026-12-21: Phase done. `scripts/check.sh --full` green (287 gateway tests in 72 classes), CI green (gateway, web, e2e). Browser checks: overlay switch (Grizzly Bears with Levitation), colour dialog (Painter's Servant), dice (Growth Spurt) and Chaos Orb. Screenshots current: the new displays appear only on these events, none of the README images shows one.
 
 ## Open items
 - A colour choice between exactly two colours comes from Forge as a yes/no question with the colour names as button labels (`PlayerControllerHuman.chooseColorCommon` → `InputConfirm`), not as `choose`: no symbols there yet.
