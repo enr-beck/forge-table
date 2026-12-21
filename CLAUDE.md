@@ -70,6 +70,7 @@ Only Forge knows the game rules; everything else would drift from it.
 - No "Magic: The Gathering" branding, no Wizards of the Coast logos in name, texts or assets. The README carries the Fan Content Policy notice.
 
 ## 11. Pull Requests
+- Create a pull request only after the owner has confirmed it, in every session (local and cloud). Committing and pushing to a phase or `claude/*` branch stays fine; then report the branch and ask "Create the pull request?" instead of opening it.
 - Every pull request gets at least one matching label when it is created: `gh pr create --label <label> …`.
 - The label follows the kind of change; mixed changes get several labels:
   - `bug`: bug fix
