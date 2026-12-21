@@ -41,7 +41,7 @@ interface CardProps {
 
 /**
  * One card: frame, tapped rotation, overlays and click handling. The face is the card image from the gateway
- * (phase 009) or, as fallback, the text face: images switched off, no image known, still loading or failed.
+ * (phase 009), our own face with only the artwork as an image (setting "Cards show"), or, as fallback, the text face: images switched off, no image known, still loading or failed.
  * Hidden cards – and face-down cards while images are on – show our own card back.
  * Hovering (or focusing) a card opens the large preview; a click on a card that has no action opens it too.
  */
@@ -65,7 +65,9 @@ export function Card({
   // Remember which URL loaded or failed, so a card that changes face (transform) starts over.
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const tryImage = url !== null && failedUrl !== url;
+  // "Cards show: only the artwork": our own face with the artwork in it, instead of the image of the whole card.
+  const artUrl = images.enabled && images.style === "art" ? cardImageUrl(card, images.standardArt, "art") : null;
+  const tryImage = url !== null && artUrl === null && failedUrl !== url;
   const imageReady = tryImage && loadedUrl === url;
   const showBack = card.hidden || (images.enabled && card.faceDown);
   const classes = [
@@ -97,7 +99,7 @@ export function Card({
   const loyalty = statBadges ? loyaltyText(card.loyalty) : null;
 
   // Large preview: on hover/focus, and on click for cards without an action of their own.
-  const previewTarget = card.hidden ? null : { url: tryImage ? url : null, card };
+  const previewTarget = card.hidden ? null : { url: tryImage || artUrl !== null ? url : null, card };
   // A card that moved under the resting pointer after a click waits for the mouse to move.
   const waitsForMove = useRef(false);
   const preview = {
@@ -129,7 +131,7 @@ export function Card({
         <CardBack ownerId={card.ownerId} />
       ) : (
         <>
-          {!imageReady && <TextCardFace card={card} />}
+          {!imageReady && <TextCardFace card={card} artUrl={artUrl} />}
           {tryImage && (
             <img
               className={`card__image ${imageReady ? "card__image--ready" : ""}`}
@@ -259,16 +261,29 @@ function FlipIcon() {
   );
 }
 
-export function TextCardFace({ card }: { card: CardState }) {
+/** The card's data from Forge as text; with artUrl the artwork between name and type, left out if it fails to load. */
+export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?: string | null }) {
   const t = useT();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showArt = artUrl !== null && failedUrl !== artUrl;
   const pt = powerToughness(card);
   const loyalty = loyaltyText(card.loyalty);
   return (
-    <div className="card__face">
+    <div className={`card__face ${showArt ? "card__face--art" : ""}`}>
       <div className="card__title">
         <span className="card__name">{card.name}</span>
         {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
       </div>
+      {showArt && (
+        <img
+          className="card__art"
+          src={artUrl}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          onError={() => setFailedUrl(artUrl)}
+        />
+      )}
       {card.typeLine && <div className="card__type">{card.typeLine}</div>}
       {card.text && <div className="card__text">{card.text}</div>}
       <div className="card__footer">

@@ -34,6 +34,24 @@ export function saveStandardArtSetting(on: boolean): void {
 }
 
 /**
+ * What a card shows as a picture: the whole card, or only its artwork inside our own card face with name, cost,
+ * type and text from Forge. The large preview always shows the whole card (Scryfall's image guidelines: with the
+ * artwork alone, artist and copyright have to be visible elsewhere in the same interface).
+ */
+export type CardImageStyle = "full" | "art";
+
+/** localStorage key ("full" / "art"; missing = full). */
+export const CARD_IMAGE_STYLE_KEY = "forge-table.cardImageStyle";
+
+export function loadCardImageStyle(): CardImageStyle {
+  return readStored("local", CARD_IMAGE_STYLE_KEY) === "art" ? "art" : "full";
+}
+
+export function saveCardImageStyle(style: CardImageStyle): void {
+  writeStored("local", CARD_IMAGE_STYLE_KEY, style);
+}
+
+/**
  * http(s) origin of the gateway, derived from its WebSocket URL (ws → http, wss → https), so images come
  * from the same server as the game – the page's own origin by default, the Vite proxy in development.
  */
@@ -55,17 +73,24 @@ const BASE = imageBaseUrl(config.gatewayUrl);
  */
 const STANDARD_ART_REVISION = 2;
 
-/** URL of an image id from the gateway; standardArt asks for a regular printing of the same card. */
-export function imageUrl(imageKey: string, standardArt = false): string {
-  const query = standardArt ? `?art=standard&rev=${STANDARD_ART_REVISION}` : "";
-  return `${BASE}/img/${encodeURIComponent(imageKey)}${query}`;
+/**
+ * URL of an image id from the gateway; standardArt asks for a regular printing of the same card, style "art" for
+ * the artwork alone.
+ */
+export function imageUrl(imageKey: string, standardArt = false, style: CardImageStyle = "full"): string {
+  const query = [
+    ...(standardArt ? ["art=standard", `rev=${STANDARD_ART_REVISION}`] : []),
+    ...(style === "art" ? ["crop=art"] : []),
+  ].join("&");
+  return `${BASE}/img/${encodeURIComponent(imageKey)}${query && `?${query}`}`;
 }
 
 /** Image URL of a card, or null to draw a text card (hidden, face down, or no image known). */
 export function cardImageUrl(
   card: Pick<CardState, "hidden" | "faceDown" | "imageKey">,
   standardArt = false,
+  style: CardImageStyle = "full",
 ): string | null {
   if (card.hidden || card.faceDown || !card.imageKey) return null;
-  return imageUrl(card.imageKey, standardArt);
+  return imageUrl(card.imageKey, standardArt, style);
 }

@@ -52,8 +52,11 @@ import {
 } from "./game/backgrounds.ts";
 import {
   loadCardImagesSetting,
+  loadCardImageStyle,
   loadStandardArtSetting,
   saveCardImagesSetting,
+  saveCardImageStyle,
+  type CardImageStyle,
   saveStandardArtSetting,
 } from "./game/cardImages.ts";
 
@@ -95,9 +98,14 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
     saveStandardArtSetting(on);
     setStandardArt(on);
   };
+  const [imageStyle, setImageStyle] = useState(loadCardImageStyle);
+  const changeImageStyle = (style: CardImageStyle) => {
+    saveCardImageStyle(style);
+    setImageStyle(style);
+  };
   return (
     <LocaleProvider value={locale}>
-      <CardImagesProvider enabled={cardImages} standardArt={standardArt}>
+      <CardImagesProvider enabled={cardImages} standardArt={standardArt} style={imageStyle}>
         <Shell
           locale={locale}
           onLocale={setLocale}
@@ -105,6 +113,8 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
           onCardImages={changeCardImages}
           standardArt={standardArt}
           onStandardArt={changeStandardArt}
+          imageStyle={imageStyle}
+          onImageStyle={changeImageStyle}
           {...(createSocket ? { createSocket } : {})}
         />
       </CardImagesProvider>
@@ -119,6 +129,8 @@ function Shell({
   onCardImages,
   standardArt,
   onStandardArt,
+  imageStyle,
+  onImageStyle,
   createSocket,
 }: {
   locale: Locale;
@@ -127,6 +139,8 @@ function Shell({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
+  imageStyle: CardImageStyle;
+  onImageStyle: (style: CardImageStyle) => void;
   createSocket?: SocketFactory;
 }) {
   const t = useT();
@@ -636,6 +650,8 @@ function Shell({
           onCardImages={onCardImages}
           standardArt={standardArt}
           onStandardArt={onStandardArt}
+          imageStyle={imageStyle}
+          onImageStyle={onImageStyle}
           backgrounds={backgrounds}
           previewColors={state.game?.players.find((p) => p.id === state.game?.youId)?.colors ?? SAMPLE_COLORS}
           brightness={brightness}

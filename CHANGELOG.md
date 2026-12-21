@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Only the artwork as a picture:** *Settings → Cards show* chooses between the whole card as a picture (as before) and only the artwork, with name, cost, type, rules text and power/toughness as text around it. The large preview and the right-click overlay still show the whole card.
 - **Card ratings in draft and sealed:** *Settings → Card ratings in draft and sealed* (off by default) shows Forge's pick score (0–100, the number its draft AI picks by) on the cards in packs, pools, the deck builder and the draft replay, with a switch *Sort: Colour / Score*. Basic lands and unranked cards show none. The score is relative to the card's set and only says how early a card gets picked, not whether it fits your deck (phase 058).
 - **Dice rolls and Chaos Orb at the table:** dice a card rolls appear in the middle of the table like coin flips, each die with its result and number of sides; a card flipped onto the battlefield (*Chaos Orb*, *Falling Star*) shows how often it turned over and which cards it landed on. Before, both showed only in the game log.
 - **Colours and basic land types with mana symbols:** when a card asks you to choose a colour (*Painter's Servant*) or a basic land type (*Realmwright*), each option shows its mana symbol, and colours read *White*, *Blue*, … instead of *WHITE*, *BLUE*.

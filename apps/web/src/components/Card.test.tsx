@@ -13,6 +13,7 @@ import {
   cardImageUrl,
   imageBaseUrl,
   loadCardImagesSetting,
+  loadCardImageStyle,
   loadStandardArtSetting,
 } from "../game/cardImages.ts";
 import type { SocketFactory } from "../net/useGateway.ts";
@@ -358,6 +359,55 @@ describe("Card images setting", () => {
       </CardImagesProvider>,
     );
     expect(view.container.querySelector("img.card__image")?.getAttribute("src")).toBe(cardImageUrl(bolt, true));
+  });
+});
+
+describe("only the artwork as a picture", () => {
+  const renderArt = (card = bolt) =>
+    renderIn(
+      <CardImagesProvider enabled style="art">
+        <Card card={card} />
+      </CardImagesProvider>,
+    ).container;
+
+  it("draws the text face with the artwork in it, and without it when it fails to load", () => {
+    const container = renderArt();
+    const art = container.querySelector("img.card__art");
+    expect(art?.getAttribute("src")).toBe(`${cardImageUrl(bolt) ?? ""}?crop=art`);
+    expect(container.querySelector("img.card__image")).toBeNull();
+    expect(container.querySelector(".card__name")?.textContent).toBe(bolt.name);
+    fireEvent.error(art!);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector(".card__text")).not.toBeNull();
+  });
+
+  it("combines with the standard card art and shows no picture of hidden cards", () => {
+    expect(cardImageUrl(bolt, true, "art")).toBe(`${cardImageUrl(bolt, true) ?? ""}&crop=art`);
+    expect(renderArt(hidden).querySelector("img")).toBeNull();
+  });
+
+  it("the large preview shows the whole card", () => {
+    vi.useFakeTimers();
+    try {
+      const container = renderArt();
+      fireEvent.focus(container.querySelector(".card")!);
+      act(() => void vi.advanceTimersByTime(PREVIEW_DELAY_MS));
+      expect(document.querySelector("img.card-preview__image")?.getAttribute("src")).toBe(cardImageUrl(bolt));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("setting: whole card by default, remembered, not available without images", () => {
+    expect(loadCardImageStyle()).toBe("full");
+    renderIn(<App initialLocale="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const select = screen.getByRole<HTMLSelectElement>("combobox", { name: "Cards show" });
+    fireEvent.change(select, { target: { value: "art" } });
+    expect(select.value).toBe("art");
+    expect(loadCardImageStyle()).toBe("art");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Card images" }));
+    expect(select.disabled).toBe(true);
   });
 });
 
