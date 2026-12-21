@@ -49,9 +49,40 @@ export function cardIndex(game: GameState | null): Map<number, CardState> {
   return index;
 }
 
-/** Me and the opponent (first other player); null before the first state. */
-export function seats(game: GameState): { me: PlayerState | null; opponent: PlayerState | null } {
-  const me = game.players.find((p) => p.id === game.youId) ?? null;
-  const opponent = game.players.find((p) => p.id !== game.youId) ?? null;
-  return { me, opponent };
+/**
+ * You and the other players. Opponents in turn order starting with the player after you (Forge lists the players in
+ * seat order, which is the turn order), so the table shows them left to right as they will play (phase 050).
+ */
+export function seats(game: GameState): { me: PlayerState | null; opponents: PlayerState[] } {
+  const index = game.players.findIndex((p) => p.id === game.youId);
+  const me = index < 0 ? null : (game.players[index] ?? null);
+  const opponents = index < 0 ? [...game.players] : [...game.players.slice(index + 1), ...game.players.slice(0, index)];
+  return { me, opponents };
+}
+
+/**
+ * The opponent shown large when there are several (phase 050): the one the player clicked (pinned), else the active
+ * player, else the player Forge marks as chosen (e.g. the defender while you declare attackers), else the one shown
+ * before. A player who is out of the game is large only when clicked.
+ * Display only: which opponent is large never changes what the player can do.
+ */
+export function focusedOpponent(
+  opponents: readonly PlayerState[],
+  pinnedId: number | null,
+  activeId: number | null,
+  chosenPlayerId: number | null,
+  previousId: number | null,
+): PlayerState | null {
+  const byId = (id: number | null) => (id === null ? undefined : opponents.find((p) => p.id === id));
+  // A player who is out is large only when clicked.
+  const inGame = (p: PlayerState | undefined) => (p?.out === false ? p : undefined);
+  return (
+    byId(pinnedId) ??
+    inGame(byId(activeId)) ??
+    inGame(byId(chosenPlayerId)) ??
+    inGame(byId(previousId)) ??
+    opponents.find((p) => !p.out) ??
+    opponents[0] ??
+    null
+  );
 }

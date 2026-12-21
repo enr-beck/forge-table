@@ -286,19 +286,37 @@ function Shell({
     if (storedLook?.style === backgrounds.style && storedLook.motif === backgrounds.motif) return;
     gateway.send({ type: "setBackground", style: backgrounds.style, motif: backgrounds.motif });
   }, [storedLook, backgrounds, gateway]);
-  const opponentLook = seatLook(state.room?.seats.find((s) => s.seat !== state.seat)?.background, backgrounds);
-  const opponentBack = cardBackDesign(state.room?.seats.find((s) => s.seat !== state.seat)?.cardBack);
+  // Other players' card backs and backgrounds, by player id: Forge's player names are the room's seat names.
   const youId = state.game?.youId ?? null;
+  const roomSeats = state.room?.seats;
+  const gamePlayers = state.game?.players;
+  const seatOf = useCallback(
+    (playerId: number | null | undefined) => {
+      const name = gamePlayers?.find((p) => p.id === playerId)?.name;
+      const others = roomSeats?.filter((s) => s.seat !== state.seat) ?? [];
+      return others.find((s) => s.name === name) ?? (others.length === 1 ? others[0] : undefined);
+    },
+    [gamePlayers, roomSeats, state.seat],
+  );
+  const backgroundOf = useCallback(
+    (playerId: number) => seatLook(seatOf(playerId)?.background, backgrounds),
+    [seatOf, backgrounds],
+  );
   useEffect(() => {
     youIdRef.current = youId;
   }, [youId]);
   const cardBackOf = useCallback<CardBackOf>(
-    (playerId) => (playerId !== null && playerId !== undefined && playerId === youId ? cardBack : opponentBack),
-    [youId, cardBack, opponentBack],
+    (playerId) =>
+      playerId !== null && playerId !== undefined && playerId === youId
+        ? cardBack
+        : cardBackDesign(seatOf(playerId)?.cardBack),
+    [youId, cardBack, seatOf],
   );
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  // Lost while the others play on (phase 050): watch, or leave without changing the game.
+  const youOut = state.game ? (seats(state.game).me?.out ?? false) : false;
   const ownDrawOfferOpen =
     state.drawOffer !== null && state.drawOffer.result === null && state.drawOffer.offererId === state.game?.youId;
   const activeId = state.game?.activePlayerId ?? null;
@@ -327,7 +345,7 @@ function Shell({
         ))}
         <GameTable
           backgrounds={backgrounds}
-          opponentBackground={opponentLook}
+          backgroundOf={backgroundOf}
           brightness={brightness}
           auto={activeAuto}
           stackSide={stackSide}
@@ -358,6 +376,7 @@ function Shell({
         savedDecks={decks}
         onSetDeck={sendDeck}
         onReady={(ready) => send({ type: "setReady", ready })}
+        onFillWithAi={() => send({ type: "fillWithAi" })}
         onLeave={backToStart}
       />
     );
@@ -448,7 +467,7 @@ function Shell({
             {t("log.toggle")}
           </button>
         )}
-        {state.game && !state.gameOver && (
+        {state.game && !state.gameOver && !youOut && (
           // Draw offer (phase 049): greyed while your own offer waits for an answer.
           <button
             type="button"
@@ -459,13 +478,18 @@ function Shell({
             {ownDrawOfferOpen ? t("draw.offered") : t("draw.offer")}
           </button>
         )}
-        {state.game && !state.gameOver && (
+        {state.game && !state.gameOver && !youOut && (
           <button
             type="button"
             className="button button--danger app-header__button"
             onClick={() => setConfirmConcede(true)}
           >
             {t("actions.concede")}
+          </button>
+        )}
+        {state.game && !state.gameOver && youOut && (
+          <button type="button" className="button app-header__button" onClick={backToStart}>
+            {t("actions.leaveTable")}
           </button>
         )}
         <button type="button" className="button app-header__button" onClick={() => setSettingsOpen(true)}>

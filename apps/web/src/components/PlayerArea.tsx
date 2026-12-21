@@ -35,6 +35,8 @@ interface PlayerAreaProps {
   readonly liftPlayable?: boolean;
   /** Setting "Graveyard before the library" (phase 047), for both players. */
   readonly graveyardFirst?: boolean;
+  /** An opponent shown small beside the large one (phase 050): same content, smaller cards, a narrower edge. */
+  readonly compact?: boolean;
 }
 
 /** Hand cards with these marks can be dragged: playable ones, also while a tip points at them. */
@@ -70,18 +72,30 @@ export function PlayerArea(props: PlayerAreaProps) {
     drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id) && drag.accepts(target)
       ? () => drag.dropOnTarget(target)
       : undefined;
-  // Declaring blockers: your creatures can be dragged onto an attacker.
-  const blockHandlers = drag ? { onStart: drag.startBlock, onEnd: drag.end } : undefined;
+  // Declaring blockers: your creatures can be dragged onto an attacker. Declaring attackers (phase 050): onto an
+  // opponent or one of their planeswalkers or battles; Forge decides whether it may be attacked.
+  const attacking = drag !== undefined && drag.draggedCreature !== null && drag.attackers.has(drag.draggedCreature.id);
+  const blockHandlers = drag ? { onStart: drag.startCreatureDrag, onEnd: drag.end } : undefined;
   const dropOnCard = (card: CardState) =>
-    drag && drag.draggedBlocker !== null
-      ? roles.get(card.id) === "attacking"
-        ? () => drag.dropOnAttacker(card.id)
-        : undefined
+    drag && drag.draggedCreature !== null
+      ? attacking
+        ? !isYou && isDefenderCard(card)
+          ? () => drag.dropOnDefender({ kind: "card", id: card.id })
+          : undefined
+        : roles.get(card.id) === "attacking"
+          ? () => drag.dropOnAttacker(card.id)
+          : undefined
       : dropOn({ kind: "card", id: card.id });
   const battlefieldDrop = useDropZone(
     isYou && drag && dragged !== null && !drag.reorderOnly ? drag.dropOnBattlefield : undefined,
   );
-  const avatarDrop = useDropZone(dropOn({ kind: "player", id: player.id }));
+  const avatarDrop = useDropZone(
+    attacking
+      ? isYou
+        ? undefined
+        : () => drag.dropOnDefender({ kind: "player", id: player.id })
+      : dropOn({ kind: "player", id: player.id }),
+  );
   const battlefieldClass = [
     "battlefield",
     isYou && dragged !== null && !drag?.reorderOnly ? "battlefield--drop-target" : "",
@@ -105,7 +119,7 @@ export function PlayerArea(props: PlayerAreaProps) {
       mark={marks.card(card.id)}
       combatRole={roles.get(card.id) ?? null}
       onClick={onSelectCard}
-      drag={isYou && drag?.blockers.has(card.id) ? blockHandlers : undefined}
+      drag={isYou && (drag?.blockers.has(card.id) || drag?.attackers.has(card.id)) ? blockHandlers : undefined}
       lifted={isYou && drag?.liftedId === card.id}
       onDropHere={dropOnCard(card)}
     />
@@ -118,7 +132,7 @@ export function PlayerArea(props: PlayerAreaProps) {
       data-ref={`player:${player.id}`}
       data-mark={playerMark ?? undefined}
       aria-label={t("player.select", { name: player.name })}
-      title={player.hasPriority ? t("player.priority") : undefined}
+      title={player.hasPriority ? `${player.name}: ${t("player.priority")}` : player.name}
       onClick={() => onSelectPlayer(player.id)}
       {...avatarDrop.props}
     >
@@ -126,6 +140,7 @@ export function PlayerArea(props: PlayerAreaProps) {
         {player.life}
       </span>
       <span className="avatar__name">{player.name}</span>
+      {player.out && <span className="avatar__out">{t("player.out")}</span>}
       <LifeChanges life={player.life} />
     </button>
   );
@@ -215,18 +230,28 @@ export function PlayerArea(props: PlayerAreaProps) {
         {avatar}
         {stats}
       </div>
-      <OpponentHand cards={player.hand} size={player.handSize} ownerId={player.id}>
-        {(card) => (
-          <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />
-        )}
-      </OpponentHand>
+      {/* Small (phase 050): the hand only as "Hand N" beside the name, unless Forge shows one of its cards. */}
+      {(!props.compact || player.hand.length > 0) && (
+        <OpponentHand
+          cards={player.hand}
+          size={props.compact ? player.hand.length : player.handSize}
+          ownerId={player.id}
+        >
+          {(card) => (
+            <Card key={card.id} card={card} highlighted={card.id === highlightCardId} mark={marks.card(card.id)} />
+          )}
+        </OpponentHand>
+      )}
       {zones}
     </div>
   );
 
   // Mirrored with CSS (column-reverse): your creatures are the upper row, the opponent's the lower one.
   return (
-    <section className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"}`} aria-label={player.name}>
+    <section
+      className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"} ${props.compact ? "player-area--compact" : ""} ${player.out ? "player-area--out" : ""}`}
+      aria-label={player.name}
+    >
       <Battlefield
         rows={rows}
         className={battlefieldClass}
@@ -337,4 +362,9 @@ export function ManaPool({
       })}
     </span>
   );
+}
+
+/** A card that can be attacked: a planeswalker or battle (by its type line). Forge still decides whether it may be. */
+function isDefenderCard(card: CardState): boolean {
+  return /\b(Planeswalker|Battle)\b/.test(card.typeLine ?? "");
 }

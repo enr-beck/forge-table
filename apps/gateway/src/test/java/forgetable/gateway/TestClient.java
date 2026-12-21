@@ -344,6 +344,8 @@ final class TestClient implements WebSocket.Listener {
                     decisionDue = true; // see actWhenQuiet
                 } else if ("buttons".equals(type)) {
                     onButtons(msg);
+                } else {
+                    onPlayerChoice(msg);
                 }
             }
             case "request" -> send(defaultReply(msg.path("requestId").asInt(), msg.path("request")));
@@ -368,6 +370,34 @@ final class TestClient implements WebSocket.Listener {
             if (card != null) {
                 send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + card + "}}");
             }
+        }
+    }
+
+    /**
+     * Passive bot: a choice of players with no button to press, e.g. "who starts this game?" with more than two players
+     * (phase 050; with two Forge asks a yes/no question instead). Clicks itself if offered, else the first player.
+     */
+    private void onPlayerChoice(JsonNode selection) {
+        JsonNode buttons = lastButtons;
+        JsonNode state = lastState;
+        if (buttons == null
+                || buttons.path("okEnabled").asBoolean()
+                || buttons.path("cancelEnabled").asBoolean()
+                || selection.path("chosen").size() > 0
+                || selection.path("cardIds").size() > 0) {
+            return;
+        }
+        Integer pick = null;
+        for (JsonNode t : selection.path("targets")) {
+            if ("player".equals(t.path("kind").asText())) {
+                int id = t.path("id").asInt();
+                if (pick == null || (state != null && id == state.path("youId").asInt())) {
+                    pick = id;
+                }
+            }
+        }
+        if (pick != null) {
+            send("{\"type\":\"action\",\"action\":{\"kind\":\"selectPlayer\",\"playerId\":" + pick + "}}");
         }
     }
 

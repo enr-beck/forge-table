@@ -38,3 +38,29 @@ export const blockState: GameState = {
   ),
   combat: { attackers: [{ attackerId: 203, defender: { kind: "player", id: 1 }, blockerIds: [] }] },
 };
+
+/**
+ * Four players (phase 050): you (id 1, from the fixture) and three opponents with ids 2, 3 and 4 in seat order
+ * 3, 4, 1, 2 – so the players after you are 2, then 3, then 4.
+ */
+export const fourPlayerState: GameState = (() => {
+  const you = fixtureState.players.find((p) => p.id === fixtureState.youId)!;
+  const other = fixtureState.players.find((p) => p.id !== fixtureState.youId)!;
+  const opponent = (id: number, name: string) => ({
+    ...other,
+    id,
+    name,
+    battlefield: other.battlefield.map((c) => ({ ...c, id: c.id + id * 1000, ownerId: id, controllerId: id })),
+    hand: [],
+    graveyard: [],
+    exile: [],
+    command: [],
+  });
+  return {
+    ...fixtureState,
+    combat: null,
+    stack: [],
+    activePlayerId: 3,
+    players: [opponent(3, "Chris"), opponent(4, "Dana"), you, opponent(2, "Bo")],
+  };
+})();

@@ -39,7 +39,9 @@ class MulliganTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             bot.msg("type", "setDeck", "deck", DECK);
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));

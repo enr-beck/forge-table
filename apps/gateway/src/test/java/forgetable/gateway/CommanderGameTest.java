@@ -60,7 +60,9 @@ class CommanderGameTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "commander");
+                    "commander",
+                    "seats",
+                    null);
             bot.await("joined", m -> true, Duration.ofSeconds(10));
             JsonNode room = bot.await("room", m -> true, Duration.ofSeconds(10));
             assertEquals("commander", room.path("mode").asText());

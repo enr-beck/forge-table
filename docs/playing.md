@@ -21,9 +21,19 @@ To try it alone, open the second player in a second browser tab: each tab keeps 
 
 ### Commander
 
-**Game mode** above the deck switches between **Constructed**, **Commander**, [**Brawl**](#brawl), [**Oathbreaker**](#oathbreaker) and [**Tiny Leaders**](#tiny-leaders); the browser remembers it. A Commander game is one against one (the AI or a friend) with Forge's Commander rules: 40 life, each commander starts in its owner's command zone, can be cast from there (click the **Command zone** pile; Forge adds the commander tax each time) and goes back there if its owner chooses, and commander damage counts. Next to the life total, *Cmdr cast* shows how often a commander was cast from the command zone and *Cmdr damage* the combat damage taken from the opponent's commander; point at it for the name.
+**Game mode** above the deck switches between **Constructed**, **Commander**, [**Brawl**](#brawl), [**Oathbreaker**](#oathbreaker) and [**Tiny Leaders**](#tiny-leaders); the browser remembers it. A Commander game is one against one (the AI or a friend), or with up to four players (see [More than two players](#more-than-two-players)), with Forge's Commander rules: 40 life, each commander starts in its owner's command zone, can be cast from there (click the **Command zone** pile; Forge adds the commander tax each time) and goes back there if its owner chooses, and commander damage counts. Next to the life total, *Cmdr cast* shows how often a commander was cast from the command zone and *Cmdr damage* the combat damage taken from the opponent's commander; point at it for the name.
 
 A Commander deck has its commander (or two partners) in a section of its own: the main deck, then a line `Commander` and the commander below it. Forge checks the whole deck (deck size, one copy of each card except basic lands, the commander's colours, banned cards); the gateway refuses a deck that fails and names Forge's reason. In Commander only such decks are offered (yours and Forge's Commander decks), and the AI plays a random Commander deck from Forge unless you choose one. A Commander deck cannot be played in Constructed. The room's creator picks the mode; the lobby shows it to your friend.
+
+### More than two players
+
+In **Commander**, **Brawl** and **Oathbreaker**, *Players* on the start page sets the number of seats: 2, 3 or 4 (the browser remembers it). **Play vs AI** fills every other seat with an AI player, each with its own random deck of the mode. In a room with friends, everybody joins with the invite code; the room's creator can fill the seats still free with **Fill free seats with the AI** in the lobby. The game starts once every seat is ready. Starting life is Forge's for the format and player count (Commander 40, Brawl 30 with more than two players, Oathbreaker 20); such a room plays one game. Before the first turn, the winner of Forge's coin toss clicks the player who starts.
+
+At the table your half stays large at the bottom. The opponents sit side by side at the top, in turn order from left to right (the player after you first). One of them is large: the active player, or the one you are attacking, else the one shown before; the others are narrower, with the same zones and a smaller battlefield. **⤢** in an opponent's corner keeps that opponent large until you click it again.
+
+**Attacking:** while you declare attackers, Forge's prompt names the player your creatures attack. Click another opponent (or one of their planeswalkers or battles) to attack them with the creatures you click next, or drag a creature onto the opponent, planeswalker or battle. Arrows show who attacks whom; *Cmdr damage* is counted per opponent's commander.
+
+**Out of the game:** a player who loses (or concedes) while the others play on stays at the table, dimmed and marked *Out of the game*, and keeps seeing what they saw before, never more. *Leave table* (instead of *Concede*) goes back to the start page without changing the game for the others.
 
 ### Brawl
 

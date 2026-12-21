@@ -91,7 +91,9 @@ class CombatDamageTest {
                 "aiLevel",
                 null,
                 "mode",
-                "constructed");
+                "constructed",
+                "seats",
+                null);
         String code =
                 attacker.await("joined", m -> true, SHORT).path("roomCode").asText();
         defender.msg("type", "joinRoom", "code", code, "playerName", "Sam");

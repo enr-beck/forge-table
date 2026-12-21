@@ -370,6 +370,86 @@
 .player-area--you {
   grid-area: you;
 }
+/* The opponents' half (phase 050): one opponent fills it; several sit side by side in turn order, one of them large */
+.opponents {
+  grid-area: opponent;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+.opponents > .player-area {
+  flex: 1;
+  min-width: 0;
+}
+.opponent-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.opponent-slot + .opponent-slot {
+  border-left: 1px solid var(--color-border);
+}
+.opponent-slot--large {
+  flex-grow: 2.6;
+}
+.opponent-slot > .player-area {
+  flex: 1;
+  min-height: 0;
+}
+.opponent-slot--small {
+  background: var(--color-surface-shade);
+}
+.opponent-slot__focus {
+  position: absolute;
+  z-index: 3;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.opponent-slot__focus:hover,
+.opponent-slot__focus--pinned {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+/* A small opponent: the edge keeps name, life and zones, just narrower */
+.player-area--compact .player-area__info {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.player-area--compact .player-area__edge {
+  gap: 0.3rem;
+}
+.player-area--compact .zones {
+  gap: 0.15rem;
+}
+.player-area--compact .zone-counter {
+  width: 2.4rem;
+}
+/* The zone names give way to the player name; each counter keeps its name for screen readers and when pointed at */
+.player-area--compact .zone-counter__label {
+  display: none;
+}
+.player-area--compact .avatar {
+  gap: 0.35rem;
+  padding-right: 0.6rem;
+}
+.player-area--compact .avatar__life {
+  min-width: 2.7rem;
+  height: 2.7rem;
+  font-size: 1.5rem;
+}
 /* In the header */
 .turn-info {
   display: flex;
@@ -1228,6 +1308,30 @@
   --scene-mid: var(--color-scene-c-mid);
   --scene-near: var(--color-scene-c-near);
   --scene-light: var(--color-scene-c-light);
+}
+
+/* A player who lost while the others play on (phase 050): dimmed, marked at the name. */
+.player-area--out {
+  opacity: 0.55;
+}
+.avatar__out {
+  font-size: 0.75rem;
+  color: var(--color-danger);
+  white-space: nowrap;
+}
+/* You lost and the game goes on (phase 050): a lasting note at the bottom of the table. */
+.out-notice {
+  position: absolute;
+  z-index: 6;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5rem 1.2rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-danger);
+  border-radius: 0.6rem;
+  pointer-events: none;
 }
 
 /* Short notices in the middle of the table (phase 047). */
