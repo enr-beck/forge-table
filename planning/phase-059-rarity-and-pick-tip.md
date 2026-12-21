@@ -26,6 +26,7 @@ Out of scope: a numeric context score (Forge's `CardRanker.getScoresForPack` is 
 ## Status log
 - 2026-12-21: Phase created and built; protocol 54. `browser-check`: a Foundations draft (images off) shows medals 1–3 after four black-white picks on black and white cards and dots on the pool; a game against the AI shows labels MDD (basic, grey), SOS (mythic), HOB (rare), ECL (uncommon) on hand cards.
 - 2026-12-21: README screenshots: `text-cards.webp` renewed (`doc-images.sh`; now with set labels and rarity dots); the others show card images, where nothing changed, and the pick tip is behind a setting that is off by default.
+- 2026-12-21: Phase done. `scripts/check.sh --full` passed (293 gateway tests in 74 classes); CI green.
 
 ## Open items
 - None.
