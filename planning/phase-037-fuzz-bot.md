@@ -102,6 +102,25 @@ bots against each other; draft/sealed and best-of-three.
   2.0.16 bug with the card *Flashback* in the AI's simulation (see phase 042), not ours. Phase done (owner agreed).
 - 2026-12-20: Until Forge is updated to a release with the fix (probably 2.0.17), the AI never gets `izzet-control.txt`
   (`NOT_FOR_THE_AI` in `FuzzGame`, owner's decision); the bot still plays it. Other games of a run seed stay the same.
+- 2026-12-21: Extended to the features of phases 050, 051 and 053 (thread "Cover new features in fuzzing and scenario
+  tests"). `FuzzGame` has three modes: constructed as before; **commander** with 3 or 4 seats, two fuzz bots (the
+  second on its own thread) with Forge's commander precons drawn from the game seed, Forge's AI in the other seats; a
+  bot that is out while the others play on is done (`out`); own turn limit `fuzz.commanderTurns` (16); **puzzle**: one
+  bot, a puzzle drawn from Forge's list with the game seed. A **spectator** (`FuzzSpectator`) watches every game: no
+  prompt/buttons/selection/request/tip/error, no hidden card with details, the same gameOver, and every card name it
+  sees for a card id must have been seen by every bot for that id (with two bots this catches a spectator who sees what
+  only seat 0 may see, the seat `SpectatorFeed` reads from); with one bot, a named card in the bot's hand is reported.
+  The bots now fail a game on a hidden card with a name or text (`MessageChecks.hiddenCards`). Normal CI: 3 + 1 + 2
+  games; nightly 100 + 10 + 30 (inputs `commanderGames`, `puzzleGames`). Only constructed games repeat exactly; a
+  Commander repeat command still replayed the failing game below identically (same turn, same 306 decisions).
+- 2026-12-21: Run seed 7 (3 constructed, 5 Commander, 25 puzzles) + `FuzzRepeatTest` with the spectator: one stall.
+  Commander, 4 seats: seat 0 conceded (turn limit) while Forge waited for its priority; with two players still in,
+  Forge's game thread kept waiting for that input for ever (Forge releases inputs only at game over,
+  `DrawOfferCoordinator.releaseInputQueues`). The same froze a real game when a player conceded, left or timed out at
+  their own prompt. Fix in `Seat.concedeWhenGameWaits`: release the conceding player's inputs
+  (`InputQueue.onGameOver(true)`) when the game goes on; regression test
+  `ScenarioMultiplayerTest.concedingWhileForgeWaitsForYouLetsTheOthersPlayOn` (failed before). No hidden-information
+  finding: spectators and bots saw nothing they must not see in 36 games.
 
 ## Open items
 - Two random bots now: `RandomBot`/`BotRunMain` (phase 032, by hand) and `FuzzBot`/`FuzzTest` (CI, nightly). To

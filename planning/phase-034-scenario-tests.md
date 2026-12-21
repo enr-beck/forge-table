@@ -46,6 +46,12 @@ Out of scope: a puzzle mode for players (goals, puzzle list in the client).
 - 2026-12-19: Harness and 22 scenario tests in 5 classes + 8 RequestMapper unit tests, all green with seeds 101, 202, 303
   and random (each class ~15–45 s). Findings below. Visual check: `FT_START_STATE=…/modal-spell.txt` + `browser-check` shows
   the mode dialog. Screenshots current (no change in `apps/web/src`).
+- 2026-12-21: Scenarios for phases 050/051/053 (with the fuzz extension, see phase 037): `eliminate-multiplayer` (three
+  players: the bot bolts p1 out, the game goes on with p2 next, a spectator who came in late sees the bolt but no hand,
+  library or face-down card), `ScenarioMultiplayerTest.concedingWhileForgeWaitsForYouLetsTheOthersPlayOn` (the frozen
+  game the fuzz test found), `PuzzleGameTest.aSpectatorSeesThePuzzleBoardButNotTheHandOrLibrary` (a puzzle room starts
+  at once, so its spectator always comes in late). `Scenario.watch()` adds a spectator to any scenario. Note: an own
+  face-down card in exile stays hidden from its owner too (Forge: nobody may look at it without an effect).
 
 ## JaCoCo before / after
 Full gateway suite, JaCoCo 0.8.12 agent (`_JAVA_OPTIONS=-javaagent:…`, the pom fixes surefire's argLine), report over

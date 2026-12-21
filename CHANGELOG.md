@@ -98,6 +98,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- **Games with 3 or 4 players froze** when a player conceded or left the table (or did not come back in time) while Forge was waiting for them, e.g. at their own priority: the others waited for ever. Now the game goes on for the others; found by the fuzz test.
 - The *You have priority* notice stayed on the table when the spell or ability it named resolved within a moment (e.g. a landfall trigger before the opponent attacked); it now disappears after a moment in any case.
 - A face-down card no longer tells the other players which set the card below comes from (phase 050).
 - **Dividing damage among targets** (e.g. *Arc Lightning*, *Death to Our Enemies*): the dialog showed no text. It now says what is divided, with Forge's sentence, e.g. *Assign damage by Arc Lightning*; the same for counters, shields and mana divided this way.

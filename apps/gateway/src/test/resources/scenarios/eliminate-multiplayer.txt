@@ -1,0 +1,18 @@
+# Three players and a spectator (phase 050/051, ScenarioMultiplayerTest): the bot (p0) bolts p1, who is at 3 life,
+# out of the game; the game goes on between p0 and p2. Every hand, library and the bot's face-down card hold names
+# the spectator must never see (the face-down card is exiled, so it cannot attack). Only the bot has a land, so no
+# hidden card of the AI can be cast and become public.
+activeplayer=p0
+activephase=MAIN1
+turn=4
+p0life=40
+p1life=3
+p2life=40
+p0hand=Lightning Bolt;Giant Growth
+p1hand=Doom Blade
+p2hand=Counterspell
+p0battlefield=Mountain
+p0exile=Grizzly Bears|FaceDown
+p0library=Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw
+p1library=Craw Wurm;Craw Wurm;Craw Wurm;Craw Wurm;Craw Wurm
+p2library=Serra Angel;Serra Angel;Serra Angel;Serra Angel;Serra Angel

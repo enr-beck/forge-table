@@ -11,11 +11,14 @@ import java.time.Duration;
  * <p>Java note: a record is a small class whose fields are fixed in the constructor; Java writes the getters
  * (e.g. {@code games()}) itself.
  *
- * @param games         games per run
+ * @param games         constructed games per run
+ * @param commanderGames Commander games per run (two bots, AI for the other seats; phase 050)
+ * @param puzzleGames   puzzle games per run (phase 053)
  * @param seed          seed of the run: every game's seeds, decks and AI level are derived from it
  * @param only          set = play only this one game (from a repeat command), games and seed are ignored
  * @param gameTime      a game that is not over by then is reported as a timeout
  * @param maxTurns      the bot concedes after this turn (a long game is no bug, but costs time)
+ * @param commanderTurns the same with three or four players, where every player's turn counts
  * @param stall         no message from the gateway for this long while the bot has nothing to answer = stall
  * @param quiet         the bot decides once the gateway has sent nothing for this long, see FuzzBot
  * @param ignoredClick  a click that gets no message at all for this long was ignored by Forge: decide again
@@ -23,10 +26,13 @@ import java.time.Duration;
  */
 record FuzzSettings(
         int games,
+        int commanderGames,
+        int puzzleGames,
         long seed,
         FuzzGame.Setup only,
         Duration gameTime,
         int maxTurns,
+        int commanderTurns,
         Duration stall,
         Duration quiet,
         Duration ignoredClick,
@@ -35,20 +41,33 @@ record FuzzSettings(
     static FuzzSettings fromProperties() {
         FuzzGame.Setup only = null;
         if (!System.getProperty("fuzz.gameSeed", "").isBlank()) {
+            String mode = System.getProperty("fuzz.mode", FuzzGame.CONSTRUCTED).trim();
+            boolean constructed = mode.equals(FuzzGame.CONSTRUCTED);
             only = new FuzzGame.Setup(
+                    mode,
                     Long.parseLong(System.getProperty("fuzz.gameSeed").trim()),
                     Long.parseLong(System.getProperty("fuzz.botSeed", "1").trim()),
-                    System.getProperty("fuzz.deck", "mono-red-ramp.txt").trim(),
-                    System.getProperty("fuzz.aiDeck", "mono-green-landfall.txt").trim(),
-                    blankToNull(System.getProperty("fuzz.aiLevel", "")));
+                    constructed
+                            ? System.getProperty("fuzz.deck", "mono-red-ramp.txt")
+                                    .trim()
+                            : null,
+                    constructed
+                            ? System.getProperty("fuzz.aiDeck", "mono-green-landfall.txt")
+                                    .trim()
+                            : null,
+                    blankToNull(System.getProperty("fuzz.aiLevel", "")),
+                    mode.equals(FuzzGame.COMMANDER) ? intProperty("fuzz.seats", 4) : 2);
         }
         String seed = System.getProperty("fuzz.seed", "1").trim();
         return new FuzzSettings(
                 intProperty("fuzz.games", 3),
+                intProperty("fuzz.commanderGames", 1),
+                intProperty("fuzz.puzzleGames", 2),
                 seed.equals("random") ? System.nanoTime() % 1_000_000_000L : Long.parseLong(seed),
                 only,
                 Duration.ofSeconds(intProperty("fuzz.gameSeconds", 240)),
                 intProperty("fuzz.maxTurns", 30),
+                intProperty("fuzz.commanderTurns", 16),
                 Duration.ofSeconds(intProperty("fuzz.stallSeconds", 15)),
                 Duration.ofMillis(intProperty("fuzz.quietMillis", 100)),
                 Duration.ofMillis(intProperty("fuzz.ignoredClickMillis", 1500)),

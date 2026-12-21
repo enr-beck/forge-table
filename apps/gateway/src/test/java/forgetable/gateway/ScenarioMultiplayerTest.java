@@ -1,12 +1,18 @@
 package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-/** Commander with three players (phase 050, Scenario): each attacker goes to the opponent clicked before it. */
+/**
+ * Commander with three players (phase 050, Scenario): each attacker goes to the opponent clicked before it; a player
+ * who dies is out while the other two play on, watched by a spectator (phase 051) who sees nothing hidden.
+ */
 @ExtendWith(TestSeed.class)
 class ScenarioMultiplayerTest {
 
@@ -43,6 +49,97 @@ class ScenarioMultiplayerTest {
             assertEquals(37, life(after, first), "Hill Giant hit the first opponent");
             assertEquals(38, life(after, second), "Grizzly Bears hit the second opponent");
         }
+    }
+
+    /** Cards the spectator must never learn: every hand, every library, the bot's face-down card. */
+    private static final List<String> SECRETS = List.of(
+            "Giant Growth",
+            "Doom Blade",
+            "Counterspell",
+            "Colossal Dreadmaw",
+            "Craw Wurm",
+            "Serra Angel",
+            "Grizzly Bears");
+
+    @Test
+    void aPlayerKilledIsOutTheOthersPlayOnAndASpectatorSeesNothingHidden() throws Exception {
+        try (Scenario s = Scenario.startCommander("eliminate-multiplayer", 3)) {
+            FuzzSpectator watcher = s.watch();
+            JsonNode players = s.state().path("players");
+            int me = players.get(0).path("id").asInt();
+            int victim = players.get(1).path("id").asInt();
+            int other = players.get(2).path("id").asInt();
+            // A latecomer gets the board at once: the Mountain by name, the exiled face-down card without one.
+            JsonNode seen = watcher.client
+                    .await("state", m -> m.path("state").path("players").size() == 3, Scenario.WAIT)
+                    .path("state");
+            assertTrue(
+                    Scenario.names(seen.path("players").get(0), "battlefield").contains("Mountain"), seen.toString());
+            JsonNode faceDown = seen.path("players").get(0).path("exile").path(0);
+            assertTrue(faceDown.path("faceDown").asBoolean(), seen.toString());
+            assertTrue(faceDown.path("otherFace").isNull(), faceDown.toString());
+            assertEquals(2, seen.path("players").get(0).path("handSize").asInt(), seen.toString());
+
+            s.click(s.card("Lightning Bolt"));
+            s.await("selection", m -> Scenario.containsPlayer(m.path("targets"), victim));
+            s.clickPlayer(victim);
+            s.payAndResolve();
+            JsonNode after = s.awaitState(st -> out(st, victim));
+            assertFalse(after.path("gameOver").asBoolean(), "two players are left: " + after);
+            assertFalse(out(after, other), after.toString());
+            watcher.client.await("state", m -> out(m.path("state"), victim), Scenario.WAIT);
+
+            // The game goes on: the next turn is the third player's, the one who is out is skipped.
+            JsonNode next = s.passUntil(st -> st.path("activePlayerId").isInt()
+                    && st.path("activePlayerId").asInt() != me);
+            assertEquals(other, next.path("activePlayerId").asInt(), next.toString());
+            watcher.client.await(
+                    "state", m -> m.path("state").path("activePlayerId").asInt() == other, Scenario.WAIT);
+            assertTrue(s.bot.ofType("gameOver").isEmpty(), s.bot.tail());
+            assertTrue(watcher.client.ofType("gameOver").isEmpty(), watcher.client.tail());
+
+            // The bolt was cast in the open, so the spectator saw it; nothing hidden reached it in any message.
+            assertTrue(watcher.client.received.toString().contains("Lightning Bolt"), watcher.client.tail());
+            synchronized (watcher.client.received) {
+                for (JsonNode m : watcher.client.received) {
+                    for (String secret : SECRETS) {
+                        assertFalse(m.toString().contains(secret), "the spectator learned " + secret + ": " + m);
+                    }
+                }
+            }
+            assertEquals(List.of(), watcher.problems(List.of(s.bot), null));
+            s.assertNoCrash();
+        }
+    }
+
+    /**
+     * Found by the fuzz test (Commander, 4 seats): a player who conceded while Forge waited for them (here: their
+     * priority in their own main phase) left Forge's game thread waiting for that input for ever, so the game froze
+     * for everybody else. Forge releases such inputs only when the whole game is over.
+     */
+    @Test
+    void concedingWhileForgeWaitsForYouLetsTheOthersPlayOn() throws Exception {
+        try (Scenario s = Scenario.startCommander("attack-multiplayer", 3)) {
+            int me = s.me().path("id").asInt();
+            s.act("{\"kind\":\"concede\"}");
+            JsonNode after = s.awaitState(st -> out(st, me));
+            assertFalse(after.path("gameOver").asBoolean(), "two players are left: " + after);
+            // The next player's turn begins: Forge's game thread no longer waits for the player who left.
+            JsonNode next = s.awaitState(st -> st.path("activePlayerId").isInt()
+                    && st.path("activePlayerId").asInt() != me);
+            assertTrue(out(next, me), next.toString());
+            assertTrue(s.bot.ofType("gameOver").isEmpty(), s.bot.tail());
+            s.assertNoCrash();
+        }
+    }
+
+    private static boolean out(JsonNode state, int playerId) {
+        for (JsonNode p : state.path("players")) {
+            if (p.path("id").asInt() == playerId) {
+                return p.path("out").asBoolean();
+            }
+        }
+        return false;
     }
 
     private static String defenderOf(JsonNode state, int attacker) {

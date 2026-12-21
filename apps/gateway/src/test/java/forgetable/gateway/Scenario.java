@@ -40,6 +40,8 @@ final class Scenario implements AutoCloseable {
     private final int crashesBefore = HeadlessGuiBase.bugReportCount();
     /** Earlier connections of the bot (before reconnect), for the transcript. */
     private final List<TestClient> earlier = new ArrayList<>();
+    /** Spectators of this game (watch()), closed with it. */
+    private final List<FuzzSpectator> spectators = new ArrayList<>();
     /** Messages before this index came before the test's last action; await looks only after it. */
     private int mark;
 
@@ -340,6 +342,17 @@ final class Scenario implements AutoCloseable {
         mark = 0;
     }
 
+    /**
+     * A spectator comes in while the game runs (phase 051). Its problems(...) compare what it saw with the bot's view;
+     * its connection is closed and its messages written with the scenario.
+     */
+    FuzzSpectator watch() throws Exception {
+        String code = bot.await("joined", m -> true, WAIT).path("roomCode").asText();
+        FuzzSpectator spectator = FuzzSpectator.watch(port, code);
+        spectators.add(spectator);
+        return spectator;
+    }
+
     // ------------------------------------------------------------------ waiting
 
     /**
@@ -427,6 +440,12 @@ final class Scenario implements AutoCloseable {
             }
             synchronized (bot.received) {
                 all.addAll(bot.received);
+            }
+            for (FuzzSpectator spectator : spectators) {
+                spectator.close();
+                synchronized (spectator.client.received) {
+                    all.addAll(spectator.client.received);
+                }
             }
             Files.writeString(
                     Path.of("target", "scenario-" + name + "-" + TRANSCRIPTS.incrementAndGet() + ".jsonl"),

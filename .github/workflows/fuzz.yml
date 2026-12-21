@@ -1,16 +1,23 @@
 name: Fuzz
 
 # Nightly fuzz run (phase 037): a seeded random bot plays many games against Forge's AI through the gateway
-# (FuzzTest). A new random run seed every night; every failed game prints the command that repeats exactly that
-# game, and its transcript is in the uploaded artifact. Normal CI plays only the 3 games of the fixed default seed.
+# (FuzzTest), also Commander with 3-4 seats and Forge's puzzles, each watched by a spectator. A new random run seed
+# every night; every failed game prints the command that repeats exactly that game, and its transcript is in the
+# uploaded artifact. Normal CI plays only the 6 games of the fixed default seed.
 on:
   schedule:
     - cron: "23 2 * * *" # every night, 02:23 UTC
   workflow_dispatch:
     inputs:
       games:
-        description: "Number of games"
+        description: "Number of constructed games"
         default: "100"
+      commanderGames:
+        description: "Number of Commander games (3 or 4 seats, two bots)"
+        default: "10"
+      puzzleGames:
+        description: "Number of puzzle games"
+        default: "30"
       seed:
         description: "Run seed (a number, or random)"
         default: "random"
@@ -54,7 +61,9 @@ jobs:
         run: >-
           mkdir -p target;
           mvn -q -B test -Dtest=FuzzTest -Dsurefire.failIfNoSpecifiedTests=false
-          -Dfuzz.games=${{ inputs.games || '100' }} -Dfuzz.seed=${{ inputs.seed || 'random' }}
+          -Dfuzz.games=${{ inputs.games || '100' }}
+          -Dfuzz.commanderGames=${{ inputs.commanderGames || '10' }} -Dfuzz.puzzleGames=${{ inputs.puzzleGames || '30' }}
+          -Dfuzz.seed=${{ inputs.seed || 'random' }}
           -Dsurefire.timeout=17000 2>&1 | tee target/fuzz-tests.log | grep -a "^FUZZ" | tail -200;
           exit ${PIPESTATUS[0]}
       - name: Summary

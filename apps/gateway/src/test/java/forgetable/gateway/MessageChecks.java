@@ -91,7 +91,8 @@ final class MessageChecks {
         hiddenCards(state, found);
     }
 
-    private static void hiddenCards(JsonNode node, BiConsumer<String, String> found) {
+    /** Hidden cards with details, library cards with a name ("TO CHECK": may be right); also used by FuzzBot. */
+    static void hiddenCards(JsonNode node, BiConsumer<String, String> found) {
         if (node.isObject() && node.has("zone") && node.has("hidden")) {
             if (node.path("hidden").asBoolean()) {
                 for (String field : new String[] {"name", "manaCost", "typeLine", "text", "imageKey", "otherFace"}) {

@@ -15,7 +15,8 @@ import java.util.TreeMap;
  * A seeded random player for one seat (phase 037). It reads what a TestClient (autoPlay off) receives and, whenever
  * Forge waits for it, picks one of the options the gateway offers at random: an enabled button, a card or player the
  * selection lists, a stack item offered as a target, floating mana while paying, or an answer to a request that keeps
- * the limits the request states. It never works out what is legal itself (CLAUDE.md section 1).
+ * the limits the request states. It never works out what is legal itself (CLAUDE.md section 1). Every state it gets
+ * must keep hidden cards hidden (no name or text of a hidden card); a game with such a state fails.
  *
  * <p><b>When it acts.</b> Only when Forge waits for this player: an open request, or a prompt shown since the bot's
  * last action that has something to answer (an enabled button, or a selection with something to click). Forge's
@@ -31,12 +32,15 @@ import java.util.TreeMap;
  */
 final class FuzzBot {
 
-    /** Outcome of one game. kind: "gameOver", "turnLimit" (the bot conceded), or a failure (see {@link #failed}). */
+    /**
+     * Outcome of one game. kind: "gameOver", "turnLimit" (the bot conceded), "out" (lost while three or more played
+     * on), or a failure (see {@link #failed}).
+     */
     record Outcome(
             String kind, String detail, int turn, int decisions, Map<String, Integer> tally, List<String> problems) {
 
         boolean failed() {
-            return !problems.isEmpty() || !(kind.equals("gameOver") || kind.equals("turnLimit"));
+            return !problems.isEmpty() || !(kind.equals("gameOver") || kind.equals("turnLimit") || kind.equals("out"));
         }
     }
 
@@ -67,6 +71,8 @@ final class FuzzBot {
 
     final List<Decision> decisions = new ArrayList<>();
     final List<String> problems = new ArrayList<>();
+    /** Kinds of hidden-information problems already reported: once each, not in every state. */
+    private final java.util.Set<String> hiddenInfoReported = new java.util.HashSet<>();
 
     private JsonNode state;
     private JsonNode buttons;
@@ -118,6 +124,10 @@ final class FuzzBot {
                         conceded ? "turnLimit" : "gameOver",
                         "winner " + gameOver.path("winner").asText(null));
             }
+            if (outOfAGameThatGoesOn()) {
+                // With three or four players the game goes on without this player (phase 050): nothing left to do.
+                return outcome(conceded ? "turnLimit" : "out", "out of the game, the others play on");
+            }
             if (roomFinishedNanos != 0 && now - roomFinishedNanos > GAME_OVER_GRACE_NANOS) {
                 return outcome("noGameOver", "the room finished without gameOver");
             }
@@ -160,7 +170,15 @@ final class FuzzBot {
                 clickPending = false;
             }
             switch (type) {
-                case "state" -> state = m.path("state");
+                case "state" -> {
+                    state = m.path("state");
+                    MessageChecks.hiddenCards(state, (what, detail) -> {
+                        // "TO CHECK" (a library card with a name) may be right, e.g. a top card revealed to all.
+                        if (!what.startsWith("TO CHECK") && hiddenInfoReported.add(what)) {
+                            problems.add(what + ": " + detail);
+                        }
+                    });
+                }
                 case "buttons" -> {
                     buttons = m;
                     displayDue = true;
@@ -190,6 +208,24 @@ final class FuzzBot {
         }
     }
 
+    /** The winner of the game ("" = draw), null if this bot got no gameOver. */
+    String gameOverWinner() {
+        return gameOver == null ? null : gameOver.path("winner").asText("");
+    }
+
+    /** This player is out and more than two players were at the table, so the game may go on without it. */
+    private boolean outOfAGameThatGoesOn() {
+        if (state == null || state.path("players").size() <= 2) {
+            return false;
+        }
+        for (JsonNode p : state.path("players")) {
+            if (p.path("id").asInt() == state.path("youId").asInt()) {
+                return p.path("out").asBoolean();
+            }
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------------ deciding
 
     /** One step if Forge waits for this player; returns whether the bot sent something. */
@@ -202,7 +238,9 @@ final class FuzzBot {
             answer(first.getKey(), first.getValue());
             return true;
         }
-        if (state != null && state.path("turn").asInt() > settings.maxTurns() && !conceded) {
+        int turnLimit =
+                state != null && state.path("players").size() > 2 ? settings.commanderTurns() : settings.maxTurns();
+        if (state != null && state.path("turn").asInt() > turnLimit && !conceded) {
             conceded = true;
             record("turn limit", "concede");
             send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
