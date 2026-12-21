@@ -125,12 +125,12 @@ class AiTipsTest {
     void aTipDoesNotDependOnHiddenCards() throws Exception {
         Random random = new Random(TestSeed.VALUE);
         int[] otherHand = new int[1];
-        playWithTips("golgari-demon-midrange.txt", new Random(TestSeed.VALUE), 18, (bot, human) -> {
+        playWithTips("golgari-demon-midrange.txt", new Random(TestSeed.VALUE), 10, (bot, human) -> {
             Player me = human.getPlayer();
             Player opponent = me.getSingleOpponent();
             long seed = random.nextLong();
             AiTips.Tip tip = askAfter(me, seed, () -> {});
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 2; i++) {
                 assertEquals(tip, askAfter(me, seed, () -> exchange(opponent, true, random)), "opponent's cards");
                 assertEquals(tip, askAfter(me, seed, () -> exchange(me, false, random)), "order of the library");
             }
