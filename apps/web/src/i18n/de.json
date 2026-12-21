@@ -203,6 +203,7 @@
   "dialog.invalid": "Forge hat diese Antwort nicht angenommen: {text}",
   "dialog.choose.count": "{n} gewählt (mindestens {min}, höchstens {max})",
   "dialog.choose.search": "Nach Namen suchen",
+  "dialog.choose.onlyFormat": "Nur Karten aus {format} (das Format deines Decks; andere Namen sind auch erlaubt)",
   "dialog.choose.noMatches": "Keine Option passt zur Suche.",
   "dialog.choose.more": "Die ersten {shown} von {total} Treffern – tippe weiter, um die Liste einzugrenzen.",
   "dialog.hiddenOption": "Verdeckte Karte",

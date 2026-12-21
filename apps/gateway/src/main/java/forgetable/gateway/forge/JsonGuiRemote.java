@@ -1,6 +1,7 @@
 package forgetable.gateway.forge;
 
 import forge.LobbyPlayer;
+import forge.game.GameFormat;
 import forge.game.GameOutcome;
 import forge.game.GameView;
 import forge.game.card.CardView;
@@ -103,9 +104,14 @@ public final class JsonGuiRemote implements IRemote {
      * deckColors: colours of this player's own deck (CardColors.ofDeck), sent to this player only.
      */
     public void attach(ProtocolGuiGame gui, String deckColors) {
+        attach(gui, deckColors, null);
+    }
+
+    /** nameFormat: the narrowest format of this player's own deck (ChoiceFormat.narrowestFor), null = none. */
+    public void attach(ProtocolGuiGame gui, String deckColors, GameFormat nameFormat) {
         this.gui = gui;
         this.projector = new ViewProjector(gui, images, deckColors);
-        this.mapper = new RequestMapper(projector);
+        this.mapper = new RequestMapper(projector, nameFormat);
         this.logFeed = new GameLogFeed(projector::visibleCardId);
     }
 
