@@ -2,6 +2,7 @@ package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,7 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Phase 054: the other face of double-faced cards, the real face of your own face-down cards (and nothing of the
- * opponent's), player counters, day/night and the storm count, all as Forge reports them.
+ * opponent's), player counters, day/night, the storm count and extra turns, all as Forge reports them.
  */
 @ExtendWith(TestSeed.class)
 class ScenarioGameStateTest {
@@ -66,6 +67,30 @@ class ScenarioGameStateTest {
             assertEquals(
                     "Tavern Smasher", ruffian.path("otherFace").path("name").asText(), ruffian.toString());
             assertEquals(6, ruffian.path("otherFace").path("power").asInt(), ruffian.toString());
+            s.assertNoCrash();
+        }
+    }
+
+    @Test
+    void extraTurnWhileOneRuns() throws Exception {
+        try (Scenario s = Scenario.start("extra-turn")) {
+            int me = s.me().path("id").asInt();
+            assertFalse(s.state().path("extraTurn").asBoolean(), s.state().toString());
+
+            s.click(s.card("Time Walk"));
+            s.payAndResolve();
+            s.act("{\"kind\":\"passUntilEndOfTurn\"}");
+            // Forge's turn after this one is the human's again, flagged as extra turn.
+            JsonNode extra = s.awaitState(st -> st.path("turn").asInt() == 4);
+            assertEquals(me, extra.path("activePlayerId").asInt(), extra.toString());
+            assertTrue(extra.path("extraTurn").asBoolean(), extra.toString());
+
+            // Then the AI's normal turn: no extra turn any more. Forge takes the pass only once it waits for the bot.
+            s.settle();
+            s.act("{\"kind\":\"passUntilEndOfTurn\"}");
+            JsonNode next = s.awaitState(st -> st.path("turn").asInt() == 5);
+            assertNotEquals(me, next.path("activePlayerId").asInt(), next.toString());
+            assertFalse(next.path("extraTurn").asBoolean(), next.toString());
             s.assertNoCrash();
         }
     }
