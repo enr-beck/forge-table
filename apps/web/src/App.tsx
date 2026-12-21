@@ -33,7 +33,7 @@ import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadLiftPlayable, saveLiftPlayable } from "./game/liftPlayable.ts";
-import { loadKeywordIcons, saveKeywordIcons } from "./game/keywordIcons.ts";
+import { loadKeywordIcons, saveKeywordIcons, type KeywordIconStyle } from "./game/keywordIcons.ts";
 import { KeywordIconsSetting } from "./components/KeywordIcons.tsx";
 import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
 import { loadTableOptions, saveTableOption, type TableOptions } from "./game/tableOptions.ts";
@@ -97,9 +97,9 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
     setStandardArt(on);
   };
   const [keywordIcons, setKeywordIcons] = useState(loadKeywordIcons);
-  const changeKeywordIcons = (on: boolean) => {
-    saveKeywordIcons(on);
-    setKeywordIcons(on);
+  const changeKeywordIcons = (style: KeywordIconStyle) => {
+    saveKeywordIcons(style);
+    setKeywordIcons(style);
   };
   return (
     <LocaleProvider value={locale}>
@@ -139,8 +139,8 @@ function Shell({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
-  keywordIcons: boolean;
-  onKeywordIcons: (on: boolean) => void;
+  keywordIcons: KeywordIconStyle;
+  onKeywordIcons: (style: KeywordIconStyle) => void;
   createSocket?: SocketFactory;
 }) {
   const t = useT();

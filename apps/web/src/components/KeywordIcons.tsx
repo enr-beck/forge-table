@@ -1,8 +1,9 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { KeywordState } from "@forge-table/protocol";
+import type { KeywordIconStyle } from "../game/keywordIcons.ts";
 
 /*
- * Keyword ability icons on a card (draft: variants to choose from). Our own simple shapes in a 24 x 24 square,
+ * Keyword ability icons on a card, in the layout chosen in the settings. Our own simple shapes in a 24 x 24 square,
  * not the icons of other Magic clients (CLAUDE.md, section 10). Which keyword a card has comes from Forge's list
  * (CardState.keywords); this only picks a picture for a title.
  */
@@ -111,15 +112,15 @@ export function keywordIcon(title: string): { key: string; amount: string | null
   return { key, amount };
 }
 
-/** The setting "Keyword icons on cards" (default on), provided once in App. */
-export const KeywordIconsSetting = createContext(true);
+/** The setting "Keyword icons on cards" (default medallions), provided once in App. */
+export const KeywordIconsSetting = createContext<KeywordIconStyle>("medallions");
 
 /** At most this many icons; beyond that the last one becomes "+N" (the rest are in the large preview). */
 const MAX_ICONS = 3;
 
 export function KeywordIcons({ keywords }: { keywords: readonly KeywordState[] }) {
-  const enabled = useContext(KeywordIconsSetting);
-  if (!enabled) return null;
+  const style = useContext(KeywordIconsSetting);
+  if (style === "off") return null;
   const found: { key: string; amount: string | null; title: string }[] = [];
   for (const k of keywords) {
     const icon = keywordIcon(k.title);
@@ -129,7 +130,7 @@ export function KeywordIcons({ keywords }: { keywords: readonly KeywordState[] }
   const shown = found.length > MAX_ICONS ? found.slice(0, MAX_ICONS - 1) : found;
   const more = found.length - shown.length;
   return (
-    <div className="card__keywords">
+    <div className={`card__keywords card__keywords--${style}`}>
       {shown.map((f) => (
         <span key={f.key} className="card__keyword" title={f.title} aria-label={f.title} role="img">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
