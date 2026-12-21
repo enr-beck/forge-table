@@ -25,7 +25,7 @@ Out of scope: more JVMs (a 4th brought nothing), splitting jobs.
 - [x] AutoPassTest, AutoPayTest, AbilityChoiceTest on scenarios
 - [x] AiTipsTest smaller
 - [x] CI: cache Forge modules
-- [ ] `scripts/check.sh --full`, CI times compared
+- [x] `scripts/check.sh --full`, CI times compared
 - [x] `CHANGELOG.md` (build-forge.sh skip, `FT_FORGE_REBUILD`), `docs/development.md`
 
 ## Status log
@@ -41,5 +41,10 @@ Out of scope: more JVMs (a 4th brought nothing), splitting jobs.
   a fake mvn); `scripts/build-forge.sh` joins the CI cache key, so the first run builds once more.
   `check.sh full` green: 287 tests in 72 classes, 151 s; test time in all 707 → 518 s.
 
+- 2026-12-21: CI run 50886483973 green; its rerun with the new cache: "Install Forge modules" 17–20 s → 0 s in the
+  gateway and e2e jobs (skipped), "Gateway tests" 239–287 s → 192 s, gateway job about 5.5 → 4 min. Less than the
+  local test time suggested (−27 %): with 3 JVMs on 4 CPUs the game tests compete for CPU. Phase done.
+
 ## Open items
-- Compare the CI step times of the second run after the push (the first one fills the new cache).
+- Find out where the remaining 192 s in CI go: surefire reports are uploaded only on failure; a step that prints the
+  slowest classes would show it.
