@@ -31,6 +31,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.HandToAi.class, name = "handToAi"),
     @JsonSubTypes.Type(value = ClientMessage.SubmitDraftDeck.class, name = "submitDraftDeck"),
     @JsonSubTypes.Type(value = ClientMessage.SuggestLands.class, name = "suggestLands"),
+    @JsonSubTypes.Type(value = ClientMessage.SuggestDeck.class, name = "suggestDeck"),
     @JsonSubTypes.Type(value = ClientMessage.ChooseOpponent.class, name = "chooseOpponent"),
     @JsonSubTypes.Type(value = ClientMessage.ReplayDraft.class, name = "replayDraft"),
     @JsonSubTypes.Type(value = ClientMessage.SearchCards.class, name = "searchCards"),
@@ -148,6 +149,9 @@ public sealed interface ClientMessage {
 
     /** Which basic lands fit these pool cards? main = indices into the pool. Answered with SuggestedLands. */
     record SuggestLands(List<Integer> main) implements ClientMessage {}
+
+    /** Which deck would Forge's AI build from my pool? Answered with SuggestedDeck. */
+    record SuggestDeck() implements ClientMessage {}
 
     /** seat null = no opponent chosen. */
     record ChooseOpponent(Integer seat) implements ClientMessage {}

@@ -968,6 +968,7 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "draftPack", step: 5, round: 1, pick: 5, cards: [], secondsLeft: null, topPicks: [] },
   { type: "draftPool", cards: [draftWalker, draftBear] },
   { type: "suggestedLands", lands: [0, 0, 8, 0, 9] },
+  { type: "suggestedDeck", main: [1], lands: [0, 0, 8, 0, 9] },
   { type: "draftLog", log: draftLog },
   {
     type: "draftReplay",
@@ -1255,6 +1256,7 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "handToAi", seat: 2 },
   { type: "submitDraftDeck", main: [0, 1, 5, 8], lands: [0, 0, 8, 0, 9] },
   { type: "suggestLands", main: [0, 1, 5, 8] },
+  { type: "suggestDeck" },
   { type: "chooseOpponent", seat: 1 },
   { type: "chooseOpponent", seat: null },
   { type: "replayDraft", log: draftLog },

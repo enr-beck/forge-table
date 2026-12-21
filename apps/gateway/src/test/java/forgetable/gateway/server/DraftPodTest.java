@@ -366,6 +366,9 @@ class DraftPodTest {
         ServerMessage.DeckResult small = alex.browser.last(ServerMessage.DeckResult.class);
         assertFalse(small.ok());
         assertEquals(8, small.cardCount());
+
+        checkDeckSuggestion(alex);
+        assertNull(sam.browser.last(ServerMessage.SuggestedDeck.class), "only the player who asked gets the answer");
         alex.send(new ClientMessage.SubmitDraftDeck(List.of(0, 0), List.of(0, 0, 0, 0, 40)));
         assertEquals("bad_deck", alex.browser.lastErrorCode());
 
@@ -418,6 +421,20 @@ class DraftPodTest {
         assertEquals("playing", room.phase());
         assertEquals("AI 1", room.seats().get(1).name());
         assertEquals("building", pod.phase().json, "the draft stays for further matches");
+    }
+
+    /** Phase 061: Forge's deck for the player's own pool is complete, legal and the same every time. */
+    private static void checkDeckSuggestion(Player p) {
+        p.send(new ClientMessage.SuggestDeck());
+        ServerMessage.SuggestedDeck deck = p.browser.last(ServerMessage.SuggestedDeck.class);
+        assertNotNull(deck, "error: " + p.browser.lastErrorCode());
+        assertEquals(deck.main().size(), deck.main().stream().distinct().count(), "each pool card once");
+        p.send(new ClientMessage.SubmitDraftDeck(deck.main(), deck.lands()));
+        ServerMessage.DeckResult result = p.browser.last(ServerMessage.DeckResult.class);
+        assertTrue(result.ok(), result.text());
+        assertEquals(40, result.cardCount());
+        p.send(new ClientMessage.SuggestDeck());
+        assertEquals(deck, p.browser.last(ServerMessage.SuggestedDeck.class));
     }
 
     /** Waits up to 60 s for a message of this type (replays run on a thread of their own). */
@@ -575,6 +592,7 @@ class DraftPodTest {
         assertTrue(d.seats().get(2).deckOk(), "the AI seat has Forge's sealed deck");
         assertNull(alex.browser.last(ServerMessage.DraftPack.class), "no packs to pick from");
         assertNull(sam.browser.last(ServerMessage.DraftLogMessage.class), "no pick log in sealed");
+        checkDeckSuggestion(sam);
         List<String> alexPool =
                 names(alex.browser.last(ServerMessage.DraftPool.class).cards());
         List<String> samPool =

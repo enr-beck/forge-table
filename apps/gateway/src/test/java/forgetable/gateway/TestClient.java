@@ -65,6 +65,13 @@ final class TestClient implements WebSocket.Listener {
     /** Active bot: buttons or selection changed, decide once the gateway has been quiet for QUIET. */
     private volatile boolean decisionDue;
 
+    /**
+     * Active bot: the last buttons are answered (OK, Cancel, a play or answerHeld); cleared by the next buttons. A
+     * selection can arrive well before the buttons of Forge's next prompt. Deciding on it would press the old
+     * buttons, and that click can answer the next prompt unseen (AiTipsTest, on busy machines only).
+     */
+    private volatile boolean buttonsAnswered;
+
     private volatile long lastActionNanos = System.nanoTime();
     /**
      * Active bot waits this long after the last message before it acts, like a person would. Acting
@@ -176,6 +183,7 @@ final class TestClient implements WebSocket.Listener {
      */
     synchronized void answerHeld(String json, Predicate<String> nextHold) {
         decisionDue = false;
+        buttonsAnswered = true;
         awaitingResponse = true;
         lastActionNanos = System.nanoTime();
         holdAtPrompt = nextHold;
@@ -319,6 +327,7 @@ final class TestClient implements WebSocket.Listener {
             // A request after a play click (e.g. "Play land?") does not end the wait: Forge may
             // drop the play after it without sending new buttons.
             awaitingResponse = false;
+            buttonsAnswered = false;
             lastButtons = msg;
         }
         if ("state".equals(type)) {
@@ -340,7 +349,9 @@ final class TestClient implements WebSocket.Listener {
         }
         switch (type) {
             case "buttons", "selection" -> {
-                if (playCards) {
+                if (playCards && buttonsAnswered) {
+                    awaitingResponse = true; // only a selection so far: nudgeIfIgnored decides if no buttons follow
+                } else if (playCards) {
                     decisionDue = true; // see actWhenQuiet
                 } else if ("buttons".equals(type)) {
                     onButtons(msg);
@@ -355,6 +366,9 @@ final class TestClient implements WebSocket.Listener {
 
     private void onButtons(JsonNode msg) {
         Integer play = playCards ? nextPlay() : null;
+        buttonsAnswered = play != null
+                || msg.path("okEnabled").asBoolean()
+                || msg.path("cancelEnabled").asBoolean();
         if (play != null) {
             awaitingResponse = true;
             send("{\"type\":\"action\",\"action\":{\"kind\":\"selectCard\",\"cardId\":" + play + "}}");
