@@ -1593,6 +1593,7 @@
       }
     ],
     "mode": "commander",
+    "puzzle": null,
     "spectators": []
   },
   {
@@ -1622,6 +1623,14 @@
       }
     ],
     "mode": "constructed",
+    "puzzle": {
+      "id": "PS_DOM1",
+      "name": "Possibility Storm - Dominaria #01",
+      "difficulty": "Uncommon",
+      "goal": "Win",
+      "turns": 1,
+      "description": "Win this turn.\nAssume your opponent has no cards in hand."
+    },
     "spectators": [
       "Kim"
     ]
@@ -2327,6 +2336,27 @@
       {
         "name": "Lightnig Bolt",
         "card": null
+      }
+    ]
+  },
+  {
+    "type": "puzzles",
+    "puzzles": [
+      {
+        "id": "INQ01",
+        "name": "Inquest Gamer - Dead Man's Hand #01",
+        "difficulty": "Rare",
+        "goal": "Play the Specified Permanent",
+        "turns": 1,
+        "description": "You can't win the game. Instead, play Broodstar before the end of your turn."
+      },
+      {
+        "id": "PP00",
+        "name": "Pauper Puzzles #00",
+        "difficulty": null,
+        "goal": "Win",
+        "turns": 2,
+        "description": null
       }
     ]
   }

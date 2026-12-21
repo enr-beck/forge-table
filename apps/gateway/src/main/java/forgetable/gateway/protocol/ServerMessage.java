@@ -43,6 +43,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.Precons.class, name = "precons"),
     @JsonSubTypes.Type(value = ServerMessage.PreconDeck.class, name = "preconDeck"),
     @JsonSubTypes.Type(value = ServerMessage.CardLookup.class, name = "cardLookup"),
+    @JsonSubTypes.Type(value = ServerMessage.Puzzles.class, name = "puzzles"),
 })
 public sealed interface ServerMessage {
 
@@ -165,9 +166,12 @@ public sealed interface ServerMessage {
     record Watching(String roomCode, String name) implements ServerMessage {}
 
     /** phase is "lobby", "playing" or "finished". */
-    /** mode: the room's game mode, as in ClientMessage.CreateRoom. */
-    /** spectators: names of the people watching (phase 051). */
-    record Room(String code, String phase, List<SeatState> seats, String mode, List<String> spectators)
+    /**
+     * mode: the room's game mode, as in ClientMessage.CreateRoom. puzzle: the Forge puzzle the room plays (phase
+     * 053), null for normal games. spectators: names of the people watching (phase 051).
+     */
+    record Room(
+            String code, String phase, List<SeatState> seats, String mode, PuzzleInfo puzzle, List<String> spectators)
             implements ServerMessage {}
 
     /** Answer to setDeck; text = reason when not ok. */
@@ -293,4 +297,9 @@ public sealed interface ServerMessage {
 
     /** Answer to LookupCards: one entry per distinct name, in the order asked. */
     record CardLookup(List<FoundCard> cards) implements ServerMessage {}
+
+    // ------------------------------------------------------------------ puzzles (phase 053)
+
+    /** Answer to GetPuzzles: Forge's puzzles, sorted by name. */
+    record Puzzles(List<PuzzleInfo> puzzles) implements ServerMessage {}
 }

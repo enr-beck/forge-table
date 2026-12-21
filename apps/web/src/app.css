@@ -226,6 +226,26 @@
   font-family: ui-monospace, monospace;
   color: var(--color-text-muted);
 }
+.app-header__puzzle {
+  color: var(--color-accent);
+  font-weight: 600;
+  max-width: 24rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.precons__filters .puzzle__hide-solved {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.precons__filters .puzzle__hide-solved input {
+  flex: none;
+}
+.puzzle__solved {
+  color: var(--color-ok);
+  font-weight: 700;
+}
 
 /* lobby */
 .lobby {

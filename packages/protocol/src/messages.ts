@@ -558,6 +558,8 @@ export type ServerMessage =
       readonly seats: readonly SeatState[];
       /** Chosen by the room's creator (phase 039); every deck must fit it. */
       readonly mode: GameMode;
+      /** The Forge puzzle this room plays (phase 053), null for normal games. */
+      readonly puzzle: PuzzleInfo | null;
       /** Names of the people watching (phase 051). */
       readonly spectators: readonly string[];
     }
@@ -651,7 +653,24 @@ export type ServerMessage =
   | { readonly type: "preconDeck"; readonly id: string; readonly deck: string | null }
   // ---- cards of a deck (phase 041)
   /** Answer to lookupCards: one entry per distinct name, in the order asked. */
-  | { readonly type: "cardLookup"; readonly cards: readonly FoundCard[] };
+  | { readonly type: "cardLookup"; readonly cards: readonly FoundCard[] }
+  // ---- puzzles (phase 053)
+  /** Answer to getPuzzles: Forge's puzzles, sorted by name. */
+  | { readonly type: "puzzles"; readonly puzzles: readonly PuzzleInfo[] };
+
+/**
+ * One of Forge's puzzles (phase 053), from its file: id = file name; difficulty and description may be null; goal =
+ * Forge's goal text ("Win", "Survive", ...); turns = the turn by which the goal must be reached. Forge enforces the
+ * goal with a "Puzzle Goal" card in your command zone.
+ */
+export interface PuzzleInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly difficulty: string | null;
+  readonly goal: string;
+  readonly turns: number;
+  readonly description: string | null;
+}
 
 /**
  * One looked-up card name (phase 041): name as asked, card = the printing Forge loads for that name in a deck,
@@ -939,6 +958,7 @@ export const SERVER_MESSAGE_TYPES = [
   "precons",
   "preconDeck",
   "cardLookup",
+  "puzzles",
   "state",
   "prompt",
   "buttons",
@@ -1152,7 +1172,12 @@ export type ClientMessage =
   /** Asks for the text list of one precon (an id from precons). Answer: preconDeck. */
   | { readonly type: "getPreconDeck"; readonly id: string }
   /** Asks for the cards of these names, e.g. a deck list's, to show them (phase 041). Answer: cardLookup. */
-  | { readonly type: "lookupCards"; readonly names: readonly string[] };
+  | { readonly type: "lookupCards"; readonly names: readonly string[] }
+  // ---- puzzles (phase 053)
+  /** Answered with puzzles. */
+  | { readonly type: "getPuzzles" }
+  /** Opens a room with one of Forge's puzzles (id from puzzles) against Forge's AI; it starts at once. */
+  | { readonly type: "startPuzzle"; readonly playerName: string; readonly puzzleId: string };
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
@@ -1188,6 +1213,8 @@ export const CLIENT_MESSAGE_TYPES = [
   "getPrecons",
   "getPreconDeck",
   "lookupCards",
+  "getPuzzles",
+  "startPuzzle",
 ] as const;
 
 // ---------------------------------------------------------------- compile-time checks: lists == unions
