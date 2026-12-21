@@ -4,7 +4,10 @@ import forge.LobbyPlayer;
 import forge.game.GameOutcome;
 import forge.game.GameView;
 import forge.game.card.CardView;
+import forge.game.event.GameEvent;
+import forge.game.event.GameEventFlipCoin;
 import forge.game.phase.PhaseHandler;
+import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.input.Input;
 import forge.gamemodes.match.input.InputAttack;
@@ -28,6 +31,7 @@ import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.ServerMessage;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
@@ -156,12 +160,38 @@ public final class JsonGuiRemote implements IRemote {
             case message -> out.send(new ServerMessage.Notice("info", (String) a[1], text(a[0])));
             case showErrorDialog -> out.send(new ServerMessage.Notice("error", (String) a[1], text(a[0])));
             case flashIncorrectAction -> out.send(new ServerMessage.Notice("warning", null, ""));
+            case updateDrawOffer -> out.send(drawOffer((DrawOfferMessage.Status) a[0]));
             case finishGame, afterGameEnd -> {
                 sendGameOver();
                 sendLog(gui.getGameView()); // Forge writes the outcome after the last state
             }
             default -> {
                 // Display-only calls without meaning for the protocol yet (overlays, highlights, ...).
+            }
+        }
+    }
+
+    /**
+     * Forge's draw offer (phase 048) as it is sent to every human of the game. Only players and their votes, nothing
+     * about cards. Java note: `toLowerCase` turns Forge's enum names (PENDING, ACCEPTED, ...) into the protocol's words.
+     */
+    static ServerMessage.DrawOffer drawOffer(DrawOfferMessage.Status status) {
+        List<ServerMessage.DrawVote> votes = status.entries().stream()
+                .map(e -> new ServerMessage.DrawVote(
+                        e.player().getId(), e.vote().name().toLowerCase(Locale.ROOT)))
+                .toList();
+        String result = status.result() == null ? null : status.result().name().toLowerCase(Locale.ROOT);
+        return new ServerMessage.DrawOffer(status.offerer().getId(), votes, result);
+    }
+
+    /**
+     * The coin flips among Forge's game events (a card's flip, or the toss for who goes first). Coin flips are
+     * public, so nothing to filter.
+     */
+    public void sendCoinFlips(List<GameEvent> events) {
+        for (GameEvent event : events) {
+            if (!closed && event instanceof GameEventFlipCoin flip && flip.flipper() != null) {
+                out.send(new ServerMessage.CoinFlip(flip.flipper().getId(), flip.heads(), flip.startingToss()));
             }
         }
     }

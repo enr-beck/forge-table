@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useT } from "../i18n/I18nContext.tsx";
 import type { CardState, ClientAction, GameState, LogEntry } from "@forge-table/protocol";
-import type { ButtonsState, PromptState, SelectionState, TipState } from "../game/reducer.ts";
+import type { ButtonsState, ClientState, PromptState, SelectionState, TipState } from "../game/reducer.ts";
 import { combatRoles, selectionMarks, withTip } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
@@ -16,6 +16,7 @@ import { ShownCards } from "./ShownCards.tsx";
 import { MulliganHand } from "./MulliganHand.tsx";
 import { GameLogPanel } from "./GameLogPanel.tsx";
 import { TurnNotice } from "./TurnNotice.tsx";
+import { COIN_FLIP_MS, CoinFlip } from "./CoinFlip.tsx";
 import { NOTICE_MS, noticeFor, type NoticeKind } from "../game/notices.ts";
 import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
@@ -41,7 +42,7 @@ import {
 
 /**
  * The whole table, always as high as the window: the opponents' half on top, yours below, between them the phases;
- * with several opponents (phase 048) they sit side by side in turn order, one of them large (game/display.ts);
+ * with several opponents (phase 049) they sit side by side in turn order, one of them large (game/display.ts);
  * bottom right Forge's prompt with its buttons, at one edge the stack while something is on it.
  * Highlights and arrows show Forge's selection, combat and stack targets (game/marks.ts, game/arrows.ts).
  */
@@ -61,6 +62,7 @@ export function GameTable({
   liftPlayable = true,
   tableOptions = TABLE_OPTION_DEFAULTS,
   gameLog = [],
+  coinFlip = null,
   logOpen = false,
   onCloseLog = () => {},
   onAction,
@@ -75,7 +77,7 @@ export function GameTable({
   /** Setting "Backgrounds": what is drawn in the players' deck colours. */
   backgrounds?: BackgroundLook;
   /**
-   * What an opponent chose for their half (phase 048, game/backgrounds.ts seatLook), by player id; default: ours.
+   * What an opponent chose for their half (phase 049, game/backgrounds.ts seatLook), by player id; default: ours.
    */
   backgroundOf?: (playerId: number) => BackgroundLook;
   /** Setting "Background brightness", in percent. */
@@ -92,6 +94,8 @@ export function GameTable({
   tableOptions?: TableOptions;
   /** Forge's game log of this game (server message gameLog). */
   gameLog?: readonly LogEntry[];
+  /** The last coin flip Forge showed; each new id is shown once, for COIN_FLIP_MS. */
+  coinFlip?: ClientState["coinFlip"];
   /** Whether the log panel is shown (button "Game log" in the header). */
   logOpen?: boolean;
   onCloseLog?: () => void;
@@ -104,7 +108,7 @@ export function GameTable({
   const promptCardId = prompt?.cardId ?? null;
   const arrows = useMemo(() => tableArrows(game, selection, promptCardId), [game, selection, promptCardId]);
   const { me, opponents } = seats(game);
-  // Several opponents (phase 048): one is large, the others small beside it. A click on a small one pins it.
+  // Several opponents (phase 049): one is large, the others small beside it. A click on a small one pins it.
   const [pinnedId, setPinnedId] = useState<number | null>(null);
   const [shownId, setShownId] = useState<number | null>(null);
   const chosenPlayer = selection?.chosen.find((r) => r.kind === "player" && r.id !== game.youId)?.id ?? null;
@@ -149,6 +153,18 @@ export function GameTable({
     const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
     return () => window.clearTimeout(timer);
   }, [dueKey]);
+  // Coin flips Forge shows: each one once, for a moment; it covers the turn notice meanwhile.
+  const [flip, setFlip] = useState<ClientState["coinFlip"]>(null);
+  const flipId = coinFlip?.id ?? null;
+  const shownFlip = useRef<number | null>(null);
+  const showFlip = useEffectEvent(() => setFlip(coinFlip));
+  useEffect(() => {
+    if (flipId === null || flipId === shownFlip.current) return;
+    shownFlip.current = flipId;
+    showFlip();
+    const timer = window.setTimeout(() => setFlip(null), COIN_FLIP_MS);
+    return () => window.clearTimeout(timer);
+  }, [flipId]);
   const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform, {
     pass: extraPass,
     endMain: extraEndMain,
@@ -168,6 +184,7 @@ export function GameTable({
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
   const [dragged, setDragged] = useState<CardState | null>(null);
+  const [reorderOnly, setReorderOnly] = useState(false);
   const [draggedCreature, setDraggedCreature] = useState<CardState | null>(null);
   const [grab, setGrab] = useState<Grab>({ x: 0.5, y: 0.5 });
   // The card leaves its place one tick after the drag starts: hidden at once, some browsers would cancel the drag.
@@ -183,7 +200,19 @@ export function GameTable({
     dragged,
     start: (card, at) => {
       setDragged(card);
+      setReorderOnly(false);
       lift(card, at);
+    },
+    startReorder: (card, at) => {
+      setDragged(card);
+      setReorderOnly(true);
+      lift(card, at);
+    },
+    reorderOnly,
+    dropInHand: (index) => {
+      // Only the order of your own hand: not something the player does in the game, so no auto-pass bookkeeping.
+      if (dragged !== null) onAction({ kind: "reorderHand", cardId: dragged.id, index });
+      setDragged(null);
     },
     end: () => {
       setDragged(null);
@@ -210,7 +239,7 @@ export function GameTable({
       if (dragged !== null) selectCard(dragged);
       setDragged(null);
     },
-    accepts: (target) => dragged !== null && acceptsDrop(selection, dragged.id, target),
+    accepts: (target) => dragged !== null && !reorderOnly && acceptsDrop(selection, dragged.id, target),
     dropOnTarget: (target) => {
       if (dragged !== null) {
         selectCard(dragged); // first: it forgets an older target
@@ -253,6 +282,11 @@ export function GameTable({
     <div
       className={`table table--stack-${stackSide} ${game.stack.length > 0 ? "table--stack-shown" : ""}`}
       ref={setTableElement}
+      onContextMenu={(e) => {
+        // Right-click opens a card large (Card); elsewhere on the table no browser menu either, text fields keep it.
+        if (!(e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]")))
+          e.preventDefault();
+      }}
     >
       {focused && (
         <TableBackground
@@ -350,7 +384,8 @@ export function GameTable({
       {logOpen && (
         <GameLogPanel entries={gameLog} game={game} newestFirst={tableOptions.logNewestFirst} onClose={onCloseLog} />
       )}
-      {notice && !mulligan && !me?.out && <TurnNotice kind={notice.kind} detail={notice.detail} />}
+      {notice && !mulligan && !flip && !me?.out && <TurnNotice kind={notice.kind} detail={notice.detail} />}
+      {flip && <CoinFlip key={flip.id} flip={flip} game={game} />}
       {me?.out && !game.gameOver && (
         <p className="out-notice" role="status">
           {t("table.youAreOut")}
@@ -363,7 +398,7 @@ export function GameTable({
 }
 
 /**
- * One opponent's column (phase 048). With several opponents the button above it makes it large (pinned) or lets the
+ * One opponent's column (phase 049). With several opponents the button above it makes it large (pinned) or lets the
  * table choose again; the small ones keep everything visible, just with smaller cards. Display only.
  */
 function OpponentSlot({

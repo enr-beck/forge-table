@@ -66,7 +66,7 @@ final class Scenario implements AutoCloseable {
     }
 
     /**
-     * A Commander room with this many seats (phase 048): the bot is p0, Forge's AI takes every other seat. The state
+     * A Commander room with this many seats (phase 049): the bot is p0, Forge's AI takes every other seat. The state
      * file names the players p0, p1, ... in seat order.
      */
     static Scenario startCommander(String name, int seats) throws Exception {

@@ -121,7 +121,7 @@ public final class RoomRegistry {
 
     /**
      * A new room; its creator takes seat 0. seats: 2 to Room.MAX_SEATS (null = 2), more than two only in Commander,
-     * Brawl and Oathbreaker (phase 048). Against the AI every other seat is an AI player: the first gets aiDeckText
+     * Brawl and Oathbreaker (phase 049). Against the AI every other seat is an AI player: the first gets aiDeckText
      * (null = Forge's choice for the mode), the others Forge's choice.
      */
     Membership create(
@@ -158,7 +158,7 @@ public final class RoomRegistry {
     }
 
     /**
-     * The host fills the room's free seats with Forge's AI (phase 048), each with Forge's choice of deck for the room's
+     * The host fills the room's free seats with Forge's AI (phase 049), each with Forge's choice of deck for the room's
      * mode. The decks are built outside the room's lock (Forge may take a moment); starts the game if all are ready.
      */
     void fillWithAi(Room room, Seat host) {

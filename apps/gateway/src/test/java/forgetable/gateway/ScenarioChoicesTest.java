@@ -1,6 +1,7 @@
 package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -83,7 +84,7 @@ class ScenarioChoicesTest {
 
     /**
      * "Call the coin flip": a yes/no prompt with Forge's labels heads and tails. Who wins is up to the random
-     * numbers, so only the question is checked.
+     * numbers, so only the question and that the flip is shown are checked.
      */
     @Test
     void callACoinFlip() throws Exception {
@@ -95,6 +96,10 @@ class ScenarioChoicesTest {
             assertEquals("heads", buttons.path("okLabel").asText(), buttons.toString());
             assertEquals("tails", buttons.path("cancelLabel").asText(), buttons.toString());
             s.ok();
+            JsonNode flip = s.await("coinFlip", m -> true);
+            assertEquals(s.me().path("id").asInt(), flip.path("playerId").asInt(), flip.toString());
+            assertTrue(flip.path("heads").isBoolean(), flip.toString());
+            assertFalse(flip.path("startingToss").asBoolean(), flip.toString());
             JsonNode after = s.passUntilStackEmpty();
             assertTrue(after.path("priority").asBoolean(), "the game goes on: " + after);
             assertEquals(List.of("Stitch in Time"), Scenario.names(s.me(), "graveyard"));

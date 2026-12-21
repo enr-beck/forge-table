@@ -86,7 +86,7 @@ describe("declaring blockers by drag & drop", () => {
   });
 });
 
-describe("declaring attackers by drag & drop (phase 048)", () => {
+describe("declaring attackers by drag & drop (phase 049)", () => {
   const attackState = { ...blockState, phase: "COMBAT_DECLARE_ATTACKERS", activePlayerId: 1, combat: null };
   it("offers Forge's actionable creatures on your battlefield, only while the buttons say attack", () => {
     const selection = sel({ actionableIds: [120, 203] });

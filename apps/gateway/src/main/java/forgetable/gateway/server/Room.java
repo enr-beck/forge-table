@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /**
- * One match, from lobby to game over. Two seats, or 2 to 4 in Commander, Brawl and Oathbreaker (phase 048).
+ * One match, from lobby to game over. Two seats, or 2 to 4 in Commander, Brawl and Oathbreaker (phase 049).
  *
  * Locking: every method that reads or changes seats is "synchronized" (only one thread at a time
  * may run any of them on the same room). Calls into Forge that may take long or call back into
@@ -71,7 +71,7 @@ final class Room {
     /** Card image ids for the states; null = images switched off. */
     private final ImageRegistry images;
 
-    /** Most seats a room can have (phase 048: Commander, Brawl and Oathbreaker with up to four players). */
+    /** Most seats a room can have (phase 049: Commander, Brawl and Oathbreaker with up to four players). */
     static final int MAX_SEATS = 4;
 
     /** Seat 0 is the creator (the host); length 2 to MAX_SEATS. */
@@ -159,7 +159,7 @@ final class Room {
     }
 
     /**
-     * The host fills every still-free seat with Forge's AI (phase 048, like a draft pod's AI drafters). names and decks
+     * The host fills every still-free seat with Forge's AI (phase 049, like a draft pod's AI drafters). names and decks
      * are one per free seat as freeSeats() counted them; if someone took a seat in between, the extra ones are dropped.
      * Returns true if this made every seat ready: the caller then starts the game (outside the lock).
      */

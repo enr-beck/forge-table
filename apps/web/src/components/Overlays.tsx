@@ -92,6 +92,29 @@ export function GameOverDialog({
   );
 }
 
+/** Another player offers a draw (phase 048): accept or decline. Forge ends the game once everybody has accepted. */
+export function DrawOfferDialog({ offerer, onAnswer }: { offerer: string; onAnswer: (accept: boolean) => void }) {
+  const t = useT();
+  return (
+    <div className="modal-backdrop">
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="draw-offer-title">
+        <h2 id="draw-offer-title" className="modal__title">
+          {t("draw.title")}
+        </h2>
+        <p className="modal__text">{t("draw.text", { name: offerer })}</p>
+        <div className="modal__buttons">
+          <button type="button" className="button button--primary" onClick={() => onAnswer(true)}>
+            {t("draw.accept")}
+          </button>
+          <button type="button" className="button" autoFocus onClick={() => onAnswer(false)}>
+            {t("draw.decline")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ConcedeDialog({ onConfirm, onBack }: { onConfirm: () => void; onBack: () => void }) {
   const t = useT();
   return (
@@ -162,6 +185,8 @@ function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: num
     text = t("notice.protocolMismatch", { text: notice.text });
   } else if (notice.code === "tip_taken") {
     text = t("tip.taken", { name: notice.text });
+  } else if (notice.code === "draw_declined") {
+    text = t("draw.declined");
   } else if (notice.code !== null) {
     title = t("notice.errorCode", { code: notice.code });
   } else if (text === "" && notice.level === "warning") {

@@ -15,8 +15,10 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.Request.class, name = "request"),
     @JsonSubTypes.Type(value = ServerMessage.RequestCancelled.class, name = "requestCancelled"),
     @JsonSubTypes.Type(value = ServerMessage.Notice.class, name = "notice"),
+    @JsonSubTypes.Type(value = ServerMessage.CoinFlip.class, name = "coinFlip"),
     @JsonSubTypes.Type(value = ServerMessage.Tip.class, name = "tip"),
     @JsonSubTypes.Type(value = ServerMessage.TipTaken.class, name = "tipTaken"),
+    @JsonSubTypes.Type(value = ServerMessage.DrawOffer.class, name = "drawOffer"),
     @JsonSubTypes.Type(value = ServerMessage.GameLogMessage.class, name = "gameLog"),
     @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
     @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
@@ -107,6 +109,12 @@ public sealed interface ServerMessage {
     record Notice(String level, String title, String text) implements ServerMessage {}
 
     /**
+     * A coin flip (Forge's GameEventFlipCoin): playerId flipped heads or tails, or (startingToss) won the toss
+     * for who goes first; heads is then true. Public, sent to everyone at the table.
+     */
+    record CoinFlip(int playerId, boolean heads, boolean startingToss) implements ServerMessage {}
+
+    /**
      * Answer to askTip, only to the player who asked. kind is "land", "spell", "ability", "pass" or "none" (no
      * answer in time); the other fields are null for the last two.
      */
@@ -114,6 +122,16 @@ public sealed interface ServerMessage {
 
     /** To the other players: somebody took a tip (not which one). */
     record TipTaken(String playerName) implements ServerMessage {}
+
+    /**
+     * A draw offer (phase 048), from Forge's updateDrawOffer: offererId = the player who offered; votes = every other
+     * player's answer, vote "pending", "accepted" or "declined"; result = null while voting, then "accepted" or
+     * "declined".
+     */
+    record DrawOffer(int offererId, List<DrawVote> votes, String result) implements ServerMessage {}
+
+    /** One player's answer to a draw offer. */
+    record DrawVote(int playerId, String vote) {}
 
     /**
      * JSON type "gameLog" (phase 036): Forge's game log, filtered for this player. entries = the lines since the last

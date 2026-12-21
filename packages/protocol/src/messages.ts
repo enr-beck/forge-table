@@ -112,7 +112,7 @@ export interface PlayerState {
   /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
   readonly commanderDamage: readonly CommanderDamage[];
   /**
-   * The player has lost and is out of the game (phase 048, Forge's PlayerView.getHasLost). With more than two players
+   * The player has lost and is out of the game (phase 049, Forge's PlayerView.getHasLost). With more than two players
    * the game goes on for the others; the player stays in the list, Forge has removed their cards from the game.
    */
   readonly out: boolean;
@@ -319,7 +319,7 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 export type GameMode = "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders";
 
 export interface SeatState {
-  /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 048: up to four seats). */
+  /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 049: up to four seats). */
   readonly seat: number;
   readonly kind: SeatKind;
   /** null = seat still free. */
@@ -357,6 +357,12 @@ export interface DropTargets {
 }
 
 // ---------------------------------------------------------------- server -> client
+
+/** One player's answer to a draw offer (phase 048). */
+export interface DrawVote {
+  readonly playerId: number;
+  readonly vote: "pending" | "accepted" | "declined";
+}
 
 export type ServerMessage =
   | { readonly type: "welcome"; readonly protocolVersion: number }
@@ -459,8 +465,31 @@ export type ServerMessage =
       readonly cardName: string | null;
       readonly ability: string | null;
     }
+  /**
+   * A coin flip (Forge's game event GameEventFlipCoin): playerId flipped a coin for a card and it showed heads or
+   * tails, or (startingToss) playerId won the toss for who goes first at the start of a match; heads is then
+   * always true. Coin flips are public: everyone at the table gets them.
+   */
+  | {
+      readonly type: "coinFlip";
+      readonly playerId: number;
+      readonly heads: boolean;
+      readonly startingToss: boolean;
+    }
   /** Another player has taken a tip (not which one). */
   | { readonly type: "tipTaken"; readonly playerName: string }
+  /**
+   * A draw offer (phase 048), from Forge's updateDrawOffer, to every human player of the game: whenever a vote
+   * comes in and once more when it is settled. votes = every other player's answer (the offerer agrees by
+   * offering); result = null while voting, then "accepted" (the game ends in a draw, gameOver follows) or
+   * "declined". Forge's AI always declines at once.
+   */
+  | {
+      readonly type: "drawOffer";
+      readonly offererId: number;
+      readonly votes: readonly DrawVote[];
+      readonly result: "accepted" | "declined" | null;
+    }
   /**
    * Forge's game log, filtered for this player (phase 036). entries = the lines since the last gameLog, oldest
    * first; reset = drop the log shown so far first (new game of a match, reconnect, Forge's undo).
@@ -852,8 +881,10 @@ export const SERVER_MESSAGE_TYPES = [
   "request",
   "requestCancelled",
   "notice",
+  "coinFlip",
   "tip",
   "tipTaken",
+  "drawOffer",
   "gameLog",
   "gameOver",
   "error",
@@ -894,7 +925,19 @@ export type ClientAction =
   /** Gives up the current game (in a match of several games, only this game). */
   | { readonly kind: "concede" }
   /** Between the games of a match: ready for the next game. The next game starts when every player is. */
-  | { readonly kind: "nextGame" };
+  | { readonly kind: "nextGame" }
+  /**
+   * Offer the other players a draw (Forge's drawOfferAction OFFER; answer: drawOffer). While an offer is open,
+   * Forge only shows it again to whoever still has to answer.
+   */
+  | { readonly kind: "offerDraw" }
+  /** Answer an open draw offer (Forge's drawOfferAction ACCEPT or DECLINE). Ignored when there is none. */
+  | { readonly kind: "answerDraw"; readonly accept: boolean }
+  /**
+   * Move one of your own hand cards to another place in your hand (Forge's reorderHand): index = its new
+   * position, counted from 0 in the hand as it is now. Only the order changes; the next state shows it.
+   */
+  | { readonly kind: "reorderHand"; readonly cardId: number; readonly index: number };
 export const ACTION_KINDS = [
   "selectCard",
   "selectPlayer",
@@ -911,6 +954,9 @@ export const ACTION_KINDS = [
   "stopAutoYield",
   "askTip",
   "nextGame",
+  "offerDraw",
+  "answerDraw",
+  "reorderHand",
 ] as const;
 
 /** How strong the AI opponent plays; the gateway maps it to one of Forge's AI profiles. */
@@ -931,13 +977,13 @@ export type ClientMessage =
       readonly aiLevel: AiLevel | null;
       readonly mode: GameMode;
       /**
-       * Number of seats (phase 048): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
+       * Number of seats (phase 049): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
        * sets the starting life for the player count.
        */
       readonly seats: number | null;
     }
   /**
-   * The room's creator fills every free seat with the Forge AI (phase 048), each with Forge's choice of deck for the
+   * The room's creator fills every free seat with the Forge AI (phase 049), each with Forge's choice of deck for the
    * room's mode. Only in the lobby; the game starts if every seat is then ready.
    */
   | { readonly type: "fillWithAi" }

@@ -25,7 +25,7 @@ const DECK_KEY = "forge-table.deck";
 const AI_LEVEL_KEY = "forge-table.aiLevel";
 const MODE_KEY = "forge-table.mode";
 const PLAYERS_KEY = "forge-table.players";
-/** Modes with up to four players (phase 048); the gateway refuses more than two in the others. */
+/** Modes with up to four players (phase 049); the gateway refuses more than two in the others. */
 const MULTIPLAYER_MODES: ReadonlySet<GameMode> = new Set<GameMode>(["commander", "brawl", "oathbreaker"]);
 const PLAYER_COUNTS = [2, 3, 4] as const;
 const MODES: readonly GameMode[] = ["constructed", "commander", "brawl", "oathbreaker", "tinyLeaders"];
@@ -60,7 +60,7 @@ function storedMode(): GameMode {
 const AI_LEVELS: readonly AiLevel[] = ["normal", "hard", "hardest"];
 
 /** The AI level used last time in this browser. */
-/** The number of players chosen last time in this browser (phase 048), 2 to 4. */
+/** The number of players chosen last time in this browser (phase 049), 2 to 4. */
 function storedPlayers(): number {
   const stored = Number(readStored("local", PLAYERS_KEY));
   return PLAYER_COUNTS.find((n) => n === stored) ?? 2;

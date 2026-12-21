@@ -196,6 +196,27 @@
     }
   },
   {
+    "type": "action",
+    "action": {
+      "kind": "offerDraw"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "answerDraw",
+      "accept": true
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "reorderHand",
+      "cardId": 101,
+      "index": 0
+    }
+  },
+  {
     "type": "reply",
     "requestId": 1,
     "value": {

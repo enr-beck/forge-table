@@ -150,6 +150,49 @@ class RoomGameTest {
         sam.close();
     }
 
+    /**
+     * Draw offer (phase 048) between two humans: Sam declines the first one, the game goes on; Sam accepts the second
+     * one and the game ends without a winner for both.
+     */
+    @Test
+    void drawOfferDeclinedThenAccepted() throws Exception {
+        Object[] game = startTwoHumanGame();
+        TestClient alex = (TestClient) game[0];
+        TestClient sam = (TestClient) game[1];
+        alex.holdAtPrompt = text -> text.contains("Priority: Alex");
+        awaitHeld(alex);
+        int alexId = alex.ofType("state").get(0).path("state").path("youId").asInt();
+        int samId = sam.ofType("state").get(0).path("state").path("youId").asInt();
+
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"offerDraw\"}}");
+        JsonNode offer = sam.await("drawOffer", m -> m.path("result").isNull(), SHORT);
+        assertEquals(alexId, offer.path("offererId").asInt());
+        assertEquals(samId, offer.path("votes").get(0).path("playerId").asInt());
+        assertEquals("pending", offer.path("votes").get(0).path("vote").asText());
+        alex.await("drawOffer", m -> m.path("result").isNull(), SHORT); // the offerer sees it too
+
+        sam.send("{\"type\":\"action\",\"action\":{\"kind\":\"answerDraw\",\"accept\":false}}");
+        alex.await("drawOffer", m -> "declined".equals(m.path("result").asText()), SHORT);
+        int offersSeen = sam.ofType("drawOffer").size();
+
+        alex.send("{\"type\":\"action\",\"action\":{\"kind\":\"offerDraw\"}}");
+        long until = System.nanoTime() + SHORT.toNanos();
+        while (sam.ofType("drawOffer").size() <= offersSeen && System.nanoTime() < until) {
+            Thread.sleep(20);
+        }
+        JsonNode second = sam.ofType("drawOffer").get(sam.ofType("drawOffer").size() - 1);
+        assertTrue(second.path("result").isNull(), "a new offer, not the old result: " + second);
+        sam.send("{\"type\":\"action\",\"action\":{\"kind\":\"answerDraw\",\"accept\":true}}");
+
+        assertTrue(alex.await("gameOver", m -> true, SHORT).path("winner").isNull(), "a draw has no winner");
+        assertTrue(sam.await("gameOver", m -> true, SHORT).path("winner").isNull(), "a draw has no winner");
+        for (TestClient c : List.of(alex, sam)) {
+            assertEquals(List.of(), c.ofType("error"), "protocol errors");
+        }
+        alex.close();
+        sam.close();
+    }
+
     /** The second click of a double click belongs to the prompt that the first one answered. */
     @Test
     void doubleClickOnOkAnswersOnlyOnePrompt() throws Exception {

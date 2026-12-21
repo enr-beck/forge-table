@@ -352,7 +352,7 @@ class HiddenInfoTest {
     }
 
     /**
-     * Phase 048: four players, two bots and two AI (scenario hidden-info-four). Each bot sees for each of the other
+     * Phase 049: four players, two bots and two AI (scenario hidden-info-four). Each bot sees for each of the other
      * three only the hand size, the library size and that a face-down card is there; no card name of another player's
      * hand, library or face-down card reaches it in any message, over several turns of every player.
      */

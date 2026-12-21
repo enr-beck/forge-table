@@ -51,7 +51,7 @@ export function cardIndex(game: GameState | null): Map<number, CardState> {
 
 /**
  * You and the other players. Opponents in turn order starting with the player after you (Forge lists the players in
- * seat order, which is the turn order), so the table shows them left to right as they will play (phase 048).
+ * seat order, which is the turn order), so the table shows them left to right as they will play (phase 049).
  */
 export function seats(game: GameState): { me: PlayerState | null; opponents: PlayerState[] } {
   const index = game.players.findIndex((p) => p.id === game.youId);
@@ -61,7 +61,7 @@ export function seats(game: GameState): { me: PlayerState | null; opponents: Pla
 }
 
 /**
- * The opponent shown large when there are several (phase 048): the one the player clicked (pinned), else the active
+ * The opponent shown large when there are several (phase 049): the one the player clicked (pinned), else the active
  * player, else the player Forge marks as chosen (e.g. the defender while you declare attackers), else the one shown
  * before. A player who is out of the game is large only when clicked.
  * Display only: which opponent is large never changes what the player can do.

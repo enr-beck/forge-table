@@ -3,7 +3,8 @@ import type { CardState, KeywordState } from "@forge-table/protocol";
 import { abilityWords, type AbilityWord } from "../game/abilityWords.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { TextCardFace } from "./Card.tsx";
-import { ManaText } from "./ManaCost.tsx";
+import { ManaCost, ManaText } from "./ManaCost.tsx";
+import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 
 /**
  * The "Card images" setting and the large card preview, shared by every card on the page.
@@ -22,6 +23,11 @@ interface CardImagesValue {
   readonly hover: (target: PreviewTarget | null, at: PointerPosition) => boolean;
   /** Closes the preview after a click on a card; hover stays off until the pointer moves. */
   readonly closeOnClick: (at: PointerPosition & { readonly detail: number }) => void;
+  /**
+   * Opens the card large in an overlay that stays until it is closed (right-click, phase 048); null closes it.
+   * Replaces the hover preview while it is open.
+   */
+  readonly inspect: (target: PreviewTarget | null) => void;
 }
 
 interface PointerPosition {
@@ -41,6 +47,7 @@ const CardImagesContext = createContext<CardImagesValue>({
   preview: () => {},
   hover: () => true,
   closeOnClick: () => {},
+  inspect: () => {},
 });
 
 export function useCardImages(): CardImagesValue {
@@ -62,6 +69,7 @@ export function CardImagesProvider({
   children: ReactNode;
 }) {
   const [shown, setShown] = useState<{ target: PreviewTarget; side: "left" | "right" } | null>(null);
+  const [inspected, setInspected] = useState<PreviewTarget | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Where the pointer was at the last click on a card, until it moves away from there. */
   const clickedAt = useRef<PointerPosition | null>(null);
@@ -94,6 +102,13 @@ export function CardImagesProvider({
     },
     [preview],
   );
+  const inspect = useCallback(
+    (target: PreviewTarget | null) => {
+      preview(null);
+      setInspected(target);
+    },
+    [preview],
+  );
   useEffect(
     () => () => {
       if (timer.current !== null) clearTimeout(timer.current);
@@ -101,13 +116,14 @@ export function CardImagesProvider({
     [],
   );
   const value = useMemo(
-    () => ({ enabled, standardArt, preview, hover, closeOnClick }),
-    [enabled, standardArt, preview, hover, closeOnClick],
+    () => ({ enabled, standardArt, preview, hover, closeOnClick, inspect }),
+    [enabled, standardArt, preview, hover, closeOnClick, inspect],
   );
   return (
     <CardImagesContext.Provider value={value}>
       {children}
-      {shown && <CardPreview target={shown.target} side={shown.side} enabled={enabled} />}
+      {shown && !inspected && <CardPreview target={shown.target} side={shown.side} enabled={enabled} />}
+      {inspected && <CardOverlay target={inspected} enabled={enabled} onClose={() => setInspected(null)} />}
     </CardImagesContext.Provider>
   );
 }
@@ -162,28 +178,120 @@ function KeywordList({
   return (
     <section className={`card-preview-keywords card-preview-keywords--${side}`} aria-label={t("preview.keywords")}>
       <h2 className="card-preview-keywords__heading">{t("preview.keywords")}</h2>
-      <dl className="card-preview-keywords__list">
-        {keywords.map((k) => (
-          <div key={k.title + "|" + k.reminder} className="card-preview-keywords__entry">
-            <dt className="card-preview-keywords__title">
-              <ManaText text={k.title} />
-            </dt>
-            {k.reminder !== "" && (
-              <dd className="card-preview-keywords__reminder">
-                <ManaText text={k.reminder} />
-              </dd>
-            )}
-          </div>
-        ))}
-        {words.map((w) => (
-          <div key={w.id} className="card-preview-keywords__entry">
-            <dt className="card-preview-keywords__title">
-              {w.title} <span className="card-preview-keywords__kind">{t("preview.abilityWord")}</span>
-            </dt>
-            <dd className="card-preview-keywords__reminder">{t(`abilityWord.${w.id}`)}</dd>
-          </div>
-        ))}
-      </dl>
+      <KeywordEntries keywords={keywords} words={words} />
     </section>
+  );
+}
+
+/** The keyword explanations themselves, beside the preview and in the overlay. */
+function KeywordEntries({ keywords, words }: { keywords: readonly KeywordState[]; words: readonly AbilityWord[] }) {
+  const t = useT();
+  return (
+    <dl className="card-preview-keywords__list">
+      {keywords.map((k) => (
+        <div key={k.title + "|" + k.reminder} className="card-preview-keywords__entry">
+          <dt className="card-preview-keywords__title">
+            <ManaText text={k.title} />
+          </dt>
+          {k.reminder !== "" && (
+            <dd className="card-preview-keywords__reminder">
+              <ManaText text={k.reminder} />
+            </dd>
+          )}
+        </div>
+      ))}
+      {words.map((w) => (
+        <div key={w.id} className="card-preview-keywords__entry">
+          <dt className="card-preview-keywords__title">
+            {w.title} <span className="card-preview-keywords__kind">{t("preview.abilityWord")}</span>
+          </dt>
+          <dd className="card-preview-keywords__reminder">{t(`abilityWord.${w.id}`)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * The card large in an overlay (right-click, phase 048): the image, beside it the card's text as selectable text
+ * (name, cost, type, rules text and printed P/T from Forge, as on the text face) and the keyword explanations.
+ * Stays open until Escape, the close button or a click beside it.
+ */
+function CardOverlay({ target, enabled, onClose }: { target: PreviewTarget; enabled: boolean; onClose: () => void }) {
+  const t = useT();
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const url = enabled && failedUrl !== target.url ? target.url : null;
+  const card = target.card;
+  useEffect(() => {
+    closeButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const keywords = card?.keywords ?? [];
+  const words = abilityWords(card?.text ?? null);
+  const pt = card ? powerToughness(card) : null;
+  const loyalty = card ? loyaltyText(card.loyalty) : null;
+  return (
+    <div
+      className="modal-backdrop card-overlay-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <div className="card-overlay" role="dialog" aria-modal="true" aria-label={card?.name ?? t("preview.label")}>
+        <div className="card-overlay__card">
+          {url !== null ? (
+            <img className="card-overlay__image" src={url} alt={card?.name ?? ""} onError={() => setFailedUrl(url)} />
+          ) : (
+            card && (
+              <div className="card card-overlay__text-face">
+                <TextCardFace card={card} />
+              </div>
+            )
+          )}
+        </div>
+        <div className="card-overlay__info">
+          {card && (
+            <>
+              <h2 className="card-overlay__name">
+                <span>{card.name}</span>
+                {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
+              </h2>
+              {card.typeLine && <p className="card-overlay__type">{card.typeLine}</p>}
+              {card.text && (
+                <p className="card-overlay__rules">
+                  <ManaText text={card.text} />
+                </p>
+              )}
+              {(pt !== null || loyalty !== null) && (
+                <p className="card-overlay__stats">
+                  {loyalty !== null && t("card.loyalty", { n: loyalty })}
+                  {pt}
+                </p>
+              )}
+              {(keywords.length > 0 || words.length > 0) && (
+                <section aria-label={t("preview.keywords")}>
+                  <h3 className="card-preview-keywords__heading">{t("preview.keywords")}</h3>
+                  <KeywordEntries keywords={keywords} words={words} />
+                </section>
+              )}
+            </>
+          )}
+          <div className="modal__buttons">
+            <button ref={closeButton} type="button" className="button" onClick={onClose}>
+              {t("overlay.close")}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
