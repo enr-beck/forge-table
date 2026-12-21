@@ -5,6 +5,7 @@ import forge.deck.Deck;
 import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.game.event.GameEvent;
+import forge.game.event.GameEventDayTimeChanged;
 import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
@@ -146,6 +147,15 @@ final class Seat {
                 super.handleGameEvents(events);
                 remote.sendCoinFlips(events);
                 remote.gameEvents(events); // sounds (phase 049)
+                // Day/night (phase 054): a desktop GUI learns it from this event (FControlGameEventHandler ->
+                // updateDayTime); here the gateway passes it on the same way. Nothing else in the view changes
+                // with it, so the state goes out at once.
+                for (GameEvent event : events) {
+                    if (event instanceof GameEventDayTimeChanged dayTime) {
+                        updateDayTime(dayTime.daytime() ? "Day" : "Night");
+                        remote.sendState();
+                    }
+                }
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck), ChoiceFormat.narrowestFor(deck));

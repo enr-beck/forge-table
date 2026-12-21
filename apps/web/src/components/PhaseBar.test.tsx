@@ -56,4 +56,27 @@ describe("PhaseBar", () => {
     show("UPKEEP", true);
     expect(screen.getByText("Turn 4")).toBeDefined();
   });
+
+  it("shows day or night, the storm count and an extra turn beside the turn number only when there is one (phase 054)", () => {
+    show("MAIN1", true);
+    expect(document.querySelectorAll(".phase-bar__state")).toHaveLength(0);
+    cleanup();
+    renderIn(
+      <PhaseBar
+        turn={4}
+        stops={{ ownTurn: [], opponentTurn: [] }}
+        currentPhase="MAIN1"
+        yourTurn
+        onToggle={() => {}}
+        dayTime="night"
+        stormCount={3}
+        extraTurn
+      />,
+    );
+    expect([...document.querySelectorAll(".phase-bar__state")].map((e) => e.textContent)).toEqual([
+      "Extra turn",
+      "☾ Night",
+      "Storm 3",
+    ]);
+  });
 });

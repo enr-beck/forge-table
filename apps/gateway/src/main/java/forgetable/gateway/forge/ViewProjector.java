@@ -25,6 +25,7 @@ import forge.trackable.TrackableObject;
 import forge.util.collect.FCollection;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.AttackerState;
+import forgetable.gateway.protocol.CardFace;
 import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ChoiceOption;
 import forgetable.gateway.protocol.CombatState;
@@ -96,7 +97,7 @@ public final class ViewProjector {
         GameView game = gui.getGameView();
         PlayerView you = you();
         if (game == null) {
-            return new GameState(id(you), 0, null, null, List.of(), List.of(), null, List.of(), false);
+            return new GameState(id(you), 0, null, null, List.of(), List.of(), null, List.of(), false, null, 0, false);
         }
         List<StackItemState> stack = new ArrayList<>();
         if (game.getStack() != null) {
@@ -118,7 +119,24 @@ public final class ViewProjector {
                 stack,
                 combat(game.getCombat()),
                 autoYields.list(),
-                game.isGameOver());
+                game.isGameOver(),
+                dayTime(gui.getDayTime()),
+                game.getStormCount(),
+                game.getPlayerTurn() != null && game.getPlayerTurn().getIsExtraTurn());
+    }
+
+    /**
+     * Forge's day/night as the client names it (phase 054): "day", "night", or null before a card has made it day.
+     * Forge tells the GUI with updateDayTime("Day"/"Night"), which AbstractGuiGame keeps; null at the start of a game.
+     */
+    static String dayTime(String forgeDayTime) {
+        if ("Day".equals(forgeDayTime)) {
+            return "day";
+        }
+        if ("Night".equals(forgeDayTime)) {
+            return "night";
+        }
+        return null;
     }
 
     private PlayerState player(PlayerView p) {
@@ -146,9 +164,27 @@ public final class ViewProjector {
                 colors(p), // last: the zones above have just been noted in seenColors
                 commanders(p),
                 commanderDamage(p),
+                playerCounters(p),
                 // Phase 050: Forge keeps a player who lost in the view's player list and marks them; the game goes on
                 // for the others when more than two play.
                 p.getHasLost());
+    }
+
+    /**
+     * The player's counters except poison, which has its own field (phase 054): energy, experience, rad, tickets, ...
+     * Counters on players are public, like life; Forge's own player details list them all.
+     */
+    private static Map<String, Integer> playerCounters(PlayerView p) {
+        Multiset<CounterType> all = p.getCounters();
+        Map<String, Integer> out = new LinkedHashMap<>();
+        if (all != null) {
+            for (Multiset.Entry<CounterType> e : all.entrySet()) {
+                if (!e.getElement().is(CounterEnumType.POISON) && e.getCount() > 0) {
+                    out.put(e.getElement().getName(), e.getCount());
+                }
+            }
+        }
+        return out;
     }
 
     /**
@@ -274,7 +310,8 @@ public final class ViewProjector {
                     null,
                     Map.of(),
                     List.of(),
-                    false);
+                    false,
+                    null);
         }
         noteColors(c);
         CardStateView s = c.getCurrentState();
@@ -306,7 +343,52 @@ public final class ViewProjector {
                 c.getAttachedTo() == null ? null : c.getAttachedTo().getId(),
                 counters(c.getCounters()),
                 keywords(s.getKeywords()),
-                c.isEmblem());
+                c.isEmblem(),
+                otherFace(c));
+    }
+
+    /**
+     * The card's other face, if this player may see it (phase 054). Two cases, both decided by Forge's visibility:
+     * a double-faced card (transforming, meld or modal) shows its other side to everybody who sees the card
+     * (IMayViewCards.mayFlip); a face-down card shows its real face only to players Forge lets look at it
+     * (CardView.canFaceDownBeShownTo: its controller, or a player with a "look at" effect). Split, adventure and
+     * flip cards carry both halves on one printed card, so they get no other face here.
+     */
+    private CardFace otherFace(CardView c) {
+        CardStateView alt = c.getAlternateState();
+        if (alt == null || !gui.mayView(c)) {
+            return null;
+        }
+        if (c.isFaceDown()) {
+            // Checked here directly: AbstractGuiGame.mayFlip allows any face-down card while no current player is set.
+            PlayerView you = you();
+            if (you == null || !c.canFaceDownBeShownTo(you)) {
+                return null;
+            }
+        } else if (!(c.isDoubleFacedCard() || c.isModalCard()) || !gui.mayFlip(c)) {
+            return null;
+        }
+        boolean creature = alt.getType() != null && alt.getType().isCreature();
+        boolean planeswalker = alt.getType() != null && alt.getType().isPlaneswalker();
+        return new CardFace(
+                alt.getName(),
+                alt.getManaCost() == null ? null : alt.getManaCost().toString(),
+                alt.getType() == null ? null : alt.getType().toString(),
+                alt.getOracleText(),
+                creature ? alt.getPower() : null,
+                creature ? alt.getToughness() : null,
+                planeswalker ? alt.getLoyalty() : null,
+                faceImageKey(alt),
+                keywords(alt.getKeywords()));
+    }
+
+    /** Image id of one face for this player (phase 054); the caller has already checked that the face may be seen. */
+    private String faceImageKey(CardStateView face) {
+        PlayerView you = you();
+        if (images == null || you == null) {
+            return null;
+        }
+        return images.idFor(face.getImageKey(List.of(you)));
     }
 
     /**

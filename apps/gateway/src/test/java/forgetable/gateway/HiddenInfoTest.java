@@ -29,7 +29,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class HiddenInfoTest {
 
     private static final String[] DETAIL_FIELDS = {
-        "name", "manaCost", "typeLine", "text", "power", "toughness", "loyalty", "setCode", "imageKey", "attachedToId"
+        "name",
+        "manaCost",
+        "typeLine",
+        "text",
+        "power",
+        "toughness",
+        "loyalty",
+        "setCode",
+        "imageKey",
+        "attachedToId",
+        "otherFace"
     };
 
     @Test
@@ -565,6 +575,33 @@ class HiddenInfoTest {
     }
 
     /** No card with one of these ids, no reference to one and no shown cards at all in what the client received. */
+    /**
+     * Phase 054: a face-down card shows its real face (otherFace) only to its controller; the opponent's face-down
+     * card comes with no trace of it, also not by name anywhere in the state.
+     */
+    @Test
+    void aFaceDownCardShowsItsFaceOnlyToItsController() throws Exception {
+        try (Scenario s = Scenario.start("game-state")) {
+            JsonNode own = firstFaceDown(s.me());
+            assertEquals("Grizzly Bears", own.path("otherFace").path("name").asText(), own.toString());
+            JsonNode theirs = firstFaceDown(s.opponent());
+            assertTrue(theirs.path("otherFace").isNull(), theirs.toString());
+            assertTrue(theirs.path("imageKey").isNull(), theirs.toString());
+            assertFalse(
+                    s.state().toString().contains("Llanowar Elves"), s.state().toString());
+            assertFilteredFor(s.state());
+        }
+    }
+
+    private static JsonNode firstFaceDown(JsonNode player) {
+        for (JsonNode c : player.path("battlefield")) {
+            if (c.path("faceDown").asBoolean()) {
+                return c;
+            }
+        }
+        throw new AssertionError("no face-down card: " + player.path("battlefield"));
+    }
+
     private static void assertNothingAbout(List<Integer> cardIds, TestClient client) {
         synchronized (client.received) {
             for (JsonNode m : client.received) {

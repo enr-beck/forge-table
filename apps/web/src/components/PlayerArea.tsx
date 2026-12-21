@@ -148,6 +148,12 @@ export function PlayerArea(props: PlayerAreaProps) {
     <div className="player-area__stats">
       {!isYou && <Stat label={t("player.hand")} value={player.handSize} />}
       {player.poison > 0 && <Stat label={t("player.poison")} value={player.poison} />}
+      {/* Other counters on the player (phase 054): energy, experience, rad, ... with Forge's name where we have none. */}
+      {Object.entries(player.counters)
+        .filter(([, n]) => n > 0)
+        .map(([name, n]) => (
+          <Stat key={`counter:${name}`} label={t.optional(`playerCounter.${name.toLowerCase()}`, name)} value={n} />
+        ))}
       {/* Commander (phase 039): casts from the command zone and commander damage taken, as Forge counts them. */}
       {player.commanders
         .filter((c) => c.casts > 0)
