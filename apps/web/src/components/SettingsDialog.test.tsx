@@ -40,6 +40,11 @@ function setup() {
   return { receive, sent, oks: () => sent.filter((m) => m.includes('"kind":"ok"')).length };
 }
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+const tab = (name: string) => screen.getByRole("tab", { name });
+const openPage = (name: string) => {
+  open();
+  fireEvent.click(tab(name));
+};
 const box = (name: RegExp) => screen.getByRole<HTMLInputElement>("checkbox", { name });
 
 describe("settings popup", () => {
@@ -68,9 +73,31 @@ describe("settings popup", () => {
     expect(loadAutoSettings()).toEqual({ autoPay: false, autoPass: true, autoEndMain: false, orderTriggers: false });
   });
 
-  it("changes the language at once", () => {
+  it("has a page per topic, moves with the arrow keys and opens again on the page last used", () => {
     setup();
     open();
+    expect(screen.getAllByRole("tab").map((x) => x.textContent)).toEqual([
+      "Game",
+      "Cards",
+      "Table",
+      "Sound & language",
+    ]);
+    expect(screen.getByRole("tabpanel", { name: "Game" })).toBeDefined();
+    fireEvent.keyDown(tab("Game"), { key: "ArrowLeft" });
+    expect(tab("Sound & language").getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(tab("Sound & language"));
+    fireEvent.keyDown(tab("Sound & language"), { key: "ArrowRight" });
+    fireEvent.keyDown(tab("Game"), { key: "ArrowRight" });
+    expect(screen.getByRole("tabpanel", { name: "Cards" })).toBeDefined();
+    expect(screen.queryByRole("checkbox", { name: /Auto mana usage/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    open();
+    expect(tab("Cards").getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("changes the language at once", () => {
+    setup();
+    openPage("Sound & language");
     fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "de" } });
     expect(screen.getByRole("dialog", { name: "Einstellungen" })).toBeDefined();
   });
@@ -104,7 +131,7 @@ describe("settings popup", () => {
     const { receive } = setup();
     receive(fixture("state"));
     expect(document.querySelector(".table--stack-left")).not.toBeNull();
-    open();
+    openPage("Table");
     fireEvent.change(screen.getByRole("combobox", { name: "Stack" }), { target: { value: "right" } });
     expect(document.querySelector(".table--stack-right")).not.toBeNull();
     expect(loadStackSide()).toBe("right");
@@ -116,7 +143,7 @@ describe("settings popup", () => {
     const zoom = () =>
       document.querySelector<HTMLElement>(".player-area--you .hand")!.style.getPropertyValue("--hand-zoom");
     expect(zoom()).toBe(String(HAND_ZOOM_DEFAULT / 100));
-    open();
+    openPage("Cards");
     fireEvent.change(screen.getByRole("slider", { name: /Enlarge hand cards/ }), { target: { value: "80" } });
     expect(zoom()).toBe("0.8");
     expect(loadHandZoom()).toBe(80);
@@ -127,7 +154,7 @@ describe("settings popup", () => {
     receive(fixture("state"));
     const hand = () => document.querySelector(".player-area--you .hand")!;
     expect(hand().classList.contains("hand--lift")).toBe(true);
-    open();
+    openPage("Cards");
     expect(box(/Lift playable hand cards/).checked).toBe(true);
     fireEvent.click(box(/Lift playable hand cards/));
     expect(hand().classList.contains("hand--lift")).toBe(false);
@@ -138,7 +165,7 @@ describe("settings popup", () => {
   it("backgrounds: the popup is there first, then a small picture per style in the own deck's colours", () => {
     const { receive } = setup();
     receive(fixture("state"));
-    open();
+    openPage("Table");
     const picker = within(screen.getByRole("group", { name: "Background style" }));
     expect(picker.getAllByRole("radio")).toHaveLength(BACKGROUND_STYLES.length);
     expect(picker.getByRole<HTMLInputElement>("radio", { name: "Plain" }).checked).toBe(true);
@@ -160,7 +187,7 @@ describe("settings popup", () => {
     receive(fixture("state"));
     const shade = () => document.querySelector<HTMLElement>(".table-bg--you")!.style.getPropertyValue("--bg-shade");
     expect(shade()).toBe("1");
-    open();
+    openPage("Table");
     const slider = screen.getByRole<HTMLInputElement>("slider", { name: /Background brightness/ });
     fireEvent.change(slider, { target: { value: "75" } });
     expect(shade()).toBe("0.5");

@@ -10,7 +10,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Card images on disk, one file per image id ({@code <dir>/<id>.img}). A miss is downloaded once
+ * Card images on disk, one file per image id ({@code <dir>/<id>.img}), and a second one for the
+ * artwork alone ({@code <dir>/<id>-art.img}) if a player asked for that. A miss is downloaded once
  * (through the shared rate limiter), stored, and served from disk from then on – for every player
  * and across restarts. java.nio.file.Files is the JDK's helper class for reading, writing and
  * moving files.
@@ -25,9 +26,9 @@ public final class ImageCache {
     private final MinIntervalLimiter limiter;
     private final ImageDownloader downloader;
     private final long retryMillis;
-    /** id -> time of the last failed download; no new attempt before retryMillis have passed. */
+    /** File name -> time of the last failed download; no new attempt before retryMillis have passed. */
     private final Map<String, Long> failedAt = new ConcurrentHashMap<>();
-    /** One lock object per id, so two players asking for the same new image cause one download. */
+    /** One lock object per file name, so two players asking for the same new image cause one download. */
     private final Map<String, Object> locks = new ConcurrentHashMap<>();
 
     public ImageCache(
@@ -43,15 +44,21 @@ public final class ImageCache {
         this.retryMillis = retryMillis;
     }
 
-    /**
-     * The image for this id, or null if there is none: unknown or malformed id, Scryfall has no image,
-     * network error (retried after FT_IMAGE_RETRY_SECONDS). Blocks while downloading.
-     */
+    /** The whole card, see {@link #get(String, boolean)}. */
     public Image get(String id) throws InterruptedException {
+        return get(id, false);
+    }
+
+    /**
+     * The image for this id (artOnly: only the artwork, without the card's frame), or null if there is
+     * none: unknown or malformed id, Scryfall has no image, network error (retried after FT_IMAGE_RETRY_SECONDS). Blocks while downloading.
+     */
+    public Image get(String id, boolean artOnly) throws InterruptedException {
         if (!ImageRegistry.isValidId(id)) {
             return null; // never build a path from anything but 32 hex characters
         }
-        Path file = dir.resolve(id + ".img");
+        String name = artOnly ? id + "-art" : id;
+        Path file = dir.resolve(name + ".img");
         Image cached = read(file);
         if (cached != null) {
             return cached;
@@ -60,12 +67,15 @@ public final class ImageCache {
         if (url == null) {
             return null; // not handed out by this gateway: no open proxy
         }
-        synchronized (locks.computeIfAbsent(id, k -> new Object())) {
+        if (artOnly) {
+            url = ScryfallUrls.artOnly(url);
+        }
+        synchronized (locks.computeIfAbsent(name, k -> new Object())) {
             cached = read(file); // another thread may have fetched it while we waited
             if (cached != null) {
                 return cached;
             }
-            Long failed = failedAt.get(id);
+            Long failed = failedAt.get(name);
             if (failed != null && System.currentTimeMillis() - failed < retryMillis) {
                 return null;
             }
@@ -77,11 +87,11 @@ public final class ImageCache {
                     throw new IOException("Answer is neither JPEG nor PNG");
                 }
                 write(file, bytes);
-                failedAt.remove(id);
+                failedAt.remove(name);
                 return new Image(bytes, type);
             } catch (IOException e) {
-                failedAt.put(id, System.currentTimeMillis());
-                System.err.println("Card image " + id + " not available: " + e.getMessage());
+                failedAt.put(name, System.currentTimeMillis());
+                System.err.println("Card image " + name + " not available: " + e.getMessage());
                 return null;
             }
         }

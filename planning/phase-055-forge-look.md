@@ -41,6 +41,9 @@ editor layouts, custom select arrows.
   texture) from screenshots of three variants. Hero landscape in the deck's colours (`DeckLandscape`, colours from
   `DeckTextFacts.onColors`), rising sparks (`Embers`, hidden with reduced motion), gold title gradient, warm glow on
   primary buttons, dialogs and the AI tile. `start.webp` renewed.
+- 2026-12-21: Settings popup divided into four pages (owner: too long by now): *Game*, *Cards*, *Table*, *Sound &
+  language*, as tabs with a fixed popup height; the last page is kept in `sessionStorage` (`settingsPages.ts`). A new
+  setting goes on the page of its topic. No README screenshot shows the settings.
 
 ## Open items
 - The table screenshots in `docs/images/` (combat, stack-and-preview, text-cards, commander, stops, …) now show the

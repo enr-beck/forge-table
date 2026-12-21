@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { KeywordState } from "@forge-table/protocol";
-import type { KeywordIconStyle } from "../game/keywordIcons.ts";
+import { DEFAULT_KEYWORD_ICON_LAYOUTS, type KeywordIconStyle } from "../game/keywordIcons.ts";
 
 /*
  * Keyword ability icons on a card, in the layout chosen in the settings. Our own simple shapes in a 24 x 24 square,
@@ -115,12 +115,17 @@ export function keywordIcon(title: string): { key: string; amount: string | null
 /** The setting "Keyword icons on cards" (default medallions), provided once in App. */
 export const KeywordIconsSetting = createContext<KeywordIconStyle>("medallions");
 
+/** Direction and starting corner of each style, provided once in App. */
+export const KeywordIconLayoutsSetting = createContext(DEFAULT_KEYWORD_ICON_LAYOUTS);
+
 /** At most this many icons; beyond that the last one becomes "+N" (the rest are in the large preview). */
 const MAX_ICONS = 3;
 
 export function KeywordIcons({ keywords }: { keywords: readonly KeywordState[] }) {
   const style = useContext(KeywordIconsSetting);
+  const layouts = useContext(KeywordIconLayoutsSetting);
   if (style === "off") return null;
+  const { direction, x, y } = layouts[style];
   const found: { key: string; amount: string | null; title: string }[] = [];
   for (const k of keywords) {
     const icon = keywordIcon(k.title);
@@ -130,7 +135,9 @@ export function KeywordIcons({ keywords }: { keywords: readonly KeywordState[] }
   const shown = found.length > MAX_ICONS ? found.slice(0, MAX_ICONS - 1) : found;
   const more = found.length - shown.length;
   return (
-    <div className={`card__keywords card__keywords--${style}`}>
+    <div
+      className={`card__keywords card__keywords--${style} card__keywords--${direction} card__keywords--${x} card__keywords--${y}`}
+    >
       {shown.map((f) => (
         <Medallion key={f.key} icon={f} title={f.title} />
       ))}
