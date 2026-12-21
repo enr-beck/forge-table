@@ -78,6 +78,11 @@ function Drawn({ art: { Landscape, Signs }, colors, motif }: { art: Art; colors:
   );
 }
 
+/** The plain landscape of a deck's colours outside the table, e.g. behind the start page's title (phase 055). */
+export function DeckLandscape({ colors }: { colors: string }) {
+  return <Plain colors={colors} motif="landscape" />;
+}
+
 /**
  * Everything is keyed by its colour, so a colour that appears during the game fades in (CSS); the pattern
  * is mixed anew and fades in as a whole.

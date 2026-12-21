@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { MAX_CHECK_CHARS } from "../../decks/deckLegality.ts";
@@ -20,6 +20,7 @@ export function DeckTextFacts({
   editor,
   connected,
   onSend,
+  onColors,
 }: {
   /** Distinguishes the fields of one page, e.g. "player" and "ai". */
   scope: string;
@@ -28,6 +29,8 @@ export function DeckTextFacts({
   editor: DeckEditorState;
   connected: boolean;
   onSend: (message: ClientMessage) => void;
+  /** Forge's colours of the deck whenever an answer for the current text arrives (start page landscape). */
+  onColors?: (colors: string) => void;
 }) {
   const settled = useSettled(text, SETTLE_MS);
   const checkable = useMemo(
@@ -40,6 +43,10 @@ export function DeckTextFacts({
   const current = text.trim() === "" ? undefined : factsOf({ id: `typed:${scope}`, text });
   const deck = checkable[0];
   const facts = current ?? (deck === undefined ? undefined : factsOf(deck));
+  const colors = current?.colors;
+  useEffect(() => {
+    if (colors !== undefined) onColors?.(colors);
+  }, [colors, onColors]);
   if (facts === undefined) return null;
   const stale = current === undefined;
   return (

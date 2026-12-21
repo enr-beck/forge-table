@@ -6,7 +6,7 @@ forge-table shows what the Forge engine offers; Forge decides every rule. If a c
 
 ## Start a game
 
-![The start page: name and deck beside the title, the game mode below, then a tile each for friends, the AI and draft](images/start.webp)
+![The start page: a landscape in the deck's colours, name and deck beside the title, the game mode below, then a tile each for friends, the AI and draft](images/start.webp)
 
 Enter your name and choose a **sample deck** (its plan appears below; *How to play it* opens the key cards and tips), or open **Show and edit the list** and paste your own list: one card per line, like `4 Lightning Bolt`, `4x Lightning Bolt` or `Lightning Bolt`. A trailing `(SET) 123` is ignored, `#` starts a comment, a `Sideboard` line starts the sideboard and a `Commander` line the Commander section (see [Commander](#commander)), a `Signature Spell` line an Oathbreaker deck's signature spell (see [Oathbreaker](#oathbreaker)). The browser remembers your last deck. Under the deck choice, a moment after you stop typing, Forge shows the deck's colours as mana symbols, the formats it is legal in and, under *Why not in the other formats?*, its reason for each of the others (needs a connection to the server). **View cards** shows the cards of the list in the deck field: commander, main deck by card type, sideboard, each card once with its number of copies; hover a card for the large view.
 
