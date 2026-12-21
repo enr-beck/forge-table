@@ -690,7 +690,9 @@ class HiddenInfoTest {
                     "aiLevel",
                     null,
                     "mode",
-                    "constructed");
+                    "constructed",
+                    "seats",
+                    null);
             String code = bot.await("joined", m -> true, Duration.ofSeconds(10))
                     .path("roomCode")
                     .asText();
