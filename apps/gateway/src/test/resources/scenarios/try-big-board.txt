@@ -1,0 +1,16 @@
+# Goal: A crowded table: many permanents on both sides, equipment and auras attached, counters, tapped cards.
+# Try: 1. Look at both battlefields: can you tell which card carries Bonesplitter, which one your Pacifism?
+#      2. Cast Raise the Alarm (two Soldier tokens) and Glorious Anthem; watch where the new cards go.
+#      3. Point at a few cards: preview, counters and tapped state readable?
+#      4. Make the window narrower and wider.
+# Expect: Nothing overlaps or hides another card; attachments stay next to their card; the hand stays usable.
+activeplayer=human
+activephase=MAIN1
+turn=5
+humanlife=20
+ailife=20
+humanhand=Raise the Alarm;Glorious Anthem;Savannah Lions;Plains
+humanbattlefield=Plains;Plains;Plains;Plains;Plains;Plains|Tapped;Reliquary Tower;Grizzly Bears|Id:1;Bonesplitter|AttachedTo:1;Serra Angel;Savannah Lions|Counters:P1P1=2;Runeclaw Bear|Tapped;Ornithopter;Llanowar Elves;Short Sword;Pacifism|AttachedTo:2
+aibattlefield=Mountain;Mountain;Mountain;Forest;Forest;Forest|Tapped;Hill Giant|Id:2;Gray Ogre;Llanowar Elves;Grizzly Bears|Counters:P1P1=1;Colossal Dreadmaw;Runeclaw Bear|Tapped;Ornithopter
+humanlibrary=Plains;Plains;Plains;Plains;Plains
+ailibrary=Forest;Forest;Forest;Forest;Forest

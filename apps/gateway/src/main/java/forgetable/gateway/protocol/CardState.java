@@ -13,7 +13,7 @@ import java.util.Map;
  * otherFace: the card's other face as this player may see it (phase 054), see CardFace; null otherwise.
  * currentText: Forge's text of the shown face as it is now, with abilities gained or lost during the game
  * (phase 056); null when hidden or when Forge has no text.
- * rarity: Forge's short rarity of the printing (L, C, U, R, M, S, T, ?; phase 059), as DraftCard.rarity; null when
+ * rarity: Forge's short rarity of the printing (L, C, U, R, M, S, T, ?; phase 060), as DraftCard.rarity; null when
  * hidden or face down, like setCode.
  */
 public record CardState(

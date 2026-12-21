@@ -41,7 +41,7 @@ export function RatingBadge({ card }: { card: DraftCard }) {
   );
 }
 
-/** Forge's pick tip on a pack card (phase 059): its place 1-3 among the cards Forge's AI would pick for you. */
+/** Forge's pick tip on a pack card (phase 060): its place 1-3 among the cards Forge's AI would pick for you. */
 export function PickTipBadge({ rank }: { rank: number }) {
   const t = useT();
   const { show } = useDraftRatings();

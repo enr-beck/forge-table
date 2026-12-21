@@ -16,7 +16,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Forge's pick tip (phase 059): Forge's own ranking of a pack, mapped to pack positions. No network. */
+/** Forge's pick tip (phase 060): Forge's own ranking of a pack, mapped to pack positions. No network. */
 class DraftTipsTest {
 
     @BeforeAll

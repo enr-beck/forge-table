@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Forge's pick tip for a human seat (phase 059): the cards Forge's draft AI would take from this pack in the
+ * Forge's pick tip for a human seat (phase 060): the cards Forge's draft AI would take from this pack in the
  * seat's place, best first. Everything is Forge's: its colours (DeckColors) and its ranking (CardRanker.
  * rankCardsInPack, which counts the earlier picks and the chosen colours). Nothing here rates a card.
  */

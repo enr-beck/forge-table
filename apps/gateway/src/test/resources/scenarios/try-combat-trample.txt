@@ -1,0 +1,16 @@
+# Goal: Combat with trample and several blockers, then a double block of your own.
+# Try: 1. Attack with Colossal Dreadmaw (6/6 trample).
+#      2. If the AI blocks with several creatures: put them in order and split the damage.
+#      3. End your turn. In the AI's turn its Hill Giant and Gray Ogre may attack: block one of them with both
+#         Grizzly Bears and Runeclaw Bear.
+# Expect: Damage beyond what the blockers need goes to the AI; the arrows show who blocks whom; with the double block
+#         the attacker splits its damage among your two blockers.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Forest;Forest;Forest;Colossal Dreadmaw;Grizzly Bears;Runeclaw Bear
+aibattlefield=Mountain;Mountain;Mountain;Llanowar Elves;Ornithopter;Savannah Lions;Hill Giant;Gray Ogre
+humanlibrary=Forest;Forest;Forest;Forest;Forest
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain

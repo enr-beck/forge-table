@@ -273,7 +273,7 @@ const RARITY_NAMES: Readonly<Record<string, Parameters<ReturnType<typeof useT>>[
 const RARITY_COLOURS = new Set(["C", "U", "R", "M", "S"]);
 
 /**
- * Set code where a printed card has its set symbol (phase 059): a small label in the colour of the printing's
+ * Set code where a printed card has its set symbol (phase 060): a small label in the colour of the printing's
  * rarity, as Forge reports it. On narrow cards only a dot in that colour.
  */
 function SetMark({ setCode, rarity }: { setCode: string | null; rarity: string | null }) {

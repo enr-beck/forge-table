@@ -1,7 +1,21 @@
 [
   {
     "type": "welcome",
-    "protocolVersion": 2
+    "protocolVersion": 2,
+    "scenario": null
+  },
+  {
+    "type": "welcome",
+    "protocolVersion": 55,
+    "scenario": {
+      "name": "try-combat",
+      "goal": "Trample damage with several blockers.",
+      "steps": [
+        "Attack with Colossal Dreadmaw.",
+        "Split the damage among the blockers."
+      ],
+      "expect": "The rest of the damage goes to the AI."
+    }
   },
   {
     "type": "state",
@@ -1713,7 +1727,8 @@
     ],
     "mode": "commander",
     "puzzle": null,
-    "spectators": []
+    "spectators": [],
+    "scenario": null
   },
   {
     "type": "room",
@@ -1752,7 +1767,44 @@
     },
     "spectators": [
       "Kim"
-    ]
+    ],
+    "scenario": null
+  },
+  {
+    "type": "room",
+    "code": "M2VT6C",
+    "phase": "playing",
+    "seats": [
+      {
+        "seat": 0,
+        "kind": "human",
+        "name": "Alex",
+        "ready": true,
+        "connected": true,
+        "deckOk": true,
+        "cardBack": null,
+        "background": null
+      },
+      {
+        "seat": 1,
+        "kind": "ai",
+        "name": "Scenario (AI)",
+        "ready": true,
+        "connected": true,
+        "deckOk": true,
+        "cardBack": null,
+        "background": null
+      }
+    ],
+    "mode": "constructed",
+    "puzzle": null,
+    "spectators": [],
+    "scenario": {
+      "name": "block",
+      "goal": "Declaring blockers.",
+      "steps": [],
+      "expect": null
+    }
   },
   {
     "type": "deckResult",

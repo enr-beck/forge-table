@@ -533,5 +533,9 @@
     "type": "startPuzzle",
     "playerName": "Alex",
     "puzzleId": "INQ01"
+  },
+  {
+    "type": "startScenario",
+    "playerName": "Alex"
   }
 ]

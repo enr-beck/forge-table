@@ -187,7 +187,7 @@ class DraftPodTest {
         assertEquals(1, pack.step());
         assertNull(pack.secondsLeft(), "no pick timer");
         assertFalse(pack.cards().isEmpty());
-        // Forge's pick tip (phase 059): three different positions in this pack, best first.
+        // Forge's pick tip (phase 060): three different positions in this pack, best first.
         assertEquals(3, pack.topPicks().size());
         assertEquals(3, pack.topPicks().stream().distinct().count());
         assertTrue(

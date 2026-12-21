@@ -282,7 +282,17 @@ const state: GameState = {
 };
 
 export const serverMessages: readonly ServerMessage[] = [
-  { type: "welcome", protocolVersion: 2 },
+  { type: "welcome", protocolVersion: 2, scenario: null },
+  {
+    type: "welcome",
+    protocolVersion: 55,
+    scenario: {
+      name: "try-combat",
+      goal: "Trample damage with several blockers.",
+      steps: ["Attack with Colossal Dreadmaw.", "Split the damage among the blockers."],
+      expect: "The rest of the damage goes to the AI.",
+    },
+  },
   { type: "state", state },
   { type: "prompt", text: "Play a spell or pass priority.", cardId: null, priority: true, shownCard: null },
   {
@@ -704,6 +714,7 @@ export const serverMessages: readonly ServerMessage[] = [
     mode: "commander",
     puzzle: null,
     spectators: [],
+    scenario: null,
   },
   {
     type: "room",
@@ -732,6 +743,38 @@ export const serverMessages: readonly ServerMessage[] = [
       description: "Win this turn.\nAssume your opponent has no cards in hand.",
     },
     spectators: ["Kim"],
+    scenario: null,
+  },
+  {
+    type: "room",
+    code: "M2VT6C",
+    phase: "playing",
+    seats: [
+      {
+        seat: 0,
+        kind: "human",
+        name: "Alex",
+        ready: true,
+        connected: true,
+        deckOk: true,
+        cardBack: null,
+        background: null,
+      },
+      {
+        seat: 1,
+        kind: "ai",
+        name: "Scenario (AI)",
+        ready: true,
+        connected: true,
+        deckOk: true,
+        cardBack: null,
+        background: null,
+      },
+    ],
+    mode: "constructed",
+    puzzle: null,
+    spectators: [],
+    scenario: { name: "block", goal: "Declaring blockers.", steps: [], expect: null },
   },
   { type: "deckResult", ok: true, cardCount: 60, text: null },
   { type: "deckResult", ok: false, cardCount: 0, text: "Unknown cards in deck 'player': Lightnig Bolt" },
@@ -1233,4 +1276,5 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "lookupCards", names: ["Grizzly Bears", "Lightnig Bolt"] },
   { type: "getPuzzles" },
   { type: "startPuzzle", playerName: "Alex", puzzleId: "INQ01" },
+  { type: "startScenario", playerName: "Alex" },
 ];

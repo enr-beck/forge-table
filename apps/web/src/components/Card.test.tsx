@@ -85,7 +85,7 @@ describe("Card faces", () => {
     expect(view.container.querySelector(".card__name")?.textContent).toBe("Lightning Bolt");
   });
 
-  it("phase 059: the text face shows the set code in the rarity's colour, neutral for tokens and unknown", () => {
+  it("phase 060: the text face shows the set code in the rarity's colour, neutral for tokens and unknown", () => {
     const view = renderCard({ ...bolt, imageKey: null });
     const mark = view.container.querySelector(".set-mark");
     expect(mark?.textContent).toBe("M10");
