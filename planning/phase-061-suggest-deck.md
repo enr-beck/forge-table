@@ -22,7 +22,7 @@ Out of scope: several suggestions to choose from, choosing the colours for the s
 - [x] `CHANGELOG.md`, `docs/playing.md`
 
 ## Status log
-- 2026-12-21: Phase created and built.
+- 2026-12-21: Phase created and built. `browser-check` (sealed, Foundations): the suggestion fills in 40 cards, *Use this deck* accepts it, *Back to my deck* restores the earlier choice. CI green on 282fc33 (all gateway tests, AI simulation, smoke test).
 
 ## Open items
 - README screenshot `deck-builder.webp` does not show the new button yet: it uses card images from Scryfall, which the cloud workspace cannot load. Renew on the owner's machine.
