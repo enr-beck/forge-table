@@ -347,6 +347,7 @@ describe("Card images setting", () => {
     expect(loadCardImagesSetting()).toBe(true);
     render(<App initialLocale="en" createSocket={noSocket} />);
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Cards" }));
     const box = screen.getByRole("checkbox", { name: "Card images" });
     expect((box as HTMLInputElement).checked).toBe(true);
     fireEvent.click(box);
@@ -359,6 +360,7 @@ describe("Card images setting", () => {
     expect(loadStandardArtSetting()).toBe(false);
     render(<App initialLocale="en" createSocket={noSocket} />);
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Cards" }));
     const box = screen.getByRole("checkbox", { name: "Standard card art" });
     expect((box as HTMLInputElement).checked).toBe(false);
     fireEvent.click(box);
