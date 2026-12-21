@@ -156,6 +156,31 @@ describe("card overlay on right-click (phase 048)", () => {
     expect(fireEvent.contextMenu(hiddenView.container.querySelector(".card")!)).toBe(false);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("shows Forge's current text with a switch to the printed one when the card gained abilities (phase 056)", () => {
+    // The fixture's Grizzly Bears gained flying and ward: no printed text, a current one.
+    const view = renderCard(bears);
+    fireEvent.contextMenu(view.container.querySelector(".card")!);
+    const overlay = screen.getByRole("dialog", { name: bears.name! });
+    const rules = overlay.querySelector(".card-overlay__rules")?.textContent ?? "";
+    expect(screen.getByRole("radio", { name: "Now" })).toHaveProperty("checked", true);
+    expect(rules).toContain("Flying");
+    expect(rules).toContain("Ward");
+    fireEvent.click(screen.getByRole("radio", { name: "Printed" }));
+    expect(overlay.querySelector(".card-overlay__rules")).toBeNull(); // Grizzly Bears has no printed text
+  });
+
+  it("has no switch when nothing changed, and says so when a card lost all its abilities (phase 056)", () => {
+    renderCard(bolt);
+    fireEvent.contextMenu(document.querySelector(".card")!);
+    expect(screen.queryByRole("radiogroup", { name: "Card text" })).toBeNull();
+    cleanup();
+    renderCard({ ...bolt, currentText: null });
+    fireEvent.contextMenu(document.querySelector(".card")!);
+    expect(screen.getByText("No abilities right now.")).toBeDefined();
+    fireEvent.click(screen.getByRole("radio", { name: "Printed" }));
+    expect(screen.getByRole("dialog").querySelector(".card-overlay__rules")?.textContent).toBe(bolt.text);
+  });
 });
 
 describe("large preview", () => {

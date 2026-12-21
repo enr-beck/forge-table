@@ -406,6 +406,8 @@ function Shell({
           canTip={state.canTip}
           gameLog={state.gameLog}
           coinFlip={state.coinFlip}
+          diceRoll={state.diceRoll}
+          cardFlip={state.cardFlip}
           logOpen={logOpen}
           onCloseLog={() => changeLogOpen(false)}
           // Spectators (phase 051) only look: nothing they click goes to the gateway.

@@ -3,6 +3,7 @@ import { useLayoutEffect, useState } from "react";
 import type { OpenRequest } from "../../game/reducer.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { manaSymbolClass } from "../../game/display.ts";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { ChooseDialog } from "./ChooseDialog.tsx";
 import { InputDialog } from "./InputDialog.tsx";
@@ -94,6 +95,14 @@ export function OptionLabel({ option, cards }: { option: ChoiceOption; cards: Re
 
 /** Small card preview for an option that refers to a card in the current state. */
 export function OptionPreview({ option, cards }: { option: ChoiceOption; cards: ReadonlyMap<number, CardState> }) {
+  // A colour or basic land type (phase 056): its mana symbol, as the gateway took it from Forge's types.
+  if (option.mana !== null) {
+    return (
+      <span className={`mana-symbol mana-symbol--${manaSymbolClass(option.mana)} option__mana`} aria-hidden="true">
+        {option.mana}
+      </span>
+    );
+  }
   const card = option.ref?.kind === "card" ? cards.get(option.ref.id) : undefined;
   return card && !card.hidden ? <Card card={card} compact /> : null;
 }

@@ -43,7 +43,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target."
             }
           ],
           "battlefield": [],
@@ -74,7 +75,8 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life."
             }
           ],
           "manaPool": {
@@ -133,7 +135,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null
             }
           ],
           "battlefield": [
@@ -172,7 +175,8 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}"
             },
             {
               "id": 204,
@@ -213,7 +217,8 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste"
             }
           ],
           "graveyard": [],
@@ -332,7 +337,8 @@
       "counters": {},
       "keywords": [],
       "emblem": false,
-      "otherFace": null
+      "otherFace": null,
+      "currentText": "Scry 1. Draw a card."
     }
   },
   {
@@ -492,7 +498,8 @@
         "counters": {},
         "keywords": [],
         "emblem": false,
-        "otherFace": null
+        "otherFace": null,
+        "currentText": "Scry 1. Draw a card."
       },
       {
         "id": 131,
@@ -518,7 +525,8 @@
         "counters": {},
         "keywords": [],
         "emblem": false,
-        "otherFace": null
+        "otherFace": null,
+        "currentText": "Scry 1. Draw a card."
       }
     ],
     "dropTargets": []
@@ -563,7 +571,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target."
             }
           ],
           "battlefield": [],
@@ -594,7 +603,8 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life."
             }
           ],
           "manaPool": {
@@ -653,7 +663,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null
             }
           ],
           "battlefield": [
@@ -692,7 +703,8 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}"
             },
             {
               "id": 204,
@@ -733,7 +745,8 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste"
             }
           ],
           "graveyard": [],
@@ -809,7 +822,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Lightning Bolt deals 3 damage to any target."
             }
           ],
           "battlefield": [],
@@ -840,7 +854,8 @@
               "counters": {},
               "keywords": [],
               "emblem": true,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Whenever you gain life, target opponent loses that much life."
             }
           ],
           "manaPool": {
@@ -899,7 +914,8 @@
               "counters": {},
               "keywords": [],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": null
             }
           ],
           "battlefield": [
@@ -938,7 +954,8 @@
                 }
               ],
               "emblem": false,
-              "otherFace": null
+              "otherFace": null,
+              "currentText": "Flying\r\n\r\nWard {2}"
             },
             {
               "id": 204,
@@ -979,7 +996,8 @@
                     "reminder": "This creature can't attack."
                   }
                 ]
-              }
+              },
+              "currentText": "Trample, haste"
             }
           ],
           "graveyard": [],
@@ -1060,32 +1078,37 @@
           "ref": {
             "kind": "card",
             "id": 203
-          }
+          },
+          "mana": null
         },
         {
           "label": "AI",
           "ref": {
             "kind": "player",
             "id": 2
-          }
+          },
+          "mana": null
         },
         {
           "label": null,
           "ref": {
             "kind": "card",
             "id": 202
-          }
+          },
+          "mana": null
         },
         {
           "label": "Any color",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Opt",
           "ref": {
             "kind": "card",
             "id": 130
-          }
+          },
+          "mana": null
         }
       ],
       "sourceId": null,
@@ -1114,7 +1137,8 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card."
         }
       ],
       "format": null
@@ -1135,14 +1159,16 @@
           "ref": {
             "kind": "card",
             "id": 101
-          }
+          },
+          "mana": null
         },
         {
           "label": "Cycling {R}",
           "ref": {
             "kind": "card",
             "id": 101
-          }
+          },
+          "mana": null
         }
       ],
       "sourceId": 101,
@@ -1162,19 +1188,23 @@
       "options": [
         {
           "label": "A-Base Camp",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Academy Ruins",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Base Camp",
-          "ref": null
+          "ref": null,
+          "mana": null
         },
         {
           "label": "Forest",
-          "ref": null
+          "ref": null,
+          "mana": null
         }
       ],
       "sourceId": null,
@@ -1186,6 +1216,42 @@
           3
         ]
       }
+    }
+  },
+  {
+    "type": "request",
+    "requestId": 9,
+    "request": {
+      "kind": "choose",
+      "title": null,
+      "text": "Choose a color",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "label": "White",
+          "ref": null,
+          "mana": "W"
+        },
+        {
+          "label": "Blue",
+          "ref": null,
+          "mana": "U"
+        },
+        {
+          "label": "Colorless",
+          "ref": null,
+          "mana": "C"
+        },
+        {
+          "label": "Plains",
+          "ref": null,
+          "mana": "W"
+        }
+      ],
+      "sourceId": null,
+      "shownCards": [],
+      "format": null
     }
   },
   {
@@ -1219,14 +1285,16 @@
           "ref": {
             "kind": "card",
             "id": 110
-          }
+          },
+          "mana": null
         },
         {
           "label": "Shock",
           "ref": {
             "kind": "card",
             "id": 111
-          }
+          },
+          "mana": null
         }
       ],
       "shownCards": [],
@@ -1265,7 +1333,8 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card."
         },
         {
           "id": 131,
@@ -1291,7 +1360,8 @@
           "counters": {},
           "keywords": [],
           "emblem": false,
-          "otherFace": null
+          "otherFace": null,
+          "currentText": "Scry 1. Draw a card."
         }
       ],
       "toTop": true,
@@ -1314,14 +1384,16 @@
           "ref": {
             "kind": "card",
             "id": 203
-          }
+          },
+          "mana": null
         },
         {
           "label": "AI",
           "ref": {
             "kind": "player",
             "id": 2
-          }
+          },
+          "mana": null
         }
       ],
       "lethal": [
@@ -1415,6 +1487,29 @@
     "playerId": 2,
     "heads": false,
     "startingToss": false
+  },
+  {
+    "type": "diceRoll",
+    "dice": [
+      {
+        "sides": 6,
+        "result": 4
+      },
+      {
+        "sides": 20,
+        "result": 17
+      }
+    ]
+  },
+  {
+    "type": "flipOntoBattlefield",
+    "cardId": 150,
+    "cardName": "Chaos Orb",
+    "timesFlipped": 2,
+    "hitNames": [
+      "Grizzly Bears",
+      null
+    ]
   },
   {
     "type": "tipTaken",

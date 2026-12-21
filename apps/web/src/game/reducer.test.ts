@@ -116,6 +116,28 @@ describe("reducer: server messages", () => {
     expect(server(twice, fixture("gameOver")).coinFlip).toBeNull();
   });
 
+  it("numbers dice rolls and cards flipped onto the battlefield like coin flips (phase 056)", () => {
+    const rolled = server(server(initialState, fixture("diceRoll")), fixture("diceRoll"));
+    expect(rolled.diceRoll).toEqual({
+      id: 2,
+      dice: [
+        { sides: 6, result: 4 },
+        { sides: 20, result: 17 },
+      ],
+    });
+    const flipped = server(rolled, fixture("flipOntoBattlefield"));
+    expect(flipped.cardFlip).toEqual({
+      id: 1,
+      cardId: 150,
+      cardName: "Chaos Orb",
+      timesFlipped: 2,
+      hitNames: ["Grizzly Bears", null],
+    });
+    const over = server(flipped, fixture("gameOver"));
+    expect(over.diceRoll).toBeNull();
+    expect(over.cardFlip).toBeNull();
+  });
+
   it("a tip stays until the state, the prompt or anything Forge asks changes", () => {
     const tipped = server(initialState, fixture("tip"));
     expect(tipped.tip).toEqual({

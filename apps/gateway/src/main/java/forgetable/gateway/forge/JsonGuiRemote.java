@@ -6,6 +6,8 @@ import forge.game.GameView;
 import forge.game.card.CardView;
 import forge.game.event.GameEvent;
 import forge.game.event.GameEventFlipCoin;
+import forge.game.event.GameEventFlipOntoBattlefield;
+import forge.game.event.GameEventRollDie;
 import forge.game.phase.PhaseHandler;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.DrawOfferMessage;
@@ -31,6 +33,7 @@ import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ReplyValue;
 import forgetable.gateway.protocol.ServerMessage;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -207,14 +210,33 @@ public final class JsonGuiRemote implements IRemote {
     }
 
     /**
-     * The coin flips among Forge's game events (a card's flip, or the toss for who goes first). Coin flips are
-     * public, so nothing to filter.
+     * The public chance events among Forge's game events: coin flips (a card's flip, or the toss for who goes first),
+     * dice rolls (phase 056; the dice of one batch in one message) and cards flipped onto the battlefield (phase 056,
+     * Chaos Orb). All public, so nothing to filter beyond the names of face-down cards.
      */
-    public void sendCoinFlips(List<GameEvent> events) {
+    public void sendPublicEvents(List<GameEvent> events) {
+        List<ServerMessage.DieRoll> dice = new ArrayList<>();
         for (GameEvent event : events) {
-            if (!closed && event instanceof GameEventFlipCoin flip && flip.flipper() != null) {
-                out.send(new ServerMessage.CoinFlip(flip.flipper().getId(), flip.heads(), flip.startingToss()));
+            if (closed) {
+                return;
             }
+            if (event instanceof GameEventFlipCoin flip && flip.flipper() != null) {
+                out.send(new ServerMessage.CoinFlip(flip.flipper().getId(), flip.heads(), flip.startingToss()));
+            } else if (event instanceof GameEventRollDie roll && roll.planar() == null) {
+                // Planar dice belong to Planechase, which the gateway does not offer.
+                dice.add(new ServerMessage.DieRoll(roll.sides(), roll.result()));
+            } else if (event instanceof GameEventFlipOntoBattlefield flip && flip.finished()) {
+                // Forge fires the event twice: at the start (for an animation) and once the result stands.
+                List<String> hit = new ArrayList<>();
+                for (CardView c : flip.hit()) {
+                    hit.add(c.isFaceDown() ? null : c.getName());
+                }
+                out.send(new ServerMessage.FlipOntoBattlefield(
+                        flip.flipped().getId(), flip.flipped().getName(), flip.timesFlipped(), hit));
+            }
+        }
+        if (!dice.isEmpty()) {
+            out.send(new ServerMessage.DiceRoll(dice));
         }
     }
 

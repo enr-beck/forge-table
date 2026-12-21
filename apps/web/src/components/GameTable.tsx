@@ -17,6 +17,9 @@ import { MulliganHand } from "./MulliganHand.tsx";
 import { GameLogPanel } from "./GameLogPanel.tsx";
 import { TurnNotice } from "./TurnNotice.tsx";
 import { COIN_FLIP_MS, CoinFlip } from "./CoinFlip.tsx";
+import { DICE_ROLL_MS, DiceRoll } from "./DiceRoll.tsx";
+import { CARD_FLIP_MS, CardFlip } from "./CardFlip.tsx";
+import { useShownOnce } from "./useShownOnce.ts";
 import { NOTICE_MS, noticeFor, type NoticeKind } from "../game/notices.ts";
 import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
@@ -63,6 +66,8 @@ export function GameTable({
   tableOptions = TABLE_OPTION_DEFAULTS,
   gameLog = [],
   coinFlip = null,
+  diceRoll = null,
+  cardFlip = null,
   logOpen = false,
   onCloseLog = () => {},
   onAction,
@@ -96,6 +101,10 @@ export function GameTable({
   gameLog?: readonly LogEntry[];
   /** The last coin flip Forge showed; each new id is shown once, for COIN_FLIP_MS. */
   coinFlip?: ClientState["coinFlip"];
+  /** The last dice Forge rolled (phase 056); each new id is shown once, for DICE_ROLL_MS. */
+  diceRoll?: ClientState["diceRoll"];
+  /** The last card Forge flipped onto the battlefield (phase 056); each new id is shown once, for CARD_FLIP_MS. */
+  cardFlip?: ClientState["cardFlip"];
   /** Whether the log panel is shown (button "Game log" in the header). */
   logOpen?: boolean;
   onCloseLog?: () => void;
@@ -162,18 +171,12 @@ export function GameTable({
     const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
     return () => window.clearTimeout(timer);
   }, [notice]);
-  // Coin flips Forge shows: each one once, for a moment; it covers the turn notice meanwhile.
-  const [flip, setFlip] = useState<ClientState["coinFlip"]>(null);
-  const flipId = coinFlip?.id ?? null;
-  const shownFlip = useRef<number | null>(null);
-  const showFlip = useEffectEvent(() => setFlip(coinFlip));
-  useEffect(() => {
-    if (flipId === null || flipId === shownFlip.current) return;
-    shownFlip.current = flipId;
-    showFlip();
-    const timer = window.setTimeout(() => setFlip(null), COIN_FLIP_MS);
-    return () => window.clearTimeout(timer);
-  }, [flipId]);
+  // Coin flips, dice and cards flipped onto the battlefield Forge shows: each one once, for a moment; they cover
+  // the turn notice meanwhile.
+  const flip = useShownOnce(coinFlip, COIN_FLIP_MS);
+  const dice = useShownOnce(diceRoll, DICE_ROLL_MS);
+  const cardFlipShown = useShownOnce(cardFlip, CARD_FLIP_MS);
+  const chance = flip !== null || dice !== null || cardFlipShown !== null;
   const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform, {
     pass: extraPass,
     endMain: extraEndMain,
@@ -399,8 +402,14 @@ export function GameTable({
       {logOpen && (
         <GameLogPanel entries={gameLog} game={game} newestFirst={tableOptions.logNewestFirst} onClose={onCloseLog} />
       )}
-      {notice && !mulligan && !flip && !me?.out && <TurnNotice kind={notice.kind} detail={notice.detail} />}
-      {flip && <CoinFlip key={flip.id} flip={flip} game={game} />}
+      {notice && !mulligan && !chance && !me?.out && <TurnNotice kind={notice.kind} detail={notice.detail} />}
+      {chance && (
+        <div className="table-chance">
+          {flip && <CoinFlip key={`coin-${flip.id}`} flip={flip} game={game} />}
+          {dice && <DiceRoll key={`dice-${dice.id}`} roll={dice} />}
+          {cardFlipShown && <CardFlip key={`card-${cardFlipShown.id}`} flip={cardFlipShown} />}
+        </div>
+      )}
       {me?.out && !game.gameOver && (
         <p className="out-notice" role="status">
           {t("table.youAreOut")}

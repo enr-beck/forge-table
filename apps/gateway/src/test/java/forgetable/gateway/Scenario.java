@@ -372,6 +372,18 @@ final class Scenario implements AutoCloseable {
         }
     }
 
+    /**
+     * Every message of this type the bot got so far, also before the last action: for messages that come somewhere
+     * in the middle of a helper such as payAndResolve (a die rolled while a spell resolves).
+     */
+    List<JsonNode> receivedOfType(String type) {
+        synchronized (bot.received) {
+            return bot.received.stream()
+                    .filter(m -> type.equals(m.path("type").asText()))
+                    .toList();
+        }
+    }
+
     /** The first message of this type after the last action that matches. */
     JsonNode await(String type, Predicate<JsonNode> condition) throws InterruptedException {
         return await(m -> type.equals(m.path("type").asText()) && condition.test(m));
