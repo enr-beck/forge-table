@@ -116,3 +116,6 @@ seats; stops per opponent; spectators (backlog); team formats (Two-Headed Giant,
 - 2026-12-21: main merged in again (phase 048 = card overlay and table actions, protocol 41 = coin flip, 42 = overlay
   and draw offer): renumbered to phase 049 / protocol 43. Out players see no *Offer draw* button.
 - 2026-12-21: main merged in once more (phase 049 = sounds, protocol 43 = `gameEvents`): now phase 050 / protocol 44.
+- 2026-12-21: Checked "Attack with all" with 3 players: Forge's `alphaStrike` (second button of `InputAttack`, built in
+  phase 046) sends every creature at the current defender, so clicking an opponent first picks the target. Covered by
+  `ScenarioMultiplayerTest.attackWithAllGoesToTheOpponentClickedFirst`; no code change needed.
