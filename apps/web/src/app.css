@@ -172,7 +172,7 @@
   outline: 2px solid var(--color-highlight);
   outline-offset: 2px;
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .button {
     transition: none;
   }
@@ -311,7 +311,7 @@ input[type="range"] {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .embers {
     display: none;
   }
@@ -1013,7 +1013,7 @@ input[type="range"] {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .life-change {
     animation: none;
   }
@@ -1502,6 +1502,15 @@ input[type="range"] {
   background: color-mix(in srgb, var(--color-bg) 78%, transparent);
   color: var(--color-text);
 }
+/* Setting "Blur": drawn a little larger, so that no pale edge shows at the sides. */
+.table-bg__picture {
+  position: absolute;
+  inset: 0;
+}
+.table-bg__picture--blurred {
+  inset: calc(-2 * var(--bg-blur));
+  filter: blur(var(--bg-blur));
+}
 /* A layer of its own: the detailed drawings are not painted again when a card in front of them changes. */
 .art {
   will-change: transform;
@@ -1561,7 +1570,7 @@ input[type="range"] {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .art,
   .scene,
   .sky,
@@ -2288,7 +2297,8 @@ button.mana-symbol {
 }
 /* The pictures and the list of auto-yields take the whole width. */
 .settings__page > .settings__group,
-.settings__page > :has(.bg-picker, .card-back-picker) {
+.settings__page > .settings__wide,
+.settings__page > :has(.card-back-picker) {
   grid-column: 1 / -1;
 }
 .settings__group {
@@ -2321,6 +2331,84 @@ button.mana-symbol {
   margin: 0.1rem 0 0 1.4rem;
   font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+.settings__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+.settings__buttons + .settings__hint {
+  margin-left: 0;
+}
+.settings__wide[role="status"] {
+  margin: 0;
+  min-height: 1.4em;
+}
+/* The own half of the table as it will look, with some cards in front of it */
+.look-preview {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 11rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  outline: 1px solid var(--color-border);
+}
+.look-preview .table-bg {
+  position: absolute;
+  inset: 0;
+}
+.look-preview__card {
+  position: relative;
+  width: 5rem;
+  height: 7rem;
+}
+/* Setting "Colours" of the background: one mana symbol per colour to switch on and off */
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.color-picker:disabled {
+  opacity: 0.5;
+}
+.color-picker__color {
+  position: relative;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.color-picker__color input {
+  position: absolute;
+  opacity: 0;
+}
+.color-picker__color .mana-symbol {
+  opacity: 0.35;
+}
+.color-picker__color input:checked + .mana-symbol {
+  opacity: 1;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.color-picker__color input:focus-visible + .mana-symbol {
+  box-shadow: 0 0 0 5px var(--color-highlight);
+}
+.bg-picker__random {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--color-title);
 }
 /* Setting "Backgrounds": a small picture per style (BackgroundPicker.tsx) */
 .bg-picker {
@@ -2672,7 +2760,7 @@ button.mana-symbol {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .modal,
   .modal-backdrop {
     animation: none;
@@ -2932,7 +3020,7 @@ button.mana-symbol {
       0 0 18px 6px var(--color-mark-actionable-glow);
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .card--mark-actionable {
     animation: none;
   }
@@ -4170,7 +4258,7 @@ button.mana-symbol {
     transform: translateY(0) rotateX(720deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .coin-flip__coin,
   .dice-roll__die,
   .card-flip__card {

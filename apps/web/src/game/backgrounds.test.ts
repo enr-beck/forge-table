@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  loadOpponentHalf,
+  shuffledStyles,
+  BACKGROUND_STYLES,
+  saveOpponentHalf,
   seatLook,
+  toggleColor,
+  wireMotif,
   BACKGROUNDS_KEY,
   DEFAULT_LOOK,
   BRIGHTNESS_DEFAULT,
@@ -95,15 +101,61 @@ describe("setting", () => {
   });
 });
 
+describe("colours, random style and the opponent's half (phase 062)", () => {
+  it("remembers chosen colours, and forgets them for the deck's", () => {
+    saveBackgroundsSetting({ style: "random", motif: "large", colors: "" });
+    expect(loadBackgroundsSetting()).toEqual({ style: "random", motif: "large", colors: "" });
+    saveBackgroundsSetting({ style: "stars", motif: "large" });
+    expect(loadBackgroundsSetting()).toEqual({ style: "stars", motif: "large" });
+  });
+
+  it("switches single colours, always in the same order", () => {
+    expect(toggleColor("", "R")).toBe("R");
+    expect(toggleColor("R", "W")).toBe("WR");
+    expect(toggleColor("WR", "W")).toBe("R");
+  });
+
+  it("random: every style once, never none", () => {
+    expect([...shuffledStyles(), "off"].sort()).toEqual([...BACKGROUND_STYLES].sort());
+  });
+
+  it("the opponent's half: theirs, but none for those who had switched both halves off", () => {
+    expect(loadOpponentHalf()).toBe("theirs");
+    localStorage.setItem(BACKGROUNDS_KEY, "off");
+    expect(loadOpponentHalf()).toBe("off");
+    saveOpponentHalf("mine");
+    expect(loadOpponentHalf()).toBe("mine");
+  });
+});
+
 describe("seatLook (phase 047)", () => {
   const own = { style: "woodblock", motif: "large" } as const;
   it("draws the other player's choice", () => {
-    expect(seatLook({ style: "pixels", motif: "pattern" }, own)).toEqual({ style: "pixels", motif: "pattern" });
+    expect(seatLook({ style: "pixels", motif: "pattern" }, own, "theirs")).toEqual({
+      style: "pixels",
+      motif: "pattern",
+    });
   });
-  it("falls back to the own setting: none chosen, unknown ids, or own setting off", () => {
-    expect(seatLook(null, own)).toBe(own);
-    expect(seatLook({ style: "neon", motif: "pattern" }, own)).toBe(own);
-    const off = { style: "off", motif: "landscape" } as const;
-    expect(seatLook({ style: "pixels", motif: "pattern" }, off)).toBe(off);
+  it("falls back to the own style for none chosen and unknown ids, without the colours chosen for the own half", () => {
+    const mine = { ...own, colors: "W" };
+    for (const theirs of [null, { style: "neon", motif: "pattern" }, { style: "pixels", motif: "pattern-xy" }]) {
+      expect(seatLook(theirs, mine, "theirs")).toEqual(own);
+    }
+  });
+  it("follows the setting for the opponent's half (phase 062)", () => {
+    const theirs = { style: "pixels", motif: "pattern" };
+    expect(seatLook(theirs, own, "mine")).toEqual(own);
+    expect(seatLook(theirs, own, "off").style).toBe("off");
+    // The own half switched off does not hide theirs.
+    expect(seatLook(theirs, { ...own, style: "off" }, "theirs").style).toBe("pixels");
+  });
+  it("colours chosen by hand travel behind the motif", () => {
+    for (const colors of ["", "W", "UR", "WUBRG"]) {
+      const look = { style: "glass", motif: "large", colors } as const;
+      const motif = wireMotif(look);
+      expect(motif).toMatch(/^[a-z0-9-]{1,32}$/); // what the gateway accepts
+      expect(seatLook({ style: "glass", motif }, own, "theirs")).toEqual(look);
+    }
+    expect(wireMotif({ style: "glass", motif: "large" })).toBe("large");
   });
 });

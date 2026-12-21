@@ -1,6 +1,7 @@
 import { memo, type ComponentType, type CSSProperties } from "react";
 import {
   BRIGHTNESS_DEFAULT,
+  blurPx,
   brightnessShades,
   colorSlots,
   type BackgroundMotif,
@@ -45,6 +46,7 @@ export function TableBackground({
   style,
   motif,
   brightness = BRIGHTNESS_DEFAULT,
+  blur = 0,
 }: {
   side: "you" | "opponent";
   colors: string;
@@ -52,6 +54,8 @@ export function TableBackground({
   motif: BackgroundMotif;
   /** Setting "Background brightness", in percent. */
   brightness?: number;
+  /** Setting "Blur", in percent. */
+  blur?: number;
 }) {
   const { shade, dim } = brightnessShades(brightness);
   return (
@@ -63,8 +67,18 @@ export function TableBackground({
       style={{ "--bg-shade": shade, "--bg-dim": dim } as CSSProperties}
       aria-hidden="true"
     >
-      {style === "plain" && <Plain colors={colors} motif={motif} />}
-      {style !== "plain" && style !== "off" && <Drawn art={ART[style]} colors={colors} motif={motif} />}
+      {style !== "off" && (
+        <div
+          className={`table-bg__picture ${blur > 0 ? "table-bg__picture--blurred" : ""}`}
+          style={{ "--bg-blur": `${blurPx(blur)}px` } as CSSProperties}
+        >
+          {style === "plain" ? (
+            <Plain colors={colors} motif={motif} />
+          ) : (
+            <Drawn art={ART[style]} colors={colors} motif={motif} />
+          )}
+        </div>
+      )}
     </div>
   );
 }

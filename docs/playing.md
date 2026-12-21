@@ -85,7 +85,7 @@ For both, **My decks** shows the format for decks Forge finds legal, Forge ships
 
 Sam (gold border: their turn) attacks with two creatures (red arrows); one is blocked (blue arrow). Sam's Burst Lightning is aimed at the blocker (orange arrow). Alex has priority (turquoise) and could respond with the cards that glow green.
 
-- **Green glow** (pulsing slowly): a card you can play or use right now. While paying mana: the mana sources you can tap; **light green frame** = what *Auto* would tap. While Forge marks cards like this, your other hand cards are dimmed, and the usable ones stick out a little further (*Settings*: *Lift playable hand cards*). With "reduce motion" switched on in the system, the glow does not pulse.
+- **Green glow** (pulsing slowly): a card you can play or use right now. While paying mana: the mana sources you can tap; **light green frame** = what *Auto* would tap. While Forge marks cards like this, your other hand cards are dimmed, and the usable ones stick out a little further (*Settings*: *Lift playable hand cards*). With animations reduced (in the system or under *Settings → General*), the glow does not pulse.
 - **Blue frame:** a card, player or stack item Forge accepts a click on now (targets, blockers, cards to discard).
 - **Pink frame:** chosen so far (targets picked, the player being attacked).
 - **Yellow glow:** the card of the tip you asked for.
@@ -125,14 +125,20 @@ Sam (gold border: their turn) attacks with two creatures (red arrows); one is bl
 
 ## Settings
 
-- **Settings** (header) opens a popup with four pages. The browser remembers the settings; nothing is passed automatically while the popup is open.
+- **Settings** (header) opens a popup with seven pages. The browser remembers the settings; nothing is passed automatically while the popup is open.
   - *Game*: paying mana, passing, ending your main phase and ordering triggers (see below); during a game also the abilities you always pass on
-  - *Cards*: *Card images*, *Cards show*, *Standard card art*, *Keyword icons*, *Card back*, *Enlarge hand cards*, *Lift playable hand cards*, *Card ratings in draft and sealed* (see [Draft and sealed](#draft-and-sealed))
-  - *Table*: *Background motif*, *Background style*, *Background brightness*, the edge for the *Stack*, *Graveyard before the library*, *Game log: newest entries at the top*
-  - *Sound & language*: *Sounds* with their volume, the language
+  - *Cards*: *Card images*, *Cards show*, *Standard card art*, *Keyword icons*, *Enlarge hand cards*, *Lift playable hand cards*, *Card ratings in draft and sealed* (see [Draft and sealed](#draft-and-sealed))
+  - *Card back*: the back of your hidden cards (see *Card back* under the cards below)
+  - *Background*: motif, style, colours, the opponent's half, brightness and blur, with a large preview (see [Backgrounds](#backgrounds))
+  - *Table*: the edge for the *Stack*, *Graveyard before the library*, *Game log: newest entries at the top*, how long notices such as *Your turn* stay (0 s: they do not appear)
+  - *Sound*: *Sounds* with their volume, and a switch for each kind of sound
+  - *General*: the language, *Animations*, export and import, *Reset everything*
+- **Waiting times:** *Wait before passing* (page *Game*) sets how long you see what is on the stack before the client passes for you or ends your main phase (1 second by default); *Wait before the large view* (page *Cards*) how long the mouse rests on a card before the large preview opens.
+- **Animations** (page *General*): *as set in the system* follows the "reduce motion" switch of your computer; *reduced* and *show all* overrule it. Reduced: no pulsing, no sparks, no fades, and coins and dice show their result at once.
+- **Export and import** (page *General*): saves everything from this popup to a file and reads it back, e.g. on a second computer. Decks, favourites, stops and your name are not part of it. **Reset everything** asks once, then puts all pages back to their defaults; decks, favourites and stops stay.
 - **Auto mana usage** (settings, on by default): Forge chooses the lands for your spells and abilities and pays at once. Switch it off to choose yourself; *Auto* then still pays with one click. Optional costs (echo, "unless you pay" …) and Phyrexian mana are always asked. If Forge tapped the wrong land, use *Undo* while it is offered.
-- **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after one second without asking. Click anything during that second to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
-- **End my main phase when I can't play anything else** (settings, on by default): when the stack is empty and Forge finds nothing more you could play or activate, your main phase ends after one second, even with a stop set there. Main phase 1 ends only after you clicked a card in it (so you always see your draw first), main phase 2 once you have done anything since your upkeep, such as ending main phase 1. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.
+- **Auto-pass when I can't respond** (settings, on by default): when something is on the stack and Forge finds nothing you could cast or activate, it resolves after the waiting time (one second by default) without asking. Click anything during that time to stop it; after *Undo* it waits for you. The opponent can tell from the timing that you had no response – switch it off to hide that.
+- **End my main phase when I can't play anything else** (settings, on by default): when the stack is empty and Forge finds nothing more you could play or activate, your main phase ends after the waiting time (one second by default), even with a stop set there. Main phase 1 ends only after you clicked a card in it (so you always see your draw first), main phase 2 once you have done anything since your upkeep, such as ending main phase 1. Forge still asks for attackers. Same rules as above: anything you do stops it, and after *Undo* it waits for you.
 - **Order simultaneous triggers myself** (settings, on by default): when several of your abilities trigger at the same time, Forge asks in which order they go on the stack. Off: they go on the stack in the order Forge lists them, without asking. Other order questions (cards on top of your library, damage order) are still asked.
 - **Sounds** (settings, on by default at 30 % volume): short sounds when your turn begins (and a soft one when it passes to the opponent), for draws, damage, countered spells and the end of a game. When Forge waits for you – a question, blockers to declare, an opponent's spell you can respond to – a double ping sounds if the tab is in the background or you have not clicked or typed for a few seconds; the tab title then also shows *Your turn* or *You have priority* until you look at the tab. Browsers play sound only after your first click in the tab. The slider sets the volume; switch *Sounds* off for silence.
 
@@ -154,7 +160,7 @@ Sam (gold border: their turn) attacks with two creatures (red arrows); one is bl
 
 ![Four backgrounds for the same table: pixel art, old map, illuminated manuscript, mana symbol pattern](images/backgrounds.webp)
 
-- Each half of the table shows its player's own choice of background (below), in their deck colours; a player who chose none is drawn with your choice. With *Off* you switch both halves off for yourself.
+- Each half of the table shows its player's own choice of background (below), in their deck colours; a player who chose none is drawn with your choice. *Off* as the style switches off your own half; the opponent's half has a setting of its own (*Opponent's half*).
 - The landscape is drawn in the deck colours: plains, island, swamp, mountain or forest. Several colours share one landscape: sun and fields, mountains, a lake, firs and dead trees.
 - The opponent's half starts neutral and shows a colour only after you have seen a card of that colour from them (or a land that makes it).
 - **Background motif** in the settings chooses what is drawn: the *Landscape*, *Large mana symbols* (one sign per colour) or a *Mana symbol pattern* (small signs of all colours mixed).
@@ -165,6 +171,10 @@ Sam (gold border: their turn) attacks with two creatures (red arrows); one is bl
   - *Illuminated manuscript*: a page of a medieval book, its frame of vines and gold in the deck colours
   - *Off*
 - **Background brightness** makes the picture darker or brighter; 50% is normal.
+- **Random** as the style draws a new style for every game, also within a match.
+- **Colours:** *The deck's colours* is the default. Switch it off to choose the colours yourself with the mana symbols; none chosen gives the colourless picture. Everybody at the table sees the colours you chose by hand.
+- **Opponent's half:** *as the opponent chose* (default), *my style* (your style in their colours) or *no background*. This only changes your own view.
+- **Blur** makes the picture softer behind the cards.
 
 ## My decks and the deck editor
 

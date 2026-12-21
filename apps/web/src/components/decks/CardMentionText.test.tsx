@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ClientMessage, DraftCard } from "@forge-table/protocol";
 import { initialState, type DeckEditorState } from "../../game/reducer.ts";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
-import { CardImagesProvider, PREVIEW_DELAY_MS } from "../CardImages.tsx";
+import { PREVIEW_DELAY_MS } from "../../game/timings.ts";
+import { CardImagesProvider } from "../CardImages.tsx";
 import { DeckGuide } from "./DeckGuide.tsx";
 import { DeckLookupProvider } from "./DeckLookup.tsx";
 import { DeckNotes } from "./DeckNotes.tsx";

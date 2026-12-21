@@ -1,7 +1,7 @@
 import { readStored, writeStored } from "../net/storage.ts";
 
 /** The pages of the settings popup, in the order of their tabs. */
-export const SETTINGS_PAGES = ["play", "cards", "table", "general"] as const;
+export const SETTINGS_PAGES = ["play", "cards", "cardback", "background", "table", "sound", "general"] as const;
 export type SettingsPage = (typeof SETTINGS_PAGES)[number];
 
 /** sessionStorage key: the popup opens again on the page last used in this browser tab. */

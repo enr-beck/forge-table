@@ -20,7 +20,8 @@ import { COIN_FLIP_MS, CoinFlip } from "./CoinFlip.tsx";
 import { DICE_ROLL_MS, DiceRoll } from "./DiceRoll.tsx";
 import { CARD_FLIP_MS, CardFlip } from "./CardFlip.tsx";
 import { useShownOnce } from "./useShownOnce.ts";
-import { NOTICE_MS, noticeFor, type NoticeKind } from "../game/notices.ts";
+import { noticeFor, type NoticeKind } from "../game/notices.ts";
+import { TIMING_DEFAULTS, type Timings } from "../game/timings.ts";
 import { PhaseBar } from "./PhaseBar.tsx";
 import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
@@ -59,6 +60,8 @@ export function GameTable({
   backgrounds = DEFAULT_LOOK,
   backgroundOf,
   brightness = BRIGHTNESS_DEFAULT,
+  blur = 0,
+  timings = TIMING_DEFAULTS,
   auto = AUTO_DEFAULTS,
   stackSide = "left",
   handZoom = HAND_ZOOM_DEFAULT,
@@ -87,6 +90,10 @@ export function GameTable({
   backgroundOf?: (playerId: number) => BackgroundLook;
   /** Setting "Background brightness", in percent. */
   brightness?: number;
+  /** Setting "Blur" of the backgrounds, in percent. */
+  blur?: number;
+  /** Waiting times (phase 062). */
+  timings?: Timings;
   /** What is clicked for the player (settings popup). */
   auto?: AutoSettings;
   /** Setting "Stack": the edge it is shown at. */
@@ -157,7 +164,7 @@ export function GameTable({
   const shownKey = useRef<string | null>(null);
   const noticeDetail = due?.kind === "respond" ? (game.stack[0]?.text ?? null) : null;
   const showNotice = useEffectEvent(() => {
-    if (due !== null) setNotice({ kind: due.kind, detail: noticeDetail });
+    if (due !== null && timings.notice > 0) setNotice({ kind: due.kind, detail: noticeDetail });
   });
   useEffect(() => {
     if (dueKey === null || dueKey === shownKey.current) return;
@@ -165,22 +172,27 @@ export function GameTable({
     showNotice();
   }, [dueKey]);
   // The timer belongs to the notice on screen, not to the occasion: keyed on dueKey, a stack item that resolved
-  // within NOTICE_MS cancelled it and the notice stayed until the next action.
+  // within that time cancelled it and the notice stayed until the next action.
   useEffect(() => {
     if (notice === null) return;
-    const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
+    const timer = window.setTimeout(() => setNotice(null), timings.notice);
     return () => window.clearTimeout(timer);
-  }, [notice]);
+  }, [notice, timings.notice]);
   // Coin flips, dice and cards flipped onto the battlefield Forge shows: each one once, for a moment; they cover
   // the turn notice meanwhile.
   const flip = useShownOnce(coinFlip, COIN_FLIP_MS);
   const dice = useShownOnce(diceRoll, DICE_ROLL_MS);
   const cardFlipShown = useShownOnce(cardFlip, CARD_FLIP_MS);
   const chance = flip !== null || dice !== null || cardFlipShown !== null;
-  const { noteAction } = useAutoPass(auto, buttons, game.turn, game.phase, perform, {
-    pass: extraPass,
-    endMain: extraEndMain,
-  });
+  const { noteAction } = useAutoPass(
+    auto,
+    buttons,
+    game.turn,
+    game.phase,
+    perform,
+    { pass: extraPass, endMain: extraEndMain },
+    timings.autoPass,
+  );
   const act = (action: ClientAction) => {
     setNotice(null);
     noteAction(action);
@@ -306,9 +318,10 @@ export function GameTable({
           colors={focused.colors}
           {...(backgroundOf?.(focused.id) ?? backgrounds)}
           brightness={brightness}
+          blur={blur}
         />
       )}
-      {me && <TableBackground side="you" colors={me.colors} {...backgrounds} brightness={brightness} />}
+      {me && <TableBackground side="you" colors={me.colors} {...backgrounds} brightness={brightness} blur={blur} />}
       {opponents.length > 0 && (
         <div className={`opponents opponents--${opponents.length}`}>
           {opponents.map((opponent) => {

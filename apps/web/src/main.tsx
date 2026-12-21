@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
-import { detectLocale } from "./i18n/index.ts";
+import { loadLocale } from "./i18n/index.ts";
 import "@fontsource/cinzel/700.css";
 import "./theme.css";
 import "./app.css";
@@ -12,6 +12,6 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <App initialLocale={detectLocale(navigator.languages)} />
+    <App initialLocale={loadLocale(navigator.languages)} />
   </StrictMode>,
 );
