@@ -1,6 +1,8 @@
 package forgetable.gateway.server;
 
 import forge.deck.Deck;
+import forge.game.Game;
+import forge.game.GameEndReason;
 import forge.game.GameRules;
 import forge.game.GameState;
 import forge.game.GameType;
@@ -8,6 +10,7 @@ import forge.game.GameView;
 import forge.game.Match;
 import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
+import forge.gamemodes.match.DrawOfferCoordinator;
 import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.GamePlayerUtil;
@@ -657,7 +660,27 @@ final class Room {
             sp.connection.leftRoom();
         }
         spectators.clear();
+        endRunningGame();
         return hashes;
+    }
+
+    /**
+     * A game still running when its room goes (server shutdown) would go on without it: with three or four players,
+     * once every human is out, only Forge's AI players are left and play to the end on their own. In the test JVM
+     * such a game drew random numbers during later tests, and Forge drops a player's undo history when it sees
+     * random draws between two prompts (ScenarioStackTest.undoAManaAbility, CI run 50795259353). Ended the way
+     * Forge's own client does when the last human leaves after losing (AbstractGuiGame.concede): on the game thread,
+     * then every waiting input released.
+     */
+    private void endRunningGame() {
+        Game game = hostedMatch == null ? null : hostedMatch.getGame();
+        if (game == null || game.isGameOver()) {
+            return;
+        }
+        game.getAction().invoke(() -> {
+            game.setGameOver(GameEndReason.AllHumansLost);
+            DrawOfferCoordinator.releaseInputQueues(game);
+        });
     }
 
     // ------------------------------------------------------------------ helpers

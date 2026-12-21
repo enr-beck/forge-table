@@ -269,6 +269,40 @@ class InputGateTest {
         assertEquals(List.of("game thread done", "next game", "late concede"), log);
     }
 
+    /**
+     * Two players of a four-player game concede at the same moment (FuzzTest, CI run 50836809631): the second
+     * concede starts only after the first is done, never beside it.
+     */
+    @Test
+    void twoConcedesAtOnceRunOneAfterTheOther() throws Exception {
+        InputGate gate = new InputGate();
+        Object game = new Object();
+        List<String> log = new CopyOnWriteArrayList<>();
+        CountDownLatch input = new CountDownLatch(1);
+        Thread gameThread = new Thread(() -> {
+            try {
+                gate.awaitInput(input); // stays parked: in a 4-player game the others still play
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        gameThread.start();
+        Runnable concedeOnce = () -> concede(gate, game, Duration.ofSeconds(10), () -> {
+            log.add("start");
+            sleep(150);
+            log.add("end");
+        });
+        Thread first = new Thread(concedeOnce);
+        Thread second = new Thread(concedeOnce);
+        first.start();
+        second.start();
+        first.join(3000);
+        second.join(3000);
+        input.countDown();
+        gameThread.join(2000);
+        assertEquals(List.of("start", "end", "start", "end"), log);
+    }
+
     @Test
     void concedeGoesAheadAfterTheLimitIfTheGameThreadNeverWaits() {
         InputGate gate = new InputGate();

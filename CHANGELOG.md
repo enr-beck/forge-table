@@ -102,6 +102,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A deck with several colours gets one landscape made of a part per colour, instead of one landscape per colour side by side
 
 ### Fixed
+- **Games with 3 or 4 players could freeze when two players conceded at the same moment:** both concessions ran at once, and Forge then showed face-down cards to a player who was already out and waited for them to close that dialog. Concessions in a room now take turns. Also, a game still running when its room is closed (stopping the gateway) is now ended instead of going on without anybody watching.
 - **Games with 3 or 4 players froze** when a player conceded or left the table (or did not come back in time) while Forge was waiting for them, e.g. at their own priority: the others waited for ever. Now the game goes on for the others; found by the fuzz test.
 - **A game could freeze for good** when a spectator's connection broke at the same moment as a player's (gateway deadlock between the two connections and the room); found by the fuzz test.
 - The *You have priority* notice stayed on the table when the spell or ability it named resolved within a moment (e.g. a landfall trigger before the opponent attacked); it now disappears after a moment in any case.

@@ -46,6 +46,8 @@ public final class InputGate {
     private Object endedGame;
     /** Actions being handled; the game thread must not go on until there are none. */
     private int running;
+    /** A runWhenGameWaits action (concede, draw offer, hand order) is waiting for the game thread or running. */
+    private boolean gameWaitsActionRunning;
 
     /** Game thread: wait for the player's input (Forge's IGuiGame.awaitInput). */
     public void awaitInput(CountDownLatch done) throws InterruptedException {
@@ -147,20 +149,43 @@ public final class InputGate {
      * Action thread: run a concede once the game thread of {@code game} waits (for any player's input or
      * answer) or is done with that game; it stays parked until the action is done. After {@code limit} the
      * action runs anyway (a game thread that never waits again, e.g. after a crash), as it did before the gate.
+     *
+     * <p>Only one such action runs at a time in a room; a second one waits until the first is done and the game
+     * thread waits again. Two players conceding at the same moment otherwise ran Forge's end-of-game checks
+     * ({@code GameAction.checkGameOverCondition}, {@code Game.onPlayerLost}) side by side: with four players Forge
+     * then took its two-player branch, revealed the face-down cards of everybody still in the game and waited for a
+     * player who was already out to close that dialog (FuzzTest, CI run 50836809631).
      */
     public void runWhenGameWaits(Object game, Duration limit, Runnable action) throws InterruptedException {
-        long deadline = System.nanoTime() + limit.toNanos();
         synchronized (lock) {
-            while (!parkedOnInput() && questions == 0 && endedGame != game) {
-                long left = deadline - System.nanoTime();
-                if (left <= 0) {
-                    break;
+            while (gameWaitsActionRunning) {
+                lock.wait(); // the other action ends at the latest with its own limit and FT_REPLY_TIMEOUT_SECONDS
+            }
+            gameWaitsActionRunning = true;
+            try {
+                long deadline = System.nanoTime() + limit.toNanos();
+                while (!parkedOnInput() && questions == 0 && endedGame != game) {
+                    long left = deadline - System.nanoTime();
+                    if (left <= 0) {
+                        break;
+                    }
+                    lock.wait(Math.max(1, left / 1_000_000));
                 }
-                lock.wait(Math.max(1, left / 1_000_000));
+            } catch (InterruptedException e) {
+                gameWaitsActionRunning = false;
+                lock.notifyAll();
+                throw e;
             }
             running++;
         }
-        finish(action);
+        try {
+            finish(action);
+        } finally {
+            synchronized (lock) {
+                gameWaitsActionRunning = false;
+                lock.notifyAll();
+            }
+        }
     }
 
     /**
