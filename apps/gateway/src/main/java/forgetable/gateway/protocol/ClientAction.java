@@ -22,6 +22,9 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientAction.StopAutoYield.class, name = "stopAutoYield"),
     @JsonSubTypes.Type(value = ClientAction.AskTip.class, name = "askTip"),
     @JsonSubTypes.Type(value = ClientAction.NextGame.class, name = "nextGame"),
+    @JsonSubTypes.Type(value = ClientAction.OfferDraw.class, name = "offerDraw"),
+    @JsonSubTypes.Type(value = ClientAction.AnswerDraw.class, name = "answerDraw"),
+    @JsonSubTypes.Type(value = ClientAction.ReorderHand.class, name = "reorderHand"),
 })
 public sealed interface ClientAction {
 
@@ -62,4 +65,13 @@ public sealed interface ClientAction {
 
     /** Between the games of a match: ready for the next game (Forge's NextGameDecision.CONTINUE). */
     record NextGame() implements ClientAction {}
+
+    /** Offer the other players a draw (Forge's drawOfferAction OFFER, phase 048). */
+    record OfferDraw() implements ClientAction {}
+
+    /** Answer an open draw offer (Forge's drawOfferAction ACCEPT or DECLINE). */
+    record AnswerDraw(boolean accept) implements ClientAction {}
+
+    /** Move one of the player's own hand cards to position index (Forge's reorderHand). */
+    record ReorderHand(int cardId, int index) implements ClientAction {}
 }

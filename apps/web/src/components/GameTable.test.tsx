@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
-import { blockState, fixture, fixtureState, serverMessages } from "../test/fixtures.ts";
+import { blockState, fixture, fixtureState, fourPlayerState, serverMessages } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import type { SelectionState } from "../game/reducer.ts";
@@ -115,7 +115,7 @@ describe("GameTable from the state fixture", () => {
     expect(badge("You").classList.contains("avatar--priority")).toBe(false);
     expect(badge("AI").classList.contains("avatar--active")).toBe(false);
     expect(badge("AI").classList.contains("avatar--priority")).toBe(true);
-    expect(badge("AI").title).toBe("Has priority");
+    expect(badge("AI").title).toBe("AI: Has priority");
   });
 
   it("the stack is shown only while something is on it", () => {
@@ -309,13 +309,48 @@ describe("GameTable drag & drop", () => {
     expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
   });
 
-  it("cards Forge does not mark actionable are not draggable, the opponent's battlefield is no drop zone", () => {
-    const { onAction, view, bolt } = setupDrag(null);
-    expect(bolt.hasAttribute("draggable")).toBe(false);
-    expect(view.container.querySelectorAll('[draggable="true"]')).toHaveLength(0);
+  it("a hand card Forge does not mark actionable can only be moved within the hand (phase 048)", () => {
+    const { onAction, view, bolt, battlefield } = setupDrag(null);
+    expect(bolt.getAttribute("draggable")).toBe("true");
+    // only own hand cards: nothing on the battlefields
+    expect(view.container.querySelectorAll('.battlefield [draggable="true"]')).toHaveLength(0);
+    const dt = dataTransfer();
+    fireEvent.dragStart(bolt, { dataTransfer: dt });
+    expect(battlefield.classList.contains("battlefield--drop-target")).toBe(false);
+    fireEvent.drop(battlefield, { dataTransfer: dt });
     const opponentField = view.container.querySelector(".player-area--opponent .battlefield")!;
-    fireEvent.drop(opponentField, { dataTransfer: dataTransfer() });
+    fireEvent.drop(opponentField, { dataTransfer: dt });
     expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("a hand card dropped on another hand card takes its place (reorderHand, phase 048)", () => {
+    const me = fixtureState.players[0]!;
+    const second = { ...me.hand[0]!, id: 150, name: "Shock" };
+    const game = {
+      ...fixtureState,
+      players: [{ ...me, hand: [...me.hand, second] }, ...fixtureState.players.slice(1)],
+    };
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    const view = renderIn(
+      <GameTable game={game} prompt={null} buttons={null} selection={playable} onAction={onAction} />,
+    );
+    onAction.mockClear();
+    const card = (id: number) => view.container.querySelector(`.player-area--you .hand [data-card-id="${id}"]`)!;
+    const dt = dataTransfer();
+    fireEvent.dragStart(card(101), { dataTransfer: dt });
+    fireEvent.dragOver(card(150), { dataTransfer: dt });
+    expect(card(150).classList.contains("card--drop-hover")).toBe(true);
+    fireEvent.drop(card(150), { dataTransfer: dt });
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "reorderHand", cardId: 101, index: 1 });
+  });
+
+  it("right-click on the table opens no browser menu, but text fields keep it", () => {
+    const { view } = setupDrag(null);
+    const table = view.container.querySelector(".table")!;
+    expect(fireEvent.contextMenu(table)).toBe(false); // false = default prevented
+    const input = document.createElement("input");
+    table.appendChild(input);
+    expect(fireEvent.contextMenu(input)).toBe(true);
   });
 });
 
@@ -742,5 +777,24 @@ describe("GameTable dims your hand cards Forge does not offer", () => {
     cleanup();
     view = render(null);
     expect(dimmed(view.container, 101)).toBe(false);
+  });
+});
+
+describe("players who are out (phase 050)", () => {
+  const withOut = (ids: number[]) => ({
+    ...fourPlayerState,
+    players: fourPlayerState.players.map((p) => (ids.includes(p.id) ? { ...p, out: true } : p)),
+  });
+
+  it("marks an opponent who lost and dims their half", () => {
+    const view = renderIn(<GameTable game={withOut([3])} prompt={null} buttons={null} onAction={() => {}} />);
+    const areas = view.container.querySelectorAll(".player-area--out");
+    expect(areas).toHaveLength(1);
+    expect(within(areas[0] as HTMLElement).getByText("Out of the game")).toBeTruthy();
+  });
+
+  it("tells you that you are out while the others play on", () => {
+    renderIn(<GameTable game={withOut([fourPlayerState.youId!])} prompt={null} buttons={null} onAction={() => {}} />);
+    expect(screen.getByText(/You are out of the game/)).toBeTruthy();
   });
 });

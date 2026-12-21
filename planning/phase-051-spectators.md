@@ -14,7 +14,7 @@ Out of scope: a spectator choosing one player's view (would show that player's h
 - **One feed per room, through seat 0:** seat 0 is always a human, its GUI holds the live game view. Every state, log or game over seat 0 gets triggers one update for all spectators (`Room.watchedSeatSent`); a fault there is caught so it can never stop the players' game.
 - **Limit:** `FT_MAX_SPECTATORS` (default 4) per room; names unique among players and spectators.
 - **Client:** `GameState.youId` is null for a spectator; the table seats the first player below with the hand face down, no prompt box, no clicks sent. The watched room is kept in session storage and watched again after a reconnect.
-- **Protocol:** version 43 (renumber at merge): `watchRoom` (client), `watching` (server), `spectators` in `room`. `HiddenInfoTest.spectatorsSeeOnlyWhatEveryPlayerMaySee` covers it.
+- **Protocol:** version 48 (renumbered from 43 at the merge with main, which took 44 for phase 050; 45–47 are held by other open branches): `watchRoom` (client), `watching` (server), `spectators` in `room`. `HiddenInfoTest.spectatorsSeeOnlyWhatEveryPlayerMaySee` covers it.
 
 ## Work packages
 - [x] Gateway: `SpectatorFeed`, `Spectator`, `Room.watch/unwatch/watchedSeatSent`, `Session` watchRoom/leaveRoom, `FT_MAX_SPECTATORS`

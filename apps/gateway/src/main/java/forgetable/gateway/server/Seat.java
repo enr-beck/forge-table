@@ -8,6 +8,8 @@ import forge.game.event.GameEvent;
 import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.spellability.StackItemView;
+import forge.game.zone.ZoneType;
+import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.NextGameDecision;
 import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.match.input.Input;
@@ -29,6 +31,7 @@ import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -54,7 +57,9 @@ final class Seat {
     static final String AI = "ai";
 
     final int index;
-    final String kind;
+    /** "human" or "ai"; a free human seat becomes "ai" when the host fills it (phase 050). Changed under the room's lock. */
+    String kind;
+
     private final Room room;
 
     String name;
@@ -139,6 +144,7 @@ final class Seat {
             public void handleGameEvents(List<GameEvent> events) {
                 super.handleGameEvents(events);
                 remote.sendCoinFlips(events);
+                remote.gameEvents(events); // sounds (phase 049)
             }
         };
         remote.attach(gui, CardColors.ofDeck(deck));
@@ -245,6 +251,12 @@ final class Seat {
             room.nextGame(this); // checks the room, then calls nextGame() below
             return;
         }
+        if (action instanceof ClientAction.OfferDraw
+                || action instanceof ClientAction.AnswerDraw
+                || action instanceof ClientAction.ReorderHand) {
+            actions.submit(() -> runWhenGameWaits(action));
+            return;
+        }
         // Remember which prompt the click is for now, on arrival: by the time it runs, an earlier
         // click may have answered that prompt already.
         Input prompt = openPrompt();
@@ -289,11 +301,91 @@ final class Seat {
         }
         inputGate.runWhenGameWaits(game, room.gameThreadWait(), () -> {
             IGameController controller = gui.getGameController();
-            if (controller != null && !game.isGameOver()) {
+            PlayerView you = remote == null ? null : remote.projector().you();
+            // With more than two players a player who lost stays at the table (phase 050); conceding again would
+            // only change Forge's reason for the loss.
+            boolean out = you != null && you.getHasLost();
+            if (controller != null && !game.isGameOver() && !out) {
                 controller.concede();
             }
-            room.cancelOpenRequests();
+            if (othersStillIn(game, you) <= 1) {
+                room.cancelOpenRequests(); // the game ends: nobody is asked anything any more
+            } else {
+                cancelOpenRequests(); // the game goes on for the others, with their open questions
+            }
         });
+    }
+
+    /** How many players other than this one have not lost yet (Forge's PlayerView.getHasLost). */
+    private static long othersStillIn(GameView game, PlayerView you) {
+        if (game.getPlayers() == null) {
+            return 0;
+        }
+        return game.getPlayers().stream()
+                .filter(p -> !p.equals(you) && !p.getHasLost())
+                .count();
+    }
+
+    /**
+     * Action thread: draw offers and the hand order (phase 048) change the game outside of any prompt. Forge's
+     * DrawOfferCoordinator ends the game on this thread once everybody has accepted, as a concede does, and
+     * reorderHand changes the hand zone. So both wait until the game thread waits for someone (InputGate).
+     */
+    private void runWhenGameWaits(ClientAction action) {
+        GameView game = gui.getGameView();
+        if (game == null) {
+            return;
+        }
+        try {
+            inputGate.runWhenGameWaits(game, room.gameThreadWait(), () -> {
+                IGameController controller = gui.getGameController();
+                if (controller == null || game.isGameOver()) {
+                    return;
+                }
+                try {
+                    if (action instanceof ClientAction.OfferDraw) {
+                        controller.drawOfferAction(DrawOfferMessage.Action.OFFER);
+                    } else if (action instanceof ClientAction.AnswerDraw a) {
+                        controller.drawOfferAction(
+                                a.accept() ? DrawOfferMessage.Action.ACCEPT : DrawOfferMessage.Action.DECLINE);
+                    } else if (action instanceof ClientAction.ReorderHand a) {
+                        reorderHand(controller, a);
+                    }
+                } catch (RuntimeException e) {
+                    System.err.println("action " + action + " failed:");
+                    e.printStackTrace();
+                    send(new ServerMessage.ProtocolError("action_failed", e.toString()));
+                }
+                if (game.isGameOver()) {
+                    room.cancelOpenRequests(); // a draw was agreed: let the game thread finish, as after a concede
+                }
+            });
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt(); // room shut down meanwhile
+        }
+    }
+
+    /** Moves one of this player's hand cards; Forge only changes the order, then the new state goes out. */
+    private void reorderHand(IGameController controller, ClientAction.ReorderHand move) {
+        PlayerView you = remote.projector().you();
+        List<CardView> hand = new ArrayList<>();
+        if (you != null && you.getCards(ZoneType.Hand) != null) {
+            you.getCards(ZoneType.Hand).forEach(hand::add);
+        }
+        CardView card = hand.stream()
+                .filter(c -> c.getId() == move.cardId())
+                .findFirst()
+                .orElse(null);
+        if (card == null) {
+            send(new ServerMessage.ProtocolError("unknown_card", "No hand card with id " + move.cardId()));
+            return;
+        }
+        if (move.index() < 0 || move.index() >= hand.size()) {
+            send(new ServerMessage.ProtocolError("invalid_index", "No hand position " + move.index()));
+            return;
+        }
+        controller.reorderHand(card, move.index());
+        remote.sendState();
     }
 
     /**

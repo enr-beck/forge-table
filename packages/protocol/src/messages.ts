@@ -111,6 +111,11 @@ export interface PlayerState {
   readonly commanders: readonly CommanderState[];
   /** Combat damage this player has taken from each opponent's commander (phase 039), only commanders with some. */
   readonly commanderDamage: readonly CommanderDamage[];
+  /**
+   * The player has lost and is out of the game (phase 050, Forge's PlayerView.getHasLost). With more than two players
+   * the game goes on for the others; the player stays in the list, Forge has removed their cards from the game.
+   */
+  readonly out: boolean;
 }
 
 /** A commander as Forge's PlayerView tracks it; its name is public from the start of the game. */
@@ -314,7 +319,7 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 export type GameMode = "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders";
 
 export interface SeatState {
-  /** 0 = room creator, 1 = second player. */
+  /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 050: up to four seats). */
   readonly seat: number;
   readonly kind: SeatKind;
   /** null = seat still free. */
@@ -352,6 +357,12 @@ export interface DropTargets {
 }
 
 // ---------------------------------------------------------------- server -> client
+
+/** One player's answer to a draw offer (phase 048). */
+export interface DrawVote {
+  readonly playerId: number;
+  readonly vote: "pending" | "accepted" | "declined";
+}
 
 export type ServerMessage =
   | { readonly type: "welcome"; readonly protocolVersion: number }
@@ -468,10 +479,27 @@ export type ServerMessage =
   /** Another player has taken a tip (not which one). */
   | { readonly type: "tipTaken"; readonly playerName: string }
   /**
+   * A draw offer (phase 048), from Forge's updateDrawOffer, to every human player of the game: whenever a vote
+   * comes in and once more when it is settled. votes = every other player's answer (the offerer agrees by
+   * offering); result = null while voting, then "accepted" (the game ends in a draw, gameOver follows) or
+   * "declined". Forge's AI always declines at once.
+   */
+  | {
+      readonly type: "drawOffer";
+      readonly offererId: number;
+      readonly votes: readonly DrawVote[];
+      readonly result: "accepted" | "declined" | null;
+    }
+  /**
    * Forge's game log, filtered for this player (phase 036). entries = the lines since the last gameLog, oldest
    * first; reset = drop the log shown so far first (new game of a match, reconnect, Forge's undo).
    */
   | { readonly type: "gameLog"; readonly reset: boolean; readonly entries: readonly LogEntry[] }
+  /**
+   * What just happened in the game, for sounds (phase 049): one message per batch of Forge's game events, to every
+   * player. Not sent again after a reconnect.
+   */
+  | { readonly type: "gameEvents"; readonly events: readonly GameEventEntry[] }
   /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */
   | { readonly type: "gameOver"; readonly winner: string | null; readonly match: MatchInfo | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
@@ -812,6 +840,19 @@ export interface LogEntry {
   readonly cardId: number | null;
 }
 
+/**
+ * One kind of game event in a "gameEvents" batch (phase 049). playerId = the player who drew, was dealt the damage or
+ * whose spell or ability was countered; count = how often in this batch (at least 1). Never a card.
+ */
+export interface GameEventEntry {
+  readonly kind: GameEventKind;
+  readonly playerId: number;
+  readonly count: number;
+}
+
+/** draw = a card from a library to a hand; damage = to a player, not in combat; countered = left the stack unresolved. */
+export type GameEventKind = "draw" | "damage" | "combatDamage" | "countered";
+
 /** Forge's log entry type (GameLogEntryType in camel case); the gateway sends those of Forge's default detail level. */
 export type LogKind =
   | "gameOutcome"
@@ -869,7 +910,9 @@ export const SERVER_MESSAGE_TYPES = [
   "coinFlip",
   "tip",
   "tipTaken",
+  "drawOffer",
   "gameLog",
+  "gameEvents",
   "gameOver",
   "error",
   "pong",
@@ -909,7 +952,19 @@ export type ClientAction =
   /** Gives up the current game (in a match of several games, only this game). */
   | { readonly kind: "concede" }
   /** Between the games of a match: ready for the next game. The next game starts when every player is. */
-  | { readonly kind: "nextGame" };
+  | { readonly kind: "nextGame" }
+  /**
+   * Offer the other players a draw (Forge's drawOfferAction OFFER; answer: drawOffer). While an offer is open,
+   * Forge only shows it again to whoever still has to answer.
+   */
+  | { readonly kind: "offerDraw" }
+  /** Answer an open draw offer (Forge's drawOfferAction ACCEPT or DECLINE). Ignored when there is none. */
+  | { readonly kind: "answerDraw"; readonly accept: boolean }
+  /**
+   * Move one of your own hand cards to another place in your hand (Forge's reorderHand): index = its new
+   * position, counted from 0 in the hand as it is now. Only the order changes; the next state shows it.
+   */
+  | { readonly kind: "reorderHand"; readonly cardId: number; readonly index: number };
 export const ACTION_KINDS = [
   "selectCard",
   "selectPlayer",
@@ -926,6 +981,9 @@ export const ACTION_KINDS = [
   "stopAutoYield",
   "askTip",
   "nextGame",
+  "offerDraw",
+  "answerDraw",
+  "reorderHand",
 ] as const;
 
 /** How strong the AI opponent plays; the gateway maps it to one of Forge's AI profiles. */
@@ -933,8 +991,8 @@ export type AiLevel = "normal" | "hard" | "hardest";
 
 export type ClientMessage =
   /**
-   * Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills seat 1 with the
-   * Forge AI (`aiDeck: null` = gateway default, in Commander a random commander precon, in Brawl a deck Forge builds
+   * Opens a room on seat 0. Decks are plain text lists ("4 Lightning Bolt"). `opponent: "ai"` fills every other seat
+   * with the Forge AI (the first gets `aiDeck`, the others Forge's choice for the mode) (`aiDeck: null` = gateway default, in Commander a random commander precon, in Brawl a deck Forge builds
    * around a random Brawl commander; `aiLevel: null` = Forge's default profile). `mode` (phase 039): every deck of
    * the room must fit it.
    */
@@ -945,8 +1003,18 @@ export type ClientMessage =
       readonly aiDeck: string | null;
       readonly aiLevel: AiLevel | null;
       readonly mode: GameMode;
+      /**
+       * Number of seats (phase 050): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
+       * sets the starting life for the player count.
+       */
+      readonly seats: number | null;
     }
-  /** Takes the free seat of a room. The code is case-insensitive. */
+  /**
+   * The room's creator fills every free seat with the Forge AI (phase 050), each with Forge's choice of deck for the
+   * room's mode. Only in the lobby; the game starts if every seat is then ready.
+   */
+  | { readonly type: "fillWithAi" }
+  /** Takes a free seat of a room. The code is case-insensitive. */
   | { readonly type: "joinRoom"; readonly code: string; readonly playerName: string }
   /** Watch a room without a seat (phase 051): only what every player may see. Leave with leaveRoom. */
   | { readonly type: "watchRoom"; readonly code: string; readonly playerName: string }
@@ -1049,6 +1117,7 @@ export type ClientMessage =
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
+  "fillWithAi",
   "joinRoom",
   "watchRoom",
   "resume",

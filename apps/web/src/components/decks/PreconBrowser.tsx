@@ -163,7 +163,6 @@ function PreconRow({
       <LegalFormats legal={precon.formats} target={null} />
       {picked && (
         <div className="precons__details">
-          {precon.description !== null && <p className="precons__description">{precon.description}</p>}
           <PreconGuide precon={precon} />
           <button type="button" className="button button--primary button--small" onClick={onPick}>
             {action}

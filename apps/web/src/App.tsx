@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { PROTOCOL_VERSION, type ClientAction, type ClientMessage, type ServerMessage } from "@forge-table/protocol";
 import { config } from "./config.ts";
-import { disconnectedOpponents, initialState, reducer, type ConnectionStatus } from "./game/reducer.ts";
+import {
+  disconnectedOpponents,
+  drawOfferToAnswer,
+  initialState,
+  reducer,
+  type ConnectionStatus,
+} from "./game/reducer.ts";
 import { cardIndex, seats } from "./game/display.ts";
 import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.ts";
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, WATCH_KEY, writeStored } from "./net/storage.ts";
@@ -12,8 +18,9 @@ import { WatchingRoom } from "./components/WatchingRoom.tsx";
 import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
 import { RequestDialog } from "./components/dialogs/RequestDialog.tsx";
-import { ConcedeDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
+import { ConcedeDialog, DrawOfferDialog, GameOverDialog, Notices, SessionLostDialog } from "./components/Overlays.tsx";
 import { CardImagesProvider } from "./components/CardImages.tsx";
+import { DeckLookupProvider } from "./components/decks/DeckLookup.tsx";
 import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
 import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
@@ -28,6 +35,9 @@ import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.t
 import { loadTableOptions, saveTableOption, type TableOptions } from "./game/tableOptions.ts";
 import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import { answersOrderItself, useAutoOrder } from "./components/useAutoOrder.ts";
+import { useGameSounds } from "./components/useGameSounds.ts";
+import { SoundPlayer } from "./audio/soundPlayer.ts";
+import { loadSoundSettings, saveSoundSettings, soundsForEvents, type SoundSettings } from "./game/sounds.ts";
 import {
   SAMPLE_COLORS,
   loadBackgroundsSetting,
@@ -159,6 +169,17 @@ function Shell({
     saveCardBack(design);
     setCardBack(design);
   };
+  // Sounds at the table (phase 049): one player for the tab, its setting kept in this browser.
+  const [player] = useState(() => new SoundPlayer());
+  const [sound, setSound] = useState(loadSoundSettings);
+  useEffect(() => player.setSettings(sound), [player, sound]);
+  const changeSound = (next: SoundSettings) => {
+    saveSoundSettings(next);
+    player.setSettings(next);
+    setSound(next);
+  };
+  // Forge's game events arrive in onMessage, which must not change with the game: it reads our id from here.
+  const youIdRef = useRef<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Forge's game log at the table (phase 036): open or closed, kept in this browser.
   const [logOpen, setLogOpen] = useState(loadGameLogOpen);
@@ -186,26 +207,32 @@ function Shell({
     });
   }, []);
 
-  const onMessage = useCallback((message: ServerMessage, send: Gateway["send"]) => {
-    if (message.type === "joined") writeStored("session", TOKEN_KEY, message.token);
-    if (message.type === "error" && SESSION_ERROR_CODES.has(message.code)) writeStored("session", TOKEN_KEY, null);
-    if (message.type === "draftJoined") writeStored("session", DRAFT_TOKEN_KEY, message.token);
-    if (message.type === "error" && DRAFT_ERROR_CODES.has(message.code)) writeStored("session", DRAFT_TOKEN_KEY, null);
-    // A room that cannot be watched (any more): no new try after the next reconnect.
-    if (message.type === "error" && WATCH_ERROR_CODES.has(message.code)) writeStored("session", WATCH_KEY, null);
-    dispatch({ type: "server", message });
+  const onMessage = useCallback(
+    (message: ServerMessage, send: Gateway["send"]) => {
+      if (message.type === "joined") writeStored("session", TOKEN_KEY, message.token);
+      if (message.type === "error" && SESSION_ERROR_CODES.has(message.code)) writeStored("session", TOKEN_KEY, null);
+      if (message.type === "draftJoined") writeStored("session", DRAFT_TOKEN_KEY, message.token);
+      if (message.type === "error" && DRAFT_ERROR_CODES.has(message.code))
+        writeStored("session", DRAFT_TOKEN_KEY, null);
+      // A room that cannot be watched (any more): no new try after the next reconnect.
+      if (message.type === "error" && WATCH_ERROR_CODES.has(message.code)) writeStored("session", WATCH_KEY, null);
+      dispatch({ type: "server", message });
+      if (message.type === "gameEvents")
+        soundsForEvents(message.events, youIdRef.current).forEach((k) => player.play(k));
 
-    const p = pending.current;
-    if (!p) return;
-    if (message.type === "joined") {
-      send({ type: "setDeck", deck: p.deck });
-    } else if (message.type === "deckResult") {
-      if (message.ok && p.autoReady) send({ type: "setReady", ready: true });
-      pending.current = null;
-    } else if (message.type === "error") {
-      pending.current = null; // e.g. room_not_found: back to the start page
-    }
-  }, []);
+      const p = pending.current;
+      if (!p) return;
+      if (message.type === "joined") {
+        send({ type: "setDeck", deck: p.deck });
+      } else if (message.type === "deckResult") {
+        if (message.ok && p.autoReady) send({ type: "setReady", ready: true });
+        pending.current = null;
+      } else if (message.type === "error") {
+        pending.current = null; // e.g. room_not_found: back to the start page
+      }
+    },
+    [player],
+  );
 
   const onStatus = useCallback((status: ConnectionStatus, send: Gateway["send"]) => {
     dispatch({ type: "connection", status });
@@ -292,20 +319,53 @@ function Shell({
     if (storedLook?.style === backgrounds.style && storedLook.motif === backgrounds.motif) return;
     gateway.send({ type: "setBackground", style: backgrounds.style, motif: backgrounds.motif });
   }, [storedLook, backgrounds, gateway]);
-  const opponentLook = seatLook(state.room?.seats.find((s) => s.seat !== state.seat)?.background, backgrounds);
-  const opponentBack = cardBackDesign(state.room?.seats.find((s) => s.seat !== state.seat)?.cardBack);
+  // Other players' card backs and backgrounds, by player id: Forge's player names are the room's seat names.
   const youId = state.game?.youId ?? null;
+  const roomSeats = state.room?.seats;
+  const gamePlayers = state.game?.players;
+  const seatOf = useCallback(
+    (playerId: number | null | undefined) => {
+      const name = gamePlayers?.find((p) => p.id === playerId)?.name;
+      const others = roomSeats?.filter((s) => s.seat !== state.seat) ?? [];
+      return others.find((s) => s.name === name) ?? (others.length === 1 ? others[0] : undefined);
+    },
+    [gamePlayers, roomSeats, state.seat],
+  );
+  const backgroundOf = useCallback(
+    (playerId: number) => seatLook(seatOf(playerId)?.background, backgrounds),
+    [seatOf, backgrounds],
+  );
+  useEffect(() => {
+    youIdRef.current = youId;
+  }, [youId]);
   const cardBackOf = useCallback<CardBackOf>(
-    (playerId) => (playerId !== null && playerId !== undefined && playerId === youId ? cardBack : opponentBack),
-    [youId, cardBack, opponentBack],
+    (playerId) =>
+      playerId !== null && playerId !== undefined && playerId === youId
+        ? cardBack
+        : cardBackDesign(seatOf(playerId)?.cardBack),
+    [youId, cardBack, seatOf],
   );
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  // Lost while the others play on (phase 050): watch, or leave without changing the game.
+  const youOut = state.game ? (seats(state.game).me?.out ?? false) : false;
+  const ownDrawOfferOpen =
+    state.drawOffer !== null && state.drawOffer.result === null && state.drawOffer.offererId === state.game?.youId;
   const activeId = state.game?.activePlayerId ?? null;
   const activeName = state.game?.players.find((p) => p.id === activeId)?.name ?? null;
   const phase = state.game?.phase ?? null;
   const away = disconnectedOpponents(state);
+  useGameSounds({
+    player,
+    game: state.game,
+    buttons: state.buttons,
+    request: state.request,
+    answeredByClient: answersOrderItself(auto.orderTriggers, state.request),
+    autoPassing: state.buttons !== null && activeAuto.autoPass && state.buttons.autoPass && state.buttons.okEnabled,
+    winner: state.gameOver ? state.gameOver.winner : undefined,
+    youName,
+  });
 
   let main;
   if (state.game) {
@@ -318,7 +378,7 @@ function Shell({
         ))}
         <GameTable
           backgrounds={backgrounds}
-          opponentBackground={opponentLook}
+          backgroundOf={backgroundOf}
           brightness={brightness}
           auto={activeAuto}
           stackSide={stackSide}
@@ -352,6 +412,7 @@ function Shell({
         savedDecks={decks}
         onSetDeck={sendDeck}
         onReady={(ready) => send({ type: "setReady", ready })}
+        onFillWithAi={() => send({ type: "fillWithAi" })}
         onLeave={backToStart}
       />
     );
@@ -444,7 +505,18 @@ function Shell({
             {t("log.toggle")}
           </button>
         )}
-        {state.game && !state.gameOver && state.watching === null && (
+        {state.game && !state.gameOver && state.watching === null && !youOut && (
+          // Draw offer (phase 049): greyed while your own offer waits for an answer.
+          <button
+            type="button"
+            className="button app-header__button"
+            disabled={ownDrawOfferOpen}
+            onClick={() => act({ kind: "offerDraw" })}
+          >
+            {ownDrawOfferOpen ? t("draw.offered") : t("draw.offer")}
+          </button>
+        )}
+        {state.game && !state.gameOver && state.watching === null && !youOut && (
           <button
             type="button"
             className="button button--danger app-header__button"
@@ -458,6 +530,11 @@ function Shell({
             {t("watch.leave")}
           </button>
         )}
+        {state.game && !state.gameOver && state.watching === null && youOut && (
+          <button type="button" className="button app-header__button" onClick={backToStart}>
+            {t("actions.leaveTable")}
+          </button>
+        )}
         <button type="button" className="button app-header__button" onClick={() => setSettingsOpen(true)}>
           {t("settings.title")}
         </button>
@@ -466,7 +543,11 @@ function Shell({
       <Notices notices={state.notices} onDismiss={(id) => dispatch({ type: "dismissNotice", id })} />
 
       <main className="app-main">
-        <CardBacksProvider value={cardBackOf}>{main}</CardBacksProvider>
+        <CardBacksProvider value={cardBackOf}>
+          <DeckLookupProvider editor={state.deckEditor} connected={state.connection === "open"} send={send}>
+            {main}
+          </DeckLookupProvider>
+        </CardBacksProvider>
       </main>
 
       {state.request &&
@@ -482,6 +563,12 @@ function Shell({
             act({ kind: "concede" });
           }}
           onBack={() => setConfirmConcede(false)}
+        />
+      )}
+      {state.game && !state.gameOver && drawOfferToAnswer(state.drawOffer, state.game.youId) && (
+        <DrawOfferDialog
+          offerer={state.game.players.find((p) => p.id === state.drawOffer?.offererId)?.name ?? ""}
+          onAnswer={(accept) => act({ kind: "answerDraw", accept })}
         />
       )}
       {state.gameOver && (
@@ -528,6 +615,11 @@ function Shell({
           onCardBack={changeCardBack}
           tableOptions={tableOptions}
           onTableOption={changeTableOption}
+          sound={sound}
+          onSound={(next) => {
+            changeSound(next);
+            player.play("yourTurn"); // to hear the new setting
+          }}
           onClose={() => setSettingsOpen(false)}
         />
       )}

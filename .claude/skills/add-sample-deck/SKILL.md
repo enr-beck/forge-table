@@ -57,11 +57,15 @@ Work it out from the card texts printed by `check`, not from memory; read 2 exis
 - Plain words, "you"/"du", card names in English in both languages, game terms as on German cards ("Abwehr",
   "Lebensverknüpfung"). Both languages name the same cards. A 1-2 sentence note on how it plays as an AI deck
   is not part of the guide.
+- **Mark every card name** so the client shows the card on hover: `[[Assault Formation]]`; a short name, plural or
+  other form with the card's full name after `|`: `[[Felothar|Felothar the Steadfast]]`, `[[Gev|Gev, Scaled
+  Scorch]]`. A possessive stays outside: `[[Gev|Gev, Scaled Scorch]]s Schaden`. Lengths count the shown text.
 
 ## 4. Check, play, measure
 `verify` and the web test together in one tool call. The games run one after the other, never at the same time:
 the AI thinks within a time limit and the game tests fail on long silences, so a busy machine changes the results.
-- `sample-deck.sh verify <id>` - header, guide keys, lengths, the same cards in both languages, README count.
+- `sample-deck.sh verify <id>` - header, guide keys, lengths, `[[…]]` markup (every deck card marked, only deck
+  cards marked), the same cards in both languages, README count.
 - `sample-deck.sh play <id>` (~1.5 min) - 2 bot games through the gateway. Exit 1 = a finding (exception, stall,
   refused reply): read the `.jsonl` named there with `node -e` before guessing; a Forge bug goes to the owner, not
   around it. `TO CHECK` only needs a look (mostly a card that reveals hands).

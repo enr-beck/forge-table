@@ -180,6 +180,7 @@ const state: GameState = {
       colors: "UR",
       commanders: [],
       commanderDamage: [{ commander: "Lathril, Blade of the Elves", ownerId: 2, damage: 4 }],
+      out: false,
     },
     {
       id: 2,
@@ -198,6 +199,7 @@ const state: GameState = {
       colors: "G",
       commanders: [{ name: "Lathril, Blade of the Elves", casts: 1 }],
       commanderDamage: [],
+      out: false,
     },
   ],
   stack: [
@@ -500,6 +502,18 @@ export const serverMessages: readonly ServerMessage[] = [
   { type: "coinFlip", playerId: 2, heads: false, startingToss: false },
   { type: "tipTaken", playerName: "Sam" },
   {
+    type: "drawOffer",
+    offererId: 1,
+    votes: [{ playerId: 2, vote: "pending" }],
+    result: null,
+  },
+  {
+    type: "drawOffer",
+    offererId: 1,
+    votes: [{ playerId: 2, vote: "declined" }],
+    result: "declined",
+  },
+  {
     type: "gameLog",
     reset: true,
     entries: [
@@ -512,6 +526,15 @@ export const serverMessages: readonly ServerMessage[] = [
     type: "gameLog",
     reset: false,
     entries: [{ kind: "damage", text: "Lightning Bolt (12) deals 3 damage to Sam.", cardId: 12 }],
+  },
+  {
+    type: "gameEvents",
+    events: [
+      { kind: "draw", playerId: 1, count: 7 },
+      { kind: "damage", playerId: 2, count: 1 },
+      { kind: "combatDamage", playerId: 2, count: 2 },
+      { kind: "countered", playerId: 1, count: 1 },
+    ],
   },
   { type: "gameOver", winner: "AI", match: null },
   {
@@ -902,7 +925,15 @@ export const serverMessages: readonly ServerMessage[] = [
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
-  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null, mode: "constructed" },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "constructed",
+    seats: null,
+  },
   {
     type: "createRoom",
     playerName: "Alex",
@@ -910,11 +941,46 @@ export const clientMessages: readonly ClientMessage[] = [
     aiDeck: "20 Forest\n4 Grizzly Bears",
     aiLevel: "hard",
     mode: "constructed",
+    seats: null,
   },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "commander" },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "brawl" },
-  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "oathbreaker" },
-  { type: "createRoom", playerName: "Alex", opponent: "human", aiDeck: null, aiLevel: null, mode: "tinyLeaders" },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "ai",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "commander",
+    seats: null,
+  },
+  { type: "createRoom", playerName: "Alex", opponent: "ai", aiDeck: null, aiLevel: null, mode: "brawl", seats: null },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "ai",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "oathbreaker",
+    seats: null,
+  },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "tinyLeaders",
+    seats: null,
+  },
+  {
+    type: "createRoom",
+    playerName: "Alex",
+    opponent: "human",
+    aiDeck: null,
+    aiLevel: null,
+    mode: "commander",
+    seats: 4,
+  },
+  { type: "fillWithAi" },
   { type: "joinRoom", code: "k7qx2m", playerName: "Sam" },
   { type: "watchRoom", code: "p4hn8r", playerName: "Kim" },
   { type: "resume", token: "3q2-7wAAAAAvBhd0aGlzLWlzLWEtZmFrZS10b2tlbi0xMjM" },
@@ -938,6 +1004,9 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "action", action: { kind: "startAutoYield", stackId: 303 } },
   { type: "action", action: { kind: "stopAutoYield", id: 1 } },
   { type: "action", action: { kind: "askTip" } },
+  { type: "action", action: { kind: "offerDraw" } },
+  { type: "action", action: { kind: "answerDraw", accept: true } },
+  { type: "action", action: { kind: "reorderHand", cardId: 101, index: 0 } },
   { type: "reply", requestId: 1, value: { kind: "confirm", yes: true } },
   { type: "reply", requestId: 2, value: { kind: "indices", indices: [0] } },
   { type: "reply", requestId: 3, value: { kind: "text", text: "2" } },

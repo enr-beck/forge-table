@@ -5,12 +5,22 @@ import type { PromptState, SelectionState } from "./reducer.ts";
  * Drag & drop, shared by both halves of the table (GameTable owns it). A hand card:
  * - drop on your battlefield: play it (selectCard, same as a click)
  * - drop on a card or player: play it and remember that target (PendingTarget)
+ * - drop on another of your hand cards: move it to that card's place (reorderHand, phase 048); every hand card can
+ *   be dragged for this, also one Forge does not offer to play (then only the hand takes it)
  * While blockers are declared, one of your creatures: drop on an attacker = block it.
+ * While attackers are declared, one of your creatures: drop on an opponent or their planeswalker or battle = attack
+ * it (phase 050).
  */
 export interface DragPlay {
   /** The hand card being dragged, or null. */
   readonly dragged: CardState | null;
   readonly start: (card: CardState, grab: Grab) => void;
+  /** Drag a hand card that can only be moved within the hand, not played. */
+  readonly startReorder: (card: CardState, grab: Grab) => void;
+  /** The dragged hand card can only be moved within the hand (startReorder). */
+  readonly reorderOnly: boolean;
+  /** Drop the dragged hand card on the hand card at this position: it takes that place. */
+  readonly dropInHand: (index: number) => void;
   readonly end: () => void;
   readonly dropOnBattlefield: () => void;
   readonly dropOnTarget: (target: EntityRef) => void;
@@ -18,10 +28,14 @@ export interface DragPlay {
   readonly accepts: (target: EntityRef) => boolean;
   /** Creatures that can be dragged onto an attacker now (blockerCandidates). */
   readonly blockers: ReadonlySet<number>;
-  /** The creature being dragged to block, or null. */
-  readonly draggedBlocker: CardState | null;
-  readonly startBlock: (card: CardState, grab: Grab) => void;
+  /** Creatures that can be dragged onto an opponent, planeswalker or battle now (attackerCandidates, phase 050). */
+  readonly attackers: ReadonlySet<number>;
+  /** The creature being dragged to block or attack, or null. */
+  readonly draggedCreature: CardState | null;
+  readonly startCreatureDrag: (card: CardState, grab: Grab) => void;
   readonly dropOnAttacker: (attackerId: number) => void;
+  /** The dragged creature attacks this player, planeswalker or battle (attackActions). */
+  readonly dropOnDefender: (defender: EntityRef) => void;
   /** The card that left its place for the drag (phase 045): hidden there, its gap stays; null = none. */
   readonly liftedId: number | null;
 }
@@ -127,4 +141,33 @@ export function blockActions(game: GameState, blockerId: number, attackerId: num
     { kind: "selectCard", cardId: attackerId },
     { kind: "selectCard", cardId: blockerId },
   ];
+}
+
+/**
+ * The creatures Forge offers as attackers while it asks you to declare them (phase 050): its actionable cards on your
+ * battlefield while the buttons say "attack"; otherwise none.
+ */
+export function attackerCandidates(
+  game: GameState,
+  selection: SelectionState | null,
+  attack: boolean,
+): ReadonlySet<number> {
+  if (!attack || selection === null) return NONE;
+  const own = game.players.find((p) => p.id === game.youId)?.battlefield ?? [];
+  return new Set(selection.actionableIds.filter((id) => own.some((c) => c.id === id)));
+}
+
+/**
+ * The clicks that make a creature attack a player, planeswalker or battle (phase 050), the way Forge's attack prompt
+ * takes them: the defender first (Forge makes it the one attacked next), then the creature. Nothing if it already
+ * attacks that defender – the click would take the attack back. Forge refuses a defender it does not allow.
+ */
+export function attackActions(game: GameState, attackerId: number, defender: EntityRef): readonly ClientAction[] {
+  const current = game.combat?.attackers.find((a) => a.attackerId === attackerId)?.defender;
+  if (current?.kind === defender.kind && current.id === defender.id) return [];
+  const pick: ClientAction =
+    defender.kind === "player"
+      ? { kind: "selectPlayer", playerId: defender.id }
+      : { kind: "selectCard", cardId: defender.id };
+  return [pick, { kind: "selectCard", cardId: attackerId }];
 }
