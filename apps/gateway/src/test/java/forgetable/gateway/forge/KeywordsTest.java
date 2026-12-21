@@ -87,6 +87,18 @@ class KeywordsTest {
         assertTrue(out.stream().noneMatch(k -> (k.title() + k.reminder()).contains("from from")));
     }
 
+    /**
+     * Watches for Forge's fix: fails once Forge's own title no longer doubles the word. Then remove
+     * ViewProjector.doubledFrom, its call in ViewProjector.keywords, and this test.
+     */
+    @Test
+    void forgeStillDoublesTheFromInItsOwnTitle() {
+        assertEquals(
+                "Protection from from red",
+                view("Protection from red").title(),
+                "Forge fixed the doubled 'from': remove ViewProjector.doubledFrom and this test");
+    }
+
     @Test
     void noKeywords() {
         assertEquals(List.of(), ViewProjector.keywords(null));
