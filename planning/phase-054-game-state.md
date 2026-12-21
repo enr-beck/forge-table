@@ -30,7 +30,7 @@ Out of scope: monarch, initiative, city's blessing and speed (Forge keeps them a
 
 ## Status log
 - 2026-12-21: Phase created after the owner's four decisions. Gateway, protocol 44 (now 47) and web done. `ScenarioGameStateTest` and `HiddenInfoTest` pass (seeds 101 and 7), web tests 460 passed. Looked at in the browser (`browser-check` with `FT_START_STATE=game-state.txt`): both faces in the preview for a transformed card and for an own face-down card, overlay with both faces, *Storm 1* and *Day* at the phase strip, *Energy 3* beside life.
+- 2026-12-21: Follow-up: `ScenarioGameStateTest.extraTurnWhileOneRuns` (Time Walk, scenario `extra-turn.txt`) covers the extra-turn flag.
 
 ## Open items
 - README screenshots: `stack-and-preview` and `text-cards` may now show a *Storm* pill at the phase strip; renewing needs Scryfall images (`browser-check --images`), not reachable from the cloud workspace.
-- Extra turn has no game test (needs a card that grants one in a scenario).
