@@ -61,6 +61,10 @@ jobs:
         # forkCount: the test classes run in 3 JVMs at the same time (the runner has 4 CPUs; a 4th brought nothing).
         # Safe because each JVM has its own Forge and random numbers, and every test writes its own files.
         run: mkdir -p target; mvn -q -B test -DforkCount=3 2>&1 | tee target/gateway-tests.log | tail -40; exit ${PIPESTATUS[0]}
+      # where the test time goes (phase 057): the surefire reports themselves are uploaded only on failure
+      - name: Slowest gateway tests
+        if: always()
+        run: node scripts/slowest-tests.mjs apps/gateway/target/surefire-reports 15
       - uses: actions/upload-artifact@v7
         if: failure() || cancelled()
         with:
