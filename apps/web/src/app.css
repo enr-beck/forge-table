@@ -2242,16 +2242,57 @@ button.mana-symbol {
   padding: 0.15rem 0.8rem;
   font-size: 0.85rem;
 }
+/* One height for all pages, so the popup does not jump; only the page scrolls, head and tabs stay. */
 .modal.settings {
-  width: min(34rem, 92vw);
+  width: min(38rem, 92vw);
+  height: min(44rem, 86vh);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.settings__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 0 0.3rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.settings__tab {
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.settings__tab:hover {
+  color: var(--color-text);
+}
+.settings__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+}
+/* The side padding leaves room for focus outlines, which the scroll area would cut off. */
+.settings__page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0 -0.5rem;
+  padding: 0.3rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.settings__page > * {
+  flex: none;
 }
 .settings__group {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
-.settings__group .setting,
-.settings__group .lang {
+.settings__page .setting,
+.settings__page .lang {
   font-size: 0.95rem;
 }
 /* Direction and corner of the keyword icons: three small selects in a row below the style */
@@ -2268,7 +2309,7 @@ button.mana-symbol {
   min-width: 3.5rem;
   font-variant-numeric: tabular-nums;
 }
-.settings__group input {
+.settings__page input {
   accent-color: var(--color-accent);
 }
 .settings__hint {
