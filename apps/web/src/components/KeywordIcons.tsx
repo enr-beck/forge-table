@@ -132,12 +132,7 @@ export function KeywordIcons({ keywords }: { keywords: readonly KeywordState[] }
   return (
     <div className={`card__keywords card__keywords--${style}`}>
       {shown.map((f) => (
-        <span key={f.key} className="card__keyword" title={f.title} aria-label={f.title} role="img">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-            {ICONS[f.key]}
-          </svg>
-          {f.amount !== null && <span className="card__keyword-amount">{f.amount}</span>}
-        </span>
+        <Medallion key={f.key} icon={f} title={f.title} />
       ))}
       {more > 0 && (
         <span
@@ -152,4 +147,32 @@ export function KeywordIcons({ keywords }: { keywords: readonly KeywordState[] }
       )}
     </div>
   );
+}
+
+function Medallion({
+  icon,
+  title,
+  className = "",
+}: {
+  icon: { key: string; amount: string | null };
+  title: string;
+  className?: string;
+}) {
+  return (
+    <span className={`card__keyword ${className}`} title={title} aria-label={title} role="img">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        {ICONS[icon.key]}
+      </svg>
+      {icon.amount !== null && <span className="card__keyword-amount">{icon.amount}</span>}
+    </span>
+  );
+}
+
+/** The icon before a keyword's explanation in the large preview and the right-click overlay; none when switched off. */
+export function KeywordListIcon({ title }: { title: string }) {
+  const style = useContext(KeywordIconsSetting);
+  const icon = keywordIcon(title);
+  if (style === "off" || icon === null) return null;
+  // Without Ward's cost: the title beside it names it.
+  return <Medallion icon={{ ...icon, amount: null }} title={title} className="card__keyword--list" />;
 }

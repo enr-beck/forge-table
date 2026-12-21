@@ -3823,6 +3823,15 @@ button.mana-symbol {
   color: var(--color-keyword-icon);
   box-shadow: 0 1px 3px var(--color-backdrop);
 }
+/* Before a keyword's explanation in the preview and the overlay: a small medallion in the line */
+.card__keyword--list {
+  width: 1.7em;
+  height: 1.7em;
+  padding: 0.25em;
+  margin-right: 0.4em;
+  vertical-align: middle;
+  box-shadow: none;
+}
 /* A text face keeps its badges (tapped, damage …) in a strip at the bottom: the medallions start above it. */
 .card:not(.card--image):has(.card__overlays) .card__keywords--medallions,
 .card:not(.card--image):has(.card__overlays) .card__keywords--chips {

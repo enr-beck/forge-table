@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, screen } from "@testing-library/react";
-import { KeywordIcons, KeywordIconsSetting, keywordIcon } from "./KeywordIcons.tsx";
+import { KeywordIcons, KeywordIconsSetting, KeywordListIcon, keywordIcon } from "./KeywordIcons.tsx";
 import { renderIn } from "../test/render.tsx";
 import { toKeywordIconStyle } from "../game/keywordIcons.ts";
 
@@ -44,5 +44,17 @@ describe("keyword icons", () => {
       </KeywordIconsSetting.Provider>,
     );
     expect(screen.queryByRole("img", { name: "Flying" })).toBeNull();
+  });
+
+  it("puts an icon before a keyword's explanation, unless switched off", () => {
+    renderIn(<KeywordListIcon title="Lifelink" />);
+    expect(screen.getByRole("img", { name: "Lifelink" })).toBeTruthy();
+    cleanup();
+    renderIn(
+      <KeywordIconsSetting.Provider value="off">
+        <KeywordListIcon title="Lifelink" />
+      </KeywordIconsSetting.Provider>,
+    );
+    expect(screen.queryByRole("img", { name: "Lifelink" })).toBeNull();
   });
 });
