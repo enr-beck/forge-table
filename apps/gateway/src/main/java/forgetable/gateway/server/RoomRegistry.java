@@ -339,6 +339,16 @@ public final class RoomRegistry {
         return takeSeat(room, playerName);
     }
 
+    /** Watch the room with this code (phase 051); any phase. Same answer as join for an unknown code. */
+    Room watch(String code, String playerName, Session session, java.util.function.Consumer<Spectator> entered) {
+        Room room = rooms.get(normalizeCode(code));
+        if (room == null) {
+            throw new RoomException("room_not_found", "No room with this code.");
+        }
+        entered.accept(room.watch(playerName, session));
+        return room;
+    }
+
     /** Finds the seat a token was issued for, or throws invalid_token. */
     Membership resume(String token) {
         Seat seat = token == null ? null : seatsByTokenHash.get(hash(token));

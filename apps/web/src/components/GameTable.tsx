@@ -107,7 +107,11 @@ export function GameTable({
   const roles = useMemo(() => combatRoles(game.combat), [game.combat]);
   const promptCardId = prompt?.cardId ?? null;
   const arrows = useMemo(() => tableArrows(game, selection, promptCardId), [game, selection, promptCardId]);
-  const { me, opponents } = seats(game);
+  // A spectator (phase 051) has no seat: the first player sits below, the others above, all hands face down.
+  const watching = game.youId === null;
+  const seated = seats(game);
+  const me = watching ? (game.players[0] ?? null) : seated.me;
+  const opponents = watching ? game.players.slice(1) : seated.opponents;
   // Several opponents (phase 050): one is large, the others small beside it. A click on a small one pins it.
   const [pinnedId, setPinnedId] = useState<number | null>(null);
   const [shownId, setShownId] = useState<number | null>(null);
@@ -127,7 +131,7 @@ export function GameTable({
   // autoEndMain.
   const [skipped, setSkipped] = useState(NO_SKIPPED);
   const skippedIds = skippedNow(skipped, game.turn);
-  const hasPriority = me?.hasPriority ?? false;
+  const hasPriority = !watching && (me?.hasPriority ?? false);
   const actionable = selection?.actionableIds ?? [];
   const skippedOnly = prompt?.priority === true && hasPriority && onlySkippedLeft(actionable, skippedIds);
   const ownMain = game.activePlayerId === game.youId && (game.phase === "MAIN1" || game.phase === "MAIN2");
@@ -353,6 +357,7 @@ export function GameTable({
           liftPlayable={liftPlayable}
           graveyardFirst={tableOptions.graveyardFirst}
           handHidden={mulligan}
+          handFaceDown={watching}
           drag={drag}
         />
       )}
@@ -368,22 +373,24 @@ export function GameTable({
         onStartAutoYield={(stackId) => act({ kind: "startAutoYield", stackId })}
       />
       <ShownCards cards={selection?.shownCards ?? []} marks={marks} onSelectCard={selectCard} />
-      <PromptBar
-        prompt={prompt}
-        buttons={buttons}
-        tip={tip}
-        canTip={canTip}
-        phase={game.phase}
-        hasPriority={hasPriority}
-        skipOffers={offers.filter((c) => !skippedIds.has(c.id))}
-        skipped={offers.filter((c) => skippedIds.has(c.id))}
-        onSkip={(cardId) => setSkipped((s) => addSkipped(s, game.turn, cardId))}
-        onUnskip={(cardId) => setSkipped((s) => removeSkipped(s, game.turn, cardId))}
-        attackers={game.combat?.attackers.length ?? 0}
-        blockers={new Set(game.combat?.attackers.flatMap((a) => a.blockerIds)).size}
-        handView={mulligan ? <MulliganHand cards={me.hand} marks={marks} onSelectCard={selectCard} /> : null}
-        onAction={act}
-      />
+      {!watching && (
+        <PromptBar
+          prompt={prompt}
+          buttons={buttons}
+          tip={tip}
+          canTip={canTip}
+          phase={game.phase}
+          hasPriority={hasPriority}
+          skipOffers={offers.filter((c) => !skippedIds.has(c.id))}
+          skipped={offers.filter((c) => skippedIds.has(c.id))}
+          onSkip={(cardId) => setSkipped((s) => addSkipped(s, game.turn, cardId))}
+          onUnskip={(cardId) => setSkipped((s) => removeSkipped(s, game.turn, cardId))}
+          attackers={game.combat?.attackers.length ?? 0}
+          blockers={new Set(game.combat?.attackers.flatMap((a) => a.blockerIds)).size}
+          handView={mulligan ? <MulliganHand cards={me.hand} marks={marks} onSelectCard={selectCard} /> : null}
+          onAction={act}
+        />
+      )}
       {logOpen && (
         <GameLogPanel entries={gameLog} game={game} newestFirst={tableOptions.logNewestFirst} onClose={onCloseLog} />
       )}
