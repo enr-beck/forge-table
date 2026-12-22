@@ -5,6 +5,7 @@ import { useCardImages } from "./CardImages.tsx";
 import { cardImageUrl } from "../game/cardImages.ts";
 import { findCard, logText } from "../game/gameLog.ts";
 import { copyText } from "../game/clipboard.ts";
+import { useDraggablePanel } from "./useDraggablePanel.ts";
 
 /** Closer to the newest end than this (px) counts as reading the newest lines: new lines scroll into view. */
 const STICK_PX = 24;
@@ -34,6 +35,7 @@ export function GameLogPanel({
   /** Whether the reader is at the newest lines; scrolled up, the list stays where it is. */
   const atEnd = useRef(true);
   const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
+  const panel = useDraggablePanel("log");
 
   useEffect(() => {
     if (copied === null) return;
@@ -56,8 +58,8 @@ export function GameLogPanel({
   };
 
   return (
-    <section className="game-log" aria-label={t("log.heading")}>
-      <header className="game-log__header">
+    <section className="game-log" aria-label={t("log.heading")} {...panel.panelProps}>
+      <header className="game-log__header panel-handle" title={t("panel.moveHint")} {...panel.handleProps}>
         <h2 className="game-log__heading">{t("log.heading")}</h2>
         {entries.length > 0 && (
           <button type="button" className="game-log__copy" onClick={copy}>

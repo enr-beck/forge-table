@@ -4563,6 +4563,20 @@ button.mana-symbol {
   border-left: 1px solid var(--color-keyword-ring);
 }
 
+/* Handle of a movable panel (phase 064, useDraggablePanel): game log, stack, scenario guide, Forge's questions. */
+.panel-handle {
+  cursor: grab;
+  touch-action: none; /* a drag on a touch screen moves the panel, not the page */
+  user-select: none;
+}
+.panel-handle:active {
+  cursor: grabbing;
+}
+/* A question moved away from the middle: the board behind it stays visible (still not clickable). */
+.modal-backdrop--clear {
+  background: transparent;
+}
+
 /* Guide of a test scenario (phase 059, dev.sh --scenario): top left over the table, away from the game log. */
 .scenario-guide {
   position: fixed;

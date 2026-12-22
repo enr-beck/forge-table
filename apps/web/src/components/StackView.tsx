@@ -3,6 +3,7 @@ import type { StackItemState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { NO_MARKS, type Marks } from "../game/marks.ts";
 import { imageUrl } from "../game/cardImages.ts";
+import { useDraggablePanel } from "./useDraggablePanel.ts";
 import { useCardImages } from "./CardImages.tsx";
 
 /**
@@ -35,19 +36,29 @@ export function StackView({
   const t = useT();
   const images = useCardImages();
   const [opened, setOpened] = useState(false);
+  const panel = useDraggablePanel("stack");
   if (stack.length === 0) return null;
   if (collapsed && !opened) {
     return (
-      <section className="stack stack--collapsed" aria-label={t("stack.heading")}>
-        <button type="button" className="stack__open" aria-expanded={false} onClick={() => setOpened(true)}>
+      <section className="stack stack--collapsed" aria-label={t("stack.heading")} {...panel.panelProps}>
+        <button
+          type="button"
+          className="stack__open panel-handle"
+          aria-expanded={false}
+          title={t("panel.moveHint")}
+          onClick={() => setOpened(true)}
+          {...panel.handleProps}
+        >
           {t("stack.collapsed", { n: stack.length })}
         </button>
       </section>
     );
   }
   return (
-    <section className="stack" aria-label={t("stack.heading")}>
-      <h2 className="stack__heading">{t("stack.heading")}</h2>
+    <section className="stack" aria-label={t("stack.heading")} {...panel.panelProps}>
+      <h2 className="stack__heading panel-handle" title={t("panel.moveHint")} {...panel.handleProps}>
+        {t("stack.heading")}
+      </h2>
       <ol className="stack__list">
         {stack.map((item) => {
           const owner = playerName(item.controllerId);

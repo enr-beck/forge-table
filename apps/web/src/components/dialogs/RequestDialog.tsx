@@ -12,6 +12,7 @@ import { ArrangeDialog } from "./ArrangeDialog.tsx";
 import { DistributeDialog } from "./DistributeDialog.tsx";
 import { SideboardDialog } from "./SideboardDialog.tsx";
 import { CardChoiceMenu, cardElement } from "./CardChoiceMenu.tsx";
+import { useDraggablePanel } from "../useDraggablePanel.ts";
 
 export interface DialogProps<R> {
   readonly request: R;
@@ -40,6 +41,9 @@ export function RequestDialog({
   // until then (undefined) nothing is drawn, so the modal never flashes up.
   const sourceId = request.kind === "choose" && request.max === 1 ? request.sourceId : null;
   const [anchor, setAnchor] = useState<{ requestId: number; element: Element | null } | undefined>(undefined);
+  // All of Forge's questions share one place (phase 064): the next one opens where the last one was left. Moved away
+  // from the middle, the board behind it is no longer dimmed, so you can look at it while you decide.
+  const panel = useDraggablePanel("question");
   useLayoutEffect(() => {
     setAnchor({ requestId, element: sourceId === null ? null : cardElement(sourceId) });
   }, [requestId, sourceId]);
@@ -48,9 +52,20 @@ export function RequestDialog({
     return <CardChoiceMenu key={requestId} request={request} anchor={anchor.element} error={open.error} {...common} />;
   }
   return (
-    <div className="modal-backdrop">
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby={`request-${requestId}-title`}>
-        <h2 id={`request-${requestId}-title`} className="modal__title">
+    <div className={`modal-backdrop${panel.moved ? " modal-backdrop--clear" : ""}`}>
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`request-${requestId}-title`}
+        {...panel.panelProps}
+      >
+        <h2
+          id={`request-${requestId}-title`}
+          className="modal__title panel-handle"
+          title={t("panel.moveHint")}
+          {...panel.handleProps}
+        >
           {request.title ?? (request.kind === "sideboard" ? t("dialog.sideboard.title") : t("dialog.defaultTitle"))}
         </h2>
         {/* Forge's text for the sideboard question is only the player's name. */}
