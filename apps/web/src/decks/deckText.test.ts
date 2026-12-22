@@ -26,6 +26,18 @@ describe("parseDeckText", () => {
     expect(isCommanderDeck("60 Mountain\nCommander\n")).toBe(false);
   });
 
+  it("reads a single slash between name halves as Forge's double slash", () => {
+    const deck = parseDeckText(
+      "1 Roaring Furnace / Steaming Sauna (DSK) 230\n1 Fire // Ice\n1 Summon: Choco/Mog\n1 SP//dr, Piloted by Peni",
+    );
+    expect(deck.main.map((e) => e.name)).toEqual([
+      "Roaring Furnace // Steaming Sauna",
+      "Fire // Ice",
+      "Summon: Choco/Mog",
+      "SP//dr, Piloted by Peni",
+    ]);
+  });
+
   it("switches back to the main deck after a Deck header", () => {
     const deck = parseDeckText("Sideboard\n1 Shock\nDeck\n1 Mountain");
     expect(deck.main).toEqual([{ name: "Mountain", count: 1 }]);

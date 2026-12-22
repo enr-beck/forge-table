@@ -27,6 +27,9 @@ export interface DeckList {
 
 export const EMPTY_DECK: DeckList = { main: [], sideboard: [], commander: [], signature: [] };
 
+/** A lone "/" between two name halves, with spaces around it; "//" and "Choco/Mog" (a real name) do not match. */
+const SINGLE_SLASH = /\s+\/\s+/g;
+
 const LINE = /^(?:(\d+)\s*[xX]?\s+)?(.+?)(?:\s+\([A-Za-z0-9]{2,6}\)(?:\s+\S+)?)?$/;
 
 function header(line: string): DeckSection | null {
@@ -39,7 +42,8 @@ function header(line: string): DeckSection | null {
 }
 
 /**
- * Reads a text list. Comments (#, //), empty lines and lines with count 0 are left out; the same
+ * Reads a text list. Comments (#, //), empty lines and lines with count 0 are left out; a single " / " in a
+ * name becomes Forge's " // " ("Roaring Furnace / Steaming Sauna"); the same
  * name twice in a section is added up. Never throws: the gateway reports what it cannot read.
  */
 export function parseDeckText(text: string): DeckList {
@@ -54,7 +58,7 @@ export function parseDeckText(text: string): DeckList {
       continue;
     }
     const m = LINE.exec(line);
-    const name = m?.[2]?.trim();
+    const name = m?.[2]?.trim().replace(SINGLE_SLASH, " // ");
     if (!m || !name) continue;
     const count = m[1] === undefined ? 1 : Number(m[1]);
     if (count <= 0) continue;

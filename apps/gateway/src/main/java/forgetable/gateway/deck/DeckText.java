@@ -10,7 +10,9 @@ import java.util.regex.Pattern;
  * whether a name exists is decided by Forge (see ForgeDecks).
  *
  * Accepted lines: "4 Lightning Bolt", "4x Lightning Bolt", "Lightning Bolt" (= 1),
- * an optional trailing "(SET) 123" is ignored. Empty lines and lines starting with
+ * an optional trailing "(SET) 123" is ignored, and a single "/" with spaces around it becomes Forge's " // " between the
+ * halves of a split, room or adventure card ("Roaring Furnace / Steaming Sauna"). A slash without spaces stays: Forge
+ * has names like "Summon: Choco/Mog". Empty lines and lines starting with
  * '#' or '//' are skipped. A line "Sideboard" (or "Sideboard:") switches to the sideboard, a line "Commander"
  * to the commander section (phase 039), a line "Signature Spell" to an Oathbreaker deck's signature spell (phase 043);
  * "Deck"/"Main"/"Mainboard" switches back to the main deck.
@@ -33,6 +35,9 @@ public final class DeckText {
 
     private static final Pattern LINE =
             Pattern.compile("^(?:(\\d+)\\s*[xX]?\\s+)?(.+?)(?:\\s+\\([A-Za-z0-9]{2,6}\\)(?:\\s+\\S+)?)?$");
+
+    /** A lone "/" between two name halves, with spaces around it; "//" and "Choco/Mog" do not match. */
+    private static final Pattern SINGLE_SLASH = Pattern.compile("\\s+/\\s+");
 
     private DeckText() {}
 
@@ -77,7 +82,8 @@ public final class DeckText {
             if (count <= 0) {
                 throw new IllegalArgumentException("Line " + lineNo + " has count 0: " + raw);
             }
-            current.add(new Entry(count, m.group(2).strip()));
+            String name = SINGLE_SLASH.matcher(m.group(2).strip()).replaceAll(" // ");
+            current.add(new Entry(count, name));
         }
         return new Parsed(List.copyOf(main), List.copyOf(side), List.copyOf(commander), List.copyOf(signature));
     }
