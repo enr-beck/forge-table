@@ -1041,5 +1041,19 @@
   "scenario.toggle": "Scenario",
   "scenario.defaultName": "Tester",
   "start.scenario": "Test scenario {name}",
-  "start.startScenario": "Start scenario"
+  "start.startScenario": "Start scenario",
+  "scenario.listTitle": "Test scenarios",
+  "scenario.listIntro": "Boards to try by hand, each against Forge's AI. The game starts at once, without a deck; a running scenario ends when you start another one.",
+  "scenario.listClose": "Close",
+  "scenario.search": "Search scenarios",
+  "scenario.searchPlaceholder": "Name or description",
+  "scenario.loading": "Loading the scenarios …",
+  "scenario.count": "{count} scenarios",
+  "scenario.current": "on the table",
+  "scenario.start": "Start",
+  "scenario.startNamed": "Start {name}",
+  "scenario.chooseOther": "Another scenario …",
+  "start.scenarios": "Test scenarios",
+  "start.scenariosHint": "Play a prepared board against the AI and follow its guide. Only on a development gateway.",
+  "start.chooseScenario": "Choose a scenario …"
 }

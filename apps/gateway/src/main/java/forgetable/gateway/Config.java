@@ -88,6 +88,15 @@ public final class Config {
         return Boolean.parseBoolean(env("FT_SCENARIO_GUIDE", "false"));
     }
 
+    /**
+     * Manual tests (phase 066, set by dev.sh --scenarios): the web client offers the two-player start-state files of
+     * this folder in a list and starts the one chosen. Empty = no list; leave it empty when hosting for friends.
+     */
+    public static Path scenarioDir() {
+        String dir = env("FT_SCENARIO_DIR", "");
+        return dir.isBlank() ? null : Path.of(dir).toAbsolutePath().normalize();
+    }
+
     // ------------------------------------------------------------------ rooms (phase 005)
 
     /** How long a disconnected player's seat is kept during a game before Forge concedes for them. */

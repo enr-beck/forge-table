@@ -43,6 +43,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.LookupCards.class, name = "lookupCards"),
     @JsonSubTypes.Type(value = ClientMessage.GetPuzzles.class, name = "getPuzzles"),
     @JsonSubTypes.Type(value = ClientMessage.StartPuzzle.class, name = "startPuzzle"),
+    @JsonSubTypes.Type(value = ClientMessage.GetScenarios.class, name = "getScenarios"),
     @JsonSubTypes.Type(value = ClientMessage.StartScenario.class, name = "startScenario"),
 })
 public sealed interface ClientMessage {
@@ -201,9 +202,14 @@ public sealed interface ClientMessage {
      */
     record StartPuzzle(String playerName, String puzzleId) implements ClientMessage {}
 
+    // ------------------------------------------------------------------ test scenarios (phases 059 and 066)
+
+    /** Answered with Scenarios; only when Welcome says scenarios. */
+    record GetScenarios() implements ClientMessage {}
+
     /**
-     * Opens a room with the gateway's test scenario (phase 059; only when Welcome names one) against Forge's AI and
-     * starts it at once; answered like StartPuzzle.
+     * Opens a room with a test scenario against Forge's AI and starts it at once; answered like StartPuzzle.
+     * scenario = a name from Scenarios, null = the one Welcome names.
      */
-    record StartScenario(String playerName) implements ClientMessage {}
+    record StartScenario(String playerName, String scenario) implements ClientMessage {}
 }

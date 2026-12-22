@@ -428,9 +428,15 @@ export interface DrawVote {
 export type ServerMessage =
   /**
    * First message on every connection. scenario (phase 059): the test scenario every game of this gateway starts from
-   * (FT_START_STATE), null on a normal gateway; send startScenario to play it at once.
+   * (FT_START_STATE), null on a normal gateway; send startScenario to play it at once. scenarios (phase 066): true when
+   * the gateway offers a list of test scenarios to choose from (FT_SCENARIO_DIR, getScenarios), false when hosting.
    */
-  | { readonly type: "welcome"; readonly protocolVersion: number; readonly scenario: ScenarioInfo | null }
+  | {
+      readonly type: "welcome";
+      readonly protocolVersion: number;
+      readonly scenario: ScenarioInfo | null;
+      readonly scenarios: boolean;
+    }
   | { readonly type: "state"; readonly state: GameState }
   | {
       readonly type: "prompt";
@@ -713,7 +719,10 @@ export type ServerMessage =
   | { readonly type: "cardLookup"; readonly cards: readonly FoundCard[] }
   // ---- puzzles (phase 053)
   /** Answer to getPuzzles: Forge's puzzles, sorted by name. */
-  | { readonly type: "puzzles"; readonly puzzles: readonly PuzzleInfo[] };
+  | { readonly type: "puzzles"; readonly puzzles: readonly PuzzleInfo[] }
+  // ---- test scenarios (phase 066)
+  /** Answer to getScenarios: the two-player test scenarios, those made for playing by hand (try-…) first. */
+  | { readonly type: "scenarios"; readonly scenarios: readonly ScenarioInfo[] };
 
 /**
  * One of Forge's puzzles (phase 053), from its file: id = file name; difficulty and description may be null; goal =
@@ -1045,6 +1054,7 @@ export const SERVER_MESSAGE_TYPES = [
   "preconDeck",
   "cardLookup",
   "puzzles",
+  "scenarios",
   "state",
   "prompt",
   "buttons",
@@ -1277,8 +1287,13 @@ export type ClientMessage =
   /** Opens a room with one of Forge's puzzles (id from puzzles) against Forge's AI; it starts at once. */
   | { readonly type: "startPuzzle"; readonly playerName: string; readonly puzzleId: string }
   // ---- test scenarios (phase 059)
-  /** Opens a room with the gateway's test scenario (only when welcome names one) against Forge's AI; it starts at once. */
-  | { readonly type: "startScenario"; readonly playerName: string };
+  /** Answered with scenarios (phase 066; only when welcome says scenarios). */
+  | { readonly type: "getScenarios" }
+  /**
+   * Opens a room with a test scenario against Forge's AI; it starts at once. scenario = a name from scenarios
+   * (phase 066), null = the one welcome names.
+   */
+  | { readonly type: "startScenario"; readonly playerName: string; readonly scenario: string | null };
 
 export const CLIENT_MESSAGE_TYPES = [
   "createRoom",
@@ -1317,6 +1332,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "lookupCards",
   "getPuzzles",
   "startPuzzle",
+  "getScenarios",
   "startScenario",
 ] as const;
 

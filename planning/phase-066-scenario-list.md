@@ -1,0 +1,33 @@
+# Phase 066 – Choose a test scenario in the browser
+
+## Scope
+`dev.sh --scenario NAME` (phases 056 and 059) fixes one board for the whole run; for the next one the owner has to stop and start everything. With 21 boards to play by hand that costs more time than the playing.
+
+- **Option:** `./scripts/dev.sh --scenarios` switches the list on.
+- **List:** on the start page, and from the guide at the table; search, steps, start.
+- **Start:** the chosen board against Forge's AI at once, in its own room; other rooms stay normal.
+
+Out of scope: boards for three or four players (scenario rooms have two seats), marking boards as played.
+
+## Decisions
+- **Setting `FT_SCENARIO_DIR` (default empty) instead of a switch:** the gateway needs the folder anyway, and a host who sets nothing offers nothing. `dev.sh` sets it relative to `apps/gateway`, as with `FT_START_STATE` (Windows paths).
+- **Start state per room:** `Room.configureScenario` holds the file; `FT_START_STATE` stays the default of every room, so tests and screenshots work as before.
+- **Names, not paths:** the client sends a name, the gateway compares it with the files it lists; nothing outside the folder can be opened.
+- **Files with a `p2` or `p3` line are left out:** they need more seats.
+- **Look:** the dialog follows the puzzle list (phase 053). A scenario starts from its row with one click; its steps open on demand.
+- **Protocol:** version 58: `welcome.scenarios`, `getScenarios` / `scenarios`, `startScenario.scenario` (null = the board of `--scenario`).
+
+## Work packages
+- [x] Gateway: `ScenarioFiles`, start state per room, `FT_SCENARIO_DIR`; `ScenarioStartTest` (list, start, switch, refused names)
+- [x] Protocol: both sides, fixtures, contract test
+- [x] Web: `ScenarioBrowser`, tile on the start page, *Another scenario …* in the guide, *Try again* after the game; `App.test.tsx`
+- [x] `dev.sh --scenarios`, `docs/development.md`, `docs/hosting.md`, `.env.example`, `CHANGELOG.md`
+- [x] Scenario to try it by hand: the list itself, `./scripts/dev.sh --scenarios`
+- [x] README screenshots checked: current (tile and button only appear with `FT_SCENARIO_DIR`, which the screenshot scenes do not set)
+- [ ] Playwright smoke test green in CI
+
+## Status log
+- 2026-12-22: Phase created and built at the owner's request. `check.sh --full` passed (591 web, 6 protocol, 311 gateway tests). In a browser with `dev.sh --scenarios` (card images off): list with 55 boards, *try-saga* started, *try-delve* from the table, page reloaded, conceded, *Try again*.
+
+## Open items
+- The owner tries it on his Windows machine.

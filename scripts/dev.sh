@@ -13,11 +13,15 @@
 #   cd <repo> && ./scripts/dev.sh --scenario dice-and-orb
 # The page then starts the board against the AI by itself and shows the guide from the file's comment lines
 # (Goal / Try / Expect, see docs/development.md) at the table.
+#
+# Choose the scenario in the browser instead (start page, "Choose a scenario ..."; another one any time at the table):
+#   cd <repo> && ./scripts/dev.sh --scenarios
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 . "$repo/scripts/lib.sh"
 scenario_dir="$repo/apps/gateway/src/test/resources/scenarios"
 scenario=""
+choose_scenario=""
 
 list_scenarios() {
     echo "Scenarios in $scenario_dir:"
@@ -39,8 +43,12 @@ while [ $# -gt 0 ]; do
         scenario="$2"
         shift 2
         ;;
+    --scenarios)
+        choose_scenario=yes
+        shift
+        ;;
     *)
-        echo "error: unknown option $1 (known: --scenario [NAME])" >&2
+        echo "error: unknown option $1 (known: --scenarios, --scenario [NAME])" >&2
         exit 1
         ;;
     esac
@@ -56,6 +64,10 @@ if [ -n "$scenario" ]; then
     export FT_START_STATE="src/test/resources/scenarios/$scenario.txt"
     # The client starts it at once and shows its guide (phase 059).
     export FT_SCENARIO_GUIDE=true
+fi
+if [ -n "$choose_scenario" ]; then
+    # The client lists these files and starts the one chosen (phase 066). Relative for the same reason as above.
+    export FT_SCENARIO_DIR="src/test/resources/scenarios"
 fi
 gateway_port=8080
 web_port=5173
@@ -131,6 +143,9 @@ if [ -n "$scenario" ]; then
     # The guide: the comment block before the first game line.
     sed -n "/^[^#]/q; s/^# \\{0,1\\}/    /p" "$scenario_dir/$scenario.txt"
     echo
+fi
+if [ -n "$choose_scenario" ]; then
+    echo "  Scenarios: choose one on the start page (Choose a scenario ...); no restart needed for another one."
 fi
 echo "  Ctrl+C stops both. Logs: $logdir"
 echo

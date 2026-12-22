@@ -538,7 +538,16 @@
     "puzzleId": "INQ01"
   },
   {
+    "type": "getScenarios"
+  },
+  {
     "type": "startScenario",
-    "playerName": "Alex"
+    "playerName": "Alex",
+    "scenario": null
+  },
+  {
+    "type": "startScenario",
+    "playerName": "Alex",
+    "scenario": "try-saga"
   }
 ]

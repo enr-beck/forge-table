@@ -17,6 +17,7 @@ import { loadTimings, saveTiming, type Timings } from "./game/timings.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
 import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
 import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
+import { ScenarioBrowser } from "./components/ScenarioBrowser.tsx";
 import { ScenarioGuide } from "./components/ScenarioGuide.tsx";
 import { markSolved } from "./puzzles/puzzles.ts";
 import { WatchingRoom } from "./components/WatchingRoom.tsx";
@@ -368,6 +369,8 @@ function Shell({
   const [confirmConcede, setConfirmConcede] = useState(false);
   // The guide of a test scenario (phase 059) is open at the start; the header button opens it again.
   const [scenarioOpen, setScenarioOpen] = useState(true);
+  // The list of test scenarios (phase 066) is open for a player of this name; null = closed.
+  const [scenarioChooser, setScenarioChooser] = useState<string | null>(null);
   // The start page's choice, kept until the seat is ours and the deck has been sent.
   const pending = useRef<StartRequest | null>(null);
   // dev.sh --scenario (phase 059): the gateway names its test scenario in `welcome`, and the first one of this page
@@ -418,7 +421,7 @@ function Shell({
           readWatched() !== null;
         if (
           !resuming &&
-          send({ type: "startScenario", playerName: storedPlayerName() ?? defaultScenarioName.current })
+          send({ type: "startScenario", playerName: storedPlayerName() ?? defaultScenarioName.current, scenario: null })
         ) {
           dispatch({ type: "entering" });
         }
@@ -505,6 +508,17 @@ function Shell({
       dispatch({ type: "reset" });
     }
   };
+  /** Starts a test scenario: one from the list (phase 066), or with null the one of dev.sh --scenario. */
+  const startScenario = (playerName: string, scenario: string | null) => {
+    setScenarioOpen(true);
+    pending.current = null;
+    if (gateway.send({ type: "startScenario", playerName, scenario })) dispatch({ type: "entering" });
+  };
+  /** Asks for the list each time it opens: an edited or new file shows without a restart. */
+  const chooseScenario = (playerName: string) => {
+    send({ type: "getScenarios" });
+    setScenarioChooser(playerName);
+  };
   const watch = (code: string, playerName: string) => {
     if (!gateway.send({ type: "watchRoom", code, playerName })) return;
     writeStored("session", WATCH_KEY, JSON.stringify({ code, name: playerName }));
@@ -572,6 +586,7 @@ function Shell({
   };
   // A won puzzle (phase 053) counts as solved in this browser; whether it was won is Forge's verdict.
   const puzzle = state.room?.puzzle ?? null;
+  const scenario = state.room?.scenario ?? null;
   const wonPuzzle = puzzle !== null && youName !== null && state.gameOver?.winner === youName ? puzzle.id : null;
   useEffect(() => {
     if (wonPuzzle !== null) markSolved(wonPuzzle);
@@ -638,7 +653,11 @@ function Shell({
           onAction={state.watching ? ignoreAction : act}
         />
         {state.room?.scenario && scenarioOpen && (
-          <ScenarioGuide scenario={state.room.scenario} onClose={() => setScenarioOpen(false)} />
+          <ScenarioGuide
+            scenario={state.room.scenario}
+            onClose={() => setScenarioOpen(false)}
+            {...(state.scenariosOffered && youName !== null ? { onChoose: () => chooseScenario(youName) } : {})}
+          />
         )}
       </>
     );
@@ -726,9 +745,9 @@ function Shell({
               }
             : {})}
           onScenario={(playerName) => {
-            setScenarioOpen(true);
-            if (gateway.send({ type: "startScenario", playerName })) dispatch({ type: "entering" });
+            startScenario(playerName, null);
           }}
+          {...(state.scenariosOffered ? { onChooseScenario: chooseScenario } : {})}
         />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </div>
@@ -862,6 +881,13 @@ function Shell({
                 enterPuzzle({ type: "startPuzzle", playerName: youName, puzzleId: puzzle.id });
               },
             })}
+          {...(scenario !== null &&
+            youName !== null && {
+              onRetry: () => {
+                backToStart();
+                startScenario(youName, state.scenariosOffered ? scenario.name : null);
+              },
+            })}
           watching={state.watching !== null}
           backToDraft={state.draft !== null}
           match={state.gameOver.match}
@@ -871,6 +897,19 @@ function Shell({
             act({ kind: "nextGame" });
             dispatch({ type: "nextGameSent" });
           }}
+        />
+      )}
+      {scenarioChooser !== null && (
+        <ScenarioBrowser
+          scenarios={state.scenarios}
+          current={scenario?.name ?? null}
+          connected={state.connection === "open"}
+          onStart={(name) => {
+            setScenarioChooser(null);
+            if (state.seat !== null) backToStart(); // leaves the scenario being played
+            startScenario(scenarioChooser, name);
+          }}
+          onClose={() => setScenarioChooser(null)}
         />
       )}
       {state.sessionLost && <SessionLostDialog reason={state.sessionLost} onBack={backToStart} />}
