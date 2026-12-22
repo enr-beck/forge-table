@@ -51,6 +51,11 @@ game over, draw offer), the card preview and notices.
 - 2026-12-22: Merged main (PR #96): its settings phase took the number 063, so this phase became 064. Conflicts
   resolved: the panel reset button sits on the *Table* page after the notice time; the auto-pass hint keeps main's
   waiting time and the sentence about the stop after blocks.
+- 2026-12-22: Release 0.2.0 prepared on `claude/release-0.2.0` (based on this branch): versions, CHANGELOG section,
+  README/docs screenshots renewed (all nine scenes of `doc-images.ts`: new header, *Offer draw*, keyword icons).
+  `draft` and `deck-builder` have no scene and stay as they are.
 
 ## Open items
+- `docs/images/draft.webp` and `deck-builder.webp` predate keyword icons and the pick tip: renew by hand or give them
+  a scene in `apps/web/e2e/doc-images.ts`.
 - Owner to try it at the table (`./scripts/dev.sh --scenario try-stack`, `--scenario choose-color`).
