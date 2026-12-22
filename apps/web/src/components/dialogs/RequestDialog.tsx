@@ -3,6 +3,7 @@ import { useLayoutEffect, useState } from "react";
 import type { OpenRequest } from "../../game/reducer.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { ManaText } from "../ManaCost.tsx";
 import { manaSymbolClass } from "../../game/display.ts";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { ChooseDialog } from "./ChooseDialog.tsx";
@@ -103,7 +104,8 @@ export function withShownCards(
 
 export function OptionLabel({ option, cards }: { option: ChoiceOption; cards: ReadonlyMap<number, CardState> }) {
   const t = useT();
-  if (option.label !== null) return <>{option.label}</>;
+  // Forge's labels carry costs like "Warp {W}" or "Cycling {R}": drawn as mana symbols, as in card texts.
+  if (option.label !== null) return <ManaText text={option.label} />;
   const card = option.ref?.kind === "card" ? cards.get(option.ref.id) : undefined;
   return <>{card?.name ?? t("dialog.hiddenOption")}</>;
 }

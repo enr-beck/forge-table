@@ -33,6 +33,7 @@ description: Look at the web client in a real browser - play a short scene again
 
 - `playUntil` gives up after 45 s (`{ timeout }` for longer games), prints each page's prompt and saves `stuck-N.webp`.
 - On failure the end of the Playwright output is printed; `gateway.log` and `playwright.log` are in the output directory.
+- Headless Chromium hides scrollbars: to look at one, `test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } })`; `deviceScaleFactor: 3` and `locator.screenshot` for small details on a card.
 - A missing helper that a second scene would need too belongs in `table.ts`.
 - The smoke test itself: copy `apps/web/e2e/two-players.spec.ts` as the scene.
 - **A fixed board instead of shuffles:** the scenario files of the gateway tests (`apps/gateway/src/test/resources/scenarios/*.txt`, richer boards in `scenarios/try/`, Forge's puzzle format) work as scenes. Export `FT_START_STATE=<repo>/apps/gateway/src/test/resources/scenarios/<name>.txt` (absolute path) before running `browser-check.sh`; every game then starts from that board, without a mulligan, the bot's seat (`human…` in the file) is the player who created the room. A new file for a scene goes into the scratchpad, not the repo, unless a test uses it too.

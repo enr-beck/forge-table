@@ -22,6 +22,7 @@ import forge.game.spellability.StackItemView;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.match.AbstractGuiGame;
 import forge.gamemodes.match.Selection;
+import forge.player.AbilityChoice;
 import forge.trackable.TrackableObject;
 import forge.util.collect.FCollection;
 import forgetable.gateway.images.ImageRegistry;
@@ -828,6 +829,16 @@ public final class ViewProjector {
             }
         }
         return visible;
+    }
+
+    /** Which of the abilities Forge offers for one card this player cannot play now, see AbilityChoice. */
+    public List<Integer> unplayableAbilities(List<?> abilities) {
+        return AbilityChoice.unplayable(gui.getGameController(), abilities);
+    }
+
+    /** An offered ability's text with its mana cost where Forge's text has none, see AbilityChoice; else null. */
+    public String abilityWithManaCost(Object ability) {
+        return AbilityChoice.withManaCost(gui.getGameController(), ability);
     }
 
     /** The card's id if this player may see it (Forge's mayView), else null. */

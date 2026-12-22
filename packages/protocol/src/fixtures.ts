@@ -559,6 +559,7 @@ export const serverMessages: readonly ServerMessage[] = [
       sourceId: null,
       shownCards: [libraryCard],
       format: null,
+      unplayable: [],
     },
   },
   {
@@ -577,6 +578,8 @@ export const serverMessages: readonly ServerMessage[] = [
       sourceId: 101,
       shownCards: [],
       format: null,
+      // Cycling {R} without red mana: Forge's "playable" test fails, the client greys it out.
+      unplayable: [1],
     },
   },
   {
@@ -597,6 +600,7 @@ export const serverMessages: readonly ServerMessage[] = [
       sourceId: null,
       shownCards: [],
       format: { name: "Standard", inFormat: [2, 3] },
+      unplayable: [],
     },
   },
   {
@@ -618,6 +622,7 @@ export const serverMessages: readonly ServerMessage[] = [
       sourceId: null,
       shownCards: [],
       format: null,
+      unplayable: [],
     },
   },
   {
