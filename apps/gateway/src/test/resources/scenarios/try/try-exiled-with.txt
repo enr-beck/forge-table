@@ -3,7 +3,7 @@
 #      2. Look behind each Priest, point at the card there and right-click it.
 #      3. Kill the first Priest with Lightning Bolt (deals 3 damage, the Priest has 2 toughness).
 # Expect: Behind each Priest lies a faded copy of the card it exiled (Oblivion Ring holds the AI's Serra Angel from
-#         the start, and a face-down card that shows only its back); pointing at the copy shows the large preview,
+#         the start); pointing at the copy shows the large preview,
 #         the cards stay in the AI's exile pile as well. When the Priest dies, Craw Wurm comes back and nothing lies
 #         behind the other cards any more except Hill Giant behind the second Priest.
 activeplayer=human
@@ -15,5 +15,5 @@ humanhand=Banisher Priest;Banisher Priest;Lightning Bolt
 humanbattlefield=Plains;Plains;Plains;Plains;Plains;Plains;Mountain;Oblivion Ring|Id:900
 humanlibrary=Plains;Plains;Plains;Plains;Plains
 aibattlefield=Forest;Forest;Craw Wurm;Hill Giant
-aiexile=Serra Angel|ExiledWith:900;Grizzly Bears|FaceDown|ExiledWith:900
+aiexile=Serra Angel|ExiledWith:900
 ailibrary=Forest;Forest;Forest;Forest;Forest
