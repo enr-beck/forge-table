@@ -331,7 +331,15 @@ export function StartScreen({
           <div className="field start__deck-text">
             <span className="field__label start__caps">{t("start.deckHeading")}</span>
             <div className="start__deck-pick">
-              <DeckSelect deck={deck} saved={savedDecks} mode={mode} onPick={setDeck} />
+              <DeckSelect
+                deck={deck}
+                saved={savedDecks}
+                mode={mode}
+                editor={editor}
+                connected={connected}
+                onSend={onSend}
+                onPick={setDeck}
+              />
               <button
                 type="button"
                 className="button"
@@ -581,7 +589,15 @@ export function StartScreen({
               <label className="field__label" htmlFor={`${id}-ai-deck`}>
                 {t("start.aiDeck")}
               </label>
-              <DeckSelect deck={aiDeck} saved={savedDecks} mode={mode} onPick={setAiDeck} />
+              <DeckSelect
+                deck={aiDeck}
+                saved={savedDecks}
+                mode={mode}
+                editor={editor}
+                connected={connected}
+                onSend={onSend}
+                onPick={setAiDeck}
+              />
               <textarea
                 id={`${id}-ai-deck`}
                 className="input deck-input"

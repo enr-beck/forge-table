@@ -210,7 +210,75 @@ input[type="range"] {
   font-size: 0.85rem;
 }
 .deck-select {
+  width: 100%;
   max-width: 20rem;
+}
+/* The deck shown and the decks of the list: the name on the left, Forge's colours on the right */
+.deck-select__field,
+.deck-select__option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+  cursor: pointer;
+}
+.deck-select__field::after {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: 0 0.2rem 0.2rem 0;
+  border: solid var(--color-text-muted);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.deck-select__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deck-select .deck-colors,
+.deck-select .muted {
+  flex: none;
+}
+.deck-select .mana-symbol {
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  font-size: 0.65rem;
+}
+/* Placed by the component; fixed, because the start page's top panel cuts off what sticks out */
+.deck-select__list {
+  position: fixed;
+  z-index: 50;
+  overflow-y: auto;
+  padding: 0.3rem;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-dialog-border);
+  border-radius: 0.4rem;
+  box-shadow: 0 12px 32px var(--color-shadow);
+}
+.deck-select__group {
+  padding: 0.5rem 0.5rem 0.2rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.deck-select__option {
+  /* As high with colours as before Forge has sent them, so the list does not move */
+  box-sizing: border-box;
+  min-height: 2rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.3rem;
+}
+.deck-select__option[aria-selected="true"] {
+  color: var(--color-accent-light);
+}
+.deck-select__option--active {
+  background: var(--color-accent-ring);
 }
 .start__ai-deck {
   align-self: stretch;

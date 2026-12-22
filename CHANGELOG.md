@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Mana symbols in the deck lists:** the list of your decks and the sample decks, on the start page (yours and the AI's) and in the room, shows each deck's colours as mana symbols next to its name.
+
 ## [0.2.0] - 2026-12-22
 
 Deck building, Commander and other formats, games with 3 or 4 players, spectators, drafts and sealed with Forge's help, puzzles, sounds, keyword icons and a new look. The protocol changed (version 57): everyone needs the new client, and a host has to update the gateway.
