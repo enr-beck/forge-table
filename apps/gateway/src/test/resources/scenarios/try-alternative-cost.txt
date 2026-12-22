@@ -1,0 +1,19 @@
+# Goal: Alternative costs: choose how to pay, then what to sacrifice or exile.
+# Try: 1. Cast Elder Deep-Fiend with emerge: sacrifice Hill Giant (you then pay {1}{U}{U}) or Merfolk Looter
+#         ({3}{U}{U}). Tap up to four permanents of the AI with its trigger.
+#      2. End your turn. When the AI casts a spell, counter it with Force of Will: pay 1 life and exile a blue card.
+#      3. Start the scenario again, skip step 1 and keep all five Islands: Force of Will now offers both costs.
+# Expect: The menu names each way to pay; it is clear which card you sacrifice or exile, and you can still cancel; the
+#         mana to pay fits the creature you sacrificed. Known weak spots: the menu does not show the emerge cost, and
+#         Auto does nothing while you pay it (tap the Islands yourself).
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Elder Deep-Fiend;Force of Will;Divination;Opt
+humanbattlefield=Island;Island;Island;Island;Island;Hill Giant;Merfolk Looter
+humanlibrary=Island;Island;Island;Island;Island
+aihand=Grizzly Bears;Hill Giant;Craw Wurm
+aibattlefield=Forest;Forest;Forest;Mountain;Mountain;Mountain
+ailibrary=Forest;Forest;Forest;Forest;Forest

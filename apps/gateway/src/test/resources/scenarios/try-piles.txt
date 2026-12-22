@@ -1,0 +1,17 @@
+# Goal: Two piles: the AI splits five revealed cards, you take one pile.
+# Try: 1. Cast Fact or Fiction (four of your eight Islands).
+#      2. The AI splits the five cards. Before you choose: can you tell which card is in which pile?
+#      3. Click a card instead of a pile heading and see what happens.
+#      4. Choose a pile, then cast the second Fact or Fiction and take the other one.
+# Expect: The chosen pile goes to your hand, the other one to your graveyard. Known weak spot: Forge sends one list
+#         in which "Pile 1" and "Pile 2" are entries like the cards; clicking a card only asks again.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Fact or Fiction;Fact or Fiction
+humanbattlefield=Island;Island;Island;Island;Island;Island;Island;Island
+humanlibrary=Serra Angel;Lightning Bolt;Island;Grizzly Bears;Counterspell;Shivan Dragon;Opt;Forest;Hill Giant;Giant Growth;Island;Island;Island;Island
+aibattlefield=Forest;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest
