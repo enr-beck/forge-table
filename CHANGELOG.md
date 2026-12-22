@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Search shortcuts in the deck editor:** `c=b` (colour), `m:1` or `mv<=3` (mana value), `t:goblin` (type), `o:draw` (rules text), `kw:flying` (keyword), `pow>=4`, `tou<2`, `loy=4`, `r:mythic` (rarity) and `s:fdn` (set), combined with each other, with normal text, with `or`, brackets and `-` for "not", e.g. `t:goblin mv<=2 -c:r`. They are the shortcuts of Forge's own card search plus `m:` as in Magic Arena. The **?** next to the search field lists them; a click on an example adds it.
 - **Drawn cards fly into your hand:** a card you draw leaves the library, turns over, is shown large for a second and lands in your hand; several cards lie side by side. You can go on playing meanwhile. Cards an opponent draws fly small and face down. *Settings → Cards → Drawn cards* shows them in the middle, at the right edge or not at all, and sets how long they stay (phase 069).
 - **Colour filter when choosing a deck:** the list under *Your deck* (also for the AI's deck and in the room) has colour buttons at its top, with *Exactly these colours* as in the other deck lists.
 - **Cards in exile under the card that exiled them:** what a *Banisher Priest* or *Oblivion Ring* holds lies as a faded copy behind it, to look at with the preview; the card stays in its owner's exile pile too. Forge decides which cards belong to which permanent.
