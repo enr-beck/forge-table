@@ -30,13 +30,9 @@ import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 import { DeckCardsDialog } from "./decks/DeckCardsDialog.tsx";
 import { useDeckViewer } from "./decks/useDeckViewer.ts";
+import { AI_LEVEL_KEY, DECK_KEY, MODE_KEY, NAME_KEY, PLAYERS_KEY } from "../game/startChoices.ts";
 import { preconKey, randomItem, useFavourites } from "../decks/favourites.ts";
 
-const NAME_KEY = "forge-table.playerName";
-const DECK_KEY = "forge-table.deck";
-const AI_LEVEL_KEY = "forge-table.aiLevel";
-const MODE_KEY = "forge-table.mode";
-const PLAYERS_KEY = "forge-table.players";
 /** Modes with up to four players (phase 050); the gateway refuses more than two in the others. */
 const MULTIPLAYER_MODES: ReadonlySet<GameMode> = new Set<GameMode>(["commander", "brawl", "oathbreaker"]);
 const PLAYER_COUNTS = [2, 3, 4] as const;
@@ -83,12 +79,6 @@ function storedAiLevel(): AiLevel {
   return AI_LEVELS.find((level) => level === stored) ?? "normal";
 }
 
-/** The player name used last time in this browser, null when none was entered yet. */
-export function storedPlayerName(): string | null {
-  const name = readStored("local", NAME_KEY)?.trim() ?? "";
-  return name === "" ? null : name;
-}
-
 /** The deck used last time in this browser, or the mono red sample deck. */
 export function storedDeck(): string {
   return readStored("local", DECK_KEY) ?? defaultDeck;
@@ -127,6 +117,7 @@ export function StartScreen({
   onPuzzle,
   scenario = null,
   onScenario,
+  onLoadProfile,
 }: {
   connected: boolean;
   /** The player's decks saved in this browser (phase 016). */
@@ -151,6 +142,8 @@ export function StartScreen({
   scenario?: ScenarioInfo | null;
   /** Starts that scenario against the AI. */
   onScenario?: (playerName: string) => void;
+  /** Opens the place to enter a personal code (phase 065); missing = this browser has one already. */
+  onLoadProfile?: () => void;
 }) {
   const t = useT();
   const id = useId();
@@ -328,6 +321,11 @@ export function StartScreen({
             <span className="field__label start__caps">{t("start.name")}</span>
             <input className="input" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} />
           </label>
+          {onLoadProfile && (
+            <button type="button" className="start__load-profile" onClick={onLoadProfile}>
+              {t("start.loadProfile")}
+            </button>
+          )}
           <div className="field start__deck-text">
             <span className="field__label start__caps">{t("start.deckHeading")}</span>
             <div className="start__deck-pick">

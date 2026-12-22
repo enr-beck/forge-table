@@ -22,8 +22,8 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * HTTP + WebSocket server. Serves the built web client at /, the test console at /console/
- * and the game protocol at /ws.
+ * HTTP + WebSocket server. Serves the built web client at /, the test console at /console/,
+ * the players' stored settings at /profile and the game protocol at /ws.
  * Checks here: allowed Origin, rate limit, message size, valid JSON, heartbeat timeout.
  * Everything else is passed to the connection's Session.
  */
@@ -32,6 +32,7 @@ public final class GatewayServer {
     private final GatewaySettings settings;
     private final RoomRegistry registry;
     private final CardImages images;
+    private final ProfileRoutes profiles;
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
     private final Map<String, WsContext> contexts = new ConcurrentHashMap<>();
     private ScheduledExecutorService heartbeat;
@@ -53,11 +54,19 @@ public final class GatewayServer {
     private Javalin app;
 
     public GatewayServer(GatewaySettings settings) {
-        this(settings, null);
+        this(settings, null, null);
     }
 
-    /** images: card images (phase 009), served at /img/{id}; null = switched off (no route, imageKey null). */
     public GatewayServer(GatewaySettings settings, CardImages images) {
+        this(settings, images, null);
+    }
+
+    /**
+     * images: card images (phase 009), served at /img/{id}; null = switched off (no route, imageKey null).
+     * profiles: settings and decks kept for the players (phase 065), at /profile; null = switched off (no route).
+     */
+    public GatewayServer(GatewaySettings settings, CardImages images, ProfileRoutes profiles) {
+        this.profiles = profiles;
         this.settings = settings;
         this.images = images;
         this.registry = new RoomRegistry(settings, images == null ? null : images.registry());
@@ -83,6 +92,9 @@ public final class GatewayServer {
             app.get(
                     "/img/{id}",
                     ctx -> serveImage(ctx, images, ctx.pathParam("id"), ctx.queryParam("art"), ctx.queryParam("crop")));
+        }
+        if (profiles != null) {
+            profiles.register(app, settings.allowedOrigins());
         }
         app.ws("/ws", ws -> {
             ws.onConnect(ctx -> {

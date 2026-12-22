@@ -21,6 +21,14 @@ export function readStored(kind: StorageKind, key: string): string | null {
   }
 }
 
+type WriteListener = (key: string) => void;
+let onLocalWrite: WriteListener | null = null;
+
+/** Tells one listener about every changed "local" entry (the profile kept on the gateway, phase 065). */
+export function listenToLocalWrites(listener: WriteListener | null): void {
+  onLocalWrite = listener;
+}
+
 export function writeStored(kind: StorageKind, key: string, value: string | null): void {
   try {
     const s = area(kind);
@@ -29,6 +37,7 @@ export function writeStored(kind: StorageKind, key: string, value: string | null
   } catch {
     // storage blocked or full: nothing to remember
   }
+  if (kind === "local") onLocalWrite?.(key);
 }
 
 /** Session token of the seat this tab sits on. */

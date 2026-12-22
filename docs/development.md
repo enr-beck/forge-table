@@ -6,7 +6,7 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 
 | Path | What |
 |---|---|
-| `apps/gateway` | Java 17 / Maven. Embeds Forge and translates its GUI interface to JSON over WebSocket (`/ws`); serves the built web client at `/` and a test console at `/console/`. |
+| `apps/gateway` | Java 17 / Maven. Embeds Forge and translates its GUI interface to JSON over WebSocket (`/ws`); keeps players' settings under a code (`/profile`, plain HTTP, `ProfileRoutes`); serves the built web client at `/` and a test console at `/console/`. |
 | `apps/web` | React + Vite + TypeScript client. |
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
