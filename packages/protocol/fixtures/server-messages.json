@@ -2058,7 +2058,27 @@
         "name": "Core Set 2021"
       }
     ],
-    "defaultSet": "FDN"
+    "defaultSet": "FDN",
+    "cubes": [
+      {
+        "id": "LSVCube",
+        "name": "LSVCube",
+        "cards": 540,
+        "draftSeats": 8,
+        "sealedSeats": 6,
+        "leftOut": []
+      },
+      {
+        "id": "Legendary Cube",
+        "name": "Legendary Cube",
+        "cards": 597,
+        "draftSeats": 8,
+        "sealedSeats": 6,
+        "leftOut": [
+          "Cogwork Librarian"
+        ]
+      }
+    ]
   },
   {
     "type": "draftJoined",
@@ -2090,6 +2110,7 @@
         "name": "Foundations"
       }
     ],
+    "cube": null,
     "seed": "3F2A09C1D4E5B677",
     "seats": [
       {
@@ -2179,6 +2200,7 @@
         "name": "Core Set 2021"
       }
     ],
+    "cube": null,
     "seed": "3F2A09C1D4E5B677",
     "seats": [
       {
@@ -2283,6 +2305,73 @@
         "name": "Foundations"
       }
     ],
+    "cube": null,
+    "seed": "00000000005EA1ED",
+    "seats": [
+      {
+        "seat": 0,
+        "kind": "human",
+        "name": "Alex",
+        "connected": true,
+        "auto": false,
+        "picks": 0,
+        "picking": false,
+        "deckOk": false,
+        "opponent": null
+      },
+      {
+        "seat": 1,
+        "kind": "human",
+        "name": null,
+        "connected": false,
+        "auto": false,
+        "picks": 0,
+        "picking": false,
+        "deckOk": false,
+        "opponent": null
+      }
+    ],
+    "round": 1,
+    "pick": 1,
+    "rounds": 3,
+    "timerSeconds": 0,
+    "results": [],
+    "standings": [
+      {
+        "seat": 0,
+        "matchWins": 0,
+        "matchLosses": 0,
+        "gameWins": 0,
+        "gameLosses": 0
+      },
+      {
+        "seat": 1,
+        "matchWins": 0,
+        "matchLosses": 0,
+        "gameWins": 0,
+        "gameLosses": 0
+      }
+    ]
+  },
+  {
+    "type": "draft",
+    "code": "C7BE2Q",
+    "phase": "lobby",
+    "host": 0,
+    "format": "draft",
+    "bestOf": 3,
+    "setCode": "",
+    "setName": "Pauper night",
+    "setMode": "cube",
+    "sets": [],
+    "cube": {
+      "id": null,
+      "name": "Pauper night",
+      "cards": 405,
+      "draftSeats": 8,
+      "sealedSeats": 4,
+      "leftOut": []
+    },
     "seed": "00000000005EA1ED",
     "seats": [
       {
@@ -2485,7 +2574,8 @@
           "auto": true
         }
       ],
-      "setCodes": null
+      "setCodes": null,
+      "cube": null
     }
   },
   {

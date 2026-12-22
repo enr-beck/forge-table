@@ -14,7 +14,9 @@ import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.draft.DraftSets;
 import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.protocol.ClientMessage;
+import forgetable.gateway.protocol.CubeChoice;
 import forgetable.gateway.protocol.DraftCard;
+import forgetable.gateway.protocol.DraftCube;
 import forgetable.gateway.protocol.DraftLog;
 import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftSeatState;
@@ -111,7 +113,7 @@ class DraftPodTest {
                 Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
                 Path.of("no-web-dir"));
         registry = new RoomRegistry(
-                settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4, 2));
+                settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4, 2, 2000));
         return registry;
     }
 
@@ -515,7 +517,7 @@ class DraftPodTest {
                 List.of(d.setCode(), d.setCode(), d.setCode()),
                 d.sets().stream().map(DraftSet::code).toList());
 
-        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "random", null));
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "random", null, null));
         d = sam.browser.last(ServerMessage.Draft.class);
         assertEquals("random", d.setMode());
         List<String> drawn = d.sets().stream().map(DraftSet::code).toList();
@@ -526,22 +528,23 @@ class DraftPodTest {
 
         List<List<String>> seen = new ArrayList<>(List.of(drawn));
         for (int i = 0; i < 5; i++) { // "Draw new sets" = new random seed
-            alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", null, 4, "random", null));
+            alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", null, 4, "random", null, null));
             seen.add(sam.browser.last(ServerMessage.Draft.class).sets().stream()
                     .map(DraftSet::code)
                     .toList());
         }
         assertTrue(seen.stream().distinct().count() > 1, "six seeds drew the same sets: " + seen);
 
-        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "FDN")));
+        alex.send(new ClientMessage.ConfigureDraft(
+                "draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "FDN"), null));
         assertEquals("bad_set", alex.browser.lastErrorCode());
         alex.send(new ClientMessage.ConfigureDraft(
-                "draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "NOPE", "FDN")));
+                "draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "NOPE", "FDN"), null));
         assertEquals("bad_set", alex.browser.lastErrorCode());
-        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "mixed", null));
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "mixed", null, null));
         assertEquals("bad_set", alex.browser.lastErrorCode());
         alex.send(new ClientMessage.ConfigureDraft(
-                "draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "fdn", "M21")));
+                "draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "fdn", "M21"), null));
         d = sam.browser.last(ServerMessage.Draft.class);
         assertEquals("perRound", d.setMode());
         assertEquals(
@@ -551,6 +554,54 @@ class DraftPodTest {
         alex.send(new ClientMessage.StartDraft());
         assertEquals(1, sam.browser.last(ServerMessage.Draft.class).round());
         assertEquals(List.of("M21", "FDN", "M21"), pod(alex).engine().sets().codes());
+    }
+
+    /** A cube: chosen in the lobby, refused with unknown cards or for too many seats, its list never sent to others. */
+    @Test
+    void draftFromACube() {
+        Player[] p = lobby();
+        Player alex = p[0];
+        Player sam = p[1];
+        alex.send(cube(4, null));
+        assertEquals("bad_cube", alex.browser.lastErrorCode());
+        alex.send(cube(4, new CubeChoice("no such cube", null, null)));
+        assertEquals("bad_cube", alex.browser.lastErrorCode());
+        alex.send(cube(4, new CubeChoice(null, "Mine", "Lihgtning Bolt")));
+        assertTrue(alex.browser.last(ServerMessage.ProtocolError.class).text().contains("Lihgtning Bolt"));
+
+        alex.send(new ClientMessage.GetDraftSets());
+        List<String> names = alex.browser.last(ServerMessage.DraftSets.class).cubes().stream()
+                .map(DraftCube::id)
+                .toList();
+        assertTrue(names.contains("LSVCube"));
+
+        // 100 cards: enough for 2 seats, not for 4.
+        alex.send(cube(4, new CubeChoice(null, "Mine", "60 Shock\n40 Opt")));
+        ServerMessage.Draft d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("cube", d.setMode());
+        assertEquals("Mine", d.setName());
+        assertEquals("", d.setCode());
+        assertEquals(new DraftCube(null, "Mine", 100, 2, 1, List.of()), d.cube());
+        alex.send(new ClientMessage.StartDraft());
+        assertEquals("cube_too_small", alex.browser.lastErrorCode());
+
+        alex.send(cube(2, null)); // only the seats change
+        assertFalse(sam.browser.got.stream().anyMatch(m -> ProtocolJson.write(m).contains("Shock")));
+        alex.send(new ClientMessage.StartDraft());
+        assertEquals(15, sam.browser.last(ServerMessage.DraftPack.class).cards().size());
+        assertEquals(100, sam.browser.last(ServerMessage.Draft.class).cube().cards());
+
+        // Sealed needs twice as many cards.
+        Player kim = connect();
+        kim.send(new ClientMessage.CreateDraft("Kim", "sealed", 3, null, "5EA1ED", 2));
+        kim.send(new ClientMessage.ConfigureDraft(
+                "sealed", 3, "", "5EA1ED", 2, "cube", null, new CubeChoice("LSVCube", null, null)));
+        kim.send(new ClientMessage.StartDraft());
+        assertEquals(90, kim.browser.last(ServerMessage.DraftPool.class).cards().size());
+    }
+
+    private static ClientMessage cube(int seats, CubeChoice cube) {
+        return new ClientMessage.ConfigureDraft("draft", 3, "", "BEEF", seats, "cube", null, cube);
     }
 
     /** Phase 052: sealed with a set per round opens two boosters of each set. */
@@ -578,7 +629,7 @@ class DraftPodTest {
         ServerMessage.Draft d = alex.browser.last(ServerMessage.Draft.class);
         assertEquals("sealed", d.format());
         assertEquals(1, d.bestOf());
-        alex.send(new ClientMessage.ConfigureDraft("cube", 3, d.setCode(), "5EA1ED", 3));
+        alex.send(new ClientMessage.ConfigureDraft("chaos", 3, d.setCode(), "5EA1ED", 3));
         assertEquals("bad_format", alex.browser.lastErrorCode());
         alex.send(new ClientMessage.ConfigureDraft("sealed", 2, d.setCode(), "5EA1ED", 3));
         assertEquals("bad_best_of", alex.browser.lastErrorCode());

@@ -19,13 +19,17 @@ import java.util.Map;
 public record DeckSuggestion(List<Integer> main, List<Integer> lands) {
 
     /**
-     * Forge's deck for this pool; the same seed gives the same deck.
+     * Forge's deck for this pool; the same seed gives the same deck. cube = a pool from a cube.
      *
      * @throws RuntimeException from Forge if it cannot build a deck (e.g. a pool without coloured cards)
      */
-    public static DeckSuggestion of(List<PaperCard> pool, String landSetCode, long seed, List<String> basicLands) {
+    public static DeckSuggestion of(
+            List<PaperCard> pool, String landSetCode, long seed, List<String> basicLands, boolean cube) {
         // Forge removes cards from the list it gets, so it works on a copy.
-        Deck deck = SeededRandom.with(seed, () -> new SealedDeckBuilder(new ArrayList<>(pool)).buildDeck(landSetCode));
+        Deck deck = PickRankings.with(
+                cube,
+                () -> SeededRandom.with(
+                        seed, () -> new SealedDeckBuilder(new ArrayList<>(pool)).buildDeck(landSetCode)));
         boolean[] used = new boolean[pool.size()];
         List<Integer> main = new ArrayList<>();
         int[] lands = new int[basicLands.size()];

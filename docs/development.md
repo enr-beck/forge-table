@@ -192,7 +192,7 @@ cd forge-table
 
 ## Replay a draft
 
-The seed is shown during the whole draft (**Copy**). In sealed, the same set and seed give every seat the same pool again (there is no pick log). The same seed with the same set and number of seats gives the same packs and the same AI picks – also on another computer with the same Forge version. What people picked is not random, so after the draft **Download pick log** saves a JSON file with seed, set, seats and every pick. Replay it with:
+The seed is shown during the whole draft (**Copy**). In sealed, the same set and seed give every seat the same pool again (there is no pick log). For a cube the same list counts as the same set, and the pick log holds the dealt cards themselves. The same seed with the same set and number of seats gives the same packs and the same AI picks – also on another computer with the same Forge version. What people picked is not random, so after the draft **Download pick log** saves a JSON file with seed, set, seats and every pick. Replay it with:
 
 ```bash
 cd forge-table/apps/gateway

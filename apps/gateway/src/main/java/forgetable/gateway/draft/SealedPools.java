@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * The card pools of one sealed event (phase 012): every seat opens {@link #BOOSTERS} boosters
- * of one set, or (phase 052) two of each round's set.
+ * of one set, or (phase 052) two of each round's set, or six packs of a cube.
  *
  * Forge's own SealedCardPoolGenerator asks for pool type, set and booster count through dialogs, so it
  * cannot run on a server. This class does what its block mode does for a single set: Forge's boosters
@@ -42,6 +42,15 @@ public final class SealedPools {
     public SealedPools(DraftSetList sets, long seed, int seats) {
         this.sets = sets;
         this.seed = seed;
+        if (sets.cube() != null) {
+            List<List<PaperCard>> packs = sets.cube().deal(seed, seats * BOOSTERS);
+            for (int seat = 0; seat < seats; seat++) {
+                List<PaperCard> pool = new ArrayList<>();
+                packs.subList(seat * BOOSTERS, (seat + 1) * BOOSTERS).forEach(pool::addAll);
+                pools.add(Collections.unmodifiableList(pool));
+            }
+            return;
+        }
         List<SealedTemplate> boosters = new ArrayList<>();
         for (int n = 0; n < BOOSTERS; n++) {
             boosters.add(ForgeDraft.booster(sets.round(n * DraftSetList.ROUNDS / BOOSTERS)));
@@ -66,9 +75,11 @@ public final class SealedPools {
     public Deck aiDeck(int seat) {
         return aiDecks.computeIfAbsent(
                 seat,
-                s -> SeededRandom.with(
-                        DraftSeeds.derive(seed, "sealed-ai-deck", s),
-                        () -> new SealedDeckBuilder(new ArrayList<>(pools.get(s))).buildDeck(landSetCode())));
+                s -> PickRankings.with(
+                        sets.cube() != null,
+                        () -> SeededRandom.with(
+                                DraftSeeds.derive(seed, "sealed-ai-deck", s),
+                                () -> new SealedDeckBuilder(new ArrayList<>(pools.get(s))).buildDeck(landSetCode()))));
     }
 
     /** The set whose basic lands decks of this event use, or null if it has none (Forge then picks one). */

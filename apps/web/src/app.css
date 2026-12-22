@@ -4004,6 +4004,12 @@ button.mana-symbol {
 .draft-lobby__wide {
   grid-column: 1 / -1;
 }
+.draft-lobby__cube-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
 .draft-lobby__sets {
   margin: 0.2rem 0 0.4rem;
   padding-left: 1.4rem;

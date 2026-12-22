@@ -48,6 +48,15 @@ describe("draft state", () => {
     expect(s.sessionLost).toBeNull();
   });
 
+  it("takes back the message about a wrong cube list once the gateway accepted a cube", () => {
+    const wrong: ServerMessage = { type: "error", code: "bad_cube", text: "Unknown cards in the cube: Shokc" };
+    const refused = apply(initialState, joined, fixture("draft"), wrong);
+    expect(refused.notices).toHaveLength(1);
+    expect(apply(refused, fixture("draft")).notices).toHaveLength(1);
+    const cube = { id: null, name: "Mine", cards: 400, draftSeats: 8, sealedSeats: 4, leftOut: [] };
+    expect(apply(refused, { ...fixture("draft"), setMode: "cube", cube }).notices).toEqual([]);
+  });
+
   it("drops the draft when its seat is lost", () => {
     const s = apply(initialState, joined, fixture("draft"), { type: "error", code: "draft_closed", text: "" });
     expect(s.draft).toBeNull();

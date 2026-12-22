@@ -9,17 +9,18 @@ import type {
   PodFormat,
 } from "@forge-table/protocol";
 import { DRAFT_SET_MODES, POD_FORMATS } from "@forge-table/protocol";
-import type { DeckCheck, DraftInfo, DraftState } from "../../game/reducer.ts";
+import type { DeckCheck, DraftInfo, DraftSources, DraftState } from "../../game/reducer.ts";
 import { draftCardState, packOrder, poolOrder, secondsLeft } from "../../game/draft.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { CubeFacts, CubePicker, cubeChoice, cubeSeats, cubeValue } from "./CubePicker.tsx";
 import { CardStacks } from "./CardStacks.tsx";
 import { DeckBuilder } from "./DeckBuilder.tsx";
 import { PickTipBadge, RatingBadge, RatingSortSwitch, useDraftRatings } from "./DraftRatings.tsx";
 
 export interface DraftScreenProps {
   readonly draft: DraftState;
-  readonly sets: { readonly sets: readonly DraftSet[]; readonly defaultSet: string } | null;
+  readonly sets: DraftSources | null;
   readonly deckResult: DeckCheck | null;
   readonly onSend: (message: ClientMessage) => void;
   readonly onLeave: () => void;
@@ -80,9 +81,13 @@ function DraftLobby({
 }) {
   const t = useT();
   const isHost = info.host === seat;
-  const [setCode, setSetCode] = useState(info.setCode);
+  // With a cube the gateway names no sets: the fields then start with the default set again.
+  const setCodeOf = () => info.setCode || (sets?.defaultSet ?? "");
+  const roundSetsOf = () => (info.sets.length > 0 ? info.sets.map((s) => s.code) : [0, 1, 2].map(setCodeOf));
+  const [setCode, setSetCode] = useState(setCodeOf);
   const [setMode, setSetMode] = useState<DraftSetMode>(info.setMode);
-  const [roundSets, setRoundSets] = useState<readonly string[]>(info.sets.map((s) => s.code));
+  const [roundSets, setRoundSets] = useState<readonly string[]>(roundSetsOf);
+  const [cube, setCube] = useState(() => cubeValue(info.cube));
   const [seed, setSeed] = useState(info.seed);
   const [format, setFormat] = useState<PodFormat>(info.format);
   const [bestOf, setBestOf] = useState(info.bestOf);
@@ -92,20 +97,26 @@ function DraftLobby({
   }, [sets, onSend]);
   // The gateway's values win (e.g. after the host applied them, or for everyone else): taken over while
   // rendering, as soon as one of them has changed.
-  const fromGateway = JSON.stringify([info.sets, info.setMode, info.seed, info.format, info.bestOf]);
+  const fromGateway = JSON.stringify([info.sets, info.cube, info.setMode, info.seed, info.format, info.bestOf]);
   const [shown, setShown] = useState(fromGateway);
   if (shown !== fromGateway) {
     setShown(fromGateway);
-    setSetCode(info.setCode);
+    if (info.cube === null) {
+      setSetCode(setCodeOf());
+      setRoundSets(roundSetsOf());
+    } else {
+      // An own cube with the same name may be another version: keep the choice made here.
+      const now = cubeValue(info.cube);
+      if (now !== "") setCube(now);
+    }
     setSetMode(info.setMode);
-    setRoundSets(info.sets.map((s) => s.code));
     setSeed(info.seed);
     setFormat(info.format);
     setBestOf(info.bestOf);
   }
 
   const taken = info.seats.filter((s) => s.name !== null).length;
-  const apply = (newSeed: string | null) =>
+  const apply = (newSeed: string | null, chosenCube = cube) =>
     onSend({
       type: "configureDraft",
       format,
@@ -115,6 +126,7 @@ function DraftLobby({
       seats: info.seats.length,
       setMode,
       setCodes: setMode === "perRound" ? roundSets : null,
+      cube: setMode === "cube" ? cubeChoice(chosenCube) : null,
     });
   /** Applies at once: only the seats change, everything else stays as last applied (edits not applied yet are kept). */
   const setSeats = (seats: number) =>
@@ -127,7 +139,14 @@ function DraftLobby({
       seats,
       setMode: info.setMode,
       setCodes: info.setMode === "perRound" ? info.sets.map((s) => s.code) : null,
+      cube: null, // the gateway keeps its cube
     });
+  const cubeMissing = setMode === "cube" && cube === "" && info.cube === null;
+  /** Seats the cube is enough for, null = no cube or enough. The gateway refuses the start as well. */
+  const tooManySeats =
+    info.cube !== null && cubeSeats(info.cube, info.format) < info.seats.length
+      ? cubeSeats(info.cube, info.format)
+      : null;
   const setOptions = (sets?.sets ?? info.sets).filter(
     (s, i, all) => all.findIndex((other) => other.code === s.code) === i,
   );
@@ -223,6 +242,18 @@ function DraftLobby({
                   {setSelect(code, (c) => setRoundSets(roundSets.map((old, i) => (i === round ? c : old))))}
                 </label>
               ))}
+            {setMode === "cube" && (
+              <CubePicker
+                value={cube}
+                current={info.cube}
+                format={format}
+                forgeCubes={sets?.cubes ?? null}
+                onChoose={(value) => {
+                  setCube(value);
+                  apply(seed, value);
+                }}
+              />
+            )}
             {setMode === "random" && (
               <div className="field">
                 <span className="field__label">{t("draft.drawnSets")}</span>
@@ -250,30 +281,38 @@ function DraftLobby({
               <span className="muted">{t("draft.seedHint")}</span>
             </label>
             <div className="lobby__buttons draft-lobby__wide">
-              <button type="button" className="button" onClick={() => apply(seed)}>
+              <button type="button" className="button" disabled={cubeMissing} onClick={() => apply(seed)}>
                 {t("draft.apply")}
               </button>
-              <button type="button" className="button" onClick={() => apply(null)}>
+              <button type="button" className="button" disabled={cubeMissing} onClick={() => apply(null)}>
                 {t("draft.newSeed")}
               </button>
             </div>
           </div>
         ) : (
-          <p>
-            {t("draft.settings", {
-              format: t(`draft.format.${info.format}`),
-              bestOf: t(info.bestOf === 1 ? "draft.bestOf.1" : "draft.bestOf.3"),
-              set: info.setName,
-              seats: info.seats.length,
-            })}
-          </p>
+          <>
+            <p>
+              {t(info.cube === null ? "draft.settings" : "draft.settingsCube", {
+                format: t(`draft.format.${info.format}`),
+                bestOf: t(info.bestOf === 1 ? "draft.bestOf.1" : "draft.bestOf.3"),
+                set: info.setName,
+                seats: info.seats.length,
+              })}
+            </p>
+            {info.cube !== null && <CubeFacts cube={info.cube} format={info.format} />}
+          </>
         )}
         <CopyValue label={t("draft.seed")} value={info.seed} />
       </section>
 
       <div className="lobby__buttons">
         {isHost && (
-          <button type="button" className="button button--primary" onClick={() => onSend({ type: "startDraft" })}>
+          <button
+            type="button"
+            className="button button--primary"
+            disabled={tooManySeats !== null}
+            onClick={() => onSend({ type: "startDraft" })}
+          >
             {t("draft.start")}
           </button>
         )}
@@ -281,6 +320,13 @@ function DraftLobby({
         <button type="button" className="button" onClick={onLeave}>
           {t("draft.leave")}
         </button>
+        {tooManySeats !== null && (
+          <span className="modal__error">
+            {tooManySeats < 2
+              ? t("draft.cubeNeverEnough", { cards: info.cube?.cards ?? 0 })
+              : t("draft.cubeTooManySeats", { seats: tooManySeats, chosen: info.seats.length })}
+          </span>
+        )}
       </div>
     </div>
   );

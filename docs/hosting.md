@@ -71,6 +71,7 @@ Booster draft (phase 010):
 | `FT_DRAFT_DEFAULT_SEATS` | `8` | Seats a new draft starts with (2–8); seats nobody takes become AI drafters. |
 | `FT_DRAFT_PICK_TIMER_SECONDS` | `0` | Seconds per pick before Forge's AI picks for a player; `0` = no timer. |
 | `FT_MAX_DRAFTS` | `4` | Most drafts at the same time. |
+| `FT_MAX_CUBE_CARDS` | `2000` | Most cards in a player's own cube list. |
 | `FT_MAX_DRAFT_REPLAYS` | `2` | Most draft replays (**Replay a draft**) running at the same time; more get `replay_busy`. |
 | `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one card search in the deck editor returns. |
 

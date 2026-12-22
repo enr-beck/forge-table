@@ -15,8 +15,13 @@ public final class DraftCards {
 
     private DraftCards() {}
 
-    /** images null = card images switched off. */
+    /** A card outside a cube. images null = card images switched off. */
     public static DraftCard of(PaperCard card, ImageRegistry images) {
+        return of(card, images, false);
+    }
+
+    /** cube = rated by Forge's ranking for cubes instead of its set's. */
+    public static DraftCard of(PaperCard card, ImageRegistry images, boolean cube) {
         CardRules rules = card.getRules();
         boolean creature = rules.getType().isCreature();
         boolean planeswalker = rules.getType().isPlaneswalker();
@@ -35,7 +40,7 @@ public final class DraftCards {
                 CardColors.letters(rules.getColor()),
                 card.getEdition(),
                 images == null ? null : images.idFor(card.getImageKey(false)),
-                rating(card),
+                rating(card, cube),
                 CardFrame.of(card),
                 rules.getManaCost() == null ? 0 : rules.getManaCost().getCMC());
     }
@@ -46,15 +51,19 @@ public final class DraftCards {
      * score (its SCORE_UNPICKABLE, -100) for basic lands and for cards its rankings do not list: null then.
      * The raw score ignores earlier picks and colours, so it stays the same for the whole draft.
      */
-    static Integer rating(PaperCard card) {
-        double score = CardRanker.getRawScore(card);
+    static Integer rating(PaperCard card, boolean cube) {
+        double score = PickRankings.with(cube, () -> CardRanker.getRawScore(card));
         return score < 0 ? null : (int) Math.round(score);
     }
 
     public static List<DraftCard> of(List<PaperCard> cards, ImageRegistry images) {
+        return of(cards, images, false);
+    }
+
+    public static List<DraftCard> of(List<PaperCard> cards, ImageRegistry images, boolean cube) {
         List<DraftCard> out = new ArrayList<>(cards.size());
         for (PaperCard c : cards) {
-            out.add(of(c, images));
+            out.add(of(c, images, cube));
         }
         return out;
     }

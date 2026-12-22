@@ -7,6 +7,7 @@ import forgetable.gateway.deck.DeckCheck;
 import forgetable.gateway.deck.DeckFormats;
 import forgetable.gateway.deck.PreconDecks;
 import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.draft.ForgeCubes;
 import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.ServerMessage;
@@ -300,7 +301,7 @@ public final class Session {
             registry.replays().start(m.log(), this::send);
         } else if (message instanceof ClientMessage.GetDraftSets) {
             send(new ServerMessage.DraftSets(
-                    DraftSets.cached(), registry.draftSettings().defaultSet()));
+                    DraftSets.cached(), registry.draftSettings().defaultSet(), ForgeCubes.list()));
         } else if (message instanceof ClientMessage.CreateDraft m) {
             requireNoDraft();
             enterDraft(registry.createDraft(
@@ -338,7 +339,8 @@ public final class Session {
                             m.seed(),
                             m.seats(),
                             m.setMode(),
-                            m.setCodes());
+                            m.setCodes(),
+                            m.cube());
         } else if (message instanceof ClientMessage.StartDraft) {
             requireDraft().start(requireDraftSeat());
         } else if (message instanceof ClientMessage.DraftPickMessage m) {

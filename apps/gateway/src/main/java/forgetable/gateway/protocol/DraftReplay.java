@@ -7,7 +7,8 @@ import java.util.List;
  * is listed once in cards; packs refer to it by index. picks = the picks as Forge replayed them
  * (step order, within a step by seat). firstDifference = index of the first pick of the uploaded log
  * that the replay did not reproduce (another Forge version?), null = identical. sets = the set of each
- * pack round (phase 052); setCode/setName = the first one.
+ * pack round (phase 052); setCode/setName = the first one;
+ * for a cube sets is empty, setCode "" and setName the cube's name.
  * Mirrors DraftReplay in messages.ts.
  */
 public record DraftReplay(

@@ -319,7 +319,38 @@
     "seed": null,
     "seats": 4,
     "setMode": "random",
-    "setCodes": null
+    "setCodes": null,
+    "cube": null
+  },
+  {
+    "type": "configureDraft",
+    "format": "draft",
+    "bestOf": 3,
+    "setCode": "M21",
+    "seed": "BEEF",
+    "seats": 2,
+    "setMode": "cube",
+    "setCodes": null,
+    "cube": {
+      "id": null,
+      "name": "Pauper night",
+      "text": "1 Lightning Bolt\n1 Counterspell"
+    }
+  },
+  {
+    "type": "configureDraft",
+    "format": "sealed",
+    "bestOf": 3,
+    "setCode": "M21",
+    "seed": "BEEF",
+    "seats": 6,
+    "setMode": "cube",
+    "setCodes": null,
+    "cube": {
+      "id": "LSVCube",
+      "name": null,
+      "text": null
+    }
   },
   {
     "type": "joinDraft",
@@ -422,7 +453,8 @@
           "auto": true
         }
       ],
-      "setCodes": null
+      "setCodes": null,
+      "cube": null
     }
   },
   {
@@ -470,7 +502,59 @@
         "FDN",
         "DSK",
         "M21"
-      ]
+      ],
+      "cube": null
+    }
+  },
+  {
+    "type": "replayDraft",
+    "log": {
+      "format": 1,
+      "setCode": "",
+      "seed": "3F2A09C1D4E5B677",
+      "seats": [
+        {
+          "seat": 0,
+          "kind": "human",
+          "name": "Alex"
+        },
+        {
+          "seat": 1,
+          "kind": "ai",
+          "name": "AI 2"
+        }
+      ],
+      "picks": [
+        {
+          "step": 1,
+          "seat": 0,
+          "index": 3,
+          "card": "Grizzly Bears",
+          "auto": false
+        },
+        {
+          "step": 1,
+          "seat": 1,
+          "index": 0,
+          "card": "Liliana, Dreadhorde General",
+          "auto": false
+        },
+        {
+          "step": 2,
+          "seat": 0,
+          "index": 7,
+          "card": "Llanowar Elves",
+          "auto": true
+        }
+      ],
+      "setCodes": null,
+      "cube": {
+        "name": "Pauper night",
+        "cards": [
+          "Lightning Bolt|M10|1",
+          "Counterspell|7ED|1"
+        ]
+      }
     }
   },
   {

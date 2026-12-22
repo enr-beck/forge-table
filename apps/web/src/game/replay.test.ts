@@ -15,9 +15,12 @@ describe("pick log file", () => {
   it("reads logs with a set per round, and older logs without setCodes (phase 052)", () => {
     const mixed = { ...log, setCodes: ["FDN", "DSK", "M21"] };
     expect(parsePickLog(JSON.stringify(mixed))).toEqual(mixed);
-    const { setCodes: _setCodes, ...old } = log;
-    expect(parsePickLog(JSON.stringify(old))).toEqual({ ...old, setCodes: null });
+    const { setCodes: _setCodes, cube: _cube, ...old } = log;
+    expect(parsePickLog(JSON.stringify(old))).toEqual({ ...old, setCodes: null, cube: null });
     expect(parsePickLog(JSON.stringify({ ...log, setCodes: "FDN" }))).toBeNull();
+    const cube = { ...log, setCode: "", cube: { name: "Pauper night", cards: ["Shock|M21|1"] } };
+    expect(parsePickLog(JSON.stringify(cube))).toEqual(cube);
+    expect(parsePickLog(JSON.stringify({ ...log, cube: "Pauper night" }))).toBeNull();
   });
 
   it("refuses files that are not a pick log", () => {

@@ -122,13 +122,21 @@ public sealed interface ClientMessage {
 
     /**
      * Host only, lobby only. seed null = new random seed (in "random" mode also new sets). format "draft" or
-     * "sealed", bestOf 1 or 3; setMode and setCodes as in CreateDraft.
+     * "sealed", bestOf 1 or 3; setMode and setCodes as in CreateDraft, or setMode "cube"
+     * with cube = the cube to deal (null = keep the current one).
      */
     record ConfigureDraft(
-            String format, int bestOf, String setCode, String seed, int seats, String setMode, List<String> setCodes)
+            String format,
+            int bestOf,
+            String setCode,
+            String seed,
+            int seats,
+            String setMode,
+            List<String> setCodes,
+            CubeChoice cube)
             implements ClientMessage {
         public ConfigureDraft(String format, int bestOf, String setCode, String seed, int seats) {
-            this(format, bestOf, setCode, seed, seats, "one", null);
+            this(format, bestOf, setCode, seed, seats, "one", null, null);
         }
     }
 

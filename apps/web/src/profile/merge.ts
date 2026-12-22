@@ -1,4 +1,5 @@
 import { DECK_GROUPING_KEY } from "../decks/deckGrouping.ts";
+import { CUBES_KEY } from "../decks/cubeStore.ts";
 import { DECKS_KEY } from "../decks/deckStore.ts";
 import { FAVOURITES_KEY } from "../decks/favourites.ts";
 import { GAME_LOG_KEY } from "../game/gameLog.ts";
@@ -11,13 +12,14 @@ import { SOLVED_KEY } from "../puzzles/puzzles.ts";
 export type ProfileData = Readonly<Record<string, string>>;
 
 /** Entries that are JSON lists: two browsers' changes are put together item by item, not one list for the other. */
-const LIST_KEYS: ReadonlySet<string> = new Set([DECKS_KEY, FAVOURITES_KEY, SOLVED_KEY]);
+const LIST_KEYS: ReadonlySet<string> = new Set([DECKS_KEY, CUBES_KEY, FAVOURITES_KEY, SOLVED_KEY]);
 
 /** Everything that belongs to the player rather than to this browser tab (no session tokens). */
 export const PROFILE_KEYS: readonly string[] = [
   ...SETTING_KEYS,
   ...START_KEYS,
   DECKS_KEY,
+  CUBES_KEY,
   FAVOURITES_KEY,
   SOLVED_KEY,
   PHASE_STOPS_KEY,

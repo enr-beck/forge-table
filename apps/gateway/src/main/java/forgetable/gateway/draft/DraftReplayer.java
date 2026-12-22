@@ -46,15 +46,16 @@ public final class DraftReplayer {
                 List<PaperCard> pack = s.packs().get(seat);
                 List<Integer> cards = new ArrayList<>(pack.size());
                 for (PaperCard c : pack) {
-                    cards.add(cardIndex.computeIfAbsent(DraftCards.of(c, images), k -> cardIndex.size()));
+                    cards.add(cardIndex.computeIfAbsent(
+                            DraftCards.of(c, images, sets.cube() != null), k -> cardIndex.size()));
                 }
                 packs.add(new DraftReplaySeatPack(seat, cards, pickedPositions(picks, s.step(), seat, pack.size())));
             }
             outSteps.add(new DraftReplayStep(s.step(), s.round(), s.pick(), packs));
         }
         return new DraftReplay(
-                sets.first().getCode(),
-                sets.first().getName(),
+                sets.firstCode(),
+                sets.firstName(),
                 log.seed(),
                 log.seats(),
                 List.copyOf(cardIndex.keySet()),
@@ -116,6 +117,12 @@ public final class DraftReplayer {
             DraftLogSeat s = log.seats().get(i);
             if (s == null || s.seat() != i || !("human".equals(s.kind()) || "ai".equals(s.kind()))) {
                 return "Seat " + (i + 1) + " of the pick log is not valid.";
+            }
+        }
+        if (log.cube() != null) {
+            List<String> cards = log.cube().cards();
+            if (cards == null || cards.contains(null) || cards.size() != n * DraftSetList.ROUNDS * Cube.PACK) {
+                return "The cube of the pick log is not valid.";
             }
         }
         for (DraftPick p : log.picks()) {

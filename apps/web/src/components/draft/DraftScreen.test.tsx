@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ClientMessage } from "@forge-table/protocol";
+import { loadCubes } from "../../decks/cubeStore.ts";
 import { DraftScreen } from "./DraftScreen.tsx";
 import { DraftRatingsProvider, type DraftRatings } from "./DraftRatings.tsx";
 import type { DraftInfo, DraftState } from "../../game/reducer.ts";
@@ -11,6 +12,7 @@ import { fixture, serverMessages } from "../../test/fixtures.ts";
 afterEach(() => {
   cleanup();
   sessionStorage.clear();
+  localStorage.clear();
 });
 
 const drafting = fixture("draft");
@@ -45,6 +47,7 @@ function renderDraft(draft: DraftState, ratings?: DraftRatings) {
           { code: "M21", name: "Core Set 2021" },
         ],
         defaultSet: "FDN",
+        cubes: fixture("draftSets").cubes,
       }}
       deckResult={null}
       onSend={onSend}
@@ -71,6 +74,7 @@ describe("DraftScreen", () => {
       seats: 3,
       setMode: "one",
       setCodes: null,
+      cube: null,
     });
     fireEvent.click(screen.getByRole("button", { name: "New random seed" }));
     expect(sent.at(-1)).toEqual({
@@ -82,6 +86,7 @@ describe("DraftScreen", () => {
       seats: 3,
       setMode: "one",
       setCodes: null,
+      cube: null,
     });
     // Phase 012: format and match length.
     fireEvent.change(screen.getByRole("combobox", { name: /^Format/ }), { target: { value: "sealed" } });
@@ -97,6 +102,7 @@ describe("DraftScreen", () => {
       seats: 3,
       setMode: "one",
       setCodes: null,
+      cube: null,
     });
     fireEvent.click(screen.getByRole("button", { name: "Start draft" }));
     expect(sent.at(-1)).toEqual({ type: "startDraft" });
@@ -112,16 +118,58 @@ describe("DraftScreen", () => {
 
   it("lets the host choose a set per pack round or random sets (phase 052)", () => {
     const sent = renderDraft(draftState(0, "lobby"));
-    fireEvent.change(screen.getByRole("combobox", { name: /^Sets/ }), { target: { value: "perRound" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /^Cards from/ }), { target: { value: "perRound" } });
     expect(screen.queryByRole("combobox", { name: "Set" })).toBeNull();
     fireEvent.change(screen.getByRole("combobox", { name: "Pack 2" }), { target: { value: "M21" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply settings" }));
     expect(sent.at(-1)).toMatchObject({ setMode: "perRound", setCodes: ["FDN", "M21", "FDN"] });
 
-    fireEvent.change(screen.getByRole("combobox", { name: /^Sets/ }), { target: { value: "random" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /^Cards from/ }), { target: { value: "random" } });
     expect(screen.getByText("Apply to draw the sets.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Draw new sets" }));
     expect(sent.at(-1)).toMatchObject({ setMode: "random", setCodes: null, seed: null });
+  });
+
+  it("drafts from one of Forge's cubes or an own list, pasted and saved in the lobby", () => {
+    const sent = renderDraft(draftState(0, "lobby"));
+    fireEvent.change(screen.getByRole("combobox", { name: /^Cards from/ }), { target: { value: "cube" } });
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Apply settings" }).disabled).toBe(true);
+    fireEvent.change(screen.getByRole("combobox", { name: "Cube" }), { target: { value: "forge:LSVCube" } });
+    expect(sent.at(-1)).toMatchObject({ setMode: "cube", cube: { id: "LSVCube", name: null, text: null } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Paste a new list" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Name of the cube" }), { target: { value: "Pauper night" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Card list" }), { target: { value: "2 Shock" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save cube" }));
+    expect(sent.at(-1)).toMatchObject({ setMode: "cube", cube: { id: null, name: "Pauper night", text: "2 Shock" } });
+    expect(loadCubes()).toMatchObject([{ name: "Pauper night", text: "2 Shock" }]);
+    // Until the gateway has taken the list, the form stays open (Forge may not know a card).
+    expect(screen.getByRole("textbox", { name: "Card list" })).toBeTruthy();
+    expect(screen.getByText("Not in use yet.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete" }));
+    expect(loadCubes()).toEqual([]);
+  });
+
+  it("shows the gateway's cube and blocks the start when it is too small for the seats", () => {
+    const message = serverMessages.find((m) => m.type === "draft" && m.setMode === "cube");
+    if (message?.type !== "draft" || message.cube === null) throw new Error("fixture missing");
+    const { type: _type, ...rest } = message;
+    const start = () => screen.getByRole<HTMLButtonElement>("button", { name: "Start draft" });
+
+    const sent = renderDraft(draftState(0, "lobby", { info: rest }));
+    expect(screen.getByText("405 cards, enough for 8 seats.")).toBeTruthy();
+    expect(start().disabled).toBe(false);
+    fireEvent.change(screen.getByRole("combobox", { name: "Seats" }), { target: { value: "4" } });
+    expect(sent.at(-1)).toMatchObject({ seats: 4, setMode: "cube", cube: null });
+    cleanup();
+
+    const seat = rest.seats[1]!;
+    const three = [...rest.seats, { ...seat, seat: 2 }];
+    renderDraft(draftState(0, "lobby", { info: { ...rest, seats: three, cube: { ...message.cube, draftSeats: 2 } } }));
+    expect(start().disabled).toBe(true);
+    expect(screen.getByText(/The cube is enough for 2 seats, not 3/)).toBeTruthy();
   });
 
   it("shows the drawn sets of a random draft", () => {
