@@ -15,6 +15,9 @@ export const BACKGROUND_STYLES = [
   "stars",
   "papercut",
   "manuscript",
+  "nouveau",
+  "watercolor",
+  "blueprint",
   "off",
 ] as const;
 export type BackgroundStyle = (typeof BACKGROUND_STYLES)[number];
@@ -27,6 +30,13 @@ export type SignMotif = Exclude<BackgroundMotif, "landscape">;
 export interface BackgroundLook {
   readonly style: BackgroundStyle;
   readonly motif: BackgroundMotif;
+  /** Colours chosen by hand (phase 063) as letters in WUBRG order, "" = the neutral one; missing = the deck's. */
+  readonly colors?: string;
+}
+
+/** The own setting: a look, or a style drawn at random for each game (phase 063). */
+export interface BackgroundSetting extends Omit<BackgroundLook, "style"> {
+  readonly style: BackgroundStyle | "random";
 }
 export const DEFAULT_LOOK: BackgroundLook = { style: "plain", motif: "landscape" };
 
@@ -36,39 +46,128 @@ export const SAMPLE_COLORS = "UR";
 /** localStorage keys of the settings "Background style" and "Background motif". */
 export const BACKGROUNDS_KEY = "forge-table.backgrounds";
 export const BACKGROUND_MOTIF_KEY = "forge-table.backgroundMotif";
+/** The colours as lower-case letters, "c" = the neutral one; missing = the deck's. */
+export const BACKGROUND_COLORS_KEY = "forge-table.backgroundColors";
 
 /** Until phase 028 one value held both: these two were motifs in the plain style. */
 const OLD_MOTIFS: Readonly<Record<string, BackgroundMotif>> = { symbols: "large", pattern: "pattern" };
 
 /** Anything missing or unknown (also "on" and "landscapes" from before) = the default. */
-export function loadBackgroundsSetting(): BackgroundLook {
+export function loadBackgroundsSetting(): BackgroundSetting {
   const style = readStored("local", BACKGROUNDS_KEY);
   const motif = readStored("local", BACKGROUND_MOTIF_KEY);
+  const colors = parseColors(readStored("local", BACKGROUND_COLORS_KEY));
   return {
-    style: BACKGROUND_STYLES.find((s) => s === style) ?? DEFAULT_LOOK.style,
+    style: style === "random" ? style : (BACKGROUND_STYLES.find((s) => s === style) ?? DEFAULT_LOOK.style),
     motif: BACKGROUND_MOTIFS.find((m) => m === motif) ?? OLD_MOTIFS[style ?? ""] ?? DEFAULT_LOOK.motif,
+    ...(colors === null ? {} : { colors }),
   };
 }
 
 /**
- * The background another player chose (phase 047, SeatState.background) as the viewer draws it: the viewer's own
- * setting when that is "off" (decoration switched off counts for the whole table), when the player chose none, or
- * when this client does not know the style or motif.
+ * The background of another player's half as the viewer draws it, after the setting "Opponent's half": what they
+ * chose (phase 047, SeatState.background), or the viewer's own style and motif, also when they chose none (Forge's
+ * AI) or this client does not know their choice. Colours chosen by hand stay with whoever chose them.
  */
 export function seatLook(
   background: { readonly style: string; readonly motif: string } | null | undefined,
   own: BackgroundLook,
+  half: OpponentHalf,
 ): BackgroundLook {
-  if (own.style === "off" || !background) return own;
+  const mine = { style: own.style, motif: own.motif };
+  if (half === "off") return { ...mine, style: "off" };
+  if (half === "mine" || !background) return mine;
   const style = BACKGROUND_STYLES.find((s) => s === background.style);
-  const motif = BACKGROUND_MOTIFS.find((m) => m === background.motif);
-  return style && motif ? { style, motif } : own;
+  const motif = parseMotif(background.motif);
+  return style && motif ? { style, ...motif } : mine;
 }
 
-export function saveBackgroundsSetting({ style, motif }: BackgroundLook): void {
+export function saveBackgroundsSetting({ style, motif, colors }: BackgroundSetting): void {
   writeStored("local", BACKGROUNDS_KEY, style);
   writeStored("local", BACKGROUND_MOTIF_KEY, motif);
+  writeStored("local", BACKGROUND_COLORS_KEY, colors === undefined ? null : colorCode(colors));
 }
+
+const COLOR_ORDER = "WUBRG";
+
+const colorCode = (colors: string) => (colors === "" ? "c" : colors.toLowerCase());
+
+/** The colours of a code such as "ur", in WUBRG order and each once; null if it is none. */
+function parseColors(code: string | null): string | null {
+  if (code === "c") return "";
+  if (code === null || !/^[wubrg]{1,5}$/.test(code)) return null;
+  return Array.from(COLOR_ORDER)
+    .filter((c) => code.includes(c.toLowerCase()))
+    .join("");
+}
+
+/** Switches one colour (a letter of WUBRG) on or off. */
+export function toggleColor(colors: string, color: string): string {
+  return Array.from(COLOR_ORDER)
+    .filter((c) => (c === color ? !colors.includes(c) : colors.includes(c)))
+    .join("");
+}
+
+/**
+ * The motif as it goes over the wire (setBackground, SeatState.background): with the colours chosen by hand behind
+ * it, e.g. "pattern-ur". The gateway passes both ids on as they are, so this needs no field of its own.
+ */
+export const wireMotif = ({ motif, colors }: BackgroundLook) =>
+  colors === undefined ? motif : `${motif}-${colorCode(colors)}`;
+
+function parseMotif(id: string): Pick<BackgroundLook, "motif" | "colors"> | null {
+  const [name, code, ...rest] = id.split("-");
+  const motif = BACKGROUND_MOTIFS.find((m) => m === name);
+  if (motif === undefined || rest.length > 0) return null;
+  if (code === undefined) return { motif };
+  const colors = parseColors(code);
+  return colors === null ? null : { motif, colors };
+}
+
+const DRAWN_STYLES = BACKGROUND_STYLES.filter((s) => s !== "off");
+
+/** Every drawn style once, in a random order: one after the other, so two games in a row never look the same. */
+export function shuffledStyles(): BackgroundStyle[] {
+  return DRAWN_STYLES.map((style) => ({ style, at: Math.random() }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ style }) => style);
+}
+
+/** Setting "Opponent's half" (phase 063): the background the opponent chose, the own one, or none. */
+export const OPPONENT_HALVES = ["theirs", "mine", "off"] as const;
+export type OpponentHalf = (typeof OPPONENT_HALVES)[number];
+export const OPPONENT_HALF_KEY = "forge-table.backgroundOpponent";
+
+export function toOpponentHalf(value: string | null): OpponentHalf | null {
+  return OPPONENT_HALVES.find((h) => h === value) ?? null;
+}
+
+/** Never chosen: theirs, but none for players who had switched backgrounds off when that still meant both halves. */
+export function loadOpponentHalf(): OpponentHalf {
+  const stored = toOpponentHalf(readStored("local", OPPONENT_HALF_KEY));
+  return stored ?? (readStored("local", BACKGROUNDS_KEY) === "off" ? "off" : "theirs");
+}
+
+export function saveOpponentHalf(half: OpponentHalf): void {
+  writeStored("local", OPPONENT_HALF_KEY, half);
+}
+
+/** Setting "Blur" (phase 063) in percent of the strongest blur. */
+export const BLUR_KEY = "forge-table.backgroundBlur";
+export const BLUR_MAX = 100;
+export const BLUR_STEP = 10;
+const BLUR_MAX_PX = 12;
+
+export function loadBlur(): number {
+  const percent = Number(readStored("local", BLUR_KEY) ?? "0");
+  return percent >= 0 && percent <= BLUR_MAX ? percent : 0;
+}
+
+export function saveBlur(percent: number): void {
+  writeStored("local", BLUR_KEY, String(percent));
+}
+
+export const blurPx = (percent: number) => (percent / BLUR_MAX) * BLUR_MAX_PX;
 
 /** Setting "Background brightness" in percent: in the middle the normal shade lies over the picture, at 100 none. */
 export const BRIGHTNESS_KEY = "forge-table.backgroundBrightness";

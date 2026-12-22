@@ -1,8 +1,5 @@
 import type { GameState } from "@forge-table/protocol";
 
-/** How long a notice stays (ms) if the player does nothing. */
-export const NOTICE_MS = 2500;
-
 export type NoticeKind = "yourTurn" | "respond";
 
 /**

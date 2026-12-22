@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { CardState } from "@forge-table/protocol";
 import { Card } from "./Card.tsx";
-import { CardImagesProvider, PREVIEW_DELAY_MS, PREVIEW_MOVE_PX } from "./CardImages.tsx";
+import { CardImagesProvider, PREVIEW_MOVE_PX } from "./CardImages.tsx";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import { fixtureState } from "../test/fixtures.ts";
@@ -16,6 +16,7 @@ import {
   loadCardImageStyle,
   loadStandardArtSetting,
 } from "../game/cardImages.ts";
+import { PREVIEW_DELAY_MS } from "../game/timings.ts";
 import type { SocketFactory } from "../net/useGateway.ts";
 
 afterEach(() => {

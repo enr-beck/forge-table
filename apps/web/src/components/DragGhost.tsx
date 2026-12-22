@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { CardState } from "@forge-table/protocol";
 import { cardImageUrl } from "../game/cardImages.ts";
-import { CardBack, TextCardFace } from "./Card.tsx";
+import { TextCardFace } from "./Card.tsx";
+import { CardBack } from "./CardBack.tsx";
 import { useCardImages } from "./CardImages.tsx";
 import type { Grab } from "../game/dragPlay.ts";
 

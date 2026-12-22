@@ -33,6 +33,12 @@ export function ground(line: (x: number) => number, from = 0, to = W): Point[] {
   return [...points, [to, H], [from, H]];
 }
 
+/** The outline to draw for a part: a bank that starts inside the picture slopes down instead of ending in a step. */
+export function bankSlope({ kind, points }: Part): readonly Point[] {
+  const [x, y] = points.at(-1) ?? [0, 0];
+  return kind === "ground" && x > 0 ? [...points.slice(0, -1), [x - 110, y]] : points;
+}
+
 function ridge(base: number, height: number, step: number, seed: number): Point[] {
   const r = random(seed);
   const points: Point[] = [];

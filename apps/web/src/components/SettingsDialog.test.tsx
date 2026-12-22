@@ -7,9 +7,11 @@ import { AUTO_KEYS, loadAutoSettings } from "../game/autoSettings.ts";
 import { BACKGROUND_STYLES, loadBackgroundsSetting, loadBrightness } from "../game/backgrounds.ts";
 import { HAND_ZOOM_DEFAULT, loadHandZoom } from "../game/handZoom.ts";
 import { LIFT_PLAYABLE_KEY, loadLiftPlayable } from "../game/liftPlayable.ts";
+import { exportSettings } from "../game/settingsTransfer.ts";
+import { loadSoundSettings } from "../game/sounds.ts";
 import { loadStackSide } from "../game/stackSide.ts";
 import { fixture } from "../test/fixtures.ts";
-import { AUTO_PASS_DELAY_MS } from "./useAutoPass.ts";
+import { AUTO_PASS_DELAY_MS } from "../game/timings.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -79,14 +81,17 @@ describe("settings popup", () => {
     expect(screen.getAllByRole("tab").map((x) => x.textContent)).toEqual([
       "Game",
       "Cards",
+      "Card back",
+      "Background",
       "Table",
-      "Sound & language",
+      "Sound",
+      "General",
     ]);
     expect(screen.getByRole("tabpanel", { name: "Game" })).toBeDefined();
     fireEvent.keyDown(tab("Game"), { key: "ArrowLeft" });
-    expect(tab("Sound & language").getAttribute("aria-selected")).toBe("true");
-    expect(document.activeElement).toBe(tab("Sound & language"));
-    fireEvent.keyDown(tab("Sound & language"), { key: "ArrowRight" });
+    expect(tab("General").getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(tab("General"));
+    fireEvent.keyDown(tab("General"), { key: "ArrowRight" });
     fireEvent.keyDown(tab("Game"), { key: "ArrowRight" });
     expect(screen.getByRole("tabpanel", { name: "Cards" })).toBeDefined();
     expect(screen.queryByRole("checkbox", { name: /Auto mana usage/ })).toBeNull();
@@ -97,7 +102,7 @@ describe("settings popup", () => {
 
   it("changes the language at once", () => {
     setup();
-    openPage("Sound & language");
+    openPage("General");
     fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "de" } });
     expect(screen.getByRole("dialog", { name: "Einstellungen" })).toBeDefined();
   });
@@ -165,14 +170,14 @@ describe("settings popup", () => {
   it("backgrounds: the popup is there first, then a small picture per style in the own deck's colours", () => {
     const { receive } = setup();
     receive(fixture("state"));
-    openPage("Table");
+    openPage("Background");
     const picker = within(screen.getByRole("group", { name: "Background style" }));
-    expect(picker.getAllByRole("radio")).toHaveLength(BACKGROUND_STYLES.length);
+    expect(picker.getAllByRole("radio")).toHaveLength(BACKGROUND_STYLES.length + 1); // and "Random"
     expect(picker.getByRole<HTMLInputElement>("radio", { name: "Plain" }).checked).toBe(true);
     const pictures = () => [...document.querySelectorAll(".bg-picker .table-bg[data-colors]")];
     expect(pictures()).toHaveLength(0);
-    for (let i = 0; i < BACKGROUND_STYLES.length; i++) act(() => void vi.advanceTimersByTime(20));
-    // All but "Off".
+    for (let i = 0; i <= BACKGROUND_STYLES.length; i++) act(() => void vi.advanceTimersByTime(20));
+    // All but "Random" and "Off".
     expect(pictures().map((p) => p.getAttribute("data-colors"))).toEqual(BACKGROUND_STYLES.slice(1).map(() => "UR"));
     fireEvent.click(picker.getByRole("radio", { name: "Star chart" }));
     expect(document.querySelector(".table-bg--you [data-sign='U']")).not.toBeNull();
@@ -187,13 +192,106 @@ describe("settings popup", () => {
     receive(fixture("state"));
     const shade = () => document.querySelector<HTMLElement>(".table-bg--you")!.style.getPropertyValue("--bg-shade");
     expect(shade()).toBe("1");
-    openPage("Table");
+    openPage("Background");
     const slider = screen.getByRole<HTMLInputElement>("slider", { name: /Background brightness/ });
     fireEvent.change(slider, { target: { value: "75" } });
     expect(shade()).toBe("0.5");
     expect(loadBrightness()).toBe(75);
     fireEvent.click(screen.getByRole("radio", { name: "Off" }));
+    expect(slider.disabled).toBe(false); // the opponent's half still has one
+    fireEvent.change(screen.getByRole("combobox", { name: "Opponent's half" }), { target: { value: "off" } });
     expect(slider.disabled).toBe(true);
+  });
+
+  it("background: own colours instead of the deck's, blur, and the opponent's half on its own", () => {
+    const { receive } = setup();
+    receive(fixture("state"));
+    const colors = (side: string) => document.querySelector(`.table .table-bg--${side}`)!.getAttribute("data-colors");
+    openPage("Background");
+    expect(box(/The deck's colours/).checked).toBe(true);
+    fireEvent.click(box(/Green/));
+    expect(box(/The deck's colours/).checked).toBe(false);
+    expect(colors("you")).toBe("URG");
+    expect(colors("opponent")).toBe("G"); // still the deck's
+    fireEvent.click(box(/The deck's colours/));
+    expect(colors("you")).toBe("UR");
+    fireEvent.change(screen.getByRole("slider", { name: /Blur/ }), { target: { value: "50" } });
+    expect(document.querySelector(".table .table-bg--you .table-bg__picture--blurred")).not.toBeNull();
+    fireEvent.change(screen.getByRole("combobox", { name: "Opponent's half" }), { target: { value: "off" } });
+    expect(colors("opponent")).toBeNull();
+    expect(colors("you")).toBe("UR");
+  });
+
+  it("random background: a real style at the table, the choice is remembered", () => {
+    const { receive } = setup();
+    receive(fixture("state"));
+    openPage("Background");
+    fireEvent.click(screen.getByRole("radio", { name: /Random/ }));
+    const style = document.querySelector(".table .table-bg--you")!.getAttribute("data-style");
+    expect(BACKGROUND_STYLES.filter((s) => s !== "off")).toContain(style);
+    expect(loadBackgroundsSetting().style).toBe("random");
+    // The next game of the match brings another one.
+    receive(fixture("gameOver"));
+    receive({ ...fixture("state") });
+    const next = document.querySelector(".table .table-bg--you")!.getAttribute("data-style");
+    expect(next).not.toBe(style);
+  });
+
+  it("waiting times: the client passes after the chosen time", () => {
+    const { receive, oks } = setup();
+    receive(fixture("state"));
+    open();
+    const slider = screen.getByRole<HTMLInputElement>("slider", { name: /Wait before passing/ });
+    expect(slider.value).toBe(String(AUTO_PASS_DELAY_MS));
+    fireEvent.change(slider, { target: { value: "3000" } });
+    receive({ ...fixture("buttons"), autoPass: true });
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    act(() => void vi.advanceTimersByTime(2999));
+    expect(oks()).toBe(0);
+    act(() => void vi.advanceTimersByTime(1));
+    expect(oks()).toBe(1);
+  });
+
+  it("sounds: single ones are switched off and remembered", () => {
+    setup();
+    openPage("Sound");
+    fireEvent.click(box(/Drawing cards/));
+    expect(loadSoundSettings().muted).toEqual(["draw"]);
+    fireEvent.click(box(/^Sounds/));
+    expect(box(/Damage/).disabled).toBe(true);
+  });
+
+  it("animations: reduced on demand", () => {
+    setup();
+    openPage("General");
+    expect(document.documentElement.dataset["motion"]).toBe("full");
+    fireEvent.change(screen.getByRole("combobox", { name: "Animations" }), { target: { value: "reduced" } });
+    expect(document.documentElement.dataset["motion"]).toBe("reduced");
+  });
+
+  it("resets everything after asking, and takes over an exported file", async () => {
+    vi.useRealTimers();
+    setup();
+    openPage("Table");
+    fireEvent.change(screen.getByRole("combobox", { name: "Stack" }), { target: { value: "right" } });
+    localStorage.setItem("forge-table.playerName", "Sam");
+    const file = exportSettings();
+    fireEvent.click(tab("General"));
+    fireEvent.click(screen.getByRole("button", { name: "Reset everything …" }));
+    expect(loadStackSide()).toBe("right"); // only asked so far
+    fireEvent.click(screen.getByRole("button", { name: "Yes, reset everything" }));
+    expect(loadStackSide()).toBe("left");
+    expect(localStorage.getItem("forge-table.playerName")).toBe("Sam");
+    const choose = (text: string) =>
+      fireEvent.change(screen.getByLabelText("File with settings"), {
+        target: { files: [new File([text], "s.json")] },
+      });
+    choose("[1, 2]");
+    await screen.findByText(/not a file with forge-table settings/);
+    choose(file);
+    await screen.findByText("Settings taken over.");
+    fireEvent.click(tab("Table"));
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Stack" }).value).toBe("right");
   });
 
   it("nothing is passed while it is open; closing it starts the wait again", () => {

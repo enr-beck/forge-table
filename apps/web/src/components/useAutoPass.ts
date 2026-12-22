@@ -2,9 +2,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import type { ClientAction } from "@forge-table/protocol";
 import type { AutoSettings } from "../game/autoSettings.ts";
 import type { ButtonsState } from "../game/reducer.ts";
-
-/** Wait before passing, so you see what is on the stack (above all the opponent's spells) before it resolves. */
-export const AUTO_PASS_DELAY_MS = 1000;
+import { AUTO_PASS_DELAY_MS } from "../game/timings.ts";
 
 /**
  * Presses OK for you when you cannot do anything. Forge decides when that is: buttons.autoPass (something is on
@@ -24,6 +22,8 @@ export function useAutoPass(
    * cards are left (phase 047).
    */
   skipped: { readonly pass: boolean; readonly endMain: boolean } = { pass: false, endMain: false },
+  /** Setting "Wait before passing" (ms). */
+  delay: number = AUTO_PASS_DELAY_MS,
 ) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // After Cancel / Undo nothing is passed until your next action: Undo can lead back to the prompt that was
@@ -57,9 +57,9 @@ export function useAutoPass(
       (autoPass && buttons.autoPass) ||
       ((skippedEndMain || (autoEndMain && buttons.autoEndMain)) && sawDraw);
     if (!due) return;
-    timer.current = setTimeout(() => pass(), AUTO_PASS_DELAY_MS);
+    timer.current = setTimeout(() => pass(), delay);
     return () => clearTimeout(timer.current);
-  }, [autoPass, autoEndMain, buttons, turn, phase, phaseKey, skippedPass, skippedEndMain]);
+  }, [autoPass, autoEndMain, buttons, turn, phase, phaseKey, skippedPass, skippedEndMain, delay]);
 
   return {
     /** Call for every action of the player: a pass still waiting must not hit the prompt that follows it. */

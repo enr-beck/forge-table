@@ -7,7 +7,8 @@ import { fixtureState } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
 import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
-import { AUTO_PASS_DELAY_MS, useAutoPass } from "./useAutoPass.ts";
+import { AUTO_PASS_DELAY_MS } from "../game/timings.ts";
+import { useAutoPass } from "./useAutoPass.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
