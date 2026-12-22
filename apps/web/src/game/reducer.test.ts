@@ -282,6 +282,19 @@ describe("reducer: server messages", () => {
   it("pong changes nothing", () => {
     expect(server(initialState, fixture("pong"))).toBe(initialState);
   });
+
+  it("card search: the next cards of the same search are added, a late part of another is dropped", () => {
+    const [first, next] = serverMessages.filter((m) => m.type === "cardSearch");
+    if (first?.type !== "cardSearch" || next?.type !== "cardSearch") throw new Error("fixtures");
+    const s = server(server(initialState, first), next);
+    expect(s.deckEditor.search?.cards.map((c) => c.name)).toEqual([...first.cards, ...next.cards].map((c) => c.name));
+    expect(s.deckEditor.search?.more).toBe(false);
+    // Sent twice: the cards no longer fit after those shown.
+    expect(server(s, next).deckEditor.search?.cards).toHaveLength(first.cards.length + next.cards.length);
+    expect(server(server(initialState, first), { ...next, searchId: 99 }).deckEditor.search?.cards).toHaveLength(
+      first.cards.length,
+    );
+  });
 });
 
 describe("reducer: local events", () => {

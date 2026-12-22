@@ -722,11 +722,13 @@ export type ServerMessage =
   // ---- deck editor (phase 016)
   /**
    * Answer to searchCards. searchId = the request's, so the client can drop answers to older searches.
-   * cards = one printing per card name (the one Forge prefers); more = Forge found more than were sent.
+   * cards = one printing per card name (the one Forge prefers), the matches from offset on (the request's);
+   * more = Forge found more after them.
    */
   | {
       readonly type: "cardSearch";
       readonly searchId: number;
+      readonly offset: number;
       readonly cards: readonly DraftCard[];
       readonly more: boolean;
     }
@@ -1309,6 +1311,8 @@ export type ClientMessage =
    * colors = WUBRG and C (colourless) letters, a card matches if it has any of them ("" = all colours).
    * query may also hold Forge's search shortcuts ("t:goblin mv<=2 -c:r", see CardQuery in the gateway).
    * format = only cards Forge allows in that format (a name from deckFormats), null = all. Answer: cardSearch.
+   * offset, limit: which part of the matches to send (protocol 64), e.g. 0 and 32, then 32 and 32 for the next ones;
+   * the gateway sends at most FT_CARD_SEARCH_LIMIT cards per answer, whatever limit asks for.
    */
   | {
       readonly type: "searchCards";
@@ -1316,6 +1320,8 @@ export type ClientMessage =
       readonly query: string;
       readonly colors: string;
       readonly format: string | null;
+      readonly offset: number;
+      readonly limit: number;
     }
   /** Asks for the formats a deck can be checked against. Answer: deckFormats. */
   | { readonly type: "getDeckFormats" }
