@@ -7,6 +7,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Forge's common decisions that games from decks hardly ever reach, each from a fixed board (Scenario): modal
@@ -165,6 +167,36 @@ class ScenarioCommonTest {
                     List.of("Island", "Whispers of the Muse"),
                     Scenario.names(s.me(), "hand").stream().sorted().toList());
             assertEquals(0, Scenario.untapped(s.me(), "Island"));
+        }
+    }
+
+    /**
+     * Auto pays a cost lowered by a sacrifice (PaymentInfo.payWithAuto; Forge's own Auto does nothing there). The
+     * creature is sacrificed once, and only the lowered cost is paid.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "emerge, Emerge, Elder Deep-Fiend, Hill Giant, Island, 2",
+        "offering, Offering, Patron of the Akki, Goblin Piker, Mountain, 1"
+    })
+    void autoPaysACostLoweredByASacrifice(
+            String scenario, String way, String spell, String creature, String land, int landsLeft) throws Exception {
+        try (Scenario s = Scenario.start(scenario)) {
+            int sacrificed = s.card(creature);
+            s.click(s.card(spell));
+            JsonNode ways = s.awaitRequest("choose");
+            s.choose(ways, Scenario.option(ways, way));
+            s.await("selection", m -> Scenario.offers(m, sacrificed));
+            s.click(sacrificed); // one is the most, so this also confirms
+            s.await(
+                    "buttons",
+                    m -> m.path("okEnabled").asBoolean()
+                            && "Auto".equals(m.path("okLabel").asText()));
+            s.ok();
+            s.await("state", m -> Scenario.names(s.me(), "graveyard").contains(creature));
+            s.settle();
+            assertEquals(List.of(creature), Scenario.names(s.me(), "graveyard"), "sacrificed once");
+            assertEquals(landsLeft, Scenario.untapped(s.me(), land), "only the lowered cost");
         }
     }
 }

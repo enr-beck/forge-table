@@ -73,8 +73,8 @@ this phase prepares the format, the start message and the panel); multiplayer sc
 ## Open items
 - Found while trying the new boards (2026-12-22), not fixed; the guides name most of them as known weak spots:
   - The scenario panel covers the opponent's avatar, so an opponent cannot be clicked as a target until it is closed.
-  - *Auto* does nothing while paying an emerge cost (Elder Deep-Fiend), although it is enabled; tapping lands works.
-    Cause not checked (Forge's `InputPayMana.onOk` or the gateway).
+  - ~~*Auto* does nothing while paying an emerge cost (Elder Deep-Fiend)~~: a bug in Forge, worked around in the
+    gateway (phase 066).
   - Piles: "Pile 1" and "Pile 2" are entries among the cards in one list; clicking a card only asks again.
   - Storm: before the targets, Forge asks for the order of five copies that all read the same.
   - Delve: one dialog with a *Confirm* per exiled card, seven in a row.

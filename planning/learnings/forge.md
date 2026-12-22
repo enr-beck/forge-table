@@ -29,6 +29,11 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Always `mvn -q clean test` after changing `forge.version`.** Without `clean`, Maven reused classes compiled against the old Forge, so local tests passed while CI failed to compile (`ProtocolMethod.confirmWithCards`/`showPlanarDiceResult` exist only after 2.0.16).
 - **Check `ProtocolMethod` signatures, not only names:** the gateway reads arguments from `Object[]`, so a changed parameter list compiles but breaks at run time. Compare with `diff <(git -C vendor/forge show OLD:forge-gui/src/main/java/forge/gamemodes/net/ProtocolMethod.java | grep -E "^\s+[a-zA-Z]+\s*\(Mode") <(grep -E "^\s+[a-zA-Z]+\s*\(Mode" vendor/forge/forge-gui/src/main/java/forge/gamemodes/net/ProtocolMethod.java)`.
 
+## 2026-12-22 · Auto does nothing for emerge and offering
+**Symptom:** while paying for Elder Deep-Fiend with emerge, *Auto* is enabled but a click does nothing.
+**Cause:** Forge enables Auto by trying the payment (`ComputerUtilMana.getManaSourcesToPayCost`); at its end `CostPayment.handleOfferings` with `test = true` forgets the creature chosen for the sacrifice, and the real payment then stops with "nothing was chosen". Same code in 2.0.16 and on `master` (2026-12-22).
+**Workaround:** `PaymentInfo.payWithAuto` hides the sacrifice from Forge while Auto pays. After a Forge update: if `handleOfferings` no longer resets in a test, remove it together with `autoForgotTheSacrifice`; `ScenarioCommonTest.autoPaysACostLoweredByASacrifice` must stay green.
+
 ## 2026-12-20 · `PlayerView.getHasPriority` lags behind
 **Symptom:** after phase 047 (the prompt box hides its buttons while `hasPriority` is false) every documentation scene stalled: both players saw *Waiting …*, although Forge asked Alex for priority (prompt *Priority: Alex*, OK and *End Turn* on).
 **Cause:** Forge sets the flag only at the end of a round of priority (`PhaseHandler`, `p.setHasPriority(getPriorityPlayer() == p)` after a pass). `setPriority`/`resetPriority` at the start of a step do not touch it, so before anybody passed in a game nobody had priority, and later the flag can name the previous holder for a moment.

@@ -1,0 +1,11 @@
+# Costs lowered by a sacrifice: Elder Deep-Fiend with emerge {5}{U}{U}, sacrificing Hill Giant (then {1}{U}{U}).
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Elder Deep-Fiend
+humanbattlefield=Island;Island;Island;Island;Island;Hill Giant
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest
