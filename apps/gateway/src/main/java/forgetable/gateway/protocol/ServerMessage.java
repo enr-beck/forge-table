@@ -98,7 +98,8 @@ public sealed interface ServerMessage {
     /**
      * What the current prompt accepts and marks (Forge setSelection). autoTapIds is the part of actionableIds
      * the Auto button would tap (Forge lists those cards twice in actionable). shownCards are the cards of
-     * cardIds that are not part of the state, e.g. the top cards of the library during a search.
+     * cardIds that are not part of the state, e.g. the top cards of the library during a search, and the cards Forge
+     * reveals to this player right now (showRevealedCards, not in cardIds: only to look at).
      * dropTargets (phase 047): while Forge waits for priority, the possible targets of actionable hand cards
      * (DropTargetFinder); a hand card without an entry may be dropped on anything.
      */

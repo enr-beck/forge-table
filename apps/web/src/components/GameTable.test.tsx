@@ -578,6 +578,43 @@ describe("GameTable with cards to choose that are not on the table", () => {
     expect(onAction).toHaveBeenCalledWith({ kind: "selectCard", cardId: 130 });
   });
 
+  it("cards Forge only reveals (not in cardIds): their own heading, nothing to click", () => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(table({ ...selection, cardIds: [], chosen: [] }, onAction));
+    expect(screen.queryByRole("region", { name: "Choose from these cards" })).toBeNull();
+    const panel = within(screen.getByRole("region", { name: "Revealed to you" }));
+    expect(panel.queryByRole("button")).toBeNull();
+    expect(document.querySelector(".shown-cards .card--clickable")).toBeNull();
+  });
+
+  it("revealed cards while Forge asks in the middle of the table: inside the question box", () => {
+    renderIn(
+      <GameTable
+        game={fixtureState}
+        prompt={{ text: "Looking at cards in AI's hand", cardId: null, priority: false, shownCard: null }}
+        buttons={{
+          okLabel: "OK",
+          cancelLabel: "End Turn",
+          okEnabled: true,
+          cancelEnabled: true,
+          focusOk: true,
+          autoPay: false,
+          autoPass: false,
+          autoEndMain: false,
+          question: true,
+          mulligan: null,
+          attack: false,
+          block: false,
+        }}
+        selection={{ ...selection, cardIds: [], chosen: [] }}
+        onAction={() => {}}
+      />,
+    );
+    expect(screen.queryByRole("region", { name: "Revealed to you" })).toBeNull();
+    const box = screen.getByRole("dialog", { name: "Looking at cards in AI's hand" });
+    expect(box.querySelectorAll(".prompt-question__card--revealed .card")).toHaveLength(selection.shownCards.length);
+  });
+
   it("no such cards: no panel", () => {
     renderIn(table({ ...selection, shownCards: [] }, () => {}));
     expect(screen.queryByRole("region", { name: "Choose from these cards" })).toBeNull();
