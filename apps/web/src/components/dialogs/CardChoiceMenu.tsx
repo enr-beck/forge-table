@@ -10,7 +10,8 @@ export function cardElement(cardId: number): Element | null {
 
 /**
  * Forge asks which ability of a card to play (choose request with sourceId): the options appear as a
- * small menu right above that card instead of a modal. Options and their order are Forge's; with min 0
+ * small menu right above that card instead of a modal. Options and their order are Forge's, the ones Forge
+ * says the player cannot play now are greyed out (unplayable), costs show as mana symbols; with min 0
  * there is a cancel entry (empty answer), Escape does the same.
  */
 export function CardChoiceMenu({
@@ -45,7 +46,7 @@ export function CardChoiceMenu({
   }, [anchor]);
 
   useEffect(() => {
-    menu.current?.querySelector("button")?.focus();
+    menu.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
   }, []);
 
   useEffect(() => {
@@ -76,6 +77,8 @@ export function CardChoiceMenu({
           type="button"
           role="menuitem"
           className="card-menu__item"
+          // Forge's "playable" test said no (cost not affordable, no target): shown, but greyed out.
+          disabled={request.unplayable.includes(index)}
           onClick={() => onReply({ kind: "indices", indices: [index] })}
         >
           <OptionLabel option={option} cards={cards} />

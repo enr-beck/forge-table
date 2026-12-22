@@ -1381,7 +1381,8 @@
           "exiledCardIds": []
         }
       ],
-      "format": null
+      "format": null,
+      "unplayable": []
     }
   },
   {
@@ -1413,7 +1414,10 @@
       ],
       "sourceId": 101,
       "shownCards": [],
-      "format": null
+      "format": null,
+      "unplayable": [
+        1
+      ]
     }
   },
   {
@@ -1455,7 +1459,8 @@
           2,
           3
         ]
-      }
+      },
+      "unplayable": []
     }
   },
   {
@@ -1491,7 +1496,8 @@
       ],
       "sourceId": null,
       "shownCards": [],
-      "format": null
+      "format": null,
+      "unplayable": []
     }
   },
   {

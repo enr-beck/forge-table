@@ -301,6 +301,12 @@ export interface ChooseRequest {
   readonly shownCards: readonly CardState[];
   /** For a list of card names: which of them belong to the format of the player's deck; null for other choices. */
   readonly format: CardNameFormat | null;
+  /**
+   * The indices of the options the player cannot play now, when Forge asks which ability of a card to play
+   * (sourceId): Forge's own test behind its "playable" highlight (cost affordable, targets there). The client
+   * greys them out. Empty for every other choice.
+   */
+  readonly unplayable: readonly number[];
 }
 
 /** Free text or number. Reply: `{ kind: "text" }` (null = cancel). */

@@ -87,7 +87,8 @@ final class RequestMapper {
                 }
                 int def = (Integer) a[4];
                 return new Prepared(
-                        new RequestPayload.Choose((String) a[1], text(a[0]), 1, 1, opts, null, List.of(), null),
+                        new RequestPayload.Choose(
+                                (String) a[1], text(a[0]), 1, 1, opts, null, List.of(), null, List.of()),
                         reply -> indices(reply, options.size(), 1, 1).get(0),
                         def);
             }
@@ -147,9 +148,11 @@ final class RequestMapper {
                         0,
                         1,
                         (List<Object>) a[1],
-                        null,
+                        projector::abilityWithManaCost,
                         picked -> picked.isEmpty() ? null : picked.get(0),
-                        projector.visibleCardId(host));
+                        projector.visibleCardId(host),
+                        // greyed out at the client: Forge's own "playable" test (cost affordable, targets there)
+                        projector.unplayableAbilities((List<Object>) a[1]));
             }
             case order: {
                 // (String title, String top, int remainingMin, int remainingMax, List source, List dest,
@@ -326,7 +329,15 @@ final class RequestMapper {
         CardNameFormat format = new CardNameFormat(nameFormat.getName(), ChoiceFormat.inFormat(nameFormat, choices));
         return new Prepared(
                 new RequestPayload.Choose(
-                        c.title(), c.text(), c.min(), c.max(), c.options(), c.sourceId(), c.shownCards(), format),
+                        c.title(),
+                        c.text(),
+                        c.min(),
+                        c.max(),
+                        c.options(),
+                        c.sourceId(),
+                        c.shownCards(),
+                        format,
+                        c.unplayable()),
                 plain.convert(),
                 plain.fallback());
     }
@@ -340,13 +351,26 @@ final class RequestMapper {
             Function<Object, String> display,
             Function<List<Object>, Object> result,
             Integer sourceId) {
+        return choose(title, text, min, max, choices, display, result, sourceId, List.of());
+    }
+
+    private Prepared choose(
+            String title,
+            String text,
+            int min,
+            int max,
+            List<Object> choices,
+            Function<Object, String> display,
+            Function<List<Object>, Object> result,
+            Integer sourceId,
+            List<Integer> unplayable) {
         List<ChoiceOption> options = new ArrayList<>();
         for (Object o : choices) {
             options.add(projector.option(o, display == null ? null : display.apply(o)));
         }
         return new Prepared(
                 new RequestPayload.Choose(
-                        title, text, min, max, options, sourceId, projector.shownCards(choices), null),
+                        title, text, min, max, options, sourceId, projector.shownCards(choices), null, unplayable),
                 reply -> {
                     List<Object> picked = new ArrayList<>();
                     for (int i : indices(reply, choices.size(), min, max)) {

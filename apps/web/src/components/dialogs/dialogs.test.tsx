@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach } from "vitest";
-import type { ClientMessage, RequestPayload } from "@forge-table/protocol";
+import type { ChooseRequest, ClientMessage, RequestPayload } from "@forge-table/protocol";
 import { RequestDialog } from "./RequestDialog.tsx";
 import { cardIndex } from "../../game/display.ts";
 import { fixtureState, requestFixture, serverMessages } from "../../test/fixtures.ts";
@@ -107,6 +107,7 @@ describe("choose with a long list (search)", () => {
     sourceId: null,
     shownCards: [],
     format: null,
+    unplayable: [],
   });
   const optionButtons = () => within(screen.getByRole("list")).getAllByRole("button");
 
@@ -363,6 +364,7 @@ describe("reveal (choose with max 0)", () => {
       sourceId: null,
       shownCards: [],
       format: null,
+      unplayable: [],
     });
     expect(screen.getByText("Forest")).toBeDefined();
     expect(screen.queryByRole("button", { name: /Forest/ })).toBeNull();
@@ -384,6 +386,7 @@ describe("reveal (choose with max 0)", () => {
       sourceId: null,
       shownCards: [shown],
       format: null,
+      unplayable: [],
     });
     expect(document.querySelector('.option [data-card-id="998"]')).not.toBeNull();
   });
@@ -399,7 +402,7 @@ describe("distribute shows its source card", () => {
 });
 
 describe("ability choice at the card (choose with sourceId)", () => {
-  const abilityRequest = (min: number): RequestPayload => ({
+  const abilityRequest = (min: number): ChooseRequest => ({
     kind: "choose",
     title: null,
     text: "Forgotten Cave",
@@ -412,6 +415,7 @@ describe("ability choice at the card (choose with sourceId)", () => {
     sourceId: 101,
     shownCards: [],
     format: null,
+    unplayable: [],
   });
 
   function openAtCard(request: RequestPayload, withCard = true) {
@@ -431,6 +435,28 @@ describe("ability choice at the card (choose with sourceId)", () => {
     const menu = screen.getByRole("menu", { name: "Choose for Forgotten Cave" });
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Cycling {R}" }));
     expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId: 7, value: { kind: "indices", indices: [1] } });
+  });
+
+  it("draws costs in the labels as mana symbols", () => {
+    openAtCard(abilityRequest(0));
+    const cycling = screen.getByRole("menuitem", { name: "Cycling {R}" });
+    expect(cycling.querySelector(".mana-symbol--r")?.textContent).toBe("R");
+  });
+
+  it("greys out what Forge says cannot be played now (unplayable); the playable ones still answer", () => {
+    const onSend = openAtCard({ ...abilityRequest(0), unplayable: [1] });
+    const cycling = screen.getByRole<HTMLButtonElement>("menuitem", { name: "Cycling {R}" });
+    expect(cycling.disabled).toBe(true);
+    fireEvent.click(cycling);
+    expect(onSend).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Play land" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Play land" }));
+    expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId: 7, value: { kind: "indices", indices: [0] } });
+  });
+
+  it("greys them out in the modal too, when the card is not on screen", () => {
+    openAtCard({ ...abilityRequest(0), unplayable: [0] }, false);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: /Play land/ }).disabled).toBe(true);
   });
 
   it("with min 0, Cancel and Escape answer with no pick", () => {
