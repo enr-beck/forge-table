@@ -32,7 +32,7 @@ Out of scope: skipping for more than one turn (Forge's auto-yield covers stack i
 - **Answered questions:** `PromptBar` remembers the buttons object a question was answered with and keeps the box closed until Forge sends new buttons (a new object). While the priority prompt stands and somebody else has priority, the bar shows only *Waiting …* and, since the merge with the attack/block buttons, *Pass until end of turn* (main made it count while waiting).
 - **Notices:** `game/notices.ts` decides once per occasion (turn number, stack item id); not while the client is about to auto-pass.
 - **Table options:** log order and pile order in `game/tableOptions.ts` (localStorage, on by default); the pile order counts for both players.
-- **Own stack collapsed:** while every item on the stack is the player's own and nothing on it is offered as a target, the stack shows only a small header that opens it; auto-yield stays reachable there.
+- **Own stack collapsed:** while every item on the stack is the player's own and nothing on it is offered as a target, the stack shows only a small header that opens it; auto-yield stays reachable there. Changed 2026-12-22 (owner): it starts open and can be folded (phase 066).
 - **Protocol:** version 40 (39 went to the attack/block buttons, merged to main first): `dropTargets` in `selection`, `background` in `SeatState`, client message `setBackground`.
 
 ## Work packages

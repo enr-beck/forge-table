@@ -10,7 +10,7 @@ import {
   type PanelName,
 } from "../game/panelPosition.ts";
 
-/** Moving less than this (px) is still a click, e.g. on the collapsed stack. */
+/** Moving less than this (px) is still a click, e.g. on the folded stack. */
 export const DRAG_THRESHOLD_PX = 4;
 
 interface Drag {
