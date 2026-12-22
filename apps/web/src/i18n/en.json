@@ -247,6 +247,7 @@
   "dialog.arrange.empty": "No card",
   "dialog.arrange.rest": "… the rest of the library, unseen …",
   "dialog.distribute.sum": "Assigned: {sum} of {total}",
+  "dialog.distribute.least": "at least {n} each",
   "dialog.distribute.lethal": "lethal: {n}",
   "dialog.distribute.skip": "Skip",
   "dialog.distribute.source": "Source",

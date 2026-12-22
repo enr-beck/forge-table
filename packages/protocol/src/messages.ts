@@ -330,6 +330,8 @@ export interface DistributeRequest {
   readonly text: string;
   readonly sourceId: number | null;
   readonly total: number;
+  /** The smallest amount Forge accepts for each target (phase 066): 1 when dividing among targets, else mostly 0. */
+  readonly least: number;
   readonly maySkip: boolean;
   readonly targets: readonly ChoiceOption[];
   /** Combat damage (phase 017): what kills each target, null for the defending player. null = no combat damage. */

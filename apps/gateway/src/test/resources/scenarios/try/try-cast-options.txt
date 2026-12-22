@@ -5,8 +5,8 @@
 #      4. Cast Whispers of the Muse with buyback: it comes back to your hand.
 #      5. Next turn: cast Painter's Servant and choose a colour, then Blaze with an X of your choice.
 # Expect: Every choice says what it is for and what it costs, and you can cancel before you have paid. Auto pays the
-#         rest. Known weak spot: the damage dialog accepts the click on Confirm before
-#         every target has its damage, and then shows Forge's refusal.
+#         rest. The damage dialog starts with 1 for each target, and Confirm waits until all 3
+#         are assigned.
 activeplayer=human
 activephase=MAIN1
 turn=3

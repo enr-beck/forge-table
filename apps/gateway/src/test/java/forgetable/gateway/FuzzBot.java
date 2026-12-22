@@ -496,8 +496,8 @@ final class FuzzBot {
 
     /**
      * Amounts that add up to total. With lethal (combat damage): targets in order get what kills them until a random
-     * one gets the rest, as the request states. Without: at least 1 each when possible, the rest at random (Forge
-     * sometimes wants at least 1 each, and the request does not say when; see the phase file).
+     * one gets the rest, as the request states. Without: the least the request names for each (phase 066), the
+     * rest at random.
      */
     private String distribute(ObjectNode value, JsonNode request) {
         value.put("kind", "amounts");
@@ -524,13 +524,11 @@ final class FuzzBot {
             }
             amounts[Math.min(i, n - 1)] += left;
         } else {
-            int left = total;
-            if (total >= n) {
-                for (int i = 0; i < n; i++) {
-                    amounts[i] = 1;
-                }
-                left -= n;
+            int least = request.path("least").asInt();
+            for (int i = 0; i < n; i++) {
+                amounts[i] = least;
             }
+            int left = total - least * n;
             for (; left > 0; left--) {
                 amounts[random.nextInt(n)]++;
             }

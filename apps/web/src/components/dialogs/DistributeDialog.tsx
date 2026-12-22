@@ -6,13 +6,17 @@ import { Card } from "../Card.tsx";
 
 /**
  * Split `total` among targets with number fields. Combat damage starts with Forge's
- * automatic split and shows what is lethal for each creature (phase 017). The sum is shown; whether a split is legal
- * is decided by the gateway with Forge's numbers (invalid_reply), so the client does not block a reply.
+ * automatic split and shows what is lethal for each creature (phase 017); anything else with the least Forge accepts
+ * per target. Confirm waits until the whole total is assigned and every target has that least (phase 066); whether the
+ * split is legal otherwise is decided by the gateway with Forge's numbers (invalid_reply).
  */
 export function DistributeDialog({ request, cards, onReply }: DialogProps<DistributeRequest>) {
   const t = useT();
-  const [amounts, setAmounts] = useState<readonly number[]>(() => request.suggested ?? request.targets.map(() => 0));
+  const [amounts, setAmounts] = useState<readonly number[]>(
+    () => request.suggested ?? request.targets.map(() => request.least),
+  );
   const sum = amounts.reduce((a, b) => a + b, 0);
+  const complete = sum === request.total && amounts.every((n) => n >= request.least);
   // The card dealing the damage (e.g. the attacker), with its current power, toughness and damage.
   const source = request.sourceId === null ? undefined : cards.get(request.sourceId);
 
@@ -43,19 +47,25 @@ export function DistributeDialog({ request, cards, onReply }: DialogProps<Distri
               <input
                 className="input input--number"
                 type="number"
-                min={0}
-                value={amounts[index] ?? 0}
+                min={request.least}
+                value={amounts[index] ?? request.least}
                 onChange={(e) => setAmount(index, e.target.value)}
               />
             </label>
           </li>
         ))}
       </ul>
-      <p className={`distribute-sum ${sum === request.total ? "" : "distribute-sum--off"}`} aria-live="polite">
+      <p className={`distribute-sum ${complete ? "" : "distribute-sum--off"}`} aria-live="polite">
         {t("dialog.distribute.sum", { sum, total: request.total })}
+        {request.least > 0 && ` · ${t("dialog.distribute.least", { n: request.least })}`}
       </p>
       <div className="modal__buttons">
-        <button type="button" className="button button--primary" onClick={() => onReply({ kind: "amounts", amounts })}>
+        <button
+          type="button"
+          className="button button--primary"
+          disabled={!complete}
+          onClick={() => onReply({ kind: "amounts", amounts })}
+        >
           {t("dialog.submit")}
         </button>
         {request.maySkip && (

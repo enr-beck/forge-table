@@ -11,6 +11,7 @@ import forge.game.event.GameEventRollDie;
 import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
 import forge.game.player.RegisteredPlayer;
+import forge.game.spellability.SpellAbility;
 import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.input.Input;
@@ -145,7 +146,7 @@ public final class JsonGuiRemote implements IRemote {
             case showPromptMessage -> {
                 // (PlayerView player, String message, CardView card)
                 CardView card = (CardView) a[2];
-                String text = text(a[1]);
+                String text = withTriggerText(text(a[1]));
                 boolean visible = card != null && gui.mayView(card);
                 List<CardState> shown = visible ? projector.shownCards(List.of(card)) : List.of();
                 out.send(new ServerMessage.Prompt(
@@ -270,6 +271,29 @@ public final class JsonGuiRemote implements IRemote {
                         : new ServerMessage.Tip(
                                 kind, cardId, tip.card().getCurrentState().getName(), tip.ability()));
         return answered;
+    }
+
+    /**
+     * Forge's question about a "you may" trigger names only the card ("Use triggered ability of Elvish Pioneer?"),
+     * because with detailed prompts on, its own dialog shows the text elsewhere. Adds the trigger's text from Forge
+     * below the question, as Forge itself does with detailed prompts off. Forge asks while the trigger resolves, so
+     * it is the top of the stack; the card's name in the question makes sure it is this one.
+     */
+    private String withTriggerText(String text) {
+        String question = Localizer.getInstance().getMessage("lblUseTriggeredAbilityOf");
+        if (!text.startsWith(question) || !(gui.getGameController() instanceof PlayerControllerHuman controller)) {
+            return text;
+        }
+        SpellAbility top = controller.getGame().getStack().peekAbility();
+        if (top == null || !top.isTrigger()) {
+            return text;
+        }
+        String firstLine = question + " " + top.getTrigger().getHostCard() + "?";
+        String ability = top.getTrigger().replaceAbilityText(top.getTrigger().toString(), top);
+        if (!text.startsWith(firstLine) || ability.isBlank()) {
+            return text;
+        }
+        return firstLine + "\n" + ability + text.substring(firstLine.length());
     }
 
     /** Whether Forge's current prompt is a question with two answers (InputConfirm: yes/no, or keep/mulligan). */

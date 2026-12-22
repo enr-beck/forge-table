@@ -11,9 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Choose test scenarios in the browser** (for development, phase 066): `./scripts/dev.sh --scenarios` adds *Choose a scenario …* to the start page: the prepared boards with search and steps, each started against the AI at once. *Another scenario …* at the table switches without restarting anything, and *Try again* after the game restarts the same board (also with `--scenario NAME`). New setting `FT_SCENARIO_DIR` (default empty; only `dev.sh --scenarios` sets it, hosts leave it empty). The list shows the 29 boards made for playing by hand, now in a folder of their own (`scenarios/try/`); eight are new: choices while casting, paying, triggers, chance, cards that change, attack targets, auto-pass, dragging cards.
 
 ### Changed
-- Protocol version 58: `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario. Everyone needs the new client, and a host has to update the gateway.
+- Protocol version 59 (58 was never released): requests to divide an amount name the least per target (`least`), `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario. Everyone needs the new client, and a host has to update the gateway.
 
 ### Fixed
+- **Dividing damage or counters among targets:** the dialog starts with the 1 each target needs at least, and *Confirm* waits until the whole amount is assigned. Before, you could confirm too early and got an error message.
+- **"You may" triggers say what they do:** the question shows the ability's text, not only the card's name (*Use triggered ability of Elvish Pioneer?*).
 - **Puzzles that never started:** four of Forge's puzzles (Possibility Storm ELD4, NEO4, ONE2 and THB4) left the table empty because Forge cannot set up their board; they are no longer in the list.
 
 ## [0.2.0] - 2026-12-22

@@ -247,6 +247,7 @@
   "dialog.arrange.empty": "Keine Karte",
   "dialog.arrange.rest": "… der Rest der Bibliothek, ungesehen …",
   "dialog.distribute.sum": "Verteilt: {sum} von {total}",
+  "dialog.distribute.least": "je mindestens {n}",
   "dialog.distribute.lethal": "tödlich: {n}",
   "dialog.distribute.skip": "Überspringen",
   "dialog.distribute.source": "Quelle",

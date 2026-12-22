@@ -1,6 +1,7 @@
 # Goal: Triggers: their order, "you may", explore, an emblem and a sacrifice.
 # Try: 1. Use -6 of Professor Dellian Fel: the emblem hits the AI whenever you gain life.
-#      2. Cast Elvish Pioneer: put the triggers in order, then decide about the land from your hand.
+#      2. Cast Elvish Pioneer: put the triggers in order, then decide about the land from your hand; the question
+#         says what the trigger does.
 #      3. Cast Merfolk Branchwalker: it explores, and so does Amalia each time you gain life.
 #      4. Cast Innocent Blood and choose the creature you sacrifice.
 # Expect: The order dialog names each trigger and its card; an explore shows the card it revealed; the emblem is in

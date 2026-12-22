@@ -311,6 +311,23 @@ describe("distribute", () => {
     expect(screen.queryByText(/^lethal: /)).toBeNull();
   });
 
+  it("damage divided among targets starts with the least for each; Confirm waits for the whole total", () => {
+    const { requestId, request } = requestFixture("distribute");
+    const onSend = open(requestId, { ...request, total: 3, least: 1, lethal: null, suggested: null });
+    const fields = screen.getAllByRole<HTMLInputElement>("spinbutton");
+    const confirm = screen.getByRole<HTMLButtonElement>("button", { name: "Confirm" });
+    expect(fields.map((f) => f.value)).toEqual(["1", "1"]);
+    expect(screen.getByText("Assigned: 2 of 3 · at least 1 each")).toBeDefined();
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(fields[0]!, { target: { value: "3" } });
+    fireEvent.change(fields[1]!, { target: { value: "0" } }); // the total fits, but one target has too little
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(fields[0]!, { target: { value: "2" } });
+    fireEvent.change(fields[1]!, { target: { value: "1" } });
+    fireEvent.click(confirm);
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId, value: { kind: "amounts", amounts: [2, 1] } });
+  });
+
   it("shows Forge's text for damage divided among targets", () => {
     const { requestId, request } = requestFixture("distribute");
     open(requestId, { ...request, text: "Assign damage by Arc Lightning", lethal: null, suggested: null });

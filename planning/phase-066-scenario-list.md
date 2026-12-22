@@ -34,9 +34,9 @@ Out of scope: boards for three or four players (scenario rooms have two seats), 
 
 - 2026-12-22: Folder `scenarios/try/` and eight new boards: `try-cast-options`, `try-paying`, `try-triggers`, `try-chance`, `try-card-states`, `try-attack-targets`, `try-auto-pass`, `try-table-actions`. Each started from the list and its main steps clicked through in a browser (card images off). Not played: Blaze to the end, the "Now / Printed" switch, the extra turn itself, comparing with auto-pass switched off.
 
+- 2026-12-22: Two weak spots found with the new boards fixed (owner). Divided damage: `distribute` says the least per target (`least`, protocol 59, because 58 is on main); the dialog starts with it and *Confirm* waits for the whole total. "You may" triggers: the gateway adds the trigger's text from Forge to the question (`JsonGuiRemote.withTriggerText`); Forge leaves it out with `UI_DETAILED_SPELLDESC_IN_PROMPT` on, and switching that off would shorten the target and payment prompts.
+
 ## Open items
 - Found while trying the new boards, not fixed:
-  - Divided damage: *Confirm* is active before every target has its damage; Forge's refusal follows ("Each amount must be at least 1", see *State the minimum per target* in the backlog).
-  - "You may" triggers: the question names only the card ("Use triggered ability of Elvish Pioneer?"), not what the ability does.
   - A battle that starts on the board asks for the order of its two entering effects first.
 - The owner tries it on his Windows machine.
