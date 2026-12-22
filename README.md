@@ -10,8 +10,8 @@ forge-table is meant for private groups of friends, not as a public service.
 
 | | |
 |---|---|
-| ![The stack at the left, a card shown large, playable hand cards glowing green](docs/images/stack-and-preview.webp) The stack, and any card shown large | ![First pick of a draft](docs/images/draft.webp) Draft with friends and AI players |
-| ![A Commander game with the commander in the command zone](docs/images/commander.webp) Commander, here with a stained-glass background | ![Deck builder after the draft](docs/images/deck-builder.webp) Build your deck from your picks |
+| ![The stack at the left, a card shown large, playable hand cards glowing green](docs/images/stack-and-preview.webp) The stack, and any card shown large | ![First pick of a draft, with Forge's pick scores and its top three tips](docs/images/draft.webp) Draft with friends and AI players |
+| ![A Commander game with the commander in the command zone](docs/images/commander.webp) Commander, here with a stained-glass background | ![Deck builder after the draft with the deck Forge suggests](docs/images/deck-builder.webp) Build your deck from your picks, or let Forge suggest one |
 | ![The start page with a sample deck chosen](docs/images/start.webp) Choose a deck, then play a friend or the AI | ![A table with text cards and the open game log](docs/images/text-cards.webp) Works without card images too; here with the game log open |
 
 ## Features

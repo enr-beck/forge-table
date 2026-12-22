@@ -5,8 +5,8 @@ import { answerFirst, deck, openStart, QUESTION, shot, toWebp } from "./table";
 /**
  * The scenes of the screenshots in docs/images, one test per picture (named like the file). Not part of the
  * smoke test: .claude/skills/browser-check/doc-images.sh runs them with card images. Each game starts from a
- * fixed board (Forge's puzzle format); "human" is Alex, who creates the room, "ai" is Sam.
- * draft.webp and deck-builder.webp have no scene yet.
+ * fixed board (Forge's puzzle format); "human" is Alex, who creates the room, "ai" is Sam. The draft scene
+ * needs no board: Alex drafts against seven AI players.
  */
 
 const STATE = process.env.FT_START_STATE ?? "";
@@ -505,4 +505,54 @@ test("stack-and-preview", async ({ browser }) => {
   await alex.waitForTimeout(1500);
   await expect(alex.locator(".stack__item")).toHaveCount(2);
   await shot(alex, "stack-and-preview");
+});
+
+/** Mouse into a corner, so that no card shows its large preview in the picture. */
+async function still(p: Page) {
+  await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await p.mouse.move(2, 890);
+  await p.waitForTimeout(500);
+}
+
+test("draft and deck-builder", async ({ browser }) => {
+  test.setTimeout(240_000);
+  // Forge's pick scores and pick tips are off by default; the pictures show them.
+  const p = await newPage(browser, { showRatings: "on" });
+  await openStart(p, "Alex");
+  await p.getByRole("button", { name: "Open a draft" }).click();
+  await expect(p.getByRole("heading", { name: "Draft lobby" })).toBeVisible();
+  await p.getByRole("combobox", { name: "Set", exact: true }).selectOption({ label: "Foundations (FDN)" });
+  await p.getByRole("textbox", { name: "Seed" }).fill("C06135565C9BA72B");
+  await p.getByRole("combobox", { name: "Seats", exact: true }).selectOption("8");
+  await p.getByRole("button", { name: "Apply settings" }).click();
+  await p.waitForTimeout(1000);
+  await p.getByRole("button", { name: "Start draft" }).click();
+
+  const heading = p.getByText(/^Pack \d of \d · pick \d+$/);
+  await expect(heading).toHaveText("Pack 1 of 3 · pick 1", { timeout: 30_000 });
+  await p.waitForTimeout(4000); // card images
+  await still(p);
+  await shot(p, "draft");
+
+  // Take the first card of every pack until the deck builder opens.
+  const build = p.getByRole("heading", { name: "Build your deck" });
+  while (!(await build.isVisible())) {
+    const card = p.locator(".draft__cards .draft__card").first();
+    if (!(await card.isVisible())) {
+      await p.waitForTimeout(200);
+      continue;
+    }
+    const before = await heading.textContent().catch(() => "");
+    await card.click({ position: { x: 40, y: 60 } });
+    await expect
+      .poll(async () => (await build.isVisible()) || (await heading.textContent().catch(() => "")) !== before, {
+        timeout: 30_000,
+      })
+      .toBe(true);
+  }
+  await p.getByRole("button", { name: "Suggest deck" }).click();
+  await expect(p.getByText(/^Deck \(40 cards\)$/)).toBeVisible();
+  await p.waitForTimeout(4000); // card images
+  await still(p);
+  await shot(p, "deck-builder");
 });

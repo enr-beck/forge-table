@@ -54,8 +54,9 @@ game over, draw offer), the card preview and notices.
 - 2026-12-22: Release 0.2.0 prepared on `claude/release-0.2.0` (based on this branch): versions, CHANGELOG section,
   README/docs screenshots renewed (all nine scenes of `doc-images.ts`: new header, *Offer draw*, keyword icons).
   `draft` and `deck-builder` have no scene and stay as they are.
+- 2026-12-22 (after release 0.2.0, branch `claude/doc-images-draft`): `draft` and `deck-builder` got a scene in
+  `doc-images.ts` (Foundations, seed C06135565C9BA72B, 8 seats, scores and tips on, deck from *Suggest deck*);
+  both pictures renewed. All README screenshots current.
 
 ## Open items
-- `docs/images/draft.webp` and `deck-builder.webp` predate keyword icons and the pick tip: renew by hand or give them
-  a scene in `apps/web/e2e/doc-images.ts`.
 - Owner to try it at the table (`./scripts/dev.sh --scenario try-stack`, `--scenario choose-color`).
