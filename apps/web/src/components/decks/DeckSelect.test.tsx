@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ClientMessage } from "@forge-table/protocol";
 import { DeckSelect } from "./DeckSelect.tsx";
 import { initialState, type DeckEditorState, type DeckFacts } from "../../game/reducer.ts";
@@ -98,6 +98,35 @@ describe("DeckSelect", () => {
     fireEvent.keyDown(field, { key: "Escape" });
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(picked).toHaveLength(1);
+  });
+
+  it("filters the list by colour; the chosen deck stays in the field", () => {
+    const { field, picked } = renderSelect({ deck: burn.text, editor: answered });
+    fireEvent.click(field);
+    const names = () => screen.queryAllByRole("option").map((o) => o.textContent);
+    fireEvent.click(screen.getByRole("button", { name: "U" }));
+    expect(names()).toEqual(["AzoriusWU"]);
+    expect(field.textContent).toBe("BurnR");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Exactly these colours" }));
+    expect(names()).toEqual([]);
+    expect(screen.getByText("No deck matches the filter.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "W" }));
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(picked).toEqual([azorius.text]);
+  });
+
+  it("stays open while the focus is on the filter; Escape there goes back to the field", () => {
+    const { field } = renderSelect({ editor: answered });
+    fireEvent.click(field);
+    const blue = screen.getByRole("button", { name: "U" });
+    act(() => {
+      field.focus();
+      blue.focus();
+    });
+    expect(screen.queryByRole("listbox")).not.toBeNull();
+    fireEvent.keyDown(blue, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(document.activeElement).toBe(field);
   });
 
   it("closes when the field loses the focus or the page scrolls, not when the list scrolls", () => {

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Colour filter when choosing a deck:** the list under *Your deck* (also for the AI's deck and in the room) has colour buttons at its top, with *Exactly these colours* as in the other deck lists.
 - **Cards in exile under the card that exiled them:** what a *Banisher Priest* or *Oblivion Ring* holds lies as a faded copy behind it, to look at with the preview; the card stays in its owner's exile pile too. Forge decides which cards belong to which permanent.
 - **Open the game as an app:** *Settings → General → As an app* installs forge-table in Chrome or Edge, with an icon of its own; it then opens in its own window without tabs and address bar. Safari does it with *File → Add to Dock*, Firefox cannot. Only offered on computers, not on phones and tablets. The app belongs to the address you installed it from, and the gateway still has to run.
 - **Mana symbols in the deck lists:** the list of your decks and the sample decks, on the start page (yours and the AI's) and in the room, shows each deck's colours as mana symbols next to its name.

@@ -697,6 +697,7 @@
   "start.myDecks": "Meine Decks",
   "start.sampleDecks": "Beispieldecks",
   "start.manageDecks": "Decks verwalten",
+  "start.deckNoneMatch": "Kein Deck passt zum Filter.",
   "start.precons": "Forge-Decks…",
   "start.aiDeckSource.precon": "ein Forge-Deck, das ich wähle",
   "start.aiDeckSource.randomPrecon": "ein zufälliges Forge-Deck",

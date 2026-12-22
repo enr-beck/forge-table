@@ -697,6 +697,7 @@
   "start.myDecks": "My decks",
   "start.sampleDecks": "Sample decks",
   "start.manageDecks": "Manage decks",
+  "start.deckNoneMatch": "No deck matches the filter.",
   "start.precons": "Forge's decks…",
   "start.aiDeckSource.precon": "one of Forge's decks I choose",
   "start.aiDeckSource.randomPrecon": "a random Forge deck",
