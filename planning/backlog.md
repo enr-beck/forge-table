@@ -31,6 +31,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Access password on top of invite codes** (phase 006 out of scope).
 
 **D. Tests & quality**
+- [ ] **`forgeStill…` tests for two older workarounds** (owner's rule, 2026-12-22): the four puzzles Forge cannot set up (`Puzzles.BROKEN_IN_FORGE`) and the Flashback recursion of Forge's AI (`FuzzGame.NOT_FOR_THE_AI`) are so far only on the list to check by hand after a Forge update (`planning/learnings/forge.md`).
 - [ ] **Play the `try-*` scenarios** (owner, phase 059, 2026-12-22): start each with `./scripts/dev.sh --scenario <name>`, follow the guide at the table, tick it here and note what does not fit. Or choose them in the browser: `./scripts/dev.sh --scenarios`. The first eight are the newest (phase 066).
   - [ ] `try-cast-options`: kicker, buyback, X, modes, divided damage, colour
   - [ ] `try-paying`: mana pool, undo, Auto, convoke, echo

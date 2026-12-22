@@ -42,7 +42,7 @@ Out of scope: boards for three or four players (scenario rooms have two seats), 
 
 - 2026-12-22: Draft and sealed lobby (owner): players and settings side by side, as wide as the start page; the number of seats moved above the list of players and is applied at once.
 
-- 2026-12-22: *Auto* pays emerge and offering costs (owner, `try-alternative-cost`): Forge forgets the chosen creature when it checks whether Auto can pay; `PaymentInfo.payWithAuto` works around it, tested in `ScenarioCommonTest` (red without it). README screenshots current apart from the two below.
+- 2026-12-22: *Auto* pays emerge and offering costs (owner, `try-alternative-cost`): Forge forgets the chosen creature when it checks whether Auto can pay; `PaymentInfo.payWithAuto` works around it, tested in `ScenarioCommonTest` (red without it). `forgeStillCannotAutoPayAfterASacrifice` notices when Forge has fixed it; that every workaround gets such a test is now a rule in `CLAUDE.md` section 1 (owner). README screenshots current apart from the two below.
 
 ## Open items
 - Found while trying the new boards, not fixed:

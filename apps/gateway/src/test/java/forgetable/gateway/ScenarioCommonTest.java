@@ -1,9 +1,11 @@
 package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import forge.gamemodes.match.input.Input;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -182,21 +184,48 @@ class ScenarioCommonTest {
     void autoPaysACostLoweredByASacrifice(
             String scenario, String way, String spell, String creature, String land, int landsLeft) throws Exception {
         try (Scenario s = Scenario.start(scenario)) {
-            int sacrificed = s.card(creature);
-            s.click(s.card(spell));
-            JsonNode ways = s.awaitRequest("choose");
-            s.choose(ways, Scenario.option(ways, way));
-            s.await("selection", m -> Scenario.offers(m, sacrificed));
-            s.click(sacrificed); // one is the most, so this also confirms
-            s.await(
-                    "buttons",
-                    m -> m.path("okEnabled").asBoolean()
-                            && "Auto".equals(m.path("okLabel").asText()));
+            castWithSacrifice(s, way, spell, creature);
             s.ok();
             s.await("state", m -> Scenario.names(s.me(), "graveyard").contains(creature));
             s.settle();
             assertEquals(List.of(creature), Scenario.names(s.me(), "graveyard"), "sacrificed once");
             assertEquals(landsLeft, Scenario.untapped(s.me(), land), "only the lowered cost");
         }
+    }
+
+    /**
+     * Watches for Forge's fix: presses Forge's own Auto button, past our workaround, and fails once that pays. Then
+     * remove PaymentInfo.payWithAuto and autoForgotTheSacrifice, their use in Seat.dispatch, and this test.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "emerge, Emerge, Elder Deep-Fiend, Hill Giant, Island",
+        "offering, Offering, Patron of the Akki, Goblin Piker, Mountain"
+    })
+    void forgeStillCannotAutoPayAfterASacrifice(String scenario, String way, String spell, String creature, String land)
+            throws Exception {
+        try (Scenario s = Scenario.start(scenario)) {
+            castWithSacrifice(s, way, spell, creature);
+            Input payment = s.controller().getInputQueue().getInput();
+            payment.selectButtonOK();
+            s.settle();
+            String fixed = "Forge's Auto pays " + way + " now: remove PaymentInfo.payWithAuto and this test";
+            assertSame(payment, s.controller().getInputQueue().getInput(), fixed);
+            assertEquals(5, Scenario.untapped(s.me(), land), fixed);
+        }
+    }
+
+    /** Casts the spell with the sacrifice that lowers its cost, up to the payment with Forge's Auto button enabled. */
+    private static void castWithSacrifice(Scenario s, String way, String spell, String creature) throws Exception {
+        int sacrificed = s.card(creature);
+        s.click(s.card(spell));
+        JsonNode ways = s.awaitRequest("choose");
+        s.choose(ways, Scenario.option(ways, way));
+        s.await("selection", m -> Scenario.offers(m, sacrificed));
+        s.click(sacrificed); // one is the most, so this also confirms
+        s.await(
+                "buttons",
+                m -> m.path("okEnabled").asBoolean()
+                        && "Auto".equals(m.path("okLabel").asText()));
     }
 }
