@@ -2581,11 +2581,14 @@ button.mana-symbol {
 .card__split-art-img--right {
   left: -100%;
 }
-/* A small text face has no room for two columns: the adventure above the card's own text. */
-@container card-face (max-width: 12rem) {
-  .card__face:not(.card__face--art) .card__halves--adventure {
-    flex-direction: column;
-  }
+/* A text face has no room for two columns at its font size: the adventure above the card's own text. */
+.card__face:not(.card__face--art) .card__halves--adventure {
+  flex-direction: column;
+}
+/* The adventure keeps its whole text; the card's own text below gets what is left, like any long text face. */
+.card__face:not(.card__face--art) .card__halves--adventure > .card__half,
+.card__face:not(.card__face--art) .card__halves--adventure > .card__half .card__text {
+  flex: none;
 }
 /* On the art face like the printed halves: each in its own colour, its name in a bar. */
 .card__face--art .card__halves {
@@ -2609,13 +2612,14 @@ button.mana-symbol {
   color: var(--color-card-text);
 }
 .card__face--art .card__half-type {
-  font-size: 4.4cqi;
+  font-size: 3.8cqi;
 }
+/* Smaller than a whole text box, like the two pages of a printed adventure card */
 .card__face--art .card__half .card__text {
-  font-size: 4.6cqi;
+  font-size: 4cqi;
 }
 .card__face--art .card__halves--adventure > .card__text {
-  font-size: 4.6cqi;
+  font-size: 4.2cqi;
 }
 .card__face--art .card__footer {
   position: absolute;
