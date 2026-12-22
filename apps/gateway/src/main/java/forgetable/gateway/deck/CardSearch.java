@@ -3,6 +3,7 @@ package forgetable.gateway.deck;
 import forge.StaticData;
 import forge.card.CardRules;
 import forge.game.GameFormat;
+import forge.game.GameType;
 import forge.item.PaperCard;
 import forgetable.gateway.draft.DraftCards;
 import forgetable.gateway.forge.CardColors;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 
 /**
  * Card search for the deck editor (phase 016): looks through Forge's card database, one printing per
@@ -39,18 +41,10 @@ public final class CardSearch {
     public static Result search(String query, String colors, String format, int limit, ImageRegistry images) {
         String needle = normalise(query);
         String wanted = colors == null ? "" : colors.toUpperCase(Locale.ROOT);
-        GameFormat gameFormat = null;
-        if (format != null) {
-            gameFormat = DeckFormats.find(format);
-            if (gameFormat == null) {
-                throw new IllegalArgumentException("Unknown format: " + format);
-            }
-        }
+        Predicate<PaperCard> allowed = allowedIn(format);
         List<PaperCard> matches = new ArrayList<>();
         for (PaperCard card : StaticData.instance().getCommonCards().getUniqueCards()) {
-            if (matchesText(card.getRules(), needle)
-                    && matchesColors(card.getRules(), wanted)
-                    && (gameFormat == null || gameFormat.getFilterRules().test(card))) {
+            if (matchesText(card.getRules(), needle) && matchesColors(card.getRules(), wanted) && allowed.test(card)) {
                 matches.add(card);
             }
         }
@@ -63,6 +57,23 @@ public final class CardSearch {
             out.add(DraftCards.of(card, images));
         }
         return new Result(out, matches.size() > limit);
+    }
+
+    /** Forge's own filter for the cards of a format; null = every card. Requires a name from DeckFormats.names(). */
+    private static Predicate<PaperCard> allowedIn(String format) {
+        if (format == null) {
+            return card -> true;
+        }
+        // Commander, Brawl, Oathbreaker and Tiny Leaders are no GameFormats; their card pool is part of DeckFormat.
+        GameType commanderType = DeckFormats.commanderType(format);
+        if (commanderType != null) {
+            return commanderType.getDeckFormat().isLegalCardPredicate();
+        }
+        GameFormat gameFormat = DeckFormats.find(format);
+        if (gameFormat == null) {
+            throw new IllegalArgumentException("Unknown format: " + format);
+        }
+        return gameFormat.getFilterRules();
     }
 
     static String normalise(String query) {
