@@ -1,4 +1,4 @@
-# Phase 071 – Momir Basic and MoJhoSto
+# Phase 073 – Momir Basic and MoJhoSto
 
 ## Scope
 A quick game without deck building was missing. Forge brings both modes (`GameType.MomirBasic`, `GameType.MoJhoSto`)
@@ -24,12 +24,14 @@ Out of scope: Vanguard with avatars of one's own choice, Two-Headed Giant, Plane
 - **Scenarios:** Forge's `GameState` empties the command zone and finds no Vanguard cards by name, so after applying
   the file the gateway lets Forge put the deck's avatars there again (`Player.initVariantsZones`). `# Mode:` in the
   file's head chooses the mode.
-- **Protocol:** version 65 (64 is on an open branch): `GameMode` gets `momirBasic` and `moJhoSto`. No new fields.
+- **Protocol:** version 66 (64 and 65 are on open branches): `GameMode` gets `momirBasic` and `moJhoSto`. No new fields.
+
+- **Not in the deck statistics (phase 071):** no deck of the player's is played, so such a game counts for none.
 
 ## Work packages
 - [x] Gateway: `GameModes` (fixed deck), `Room`, `RoomRegistry`, `ScenarioGuide.mode`. Tests: `MomirGameTest`,
   `RoomRegistryTest`, `ScenarioGuideTest`
-- [x] Protocol 65: both modes in `GameMode`, fixtures, contract test
+- [x] Protocol 66: both modes in `GameMode`, fixtures, contract test
 - [x] Web: start page, room, battlefield, `de.json` and `en.json`. Vitest: `App.test.tsx`, `Lobby.test.tsx`,
   `GameTable.test.tsx`
 - [x] Scenario to try it by hand: `./scripts/dev.sh --scenario try-momir`
@@ -38,7 +40,7 @@ Out of scope: Vanguard with avatars of one's own choice, Two-Headed Giant, Plane
 - [x] README screenshots: `start.webp` renewed (mode choice); the others show nothing of this phase
 
 ## Status log
-- 2026-12-23: Phase created and built on `claude/momir-basic`; the owner chose from drafts.
+- 2026-12-23: Phase created and built on `claude/momir-basic`; the owner chose from drafts. Main with phase 071 merged in, `scripts/check.sh --full` green (341 Java tests, 657 web tests).
 
 ## Open items
 - Phase and protocol number: check again right before the pull request, other phases run at the same time.

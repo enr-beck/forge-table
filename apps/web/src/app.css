@@ -4369,6 +4369,55 @@ button.mana-symbol {
   color: var(--color-warning);
   text-decoration: line-through;
 }
+/* Wins and losses per deck (phase 071) */
+.deck-record {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.1rem;
+}
+.deck-stats {
+  width: 100%;
+  border-collapse: collapse;
+}
+.deck-stats th,
+.deck-stats td {
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+}
+.deck-stats tr + tr > *,
+.deck-stats tbody > tr:first-child > *,
+.deck-stats tfoot > tr > * {
+  border-top: 1px solid var(--color-border);
+}
+.deck-stats th .muted,
+.deck-stats thead th {
+  font-weight: 400;
+}
+.deck-stats__numbers {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+.deck-stats__bar {
+  display: flex;
+  gap: 2px;
+  min-width: 7rem;
+  height: 0.45rem;
+  margin-top: 0.25rem;
+}
+.deck-stats__bar > * {
+  border-radius: 3px;
+}
+.deck-stats__won {
+  background: var(--color-ok);
+}
+.deck-stats__drawn {
+  background: var(--color-text-muted);
+}
+.deck-stats__lost {
+  background: var(--color-danger);
+}
 .decks__item-actions {
   display: flex;
   gap: 0.4rem;

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * The game modes of a room (phase 039: Constructed, Commander; phase 040: Brawl; phase 043: Oathbreaker, Tiny Leaders;
- * phase 071: Momir Basic, MoJhoSto)
+ * phase 073: Momir Basic, MoJhoSto)
  * and whether a deck fits one. The verdict on a deck with a commander is Forge's; this class only keeps decks with a
  * commander out of constructed rooms and the other way round. Requires ForgeBootstrap.init() for the card pool checks.
  */
@@ -85,7 +85,7 @@ public final class GameModes {
 
     /**
      * Whether a room of this game type may have more than two seats (phase 050, decided by the owner): Commander, Brawl
-     * and Oathbreaker, since phase 071 also Momir Basic and MoJhoSto. Constructed and Tiny Leaders stay duels. Forge itself sets the starting life per player count.
+     * and Oathbreaker, since phase 073 also Momir Basic and MoJhoSto. Constructed and Tiny Leaders stay duels. Forge itself sets the starting life per player count.
      */
     public static boolean allowsMultiplayer(GameType type) {
         return type == GameType.Commander

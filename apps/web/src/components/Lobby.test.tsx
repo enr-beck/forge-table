@@ -72,7 +72,7 @@ describe("Lobby", () => {
     expect(screen.getByRole("button", { name: "Fill free seats with the AI" })).toBeTruthy();
   });
 
-  it("Momir Basic: no deck to choose, the room says what Forge builds (phase 071)", () => {
+  it("Momir Basic: no deck to choose, the room says what Forge builds (phase 073)", () => {
     renderLobby([seat(0, "Alex", { deckOk: true }), seat(1, null)], "momirBasic");
     expect(screen.getByText("Forge builds the deck: 60 basic lands, 12 of each kind.")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();

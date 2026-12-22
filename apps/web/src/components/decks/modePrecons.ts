@@ -1,6 +1,6 @@
 import type { GameMode, Precon } from "@forge-table/protocol";
 
-/** Modes in which Forge builds every player's deck (phase 071): there is no deck to choose. */
+/** Modes in which Forge builds every player's deck (phase 073): there is no deck to choose. */
 export type FixedDeckMode = "momirBasic" | "moJhoSto";
 export type CommanderMode = Exclude<GameMode, "constructed" | FixedDeckMode>;
 

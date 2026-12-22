@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type {
   AiLevel,
   ClientMessage,
@@ -26,6 +26,8 @@ import type { DeckEditorState } from "../game/reducer.ts";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { MODE_FORMAT, hasFixedDeck, preconsForMode, type CommanderMode } from "./decks/modePrecons.ts";
 import { usePrecons } from "./decks/usePrecons.ts";
+import { DeckRecordLine } from "./decks/DeckRecordLine.tsx";
+import { deckKeyOf, useDeckRecords } from "../decks/deckStats.ts";
 import { DeckNotes } from "./decks/DeckNotes.tsx";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
 import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
@@ -191,6 +193,8 @@ export function StartScreen({
   /** The sample deck in the deck field, as long as its text is unchanged. */
   const sample = sampleDecks.find((d) => d.text === deck);
   const ownDeck = savedDecks.find((d) => d.text === deck);
+  const records = useDeckRecords();
+  const deckKey = useMemo(() => deckKeyOf(deck, savedDecks), [deck, savedDecks]);
 
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
@@ -368,6 +372,7 @@ export function StartScreen({
                   {t("start.manageDecks")}
                 </button>
               </div>
+              {deckKey !== null && <DeckRecordLine record={records.get(deckKey)} />}
               {sample && <SampleDeckGuide id={sample.id} />}
               {ownDeck && <DeckNotes deck={ownDeck} />}
               <DeckTextFacts

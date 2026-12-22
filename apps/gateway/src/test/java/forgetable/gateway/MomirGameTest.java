@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Momir Basic and MoJhoSto over the wire (phase 071): Forge builds every deck and puts the avatars into the command
+ * Momir Basic and MoJhoSto over the wire (phase 073): Forge builds every deck and puts the avatars into the command
  * zone, where the player uses them like any other card.
  */
 class MomirGameTest {

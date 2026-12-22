@@ -68,7 +68,7 @@ describe("GameTable from the state fixture", () => {
     expect(within(yours as HTMLElement).queryByRole("button", { name: /^Command zone/ })).toBeNull();
   });
 
-  it("shows the avatars of Momir Basic open on the battlefield too (phase 071)", () => {
+  it("shows the avatars of Momir Basic open on the battlefield too (phase 073)", () => {
     const { view } = setup({
       players: fixtureState.players.map((p) => ({
         ...p,

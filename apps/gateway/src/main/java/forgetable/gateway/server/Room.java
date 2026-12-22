@@ -96,7 +96,7 @@ final class Room {
     /**
      * The room's mode as Forge's game type: Constructed, Commander (phase 039), Brawl (phase 040), Oathbreaker or Tiny
      * Leaders (phase 043), where every deck needs a commander and passes Forge's check for that format; Momir Basic or
-     * MoJhoSto (phase 071), where Forge builds the decks.
+     * MoJhoSto (phase 073), where Forge builds the decks.
      */
     private final GameType mode;
 

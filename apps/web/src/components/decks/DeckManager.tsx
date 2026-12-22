@@ -15,6 +15,9 @@ import { SampleDeckBrowser } from "./SampleDeckBrowser.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
 import { DeckNotes } from "./DeckNotes.tsx";
 import { DeckCardsDialog } from "./DeckCardsDialog.tsx";
+import { DeckRecordLine } from "./DeckRecordLine.tsx";
+import { DeckStatsDialog } from "./DeckStatsDialog.tsx";
+import { resetDeckStats, useDeckRecords } from "../../decks/deckStats.ts";
 import { useDeckViewer } from "./useDeckViewer.ts";
 import { FavouriteStar } from "./FavouriteStar.tsx";
 import { favouritesFirst, savedKey, useFavourites } from "../../decks/favourites.ts";
@@ -56,6 +59,8 @@ export function DeckManager({
   const { needList, fetchText } = usePrecons(editor, connected, onSend);
   const viewer = useDeckViewer(fetchText);
   const favourites = useFavourites();
+  const records = useDeckRecords();
+  const [statsOpen, setStatsOpen] = useState(false);
 
   // The caller's onSend may be a new function on every render; asking must not restart then.
   const send = useRef(onSend);
@@ -109,6 +114,9 @@ export function DeckManager({
     <div className="decks">
       <div className="decks__head">
         <h2>{t("decks.title")}</h2>
+        <button type="button" className="button" onClick={() => setStatsOpen(true)}>
+          {t("deckStats.open")}
+        </button>
         <button type="button" className="button" onClick={onClose}>
           {t("decks.close")}
         </button>
@@ -138,6 +146,15 @@ export function DeckManager({
         </button>
       </div>
       {preconMissing && <p className="modal__error">{t("precons.missing")}</p>}
+      {statsOpen && (
+        <DeckStatsDialog
+          decks={decks}
+          editor={editor}
+          connected={connected}
+          onSend={onSend}
+          onClose={() => setStatsOpen(false)}
+        />
+      )}
       {browsing && (
         <PreconBrowser
           precons={editor.precons}
@@ -254,6 +271,7 @@ export function DeckManager({
                       <WhyNotLegal facts={facts} target={d.format} />
                     </>
                   )}
+                  <DeckRecordLine record={records.get(savedKey(d.id))} showNone />
                   <DeckNotes deck={d} />
                 </div>
                 <div className="decks__item-actions">
@@ -294,6 +312,7 @@ export function DeckManager({
                         onClick={() => {
                           onDecks((all) => all.filter((x) => x.id !== d.id));
                           favourites.remove(savedKey(d.id));
+                          resetDeckStats(savedKey(d.id));
                           setConfirmDelete(null);
                         }}
                       >

@@ -405,7 +405,7 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 
 /**
  * Forge's game type of a room: constructed decks, or decks with a Commander section for Commander (phase 039),
- * Brawl (phase 040), Oathbreaker or Tiny Leaders (phase 043). In Momir Basic and MoJhoSto (phase 071) Forge builds
+ * Brawl (phase 040), Oathbreaker or Tiny Leaders (phase 043). In Momir Basic and MoJhoSto (phase 073) Forge builds
  * every player's deck; the gateway ignores a setDeck there and answers with the deck Forge built.
  */
 export type GameMode =

@@ -111,7 +111,7 @@ export function PlayerArea(props: PlayerAreaProps) {
     .join(" ");
   // Emblems stay in Forge's command zone, but are shown with the other permanents (phase 046): a pile at the
   // edge would hide them. The command zone pile keeps the commander and Forge's other effects.
-  // So are the avatars of Momir Basic and MoJhoSto (phase 071, owner's choice): you use them every turn.
+  // So are the avatars of Momir Basic and MoJhoSto (phase 073, owner's choice): you use them every turn.
   const onBattlefield = (c: CardState) => c.emblem || isAvatarCard(c);
   const emblems = player.command.filter(onBattlefield);
   const command = player.command.filter((c) => !onBattlefield(c));
