@@ -4,9 +4,11 @@ import { sampleDecks } from "../../decks/sampleDecks.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { isCommanderDeck } from "../../decks/deckText.ts";
 import { MAX_CHECK_CHARS } from "../../decks/deckLegality.ts";
+import { matchesColors, NO_COLOR_FILTER, type ColorFilterValue } from "../../decks/colorFilter.ts";
 import { useFavourites } from "../../decks/favourites.ts";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
+import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckColors } from "./DeckFacts.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
 
@@ -49,7 +51,8 @@ function listPosition(field: DOMRect): CSSProperties {
  *
  * Each deck carries Forge's colours as mana symbols. A native select shows only text, so this is a button with a list
  * of its own, with the keys of a native one (arrows, Home, End, Enter, Escape, typing a name). Forge is asked about
- * the shown deck at once, about the others when the list first opens.
+ * the shown deck at once, about the others when the list first opens. A colour filter stands above the list; the
+ * chosen deck stays chosen when the filter hides it.
  */
 export function DeckSelect({
   deck,
@@ -73,15 +76,17 @@ export function DeckSelect({
   const id = useId();
   const favourites = useFavourites();
   const fieldRef = useRef<HTMLButtonElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const typed = useRef({ text: "", at: 0 });
   /** Position of the open list; null = closed. */
   const [position, setPosition] = useState<CSSProperties | null>(null);
   const [active, setActive] = useState(0);
   const [everOpened, setEverOpened] = useState(false);
+  const [colorFilter, setColorFilter] = useState(NO_COLOR_FILTER);
   const open = position !== null;
 
-  const groups = useMemo(() => {
+  const allGroups = useMemo(() => {
     const withCommander = mode !== "constructed";
     const mine: DeckOption[] = saved
       .filter((d) => isCommanderDeck(d.text) === withCommander)
@@ -98,17 +103,27 @@ export function DeckSelect({
       { label: t("start.sampleDecks"), options: samples.filter((o) => !isFavourite(o)) },
     ].filter((g) => g.options.length > 0);
   }, [saved, mode, favourites, t]);
-  const options = useMemo(() => groups.flatMap((g) => g.options), [groups]);
-  const current = options.find((o) => o.text === deck);
+  const allOptions = useMemo(() => allGroups.flatMap((g) => g.options), [allGroups]);
+  const current = allOptions.find((o) => o.text === deck);
 
   const asked = useMemo(
     () =>
-      (everOpened ? options : options.filter((o) => o === current))
+      (everOpened ? allOptions : allOptions.filter((o) => o === current))
         .filter((o) => o.text.length <= MAX_CHECK_CHARS)
         .map(checkable),
-    [everOpened, options, current],
+    [everOpened, allOptions, current],
   );
   const factsOf = useDeckFacts(asked, editor, connected, onSend);
+  // As in My decks: without a connection there is no filter; a deck not answered yet is hidden while filtering.
+  const passes = (option: DeckOption) => {
+    if (!connected || colorFilter.colors === "") return true;
+    const facts = factsOf(checkable(option));
+    return facts !== undefined && matchesColors(facts.colors, colorFilter);
+  };
+  const groups = allGroups
+    .map((g) => ({ ...g, options: g.options.filter(passes) }))
+    .filter((g) => g.options.length > 0);
+  const options = groups.flatMap((g) => g.options);
   const colorsOf = (option: DeckOption) => {
     const facts = factsOf(checkable(option));
     return facts === undefined ? null : <DeckColors colors={facts.colors} />;
@@ -134,16 +149,26 @@ export function DeckSelect({
     const list = listRef.current;
     const option = list?.querySelector<HTMLElement>(".deck-select__option--active");
     if (!open || !list || !option) return;
-    if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop;
+    // The first deck brings the heading above it into view too.
+    if (active === 0) list.scrollTop = 0;
+    else if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop;
     const bottom = option.offsetTop + option.offsetHeight;
     if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
-  }, [open, active]);
+  }, [open, active, colorFilter]);
 
   const show = () => {
     if (fieldRef.current === null) return;
     setEverOpened(true);
-    setActive(current === undefined ? 0 : options.indexOf(current));
+    setActive(current === undefined ? 0 : Math.max(options.indexOf(current), 0));
     setPosition(listPosition(fieldRef.current.getBoundingClientRect()));
+  };
+
+  const changeFilter = (value: ColorFilterValue) => {
+    // The open list keeps its size, so the colour buttons stay under the pointer.
+    const box = popupRef.current?.getBoundingClientRect();
+    if (box) setPosition((p) => p && { ...p, minWidth: box.width, minHeight: box.height });
+    setColorFilter(value);
+    setActive(0);
   };
 
   const pick = (option: DeckOption | undefined) => {
@@ -175,10 +200,10 @@ export function DeckSelect({
       // Enter and Space open the list through the button's click.
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       show();
-    } else if (e.key === "ArrowDown") setActive(Math.min(active + 1, options.length - 1));
+    } else if (e.key === "ArrowDown") setActive(Math.max(Math.min(active + 1, options.length - 1), 0));
     else if (e.key === "ArrowUp") setActive(Math.max(active - 1, 0));
     else if (e.key === "Home") setActive(0);
-    else if (e.key === "End") setActive(options.length - 1);
+    else if (e.key === "End") setActive(Math.max(options.length - 1, 0));
     else if (e.key === "Enter" || e.key === " ") pick(options[active]);
     else if (e.key === "Escape") setPosition(null);
     else return;
@@ -186,7 +211,13 @@ export function DeckSelect({
   };
 
   return (
-    <div className="deck-select">
+    <div
+      className="deck-select"
+      // Tab goes from the field to the filter and back; the list closes when the focus leaves both.
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setPosition(null);
+      }}
+    >
       <button
         ref={fieldRef}
         type="button"
@@ -196,25 +227,35 @@ export function DeckSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? `${id}-list` : undefined}
-        aria-activedescendant={open && options.length > 0 ? `${id}-${active}` : undefined}
+        aria-activedescendant={open && active < options.length ? `${id}-${active}` : undefined}
         onClick={() => (open ? setPosition(null) : show())}
         onKeyDown={onKeyDown}
-        onBlur={() => setPosition(null)}
       >
         <span className="deck-select__name">{current?.name ?? t("start.sampleDeckChoose")}</span>
         {current && colorsOf(current)}
       </button>
       {position && (
         <div
-          ref={listRef}
-          id={`${id}-list`}
-          role="listbox"
-          aria-label={t("start.sampleDeck")}
-          className="deck-select__list"
+          ref={popupRef}
+          className="deck-select__popup"
           style={position}
-          // The focus stays on the field, which closes the list when it loses it.
+          // A click leaves the focus on the field, so its keys keep working.
           onMouseDown={(e) => e.preventDefault()}
+          onKeyDown={(e) => {
+            if (e.key !== "Escape") return;
+            e.preventDefault();
+            fieldRef.current?.focus();
+            setPosition(null);
+          }}
         >
+          <ColorFilter value={colorFilter} disabled={!connected} onChange={changeFilter} />
+          <div
+            ref={listRef}
+            id={`${id}-list`}
+            role="listbox"
+            aria-label={t("start.sampleDeck")}
+            className="deck-select__list"
+          >
           {groups.map((group, g) => (
             <div key={group.label} role="group" aria-labelledby={`${id}-group-${g}`}>
               <div id={`${id}-group-${g}`} className="deck-select__group">
@@ -241,6 +282,12 @@ export function DeckSelect({
               })}
             </div>
           ))}
+          </div>
+          {options.length === 0 && allOptions.length > 0 && (
+            <p className="muted small deck-select__none" role="status">
+              {t("start.deckNoneMatch")}
+            </p>
+          )}
         </div>
       )}
     </div>

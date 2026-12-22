@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Colour filter when choosing a deck:** the list under *Your deck* (also for the AI's deck and in the room) has colour buttons at its top, with *Exactly these colours* as in the other deck lists.
 - **Cards in exile under the card that exiled them:** what a *Banisher Priest* or *Oblivion Ring* holds lies as a faded copy behind it, to look at with the preview; the card stays in its owner's exile pile too. Forge decides which cards belong to which permanent.
 - **Open the game as an app:** *Settings → General → As an app* installs forge-table in Chrome or Edge, with an icon of its own; it then opens in its own window without tabs and address bar. Safari does it with *File → Add to Dock*, Firefox cannot. Only offered on computers, not on phones and tablets. The app belongs to the address you installed it from, and the gateway still has to run.
 - **Mana symbols in the deck lists:** the list of your decks and the sample decks, on the start page (yours and the AI's) and in the room, shows each deck's colours as mana symbols next to its name.
@@ -13,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Choose test scenarios in the browser** (for development, phase 066): `./scripts/dev.sh --scenarios` adds *Choose a scenario …* to the start page: the prepared boards with search and steps, each started against the AI at once. *Another scenario …* at the table switches without restarting anything, and *Try again* after the game restarts the same board (also with `--scenario NAME`). New setting `FT_SCENARIO_DIR` (default empty; only `dev.sh --scenarios` sets it, hosts leave it empty). The list shows the 29 boards made for playing by hand, now in a folder of their own (`scenarios/try/`); eight are new: choices while casting, paying, triggers, chance, cards that change, attack targets, auto-pass, dragging cards.
 
 ### Changed
+- **All of Forge's decks can be browsed:** the list still starts with 100 decks, and *Show 100 more* at its end adds the next ones. Before, the rest was only found by searching.
 - **Ability menu at a card shows costs and what you can pay:** when a card can be cast or used in several ways (e.g. *Haliya, Guided by Light* normally or with warp), each option shows its mana cost as symbols, also the normal cast, and the options you cannot play right now (not enough mana, no target) are greyed out, by the same test Forge uses to highlight playable cards.
 - **Long card texts scroll with "Cards show: only the artwork":** the text box gets a small scrollbar in the frame's colour, and the last line can be scrolled out from under the P/T box.
 - **The stack always starts open,** also with only your own spells and abilities on it. The arrow in its title bar folds it to the small header; the next stack is open again.
@@ -24,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Protocol version 61 (58 to 60 were never released; 61: the `choose` request has `unplayable`): requests to divide an amount name the least per target (`least`), `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario, `CardState` has `frameColors`, `layout` and `parts` (the halves of split and adventure cards), `CardFace` has `frameColors`, `CardState` has `exiledCardIds`. Everyone needs the new client, and a host has to update the gateway.
 
 ### Fixed
+- **Forge's decks and sample decks:** the checkbox *Exactly these colours* stands next to its text again.
 - **Auto pays spells whose cost you lower with a sacrifice** (emerge, e.g. *Elder Deep-Fiend*, and *offering*): the button did nothing there.
 - **Dividing damage or counters among targets:** the dialog starts with the 1 each target needs at least, and *Confirm* waits until the whole amount is assigned. Before, you could confirm too early and got an error message.
 - **"You may" triggers say what they do:** the question shows the ability's text, not only the card's name (*Use triggered ability of Elvish Pioneer?*).
