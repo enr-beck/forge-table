@@ -1,9 +1,12 @@
 import { memo, startTransition, useDeferredValue, useEffect, useId, useState } from "react";
-import { BACKGROUND_MOTIFS, BACKGROUND_STYLES, BRIGHTNESS_MAX, type BackgroundLook } from "../game/backgrounds.ts";
+import { BACKGROUND_MOTIFS, BACKGROUND_STYLES, BRIGHTNESS_MAX, type BackgroundSetting } from "../game/backgrounds.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { TableBackground } from "./TableBackground.tsx";
 
 const Picture = memo(TableBackground);
+
+/** The styles, and before "Off" one that changes with every game (phase 063). */
+const CHOICES = [...BACKGROUND_STYLES.filter((s) => s !== "off"), "random", "off"] as const;
 
 /** How many pictures are drawn already: the popup opens at once, then one picture after the other appears. */
 function useOneByOne(total: number): number {
@@ -25,16 +28,16 @@ export function BackgroundPicker({
   colors,
   onChange,
 }: {
-  value: BackgroundLook;
+  value: BackgroundSetting;
   /** The colours the pictures are drawn in. */
   colors: string;
-  onChange: (look: BackgroundLook) => void;
+  onChange: (setting: BackgroundSetting) => void;
 }) {
   const t = useT();
   const name = useId();
   // The choice shows at once, the small pictures follow.
   const drawnMotif = useDeferredValue(value.motif);
-  const drawn = useOneByOne(BACKGROUND_STYLES.length);
+  const drawn = useOneByOne(CHOICES.length);
   return (
     <>
       <fieldset className="bg-motifs" disabled={value.style === "off"}>
@@ -54,7 +57,7 @@ export function BackgroundPicker({
       </fieldset>
       <fieldset className="bg-picker">
         <legend className="bg-picker__title">{t("settings.backgrounds")}</legend>
-        {BACKGROUND_STYLES.map((style, i) => (
+        {CHOICES.map((style, i) => (
           <label key={style} className="bg-picker__item">
             <input
               type="radio"
@@ -64,7 +67,8 @@ export function BackgroundPicker({
               onChange={() => onChange({ ...value, style })}
             />
             <span className="bg-picker__picture">
-              {i < drawn && (
+              {style === "random" && <span className="bg-picker__random">?</span>}
+              {style !== "random" && i < drawn && (
                 <Picture side="you" colors={colors} style={style} motif={drawnMotif} brightness={BRIGHTNESS_MAX} />
               )}
             </span>

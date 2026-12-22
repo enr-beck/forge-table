@@ -41,7 +41,7 @@ export function RequestDialog({
   // until then (undefined) nothing is drawn, so the modal never flashes up.
   const sourceId = request.kind === "choose" && request.max === 1 ? request.sourceId : null;
   const [anchor, setAnchor] = useState<{ requestId: number; element: Element | null } | undefined>(undefined);
-  // All of Forge's questions share one place (phase 063): the next one opens where the last one was left. Moved away
+  // All of Forge's questions share one place (phase 064): the next one opens where the last one was left. Moved away
   // from the middle, the board behind it is no longer dimmed, so you can look at it while you decide.
   const panel = useDraggablePanel("question");
   useLayoutEffect(() => {

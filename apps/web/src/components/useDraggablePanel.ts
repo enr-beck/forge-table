@@ -36,7 +36,7 @@ const inside = (handle: HTMLElement, wanted: Offset, now: Offset) =>
   clampOffset(wanted, now, panelOf(handle).getBoundingClientRect(), boundsOf(handle));
 
 /**
- * A panel the player can move by its handle (phase 063): drag the handle, double-click it to put the panel back.
+ * A panel the player can move by its handle (phase 064): drag the handle, double-click it to put the panel back.
  * The place is saved per panel in this browser, and the handle always stays inside the window, also after the
  * window got smaller. Spread `handleProps` on the handle and `panelProps` on the panel (CSS `translate`, so it
  * adds to a `transform` the panel already has). The panel stays inside the nearest element marked

@@ -1,4 +1,4 @@
-import { SOUND_DEFAULTS, SoundMerger, type SoundKind, type SoundSettings } from "../game/sounds.ts";
+import { isAudible, SOUND_DEFAULTS, SoundMerger, type SoundKind, type SoundSettings } from "../game/sounds.ts";
 
 /**
  * Plays the table's sounds (phase 049). Every sound is made here with the Web Audio API: a few tones and short noise
@@ -31,7 +31,7 @@ export class SoundPlayer {
   /** Plays the sound unless sounds are off, the page has not been clicked yet, or the same sound just played. */
   play(kind: SoundKind): void {
     const { ctx, master } = this;
-    if (!this.settings.on || this.settings.volume === 0 || ctx === null || master === null) return;
+    if (!isAudible(this.settings, kind) || ctx === null || master === null) return;
     if (ctx.state !== "running") return;
     if (!this.merger.admit(kind, performance.now())) return;
     RECIPES[kind](new Voice(ctx, master, ctx.currentTime + 0.01));

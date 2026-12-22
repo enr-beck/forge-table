@@ -11,7 +11,9 @@ import {
 import { cardIndex, seats } from "./game/display.ts";
 import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.ts";
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, WATCH_KEY, writeStored } from "./net/storage.ts";
-import type { Locale } from "./i18n/index.ts";
+import { loadLocale, saveLocale, type Locale } from "./i18n/index.ts";
+import { loadMotion, saveMotion, useMotion, type MotionSetting } from "./game/motion.ts";
+import { loadTimings, saveTiming, type Timings } from "./game/timings.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
 import { StartScreen, storedDeck, storedPlayerName, type StartRequest } from "./components/StartScreen.tsx";
 import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
@@ -25,7 +27,14 @@ import { ConcedeDialog, DrawOfferDialog, GameOverDialog, Notices, SessionLostDia
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DeckLookupProvider } from "./components/decks/DeckLookup.tsx";
 import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
-import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
+import {
+  drawnCardBack,
+  loadCardBack,
+  parseCardBack,
+  saveCardBack,
+  wireCardBack,
+  type CardBackLook,
+} from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
 import { DraftRatingsProvider } from "./components/draft/DraftRatings.tsx";
@@ -52,13 +61,22 @@ import { useGameSounds } from "./components/useGameSounds.ts";
 import { SoundPlayer } from "./audio/soundPlayer.ts";
 import { loadSoundSettings, saveSoundSettings, soundsForEvents, type SoundSettings } from "./game/sounds.ts";
 import {
+  DEFAULT_LOOK,
   SAMPLE_COLORS,
   loadBackgroundsSetting,
   seatLook,
   loadBrightness,
   saveBackgroundsSetting,
   saveBrightness,
+  loadBlur,
+  loadOpponentHalf,
+  shuffledStyles,
+  saveBlur,
+  saveOpponentHalf,
+  wireMotif,
   type BackgroundLook,
+  type BackgroundSetting,
+  type OpponentHalf,
 } from "./game/backgrounds.ts";
 import {
   loadCardImagesSetting,
@@ -98,6 +116,21 @@ function readWatched(): { code: string; name: string } | null {
 
 export function App({ initialLocale, createSocket }: { initialLocale: Locale; createSocket?: SocketFactory }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
+  const changeLocale = (next: Locale) => {
+    saveLocale(next);
+    setLocale(next);
+  };
+  const [timings, setTimings] = useState(loadTimings);
+  const changeTiming = (name: keyof Timings, ms: number) => {
+    saveTiming(name, ms);
+    setTimings((all) => ({ ...all, [name]: ms }));
+  };
+  const [motion, setMotion] = useState(loadMotion);
+  const changeMotion = (next: MotionSetting) => {
+    saveMotion(next);
+    setMotion(next);
+  };
+  useMotion(motion);
   const [cardImages, setCardImages] = useState(loadCardImagesSetting);
   const changeCardImages = (on: boolean) => {
     saveCardImagesSetting(on);
@@ -123,14 +156,35 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
     saveKeywordIconLayouts(layouts);
     setKeywordIconLayouts(layouts);
   };
+  // Settings imported or reset (phase 063): everything is read again; Shell does the same for its own.
+  const reloadSettings = () => {
+    setLocale(loadLocale(navigator.languages));
+    setTimings(loadTimings());
+    setMotion(loadMotion());
+    setCardImages(loadCardImagesSetting());
+    setStandardArt(loadStandardArtSetting());
+    setImageStyle(loadCardImageStyle());
+    setKeywordIcons(loadKeywordIcons());
+    setKeywordIconLayouts(loadKeywordIconLayouts());
+  };
   return (
     <LocaleProvider value={locale}>
-      <CardImagesProvider enabled={cardImages} standardArt={standardArt} style={imageStyle}>
+      <CardImagesProvider
+        enabled={cardImages}
+        standardArt={standardArt}
+        style={imageStyle}
+        previewDelay={timings.preview}
+      >
         <KeywordIconsSetting.Provider value={keywordIcons}>
           <KeywordIconLayoutsSetting.Provider value={keywordIconLayouts}>
             <Shell
               locale={locale}
-              onLocale={setLocale}
+              onLocale={changeLocale}
+              timings={timings}
+              onTiming={changeTiming}
+              motion={motion}
+              onMotion={changeMotion}
+              onReloadSettings={reloadSettings}
               cardImages={cardImages}
               onCardImages={changeCardImages}
               standardArt={standardArt}
@@ -163,6 +217,11 @@ function Shell({
   onKeywordIcons,
   keywordIconLayouts,
   onKeywordIconLayouts,
+  timings,
+  onTiming,
+  motion,
+  onMotion,
+  onReloadSettings,
   createSocket,
 }: {
   locale: Locale;
@@ -177,15 +236,46 @@ function Shell({
   onKeywordIcons: (style: KeywordIconStyle) => void;
   keywordIconLayouts: KeywordIconLayouts;
   onKeywordIconLayouts: (layouts: KeywordIconLayouts) => void;
+  timings: Timings;
+  onTiming: (name: keyof Timings, ms: number) => void;
+  motion: MotionSetting;
+  onMotion: (motion: MotionSetting) => void;
+  onReloadSettings: () => void;
   createSocket?: SocketFactory;
 }) {
   const t = useT();
   const [state, dispatch] = useReducer(reducer, initialState);
   const [backgrounds, setBackgrounds] = useState(loadBackgroundsSetting);
-  const changeBackgrounds = (look: BackgroundLook) => {
-    saveBackgroundsSetting(look);
-    setBackgrounds(look);
+  const [opponentHalf, setOpponentHalf] = useState(loadOpponentHalf);
+  const changeOpponentHalf = (half: OpponentHalf) => {
+    saveOpponentHalf(half);
+    setOpponentHalf(half);
   };
+  const changeBackgrounds = (setting: BackgroundSetting) => {
+    saveBackgroundsSetting(setting);
+    // Written down too: without a stored choice, loadOpponentHalf goes by the style.
+    saveOpponentHalf(opponentHalf);
+    setBackgrounds(setting);
+  };
+  const [blur, setBlur] = useState(loadBlur);
+  const changeBlur = (percent: number) => {
+    saveBlur(percent);
+    setBlur(percent);
+  };
+  // Style "Random" (phase 063): the next one of a shuffled row for each game, also within a match.
+  const [randomStyles] = useState(shuffledStyles);
+  const [games, setGames] = useState(0);
+  const playing = state.game !== null && state.gameOver === null;
+  const [wasPlaying, setWasPlaying] = useState(playing);
+  if (playing !== wasPlaying) {
+    setWasPlaying(playing);
+    if (playing) setGames(games + 1);
+  }
+  const drawnStyle = randomStyles[games % randomStyles.length] ?? DEFAULT_LOOK.style;
+  const look = useMemo<BackgroundLook>(
+    () => ({ ...backgrounds, style: backgrounds.style === "random" ? drawnStyle : backgrounds.style }),
+    [backgrounds, drawnStyle],
+  );
   const [brightness, setBrightness] = useState(loadBrightness);
   const changeBrightness = (percent: number) => {
     saveBrightness(percent);
@@ -218,9 +308,9 @@ function Shell({
   };
   // Our card back (phase 045): the gateway shows it to everybody at the table.
   const [cardBack, setCardBack] = useState(loadCardBack);
-  const changeCardBack = (design: CardBackDesign) => {
-    saveCardBack(design);
-    setCardBack(design);
+  const changeCardBack = (look: CardBackLook) => {
+    saveCardBack(look);
+    setCardBack(look);
   };
   // Sounds at the table (phase 049): one player for the tab, its setting kept in this browser.
   const [player] = useState(() => new SoundPlayer());
@@ -230,6 +320,20 @@ function Shell({
     saveSoundSettings(next);
     player.setSettings(next);
     setSound(next);
+  };
+  const reloadSettings = () => {
+    onReloadSettings();
+    setBackgrounds(loadBackgroundsSetting());
+    setOpponentHalf(loadOpponentHalf());
+    setBrightness(loadBrightness());
+    setBlur(loadBlur());
+    setAuto(loadAutoSettings());
+    setStackSide(loadStackSide());
+    setHandZoom(loadHandZoom());
+    setLiftPlayable(loadLiftPlayable());
+    setTableOptions(loadTableOptions());
+    setCardBack(loadCardBack());
+    setSound(loadSoundSettings());
   };
   // Forge's game events arrive in onMessage, which must not change with the game: it reads our id from here.
   const youIdRef = useRef<number | null>(null);
@@ -388,17 +492,19 @@ function Shell({
   // The gateway learns our card back as soon as we have a seat (also after a resume and in a drafted match), and again
   // when it changes; the room message brings back what it stored.
   const ownSeat = state.room?.seats.find((s) => s.seat === state.seat) ?? null;
+  const backId = wireCardBack(cardBack);
   const storedBack = ownSeat === null ? undefined : ownSeat.cardBack;
   useEffect(() => {
-    if (storedBack !== undefined && storedBack !== cardBack) gateway.send({ type: "setCardBack", cardBack });
-  }, [storedBack, cardBack, gateway]);
+    if (storedBack !== undefined && storedBack !== backId) gateway.send({ type: "setCardBack", cardBack: backId });
+  }, [storedBack, backId, gateway]);
   // Our table background (phase 047), the same way: the gateway shows it to the opponent on our half.
   const storedLook = ownSeat === null ? undefined : ownSeat.background;
   useEffect(() => {
     if (storedLook === undefined) return;
-    if (storedLook?.style === backgrounds.style && storedLook.motif === backgrounds.motif) return;
-    gateway.send({ type: "setBackground", style: backgrounds.style, motif: backgrounds.motif });
-  }, [storedLook, backgrounds, gateway]);
+    const motif = wireMotif(look);
+    if (storedLook?.style === look.style && storedLook.motif === motif) return;
+    gateway.send({ type: "setBackground", style: look.style, motif });
+  }, [storedLook, look, gateway]);
   // Other players' card backs and backgrounds, by player id: Forge's player names are the room's seat names.
   const youId = state.game?.youId ?? null;
   const roomSeats = state.room?.seats;
@@ -412,22 +518,31 @@ function Shell({
     [gamePlayers, roomSeats, state.seat],
   );
   const backgroundOf = useCallback(
-    (playerId: number) => seatLook(seatOf(playerId)?.background, backgrounds),
-    [seatOf, backgrounds],
+    (playerId: number) => seatLook(seatOf(playerId)?.background, look, opponentHalf),
+    [seatOf, look, opponentHalf],
   );
   useEffect(() => {
     youIdRef.current = youId;
   }, [youId]);
   const cardBackOf = useCallback<CardBackOf>(
-    (playerId) =>
-      playerId !== null && playerId !== undefined && playerId === youId
-        ? cardBack
-        : cardBackDesign(seatOf(playerId)?.cardBack),
-    [youId, cardBack, seatOf],
+    (playerId) => {
+      const own = playerId !== null && playerId !== undefined && playerId === youId;
+      const player = gamePlayers?.find((p) => p.id === playerId);
+      return drawnCardBack(own ? cardBack : parseCardBack(seatOf(playerId)?.cardBack), {
+        colors: player?.colors ?? "",
+        name: player?.name ?? null,
+      });
+    },
+    [youId, cardBack, seatOf, gamePlayers],
   );
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  // For the pictures in the settings, also before a game.
+  const owner = {
+    colors: gamePlayers?.find((p) => p.id === youId)?.colors ?? SAMPLE_COLORS,
+    name: youName ?? storedPlayerName(),
+  };
   // A won puzzle (phase 053) counts as solved in this browser; whether it was won is Forge's verdict.
   const puzzle = state.room?.puzzle ?? null;
   const wonPuzzle = puzzle !== null && youName !== null && state.gameOver?.winner === youName ? puzzle.id : null;
@@ -470,9 +585,11 @@ function Shell({
           </p>
         ))}
         <GameTable
-          backgrounds={backgrounds}
+          backgrounds={look}
           backgroundOf={backgroundOf}
           brightness={brightness}
+          blur={blur}
+          timings={timings}
           auto={activeAuto}
           stackSide={stackSide}
           handZoom={handZoom}
@@ -732,11 +849,22 @@ function Shell({
           onKeywordIcons={onKeywordIcons}
           keywordIconLayouts={keywordIconLayouts}
           onKeywordIconLayouts={onKeywordIconLayouts}
-          backgrounds={backgrounds}
-          previewColors={state.game?.players.find((p) => p.id === state.game?.youId)?.colors ?? SAMPLE_COLORS}
-          brightness={brightness}
-          onBackgrounds={changeBackgrounds}
-          onBrightness={changeBrightness}
+          backgroundPage={{
+            backgrounds,
+            look,
+            deckColors: owner.colors,
+            onBackgrounds: changeBackgrounds,
+            brightness,
+            onBrightness: changeBrightness,
+            blur,
+            onBlur: changeBlur,
+            opponentHalf,
+            onOpponentHalf: changeOpponentHalf,
+            cardBack: drawnCardBack(cardBack, owner),
+          }}
+          timings={timings}
+          onTiming={onTiming}
+          generalPage={{ locale, onLocale, motion, onMotion, onReload: reloadSettings }}
           stackSide={stackSide}
           onStackSide={changeStackSide}
           autoYields={state.gameOver ? [] : (state.game?.autoYields ?? [])}
@@ -745,16 +873,15 @@ function Shell({
           onHandZoom={changeHandZoom}
           liftPlayable={liftPlayable}
           onLiftPlayable={changeLiftPlayable}
-          locale={locale}
-          onLocale={onLocale}
-          cardBack={cardBack}
-          onCardBack={changeCardBack}
+          cardBackPage={{ cardBack, onCardBack: changeCardBack, owner }}
           tableOptions={tableOptions}
           onTableOption={changeTableOption}
-          sound={sound}
-          onSound={(next) => {
-            changeSound(next);
-            player.play("yourTurn"); // to hear the new setting
+          soundPage={{
+            sound,
+            onSound: (next, sample) => {
+              changeSound(next);
+              player.play(sample); // to hear the new setting
+            },
           }}
           onClose={() => setSettingsOpen(false)}
         />

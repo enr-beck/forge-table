@@ -22,6 +22,38 @@ export type SoundKind =
   | "win"
   | "lose";
 
+/** What the settings switch on and off one by one (phase 063), each with the sound to hear when it is switched on. */
+export const SOUND_GROUPS = ["yourTurn", "theirTurn", "attention", "draw", "damage", "countered", "gameOver"] as const;
+export type SoundGroup = (typeof SOUND_GROUPS)[number];
+
+const GROUP_OF: Readonly<Record<SoundKind, SoundGroup>> = {
+  yourTurn: "yourTurn",
+  theirTurn: "theirTurn",
+  attention: "attention",
+  draw: "draw",
+  damageYou: "damage",
+  damageThem: "damage",
+  combatDamageYou: "damage",
+  combatDamageThem: "damage",
+  countered: "countered",
+  win: "gameOver",
+  lose: "gameOver",
+};
+
+export const SAMPLE_SOUND: Readonly<Record<SoundGroup, SoundKind>> = {
+  yourTurn: "yourTurn",
+  theirTurn: "theirTurn",
+  attention: "attention",
+  draw: "draw",
+  damage: "damageThem",
+  countered: "countered",
+  gameOver: "win",
+};
+
+/** Whether the settings let this sound be heard. */
+export const isAudible = (settings: SoundSettings, kind: SoundKind) =>
+  settings.on && settings.volume > 0 && !settings.muted.includes(GROUP_OF[kind]);
+
 /** The sounds for one batch of Forge's game events; each kind once (the player hears one draw for seven cards). */
 export function soundsForEvents(events: readonly GameEventEntry[], youId: number | null): SoundKind[] {
   const out = new Set<SoundKind>();
@@ -108,23 +140,32 @@ export interface SoundSettings {
   readonly on: boolean;
   /** 0–100 percent. */
   readonly volume: number;
+  /** Sounds switched off one by one (phase 063). */
+  readonly muted: readonly SoundGroup[];
 }
 
-export const SOUND_DEFAULTS: SoundSettings = { on: true, volume: 30 };
+export const SOUND_DEFAULTS: SoundSettings = { on: true, volume: 30, muted: [] };
 export const SOUND_VOLUME_STEP = 10;
-export const SOUND_KEYS = { on: "forge-table.sounds", volume: "forge-table.soundVolume" } as const;
+export const SOUND_KEYS = {
+  on: "forge-table.sounds",
+  volume: "forge-table.soundVolume",
+  muted: "forge-table.soundsMuted",
+} as const;
 
 export function loadSoundSettings(): SoundSettings {
   const on = readStored("local", SOUND_KEYS.on);
   const raw = readStored("local", SOUND_KEYS.volume);
+  const muted = (readStored("local", SOUND_KEYS.muted) ?? "").split(",");
   const volume = raw === null || raw.trim() === "" ? NaN : Number(raw);
   return {
     on: on === null ? SOUND_DEFAULTS.on : on === "on",
     volume: volume >= 0 && volume <= 100 ? volume : SOUND_DEFAULTS.volume,
+    muted: SOUND_GROUPS.filter((g) => muted.includes(g)),
   };
 }
 
 export function saveSoundSettings(settings: SoundSettings): void {
   writeStored("local", SOUND_KEYS.on, settings.on ? "on" : "off");
   writeStored("local", SOUND_KEYS.volume, String(settings.volume));
+  writeStored("local", SOUND_KEYS.muted, settings.muted.join(","));
 }

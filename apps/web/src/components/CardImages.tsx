@@ -16,6 +16,7 @@ import { TextCardFace } from "./Card.tsx";
 import { ManaCost, ManaText } from "./ManaCost.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { cardImageUrl, type CardImageStyle } from "../game/cardImages.ts";
+import { PREVIEW_DELAY_MS } from "../game/timings.ts";
 import { keywordsOfFaces, otherFaceCard } from "../game/cardFaces.ts";
 import { KeywordListIcon } from "./KeywordIcons.tsx";
 import { textChanged } from "../game/cardText.ts";
@@ -71,8 +72,6 @@ export function useCardImages(): CardImagesValue {
   return useContext(CardImagesContext);
 }
 
-/** Delay before the preview opens, so that moving the mouse across the table does not flash previews. */
-export const PREVIEW_DELAY_MS = 350;
 /** Pointer movement after a click that counts as moving on; less is the hand trembling on the button. */
 export const PREVIEW_MOVE_PX = 4;
 
@@ -80,11 +79,14 @@ export function CardImagesProvider({
   enabled,
   standardArt = false,
   style = "full",
+  previewDelay = PREVIEW_DELAY_MS,
   children,
 }: {
   enabled: boolean;
   standardArt?: boolean;
   style?: CardImageStyle;
+  /** Setting "Wait before the preview" (ms). */
+  previewDelay?: number;
   children: ReactNode;
 }) {
   const [shown, setShown] = useState<{ target: PreviewTarget; side: "left" | "right" } | null>(null);
@@ -92,18 +94,21 @@ export function CardImagesProvider({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Where the pointer was at the last click on a card, until it moves away from there. */
   const clickedAt = useRef<PointerPosition | null>(null);
-  const preview = useCallback((target: PreviewTarget | null, x?: number) => {
-    if (timer.current !== null) clearTimeout(timer.current);
-    timer.current = null;
-    if (target === null) {
-      setShown(null);
-      return;
-    }
-    clickedAt.current = null;
-    // Open on the half of the screen the pointer is not on, so it never covers the card itself.
-    const side = x !== undefined && x > window.innerWidth / 2 ? "left" : "right";
-    timer.current = setTimeout(() => setShown({ target, side }), PREVIEW_DELAY_MS);
-  }, []);
+  const preview = useCallback(
+    (target: PreviewTarget | null, x?: number) => {
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+      if (target === null) {
+        setShown(null);
+        return;
+      }
+      clickedAt.current = null;
+      // Open on the half of the screen the pointer is not on, so it never covers the card itself.
+      const side = x !== undefined && x > window.innerWidth / 2 ? "left" : "right";
+      timer.current = setTimeout(() => setShown({ target, side }), previewDelay);
+    },
+    [previewDelay],
+  );
   const hover = useCallback(
     (target: PreviewTarget | null, at: PointerPosition) => {
       const from = clickedAt.current;

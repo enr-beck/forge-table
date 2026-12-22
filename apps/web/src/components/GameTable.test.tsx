@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ClientAction } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
-import { NOTICE_MS } from "../game/notices.ts";
+import { NOTICE_MS } from "../game/timings.ts";
 import { blockState, fixture, fixtureState, fourPlayerState, serverMessages } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";

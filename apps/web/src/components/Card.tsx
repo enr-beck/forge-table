@@ -7,8 +7,7 @@ import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { ManaCost } from "./ManaCost.tsx";
 import type { CardMark, CombatRole } from "../game/marks.ts";
 import { useDropZone } from "./useDropZone.ts";
-import { useCardBackOf } from "./CardBacks.tsx";
-import type { CardBackDesign } from "../game/cardBacks.ts";
+import { CardBack } from "./CardBack.tsx";
 import { grabPoint, type Grab } from "../game/dragPlay.ts";
 import { hasFlipSymbol } from "../game/cardFaces.ts";
 import { KeywordIcons } from "./KeywordIcons.tsx";
@@ -230,15 +229,6 @@ export function Card({
       {content}
     </div>
   );
-}
-
-/**
- * Our own card back, in the design the card's owner chose (phase 045). `design` draws one regardless of the table,
- * for the pictures in the settings.
- */
-export function CardBack({ ownerId, design }: { ownerId?: number | null; design?: CardBackDesign }) {
-  const backOf = useCardBackOf();
-  return <div className={`card__back card__back--${design ?? backOf(ownerId)}`} aria-hidden="true" />;
 }
 
 /** Two arrows chasing each other: the card has a second face (phase 054). */

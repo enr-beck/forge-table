@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { CardState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
-import { CardBack } from "./Card.tsx";
+import { CardBack } from "./CardBack.tsx";
 
 /** Space between two cards while there is enough room (px). */
 const GAP = 6;

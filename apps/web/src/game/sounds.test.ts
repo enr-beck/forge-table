@@ -129,8 +129,8 @@ describe("gameOverSound", () => {
 describe("sound settings", () => {
   it("on at a low volume at first, remembered, bad values ignored", () => {
     expect(loadSoundSettings()).toEqual(SOUND_DEFAULTS);
-    saveSoundSettings({ on: false, volume: 70 });
-    expect(loadSoundSettings()).toEqual({ on: false, volume: 70 });
+    saveSoundSettings({ on: false, volume: 70, muted: ["draw"] });
+    expect(loadSoundSettings()).toEqual({ on: false, volume: 70, muted: ["draw"] });
     localStorage.setItem(SOUND_KEYS.volume, "loud");
     expect(loadSoundSettings().volume).toBe(SOUND_DEFAULTS.volume);
   });

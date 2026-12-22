@@ -1,4 +1,4 @@
-# Phase 063 – Movable panels
+# Phase 064 – Movable panels
 
 ## Scope
 The game log, the stack, the scenario guide and Forge's question dialogs sit at fixed places over the table and can
@@ -48,6 +48,9 @@ game over, draw offer), the card preview and notices.
   log dragged, clamped below the header, kept after reload, reset from the settings; question dialog moved, board not
   dimmed. It first found that a quick first move left the handle before capture (fixed: window listeners).
   `check.sh web` green.
+- 2026-12-22: Merged main (PR #96): its settings phase took the number 063, so this phase became 064. Conflicts
+  resolved: the panel reset button sits on the *Table* page after the notice time; the auto-pass hint keeps main's
+  waiting time and the sentence about the stop after blocks.
 
 ## Open items
 - Owner to try it at the table (`./scripts/dev.sh --scenario try-stack`, `--scenario choose-color`).

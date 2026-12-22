@@ -1,7 +1,7 @@
 import { readStored, writeStored } from "../net/storage.ts";
 
 /**
- * Where a movable panel sits (phase 063): an offset in px from its default place, kept in this browser. A display
+ * Where a movable panel sits (phase 064): an offset in px from its default place, kept in this browser. A display
  * preference only, nothing goes to the gateway.
  */
 export type PanelName = "log" | "stack" | "guide" | "question";

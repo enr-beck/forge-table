@@ -172,7 +172,7 @@
   outline: 2px solid var(--color-highlight);
   outline-offset: 2px;
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .button {
     transition: none;
   }
@@ -311,7 +311,7 @@ input[type="range"] {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .embers {
     display: none;
   }
@@ -1013,7 +1013,7 @@ input[type="range"] {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .life-change {
     animation: none;
   }
@@ -1104,6 +1104,10 @@ input[type="range"] {
 }
 .zone-pile .card__back {
   inset: 0;
+}
+/* A frame or second colour chosen by the owner stays visible. */
+.zone-pile :is(.card-back--gold, .card-back--edged) > .card__back {
+  inset: 0.15rem;
 }
 .zone-pile__image {
   width: 100%;
@@ -1502,6 +1506,15 @@ input[type="range"] {
   background: color-mix(in srgb, var(--color-bg) 78%, transparent);
   color: var(--color-text);
 }
+/* Setting "Blur": drawn a little larger, so that no pale edge shows at the sides. */
+.table-bg__picture {
+  position: absolute;
+  inset: 0;
+}
+.table-bg__picture--blurred {
+  inset: calc(-2 * var(--bg-blur));
+  filter: blur(var(--bg-blur));
+}
 /* A layer of its own: the detailed drawings are not painted again when a card in front of them changes. */
 .art {
   will-change: transform;
@@ -1561,7 +1574,7 @@ input[type="range"] {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .art,
   .scene,
   .sky,
@@ -1953,6 +1966,80 @@ button.mana-symbol {
   inset: 0.35rem;
   border-radius: 0.3rem;
 }
+/* Around it: the owner's colour, symbol and frame (phase 063, CardBack.tsx). */
+.card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+/* One colour for all designs: each of their colours becomes a lighter or darker shade of it. */
+.card-back--tinted {
+  --color-card-back: color-mix(in srgb, var(--tint), black 45%);
+  --color-card-back-pattern: color-mix(in srgb, var(--tint), black 18%);
+  --color-card-back-emblem: color-mix(in srgb, var(--tint), white 55%);
+  --color-back-wood-frame: color-mix(in srgb, var(--tint), black 72%);
+  --color-back-wood: color-mix(in srgb, var(--tint), black 42%);
+  --color-back-wood-grain: color-mix(in srgb, var(--tint), black 28%);
+  --color-back-wood-cut: color-mix(in srgb, var(--tint), black 68%);
+  --color-back-stars-frame: color-mix(in srgb, var(--tint), black 80%);
+  --color-back-stars: color-mix(in srgb, var(--tint), black 66%);
+  --color-back-stars-glow: color-mix(in srgb, var(--tint), black 30%);
+  --color-back-stars-ring: color-mix(in srgb, var(--tint), white 55%);
+  --color-back-parchment-frame: color-mix(in srgb, var(--tint), black 50%);
+  --color-back-parchment-gold: color-mix(in srgb, var(--tint), black 15%);
+  --color-back-five-frame: color-mix(in srgb, var(--tint), black 75%);
+  --color-back-five: color-mix(in srgb, var(--tint), black 58%);
+  --color-back-five-ring: color-mix(in srgb, var(--tint), white 45%);
+  --color-back-plain-frame: color-mix(in srgb, var(--tint), black 55%);
+  --color-back-plain: color-mix(in srgb, var(--tint), black 22%);
+  --color-back-plain-line: color-mix(in srgb, var(--tint), white 35%);
+  --color-back-parchment: color-mix(in srgb, var(--color-tint-paper), var(--tint) 14%);
+  --color-back-parchment-shade: color-mix(in srgb, var(--color-tint-paper-shade), var(--tint) 34%);
+  --color-back-parchment-line: var(--tint);
+  background: var(--color-card-back);
+}
+/* Matching a deck of two colours: the second one on the edge. */
+.card-back--edged {
+  --color-back-wood-frame: var(--edge);
+  --color-back-stars-frame: var(--edge);
+  --color-back-parchment-frame: var(--edge);
+  --color-back-five-frame: var(--edge);
+  --color-back-plain-frame: var(--edge);
+  background: var(--edge);
+}
+.card-back--gold {
+  background: linear-gradient(
+    135deg,
+    var(--color-back-gold-light),
+    var(--color-back-gold-dark) 45%,
+    var(--color-back-gold-light) 60%,
+    var(--color-back-gold-dark)
+  );
+}
+.card-back--gold > .card__back {
+  box-shadow: 0 0 0 1px var(--color-back-gold-edge);
+}
+/* The medal takes the place of the flourish. */
+.card-back--symbol > .card__back--manuscript::after {
+  content: none;
+}
+.card-back__medal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  color: var(--color-back-gold);
+  font-family: var(--font-display);
+}
+.card-back__corners {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-back-gold-light);
+}
 .card__back--classic {
   background:
     radial-gradient(
@@ -2288,7 +2375,7 @@ button.mana-symbol {
 }
 /* The pictures and the list of auto-yields take the whole width. */
 .settings__page > .settings__group,
-.settings__page > :has(.bg-picker, .card-back-picker) {
+.settings__page > .settings__wide {
   grid-column: 1 / -1;
 }
 .settings__group {
@@ -2321,6 +2408,84 @@ button.mana-symbol {
   margin: 0.1rem 0 0 1.4rem;
   font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+.settings__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+.settings__buttons + .settings__hint {
+  margin-left: 0;
+}
+.settings__wide[role="status"] {
+  margin: 0;
+  min-height: 1.4em;
+}
+/* The own half of the table as it will look, with some cards in front of it */
+.look-preview {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 11rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  outline: 1px solid var(--color-border);
+}
+.look-preview .table-bg {
+  position: absolute;
+  inset: 0;
+}
+.look-preview__card {
+  position: relative;
+  width: 5rem;
+  height: 7rem;
+}
+/* Setting "Colours" of the background: one mana symbol per colour to switch on and off */
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.color-picker:disabled {
+  opacity: 0.5;
+}
+.color-picker__color {
+  position: relative;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.color-picker__color input {
+  position: absolute;
+  opacity: 0;
+}
+.color-picker__color .mana-symbol {
+  opacity: 0.35;
+}
+.color-picker__color input:checked + .mana-symbol {
+  opacity: 1;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.color-picker__color input:focus-visible + .mana-symbol {
+  box-shadow: 0 0 0 5px var(--color-highlight);
+}
+.bg-picker__random {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--color-title);
 }
 /* Setting "Backgrounds": a small picture per style (BackgroundPicker.tsx) */
 .bg-picker {
@@ -2672,7 +2837,7 @@ button.mana-symbol {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .modal,
   .modal-backdrop {
     animation: none;
@@ -2932,7 +3097,7 @@ button.mana-symbol {
       0 0 18px 6px var(--color-mark-actionable-glow);
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .card--mark-actionable {
     animation: none;
   }
@@ -3861,11 +4026,51 @@ button.mana-symbol {
   margin-top: 0.15rem;
 }
 
-/* Setting "Card back" (phase 045): one small card per design. */
+/* Settings page "Card back" (phase 063): the back large beside its parts, on a narrow screen above them. */
+.card-back-page {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 1.2rem;
+}
+.card-back-page__preview {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+}
+.card-back-page__preview .settings__hint {
+  margin-left: 0;
+}
+.card-back-page__card--large {
+  position: relative;
+  width: 9rem;
+  height: 12.6rem;
+}
+.card-back-page__card--small {
+  position: relative;
+  width: 3.2rem;
+  height: 4.5rem;
+}
+.card-back-page__choices {
+  display: grid;
+  gap: 1rem;
+}
+@media (max-width: 45rem) {
+  .card-back-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card-back-page__preview {
+    position: static;
+  }
+}
+/* One small card per option (phase 045). */
 .card-back-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+  gap: 0.6rem;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -3875,6 +4080,7 @@ button.mana-symbol {
   position: relative;
   display: grid;
   justify-items: center;
+  text-align: center;
   gap: 0.3rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -3884,8 +4090,8 @@ button.mana-symbol {
   opacity: 0;
 }
 .card-back-picker__card {
-  width: 4.5rem;
-  height: 6.3rem;
+  width: 3.7rem;
+  height: 5.2rem;
   outline: 2px solid var(--color-border);
   outline-offset: 2px;
 }
@@ -3899,7 +4105,7 @@ button.mana-symbol {
   outline: 3px solid var(--color-accent);
 }
 .card-back-picker + .settings__hint {
-  margin-top: 0.5rem;
+  margin-top: -0.5rem;
 }
 
 /* The card large in an overlay, opened by right-click (CardImages.tsx, phase 048) */
@@ -4170,7 +4376,7 @@ button.mana-symbol {
     transform: translateY(0) rotateX(720deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
+[data-motion="reduced"] {
   .coin-flip__coin,
   .dice-roll__die,
   .card-flip__card {
@@ -4357,7 +4563,7 @@ button.mana-symbol {
   border-left: 1px solid var(--color-keyword-ring);
 }
 
-/* Handle of a movable panel (phase 063, useDraggablePanel): game log, stack, scenario guide, Forge's questions. */
+/* Handle of a movable panel (phase 064, useDraggablePanel): game log, stack, scenario guide, Forge's questions. */
 .panel-handle {
   cursor: grab;
   touch-action: none; /* a drag on a touch screen moves the panel, not the page */
