@@ -29,13 +29,19 @@ Out of scope: patching Forge (`vendor/forge` stays unmodified, CLAUDE.md section
 - [x] List of everything that needs all cards, with the result under lazy loading (works / breaks / slower)
 - [x] Decision with the owner
 - [x] Gateway: `DECKGEN_CARDBASED` off in `ForgeBootstrap` + `ForgeBootstrapTest`
-- [ ] Tests that need all cards still green: deck checks, card search, name choices with format filter, draft, puzzles
-- [ ] `scripts/check.sh --full`, CI times compared
-- [ ] `CHANGELOG.md` (faster gateway start, new setting), `docs/hosting.md` if a setting is added
+- [x] Tests that need all cards still green: deck checks, card search, name choices with format filter, draft, puzzles
+- [x] `scripts/check.sh --full`, CI times compared
+- [x] `CHANGELOG.md` (faster gateway start); no setting, so nothing in `docs/hosting.md`
 
 ## Status log
 - 2026-12-22: Phase created from the backlog (phase 057).
 - 2026-12-21: Measured and compared, nothing built in yet; the choice is with the owner.
+- 2026-12-22: Owner chose: no lazy loading, only leave out the deck generator data. Built in; `scripts/check.sh --full`
+  green (301 gateway tests), CI green (run 50930637124). There: Forge start alone 3.3 s (before 4.9–8.8 s in the CI runs
+  of 2026-12-21), step "Gateway tests" 3:07 (before 3:03–3:50), first tests per JVM 22, 17 and 13 s (before 23–38, 18–29
+  and 13–17 s). Runners differ in speed, so part of this is the runner; compared on the same day the start saves about
+  2 s alone and 3–5 s with 3 JVMs, and the step as a whole no measurable time.
+- Screenshots current: the phase changes nothing in the web client. No scenario: nothing shows at the table.
 
 ### Measurement (2026-12-21, Forge 2.0.16)
 `ForgeBootstrap` (its `FModel.initialize`), median of 3 starts, 2 CI runners per variant
