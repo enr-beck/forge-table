@@ -1,0 +1,18 @@
+# Goal: A Class enchantment: gain levels and see which level it has.
+# Try: 1. Cast Ranger Class (two of your eight Forests); it brings a Wolf token.
+#      2. Click it and gain level 2, then look at the card, its preview and the right-click overlay: which level is it?
+#      3. Attack with Grizzly Bears: level 2 puts a +1/+1 counter on an attacking creature.
+#      4. In your second main phase gain level 3: you may now look at the top card of your library and cast creatures
+#         from there.
+# Expect: Only the next level is offered each time; the counter lands on the Bears; at level 3 you find out what lies on
+#         top and how to cast it. Known weak spot: the gateway does not send the level, so the card does not show it.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Ranger Class
+humanbattlefield=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest;Grizzly Bears
+humanlibrary=Llanowar Elves;Elvish Mystic;Forest;Forest;Forest
+aibattlefield=Forest;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest

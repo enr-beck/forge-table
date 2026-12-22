@@ -1,6 +1,6 @@
 {
   "name": "@forge-table/web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
-    "@forge-table/protocol": "0.1.0",
+    "@forge-table/protocol": "0.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

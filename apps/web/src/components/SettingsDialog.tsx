@@ -20,6 +20,7 @@ import { Select, Slider, Switch } from "./settings/controls.tsx";
 import { GeneralPage, type GeneralPageProps } from "./settings/GeneralPage.tsx";
 import { SoundPage, type SoundPageProps } from "./settings/SoundPage.tsx";
 import { ModalHead } from "./dialogs/ModalHead.tsx";
+import { resetPanelPositions } from "../game/panelPosition.ts";
 
 /** All settings in one popup, a tab per page. Every change counts at once; Escape, the button or a click beside it closes. */
 export function SettingsDialog({
@@ -285,6 +286,12 @@ export function SettingsDialog({
                 onChange={(on) => onTableOption("logNewestFirst", on)}
               />
               {timing("notice")}
+              <div className="settings__item">
+                <button type="button" className="button" onClick={resetPanelPositions}>
+                  {t("settings.panelsReset")}
+                </button>
+                <p className="settings__hint">{t("settings.panelsResetHint")}</p>
+              </div>
             </>
           )}
           {page === "sound" && <SoundPage {...soundPage} />}

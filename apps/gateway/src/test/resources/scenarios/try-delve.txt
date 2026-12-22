@@ -1,0 +1,17 @@
+# Goal: Delve: pay for a spell with cards from your graveyard.
+# Try: 1. Cast Treasure Cruise ({7}{U}, you have four Islands): say how many cards to exile, then choose them.
+#      2. Keep Think Twice in the graveyard: it has flashback.
+#      3. Cast the second Treasure Cruise with what is left, or cancel it halfway.
+# Expect: The exiled cards move to your exile pile; cancelling puts everything back. Known weak spot: Forge asks for
+#         one card at a time, so exiling seven takes a choice and a Confirm for each.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Treasure Cruise;Treasure Cruise
+humanbattlefield=Island;Island;Island;Island
+humangraveyard=Think Twice;Opt;Lightning Bolt;Counterspell;Divination;Grizzly Bears;Hill Giant;Serra Angel;Giant Growth;Doom Blade;Island;Forest;Shivan Dragon
+humanlibrary=Island;Island;Island;Island;Island;Island;Island;Island;Island;Island
+aibattlefield=Forest;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest
