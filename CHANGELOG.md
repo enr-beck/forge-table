@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Choose test scenarios in the browser** (for development, phase 066): `./scripts/dev.sh --scenarios` adds *Choose a scenario …* to the start page: the prepared boards with search and steps, each started against the AI at once. *Another scenario …* at the table switches without restarting anything, and *Try again* after the game restarts the same board (also with `--scenario NAME`). New setting `FT_SCENARIO_DIR` (default empty; only `dev.sh --scenarios` sets it, hosts leave it empty). The list shows the 29 boards made for playing by hand, now in a folder of their own (`scenarios/try/`); eight are new: choices while casting, paying, triggers, chance, cards that change, attack targets, auto-pass, dragging cards.
 
 ### Changed
+- **All of Forge's decks can be browsed:** the list still starts with 100 decks, and *Show 100 more* at its end adds the next ones. Before, the rest was only found by searching.
 - **The stack always starts open,** also with only your own spells and abilities on it. The arrow in its title bar folds it to the small header; the next stack is open again.
 - **Easier to read stack:** card names in its texts are underlined, and Forge's internal numbers after them (*Shock (82)*) are gone.
 - **Draft and sealed lobby uses the whole width on a desktop:** players on the left, settings beside them. The number of seats is above the list of players and changes at once, without *Apply settings*.
@@ -22,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Protocol version 60 (58 and 59 were never released): requests to divide an amount name the least per target (`least`), `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario, `CardState` has `frameColors`, `layout` and `parts` (the halves of split and adventure cards), `CardFace` has `frameColors`, `CardState` has `exiledCardIds`. Everyone needs the new client, and a host has to update the gateway.
 
 ### Fixed
+- **Forge's decks and sample decks:** the checkbox *Exactly these colours* stands next to its text again.
 - **Auto pays spells whose cost you lower with a sacrifice** (emerge, e.g. *Elder Deep-Fiend*, and *offering*): the button did nothing there.
 - **Dividing damage or counters among targets:** the dialog starts with the 1 each target needs at least, and *Confirm* waits until the whole amount is assigned. Before, you could confirm too early and got an error message.
 - **"You may" triggers say what they do:** the question shows the ability's text, not only the card's name (*Use triggered ability of Elvish Pioneer?*).

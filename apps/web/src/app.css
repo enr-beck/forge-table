@@ -606,8 +606,10 @@ input[type="range"] {
   align-items: center;
   gap: 0.4rem;
 }
-.precons__filters .puzzle__hide-solved input {
+.precons__filters .puzzle__hide-solved input,
+.precons__filters .color-filter input {
   flex: none;
+  min-width: 0;
 }
 .puzzle__solved {
   color: var(--color-ok);
@@ -4200,6 +4202,10 @@ button.mana-symbol {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+.precons__more {
+  flex: none;
+  align-self: center;
 }
 .precons__name {
   display: flex;

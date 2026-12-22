@@ -1,6 +1,6 @@
 import type { Precon } from "@forge-table/protocol";
 
-/** At most this many precons are drawn in the list; the rest is found by typing more (as in ChooseDialog). */
+/** So many precons are drawn at first, and so many more with each click on "Show more". */
 export const SHOWN_PRECONS = 100;
 
 /**
