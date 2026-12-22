@@ -289,17 +289,17 @@ function SetMark({ setCode, rarity }: { setCode: string | null; rarity: string |
 /**
  * The frame of the art face as on a printed card (CardState.frameColors from the gateway): one colour, gold (M), land
  * (L), colourless (C), or a hybrid card split into two or three colours side by side. Null (draft cards) keeps the
- * plain card colour.
+ * plain card colour. direction: the gradient's, "0deg" (bottom to top) for a turned split card.
  */
-function frameStyle(frameColors: string | null): CSSProperties | undefined {
+function frameStyle(frameColors: string | null, direction = "90deg"): CSSProperties | undefined {
   const c = (frameColors?.match(/[WUBRGMLC]/g) ?? []).map((letter) => `var(--color-frame-${letter.toLowerCase()})`);
   const frame =
     c.length === 1
       ? c[0]
       : c.length === 2
-        ? `linear-gradient(90deg, ${c[0]} 46%, ${c[1]} 54%)`
+        ? `linear-gradient(${direction}, ${c[0]} 46%, ${c[1]} 54%)`
         : c.length === 3
-          ? `linear-gradient(90deg, ${c[0]} 30%, ${c[1]} 36% 64%, ${c[2]} 70%)`
+          ? `linear-gradient(${direction}, ${c[0]} 30%, ${c[1]} 36% 64%, ${c[2]} 70%)`
           : undefined;
   // A custom property is not in React's CSSProperties type.
   return frame === undefined ? undefined : ({ "--frame": frame } as CSSProperties);
@@ -317,6 +317,46 @@ export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?
   const [main, second] = card.layout !== null && card.parts.length === 2 ? card.parts : [];
   const split = card.layout === "split" && main !== undefined && second !== undefined;
   const adventure = card.layout === "adventure" && main !== undefined && second !== undefined;
+  if (split) {
+    return (
+      <div
+        className={`card__face card__face--split ${showArt ? "card__face--art" : ""}`}
+        style={showArt ? frameStyle(card.frameColors, "0deg") : undefined}
+      >
+        {/* As printed: the halves side by side on a landscape card, turned a quarter to fit the upright frame. */}
+        <div className="card__split">
+          {[main, second].map((part, i) => (
+            <div key={i} className="card__half" style={showArt ? frameStyle(part.frameColors) : undefined}>
+              <div className="card__half-title">
+                <span className="card__half-name">{part.name}</span>
+                <ManaCost cost={part.manaCost} />
+              </div>
+              {showArt && (
+                // Scryfall's art crop of a split card holds both halves side by side: each shows its own half.
+                <div className="card__split-art">
+                  <img
+                    className={`card__split-art-img card__split-art-img--${i === 0 ? "left" : "right"}`}
+                    src={artUrl}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                    onError={() => setFailedUrl(artUrl)}
+                  />
+                </div>
+              )}
+              <div className="card__half-type">
+                <span className="card__type-line">{part.typeLine}</span>
+                {i === 1 && <SetMark setCode={card.setCode} rarity={card.rarity} />}
+              </div>
+              <div className="card__text">
+                <ManaText text={part.text ?? ""} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className={`card__face ${showArt ? "card__face--art" : ""}`}
@@ -324,7 +364,7 @@ export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?
     >
       <div className="card__title">
         <span className="card__name">{card.name}</span>
-        {!split && manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
+        {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
       </div>
       {showArt && (
         <img
@@ -343,12 +383,7 @@ export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?
         </div>
       )}
       {/* Like on a printed card, the art face keeps its text box also without rules text. */}
-      {split ? (
-        <div className="card__halves card__halves--split">
-          <CardHalf part={main} />
-          <CardHalf part={second} />
-        </div>
-      ) : adventure ? (
+      {adventure ? (
         <div className="card__halves card__halves--adventure">
           <CardHalf part={second} withType />
           <div className="card__text">

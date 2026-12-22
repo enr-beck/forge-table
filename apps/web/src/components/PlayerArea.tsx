@@ -40,6 +40,11 @@ interface PlayerAreaProps {
   readonly graveyardFirst?: boolean;
   /** An opponent shown small beside the large one (phase 050): same content, smaller cards, a narrower edge. */
   readonly compact?: boolean;
+  /**
+   * Every card this player may see, by id (GameTable): the cards a permanent holds in exile are looked up here, also
+   * from other players' exile (phase 068). Omitted = none shown.
+   */
+  readonly cardsById?: ReadonlyMap<number, CardState>;
 }
 
 /** Hand cards with these marks can be dragged: playable ones, also while a tip points at them. */
@@ -110,12 +115,28 @@ export function PlayerArea(props: PlayerAreaProps) {
   // edge would hide them. The command zone pile keeps the commander and Forge's other effects.
   const emblems = player.command.filter((c) => c.emblem);
   const command = player.command.filter((c) => !c.emblem);
-  const rows = battlefieldRows([...player.battlefield, ...emblems], roles);
+  // Cards a permanent holds in exile (phase 068, Forge's "exiled with"): a copy lies behind it like an attachment,
+  // to look at; the card itself stays in its owner's exile.
+  const exiledUnder = exiledCopies(player.battlefield, props.cardsById);
+  const exiledHost = new Map(exiledUnder.map((c) => [c.id, c.attachedToId]));
+  const rows = battlefieldRows([...player.battlefield, ...exiledUnder, ...emblems], roles);
   // Your hand cards without a mark are dimmed while Forge marks others, so the usable ones stand out. Not the
   // battlefield: Forge does not mark lands and mana creatures at priority, dimmed they would look unusable,
   // and the board must stay easy to read. Never the opponent's cards.
   const dimmed = (card: CardState) => marks.dimUnmarked && marks.card(card.id) === null;
-  const battlefieldCard = (card: CardState) => (
+  const battlefieldCard = (card: CardState) => {
+    const host = exiledHost.get(card.id);
+    if (host !== undefined) {
+      const hostName = player.battlefield.find((c) => c.id === host)?.name ?? "";
+      return (
+        <div className="exiled-under" title={t("card.exiledWith", { name: hostName })}>
+          <Card card={card} />
+        </div>
+      );
+    }
+    return permanent(card);
+  };
+  const permanent = (card: CardState) => (
     <Card
       card={card}
       highlighted={card.id === highlightCardId}
@@ -389,4 +410,18 @@ export function ManaPool({
 /** A card that can be attacked: a planeswalker or battle (by its type line). Forge still decides whether it may be. */
 function isDefenderCard(card: CardState): boolean {
   return /\b(Planeswalker|Battle)\b/.test(card.typeLine ?? "");
+}
+
+/**
+ * Copies of the cards the permanents hold in exile (CardState.exiledCardIds, phase 068), each attached to the
+ * permanent that exiled it, so the battlefield lays it out behind that card. Untapped and without its own marks.
+ */
+function exiledCopies(battlefield: readonly CardState[], cardsById?: ReadonlyMap<number, CardState>): CardState[] {
+  if (cardsById === undefined) return [];
+  return battlefield.flatMap((host) =>
+    host.exiledCardIds.flatMap((id) => {
+      const card = cardsById.get(id);
+      return card === undefined || card.zone !== "exile" ? [] : [{ ...card, attachedToId: host.id, tapped: false }];
+    }),
+  );
 }

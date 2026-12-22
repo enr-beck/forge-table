@@ -107,6 +107,12 @@ export interface CardState {
   readonly layout: "split" | "adventure" | null;
   /** The halves as printed (split: left, right; adventure: the card itself, then its adventure); empty otherwise. */
   readonly parts: readonly CardFace[];
+  /**
+   * The cards this card has exiled that are still in exile (phase 068), as Forge's own card detail lists them, e.g.
+   * the card under a Banisher Priest. Only ids: the cards come with their exile zone (a face-down one hidden).
+   * Empty when hidden.
+   */
+  readonly exiledCardIds: readonly number[];
 }
 
 /** One face of a card (phase 054), filled like the matching fields of CardState. */

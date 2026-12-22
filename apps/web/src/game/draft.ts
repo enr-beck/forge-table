@@ -43,6 +43,7 @@ export function draftCardState(card: DraftCard, id: number): CardState {
     frameColors: null,
     layout: null,
     parts: [],
+    exiledCardIds: [],
   };
 }
 

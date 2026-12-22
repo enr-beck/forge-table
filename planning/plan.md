@@ -88,6 +88,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 065 | [phase-065-profile-code.md](phase-065-profile-code.md) | Settings and decks kept on the gateway under a personal code, so they survive a new address and reach other devices | in progress |
 | 066 | [phase-066-scenario-list.md](phase-066-scenario-list.md) | Choose a test scenario in the browser (`dev.sh --scenarios`); boards to play by hand in their own folder, eight new ones | in progress |
 | 067 | [phase-067-art-card-frames.md](phase-067-art-card-frames.md) | "Cards show: only the artwork" like a printed card: proportions of a full image, frame in Forge's colours (gold, hybrid split, land mana), half-transparent bars | in progress |
+| 068 | [phase-068-exiled-with.md](phase-068-exiled-with.md) | Cards a permanent holds in exile (Banisher Priest, Oblivion Ring) lie as a copy behind it | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

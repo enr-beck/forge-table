@@ -64,7 +64,8 @@
               "rarity": "C",
               "frameColors": "R",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "battlefield": [],
@@ -100,7 +101,8 @@
               "rarity": "T",
               "frameColors": "C",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "manaPool": {
@@ -164,7 +166,8 @@
               "rarity": null,
               "frameColors": null,
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "battlefield": [
@@ -208,7 +211,8 @@
               "rarity": "C",
               "frameColors": "G",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             },
             {
               "id": 204,
@@ -255,7 +259,8 @@
               "rarity": "M",
               "frameColors": "G",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "graveyard": [],
@@ -379,7 +384,8 @@
       "rarity": "C",
       "frameColors": "U",
       "layout": null,
-      "parts": []
+      "parts": [],
+      "exiledCardIds": []
     }
   },
   {
@@ -441,7 +447,8 @@
           "keywords": [],
           "frameColors": "U"
         }
-      ]
+      ],
+      "exiledCardIds": []
     }
   },
   {
@@ -503,7 +510,8 @@
           "keywords": [],
           "frameColors": "U"
         }
-      ]
+      ],
+      "exiledCardIds": []
     }
   },
   {
@@ -668,7 +676,8 @@
         "rarity": "C",
         "frameColors": "U",
         "layout": null,
-        "parts": []
+        "parts": [],
+        "exiledCardIds": []
       },
       {
         "id": 131,
@@ -699,7 +708,8 @@
         "rarity": "C",
         "frameColors": "U",
         "layout": null,
-        "parts": []
+        "parts": [],
+        "exiledCardIds": []
       }
     ],
     "dropTargets": []
@@ -749,7 +759,8 @@
               "rarity": "C",
               "frameColors": "R",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "battlefield": [],
@@ -785,7 +796,8 @@
               "rarity": "T",
               "frameColors": "C",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "manaPool": {
@@ -849,7 +861,8 @@
               "rarity": null,
               "frameColors": null,
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "battlefield": [
@@ -893,7 +906,8 @@
               "rarity": "C",
               "frameColors": "G",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             },
             {
               "id": 204,
@@ -940,7 +954,8 @@
               "rarity": "M",
               "frameColors": "G",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "graveyard": [],
@@ -1021,7 +1036,8 @@
               "rarity": "C",
               "frameColors": "R",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "battlefield": [],
@@ -1057,7 +1073,8 @@
               "rarity": "T",
               "frameColors": "C",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "manaPool": {
@@ -1121,7 +1138,8 @@
               "rarity": null,
               "frameColors": null,
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "battlefield": [
@@ -1165,7 +1183,8 @@
               "rarity": "C",
               "frameColors": "G",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             },
             {
               "id": 204,
@@ -1212,7 +1231,8 @@
               "rarity": "M",
               "frameColors": "G",
               "layout": null,
-              "parts": []
+              "parts": [],
+              "exiledCardIds": []
             }
           ],
           "graveyard": [],
@@ -1357,7 +1377,8 @@
           "rarity": "C",
           "frameColors": "U",
           "layout": null,
-          "parts": []
+          "parts": [],
+          "exiledCardIds": []
         }
       ],
       "format": null
@@ -1557,7 +1578,8 @@
           "rarity": "C",
           "frameColors": "U",
           "layout": null,
-          "parts": []
+          "parts": [],
+          "exiledCardIds": []
         },
         {
           "id": 131,
@@ -1588,7 +1610,8 @@
           "rarity": "C",
           "frameColors": "U",
           "layout": null,
-          "parts": []
+          "parts": [],
+          "exiledCardIds": []
         }
       ],
       "toTop": true,

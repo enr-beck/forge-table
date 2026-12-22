@@ -168,6 +168,26 @@ describe("GameTable from the state fixture", () => {
     expect(onAction).toHaveBeenLastCalledWith({ kind: "selectCard", cardId: 902 });
   });
 
+  it("a card a permanent holds in exile lies behind it as a copy, also from the other player's exile", () => {
+    const [me, opponent] = fixtureState.players;
+    const priest = { ...opponent!.battlefield[0]!, id: 910, name: "Banisher Priest", exiledCardIds: [911] };
+    const exiled = { ...opponent!.battlefield[0]!, id: 911, zone: "exile" as const, name: "Hill Giant" };
+    setup({
+      players: [
+        { ...me!, exile: [exiled] },
+        { ...opponent!, battlefield: [priest] },
+      ],
+    });
+    const copy = document.querySelector('.battlefield .exiled-under [data-card-id="911"]');
+    expect(copy).not.toBeNull();
+    expect(copy?.closest(".exiled-under")?.getAttribute("title")).toBe("Exiled with Banisher Priest");
+    // Behind the priest: its slot comes first and the priest's slot covers it.
+    const slots = [...document.querySelectorAll(".battlefield .slot")];
+    const at = (id: number) => slots.findIndex((s) => s.querySelector(`[data-card-id="${id}"]`) !== null);
+    expect(at(911)).toBeLessThan(at(910));
+    expect(slots[at(910)]?.classList.contains("slot--covering")).toBe(true);
+  });
+
   it("graveyard and exile are expandable counters", () => {
     setup();
     const toggles = screen.getAllByRole("button", { name: /Graveyard 0/ });

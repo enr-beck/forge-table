@@ -56,9 +56,9 @@ special frames (sagas, planeswalkers, enchantment nyx, devoid).
   adventure above the card's text. README image `text-cards.webp` renewed (symbols in texts), the others current.
 - 2026-12-22: Third round (owner): symbols in text centred on the line (`vertical-align: middle`), art face always
   from a regular printing. Checked zoomed in (art and text mode).
+- 2026-12-22: Fourth round (owner): split cards turned like the printed card (landscape halves with their half of the
+  art, rotated a quarter), in art and text mode. `CardFrame` now has a scenario test (`ScenarioCardDisplayTest`).
 
 ## Open items
 - The large preview with images off draws the adventure columns over the whole height; fine, but could share it.
-- `CardFrame` has no JUnit test of its own (needs a real `CardStateView`); a scenario test could check `frameColors`
-  for a gold, a hybrid card and a dual land.
 - Draft and deck lists: `DraftCard.frameColors` if the plain frame there bothers.

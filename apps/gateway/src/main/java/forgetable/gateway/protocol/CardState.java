@@ -21,6 +21,8 @@ import java.util.Map;
  * layout: "split" or "adventure" when the printed card has two halves (as Forge's own card renderer tells them
  * apart), else null; also null when hidden or face down. parts: the halves as printed (split: left, right;
  * adventure: the card itself, then its adventure); empty otherwise.
+ * exiledCardIds: the cards this card has exiled and that are still in exile (Forge's CardView.getExiledCards, as
+ * its own card detail shows them, phase 068), e.g. the card under a Banisher Priest; empty when hidden.
  */
 public record CardState(
         int id,
@@ -51,4 +53,5 @@ public record CardState(
         String rarity,
         String frameColors,
         String layout,
-        List<CardFace> parts) {}
+        List<CardFace> parts,
+        List<Integer> exiledCardIds) {}

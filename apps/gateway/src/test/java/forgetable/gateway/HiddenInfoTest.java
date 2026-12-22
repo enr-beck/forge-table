@@ -835,6 +835,7 @@ class HiddenInfoTest {
                 }
                 assertTrue(node.path("counters").isEmpty(), "hidden card exposes counters: " + node);
                 assertTrue(node.path("parts").isEmpty(), "hidden card exposes its halves: " + node);
+                assertTrue(node.path("exiledCardIds").isEmpty(), "hidden card exposes what it exiled: " + node);
                 assertTrue(node.path("keywords").isEmpty(), "hidden card exposes keywords: " + node);
             }
             Iterator<JsonNode> it = node.elements();

@@ -35,6 +35,7 @@ const bolt: CardState = {
   frameColors: "R",
   layout: null,
   parts: [],
+  exiledCardIds: [],
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -127,6 +128,7 @@ const hiddenCard: CardState = {
   frameColors: null,
   layout: null,
   parts: [],
+  exiledCardIds: [],
 };
 
 /** An emblem in the command zone (phase 046). */

@@ -132,6 +132,7 @@
   "card.rarity.M": "Mythic rare",
   "card.rarity.S": "Special",
   "card.rarity.T": "Token",
+  "card.exiledWith": "Exiled with {name}",
   "card.token": "Token",
   "card.faceDown": "face down",
   "card.otherFace": "Has a second face: point at the card to see it",

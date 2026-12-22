@@ -132,6 +132,7 @@
   "card.rarity.M": "Mythic Rare",
   "card.rarity.S": "Special",
   "card.rarity.T": "Spielstein",
+  "card.exiledWith": "Mit {name} ins Exil geschickt",
   "card.token": "Spielstein",
   "card.faceDown": "verdeckt",
   "card.otherFace": "Hat eine zweite Seite: zeig auf die Karte, um sie zu sehen",

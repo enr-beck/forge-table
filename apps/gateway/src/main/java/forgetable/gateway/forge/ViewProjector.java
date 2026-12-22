@@ -330,6 +330,7 @@ public final class ViewProjector {
                     null,
                     null,
                     null,
+                    List.of(),
                     List.of());
         }
         noteColors(c);
@@ -371,7 +372,8 @@ public final class ViewProjector {
                         ? CardFrame.split(c.getLeftSplitState(), c.getRightSplitState())
                         : CardFrame.colors(s),
                 layout(c),
-                parts(c));
+                parts(c),
+                exiledCardIds(c));
     }
 
     /**
@@ -431,6 +433,21 @@ public final class ViewProjector {
             return "adventure";
         }
         return null;
+    }
+
+    /**
+     * The cards this card has exiled that are still in exile (phase 068), as Forge's own card detail lists them
+     * (CardView.getExiledCards). Only ids: the cards themselves come with their exile zone, filtered there like
+     * every zone (a face-down card stays hidden), so an id here tells nothing new.
+     */
+    private static List<Integer> exiledCardIds(CardView c) {
+        List<Integer> ids = new ArrayList<>();
+        for (CardView exiled : c.getExiledCards()) {
+            if (exiled != null && exiled.getZone() == ZoneType.Exile) {
+                ids.add(exiled.getId());
+            }
+        }
+        return ids;
     }
 
     /** The halves for layout(c), in printed order; the card itself was already checked with mayView. */

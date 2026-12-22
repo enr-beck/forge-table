@@ -1297,6 +1297,13 @@ input[type="range"] {
 .slot--covering {
   margin-left: calc(var(--card-w) * var(--slot-shift));
 }
+/* A card a permanent holds in exile (phase 068): a copy behind it, a little faded, to look at only. */
+.exiled-under {
+  pointer-events: auto;
+}
+.exiled-under .card {
+  filter: grayscale(0.4) brightness(0.9);
+}
 .slot .card {
   width: var(--card-w);
   height: calc(var(--card-w) * 88 / 63);
@@ -2453,9 +2460,6 @@ button.mana-symbol {
   display: flex;
   gap: 0.2rem;
 }
-.card__halves--split {
-  flex-direction: column;
-}
 .card__halves > * {
   flex: 1 1 0;
   min-width: 0;
@@ -2495,6 +2499,87 @@ button.mana-symbol {
   height: 1.15em;
   padding: 0;
   font-size: 0.8em;
+}
+/* A split card as printed (phase 067): a landscape card with the halves side by side, turned a quarter
+   anticlockwise into the upright frame, so its left half lies at the bottom and the text reads upwards. The face is
+   a size container: the turned box is as wide as the card is high (cqh) and as high as it is wide (cqw); sizes in it
+   use cqi, the card's width, like the rest of the face. */
+.card__face--split {
+  position: relative;
+  container-type: size;
+  padding: 0;
+}
+.card__split {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  gap: 2cqi;
+  width: 100cqh;
+  height: 100cqw;
+  padding: 3cqi;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.card__split .card__half {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  gap: 1.2cqi;
+  font-size: 4.6cqi;
+}
+.card__split .card__half-title {
+  font-size: 5.2cqi;
+}
+.card__split .card__half-type {
+  display: flex;
+  align-items: center;
+  gap: 1cqi;
+  font-size: 4.2cqi;
+}
+.card__split .card__half-type .card__type-line {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card__split .card__text {
+  flex: 1 1 0;
+  min-height: 0;
+  font-size: 4.2cqi;
+}
+.card__split-art {
+  position: relative;
+  flex: 1.3 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-card-border);
+  background: var(--color-card-image-bg);
+}
+/* As text: each half framed, its name over a rule, like the bars of the art face. */
+.card__face--split:not(.card__face--art) .card__half {
+  padding: 1.5cqi;
+  border: 1px solid var(--color-card-border);
+  border-radius: 1.6cqi;
+}
+.card__face--split:not(.card__face--art) .card__half-title {
+  padding-bottom: 0.8cqi;
+  border-bottom: 1px solid var(--color-card-border);
+}
+/* Twice as wide as the box: the left half shows the art's left half, the right one its right half. */
+.card__split-art-img {
+  position: absolute;
+  top: 50%;
+  width: 200%;
+  height: auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.card__split-art-img--left {
+  left: 0;
+}
+.card__split-art-img--right {
+  left: -100%;
 }
 /* A small text face has no room for two columns: the adventure above the card's own text. */
 @container card-face (max-width: 12rem) {

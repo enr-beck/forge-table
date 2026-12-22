@@ -61,8 +61,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
   - [ ] `try-game-end`: end of a game
   - [ ] `try-artwork-only`: setting "Cards show"
   - [ ] `try-keyword-icons`: keyword icon styles
-- [ ] **More scenarios to play by hand** (owner, phase 059, 2026-12-22): the 19 mechanics left of the 29 ranked for `try-*.txt` boards, most likely to reveal a display or input problem first. Each needs a board only, except the first two:
-  - Exile until it leaves (two *Banisher Priests*): which Priest holds which card; the gateway does not send the link (`CardView.getExiledWith`), so gateway and client work first.
+- [ ] **More scenarios to play by hand** (owner, phase 059, 2026-12-22): the 18 mechanics left of the 29 ranked for `try-*.txt` boards, most likely to reveal a display or input problem first. Each needs a board only, except the first:
   - Three players with goad and monarch: whom each creature attacks, who is goaded; the scenario quick start seats only two players (`RoomRegistry.startScenario`), so gateway work first.
   - Menace (an illegal single block is refused only on confirming); escalate (*Collective Brutality*: several modes, each with a target and a discard); cascade or discover; triggers of both players at once; prototype (*Steel Seraph*); extra combat phase (*Aurelia, the Warleader*); token swarm with copies (*Scute Swarm*); split second (*Krosan Grip*); first strike, deathtouch and trample together.
   - Surveil and scry in a row; escape from the graveyard; library search for two cards with different destinations; sacrifice as an additional cost (*Village Rites*); day and night with a werewolf; lifelink and drain together; poison with proliferate; winning without damage (*Thassa's Oracle*, milling the AI out).
@@ -71,6 +70,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Generate the last two README screenshots** (owner; after phase 020): all pictures in `docs/images/` except `draft` and `deck-builder` come from fixed boards since phase 046 (`apps/web/e2e/doc-images.ts`, skill `browser-check`). Open: scenes for these two, and a comparison that shows which views changed. The draft needs: a way to seed the server (today only tests and simulator use `GameSeed`; one generator per JVM is fine for a single game), fixed game steps, repeatable draft boosters and AI picks (not checked yet), no random or animated parts in the client. Before each photo the script checks that the expected cards are on the table and otherwise fails, because a Forge update or changed deck list can change the game; then pick another seed. Card images from the local cache, so it runs on the owner's machine, not in CI. Seed rather than recorded gateway messages: recordings lack new protocol fields. Afterwards shorten the screenshot rule in `CLAUDE.md` section 9 to: run it, look at the changed images, commit.
 
 ## Done and discarded
+- **Exile until it leaves** (more scenarios to play by hand, phase 059) → Phase 068: cards a permanent exiled lie behind it, `try-exiled-with`.
 - **State the minimum per target in `Distribute`** (phase 037) → Phase 066: field `least`.
 - **Puzzle PS_ONE2 never starts** (FuzzTest, 2026-12-21) → fixed 2026-12-22: the four puzzles Forge 2.0.16 cannot set up (PS_ELD4, PS_NEO4, PS_ONE2, PS_THB4) are left out of the list (`Puzzles.BROKEN_IN_FORGE`).
 - **Test scenarios in the browser** (owner, 2026-12-21) → Phase 066.
