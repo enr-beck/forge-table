@@ -4484,7 +4484,11 @@ button.mana-symbol {
   .deck-editor__deck {
     min-height: 0;
   }
-  .deck-editor__results,
+  .deck-editor__results {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
   .deck-editor__list,
   .deck-editor__text,
   .deck-columns {
@@ -4550,23 +4554,46 @@ button.mana-symbol {
 .deck-editor__search > .muted {
   margin: 0;
 }
-/* As many cards per row as fit (the client asks Forge for whole rows), spread over the full width. */
+/*
+ * Search results as pages side by side (owner): each page as wide as the box and holding what fits into it
+ * (DeckEditor measures), scrolled sideways one page at a time. --columns comes from that measurement.
+ */
 .deck-editor__results {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 6.6rem);
-  justify-content: space-between;
-  align-content: flex-start;
-  gap: 0.4rem;
   padding: 0.2rem;
 }
-.deck-editor__body--large .deck-editor__results {
-  grid-template-columns: repeat(auto-fill, 9.9rem);
-}
-.deck-editor__more {
-  grid-column: 1 / -1;
+.deck-editor__pages {
   display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.deck-editor__page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 1), 6.6rem);
+  justify-content: space-between;
+  align-content: start;
+  gap: 0.4rem;
+}
+.deck-editor__body--large .deck-editor__page {
+  grid-template-columns: repeat(var(--columns, 1), 9.9rem);
+}
+.deck-editor__page--loading {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 0.3rem 0;
+}
+.deck-editor__pager {
+  flex: none;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
 }
 .deck-editor__size {
   display: flex;

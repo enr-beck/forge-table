@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columnsFor, nextPart } from "./deckEditorView.ts";
+import { columnsFor, nextPart, pageSize, rowsFor } from "./deckEditorView.ts";
 
 describe("deck editor search parts", () => {
   it("counts the cards per row as the grid does", () => {
@@ -8,11 +8,18 @@ describe("deck editor search parts", () => {
     expect(columnsFor(50, 105.6, 6.4)).toBe(1);
   });
 
-  it("asks for whole rows of at least 20 cards, and fills a row left open after a resize", () => {
-    expect(nextPart(0, 16)).toBe(32);
-    expect(nextPart(32, 16)).toBe(32);
-    expect(nextPart(0, 5)).toBe(20);
-    expect(nextPart(32, 7)).toBe(24);
-    expect(nextPart(0, 1)).toBe(20);
+  it("a page is what fits into the search half, otherwise whole rows of at least 20", () => {
+    expect(rowsFor(400, 147.84, 6.4)).toBe(2);
+    expect(rowsFor(10, 147.84, 6.4)).toBe(1);
+    expect(pageSize(16, 3, true)).toBe(48);
+    expect(pageSize(16, 3, false)).toBe(32);
+    expect(pageSize(1, 1, false)).toBe(20);
+  });
+
+  it("asks for cards up to the end of the next page, so every page is full", () => {
+    expect(nextPart(0, 32)).toBe(32);
+    expect(nextPart(32, 32)).toBe(32);
+    expect(nextPart(40, 48)).toBe(8);
+    expect(nextPart(48, 48)).toBe(48);
   });
 });

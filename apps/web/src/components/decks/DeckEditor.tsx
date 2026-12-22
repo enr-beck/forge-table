@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import type { ClientMessage, DraftCard } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { draftCardState } from "../../game/draft.ts";
@@ -18,14 +18,19 @@ import { Card } from "../Card.tsx";
 import { useCardImages } from "../CardImages.tsx";
 import { loadDeckGrouping, saveDeckGrouping, type DeckGrouping } from "../../decks/deckGrouping.ts";
 import { DeckColumns } from "./DeckColumns.tsx";
+import { SearchPages } from "./SearchPages.tsx";
 import {
   CARD_GAP_REM,
+  CARD_HEIGHT_REM,
   CARD_WIDTH_REM,
   clampSplit,
   columnsFor,
+  FITTED_LAYOUT,
   loadDeckCardSize,
   loadDeckEditorSplit,
   nextPart,
+  pageSize,
+  rowsFor,
   saveDeckCardSize,
   saveDeckEditorSplit,
   type DeckCardSize,
@@ -47,7 +52,8 @@ type View = "cards" | "list" | "text";
  * text fallback, large preview on hover), and every change is checked by Forge for the chosen
  * format. Changes are saved at once through onChange. Search results fill the upper half, the deck the lower half
  * (phase 070): as cards in columns by mana value, as a list or as text. The line between the halves can be dragged,
- * the cards shown small or large; search results come in parts that fill whole rows, the next part on demand.
+ * the cards shown small or large; search results come as pages side by side, each what fits into the search half,
+ * and a page's cards are asked for when it is scrolled to.
  */
 export function DeckEditor({
   deck,
@@ -82,12 +88,13 @@ export function DeckEditor({
   const [split, setSplit] = useState(loadDeckEditorSplit);
   const body = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
-  const columns = useResultColumns(results, cardSize);
-  // Read when a search starts; a later change of the width does not start it again.
-  const columnsNow = useRef(columns);
+  const grid = useResultGrid(results, cardSize);
+  const perPage = pageSize(grid.columns, grid.rows, grid.fitted);
+  // Read when a search starts; a later change of the size does not start it again.
+  const perPageNow = useRef(perPage);
   useEffect(() => {
-    columnsNow.current = columns;
-  }, [columns]);
+    perPageNow.current = perPage;
+  }, [perPage]);
   const [query, setQuery] = useState("");
   const [colors, setColors] = useState("");
   const [legalOnly, setLegalOnly] = useState(true);
@@ -125,7 +132,7 @@ export function DeckEditor({
         colors,
         format: searchFormat,
         offset: 0,
-        limit: nextPart(0, columnsNow.current),
+        limit: nextPart(0, perPageNow.current),
       });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
@@ -146,22 +153,23 @@ export function DeckEditor({
   const { preview } = useCardImages();
   useEffect(() => preview(null), [preview, editor.search]);
   const check = editor.check?.checkId === checkId ? editor.check : null;
-  // The next part of the same search: asked for once, until its cards are there.
+  // The next page of the same search: asked for once, until its cards are there.
   const [asked, setAsked] = useState({ searchId: -1, from: -1 });
-  const loadingMore = search !== null && asked.searchId === searchId && asked.from === search.cards.length;
-  const showMore = () => {
-    if (search === null || loadingMore) return;
-    setAsked({ searchId, from: search.cards.length });
+  const shownCount = search?.cards.length ?? 0;
+  const loadingMore = search !== null && asked.searchId === searchId && asked.from === shownCount;
+  const needMore = useCallback(() => {
+    if (!connected) return;
+    setAsked({ searchId, from: shownCount });
     send.current({
       type: "searchCards",
       searchId,
       query: query.trim(),
       colors,
       format: searchFormat,
-      offset: search.cards.length,
-      limit: nextPart(search.cards.length, columns),
+      offset: shownCount,
+      limit: nextPart(shownCount, perPage),
     });
-  };
+  }, [connected, searchId, shownCount, query, colors, searchFormat, perPage]);
   const dragSplit = (e: PointerEvent<HTMLDivElement>) => {
     const box = body.current?.getBoundingClientRect();
     if (!box || box.height <= 0) return;
@@ -288,8 +296,17 @@ export function DeckEditor({
           </div>
           {!connected && <p className="muted">{t("start.notConnected")}</p>}
           {search && search.cards.length === 0 && <p className="muted">{t("decks.noResults")}</p>}
-          <div className="deck-editor__results" ref={results}>
-            {search?.cards.map((card, i) => (
+          <SearchPages
+            box={results}
+            cards={search?.cards ?? []}
+            more={search?.more ?? false}
+            searchId={searchId}
+            perPage={perPage}
+            columns={grid.columns}
+            fitted={grid.fitted}
+            loading={loadingMore}
+            onNeedMore={needMore}
+            renderCard={(card, i) => (
               <div key={card.name} className="deck-editor__result">
                 <Card card={draftCardState(card, i)} printed compact onClick={() => add(card.name, "main")} />
                 <div className="deck-editor__result-actions">
@@ -311,15 +328,8 @@ export function DeckEditor({
                   </button>
                 </div>
               </div>
-            ))}
-            {search?.more && (
-              <div className="deck-editor__more">
-                <button type="button" className="button" disabled={loadingMore || !connected} onClick={showMore}>
-                  {t("decks.showMore")}
-                </button>
-              </div>
             )}
-          </div>
+          />
         </section>
 
         <div
@@ -466,26 +476,39 @@ export function DeckEditor({
 
 /** Forge's verdict on the deck: legal for the format, unknown card names, Forge's problem texts. */
 /**
- * How many search results fit side by side, as the results grid lays them out (auto-fill): from the width of the
- * results box and the card size; follows the window. 1 until measured (and in tests without layout).
+ * How many search results fit side by side and one above the other in the results box, as the pages lay them out:
+ * from the box's size and the card size; follows the window and the line between the halves. fitted = the editor
+ * fills the window (FITTED_LAYOUT), so the box has a height of its own. 1 × 1 until measured (tests without layout).
  */
-function useResultColumns(box: RefObject<HTMLDivElement | null>, size: DeckCardSize): number {
-  const [columns, setColumns] = useState(1);
+function useResultGrid(
+  box: RefObject<HTMLDivElement | null>,
+  size: DeckCardSize,
+): { columns: number; rows: number; fitted: boolean } {
+  const [grid, setGrid] = useState({ columns: 1, rows: 1, fitted: false });
   useEffect(() => {
     const el = box.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const style = getComputedStyle(el);
-      const width = el.clientWidth - parseFloat(style.paddingLeft || "0") - parseFloat(style.paddingRight || "0");
-      setColumns(columnsFor(width, CARD_WIDTH_REM[size] * rem, CARD_GAP_REM * rem));
+      const px = (v: string) => parseFloat(v || "0") || 0;
+      const width = el.clientWidth - px(style.paddingLeft) - px(style.paddingRight);
+      const height = el.clientHeight - px(style.paddingTop) - px(style.paddingBottom);
+      const gap = CARD_GAP_REM * rem;
+      const next = {
+        columns: columnsFor(width, CARD_WIDTH_REM[size] * rem, gap),
+        rows: rowsFor(height, CARD_HEIGHT_REM[size] * rem, gap),
+        // The tests' DOM has no matchMedia.
+        fitted: typeof window.matchMedia === "function" && window.matchMedia(FITTED_LAYOUT).matches,
+      };
+      setGrid((g) => (g.columns === next.columns && g.rows === next.rows && g.fitted === next.fitted ? g : next));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
   }, [box, size]);
-  return columns;
+  return grid;
 }
 
 function DeckStatus({

@@ -115,18 +115,23 @@ describe("DeckEditor", () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ text: "4 Lightning Bolt\n\nSideboard\n1 Grizzly Bears\n" }),
     );
-    // Whole rows of at least 20 cards (one column without a layout here), the next ones from where they end.
+    // A page of whole rows of at least 20 cards (one column without a layout here). Forge has more: an empty page
+    // follows, and only going there asks for its cards, up to the end of that page.
     expect(search).toMatchObject({ offset: 0, limit: 20 });
-    fireEvent.click(screen.getByRole("button", { name: "Show more cards" }));
+    const searches = () => sent.filter((m) => m.type === "searchCards").length;
+    const before = searches();
+    expect(screen.getByText("Page 1 of 1+")).toBeTruthy();
+    expect(searches()).toBe(before);
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(sent.at(-1)).toMatchObject({
       type: "searchCards",
       searchId: search.searchId,
       query: "bear",
       offset: answer.cards.length,
-      limit: 20,
+      limit: 20 - answer.cards.length,
     });
-    // Asked once until the cards are there.
-    expect(screen.getByRole("button", { name: "Show more cards" }).hasAttribute("disabled")).toBe(true);
+    expect(searches()).toBe(before + 1);
+    expect(screen.getByText("Loading the next cards …")).toBeTruthy();
   });
 
   it("cards small or large, kept for the next time", () => {

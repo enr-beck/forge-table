@@ -15,10 +15,13 @@ export const SPLIT_DEFAULT = 1 / 2.15;
 
 /** Width of a card in rem for each size, as in app.css (.deck-editor__result .card); the gap between cards. */
 export const CARD_WIDTH_REM: Readonly<Record<DeckCardSize, number>> = { small: 6.6, large: 9.9 };
+export const CARD_HEIGHT_REM: Readonly<Record<DeckCardSize, number>> = { small: 9.24, large: 13.86 };
 export const CARD_GAP_REM = 0.4;
 
-/** At least this many cards per search part; rounded up to full rows (owner: fewer cards to transfer). */
+/** Cards per page where the editor is not as high as the window (narrow or low windows): whole rows of at least this. */
 export const SEARCH_PART_MIN = 20;
+/** The layout in which the editor fills the window and the search half has a height of its own (app.css). */
+export const FITTED_LAYOUT = "(min-width: 50rem) and (min-height: 38rem)";
 
 export function loadDeckCardSize(): DeckCardSize {
   return readStored("local", DECK_CARD_SIZE_KEY) === "large" ? "large" : "small";
@@ -46,11 +49,23 @@ export function columnsFor(width: number, cardWidth: number, gap: number): numbe
   return Math.max(1, Math.floor((width + gap) / (cardWidth + gap)));
 }
 
+/** How many rows of cards fit one above the other in `height` pixels; at least 1. */
+export function rowsFor(height: number, cardHeight: number, gap: number): number {
+  return Math.max(1, Math.floor((height + gap) / (cardHeight + gap)));
+}
+
 /**
- * How many cards to ask for next so that, with those already shown, every row is full: at least SEARCH_PART_MIN more,
- * up to the end of a row. E.g. 16 columns: 32, then 32 more; after a change to 7 columns with 32 shown: 24.
+ * Cards per page of search results: what fits into the search half (fitted layout), otherwise whole rows of at least
+ * SEARCH_PART_MIN cards.
  */
-export function nextPart(shown: number, columns: number): number {
-  const target = Math.ceil((shown + SEARCH_PART_MIN) / columns) * columns;
-  return target - shown;
+export function pageSize(columns: number, rows: number, fitted: boolean): number {
+  return columns * (fitted ? rows : Math.ceil(SEARCH_PART_MIN / columns));
+}
+
+/**
+ * How many cards to ask for next: up to the end of the next page, so every page is full. E.g. pages of 32: 32, then 32
+ * more; with 40 shown after the window grew to pages of 48: 8, which fills the first page.
+ */
+export function nextPart(shown: number, perPage: number): number {
+  return Math.ceil((shown + 1) / perPage) * perPage - shown;
 }

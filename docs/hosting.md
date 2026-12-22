@@ -72,7 +72,7 @@ Booster draft (phase 010):
 | `FT_DRAFT_PICK_TIMER_SECONDS` | `0` | Seconds per pick before Forge's AI picks for a player; `0` = no timer. |
 | `FT_MAX_DRAFTS` | `4` | Most drafts at the same time. |
 | `FT_MAX_DRAFT_REPLAYS` | `2` | Most draft replays (**Replay a draft**) running at the same time; more get `replay_busy`. |
-| `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one answer of the deck editor's card search returns; the editor asks for whole rows of at least 20 and **Show more cards** for the next ones. |
+| `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one answer of the deck editor's card search returns; the editor asks for one page of what fits on the screen, the next page when it is turned to. |
 
 For tests and visual checks only:
 
