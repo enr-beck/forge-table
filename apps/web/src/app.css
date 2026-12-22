@@ -2490,6 +2490,39 @@ button.mana-symbol {
   margin: 0;
   min-height: 1.4em;
 }
+/* Start page: a way to a stored profile, set back like the deck list below it */
+.start__load-profile {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-light);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Personal code (ProfileSection.tsx, phase 065) */
+.profile__code {
+  align-self: center;
+  font-family: monospace;
+  font-size: 1.1rem;
+  user-select: all;
+}
+.profile__intro {
+  margin-left: 0;
+}
+.profile__form {
+  align-items: center;
+}
+.profile__form .field {
+  flex-wrap: wrap;
+}
+.profile__form .input {
+  width: 16rem;
+  max-width: 100%;
+}
 /* The own half of the table as it will look, with some cards in front of it */
 .look-preview {
   position: relative;

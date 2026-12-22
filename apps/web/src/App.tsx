@@ -15,7 +15,7 @@ import { loadLocale, saveLocale, type Locale } from "./i18n/index.ts";
 import { loadMotion, saveMotion, useMotion, type MotionSetting } from "./game/motion.ts";
 import { loadTimings, saveTiming, type Timings } from "./game/timings.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
-import { StartScreen, storedDeck, storedPlayerName, type StartRequest } from "./components/StartScreen.tsx";
+import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
 import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
 import { ScenarioGuide } from "./components/ScenarioGuide.tsx";
 import { markSolved } from "./puzzles/puzzles.ts";
@@ -40,6 +40,11 @@ import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
 import { DraftRatingsProvider } from "./components/draft/DraftRatings.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
 import { loadGameLogOpen, saveGameLogOpen } from "./game/gameLog.ts";
+import { START_KEYS, storedPlayerName } from "./game/startChoices.ts";
+import { reloadFavourites } from "./decks/favourites.ts";
+import { gatewayProfiles, type ProfileApi } from "./profile/api.ts";
+import { useProfile } from "./profile/useProfile.ts";
+import { saveSettingsPage } from "./game/settingsPages.ts";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
@@ -114,7 +119,15 @@ function readWatched(): { code: string; name: string } | null {
   return null;
 }
 
-export function App({ initialLocale, createSocket }: { initialLocale: Locale; createSocket?: SocketFactory }) {
+export function App({
+  initialLocale,
+  createSocket,
+  profiles = gatewayProfiles,
+}: {
+  initialLocale: Locale;
+  createSocket?: SocketFactory;
+  profiles?: ProfileApi;
+}) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const changeLocale = (next: Locale) => {
     saveLocale(next);
@@ -185,6 +198,7 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
               motion={motion}
               onMotion={changeMotion}
               onReloadSettings={reloadSettings}
+              profiles={profiles}
               cardImages={cardImages}
               onCardImages={changeCardImages}
               standardArt={standardArt}
@@ -222,6 +236,7 @@ function Shell({
   motion,
   onMotion,
   onReloadSettings,
+  profiles,
   createSocket,
 }: {
   locale: Locale;
@@ -241,6 +256,7 @@ function Shell({
   motion: MotionSetting;
   onMotion: (motion: MotionSetting) => void;
   onReloadSettings: () => void;
+  profiles: ProfileApi;
   createSocket?: SocketFactory;
 }) {
   const t = useT();
@@ -372,6 +388,17 @@ function Shell({
       return next;
     });
   }, []);
+
+  // Settings and decks kept on the gateway under a personal code (phase 065). What arrives from there is in the
+  // browser's storage already; here it is read again. The start page keeps its own fields, so it starts anew.
+  const [startPage, setStartPage] = useState(0);
+  const profile = useProfile(profiles, state.connection === "open", (keys) => {
+    reloadSettings();
+    setLogOpen(loadGameLogOpen());
+    setDecks(loadDecks());
+    reloadFavourites();
+    if (START_KEYS.some((key) => keys.has(key))) setStartPage((n) => n + 1);
+  });
 
   const onMessage = useCallback(
     (message: ServerMessage, send: Gateway["send"]) => {
@@ -675,6 +702,7 @@ function Shell({
     main = (
       <div className="start-page">
         <StartScreen
+          key={startPage}
           connected={state.connection === "open"}
           savedDecks={decks}
           editor={state.deckEditor}
@@ -689,6 +717,14 @@ function Shell({
           puzzles={state.puzzles}
           onPuzzle={enterPuzzle}
           scenario={state.serverScenario}
+          {...(profile.code === null
+            ? {
+                onLoadProfile: () => {
+                  saveSettingsPage("general");
+                  setSettingsOpen(true);
+                },
+              }
+            : {})}
           onScenario={(playerName) => {
             setScenarioOpen(true);
             if (gateway.send({ type: "startScenario", playerName })) dispatch({ type: "entering" });
@@ -867,7 +903,7 @@ function Shell({
           }}
           timings={timings}
           onTiming={onTiming}
-          generalPage={{ locale, onLocale, motion, onMotion, onReload: reloadSettings }}
+          generalPage={{ locale, onLocale, motion, onMotion, onReload: reloadSettings, profile }}
           stackSide={stackSide}
           onStackSide={changeStackSide}
           autoYields={state.gameOver ? [] : (state.game?.autoYields ?? [])}

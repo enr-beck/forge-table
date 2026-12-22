@@ -227,6 +227,28 @@ public final class Config {
         return positiveIntEnv("FT_CARD_SEARCH_LIMIT", 60);
     }
 
+    // ------------------------------------------------------------------ profiles (phase 065)
+
+    /** Keep players' settings and decks on this machine under a personal code. false = only in their browsers. */
+    public static boolean profilesEnabled() {
+        return boolEnv("FT_PROFILES_ENABLED", true);
+    }
+
+    /** Where they are kept, one file per player, outside the repository ("~" as in imageCacheDir). */
+    public static Path profileDir() {
+        return homePath(env("FT_PROFILE_DIR", "~/.forge-table/profiles"));
+    }
+
+    /** Most profiles; no new ones are created beyond that. */
+    public static int maxProfiles() {
+        return positiveIntEnv("FT_MAX_PROFILES", 100);
+    }
+
+    /** Largest profile in bytes (a deck with notes is a few thousand). */
+    public static int profileMaxBytes() {
+        return positiveIntEnv("FT_PROFILE_MAX_BYTES", 2000000);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static String env(String name, String fallback) {

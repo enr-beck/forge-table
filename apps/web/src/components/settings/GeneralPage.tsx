@@ -3,7 +3,9 @@ import { MOTION_SETTINGS, type MotionSetting } from "../../game/motion.ts";
 import { exportSettings, importSettings, resetSettings } from "../../game/settingsTransfer.ts";
 import { LOCALES, type Locale, type MessageKey } from "../../i18n/index.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
+import type { Profile } from "../../profile/useProfile.ts";
 import { Select } from "./controls.tsx";
+import { ProfileSection } from "./ProfileSection.tsx";
 
 export interface GeneralPageProps {
   locale: Locale;
@@ -12,10 +14,11 @@ export interface GeneralPageProps {
   onMotion: (motion: MotionSetting) => void;
   /** The stored settings were replaced (import, reset): read them again. */
   onReload: () => void;
+  profile: Profile;
 }
 
 /** Settings page "General" (phase 063): language, animations, and all settings as a file or back to the defaults. */
-export function GeneralPage({ locale, onLocale, motion, onMotion, onReload }: GeneralPageProps) {
+export function GeneralPage({ locale, onLocale, motion, onMotion, onReload, profile }: GeneralPageProps) {
   const t = useT();
   const file = useRef<HTMLInputElement>(null);
   const [confirming, setConfirming] = useState(false);
@@ -40,6 +43,7 @@ export function GeneralPage({ locale, onLocale, motion, onMotion, onReload }: Ge
         options={MOTION_SETTINGS.map((value) => ({ value, label: t(`settings.motion.${value}`) }))}
         onChange={onMotion}
       />
+      <ProfileSection profile={profile} />
       <section className="settings__item">
         <h3 className="modal__subtitle">{t("settings.transfer")}</h3>
         <div className="settings__buttons">

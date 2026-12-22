@@ -5,6 +5,7 @@ import { App } from "./App.tsx";
 import type { SocketLike } from "./net/useGateway.ts";
 import { sampleDecks } from "./decks/sampleDecks.ts";
 import { DRAFT_TOKEN_KEY, TOKEN_KEY } from "./net/storage.ts";
+import type { ProfileApi } from "./profile/api.ts";
 import { fixture, requestFixture } from "./test/fixtures.ts";
 
 afterEach(() => {
@@ -52,14 +53,14 @@ class FakeSocket implements SocketLike {
   }
 }
 
-function setup() {
+function setup(profiles?: ProfileApi) {
   const sockets: FakeSocket[] = [];
   const createSocket = (url: string) => {
     const s = new FakeSocket(url);
     sockets.push(s);
     return s;
   };
-  render(<App initialLocale="de" createSocket={createSocket} />);
+  render(<App initialLocale="de" createSocket={createSocket} {...(profiles ? { profiles } : {})} />);
   const current = () => sockets.at(-1)!;
   return { sockets, current };
 }
@@ -708,5 +709,33 @@ describe("App", () => {
       vi.advanceTimersByTime(1_000);
     });
     expect(sockets).toHaveLength(2);
+  });
+});
+
+describe("personal code (phase 065)", () => {
+  it("a new address: the start page leads to the code, and settings, name and decks are back at once", async () => {
+    const deck = { id: "d1", name: "Mein Deck", text: "60 Island", format: null, updatedAt: 1 };
+    const data = {
+      "forge-table.locale": "en",
+      "forge-table.playerName": "Enrico",
+      "forge-table.decks": JSON.stringify([deck]),
+    };
+    const { current } = setup({
+      create: () => Promise.reject(new Error("not used")),
+      load: () => Promise.resolve({ revision: 3, data }),
+      save: () => Promise.resolve(null),
+    });
+    current().open();
+    fireEvent.click(screen.getByRole("button", { name: /mit deinem Code laden/ }));
+    fireEvent.change(screen.getByLabelText("Ich habe schon einen Code"), {
+      target: { value: "Enrico-K7QM-3XPD-9RTV" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Laden" }));
+    expect(await screen.findByText("Settings and decks are saved.")).toBeTruthy();
+    expect(screen.getByText("Enrico-K7QM-3XPD-9RTV")).toBeTruthy();
+    expect(screen.getByLabelText<HTMLInputElement>("Your name").value).toBe("Enrico");
+    fireEvent.click(screen.getByRole("combobox", { name: "Saved or sample deck" }));
+    expect(screen.getByRole("option", { name: "Mein Deck" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /with your code/ })).toBeNull();
   });
 });

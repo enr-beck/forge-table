@@ -15,7 +15,7 @@ cd forge-table
 
 The script builds the web client and the gateway, opens the tunnel, starts the gateway (it now also serves the web client, page and WebSocket on port 8080) and prints an address like `https://some-random-words.trycloudflare.com`. Send it to your friends; you play at the same address or at http://localhost:8080. Create a room and send the invite code as well.
 
-- The address is new on **every** start.
+- The address is new on **every** start. Browsers keep settings and decks per address; with a [personal code](playing.md#settings) (*Settings → General*) you and your friends get them back at the new one.
 - Your computer must stay on and the script running while you play. **Ctrl+C** stops tunnel and gateway.
 - Anyone with the address reaches the start page, but only someone with the invite code gets into your room.
 - A new address needs a few minutes (so far 2 to 7) before it works. The script prints it at once and then reports **"reachable now"**; until then the browser shows "not found".
@@ -34,6 +34,15 @@ Card images (phase 009):
 | `FT_IMAGE_TIMEOUT_SECONDS` | `15` | Timeout for connecting to Scryfall and per image. |
 | `FT_IMAGE_MAX_BYTES` | `2000000` | Largest image accepted from Scryfall. |
 | `FT_IMAGE_RETRY_SECONDS` | `600` | An image that failed to download is not tried again before this. |
+
+Players' settings and decks under a personal code (phase 065):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_PROFILES_ENABLED` | `true` | `false` = settings and decks stay in the players' browsers only. |
+| `FT_PROFILE_DIR` | `~/.forge-table/profiles` | One JSON file per player. **Back it up**; deleting a file deletes that player's profile. The file name is the hash of the code, so you cannot look a code up. |
+| `FT_MAX_PROFILES` | `100` | Most profiles; delete old files to make room. |
+| `FT_PROFILE_MAX_BYTES` | `2000000` | Largest profile in bytes (a deck with notes is a few thousand). |
 
 Tips (phase 020):
 
