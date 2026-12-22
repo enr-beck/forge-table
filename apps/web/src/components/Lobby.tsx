@@ -6,6 +6,7 @@ import { useT } from "../i18n/I18nContext.tsx";
 import type { SavedDeck } from "../decks/deckStore.ts";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
 import { useSettled } from "./decks/useDeckFacts.ts";
+import { TileIcon } from "./TileIcon.tsx";
 
 /** How long typing must pause before a changed deck is sent to the gateway for its check (phase 047). */
 const DECK_SETTLE_MS = 800;
@@ -67,32 +68,55 @@ export function Lobby({
     void copyText(room.code).then(setCopied);
   };
 
+  const taken = room.seats.filter((s) => s.name !== null).length;
+
   return (
-    <div className="lobby">
-      <h2>{t("lobby.heading")}</h2>
-      <p className="lobby__mode">
-        <span className="field__label">{t("mode.label")}</span> <strong>{t(`mode.${room.mode}`)}</strong>
-      </p>
-      <div className="lobby__code">
-        <span className="field__label">{t("lobby.code")}</span>
-        <strong className="lobby__code-value" aria-label={t("lobby.code")}>
-          {room.code}
-        </strong>
-        <button type="button" className="button" onClick={copy}>
-          {copied ? t("lobby.copied") : t("lobby.copy")}
-        </button>
-      </div>
-      {waitingForFriend && <p className="muted">{t("lobby.shareHint")}</p>}
+    <div className="lobby lobby--room">
+      <header className="lobby__header">
+        <div className="lobby__heading">
+          <TileIcon kind="friends" />
+          <div>
+            <h2 className="lobby__title">{t("lobby.heading")}</h2>
+            <p className="lobby__mode">
+              <span className="field__label start__caps">{t("mode.label")}</span>{" "}
+              <strong>{t(`mode.${room.mode}`)}</strong>
+            </p>
+          </div>
+        </div>
+        <div className="lobby__code">
+          <span className="field__label start__caps">{t("lobby.code")}</span>
+          <strong className="lobby__code-value" aria-label={t("lobby.code")}>
+            {room.code}
+          </strong>
+          <button type="button" className="button" onClick={copy}>
+            {copied ? t("lobby.copied") : t("lobby.copy")}
+          </button>
+        </div>
+      </header>
 
-      <ul className="lobby__seats" aria-label={t("lobby.seats")}>
-        {room.seats.map((s) => (
-          <SeatRow key={s.seat} seat={s} isMe={s.seat === seat} />
-        ))}
-      </ul>
-      <Spectators names={room.spectators} />
+      <section className="lobby__panel">
+        <h3 className="lobby__panel-title">
+          {t("lobby.seats")}
+          <span className="lobby__count">{t("lobby.seatsTaken", { n: taken, total: room.seats.length })}</span>
+        </h3>
+        {waitingForFriend && <p className="muted">{t("lobby.shareHint")}</p>}
+        <ul className="lobby__seats" aria-label={t("lobby.seats")}>
+          {room.seats.map((s) => (
+            <SeatRow key={s.seat} seat={s} isMe={s.seat === seat} />
+          ))}
+        </ul>
+        <Spectators names={room.spectators} />
+        {seat === 0 && waitingForFriend && (
+          <div>
+            <button type="button" className="button" onClick={onFillWithAi}>
+              {t("lobby.fillWithAi")}
+            </button>
+          </div>
+        )}
+      </section>
 
-      <div className="field">
-        <label className="field__label" htmlFor={`${id}-deck`}>
+      <section className="lobby__panel">
+        <label className="lobby__panel-title" htmlFor={`${id}-deck`}>
           {t("start.deck")}
         </label>
         <DeckSelect
@@ -107,7 +131,7 @@ export function Lobby({
         <textarea
           id={`${id}-deck`}
           className="input deck-input"
-          rows={10}
+          rows={16}
           value={deck}
           onChange={(e) => setDeck(e.target.value)}
         />
@@ -117,16 +141,19 @@ export function Lobby({
           </span>
         ) : (
           deckResult && (
-            <span className={deckResult.ok ? "muted" : "lobby__deck-error"} role={deckResult.ok ? "status" : "alert"}>
+            <span
+              className={deckResult.ok ? "lobby__deck-ok" : "lobby__deck-error"}
+              role={deckResult.ok ? "status" : "alert"}
+            >
               {deckResult.ok
                 ? t("lobby.deckOk", { n: deckResult.cardCount })
                 : t("lobby.deckBad", { text: deckResult.text ?? "" })}
             </span>
           )
         )}
-      </div>
+      </section>
 
-      <div className="lobby__buttons">
+      <div className="lobby__buttons lobby__footer">
         <button
           type="button"
           className="button button--primary"
@@ -136,11 +163,6 @@ export function Lobby({
         >
           {me?.ready ? t("lobby.notReady") : t("lobby.ready")}
         </button>
-        {seat === 0 && waitingForFriend && (
-          <button type="button" className="button" onClick={onFillWithAi}>
-            {t("lobby.fillWithAi")}
-          </button>
-        )}
         <button type="button" className="button" onClick={onLeave}>
           {t("lobby.leave")}
         </button>
@@ -149,26 +171,46 @@ export function Lobby({
   );
 }
 
+/** One seat as a small card: a round badge (initial, AI head or empty), the name and a coloured status. */
 export function SeatRow({ seat, isMe }: { seat: SeatState; isMe: boolean }) {
   const t = useT();
   if (seat.name === null) {
-    return <li className="lobby__seat lobby__seat--free">{t("lobby.free")}</li>;
+    return (
+      <li className="lobby__seat lobby__seat--free">
+        <span className="lobby__avatar" aria-hidden="true" />
+        <span>{t("lobby.free")}</span>
+      </li>
+    );
   }
-  const status = !seat.connected
-    ? t("lobby.disconnected")
+  const [status, kind] = !seat.connected
+    ? [t("lobby.disconnected"), "away"]
     : seat.ready
-      ? t("lobby.isReady")
+      ? [t("lobby.isReady"), "ready"]
       : seat.deckOk
-        ? t("lobby.deckChosen")
-        : t("lobby.choosingDeck");
+        ? [t("lobby.deckChosen"), "deck"]
+        : [t("lobby.choosingDeck"), "choosing"];
   return (
-    <li className="lobby__seat">
+    <li className={`lobby__seat lobby__seat--${kind}${isMe ? " lobby__seat--me" : ""}`}>
+      <span className="lobby__avatar" aria-hidden="true">
+        {seat.kind === "ai" ? <AiHead /> : seat.name.trim().charAt(0).toUpperCase()}
+      </span>
       <span className="lobby__seat-name">
         {seat.name}
         {isMe && ` (${t("table.you")})`}
       </span>
-      <span className="muted">{status}</span>
+      <span className={`lobby__status lobby__status--${kind}`}>{status}</span>
     </li>
+  );
+}
+
+function AiHead() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18">
+      <rect x="5" y="7" width="14" height="11" rx="2" />
+      <path d="M12 7V4" />
+      <circle cx="9.5" cy="12" r="1.2" />
+      <circle cx="14.5" cy="12" r="1.2" />
+    </svg>
   );
 }
 

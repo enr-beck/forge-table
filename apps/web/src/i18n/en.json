@@ -288,6 +288,7 @@
   "lobby.copied": "Copied",
   "lobby.shareHint": "Send this code to a friend. They enter it on the start page under “Join”.",
   "lobby.seats": "Players",
+  "lobby.seatsTaken": "{n} of {total}",
   "lobby.free": "Free seat – waiting for a friend …",
   "lobby.disconnected": "disconnected",
   "lobby.isReady": "ready",
