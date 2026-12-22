@@ -348,6 +348,6 @@ public sealed interface ServerMessage {
 
     // ------------------------------------------------------------------ test scenarios (phase 066)
 
-    /** Answer to GetScenarios: the two-player scenarios, those made for playing by hand (try-...) first. */
+    /** Answer to GetScenarios: the two-player scenarios of the folder, sorted by name. */
     record Scenarios(List<ScenarioInfo> scenarios) implements ServerMessage {}
 }

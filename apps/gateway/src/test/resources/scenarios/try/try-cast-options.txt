@@ -1,0 +1,19 @@
+# Goal: Choices while casting: kicker, buyback, X, a mode, divided damage, a colour.
+# Try: 1. Cast Abzan Charm (white, black and green mana) and choose a mode.
+#      2. Cast Arc Lightning and divide its 3 damage among several targets, at least 1 each.
+#      3. Cast Burst Lightning with its kicker: 4 damage instead of 2.
+#      4. Cast Whispers of the Muse with buyback: it comes back to your hand.
+#      5. Next turn: cast Painter's Servant and choose a colour, then Blaze with an X of your choice.
+# Expect: Every choice says what it is for and what it costs, and you can cancel before you have paid. Auto pays the
+#         rest. Known weak spot: the damage dialog accepts the click on Confirm before
+#         every target has its damage, and then shows Forge's refusal.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Abzan Charm;Arc Lightning;Burst Lightning;Whispers of the Muse;Painter's Servant;Blaze
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Island;Island;Island;Island;Island;Island;Plains;Swamp;Forest
+humanlibrary=Island;Island;Island;Island;Island;Island;Island;Island
+aibattlefield=Forest;Forest;Hill Giant;Grizzly Bears;Llanowar Elves
+ailibrary=Forest;Forest;Forest;Forest;Forest

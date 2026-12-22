@@ -14,6 +14,8 @@ Out of scope: boards for three or four players (scenario rooms have two seats), 
 - **Start state per room:** `Room.configureScenario` holds the file; `FT_START_STATE` stays the default of every room, so tests and screenshots work as before.
 - **Names, not paths:** the client sends a name, the gateway compares it with the files it lists; nothing outside the folder can be opened.
 - **Files with a `p2` or `p3` line are left out:** they need more seats.
+- **Two kinds of boards, two folders** (owner, 2026-12-22): boards to play by hand in `scenarios/try/`, boards of the gateway tests in `scenarios/`. The list shows only the first kind; `--scenario NAME` finds both. The names keep `try-`.
+- **Eight new boards combine the test boards** instead of copying each: most test boards check a single click.
 - **Look:** the dialog follows the puzzle list (phase 053). A scenario starts from its row with one click; its steps open on demand.
 - **Protocol:** version 58: `welcome.scenarios`, `getScenarios` / `scenarios`, `startScenario.scenario` (null = the board of `--scenario`).
 
@@ -23,11 +25,18 @@ Out of scope: boards for three or four players (scenario rooms have two seats), 
 - [x] Web: `ScenarioBrowser`, tile on the start page, *Another scenario …* in the guide, *Try again* after the game; `App.test.tsx`
 - [x] `dev.sh --scenarios`, `docs/development.md`, `docs/hosting.md`, `.env.example`, `CHANGELOG.md`
 - [x] Scenario to try it by hand: the list itself, `./scripts/dev.sh --scenarios`
+- [x] Folder `scenarios/try/`, eight new boards; `ScenarioGuideTest` checks that every board there has goal, steps and expectation
 - [x] README screenshots checked: current (tile and button only appear with `FT_SCENARIO_DIR`, which the screenshot scenes do not set)
 - [x] Playwright smoke test green in CI
 
 ## Status log
 - 2026-12-22: Phase created and built at the owner's request. `check.sh --full` passed (591 web, 6 protocol, 311 gateway tests). In a browser with `dev.sh --scenarios` (card images off): list with 55 boards, *try-saga* started, *try-delve* from the table, page reloaded, conceded, *Try again*.
 
+- 2026-12-22: Folder `scenarios/try/` and eight new boards: `try-cast-options`, `try-paying`, `try-triggers`, `try-chance`, `try-card-states`, `try-attack-targets`, `try-auto-pass`, `try-table-actions`. Each started from the list and its main steps clicked through in a browser (card images off). Not played: Blaze to the end, the "Now / Printed" switch, the extra turn itself, comparing with auto-pass switched off.
+
 ## Open items
+- Found while trying the new boards, not fixed:
+  - Divided damage: *Confirm* is active before every target has its damage; Forge's refusal follows ("Each amount must be at least 1", see *State the minimum per target* in the backlog).
+  - "You may" triggers: the question names only the card ("Use triggered ability of Elvish Pioneer?"), not what the ability does.
+  - A battle that starts on the board asks for the order of its two entering effects first.
 - The owner tries it on his Windows machine.

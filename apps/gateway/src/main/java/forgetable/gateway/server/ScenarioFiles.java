@@ -22,7 +22,7 @@ final class ScenarioFiles {
 
     private ScenarioFiles() {}
 
-    /** The guides of all files in the folder: those made for playing by hand (try-...) first, then by name. */
+    /** The guides of all files in the folder, sorted by name. */
     static List<ScenarioInfo> list(Path dir) {
         return files(dir).stream()
                 .map(ScenarioGuide::read)
@@ -56,9 +56,7 @@ final class ScenarioFiles {
             System.err.println("cannot read the scenarios in " + dir + ": " + e);
             return List.of();
         }
-        found.sort(Comparator.comparing(
-                        (Path file) -> !file.getFileName().toString().startsWith("try-"))
-                .thenComparing(file -> file.getFileName().toString()));
+        found.sort(Comparator.comparing(file -> file.getFileName().toString().replaceFirst("\\.txt$", "")));
         return found;
     }
 

@@ -1,0 +1,16 @@
+# Goal: Choose what each creature attacks: the AI, its planeswalker or a battle.
+# Try: 1. At the start Forge asks for an order, because the battle is just entering: confirm it.
+#      2. Go to your attack, click Invasion of Ravnica (4 defense), then Serra Angel: she attacks the battle.
+#      3. Click Jace Beleren, then Hill Giant; click the AI, then Grizzly Bears. Now attack with all three.
+#      4. When the battle is defeated, cast its other side, Guildpact Paragon.
+# Expect: Before you confirm, an arrow from each attacker shows its target, and you can still change it. The damage
+#         lowers defense, loyalty and life separately.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Forest;Mountain;Plains;Serra Angel;Hill Giant;Grizzly Bears;Invasion of Ravnica|Counters:DEFENSE=4
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest;Island;Llanowar Elves;Jace Beleren|Counters:LOYALTY=3
+ailibrary=Forest;Forest;Forest;Forest;Forest

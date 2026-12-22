@@ -1,0 +1,18 @@
+# Goal: Triggers: their order, "you may", explore, an emblem and a sacrifice.
+# Try: 1. Use -6 of Professor Dellian Fel: the emblem hits the AI whenever you gain life.
+#      2. Cast Elvish Pioneer: put the triggers in order, then decide about the land from your hand.
+#      3. Cast Merfolk Branchwalker: it explores, and so does Amalia each time you gain life.
+#      4. Cast Innocent Blood and choose the creature you sacrifice.
+# Expect: The order dialog names each trigger and its card; an explore shows the card it revealed; the emblem is in
+#         your command zone with its text. "Order simultaneous triggers myself" in the settings switches the order
+#         dialog off.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Elvish Pioneer;Forest;Merfolk Branchwalker;Innocent Blood
+humanbattlefield=Forest;Forest;Forest;Swamp;Soul Warden;Impact Tremors;Amalia Benavides Aguirre;Professor Dellian Fel|Counters:LOYALTY=6
+humanlibrary=Opt;Island;Shock;Duress;Forest;Negate;Ponder;Island;Island;Island
+aibattlefield=Forest;Hill Giant
+ailibrary=Forest;Forest;Forest;Forest;Forest

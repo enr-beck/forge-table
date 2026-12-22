@@ -32,7 +32,15 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Access password on top of invite codes** (phase 006 out of scope).
 
 **D. Tests & quality**
-- [ ] **Play the `try-*` scenarios** (owner, phase 059, 2026-12-22): start each with `./scripts/dev.sh --scenario <name>`, follow the guide at the table, tick it here and note what does not fit. The first ten are the newest.
+- [ ] **Play the `try-*` scenarios** (owner, phase 059, 2026-12-22): start each with `./scripts/dev.sh --scenario <name>`, follow the guide at the table, tick it here and note what does not fit. Or choose them in the browser: `./scripts/dev.sh --scenarios`. The first eight are the newest (phase 066).
+  - [ ] `try-cast-options`: kicker, buyback, X, modes, divided damage, colour
+  - [ ] `try-paying`: mana pool, undo, Auto, convoke, echo
+  - [ ] `try-triggers`: trigger order, "you may", explore, emblem, sacrifice
+  - [ ] `try-chance`: coin flip, die, Chaos Orb
+  - [ ] `try-card-states`: two faces, day, changed text, extra turn
+  - [ ] `try-attack-targets`: player, planeswalker or battle
+  - [ ] `try-auto-pass`: when the game goes on by itself
+  - [ ] `try-table-actions`: dragging, sorting the hand, draw offer
   - [ ] `try-piles`: two piles
   - [ ] `try-class`: class levels
   - [ ] `try-vehicle`: crewing vehicles
