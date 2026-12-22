@@ -56,6 +56,7 @@ End of a game:
 | Setting | Default | Meaning |
 |---|---|---|
 | `FT_GAME_THREAD_WAIT_SECONDS` | `10` | A concede waits until Forge waits for a player, and "next game" until Forge has finished the last game; after this many seconds it goes ahead anyway. Normally well under a second. |
+| `FT_MAX_PERMANENTS` | `500` | Most permanents one player may have. With more the game ends in a draw; at more than half everybody at the table is warned. Protects the other games: tokens that double each other (*Doubling Season*) can otherwise fill the memory. Measured in one test game: up to about 270 turns stay fast, around 525 a full round takes several seconds. |
 
 Spectators (phase 051):
 

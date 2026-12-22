@@ -217,6 +217,29 @@ describe("reducer: server messages", () => {
     expect(s.notices.at(-1)?.id).toBe(MAX_NOTICES + 2);
   });
 
+  it("boardLimit warns first, then explains the draw until the next game of the match", () => {
+    const warned = server(withRequest(), {
+      type: "boardLimit",
+      reached: false,
+      playerName: "Sam",
+      permanents: 269,
+      limit: 500,
+    });
+    expect(warned.boardLimit).toBeNull();
+    expect(warned.notices.at(-1)).toMatchObject({ code: "board_large", board: { playerName: "Sam", permanents: 269 } });
+    const reached = server(warned, {
+      type: "boardLimit",
+      reached: true,
+      playerName: "Sam",
+      permanents: 501,
+      limit: 500,
+    });
+    const over = server(reached, { type: "gameOver", winner: null, match: null });
+    expect(over.boardLimit).toEqual({ playerName: "Sam", permanents: 501, limit: 500 });
+    const next = server(over, { type: "state", state: { ...fixtureState, gameOver: false } });
+    expect(next.boardLimit).toBeNull();
+  });
+
   it("gameOver stores the winner and closes request and prompt", () => {
     const s = server(server(withRequest(), fixture("prompt")), fixture("gameOver"));
     expect(s.gameOver).toEqual({ winner: "AI", match: null, nextGameSent: false });

@@ -620,6 +620,17 @@ export type ServerMessage =
    * player. Not sent again after a reconnect.
    */
   | { readonly type: "gameEvents"; readonly events: readonly GameEventEntry[] }
+  /**
+   * A player has very many permanents (FT_MAX_PERMANENTS), to everyone at the table. reached = false: a warning, once
+   * per game, at half the limit; true: more than the limit, the game ends in a draw and gameOver follows.
+   */
+  | {
+      readonly type: "boardLimit";
+      readonly reached: boolean;
+      readonly playerName: string;
+      readonly permanents: number;
+      readonly limit: number;
+    }
   /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */
   | { readonly type: "gameOver"; readonly winner: string | null; readonly match: MatchInfo | null }
   | { readonly type: "error"; readonly code: string; readonly text: string }
@@ -1108,6 +1119,7 @@ export const SERVER_MESSAGE_TYPES = [
   "drawOffer",
   "gameLog",
   "gameEvents",
+  "boardLimit",
   "gameOver",
   "error",
   "pong",

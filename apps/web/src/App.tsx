@@ -880,6 +880,7 @@ function Shell({
       {state.gameOver && (
         <GameOverDialog
           winner={state.gameOver.winner}
+          boardLimit={state.boardLimit}
           youName={youName}
           onNewGame={backToStart}
           {...(puzzle !== null &&
