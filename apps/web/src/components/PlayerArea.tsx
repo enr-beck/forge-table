@@ -34,6 +34,8 @@ interface PlayerAreaProps {
   readonly handZoom?: number;
   /** Your hand is shown elsewhere (large, at the mulligan): the edge stays empty. */
   readonly handHidden?: boolean;
+  /** Hand cards still on their way from the library (DrawnCards): their place in the hand stays empty meanwhile. */
+  readonly arrivingIds?: ReadonlySet<number>;
   /** Setting "Lift playable hand cards": your hand cards Forge marks as usable stick out further. */
   readonly liftPlayable?: boolean;
   /** Setting "Graveyard before the library" (phase 047), for both players. */
@@ -72,10 +74,6 @@ export function PlayerArea(props: PlayerAreaProps) {
   const dragHandlers = drag ? { onStart: drag.start, onEnd: drag.end } : undefined;
   // Every other hand card can be dragged too, but only to move it within the hand (phase 048).
   const reorderHandlers = drag ? { onStart: drag.startReorder, onEnd: drag.end } : undefined;
-  const dropInHand = (card: CardState, index: number) =>
-    drag && dragged !== null && card.id !== dragged.id && player.hand.some((c) => c.id === dragged.id)
-      ? () => drag.dropInHand(index)
-      : undefined;
   const dropOn = (target: { kind: "card" | "player"; id: number }) =>
     drag && dragged !== null && !(target.kind === "card" && target.id === dragged.id) && drag.accepts(target)
       ? () => drag.dropOnTarget(target)
@@ -202,7 +200,7 @@ export function PlayerArea(props: PlayerAreaProps) {
   );
   const library = (
     <div className="zone-counter" title={`${t("player.library")} ${player.librarySize}`}>
-      <div className="zone-pile">
+      <div className="zone-pile zone-pile--library">
         <CardBack ownerId={player.id} />
         <span className="zone-pile__count">{player.librarySize}</span>
       </div>
@@ -242,6 +240,8 @@ export function PlayerArea(props: PlayerAreaProps) {
           cards={props.handHidden ? [] : player.hand}
           zoom={props.handZoom ?? 0}
           dragging={dragged !== null}
+          draggedId={dragged?.id ?? null}
+          onMove={drag?.dropInHand}
           lift={props.liftPlayable ?? false}
         >
           {(card) => (
@@ -254,7 +254,7 @@ export function PlayerArea(props: PlayerAreaProps) {
               onClick={onSelectCard}
               drag={DRAGGABLE.has(marks.card(card.id)) ? dragHandlers : reorderHandlers}
               lifted={drag?.liftedId === card.id}
-              onDropHere={dropInHand(card, player.hand.indexOf(card))}
+              arriving={props.arrivingIds?.has(card.id) ?? false}
             />
           )}
         </Hand>
@@ -287,6 +287,7 @@ export function PlayerArea(props: PlayerAreaProps) {
     <section
       className={`player-area ${isYou ? "player-area--you" : "player-area--opponent"} ${props.compact ? "player-area--compact" : ""} ${player.out ? "player-area--out" : ""}`}
       aria-label={player.name}
+      data-player={player.id}
     >
       <Battlefield
         rows={rows}

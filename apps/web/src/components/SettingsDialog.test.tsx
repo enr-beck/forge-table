@@ -11,7 +11,8 @@ import { exportSettings } from "../game/settingsTransfer.ts";
 import { loadSoundSettings } from "../game/sounds.ts";
 import { loadStackSide } from "../game/stackSide.ts";
 import { fixture } from "../test/fixtures.ts";
-import { AUTO_PASS_DELAY_MS } from "../game/timings.ts";
+import { loadDrawnPlace } from "../game/drawnCards.ts";
+import { AUTO_PASS_DELAY_MS, loadTimings } from "../game/timings.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -165,6 +166,17 @@ describe("settings popup", () => {
     expect(hand().classList.contains("hand--lift")).toBe(false);
     expect(localStorage.getItem(LIFT_PLAYABLE_KEY)).toBe("off");
     expect(loadLiftPlayable()).toBe(false);
+  });
+
+  it("drawn cards: place and time are remembered, the time only shows while they fly", () => {
+    setup();
+    openPage("Cards");
+    const time = () => screen.queryByRole("slider", { name: /Show drawn cards for/ });
+    fireEvent.change(time()!, { target: { value: "2500" } });
+    expect(loadTimings().drawn).toBe(2500);
+    fireEvent.change(screen.getByRole("combobox", { name: /Drawn cards/ }), { target: { value: "off" } });
+    expect(loadDrawnPlace()).toBe("off");
+    expect(time()).toBeNull();
   });
 
   it("backgrounds: the popup is there first, then a small picture per style in the own deck's colours", () => {

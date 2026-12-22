@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from "react";
 import type { CardState } from "@forge-table/protocol";
+import { insertionGap, indexAfterMove } from "../game/handDrop.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { CardBack } from "./CardBack.tsx";
 
@@ -9,12 +10,15 @@ const GAP = 6;
 /**
  * Your hand at the bottom edge: cards overlap as much as needed to fit. The card under the pointer gets
  * `zoom` percent larger and its neighbours move aside (app.css), so each of them stays reachable.
+ * A hand card dragged over the hand opens a gap between the two cards where it would land.
  */
 export function Hand({
   cards,
   zoom,
   dragging,
   lift = false,
+  draggedId = null,
+  onMove,
   children,
 }: {
   cards: readonly CardState[];
@@ -23,10 +27,46 @@ export function Hand({
   lift?: boolean;
   /** A hand card is being dragged: nothing is enlarged, it would cover the places to drop it on. */
   dragging: boolean;
+  /** The hand card being dragged; dropped in the hand, onMove gets its new position. */
+  draggedId?: number | null;
+  onMove?: ((index: number) => void) | undefined;
   children: (card: CardState) => ReactNode;
 }) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
+  const [gap, setGap] = useState<number | null>(null);
+  const from = cards.findIndex((c) => c.id === draggedId);
+  // A drag can end without a dragleave (Escape), and the hand can change during one.
+  if (from < 0 && gap !== null) setGap(null);
+  const to = gap === null || from < 0 ? null : indexAfterMove(from, gap);
+  const opened = to === null || to === from ? null : gap;
+  useLayoutEffect(() => {
+    ref.current?.querySelectorAll<HTMLElement>(".card").forEach((card, i) => {
+      if (opened === null) card.style.removeProperty("--drop-side");
+      else card.style.setProperty("--drop-side", i < opened ? "-1" : "1");
+    });
+  }, [opened, cards]);
+  const gapAt = (e: DragEvent<HTMLElement>) =>
+    insertionGap(
+      [...e.currentTarget.querySelectorAll(".card")].map((card) => card.getBoundingClientRect()),
+      e.clientX,
+    );
+  const dropZone = from >= 0 &&
+    onMove && {
+      onDragOver: (e: DragEvent<HTMLElement>) => {
+        e.preventDefault(); // allows the drop
+        e.dataTransfer.dropEffect = "move";
+        setGap(gapAt(e));
+      },
+      onDragLeave: (e: DragEvent<HTMLElement>) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setGap(null);
+      },
+      onDrop: (e: DragEvent<HTMLElement>) => {
+        e.preventDefault();
+        onMove(indexAfterMove(from, gapAt(e)));
+        setGap(null);
+      },
+    };
   useLayoutEffect(() => {
     const hand = ref.current;
     if (!hand) return;
@@ -51,6 +91,7 @@ export function Hand({
       className={`hand ${dragging ? "hand--dragging" : ""} ${lift ? "hand--lift" : ""}`}
       style={{ "--hand-zoom": zoom / 100 } as CSSProperties}
       aria-label={t("player.hand")}
+      {...dropZone}
     >
       {cards.map(children)}
     </div>

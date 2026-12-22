@@ -1579,6 +1579,28 @@ input[type="range"] {
   transform: translateY(-2.8rem) scale(calc(1 + var(--hand-zoom)));
   z-index: 1000;
 }
+/* A hand card dragged over the hand: the cards make room where it would land (Hand.tsx sets the side). */
+.player-area--you .hand--dragging .card.card {
+  transform: translateX(calc(var(--drop-side, 0) * 1.4rem));
+  transition: transform 0.12s ease-out;
+}
+/* The hand itself takes the drop: cards moving under a resting pointer would lose it. Only once the card has left its
+   place, a change right at the start could cancel the drag. */
+.player-area--you .hand--dragging:has(.card--lifted) .card {
+  pointer-events: none;
+}
+/* Lifted playable cards stick out of the hand: a drop on them still means the hand, not the battlefield. */
+.player-area--you .hand--dragging {
+  position: relative;
+}
+.player-area--you .hand--dragging::before {
+  content: "";
+  position: absolute;
+  inset: -1rem 0 0;
+}
+[data-motion="reduced"] .player-area--you .hand--dragging .card.card {
+  transition: none;
+}
 .hand--others {
   padding: 0;
 }
@@ -1603,6 +1625,59 @@ input[type="range"] {
 /* The card being dragged leaves its place (phase 045); visibility keeps the gap and the element the drag hangs on. */
 .card--lifted {
   visibility: hidden;
+}
+/* Drawn cards on their way from the library into the hand (DrawnCards.tsx), large for a moment; clicks go through. */
+.card--arriving {
+  opacity: 0;
+}
+.drawn-cards {
+  --drawn-w: min(16rem, 34vh, calc(70vw / var(--drawn-count)));
+  position: absolute;
+  z-index: 19; /* above table and prompt box, below Forge's question in the middle */
+  top: 46%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 0.8rem;
+  pointer-events: none;
+}
+.drawn-cards--center {
+  left: 0;
+  right: 0;
+  justify-content: center;
+}
+.drawn-cards--edge {
+  right: 1rem;
+}
+/* Your draw comes with "Your turn": the notice stands above the card instead of behind it. */
+.table:has(.drawn-cards--center) .turn-notice {
+  top: 12%;
+}
+.drawn-card {
+  transform-origin: top left;
+  perspective: 60rem;
+}
+.drawn-card__turn {
+  position: relative;
+  transform-style: preserve-3d;
+}
+/* An opponent's draw: a card back from their library to their hand (OpponentDraws.tsx sets place and size). */
+.opponent-draw {
+  position: fixed;
+  z-index: 7;
+  transform-origin: top left;
+  pointer-events: none;
+}
+.drawn-card .card {
+  width: var(--drawn-w);
+  height: calc(var(--drawn-w) * 88 / 63);
+  font-size: calc(var(--drawn-w) * 0.075);
+  backface-visibility: hidden;
+  box-shadow: 0 6px 24px var(--color-backdrop);
+}
+.drawn-card .drawn-card__back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
 }
 .drag-ghost .card {
   box-shadow: 0 6px 24px var(--color-backdrop);

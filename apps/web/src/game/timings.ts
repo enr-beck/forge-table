@@ -6,6 +6,8 @@ export const AUTO_PASS_DELAY_MS = 1000;
 export const PREVIEW_DELAY_MS = 350;
 /** How long a notice stays if the player does nothing. */
 export const NOTICE_MS = 2500;
+/** Long enough to recognise a drawn card, short enough not to hold up the turn. */
+export const DRAWN_MS = 1000;
 
 /** Waiting times the player can change (phase 063), in ms. */
 export interface Timings {
@@ -15,15 +17,23 @@ export interface Timings {
   readonly preview: number;
   /** How long "Your turn" and "You have priority" stay at the table; 0 = they do not show. */
   readonly notice: number;
+  /** How long a card you drew stays large on its way into your hand (DrawnCards.tsx). */
+  readonly drawn: number;
 }
 
-export const TIMING_DEFAULTS: Timings = { autoPass: AUTO_PASS_DELAY_MS, preview: PREVIEW_DELAY_MS, notice: NOTICE_MS };
+export const TIMING_DEFAULTS: Timings = {
+  autoPass: AUTO_PASS_DELAY_MS,
+  preview: PREVIEW_DELAY_MS,
+  notice: NOTICE_MS,
+  drawn: DRAWN_MS,
+};
 
 /** Smallest and largest value and the step of each slider. */
 export const TIMING_RANGES: Readonly<Record<keyof Timings, { min: number; max: number; step: number }>> = {
   autoPass: { min: 250, max: 5000, step: 250 },
   preview: { min: 0, max: 1500, step: 50 },
   notice: { min: 0, max: 6000, step: 500 },
+  drawn: { min: 250, max: 4000, step: 250 },
 };
 
 /** localStorage keys (ms; missing or unusable = default). */
@@ -31,6 +41,7 @@ export const TIMING_KEYS: Readonly<Record<keyof Timings, string>> = {
   autoPass: "forge-table.autoPassDelay",
   preview: "forge-table.previewDelay",
   notice: "forge-table.noticeTime",
+  drawn: "forge-table.drawnTime",
 };
 
 function load(name: keyof Timings): number {
@@ -41,7 +52,7 @@ function load(name: keyof Timings): number {
 }
 
 export function loadTimings(): Timings {
-  return { autoPass: load("autoPass"), preview: load("preview"), notice: load("notice") };
+  return { autoPass: load("autoPass"), preview: load("preview"), notice: load("notice"), drawn: load("drawn") };
 }
 
 export function saveTiming(name: keyof Timings, ms: number): void {
