@@ -99,6 +99,19 @@
   --color-back-plain: #34495a;
   --color-back-plain-line: #5f7a8f;
   --color-card-image-bg: #0b0b0c;
+  /* "Cards show: only the artwork": the frame in the card's colours as Forge reports them (frameColors), and the
+     half-transparent bars for name, type, text and P/T over it */
+  --color-frame-w: #e8e1c8;
+  --color-frame-u: #4a7fb8;
+  --color-frame-b: #3b3633;
+  --color-frame-r: #c4533b;
+  --color-frame-g: #3d7a52;
+  --color-frame-m: #d2ae4c;
+  --color-frame-l: #a5876a;
+  --color-frame-c: #a2a7a5;
+  --color-frame-edge: #141414;
+  --color-frame-bar: rgb(248 245 236 / 72%);
+  --color-frame-bar-border: rgb(29 29 31 / 45%);
   /* Keyword ability icons on cards (draft variants) */
   --color-keyword-bg: #241d14;
   --color-keyword-ring: #c9a227;

@@ -16,6 +16,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Port 8080 still taken after stopping `mvn exec:exec@gateway`
 - No Python: use `node -e` or a `.mjs` file
 - `package-lock.json` loses `"peer": true` lines after `npm install`: revert it
+- `scripts/check.sh` runs `npm ci`, which empties `node_modules` and fails (EPERM) while `dev.sh`'s Vite runs
 - Playwright: install Chromium once, the shell needs Maven and JDK 17
 - `kill -INT` does nothing to a background script: use `kill -TERM`
 - "LF will be replaced by CRLF" warnings, fixture test fails because of CRLF

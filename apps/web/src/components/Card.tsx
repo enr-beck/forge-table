@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { CardState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { cardImageUrl } from "../game/cardImages.ts";
@@ -284,6 +284,25 @@ function SetMark({ setCode, rarity }: { setCode: string | null; rarity: string |
   );
 }
 
+/**
+ * The frame of the art face as on a printed card (CardState.frameColors from the gateway): one colour, gold (M), land
+ * (L), colourless (C), or a hybrid card split into two or three colours side by side. Null (draft cards) keeps the
+ * plain card colour.
+ */
+function frameStyle(frameColors: string | null): CSSProperties | undefined {
+  const c = (frameColors?.match(/[WUBRGMLC]/g) ?? []).map((letter) => `var(--color-frame-${letter.toLowerCase()})`);
+  const frame =
+    c.length === 1
+      ? c[0]
+      : c.length === 2
+        ? `linear-gradient(90deg, ${c[0]} 46%, ${c[1]} 54%)`
+        : c.length === 3
+          ? `linear-gradient(90deg, ${c[0]} 30%, ${c[1]} 36% 64%, ${c[2]} 70%)`
+          : undefined;
+  // A custom property is not in React's CSSProperties type.
+  return frame === undefined ? undefined : ({ "--frame": frame } as CSSProperties);
+}
+
 /** The card's data from Forge as text; with artUrl the artwork between name and type, left out if it fails to load. */
 export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?: string | null }) {
   const t = useT();
@@ -292,7 +311,10 @@ export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?
   const pt = powerToughness(card);
   const loyalty = loyaltyText(card.loyalty);
   return (
-    <div className={`card__face ${showArt ? "card__face--art" : ""}`}>
+    <div
+      className={`card__face ${showArt ? "card__face--art" : ""}`}
+      style={showArt ? frameStyle(card.frameColors) : undefined}
+    >
       <div className="card__title">
         <span className="card__name">{card.name}</span>
         {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
@@ -313,7 +335,8 @@ export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?
           <SetMark setCode={card.setCode} rarity={card.rarity} />
         </div>
       )}
-      {card.text && <div className="card__text">{card.text}</div>}
+      {/* Like on a printed card, the art face keeps its text box also without rules text. */}
+      {(card.text || showArt) && <div className="card__text">{card.text}</div>}
       <div className="card__footer">
         {card.token && <span className="card__token">{t("card.token")}</span>}
         {card.faceDown && <span className="card__token">{t("card.faceDown")}</span>}

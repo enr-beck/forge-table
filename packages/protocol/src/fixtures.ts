@@ -32,6 +32,7 @@ const bolt: CardState = {
   otherFace: null,
   currentText: "Lightning Bolt deals 3 damage to any target.",
   rarity: "C",
+  frameColors: "R",
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -45,6 +46,7 @@ const libraryCard: CardState = {
   currentText: "Scry 1. Draw a card.",
   setCode: "DOM",
   imageKey: null,
+  frameColors: "U",
 };
 
 const draftBear: DraftCard = {
@@ -120,6 +122,7 @@ const hiddenCard: CardState = {
   otherFace: null,
   currentText: null,
   rarity: null,
+  frameColors: null,
 };
 
 /** An emblem in the command zone (phase 046). */
@@ -135,6 +138,7 @@ const emblem: CardState = {
   setCode: "SOS",
   imageKey: null,
   rarity: "T",
+  frameColors: "C",
   emblem: true,
 };
 
@@ -153,6 +157,7 @@ const bears: CardState = {
   power: 2,
   toughness: 2,
   setCode: "M10",
+  frameColors: "G",
   imageKey: "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
   tapped: true,
   sick: true,

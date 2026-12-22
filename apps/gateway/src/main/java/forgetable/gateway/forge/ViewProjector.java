@@ -326,6 +326,7 @@ public final class ViewProjector {
                     false,
                     null,
                     null,
+                    null,
                     null);
         }
         noteColors(c);
@@ -362,7 +363,8 @@ public final class ViewProjector {
                 otherFace(c),
                 currentText(s),
                 // Like the set code: a face-down card's rarity would hint at the card below.
-                c.isFaceDown() || s.getRarity() == null ? null : s.getRarity().toString());
+                c.isFaceDown() || s.getRarity() == null ? null : s.getRarity().toString(),
+                CardFrame.colors(s));
     }
 
     /**

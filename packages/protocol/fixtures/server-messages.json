@@ -61,7 +61,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": "Lightning Bolt deals 3 damage to any target.",
-              "rarity": "C"
+              "rarity": "C",
+              "frameColors": "R"
             }
           ],
           "battlefield": [],
@@ -94,7 +95,8 @@
               "emblem": true,
               "otherFace": null,
               "currentText": "Whenever you gain life, target opponent loses that much life.",
-              "rarity": "T"
+              "rarity": "T",
+              "frameColors": "C"
             }
           ],
           "manaPool": {
@@ -155,7 +157,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": null,
-              "rarity": null
+              "rarity": null,
+              "frameColors": null
             }
           ],
           "battlefield": [
@@ -196,7 +199,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": "Flying\r\n\r\nWard {2}",
-              "rarity": "C"
+              "rarity": "C",
+              "frameColors": "G"
             },
             {
               "id": 204,
@@ -239,7 +243,8 @@
                 ]
               },
               "currentText": "Trample, haste",
-              "rarity": "M"
+              "rarity": "M",
+              "frameColors": "G"
             }
           ],
           "graveyard": [],
@@ -360,7 +365,8 @@
       "emblem": false,
       "otherFace": null,
       "currentText": "Scry 1. Draw a card.",
-      "rarity": "C"
+      "rarity": "C",
+      "frameColors": "U"
     }
   },
   {
@@ -522,7 +528,8 @@
         "emblem": false,
         "otherFace": null,
         "currentText": "Scry 1. Draw a card.",
-        "rarity": "C"
+        "rarity": "C",
+        "frameColors": "U"
       },
       {
         "id": 131,
@@ -550,7 +557,8 @@
         "emblem": false,
         "otherFace": null,
         "currentText": "Scry 1. Draw a card.",
-        "rarity": "C"
+        "rarity": "C",
+        "frameColors": "U"
       }
     ],
     "dropTargets": []
@@ -597,7 +605,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": "Lightning Bolt deals 3 damage to any target.",
-              "rarity": "C"
+              "rarity": "C",
+              "frameColors": "R"
             }
           ],
           "battlefield": [],
@@ -630,7 +639,8 @@
               "emblem": true,
               "otherFace": null,
               "currentText": "Whenever you gain life, target opponent loses that much life.",
-              "rarity": "T"
+              "rarity": "T",
+              "frameColors": "C"
             }
           ],
           "manaPool": {
@@ -691,7 +701,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": null,
-              "rarity": null
+              "rarity": null,
+              "frameColors": null
             }
           ],
           "battlefield": [
@@ -732,7 +743,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": "Flying\r\n\r\nWard {2}",
-              "rarity": "C"
+              "rarity": "C",
+              "frameColors": "G"
             },
             {
               "id": 204,
@@ -775,7 +787,8 @@
                 ]
               },
               "currentText": "Trample, haste",
-              "rarity": "M"
+              "rarity": "M",
+              "frameColors": "G"
             }
           ],
           "graveyard": [],
@@ -853,7 +866,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": "Lightning Bolt deals 3 damage to any target.",
-              "rarity": "C"
+              "rarity": "C",
+              "frameColors": "R"
             }
           ],
           "battlefield": [],
@@ -886,7 +900,8 @@
               "emblem": true,
               "otherFace": null,
               "currentText": "Whenever you gain life, target opponent loses that much life.",
-              "rarity": "T"
+              "rarity": "T",
+              "frameColors": "C"
             }
           ],
           "manaPool": {
@@ -947,7 +962,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": null,
-              "rarity": null
+              "rarity": null,
+              "frameColors": null
             }
           ],
           "battlefield": [
@@ -988,7 +1004,8 @@
               "emblem": false,
               "otherFace": null,
               "currentText": "Flying\r\n\r\nWard {2}",
-              "rarity": "C"
+              "rarity": "C",
+              "frameColors": "G"
             },
             {
               "id": 204,
@@ -1031,7 +1048,8 @@
                 ]
               },
               "currentText": "Trample, haste",
-              "rarity": "M"
+              "rarity": "M",
+              "frameColors": "G"
             }
           ],
           "graveyard": [],
@@ -1173,7 +1191,8 @@
           "emblem": false,
           "otherFace": null,
           "currentText": "Scry 1. Draw a card.",
-          "rarity": "C"
+          "rarity": "C",
+          "frameColors": "U"
         }
       ],
       "format": null
@@ -1370,7 +1389,8 @@
           "emblem": false,
           "otherFace": null,
           "currentText": "Scry 1. Draw a card.",
-          "rarity": "C"
+          "rarity": "C",
+          "frameColors": "U"
         },
         {
           "id": 131,
@@ -1398,7 +1418,8 @@
           "emblem": false,
           "otherFace": null,
           "currentText": "Scry 1. Draw a card.",
-          "rarity": "C"
+          "rarity": "C",
+          "frameColors": "U"
         }
       ],
       "toTop": true,

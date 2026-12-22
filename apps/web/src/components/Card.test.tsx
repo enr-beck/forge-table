@@ -399,6 +399,19 @@ describe("only the artwork as a picture", () => {
     expect(container.querySelector(".card__text")).not.toBeNull();
   });
 
+  it("colours the frame as Forge reports it and keeps the text box without rules text", () => {
+    const face = (card: CardState) => renderArt(card).querySelector<HTMLElement>(".card__face--art")!;
+    expect(face(bolt).style.getPropertyValue("--frame")).toBe("var(--color-frame-r)");
+    cleanup();
+    const hybrid = face({ ...bolt, frameColors: "RW", text: "" });
+    expect(hybrid.style.getPropertyValue("--frame")).toBe(
+      "linear-gradient(90deg, var(--color-frame-r) 46%, var(--color-frame-w) 54%)",
+    );
+    expect(hybrid.querySelector(".card__text")).not.toBeNull();
+    cleanup();
+    expect(face({ ...bolt, frameColors: null }).style.getPropertyValue("--frame")).toBe("");
+  });
+
   it("combines with the standard card art and shows no picture of hidden cards", () => {
     expect(cardImageUrl(bolt, true, "art")).toBe(`${cardImageUrl(bolt, true) ?? ""}&crop=art`);
     expect(renderArt(hidden).querySelector("img")).toBeNull();

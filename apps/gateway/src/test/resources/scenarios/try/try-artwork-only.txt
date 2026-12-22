@@ -3,9 +3,12 @@
 #      2. Look at the table, the hand and the graveyards, then hover a card and right-click one.
 #      3. Cast Lightning Bolt and look at the stack before it resolves (switch auto-pass off to have time).
 #      4. Switch back to the whole card.
-# Expect: Every card shows its artwork, with name, cost, type, rules text and power/toughness or loyalty as text;
-#         badges (tapped, counters, summoning sick) lie over the artwork. The hover preview and the right-click
-#         overlay still show the whole card.
+# Expect: Every card looks like a printed card: name bar, artwork, type bar, a text box (also empty, e.g. Craw Wurm)
+#         and power/toughness or loyalty in a box at the corner, the bars half transparent over the frame. The frame
+#         has the card's colours as on the whole image: gold for Sprouting Thrinax, split red/white for
+#         Boros Reckoner and green/white for Kitchen Finks (hybrid), white/blue for Azorius Guildgate, grey for Sol
+#         Ring, a land in the colour of its mana. Badges (tapped, counters, summoning sick) lie over the artwork. The
+#         hover preview and the right-click overlay still show the whole card.
 activeplayer=human
 activephase=MAIN1
 turn=3
@@ -15,6 +18,6 @@ humanhand=Shatterskull Smashing;Lightning Bolt;Serra Angel;Teferi, Hero of Domin
 humanbattlefield=Mountain;Mountain;Mountain;Island;Delver of Secrets|Transformed;Serra Angel|Counters:P1P1=2;Akroma, Angel of Wrath|Tapped;Jace, the Mind Sculptor|Counters:LOYALTY=4;Grizzly Bears|SummonSick
 humangraveyard=Lightning Bolt;Serra Angel
 humanlibrary=Island;Island;Island;Island;Island
-aibattlefield=Forest;Forest;Forest;Delver of Secrets;Llanowar Elves;Craw Wurm;Asmoranomardicadaistinaculdacar;Glorious Anthem
+aibattlefield=Forest;Forest;Forest;Azorius Guildgate;Sol Ring;Delver of Secrets;Boros Reckoner;Kitchen Finks;Sprouting Thrinax;Llanowar Elves;Craw Wurm;Asmoranomardicadaistinaculdacar;Glorious Anthem
 aigraveyard=Craw Wurm
 ailibrary=Forest;Forest;Forest;Forest;Forest

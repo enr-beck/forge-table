@@ -41,6 +41,7 @@ class HiddenInfoTest {
         "attachedToId",
         "currentText",
         "rarity",
+        "frameColors",
         "otherFace"
     };
 
@@ -822,6 +823,9 @@ class HiddenInfoTest {
                 assertTrue(node.path("imageKey").isNull(), "face-down card exposes its image: " + node);
                 assertTrue(node.path("setCode").isNull(), "face-down card exposes its set: " + node);
                 assertTrue(node.path("rarity").isNull(), "face-down card exposes its rarity: " + node);
+                // Forge's face-down state has no colours, so its frame must not hint at the card below either.
+                String frame = node.path("frameColors").asText("C");
+                assertTrue("C".equals(frame), "face-down card exposes its colours: " + node);
             }
             if (node.path("hidden").asBoolean(false)) {
                 for (String field : DETAIL_FIELDS) {
