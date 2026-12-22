@@ -633,8 +633,8 @@ describe("App", () => {
       steps: ["Attack.", "Split the damage."],
       expect: "The rest goes to the AI.",
     };
-    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario });
-    expect(current().last("startScenario")).toEqual({ type: "startScenario", playerName: "Enrico" });
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario, scenarios: false });
+    expect(current().last("startScenario")).toEqual({ type: "startScenario", playerName: "Enrico", scenario: null });
     current().receive({ type: "joined", roomCode: "Q2W3E4", seat: 0, token: TOKEN });
     current().receive({
       type: "room",
@@ -665,7 +665,7 @@ describe("App", () => {
     });
     current().open();
     expect(current().sent[0]).toEqual({ type: "resume", token: TOKEN });
-    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario });
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario, scenarios: false });
     expect(current().last("startScenario")).toBeUndefined();
   });
 
@@ -674,12 +674,70 @@ describe("App", () => {
     const { current } = setup();
     current().open();
     const scenario = { name: "block", goal: "Declaring blockers.", steps: [], expect: null };
-    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario });
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario, scenarios: false });
     expect(current().last("startScenario")).toBeUndefined();
     current().receive({ type: "error", code: "invalid_token", text: "gone" });
     fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Kim" } });
     fireEvent.click(screen.getByRole("button", { name: "Szenario starten" }));
-    expect(current().last("startScenario")).toEqual({ type: "startScenario", playerName: "Kim" });
+    expect(current().last("startScenario")).toEqual({ type: "startScenario", playerName: "Kim", scenario: null });
+  });
+
+  it("test scenarios (phase 066): choose one from the list, another one at the table, and try it again", () => {
+    const { current } = setup();
+    current().open();
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario: null, scenarios: false });
+    expect(screen.queryByRole("button", { name: "Szenario wählen …" })).toBeNull(); // never when hosting
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario: null, scenarios: true });
+    expect(current().last("startScenario")).toBeUndefined();
+    fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Kim" } });
+    fireEvent.click(screen.getByRole("button", { name: "Szenario wählen …" }));
+    expect(current().last("getScenarios")).toEqual({ type: "getScenarios" });
+    expect(screen.getByText("Szenarien werden geladen …")).toBeDefined();
+    const list = fixture("scenarios");
+    current().receive(list);
+    fireEvent.change(screen.getByLabelText("Szenarien durchsuchen"), { target: { value: "chapter saga" } });
+    expect(screen.queryByText("block")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^try-saga/, expanded: false }));
+    expect(screen.getByText("Cast it.")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "try-saga starten" }));
+    expect(current().last("startScenario")).toEqual({ type: "startScenario", playerName: "Kim", scenario: "try-saga" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    const state = fixture("state");
+    const me = state.state.players.find((p) => p.id === state.state.youId)!;
+    const play = (scenario: (typeof list.scenarios)[number]) => {
+      current().receive({ type: "joined", roomCode: "Q2W3E4", seat: 0, token: TOKEN });
+      current().receive({
+        type: "room",
+        mode: "constructed",
+        puzzle: null,
+        spectators: [],
+        scenario,
+        code: "Q2W3E4",
+        phase: "playing",
+        seats: [
+          seat(0, me.name, { ready: true, deckOk: true }),
+          seat(1, "Scenario (AI)", { kind: "ai", ready: true, deckOk: true }),
+        ],
+      });
+      current().receive(state);
+    };
+    play(list.scenarios[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Anderes Szenario …" }));
+    fireEvent.click(screen.getByRole("button", { name: "block starten" }));
+    expect(current().sent.slice(-2)).toEqual([
+      { type: "leaveRoom" },
+      { type: "startScenario", playerName: me.name, scenario: "block" },
+    ]);
+
+    play(list.scenarios[1]!);
+    expect(screen.getByRole("complementary", { name: "Szenario: block" })).toBeDefined();
+    current().receive({ type: "gameOver", winner: me.name, match: null });
+    fireEvent.click(screen.getByRole("button", { name: "Noch einmal" }));
+    expect(current().sent.slice(-2)).toEqual([
+      { type: "leaveRoom" },
+      { type: "startScenario", playerName: me.name, scenario: "block" },
+    ]);
   });
 
   it("a stored draft token is resumed after loading the page; leaving forgets it", () => {
@@ -734,7 +792,8 @@ describe("personal code (phase 065)", () => {
     expect(await screen.findByText("Settings and decks are saved.")).toBeTruthy();
     expect(screen.getByText("Enrico-K7QM-3XPD-9RTV")).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>("Your name").value).toBe("Enrico");
-    expect(screen.getAllByText("Mein Deck").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("combobox", { name: "Saved or sample deck" }));
+    expect(screen.getByRole("option", { name: "Mein Deck" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /with your code/ })).toBeNull();
   });
 });

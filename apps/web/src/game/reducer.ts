@@ -218,6 +218,10 @@ export interface ClientState {
   readonly serverProtocolVersion: number | null;
   /** The test scenario the gateway offers (phase 059, `welcome`), null on a normal gateway. */
   readonly serverScenario: ScenarioInfo | null;
+  /** The gateway offers a list of test scenarios (phase 066, `welcome`); never when hosting. */
+  readonly scenariosOffered: boolean;
+  /** That list as last sent; null = not asked yet. */
+  readonly scenarios: readonly ScenarioInfo[] | null;
   /** createRoom/joinRoom sent, waiting for `joined` (or an error). */
   readonly entering: boolean;
   /** Watching a room without a seat (phase 051), after `watching`; null = not watching. */
@@ -369,6 +373,8 @@ export const initialState: ClientState = {
   draftSets: null,
   puzzles: null,
   serverScenario: null,
+  scenariosOffered: false,
+  scenarios: null,
   draft: null,
   draftEntering: false,
   replay: null,
@@ -438,6 +444,8 @@ export function reducer(state: ClientState, event: ClientEvent): ClientState {
         draftSets: state.draftSets,
         puzzles: state.puzzles,
         serverScenario: state.serverScenario,
+        scenariosOffered: state.scenariosOffered,
+        scenarios: state.scenarios,
         deckEditor: state.deckEditor,
       };
     case "draftEntering":
@@ -477,6 +485,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         ...state,
         serverProtocolVersion: message.protocolVersion,
         serverScenario: message.scenario ?? null,
+        scenariosOffered: message.scenarios,
       };
       if (message.protocolVersion !== PROTOCOL_VERSION) {
         return addNotice(next, {
@@ -645,6 +654,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           connection: state.connection,
           serverProtocolVersion: state.serverProtocolVersion,
           serverScenario: state.serverScenario,
+          scenariosOffered: state.scenariosOffered,
+          scenarios: state.scenarios,
           notices: state.notices,
           nextNoticeId: state.nextNoticeId,
           sessionLost: wasInRoom && state.draft === null ? lost : null,
@@ -691,6 +702,8 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       };
     case "puzzles":
       return { ...state, puzzles: message.puzzles };
+    case "scenarios":
+      return { ...state, scenarios: message.scenarios };
     case "deckResult":
       return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
     case "draftSets":

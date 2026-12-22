@@ -1041,5 +1041,19 @@
   "scenario.toggle": "Szenario",
   "scenario.defaultName": "Tester",
   "start.scenario": "Test-Szenario {name}",
-  "start.startScenario": "Szenario starten"
+  "start.startScenario": "Szenario starten",
+  "scenario.listTitle": "Test-Szenarien",
+  "scenario.listIntro": "Spielfelder zum Ausprobieren, jedes gegen Forges KI. Das Spiel startet sofort, ohne Deck; ein laufendes Szenario endet, wenn du ein anderes startest.",
+  "scenario.listClose": "Schließen",
+  "scenario.search": "Szenarien durchsuchen",
+  "scenario.searchPlaceholder": "Name oder Beschreibung",
+  "scenario.loading": "Szenarien werden geladen …",
+  "scenario.count": "{count} Szenarien",
+  "scenario.current": "auf dem Tisch",
+  "scenario.start": "Starten",
+  "scenario.startNamed": "{name} starten",
+  "scenario.chooseOther": "Anderes Szenario …",
+  "start.scenarios": "Test-Szenarien",
+  "start.scenariosHint": "Spiele ein vorbereitetes Spielfeld gegen die KI und folge der Anleitung. Nur auf einem Entwicklungs-Gateway.",
+  "start.chooseScenario": "Szenario wählen …"
 }

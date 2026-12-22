@@ -28,7 +28,15 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 cd forge-table && ./scripts/dev.sh --scenario dice-and-orb
 ```
 
-Every game of that run then starts from the board (`FT_START_STATE`). The page starts it against the AI by itself, without deck or *Ready*, and shows the scenario's guide at the table (*Scenario* in the header opens it again); you sit in the file's `human` seat. After the game, *Start scenario* on the start page plays it again. For another scenario, stop with Ctrl+C and start again. (`dev.sh` sets `FT_SCENARIO_GUIDE=true` for this; without it, as for the screenshots, the board applies to rooms you create yourself.)
+Every game of that run then starts from the board (`FT_START_STATE`). The page starts it against the AI by itself, without deck or *Ready*, and shows the scenario's guide at the table (*Scenario* in the header opens it again); you sit in the file's `human` seat. After the game, *Start scenario* on the start page plays it again. (`dev.sh` sets `FT_SCENARIO_GUIDE=true` for this; without it, as for the screenshots, the board applies to rooms you create yourself.)
+
+To choose the scenario in the browser and switch without a restart:
+
+```bash
+cd forge-table && ./scripts/dev.sh --scenarios
+```
+
+*Choose a scenario …* on the start page lists the files (the ones made for playing by hand, `try-*.txt`, first), with a search and each file's steps; *Start* starts the board against the AI at once. At the table, *Another scenario …* in the guide opens the list again, and after the game *Try again* restarts the same board. The gateway reads the files each time, so an edited or new file shows without a restart. The boards for three or four players are not in the list, because a scenario room has two seats. Other games in the same run stay normal. (`dev.sh` sets `FT_SCENARIO_DIR` for this; both options together start one scenario and offer the list as well.)
 
 The guide comes from the comment lines at the top of the file, before the first game line:
 

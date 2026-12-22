@@ -47,14 +47,16 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.PreconDeck.class, name = "preconDeck"),
     @JsonSubTypes.Type(value = ServerMessage.CardLookup.class, name = "cardLookup"),
     @JsonSubTypes.Type(value = ServerMessage.Puzzles.class, name = "puzzles"),
+    @JsonSubTypes.Type(value = ServerMessage.Scenarios.class, name = "scenarios"),
 })
 public sealed interface ServerMessage {
 
     /**
      * First message on every connection. scenario (phase 059): the test scenario every game of this gateway starts
      * from (FT_START_STATE), null on a normal gateway; the client can then start it at once with StartScenario.
+     * scenarios (phase 066): true when the client may ask for a list of test scenarios (FT_SCENARIO_DIR).
      */
-    record Welcome(int protocolVersion, ScenarioInfo scenario) implements ServerMessage {}
+    record Welcome(int protocolVersion, ScenarioInfo scenario, boolean scenarios) implements ServerMessage {}
 
     record State(GameState state) implements ServerMessage {}
 
@@ -343,4 +345,9 @@ public sealed interface ServerMessage {
 
     /** Answer to GetPuzzles: Forge's puzzles, sorted by name. */
     record Puzzles(List<PuzzleInfo> puzzles) implements ServerMessage {}
+
+    // ------------------------------------------------------------------ test scenarios (phase 066)
+
+    /** Answer to GetScenarios: the two-player scenarios, those made for playing by hand (try-...) first. */
+    record Scenarios(List<ScenarioInfo> scenarios) implements ServerMessage {}
 }

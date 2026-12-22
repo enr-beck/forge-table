@@ -86,6 +86,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 063 | [phase-063-more-settings.md](phase-063-more-settings.md) | Seven settings pages, more options for backgrounds, card backs, waiting times, sounds, animations; export and import | in progress |
 | 064 | [phase-064-movable-panels.md](phase-064-movable-panels.md) | Movable panels: game log, stack, scenario guide and Forge's question dialogs, positions remembered in the browser | in progress |
 | 065 | [phase-065-profile-code.md](phase-065-profile-code.md) | Settings and decks kept on the gateway under a personal code, so they survive a new address and reach other devices | in progress |
+| 066 | [phase-066-scenario-list.md](phase-066-scenario-list.md) | Choose a test scenario in the browser (`dev.sh --scenarios`) | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

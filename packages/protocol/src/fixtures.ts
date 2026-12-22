@@ -282,7 +282,7 @@ const state: GameState = {
 };
 
 export const serverMessages: readonly ServerMessage[] = [
-  { type: "welcome", protocolVersion: 2, scenario: null },
+  { type: "welcome", protocolVersion: 2, scenario: null, scenarios: true },
   {
     type: "welcome",
     protocolVersion: 55,
@@ -292,6 +292,7 @@ export const serverMessages: readonly ServerMessage[] = [
       steps: ["Attack with Colossal Dreadmaw.", "Split the damage among the blockers."],
       expect: "The rest of the damage goes to the AI.",
     },
+    scenarios: false,
   },
   { type: "state", state },
   { type: "prompt", text: "Play a spell or pass priority.", cardId: null, priority: true, shownCard: null },
@@ -1123,6 +1124,13 @@ export const serverMessages: readonly ServerMessage[] = [
       { id: "PP00", name: "Pauper Puzzles #00", difficulty: null, goal: "Win", turns: 2, description: null },
     ],
   },
+  {
+    type: "scenarios",
+    scenarios: [
+      { name: "try-saga", goal: "A Saga's chapters.", steps: ["Cast it.", "Pass the turn."], expect: "Chapter II." },
+      { name: "block", goal: "Declaring blockers.", steps: [], expect: null },
+    ],
+  },
 ];
 
 export const clientMessages: readonly ClientMessage[] = [
@@ -1278,5 +1286,7 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "lookupCards", names: ["Grizzly Bears", "Lightnig Bolt"] },
   { type: "getPuzzles" },
   { type: "startPuzzle", playerName: "Alex", puzzleId: "INQ01" },
-  { type: "startScenario", playerName: "Alex" },
+  { type: "getScenarios" },
+  { type: "startScenario", playerName: "Alex", scenario: null },
+  { type: "startScenario", playerName: "Alex", scenario: "try-saga" },
 ];

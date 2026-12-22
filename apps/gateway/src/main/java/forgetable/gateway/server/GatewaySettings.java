@@ -10,7 +10,8 @@ import java.util.List;
  * (A Java "record" is a small class whose fields are fixed at construction; Java writes the
  * constructor, getters such as maxRooms(), equals and toString for us.)
  * startState: null = normal games; otherwise every game starts from that Forge game-state file. scenarioGuide
- * (phase 059, dev.sh --scenario): the client starts that file at once and shows its guide at the table.
+ * (phase 059, dev.sh --scenario): the client starts that file at once and shows its guide at the table. scenarioDir
+ * (phase 066, dev.sh --scenarios): null = no list of scenarios to choose from; otherwise the folder with the files.
  */
 public record GatewaySettings(
         List<String> allowedOrigins,
@@ -28,7 +29,8 @@ public record GatewaySettings(
         Path aiDeckPath,
         Path webDir,
         Path startState,
-        boolean scenarioGuide) {
+        boolean scenarioGuide,
+        Path scenarioDir) {
 
     /** Without a start state: every game starts normally (the usual case, and most tests). */
     public GatewaySettings(
@@ -62,7 +64,8 @@ public record GatewaySettings(
                 aiDeckPath,
                 webDir,
                 null,
-                false);
+                false,
+                null);
     }
 
     /** The same settings, but every game starts from this Forge game-state file (see Config.startState). */
@@ -83,7 +86,8 @@ public record GatewaySettings(
                 aiDeckPath,
                 webDir,
                 file,
-                false);
+                false,
+                scenarioDir);
     }
 
     /** The same settings, with the scenario guide on (phase 059, see Config.scenarioGuide). */
@@ -104,7 +108,30 @@ public record GatewaySettings(
                 aiDeckPath,
                 webDir,
                 startState,
-                true);
+                true,
+                scenarioDir);
+    }
+
+    /** The same settings, with the scenarios of this folder to choose from (phase 066, see Config.scenarioDir). */
+    public GatewaySettings withScenarioDir(Path dir) {
+        return new GatewaySettings(
+                allowedOrigins,
+                maxMessageBytes,
+                rateLimitPerSecond,
+                rateLimitBurst,
+                heartbeatTimeoutSeconds,
+                replyTimeoutSeconds,
+                reconnectGraceSeconds,
+                maxRooms,
+                roomIdleTimeoutSeconds,
+                roomFinishedTtlSeconds,
+                tipTimeoutMs,
+                gameThreadWaitSeconds,
+                aiDeckPath,
+                webDir,
+                startState,
+                scenarioGuide,
+                dir);
     }
 
     public static GatewaySettings fromConfig() {
@@ -124,6 +151,7 @@ public record GatewaySettings(
                 Config.aiDeckPath(),
                 Config.webDir(),
                 Config.startState(),
-                Config.scenarioGuide());
+                Config.scenarioGuide(),
+                Config.scenarioDir());
     }
 }

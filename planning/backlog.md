@@ -17,7 +17,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Link keywords to the Comprehensive Rules** (owner, 2026-12-19): Forge's card scripts carry no rule numbers, but almost every keyword has its own section in the Comprehensive Rules (702.x, e.g. Flying = 702.9, Kicker = 702.33). A small table keyword → section would let the keyword list (phase 025, `KeywordState`) link to the rule; the links need the *Card overlay on right-click*, because the hover preview closes when the pointer leaves the card. Keyword only, without cost or amount: today `KeywordState.title` has them filled in ("Ward {2}"), so either send Forge's bare keyword name too (additive field, protocol change) or strip it in the client. Open: where the table lives (gateway or client), which rules URL to link (the official text is one long TXT/PDF without anchors per section; a site with per-rule anchors may be better), and how to keep the numbers current when Wizards renumbers. Optional later: the official rulings per card from Scryfall (`/cards/{id}/rulings`), fetched through the gateway like the images and cached.
 - [ ] **More game modes from Forge** (Forge survey, 2026-12-19; Commander with 3–4 seats has its own entry): Forge's `GameType` also has Two-Headed Giant, Planechase, Archenemy, Vanguard, Momir Basic and Gauntlet; drafts also as Winston or Commander draft. Commander for two players exists since phase 039 (command zone, tax, damage display), Brawl since phase 040, Oathbreaker and Tiny Leaders since phase 043; most of the others can reuse it.
 **B. Gateway & protocol**
-- [ ] **Test scenarios in the browser** (owner, 2026-12-21, after `dev.sh --scenario` in phase 056): a list like the puzzle picker (phase 053) on the start page, listing the files in `apps/gateway/src/test/resources/scenarios/` with their first comment line; a click starts the board against Forge's AI at once, without deck and *Ready*, and switching needs no restart. Only offered when the gateway runs with a dev setting (e.g. `FT_SCENARIOS=true`), never when hosting for friends. Protocol change (list and start message, like `getPuzzles`/`startPuzzle`); the room would start with a per-room start state instead of the global `FT_START_STATE`. Since phase 059 there is `startScenario` (the one global file), the guide format (`ScenarioGuide`: Goal / Try / Expect) and the guide panel at the table, so the list only needs the per-room file and a picker.
 - [ ] **Explicit "reply accepted" message** (phase 004): the reply lifecycle relies on `invalid_reply` arriving before the next request. Only if dialogs flicker.
 - [ ] **State the minimum per target in `Distribute`** (phase 037): for Forge's `assignGenericAmount` with "at least one each" the gateway refuses amounts below 1 (`least` in `RequestMapper.distribute`), but the request does not say so; the client can only learn it from `invalid_reply`. Additive field `least`, protocol change.
 - [ ] **A land just tapped for mana stays marked as clickable** (phase 037, nightly fuzz run 2026-12-20): while paying, the `selection` after a click on a land can still list that land in `actionableIds` and `autoTapIds`, although the `state` before it says tapped (Stormcarved Coast, Breeding Pool). Clicking it again does nothing. The gateway passes on Forge's list (`PlayerControllerHuman.getActionableCards`, filled on the GUI thread while the game thread taps); whether it is only that timing is not checked.
@@ -33,6 +32,28 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Access password on top of invite codes** (phase 006 out of scope).
 
 **D. Tests & quality**
+- [ ] **Play the `try-*` scenarios** (owner, phase 059, 2026-12-22): start each with `./scripts/dev.sh --scenario <name>`, follow the guide at the table, tick it here and note what does not fit. The first ten are the newest.
+  - [ ] `try-piles`: two piles
+  - [ ] `try-class`: class levels
+  - [ ] `try-vehicle`: crewing vehicles
+  - [ ] `try-named-card`: chosen name and creature type
+  - [ ] `try-adventure-split`: adventure and split cards
+  - [ ] `try-storm`: storm copies with targets
+  - [ ] `try-voting`: voting
+  - [ ] `try-delve`: delve
+  - [ ] `try-alternative-cost`: emerge, Force of Will
+  - [ ] `try-saga`: saga chapters
+  - [ ] `try-big-board`: crowded table
+  - [ ] `try-combat-trample`: trample, several blockers
+  - [ ] `try-combat-trick`: trick after blocks
+  - [ ] `try-stack`: counterspell chain
+  - [ ] `try-control`: equip, gain control, copy
+  - [ ] `try-planeswalker`: loyalty abilities
+  - [ ] `try-face-down`: face-down cards
+  - [ ] `try-replacement-order`: order of replacement effects
+  - [ ] `try-game-end`: end of a game
+  - [ ] `try-artwork-only`: setting "Cards show"
+  - [ ] `try-keyword-icons`: keyword icon styles
 - [ ] **More scenarios to play by hand** (owner, phase 059, 2026-12-22): the 19 mechanics left of the 29 ranked for `try-*.txt` boards, most likely to reveal a display or input problem first. Each needs a board only, except the first two:
   - Exile until it leaves (two *Banisher Priests*): which Priest holds which card; the gateway does not send the link (`CardView.getExiledWith`), so gateway and client work first.
   - Three players with goad and monarch: whom each creature attacks, who is goaded; the scenario quick start seats only two players (`RoomRegistry.startScenario`), so gateway work first.
@@ -44,6 +65,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 ## Done and discarded
 - **Puzzle PS_ONE2 never starts** (FuzzTest, 2026-12-21) → fixed 2026-12-22: the four puzzles Forge 2.0.16 cannot set up (PS_ELD4, PS_NEO4, PS_ONE2, PS_THB4) are left out of the list (`Puzzles.BROKEN_IN_FORGE`).
+- **Test scenarios in the browser** (owner, 2026-12-21) → Phase 066.
 - **Load Forge's card scripts lazily** (phase 057) → Phase 062
 - **Set code with rarity colour on text cards** and **Forge's pick tip counting earlier picks** (owner, 2026-12-21, after phase 058) → Phase 060.
 - **Card ratings in draft and sealed** (owner) → Phase 058: Forge's raw pick score (`CardRanker.getRawScore`, fixed per card; not the per-pick context score), badge off by default, sort switch colour / score.

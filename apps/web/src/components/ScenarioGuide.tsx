@@ -6,7 +6,16 @@ import { useDraggablePanel } from "./useDraggablePanel.ts";
  * What a test scenario is for (phase 059, dev.sh --scenario): goal, steps and expectation from the comment lines of
  * its start-state file, in a small panel over the table. The text is the file's own (English), not translated.
  */
-export function ScenarioGuide({ scenario, onClose }: { scenario: ScenarioInfo; onClose: () => void }) {
+export function ScenarioGuide({
+  scenario,
+  onClose,
+  onChoose,
+}: {
+  scenario: ScenarioInfo;
+  onClose: () => void;
+  /** Opens the list of scenarios (phase 066); missing = the gateway offers none. */
+  onChoose?: () => void;
+}) {
   const t = useT();
   const panel = useDraggablePanel("guide");
   return (
@@ -41,6 +50,11 @@ export function ScenarioGuide({ scenario, onClose }: { scenario: ScenarioInfo; o
           <h3 className="scenario-guide__label">{t("scenario.expect")}</h3>
           <p className="scenario-guide__expect">{scenario.expect}</p>
         </>
+      )}
+      {onChoose && (
+        <button type="button" className="button button--small scenario-guide__other" onClick={onChoose}>
+          {t("scenario.chooseOther")}
+        </button>
       )}
     </aside>
   );

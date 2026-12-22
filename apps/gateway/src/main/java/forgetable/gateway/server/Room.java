@@ -103,6 +103,10 @@ final class Room {
     private ResultListener resultListener;
     /** The Forge puzzle this room plays (phase 053), null for normal games. */
     private PuzzleInfo puzzle;
+    /** The start-state file every game of this room begins with: FT_START_STATE, or the scenario chosen; null = none. */
+    private Path startState;
+    /** Whether the room shows the guide of startState at the table. */
+    private boolean scenarioGuide;
 
     /**
      * Forge's puzzle goal goes to the player whose lobby player is Forge's single "GUI player" (Puzzle.addGoalEnforcement
@@ -135,6 +139,8 @@ final class Room {
         gameType = mode;
         this.aiProfile = aiProfile;
         this.settings = settings;
+        this.startState = settings.startState();
+        this.scenarioGuide = settings.scenarioGuide();
         this.images = images;
         this.timers = timers;
         seats = new Seat[seatCount];
@@ -217,6 +223,13 @@ final class Room {
     synchronized void configurePuzzle(PuzzleInfo puzzle) {
         requireLobby();
         this.puzzle = puzzle;
+    }
+
+    /** Scenario rooms (phase 066): every game starts from this start-state file, with its guide at the table. */
+    synchronized void configureScenario(Path file) {
+        requireLobby();
+        this.startState = file;
+        this.scenarioGuide = true;
     }
 
     /** Draft matches (phase 010): the deck was built in the draft and counts as confirmed. */
@@ -362,7 +375,7 @@ final class Room {
                 // A Forge Puzzle is a game state that also adds Forge's goal card and turn limit when applied.
                 start = Puzzles.load(puzzle.id());
             } else {
-                start = settings.startState() == null ? null : loadStartState(settings.startState());
+                start = startState == null ? null : loadStartState(startState);
             }
             // Forge's game type Puzzle skips the mulligan and lets seat 0 begin, like Forge's own puzzle mode.
             type = start == null ? gameType : GameType.Puzzle;
@@ -700,12 +713,10 @@ final class Room {
 
     /**
      * The test scenario this room plays (phase 059): the guide of the start-state file, read each time so an edited
-     * guide shows without a restart. Null for normal games, puzzles and without FT_SCENARIO_GUIDE.
+     * guide shows without a restart. Null for normal games, puzzles and a plain FT_START_STATE without its guide.
      */
     private ScenarioInfo scenario() {
-        return puzzle != null || settings.startState() == null || !settings.scenarioGuide()
-                ? null
-                : ScenarioGuide.read(settings.startState());
+        return puzzle != null || startState == null || !scenarioGuide ? null : ScenarioGuide.read(startState);
     }
 
     GameType mode() {

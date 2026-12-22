@@ -13,6 +13,7 @@ import forgetable.gateway.protocol.PuzzleInfo;
 import forgetable.gateway.protocol.ScenarioInfo;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -186,15 +187,38 @@ public final class RoomRegistry {
                 : ScenarioGuide.read(settings.startState());
     }
 
+    /** True when players may choose a test scenario from a list (phase 066, FT_SCENARIO_DIR). */
+    boolean offersScenarios() {
+        return settings.scenarioDir() != null;
+    }
+
+    List<ScenarioInfo> scenarios() {
+        if (!offersScenarios()) {
+            throw new RoomException("no_scenario", "This gateway offers no test scenarios.");
+        }
+        return ScenarioFiles.list(settings.scenarioDir());
+    }
+
     /**
      * A scenario room (phase 059): like a puzzle room, the player against Forge's AI with empty decks, because the
-     * start state sets every zone. The room starts at once.
+     * start state sets every zone. The room starts at once. name = one of scenarios() (phase 066), null = scenario().
      */
-    Membership startScenario(String playerName) {
-        if (scenario() == null) {
-            throw new RoomException("no_scenario", "This gateway runs no test scenario.");
+    Membership startScenario(String playerName, String name) {
+        Path file = null;
+        if (name != null) {
+            file = offersScenarios() ? ScenarioFiles.find(settings.scenarioDir(), name) : null;
+        } else if (scenario() != null) {
+            file = settings.startState();
+        }
+        if (file == null) {
+            throw new RoomException(
+                    "no_scenario",
+                    name == null
+                            ? "This gateway runs no test scenario."
+                            : "This gateway has no test scenario " + name + ".");
         }
         Room room = newRoom(Seat.AI, 2, AiLevels.FORGE_DEFAULT, GameType.Constructed);
+        room.configureScenario(file);
         room.seatAi(new Deck(), "Scenario (AI)", AiLevels.FORGE_DEFAULT);
         Membership m = takeSeat(room, playerName);
         room.presetDeck(m.seat(), new Deck());
