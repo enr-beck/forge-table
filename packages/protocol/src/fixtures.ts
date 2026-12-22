@@ -65,6 +65,7 @@ const draftBear: DraftCard = {
   setCode: "FDN",
   imageKey: "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
   rating: 31,
+  frameColors: "G",
 };
 
 const draftWalker: DraftCard = {
@@ -80,6 +81,7 @@ const draftWalker: DraftCard = {
   setCode: "FDN",
   imageKey: null,
   rating: null,
+  frameColors: "B",
 };
 
 const draftLog: DraftLog = {

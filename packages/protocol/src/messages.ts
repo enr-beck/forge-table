@@ -920,6 +920,11 @@ export interface DraftCard {
    * number. Relative to the set, not a deck fit. null (or missing, protocol 52 and older) = basic land or no ranking.
    */
   readonly rating?: number | null;
+  /**
+   * The frame of the art-only card face, as CardState.frameColors (protocol 62). null or missing (older gateways) =
+   * plain frame.
+   */
+  readonly frameColors?: string | null;
 }
 
 /** One seat of a draft as everyone sees it: never the seat's cards, only counts. */

@@ -1,9 +1,12 @@
 package forgetable.gateway.forge;
 
 import forge.card.ColorSet;
+import forge.game.card.Card;
+import forge.game.card.CardView;
 import forge.game.card.CardView.CardStateView;
 import forge.gui.card.CardDetailUtil;
 import forge.gui.card.CardDetailUtil.DetailColors;
+import forge.item.PaperCard;
 import java.util.List;
 
 /**
@@ -14,9 +17,21 @@ import java.util.List;
  * (Forge's origProduceMana), like a printed land: one colour, two split, three or more gold. For display only: Forge
  * decides the colours, we only translate.
  */
-final class CardFrame {
+public final class CardFrame {
 
     private CardFrame() {}
+
+    /**
+     * The frame of a printing outside a game (draft packs, card search), the same way as for a card at the table: Forge
+     * makes a card of the printing that belongs to no game. Card.fromPaperCard and not Forge's getCardForUi, whose
+     * cache is a plain HashMap that several sessions would fill at once.
+     */
+    public static String of(PaperCard printing) {
+        CardView view = Card.fromPaperCard(printing, null).getView();
+        return view.isSplitCard()
+                ? split(view.getLeftSplitState(), view.getRightSplitState())
+                : colors(view.getCurrentState());
+    }
 
     static String colors(CardStateView face) {
         // canShow = true: ViewProjector only calls this for a card the player may see.
