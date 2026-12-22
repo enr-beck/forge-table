@@ -11,6 +11,7 @@ import {
 } from "./backgrounds.ts";
 import { CARD_BACK_KEY } from "./cardBacks.ts";
 import { CARD_IMAGE_STYLE_KEY, CARD_IMAGES_KEY, STANDARD_ART_KEY } from "./cardImages.ts";
+import { DRAWN_PLACE_KEY } from "./drawnCards.ts";
 import { HAND_ZOOM_KEY } from "./handZoom.ts";
 import { KEYWORD_ICON_LAYOUTS_KEY, KEYWORD_ICONS_KEY } from "./keywordIcons.ts";
 import { LIFT_PLAYABLE_KEY } from "./liftPlayable.ts";
@@ -34,6 +35,7 @@ export const SETTING_KEYS: readonly string[] = [
   KEYWORD_ICON_LAYOUTS_KEY,
   HAND_ZOOM_KEY,
   LIFT_PLAYABLE_KEY,
+  DRAWN_PLACE_KEY,
   CARD_BACK_KEY,
   BACKGROUNDS_KEY,
   BACKGROUND_MOTIF_KEY,

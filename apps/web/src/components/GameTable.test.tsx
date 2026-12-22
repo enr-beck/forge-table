@@ -363,12 +363,12 @@ describe("GameTable drag & drop", () => {
     expect(onAction).not.toHaveBeenCalled();
   });
 
-  it("a hand card dropped on another hand card takes its place (reorderHand, phase 048)", () => {
+  it("a hand card dropped between two others moves there and the cards make room (reorderHand)", () => {
     const me = fixtureState.players[0]!;
-    const second = { ...me.hand[0]!, id: 150, name: "Shock" };
+    const more = [150, 151].map((id) => ({ ...me.hand[0]!, id, name: "Shock" }));
     const game = {
       ...fixtureState,
-      players: [{ ...me, hand: [...me.hand, second] }, ...fixtureState.players.slice(1)],
+      players: [{ ...me, hand: [me.hand[0]!, ...more] }, ...fixtureState.players.slice(1)],
     };
     const onAction = vi.fn<(a: ClientAction) => void>();
     const view = renderIn(
@@ -376,12 +376,26 @@ describe("GameTable drag & drop", () => {
     );
     onAction.mockClear();
     const card = (id: number) => view.container.querySelector(`.player-area--you .hand [data-card-id="${id}"]`)!;
+    [101, 150, 151].forEach((id, i) => {
+      card(id).getBoundingClientRect = () => new DOMRect(i * 110, 0, 100, 140);
+    });
+    const hand = card(150).closest(".hand")!;
     const dt = dataTransfer();
+    // jsdom has no DragEvent with coordinates: a mouse event of that type carries clientX.
+    const at = (type: string, clientX: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX });
+      Object.defineProperty(event, "dataTransfer", { value: dt });
+      fireEvent(hand, event);
+    };
+    const sides = () => [101, 150, 151].map((id) => (card(id) as HTMLElement).style.getPropertyValue("--drop-side"));
     fireEvent.dragStart(card(101), { dataTransfer: dt });
-    fireEvent.dragOver(card(150), { dataTransfer: dt });
-    expect(card(150).classList.contains("card--drop-hover")).toBe(true);
-    fireEvent.drop(card(150), { dataTransfer: dt });
+    at("dragover", 90); // beside its own place: nothing would move
+    expect(sides()).toEqual(["", "", ""]);
+    at("dragover", 215);
+    expect(sides()).toEqual(["-1", "-1", "1"]);
+    at("drop", 215);
     expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "reorderHand", cardId: 101, index: 1 });
+    expect(sides()).toEqual(["", "", ""]);
   });
 
   it("right-click on the table opens no browser menu, but text fields keep it", () => {

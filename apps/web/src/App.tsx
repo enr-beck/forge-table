@@ -49,6 +49,7 @@ import { saveSettingsPage } from "./game/settingsPages.ts";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
+import { loadDrawnPlace, saveDrawnPlace, type DrawnPlace } from "./game/drawnCards.ts";
 import { loadLiftPlayable, saveLiftPlayable } from "./game/liftPlayable.ts";
 import {
   loadKeywordIconLayouts,
@@ -318,6 +319,11 @@ function Shell({
     saveLiftPlayable(on);
     setLiftPlayable(on);
   };
+  const [drawnPlace, setDrawnPlace] = useState(loadDrawnPlace);
+  const changeDrawnPlace = (place: DrawnPlace) => {
+    saveDrawnPlace(place);
+    setDrawnPlace(place);
+  };
   const [tableOptions, setTableOptions] = useState(loadTableOptions);
   const changeTableOption = (name: keyof TableOptions, on: boolean) => {
     saveTableOption(name, on);
@@ -348,6 +354,7 @@ function Shell({
     setStackSide(loadStackSide());
     setHandZoom(loadHandZoom());
     setLiftPlayable(loadLiftPlayable());
+    setDrawnPlace(loadDrawnPlace());
     setTableOptions(loadTableOptions());
     setCardBack(loadCardBack());
     setSound(loadSoundSettings());
@@ -637,6 +644,7 @@ function Shell({
           handZoom={handZoom}
           liftPlayable={liftPlayable}
           tableOptions={tableOptions}
+          drawnPlace={drawnPlace}
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
@@ -951,6 +959,8 @@ function Shell({
           onHandZoom={changeHandZoom}
           liftPlayable={liftPlayable}
           onLiftPlayable={changeLiftPlayable}
+          drawnPlace={drawnPlace}
+          onDrawnPlace={changeDrawnPlace}
           cardBackPage={{ cardBack, onCardBack: changeCardBack, owner }}
           tableOptions={tableOptions}
           onTableOption={changeTableOption}

@@ -4,6 +4,9 @@ import type { CardState, ClientAction, GameState, LogEntry } from "@forge-table/
 import type { ButtonsState, ClientState, PromptState, SelectionState, TipState } from "../game/reducer.ts";
 import { combatRoles, selectionMarks, withTip } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
+import { DrawnCards } from "./DrawnCards.tsx";
+import { OpponentDraws } from "./OpponentDraws.tsx";
+import { useDrawnCards } from "./useDrawnCards.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
 import { DragGhost } from "./DragGhost.tsx";
 import { cardIndex, focusedOpponent, seats } from "../game/display.ts";
@@ -29,6 +32,7 @@ import { useAutoPass } from "./useAutoPass.ts";
 import type { StackSide } from "../game/stackSide.ts";
 import { HAND_ZOOM_DEFAULT } from "../game/handZoom.ts";
 import { AUTO_DEFAULTS, type AutoSettings } from "../game/autoSettings.ts";
+import type { DrawnPlace } from "../game/drawnCards.ts";
 import { TABLE_OPTION_DEFAULTS, type TableOptions } from "../game/tableOptions.ts";
 import { addSkipped, NO_SKIPPED, onlySkippedLeft, removeSkipped, skipOffers, skippedNow } from "../game/skipCards.ts";
 import {
@@ -67,6 +71,7 @@ export function GameTable({
   handZoom = HAND_ZOOM_DEFAULT,
   liftPlayable = true,
   tableOptions = TABLE_OPTION_DEFAULTS,
+  drawnPlace = "center",
   gameLog = [],
   coinFlip = null,
   diceRoll = null,
@@ -104,6 +109,8 @@ export function GameTable({
   liftPlayable?: boolean;
   /** Log order and pile order (phase 047). */
   tableOptions?: TableOptions;
+  /** Setting "Drawn cards": where they are shown large, or not animated at all (also the opponents'). */
+  drawnPlace?: DrawnPlace;
   /** Forge's game log of this game (server message gameLog). */
   gameLog?: readonly LogEntry[];
   /** The last coin flip Forge showed; each new id is shown once, for COIN_FLIP_MS. */
@@ -204,6 +211,9 @@ export function GameTable({
   const selectPlayer = (playerId: number) => act({ kind: "selectPlayer", playerId });
   // Keep the opening hand? Which cards go to the bottom? The hand lies large in the question box instead of at the edge.
   const mulligan = (buttons?.mulligan ?? null) !== null && me !== null;
+  // Cards you draw fly from the library into your hand, shown large on the way.
+  const draws = useDrawnCards(game, mulligan || drawnPlace === "off");
+  const drawn = me?.hand.filter((c) => draws.shown.includes(c.id)) ?? [];
   const playerName = (id: number | null) => game.players.find((p) => p.id === id)?.name ?? null;
 
   // Drag & drop of hand cards. A target dropped on waits for Forge's target prompt (game/dragPlay.ts).
@@ -235,7 +245,8 @@ export function GameTable({
     reorderOnly,
     dropInHand: (index) => {
       // Only the order of your own hand: not something the player does in the game, so no auto-pass bookkeeping.
-      if (dragged !== null) onAction({ kind: "reorderHand", cardId: dragged.id, index });
+      if (dragged !== null && me?.hand[index]?.id !== dragged.id)
+        onAction({ kind: "reorderHand", cardId: dragged.id, index });
       setDragged(null);
     },
     end: () => {
@@ -383,6 +394,7 @@ export function GameTable({
           graveyardFirst={tableOptions.graveyardFirst}
           handHidden={mulligan}
           handFaceDown={watching}
+          arrivingIds={draws.arrivingIds}
           drag={drag}
         />
       )}
@@ -434,6 +446,17 @@ export function GameTable({
         </p>
       )}
       <ArrowLayer arrows={arrows} container={tableElement} layoutKey={layoutKey} />
+      <OpponentDraws game={game} off={mulligan || drawnPlace === "off"} table={tableElement} />
+      {drawn.length > 0 && drawnPlace !== "off" && (
+        <DrawnCards
+          key={draws.key}
+          cards={drawn}
+          place={drawnPlace}
+          time={timings.drawn}
+          table={tableElement}
+          onLanded={draws.landed}
+        />
+      )}
       {ghost && <DragGhost key={ghost.id} card={ghost} grab={grab} />}
     </div>
   );
