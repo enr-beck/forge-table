@@ -25,7 +25,7 @@ Technical:
 - [x] Web: counting, line, table, reset, texts, tests
 - [x] `docs/playing.md`, `CHANGELOG.md`
 - [x] README screenshots checked: current (the line shows only after a game)
-- [ ] Final phase number just before the pull request
+- [x] Final phase number checked before the pull request: 071 is free
 
 ## Status log
 - 2026-12-22: Phase created and built; checked in the browser with real games (concede, reload, one of Forge's decks); `scripts/check.sh` green (653 web tests).
