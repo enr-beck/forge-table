@@ -925,6 +925,8 @@ export interface DraftCard {
    * plain frame.
    */
   readonly frameColors?: string | null;
+  /** Forge's mana value of the card, 0 for lands (protocol 63). For the columns of the deck editor only. */
+  readonly manaValue?: number;
 }
 
 /** One seat of a draft as everyone sees it: never the seat's cards, only counts. */

@@ -4298,15 +4298,81 @@ button.mana-symbol {
   white-space: pre-line;
   color: var(--color-warning);
 }
+/* Search results above, the deck below (phase 069). The top lines share a row where they fit. */
+.deck-editor__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+.deck-editor__top .deck-status {
+  flex: 1 1 20rem;
+  padding: 0.3rem 0.7rem;
+}
+.deck-editor__top .deck-text-facts {
+  flex: 1 1 30rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1rem;
+}
+.deck-editor__notes summary {
+  cursor: pointer;
+}
+.deck-editor__notes[open] {
+  flex: 1 1 100%;
+}
+.deck-editor__notes textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.3rem;
+}
 .deck-editor__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
 }
-@media (max-width: 50rem) {
+.deck-editor__deck {
+  border-top: 1px solid var(--color-accent);
+  padding-top: 0.5rem;
+}
+/* On a window large enough the page is exactly as high as the window and both halves scroll on their own. */
+@media (min-width: 50rem) and (min-height: 38rem) {
+  .app:has(.deck-editor) {
+    height: 100vh;
+  }
+  .app-main:has(> .deck-editor) {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .deck-editor {
+    flex: 1;
+    min-height: 0;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+  }
+  .deck-editor__top {
+    flex: none;
+    max-height: 35%;
+    overflow: auto;
+  }
   .deck-editor__body {
-    grid-template-columns: 1fr;
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+  .deck-editor__search,
+  .deck-editor__deck {
+    min-height: 0;
+  }
+  .deck-editor__results,
+  .deck-editor__list,
+  .deck-editor__text,
+  .deck-columns {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
   }
 }
 .deck-editor__search,
@@ -4363,25 +4429,161 @@ button.mana-symbol {
 .mana-toggle--c {
   background: var(--color-mana-c);
 }
+.deck-editor__search > .muted {
+  margin: 0;
+}
 .deck-editor__results {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  align-content: flex-start;
+  gap: 0.4rem;
+  padding: 0.2rem;
 }
-.deck-editor__result {
+.deck-editor__result,
+.deck-columns__card {
+  position: relative;
+}
+.deck-editor__result .card,
+.deck-columns__card .card {
+  width: 6.6rem;
+  height: 9.24rem;
+  font-size: 0.6rem;
+}
+/* The buttons lie on the card under the mouse (or with the keyboard focus); always on touch screens. */
+.deck-editor__result-actions,
+.deck-columns__actions {
+  position: absolute;
+  left: 0.15rem;
+  right: 0.15rem;
+  bottom: 0.2rem;
+  display: flex;
+  opacity: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem;
+}
+.deck-editor__result-actions .button,
+.deck-columns__actions .button {
+  padding: 0.05rem 0.35rem;
+}
+.deck-editor__result:hover .deck-editor__result-actions,
+.deck-editor__result:focus-within .deck-editor__result-actions,
+.deck-columns__card:hover .deck-columns__actions,
+.deck-columns__card:focus-within .deck-columns__actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .deck-editor__result-actions,
+  .deck-columns__actions {
+    opacity: 1;
+  }
+}
+/* The deck's columns: cards overlap, so name, cost and copies stay visible; the last one lies open. */
+.deck-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 0.2rem;
+  overflow-x: auto;
+}
+.deck-columns__column {
+  flex: none;
+}
+.deck-columns__column--sideboard {
+  padding-left: 0.8rem;
+  border-left: 1px solid var(--color-border);
+}
+.deck-columns__title {
+  margin: 0 0 0.25rem;
+  max-width: 6.6rem;
+  font-size: 0.8rem;
+}
+.deck-columns__stack {
+  width: 6.6rem;
+}
+.deck-columns__stack .deck-columns__card + .deck-columns__card {
+  margin-top: -7.05rem;
+}
+.deck-columns__card:hover,
+.deck-columns__card:focus-within {
+  z-index: 5;
+}
+.deck-columns__count {
+  position: absolute;
+  right: 0.25rem;
+  top: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 0.3rem;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+/* The spells: a table of types (rows) and mana values (columns), or without mana values one line per type. */
+.deck-spells {
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  align-items: center;
+  gap: 0.5rem;
 }
-.deck-editor__result .card {
-  width: 7.5rem;
-  height: 10.5rem;
-  font-size: 0.65rem;
-}
-.deck-editor__result-actions {
+.deck-spells__row {
   display: flex;
-  gap: 0.25rem;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+.deck-spells__row > .deck-columns__title {
+  width: 6.6rem;
+  margin: 0;
+}
+.deck-spells__row:first-child {
+  margin-bottom: -0.25rem;
+}
+.deck-spells__row + .deck-spells__row:has(> .deck-spells__type) {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.4rem;
+}
+.deck-spells__type {
+  flex: none;
+  width: 6.6rem;
+}
+.deck-spells--flow {
+  flex: 0 1 auto;
+  min-width: 14rem;
+}
+.deck-spells--flow .deck-columns__title {
+  max-width: none;
+}
+/* A card still on its way or unknown to Forge: its name has to be readable on the dark placeholder. */
+.deck-columns__card .deck-cards__placeholder {
+  color: var(--color-text);
+  font-size: 0.75rem;
+}
+.deck-spells__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.deck-editor__view,
+.deck-editor__grouping {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.5rem;
+}
+.deck-editor__grouping {
+  gap: 0.3rem;
+}
+.deck-editor__grouping [aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+.deck-editor__list {
+  columns: 24rem;
+}
+.deck-editor__list .deck-rows__title {
+  break-after: avoid;
 }
 .deck-editor__tabs {
   display: flex;

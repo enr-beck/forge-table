@@ -1684,7 +1684,8 @@
           "setCode": "FDN",
           "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
           "rating": 31,
-          "frameColors": "G"
+          "frameColors": "G",
+          "manaValue": 2
         },
         {
           "name": "Grizzly Bears",
@@ -1699,7 +1700,8 @@
           "setCode": "FDN",
           "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
           "rating": 31,
-          "frameColors": "G"
+          "frameColors": "G",
+          "manaValue": 2
         }
       ],
       "sideboard": [
@@ -1716,7 +1718,8 @@
           "setCode": "FDN",
           "imageKey": null,
           "rating": null,
-          "frameColors": "B"
+          "frameColors": "B",
+          "manaValue": 6
         }
       ]
     }
@@ -2346,7 +2349,8 @@
         "setCode": "FDN",
         "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
         "rating": 31,
-        "frameColors": "G"
+        "frameColors": "G",
+        "manaValue": 2
       },
       {
         "name": "Liliana, Dreadhorde General",
@@ -2361,7 +2365,8 @@
         "setCode": "FDN",
         "imageKey": null,
         "rating": null,
-        "frameColors": "B"
+        "frameColors": "B",
+        "manaValue": 6
       }
     ],
     "secondsLeft": 45,
@@ -2395,7 +2400,8 @@
         "setCode": "FDN",
         "imageKey": null,
         "rating": null,
-        "frameColors": "B"
+        "frameColors": "B",
+        "manaValue": 6
       },
       {
         "name": "Grizzly Bears",
@@ -2410,7 +2416,8 @@
         "setCode": "FDN",
         "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
         "rating": 31,
-        "frameColors": "G"
+        "frameColors": "G",
+        "manaValue": 2
       }
     ]
   },
@@ -2527,7 +2534,8 @@
           "setCode": "FDN",
           "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
           "rating": 31,
-          "frameColors": "G"
+          "frameColors": "G",
+          "manaValue": 2
         },
         {
           "name": "Liliana, Dreadhorde General",
@@ -2542,7 +2550,8 @@
           "setCode": "FDN",
           "imageKey": null,
           "rating": null,
-          "frameColors": "B"
+          "frameColors": "B",
+          "manaValue": 6
         }
       ],
       "steps": [
@@ -2676,7 +2685,8 @@
         "setCode": "FDN",
         "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
         "rating": 31,
-        "frameColors": "G"
+        "frameColors": "G",
+        "manaValue": 2
       },
       {
         "name": "Liliana, Dreadhorde General",
@@ -2691,7 +2701,8 @@
         "setCode": "FDN",
         "imageKey": null,
         "rating": null,
-        "frameColors": "B"
+        "frameColors": "B",
+        "manaValue": 6
       }
     ],
     "more": true
@@ -2836,7 +2847,8 @@
           "setCode": "FDN",
           "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
           "rating": 31,
-          "frameColors": "G"
+          "frameColors": "G",
+          "manaValue": 2
         }
       },
       {

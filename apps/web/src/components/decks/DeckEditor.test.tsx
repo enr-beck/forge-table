@@ -11,6 +11,7 @@ import { fixture } from "../../test/fixtures.ts";
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.useRealTimers();
 });
 
@@ -44,13 +45,44 @@ describe("DeckEditor", () => {
       decks: [{ id: legalityKey({ id: "typed:editor:" + deck.id, text: deck.text }), deck: deck.text }],
     });
     act(() => void vi.advanceTimersByTime(CHECK_DELAY_MS));
-    expect(sent.at(-1)).toEqual({ type: "checkDeck", checkId: 1, deck: "4 Lightning Bolt\n", format: "Modern" });
+    expect(sent.at(-1)).toEqual({ type: "checkDeck", checkId: 2, deck: "4 Lightning Bolt\n", format: "Modern" });
 
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "gr" } });
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "griz" } });
     act(() => void vi.advanceTimersByTime(SEARCH_DELAY_MS));
     const searches = sent.filter((m) => m.type === "searchCards");
-    expect(searches).toEqual([{ type: "searchCards", searchId: 2, query: "griz", colors: "", format: "Modern" }]);
+    // The first search is the one for the format alone (phase 069).
+    expect(searches).toEqual([
+      expect.objectContaining({ query: "", format: "Modern" }),
+      expect.objectContaining({ query: "griz", colors: "", format: "Modern" }),
+    ]);
+  });
+
+  it("does not search without a text, a colour or a format", () => {
+    vi.useFakeTimers();
+    const { sent } = renderEditor(initialState.deckEditor, { ...deck, format: null });
+    act(() => void vi.advanceTimersByTime(CHECK_DELAY_MS));
+    expect(sent.filter((m) => m.type === "searchCards")).toEqual([]);
+  });
+
+  it("shows the deck as cards in columns by mana value, a click takes one copy out (phase 069)", () => {
+    const [bear] = fixture("cardSearch").cards;
+    if (!bear) throw new Error("no card in the fixture");
+    const known = { "grizzly bears": bear };
+    const text = "4 Grizzly Bears\n\nSideboard\n1 Grizzly Bears\n";
+    const { onChange } = renderEditor({ ...initialState.deckEditor, known }, { ...deck, text });
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "Mana 2 (4)",
+      "Sideboard (1)",
+    ]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Grizzly Bears" })[0]!);
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ text: "3 Grizzly Bears\n\nSideboard\n1 Grizzly Bears\n" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Move one Grizzly Bears to the sideboard" }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ text: "3 Grizzly Bears\n\nSideboard\n2 Grizzly Bears\n" }),
+    );
   });
 
   it("shows Forge's results and adds a card to the main deck or the sideboard", () => {
@@ -60,7 +92,7 @@ describe("DeckEditor", () => {
     act(() => void vi.advanceTimersByTime(CHECK_DELAY_MS));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "bear" } });
     act(() => void vi.advanceTimersByTime(SEARCH_DELAY_MS));
-    const search = sent.find((m) => m.type === "searchCards");
+    const search = sent.filter((m) => m.type === "searchCards").at(-1);
     if (search?.type !== "searchCards") throw new Error("no search sent");
     const answer = { ...fixture("cardSearch"), searchId: search.searchId };
     editor = reducer({ ...initialState, deckEditor: editor }, { type: "server", message: answer }).deckEditor;
@@ -75,7 +107,7 @@ describe("DeckEditor", () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ text: "4 Lightning Bolt\n\nSideboard\n1 Grizzly Bears\n" }),
     );
-    expect(screen.getByText("More cards match – type more to narrow the search.")).toBeTruthy();
+    expect(screen.getByText(/^The first \d+ matching cards – type more to narrow the search\.$/)).toBeTruthy();
   });
 
   it("ignores answers to older searches", () => {
@@ -113,8 +145,26 @@ describe("DeckEditor", () => {
     expect(status.textContent).toContain("The deck should have at least 60 cards");
   });
 
+  it("groups the spells by type and mana value with two switches and remembers them (phase 069)", () => {
+    const [bear] = fixture("cardSearch").cards;
+    if (!bear) throw new Error("no card in the fixture");
+    const editor = { ...initialState.deckEditor, known: { "grizzly bears": bear } };
+    const headings = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    const { view } = renderEditor(editor, { ...deck, text: "4 Grizzly Bears\n" });
+    fireEvent.click(screen.getByRole("button", { name: "Type" }));
+    expect(headings()).toEqual(["Mana 2 (4)", "Creatures (4)"]);
+    fireEvent.click(screen.getByRole("button", { name: "Mana value" }));
+    expect(headings()).toEqual(["Creatures (4)"]);
+    view.unmount();
+    renderEditor(editor, { ...deck, text: "4 Grizzly Bears\n" });
+    expect(headings()).toEqual(["Creatures (4)"]);
+    fireEvent.click(screen.getByRole("button", { name: "Type" }));
+    expect(headings()).toEqual(["Spells (4)"]);
+  });
+
   it("changes counts in the list view", () => {
     const { onChange } = renderEditor(initialState.deckEditor);
+    fireEvent.click(screen.getByRole("tab", { name: "List" }));
     fireEvent.click(screen.getByRole("button", { name: "One Lightning Bolt less" }));
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ text: "3 Lightning Bolt\n" }));
     fireEvent.click(screen.getByRole("button", { name: "Move one Lightning Bolt to the sideboard" }));
@@ -133,6 +183,7 @@ describe("DeckEditor", () => {
 
   it("moves a card into the Commander section (phase 039)", () => {
     const { onChange } = renderEditor(initialState.deckEditor, { ...deck, text: "99 Mountain\n1 Krenko, Mob Boss\n" });
+    fireEvent.click(screen.getByRole("tab", { name: "List" }));
     expect(screen.getByText("No commander, so this deck is for Constructed only. →C moves a card from the main deck here.")).toBeDefined();
     // No Signature Spell section and no →S before the deck has a commander (phase 043).
     expect(screen.queryByRole("button", { name: "Make Krenko, Mob Boss the signature spell" })).toBeNull();
@@ -147,6 +198,7 @@ describe("DeckEditor", () => {
       ...deck,
       text: "57 Mountain\n1 Lightning Bolt\n\nCommander\n1 Chandra, Torch of Defiance\n",
     });
+    fireEvent.click(screen.getByRole("tab", { name: "List" }));
     expect(screen.getByText("Signature spell (0)")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Make Lightning Bolt the signature spell" }));
     expect(onChange).toHaveBeenLastCalledWith(

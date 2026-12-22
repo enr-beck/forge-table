@@ -36,7 +36,8 @@ public final class DraftCards {
                 card.getEdition(),
                 images == null ? null : images.idFor(card.getImageKey(false)),
                 rating(card),
-                CardFrame.of(card));
+                CardFrame.of(card),
+                rules.getManaCost() == null ? 0 : rules.getManaCost().getCMC());
     }
 
     /**
