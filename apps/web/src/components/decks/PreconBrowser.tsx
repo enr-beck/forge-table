@@ -13,7 +13,7 @@ import { ModalHead } from "../dialogs/ModalHead.tsx";
 
 /**
  * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
- * Forge finds the deck legal in and by colours (phase 035), pick one. Each row shows name, set and year, colours and formats; the picked row
+ * Forge finds the deck legal in and by colours (phase 035), pick one. Long lists grow with "Show more". Each row shows name, set and year, colours and formats; the picked row
  * also Forge's description, our guide for a Commander deck (phase 044) and the action button. Everything else shown
  * comes from the gateway's list.
  */
@@ -42,6 +42,8 @@ export function PreconBrowser({
   const [format, setFormat] = useState("");
   const [colors, setColors] = useState(NO_COLOR_FILTER);
   const [picked, setPicked] = useState<string | null>(null);
+  /** Rows drawn at most; back to the start with every change of the filters. */
+  const [limit, setLimit] = useState(SHOWN_PRECONS);
   const favourites = useFavourites();
   const { keys } = favourites;
   const matches = useMemo(
@@ -52,7 +54,8 @@ export function PreconBrowser({
       ),
     [precons, query, format, colors, keys],
   );
-  const shown = matches.slice(0, SHOWN_PRECONS);
+  const shown = matches.slice(0, limit);
+  const next = Math.min(SHOWN_PRECONS, matches.length - shown.length);
 
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -71,14 +74,20 @@ export function PreconBrowser({
             aria-label={t("precons.search")}
             placeholder={t("precons.searchPlaceholder")}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setLimit(SHOWN_PRECONS);
+            }}
           />
           <select
             className="input"
             aria-label={t("decks.filter")}
             value={format}
             disabled={formats === null}
-            onChange={(e) => setFormat(e.target.value)}
+            onChange={(e) => {
+              setFormat(e.target.value);
+              setLimit(SHOWN_PRECONS);
+            }}
           >
             <option value="">{t("precons.allFormats")}</option>
             {(formats ?? []).map((f) => (
@@ -87,7 +96,13 @@ export function PreconBrowser({
               </option>
             ))}
           </select>
-          <ColorFilter value={colors} onChange={setColors} />
+          <ColorFilter
+            value={colors}
+            onChange={(value) => {
+              setColors(value);
+              setLimit(SHOWN_PRECONS);
+            }}
+          />
         </div>
         {precons === null ? (
           <p className="muted">{t("precons.loading")}</p>
@@ -112,6 +127,11 @@ export function PreconBrowser({
                   />
                 ))}
               </ul>
+              {next > 0 && (
+                <button type="button" className="button precons__more" onClick={() => setLimit(limit + SHOWN_PRECONS)}>
+                  {t("precons.more", { count: next })}
+                </button>
+              )}
             </div>
           </>
         )}
