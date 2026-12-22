@@ -30,7 +30,13 @@ public final class ForgeBootstrap {
         // Must happen before any Forge class reads ForgeConstants (it asks GuiBase for the assets dir).
         GuiBase.setInterface(new HeadlessGuiBase(forgeGuiDir.toFile()));
         createProfileDirs();
-        FModel.initialize(null, null);
+        // Forge calls this function with its preferences before it loads anything ("return null": it wants a Function,
+        // whose result it ignores). Switched off: the data of Forge's card-based deck generator, which the gateway
+        // never uses and which took about 2 s of every start (phase 062).
+        FModel.initialize(null, preferences -> {
+            preferences.setPref(FPref.DECKGEN_CARDBASED, false);
+            return null;
+        });
         // Forge only fills Selection.actionable (playable cards, mana sources, auto-tap preview)
         // with these two switched on; both default to false. In memory only, nothing is saved.
         FModel.getPreferences().setPref(FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS, true);

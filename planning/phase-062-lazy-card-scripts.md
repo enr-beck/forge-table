@@ -17,17 +17,18 @@ when it is first needed: `FPref.LOAD_CARD_SCRIPTS_LAZILY` (read in `FModel.initi
 Out of scope: patching Forge (`vendor/forge` stays unmodified, CLAUDE.md section 1).
 
 ## Decisions
-- **Open:** gateway and tests, tests only, or not at all: decided after the measurement and the list above (owner).
+- **No lazy loading (owner, 2026-12-21):** it breaks the card search and random AI decks, makes the first draft wait and
+  does not shorten the CI step. Instead Forge starts without the data of its card-based deck generator
+  (`FPref.DECKGEN_CARDBASED` off in `ForgeBootstrap`), for the gateway and the tests.
 - **Same game with the same seed:** yes, also between lazy and not lazy (status log).
-- **Configuration:** if the gateway gets it, as an environment variable with its default in `Config` and
-  `.env.example` (CLAUDE.md section 3), e.g. `FT_LAZY_CARD_SCRIPTS`.
+- **Configuration:** none. The gateway never uses that data, so a host has nothing to choose.
 - **Protocol:** unchanged.
 
 ## Work packages
 - [x] Measurement of the start-up time, both ways (local and CI)
 - [x] List of everything that needs all cards, with the result under lazy loading (works / breaks / slower)
-- [ ] Decision with the owner
-- [ ] Gateway: set the preference in `ForgeBootstrap` (and `Config` / `.env.example` if configurable) + JUnit test
+- [x] Decision with the owner
+- [x] Gateway: `DECKGEN_CARDBASED` off in `ForgeBootstrap` + `ForgeBootstrapTest`
 - [ ] Tests that need all cards still green: deck checks, card search, name choices with format filter, draft, puzzles
 - [ ] `scripts/check.sh --full`, CI times compared
 - [ ] `CHANGELOG.md` (faster gateway start, new setting), `docs/hosting.md` if a setting is added
