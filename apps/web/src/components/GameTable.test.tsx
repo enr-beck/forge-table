@@ -414,12 +414,21 @@ describe("GameTable phase stops and pass turn", () => {
     view.unmount();
     const ability = { ...fixtureState.stack[0]!, id: 303, text: "You gain 1 life.", autoYield: false };
     const { onAction } = setup({ stack: [ability, { ...ability, id: 304, autoYield: true }] });
-    // Only your own abilities (phase 047): the stack starts closed.
-    if (ability.controllerId === fixtureState.youId) {
-      fireEvent.click(screen.getByRole("button", { name: "Stack (2, all yours) ▸" }));
-    }
     fireEvent.click(screen.getByRole("button", { name: "Always pass" })); // only one: 304 has it already
     expect(onAction).toHaveBeenLastCalledWith({ kind: "startAutoYield", stackId: 303 });
+  });
+
+  it("a stack of only your own items starts open and can be folded; with an opponent's item it cannot", () => {
+    const own = { ...fixtureState.stack[0]!, controllerId: fixtureState.youId };
+    const { view } = setup({ stack: [own] });
+    fireEvent.click(screen.getByRole("button", { name: "Fold the stack" }));
+    expect(screen.queryByRole("button", { name: "Pass until the stack is empty" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Stack (1, all yours) ▸" }));
+    expect(screen.getByRole("button", { name: "Pass until the stack is empty" })).toBeDefined();
+    view.unmount();
+    setup({ stack: [{ ...own, controllerId: 2 }] });
+    expect(screen.getByRole("button", { name: "Pass until the stack is empty" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Fold the stack" })).toBeNull();
   });
 
   it("pass until the stack is empty: only with something on the stack", () => {

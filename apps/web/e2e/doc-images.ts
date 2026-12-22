@@ -137,10 +137,8 @@ async function nextTurn(from: Page, to: Page, n: number) {
   await shot(to, "stuck");
   throw new Error("turn not passed: " + (await prompt(from)) + " / " + (await prompt(to)));
 }
-/** Items on the stack; a stack of only your own spells starts collapsed (phase 047): the pictures show it open. */
+/** Items on the stack. */
 async function stackItems(p: Page): Promise<number> {
-  const open = p.locator(".stack__open");
-  if (await open.count()) await open.click({ timeout: 1000 }).catch(() => undefined);
   return p.locator(".stack__item").count();
 }
 /** Casts a hand card at a target; stops with the spell on the stack. */

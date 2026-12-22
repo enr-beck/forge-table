@@ -1823,7 +1823,8 @@ input[type="range"] {
   padding: 0.2rem 0.4rem;
   width: auto;
 }
-.stack__open {
+.stack__open,
+.stack__fold {
   border: none;
   background: none;
   color: inherit;
@@ -1831,7 +1832,13 @@ input[type="range"] {
   font-size: 0.85rem;
   cursor: pointer;
 }
+.stack__fold {
+  padding: 0 0.4rem;
+}
 .stack__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin: 0 0 0.4rem;
   font-size: 1rem;
 }

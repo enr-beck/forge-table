@@ -292,8 +292,8 @@ export function GameTable({
 
   useAutoPay(auto.autoPay, buttons, act);
 
-  // Only your own spells and abilities on the stack, none of them offered as a target: the stack starts closed
-  // (phase 047). Opened again by the next stack that holds something else (key).
+  // Only your own spells and abilities on the stack, none of them offered as a target: the stack can be
+  // folded. The key opens it again for the next stack and as soon as it holds something else.
   const ownStack =
     game.stack.length > 0 &&
     game.stack.every((s) => s.controllerId === game.youId) &&
@@ -385,7 +385,7 @@ export function GameTable({
       )}
       <StackView
         key={ownStack ? "own" : "all"}
-        collapsed={ownStack}
+        collapsible={ownStack}
         stack={game.stack}
         playerName={playerName}
         marks={marks}
