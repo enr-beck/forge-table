@@ -14,6 +14,7 @@ Out of scope: limiting the search to the commander's colour identity.
 - **Two switches, type and mana value** (owner, 2026-12-22, after the choice above): types are rows from top to bottom, mana values columns from left to right; default mana value only, kept in the browser (`forge-table.deckGrouping`). Lands stay a column of their own: the switches are for spells.
 - **Click removes one copy**, as the counterpart of a click in the search; the other actions lie on the card under the mouse.
 - **Mana value from Forge**, not counted from the cost in the client.
+- **Search shortcuts** (owner, 2026-12-22, as in Magic Arena): Forge's `AdvancedSearchParser` reads each shortcut, `CardQuery` only links the words, because Forge's own `SFilterUtil` fails on unfinished input. Added: `m:` for the mana value (Arena), `kw:` (broken in Forge). Text without a shortcut stays one phrase as before. Set and rarity look at every printing and show the one that matches. No protocol change: `searchCards.query` stays a text.
 - **Protocol:** version 63: `DraftCard.manaValue` (additive, public card data only).
 
 ## Work packages
@@ -28,6 +29,7 @@ Out of scope: limiting the search to the commander's colour identity.
 ## Status log
 - 2026-12-22: Phase created after two drafts; built. The two switches added on the owner's request. Checked in the browser (1440×900 with all four groupings, 1280×720 with a Commander deck); `scripts/check.sh` green (622 web tests). README screenshots current: none shows the deck editor.
 - 2026-12-22: Merged main, renumbered from 069 (taken by the drawn cards); protocol 63 stays.
+- 2026-12-22: Pull request 120 merged. Search shortcuts with help on branch `claude/deck-search-shortcuts`; `scripts/check.sh` and `DeckEditorTest` green, looked at in the browser.
 
 ## Open items
 - Look at it with real card images on the owner's machine (Scryfall is blocked in the cloud).

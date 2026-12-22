@@ -30,6 +30,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Game freezes at the first question: Forge needs a real GUI thread
 - **Pinning Forge to a release tag** (updating the submodule; always `mvn clean test` afterwards)
 - Auto does nothing for emerge and offering: Forge forgets the sacrifice when testing the payment; `PaymentInfo.payWithAuto`
+- Search shortcut `kw:` finds nothing in Forge: `CardQuery.keyword`
 - `PlayerView.getHasPriority` lags: false for everybody before the first pass; use `PhaseHandler.getPriorityPlayer`
 
 ## Gateway tests → [gateway-tests.md](learnings/gateway-tests.md)

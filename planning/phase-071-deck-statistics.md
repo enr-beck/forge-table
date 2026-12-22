@@ -8,7 +8,7 @@ Nothing remembers how a deck did.
 Out of scope: draft and sealed, statistics per opponent, a history of single games.
 
 ## Decisions
-The owner was asked five questions (2026-12-22); built after the recommendations, **answers still open**:
+Chosen by the owner on 2026-12-22, looks after drafts:
 - **What counts:** friends and AI, shown separately (at least one other person = friends).
 - **Which decks:** own, sample and Forge's decks with an unchanged list.
 - **Without a personal code:** counted in the browser, taken along once there is a code.
@@ -25,11 +25,10 @@ Technical:
 - [x] Web: counting, line, table, reset, texts, tests
 - [x] `docs/playing.md`, `CHANGELOG.md`
 - [x] README screenshots checked: current (the line shows only after a game)
-- [ ] The owner's answers built in where they differ
 - [ ] Final phase number just before the pull request
 
 ## Status log
-- 2026-12-22: Phase created and built; checked in the browser with real games (concede, reload, one of Forge's decks).
+- 2026-12-22: Phase created and built; checked in the browser with real games (concede, reload, one of Forge's decks); `scripts/check.sh` green (653 web tests).
 
 ## Open items
 - To try by hand (nothing shows at the table, so there is no scenario): `./scripts/dev.sh`, play a game against the AI, concede, look below the deck on the start page.
