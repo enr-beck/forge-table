@@ -1,0 +1,17 @@
+# Goal: Voting: your vote, your additional vote, the AI's vote, and the result.
+# Try: 1. Cast Tivit, Seller of Secrets (six lands): when it enters, each player votes for evidence or bribery.
+#      2. You are first asked how many additional votes you want: take one, then vote once for each choice.
+#      3. Find out how the AI voted: is the message on the screen clear and long enough?
+#      4. Next turn: attack with Tivit; damage to the AI starts another vote.
+# Expect: Each question says what you are voting on; you get one Clue per evidence
+#         vote and one Treasure per bribery vote, three tokens in all.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Tivit, Seller of Secrets
+humanbattlefield=Plains;Plains;Island;Island;Swamp;Swamp
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest
