@@ -24,7 +24,7 @@ Out of scope: boards for three or four players (scenario rooms have two seats), 
 - [x] `dev.sh --scenarios`, `docs/development.md`, `docs/hosting.md`, `.env.example`, `CHANGELOG.md`
 - [x] Scenario to try it by hand: the list itself, `./scripts/dev.sh --scenarios`
 - [x] README screenshots checked: current (tile and button only appear with `FT_SCENARIO_DIR`, which the screenshot scenes do not set)
-- [ ] Playwright smoke test green in CI
+- [x] Playwright smoke test green in CI
 
 ## Status log
 - 2026-12-22: Phase created and built at the owner's request. `check.sh --full` passed (591 web, 6 protocol, 311 gateway tests). In a browser with `dev.sh --scenarios` (card images off): list with 55 boards, *try-saga* started, *try-delve* from the table, page reloaded, conceded, *Try again*.
