@@ -1,0 +1,18 @@
+# Goal: A chosen name and a chosen creature type: how you choose them, and whether you can look them up later.
+# Try: 1. Cast Pithing Needle and name the AI's Prodigal Sorcerer: it is not in Standard, so the search finds
+#         it only without "Only cards from Standard".
+#      2. Play Cavern of Souls and choose Elf.
+#      3. Cast Llanowar Elves with the Cavern's green mana.
+#      4. Point at the Needle and at the Cavern, then right-click both: does the table still say what you chose?
+# Expect: The search finds both quickly; the Cavern's coloured mana pays for the Elves; the AI can no longer use its
+#         Sorcerer. Known weak spot: the gateway does not send the chosen name or type, so the cards do not show it.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Pithing Needle;Cavern of Souls;Llanowar Elves
+humanbattlefield=Island
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Island;Island;Prodigal Sorcerer
+ailibrary=Forest;Forest;Forest;Forest;Forest

@@ -11,7 +11,7 @@ built for the gateway's bots, not for a person trying a feature.
   (*Scenario* in the header toggles it), `dev.sh` prints them in the terminal.
 - **Scenarios to play by hand:** nine `try-*.txt` files no test reads: crowded board, trample with several blockers,
   stack duel, control change and equipment, own planeswalker, face-down cards, end of a game, order of two replacement
-  effects, combat trick after blocks.
+  effects, combat trick after blocks. Ten more followed on 2026-12-22 (see status log).
 - **Rule:** every feature that shows at the table gets a scenario to try by hand (`CLAUDE.md` section 8, `new-phase`
   template), named in the phase's closing message.
 
@@ -42,6 +42,7 @@ this phase prepares the format, the start message and the panel); multiplayer sc
 - [x] Nine `try-*.txt` scenarios, each loaded once in Forge (temporary test, removed)
 - [x] Rule in `CLAUDE.md` section 8 and the `new-phase` template; `docs/development.md`, `docs/hosting.md`
 - [x] `CHANGELOG.md`
+- [x] Ten more `try-*.txt` scenarios the owner picked from 29 ranked mechanics; the other 19 are in the backlog
 - [ ] Owner plays the `try-*` scenarios and reports what does not fit
 - [x] `scripts/check.sh --full` (see status log)
 - [x] CI (run 50893659365, all jobs green)
@@ -61,6 +62,24 @@ this phase prepares the format, the start message and the panel); multiplayer sc
   there (`JsonGuiRemote.isUnchosenBlockersStop`). No protocol change (field meaning widened, docs on both sides).
   New `ScenarioBlockersStopTest` (scenario `block-trick`); `PhaseStopsTest` allows that stop.
 
+- 2026-12-22: Ten more boards to play by hand: `try-piles` (Fact or Fiction), `try-class` (Ranger Class), `try-vehicle`
+  (crew), `try-named-card` (Pithing Needle, Cavern of Souls), `try-adventure-split` (Brazen Borrower, Fire // Ice),
+  `try-storm` (Grapeshot), `try-voting` (Tivit), `try-delve` (Treasure Cruise), `try-alternative-cost` (emerge, Force of
+  Will), `try-saga` (History of Benalia, Elspeth Conquers Death). Each was started with
+  `./scripts/dev.sh --scenario <name>` and its main steps clicked through in a browser (card images off). Not played:
+  the Copter's draw and discard, the second vote after combat damage, casting from the library at class level 3, the last chapter of Elspeth Conquers Death.
+  README screenshots current (no change to the client).
+
 ## Open items
+- Found while trying the new boards (2026-12-22), not fixed; the guides name most of them as known weak spots:
+  - The scenario panel covers the opponent's avatar, so an opponent cannot be clicked as a target until it is closed.
+  - *Auto* does nothing while paying an emerge cost (Elder Deep-Fiend), although it is enabled; tapping lands works.
+    Cause not checked (Forge's `InputPayMana.onOk` or the gateway).
+  - Piles: "Pile 1" and "Pile 2" are entries among the cards in one list; clicking a card only asks again.
+  - Storm: before the targets, Forge asks for the order of five copies that all read the same.
+  - Delve: one dialog with a *Confirm* per exiled card, seven in a row.
+  - The menu for an adventure shows neither the name nor the cost of its spell half, the one for emerge no cost.
+  - Not sent by the gateway: class level, chosen name or type, second half of adventure and split cards, power and
+    toughness of a vehicle that is not crewed.
 - The expectations in the `try-*` files depend on the AI (whether it blocks, counters or attacks); the steps say
   "if". Adjust the boards after the first round of playing them.

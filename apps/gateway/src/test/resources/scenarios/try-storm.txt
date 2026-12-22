@@ -1,0 +1,19 @@
+# Goal: Storm: many equal copies on the stack, each with its own target.
+# Try: 1. Close this panel (it covers the AI's life). Cast Ornithopter, Memnite and both Lotus
+#         Petals (all free, do not use them up), then Lightning Bolt on the AI; watch the storm count beside the turn.
+#      2. Cast Grapeshot on the AI: it is copied five times. First you are asked for the order of the copies, which all
+#         read the same, then for the target of each one.
+#      3. Aim three copies at the AI's creatures with toughness 1, the others at the AI.
+#      4. Open the stack before you pass: which copy goes where?
+# Expect: Each question makes clear which copy it is about; the stack stays readable with six entries, and every arrow
+#         points at the right target; the copies resolve one by one.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Ornithopter;Memnite;Lotus Petal;Lotus Petal;Lightning Bolt;Grapeshot
+humanbattlefield=Mountain;Mountain;Mountain
+humanlibrary=Mountain;Mountain;Mountain;Mountain;Mountain
+aibattlefield=Forest;Forest;Llanowar Elves;Elvish Mystic;Birds of Paradise
+ailibrary=Forest;Forest;Forest;Forest;Forest

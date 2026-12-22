@@ -1,0 +1,18 @@
+# Goal: Vehicles: read them before they are crewed, crew them, attack with them.
+# Try: 1. Look at Smuggler's Copter (3/3) and Renegade Freighter (4/3): can you see their power and toughness?
+#      2. Click Smuggler's Copter and crew it (crew 1) with Grizzly Bears.
+#      3. Click Renegade Freighter and crew it (crew 2) with both Elves, which have power 1 each.
+#      4. Attack with both vehicles; the Copter then lets you draw and discard a card.
+# Expect: The prompt says how much power is still missing; the creatures that crew get tapped; a crewed vehicle moves to
+#         the creatures and back at the end of the turn. Known weak spot: before crewing the gateway sends no power and
+#         toughness, so a text card shows none.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Island;Shivan Dragon
+humanbattlefield=Forest;Forest;Smuggler's Copter;Renegade Freighter;Llanowar Elves;Elvish Mystic;Grizzly Bears
+humanlibrary=Opt;Forest;Forest;Forest;Forest
+aibattlefield=Forest;Forest;Hill Giant
+ailibrary=Forest;Forest;Forest;Forest;Forest

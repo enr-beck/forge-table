@@ -1,0 +1,18 @@
+# Goal: Sagas: which chapter is it, what does it do, and when does the Saga leave.
+# Try: 1. Look at History of Benalia: it has two lore counters, so chapter III comes next turn.
+#      2. Cast Elspeth Conquers Death: chapter I exiles a permanent of the AI with mana value 3 or more.
+#      3. End your turn. At your next first main phase both Sagas gain a counter: put their chapters in order.
+#      4. Watch History of Benalia leave after chapter III; play one more turn for the last chapter of the other Saga.
+# Expect: The lore counters tell the chapter; the stack names the Saga and what the chapter does; a finished Saga goes
+#         to the graveyard only after its last chapter has resolved.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Elspeth Conquers Death
+humanbattlefield=Plains;Plains;Plains;Plains;Plains;History of Benalia|Counters:LORE=2;T:w_2_2_knight_vigilance
+humangraveyard=Serra Angel
+humanlibrary=Plains;Plains;Plains;Plains;Plains
+aibattlefield=Forest;Forest;Hill Giant;Craw Wurm
+ailibrary=Forest;Forest;Forest;Forest;Forest

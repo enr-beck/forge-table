@@ -1,0 +1,17 @@
+# Goal: Cards with two halves: an adventure and a split card, and casting the creature from exile.
+# Try: 1. Point at Brazen Borrower and Fire // Ice in your hand: can you read both halves?
+#      2. Cast Petty Theft, the adventure of Brazen Borrower, on the AI's Hill Giant.
+#      3. Brazen Borrower now lies in your exile: open the pile and cast it from there.
+#      4. Cast Fire // Ice: choose a half. Fire splits 2 damage among up to two targets, Ice taps a permanent.
+# Expect: It is clear which half you cast; the exile pile shows that it holds a card you can cast. Known weak spots:
+#         a card shown as text has only one of its halves, and the menu describes Petty Theft without its name or cost.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Brazen Borrower;Fire // Ice
+humanbattlefield=Island;Island;Island;Island;Island;Mountain;Mountain
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest;Mountain;Hill Giant;Llanowar Elves;Elvish Mystic
+ailibrary=Forest;Forest;Forest;Forest;Forest
