@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import forge.game.Game;
+import forge.player.PlayerControllerHuman;
 import forgetable.gateway.forge.HeadlessGuiBase;
 import forgetable.gateway.server.ForgeAccess;
 import forgetable.gateway.server.GatewayServer;
@@ -172,8 +173,13 @@ final class Scenario implements AutoCloseable {
 
     /** Forge's game behind the bot's seat, to look at or to add to it (e.g. a log line) from the test. */
     Game game() throws InterruptedException {
+        return controller().getGame();
+    }
+
+    /** Forge's controller of the bot's seat, to press Forge's own buttons past the gateway. */
+    PlayerControllerHuman controller() throws InterruptedException {
         String token = bot.await("joined", m -> true, WAIT).path("token").asText();
-        return ForgeAccess.human(server, token).getGame();
+        return ForgeAccess.human(server, token);
     }
 
     /** Names of the cards in one zone of a player ("hand", "battlefield", ...). */

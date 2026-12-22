@@ -71,6 +71,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 ## Done and discarded
 - **Exile until it leaves** (more scenarios to play by hand, phase 059) → Phase 068: cards a permanent exiled lie behind it, `try-exiled-with`.
+- **`forgeStill…` tests for two older workarounds** (owner's rule, 2026-12-22) → `ForgeBugsTest` (puzzles Forge cannot set up, Flashback recursion).
 - **State the minimum per target in `Distribute`** (phase 037) → Phase 066: field `least`.
 - **Puzzle PS_ONE2 never starts** (FuzzTest, 2026-12-21) → fixed 2026-12-22: the four puzzles Forge 2.0.16 cannot set up (PS_ELD4, PS_NEO4, PS_ONE2, PS_THB4) are left out of the list (`Puzzles.BROKEN_IN_FORGE`).
 - **Test scenarios in the browser** (owner, 2026-12-21) → Phase 066.

@@ -16,6 +16,7 @@ import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.match.input.Input;
 import forge.gamemodes.match.input.InputAttack;
 import forge.gamemodes.match.input.InputBlock;
+import forge.gamemodes.match.input.PaymentInfo;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gui.FThreads;
 import forge.gui.control.GameEventForwarder;
@@ -573,7 +574,12 @@ final class Seat {
                 }
                 controller.selectStackItem(item);
             } else if (action instanceof ClientAction.Ok) {
-                controller.selectButtonOk();
+                Input prompt = openPrompt();
+                if (PaymentInfo.autoForgotTheSacrifice(prompt)) {
+                    PaymentInfo.payWithAuto(prompt);
+                } else {
+                    controller.selectButtonOk();
+                }
             } else if (action instanceof ClientAction.Cancel) {
                 controller.selectButtonCancel();
             } else if (action instanceof ClientAction.UseMana a) {
@@ -619,6 +625,8 @@ final class Seat {
                 remote.projector().autoYields().stop(a.id());
                 remote.sendState();
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt(); // room shut down while Forge paid
         } catch (RuntimeException e) {
             // The client only gets the short text; the full stack trace goes to the server log.
             System.err.println("action " + action + " failed:");

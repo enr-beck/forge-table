@@ -69,7 +69,8 @@ final class FuzzGame {
     /**
      * Never drawn as the AI's deck (the bot may still play it): with the card Flashback in its graveyard, the AI of
      * Forge 2.0.16 asks itself the same question without end (StackOverflowError, caught), so games run into the
-     * time limit. Fixed in Forge after 2.0.16; remove this with that update (phase 042, open items).
+     * time limit. Fixed in Forge after 2.0.16; remove this once
+     * ForgeBugsTest.forgeStillAsksItselfWithoutEndAboutFlashback fails (phase 042).
      */
     private static final String NOT_FOR_THE_AI = "izzet-spells-control.txt";
 
