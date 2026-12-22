@@ -23,10 +23,20 @@ describe("reducer: server messages", () => {
   });
 
   it("welcome stores the version; a mismatch adds an error notice", () => {
-    const ok = server(initialState, { type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario: null });
+    const ok = server(initialState, {
+      type: "welcome",
+      protocolVersion: PROTOCOL_VERSION,
+      scenario: null,
+      scenarios: false,
+    });
     expect(ok.serverProtocolVersion).toBe(PROTOCOL_VERSION);
     expect(ok.notices).toEqual([]);
-    const bad = server(initialState, { type: "welcome", protocolVersion: PROTOCOL_VERSION + 1, scenario: null });
+    const bad = server(initialState, {
+      type: "welcome",
+      protocolVersion: PROTOCOL_VERSION + 1,
+      scenario: null,
+      scenarios: false,
+    });
     expect(bad.notices[0]).toMatchObject({ level: "error", code: "protocol_mismatch" });
   });
 

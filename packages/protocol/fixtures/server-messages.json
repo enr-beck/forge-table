@@ -2,7 +2,8 @@
   {
     "type": "welcome",
     "protocolVersion": 2,
-    "scenario": null
+    "scenario": null,
+    "scenarios": true
   },
   {
     "type": "welcome",
@@ -15,7 +16,8 @@
         "Split the damage among the blockers."
       ],
       "expect": "The rest of the damage goes to the AI."
-    }
+    },
+    "scenarios": false
   },
   {
     "type": "state",
@@ -2629,6 +2631,26 @@
         "goal": "Win",
         "turns": 2,
         "description": null
+      }
+    ]
+  },
+  {
+    "type": "scenarios",
+    "scenarios": [
+      {
+        "name": "try-saga",
+        "goal": "A Saga's chapters.",
+        "steps": [
+          "Cast it.",
+          "Pass the turn."
+        ],
+        "expect": "Chapter II."
+      },
+      {
+        "name": "block",
+        "goal": "Declaring blockers.",
+        "steps": [],
+        "expect": null
       }
     ]
   }

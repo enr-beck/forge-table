@@ -117,6 +117,7 @@ export function StartScreen({
   onPuzzle,
   scenario = null,
   onScenario,
+  onChooseScenario,
   onLoadProfile,
 }: {
   connected: boolean;
@@ -142,6 +143,8 @@ export function StartScreen({
   scenario?: ScenarioInfo | null;
   /** Starts that scenario against the AI. */
   onScenario?: (playerName: string) => void;
+  /** Opens the list of test scenarios (phase 066, dev.sh --scenarios); missing = the gateway offers none. */
+  onChooseScenario?: (playerName: string) => void;
   /** Opens the place to enter a personal code (phase 065); missing = this browser has one already. */
   onLoadProfile?: () => void;
 }) {
@@ -723,6 +726,26 @@ export function StartScreen({
               }}
             >
               {t("start.startScenario")}
+            </button>
+          </section>
+        )}
+        {onChooseScenario && (
+          <section className="start__tile start__tile--small">
+            <h3 className="start__tile-title">
+              <TileIcon kind="puzzle" />
+              {t("start.scenarios")}
+            </h3>
+            <p className="muted">{t("start.scenariosHint")}</p>
+            <button
+              type="button"
+              className="button"
+              disabled={!connected}
+              onClick={() => {
+                writeStored("local", NAME_KEY, name);
+                onChooseScenario(name.trim() === "" ? t("scenario.defaultName") : name);
+              }}
+            >
+              {t("start.chooseScenario")}
             </button>
           </section>
         )}

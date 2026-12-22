@@ -187,13 +187,15 @@ public final class Session {
             }
         } else if (message instanceof ClientMessage.StartScenario m) {
             requireNoSeat();
-            RoomRegistry.Membership scenario = registry.startScenario(m.playerName());
+            RoomRegistry.Membership scenario = registry.startScenario(m.playerName(), m.scenario());
             enter(scenario);
             if (scenario.room().setReady(scenario.seat(), true)) {
                 scenario.room().startGameInBackground();
             }
         } else if (message instanceof ClientMessage.GetPuzzles) {
             send(new ServerMessage.Puzzles(Puzzles.list()));
+        } else if (message instanceof ClientMessage.GetScenarios) {
+            send(new ServerMessage.Scenarios(registry.scenarios()));
         } else if (message instanceof ClientMessage.FillWithAi) {
             registry.fillWithAi(requireRoom(), requireSeat());
         } else if (message instanceof ClientMessage.JoinRoom m) {

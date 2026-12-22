@@ -4720,6 +4720,20 @@ button.mana-symbol {
   margin: 0;
   padding-left: 1.3rem;
 }
+.scenario-guide__other {
+  margin-top: 0.7rem;
+}
+/* A row of the scenario list (ScenarioBrowser.tsx, phase 066): text left, its start button right. */
+.scenario-row {
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.scenario-row > .button {
+  flex: none;
+}
+.scenario-row__plain {
+  cursor: default;
+}
 .scenario-guide__steps li + li {
   margin-top: 0.2rem;
 }
