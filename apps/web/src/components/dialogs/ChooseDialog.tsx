@@ -58,6 +58,8 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
               type="button"
               className={`option ${selected.includes(index) ? "option--selected" : ""}`}
               aria-pressed={single ? undefined : selected.includes(index)}
+              // Forge's "playable" test said no (cost, targets), see ChooseRequest.unplayable.
+              disabled={request.unplayable.includes(index)}
               onClick={() => toggle(index)}
             >
               <OptionPreview option={option} cards={cards} />

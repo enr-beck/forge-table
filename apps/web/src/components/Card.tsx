@@ -301,8 +301,9 @@ function frameStyle(frameColors: string | null, direction = "90deg"): CSSPropert
         : c.length === 3
           ? `linear-gradient(${direction}, ${c[0]} 30%, ${c[1]} 36% 64%, ${c[2]} 70%)`
           : undefined;
-  // A custom property is not in React's CSSProperties type.
-  return frame === undefined ? undefined : ({ "--frame": frame } as CSSProperties);
+  // A custom property is not in React's CSSProperties type. --frame-accent: one plain colour of the frame (a
+  // gradient cannot colour a scrollbar), for the text box's small scrollbar.
+  return frame === undefined ? undefined : ({ "--frame": frame, "--frame-accent": c[0] } as CSSProperties);
 }
 
 /** The card's data from Forge as text; with artUrl the artwork between name and type, left out if it fails to load. */

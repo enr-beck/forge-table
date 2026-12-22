@@ -2470,6 +2470,37 @@ button.mana-symbol {
   font-size: 5.3cqi;
   line-height: 1.2;
 }
+/* A text longer than its box scrolls (also in the halves of split and adventure cards), with a small scrollbar in
+   the frame's colour. --frame-accent comes with the frame (Card.tsx); colourless as a fallback. */
+.card__face--art .card__text {
+  --scroll-thumb: color-mix(in srgb, var(--frame-accent, var(--color-frame-c)) 65%, var(--color-frame-scroll-shade));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+/* Room below the last line, so it can be scrolled out from under the P/T or loyalty box in the corner. */
+.card__face--art:has(.card__pt, .card__loyalty) > .card__text {
+  padding-bottom: 7cqi;
+}
+/* Chrome, Edge and Safari: thinner than "thin" allows, sized with the card. They ignore these as soon as the
+   standard properties above are set, so those are reset here. */
+@supports selector(::-webkit-scrollbar) {
+  .card__face--art .card__text {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .card__face--art .card__text::-webkit-scrollbar {
+    width: max(3px, 1.6cqi);
+  }
+  .card__face--art .card__text::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .card__face--art .card__text::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 1cqi;
+  }
+}
 /* Split and adventure cards: the halves with their own name, cost and text (CardHalf in Card.tsx). A split card
    stacks them, an adventure has its adventure on the left and the card's text on the right, as printed. */
 .card__halves {
@@ -3354,6 +3385,16 @@ button.mana-symbol {
 .card-menu__item:focus-visible {
   background: var(--color-surface);
   outline: 1px solid var(--color-highlight);
+}
+/* An ability Forge says cannot be played now (cost, targets): still listed, greyed out, not clickable. */
+.card-menu__item:disabled,
+.option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.card-menu__item:disabled:hover {
+  background: transparent;
+  outline: none;
 }
 .card-menu__item--cancel {
   color: var(--color-text-muted);

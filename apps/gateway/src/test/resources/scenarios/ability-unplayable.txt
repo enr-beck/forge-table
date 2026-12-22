@@ -1,0 +1,15 @@
+# Goal: The ability menu greys out what you cannot pay now, and shows costs as mana symbols.
+# Try: 1. Click Haliya, Guided by Light in your hand (one Plains on the battlefield).
+#      2. Click Forgotten Cave in your hand.
+# Expect: Haliya's menu offers casting her normally ({2}{W}) and Warp {W}; only Warp can be chosen, the normal cast
+#         is greyed out. Forgotten Cave can be played as a land, its Cycling {R} is greyed out (no red mana). The
+#         costs in the menu are drawn as mana symbols, as in card texts.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Haliya, Guided by Light;Forgotten Cave
+humanbattlefield=Plains
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

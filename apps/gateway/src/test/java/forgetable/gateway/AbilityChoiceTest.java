@@ -8,6 +8,7 @@ import forgetable.gateway.server.GatewayServer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -120,6 +121,46 @@ class AbilityChoiceTest {
             s.ok();
             waitFor(() -> bot.ofType("prompt").size() > before, "OK after the menu had no effect");
         }
+    }
+
+    /**
+     * With a single Plains, Haliya (cast for {2}{W} or with warp for {W}) and Forgotten Cave (land drop or cycling
+     * for {R}) each offer one option the player cannot pay: those come as unplayable, by Forge's own "playable" test.
+     */
+    @Test
+    void optionsThatCannotBePaidAreUnplayable() throws Exception {
+        try (Scenario s = Scenario.start("ability-unplayable")) {
+            assertEquals(List.of("Warp"), playableOptions(s, "Haliya, Guided by Light"));
+            JsonNode menu = s.awaitRequest("choose");
+            // Forge names the normal cast without its cost; the gateway adds Forge's pay cost, warp has its own.
+            assertEquals(
+                    "Haliya, Guided by Light - Creature 3 / 3 {2}{W}",
+                    menu.path("request").path("options").get(0).path("label").asText(),
+                    "normal cast with its cost: " + menu);
+            s.reply(menu, "{\"kind\":\"indices\",\"indices\":[]}");
+            // Cancelled: the old prompt is open again, Forge sends no new one (see learnings: "no new prompt after an
+            // empty choice"); a moment for Forge to get back to it.
+            Thread.sleep(500);
+            assertEquals(List.of("Play land"), playableOptions(s, "Forgotten Cave"));
+        }
+    }
+
+    /** Clicks the hand card and returns the start of the labels of the options not marked unplayable. */
+    private static List<String> playableOptions(Scenario s, String cardName) throws InterruptedException {
+        s.click(s.card(cardName));
+        JsonNode request = s.awaitRequest("choose").path("request");
+        assertEquals(s.card(cardName), request.path("sourceId").asInt(), "menu at the card: " + request);
+        Set<Integer> unplayable = new HashSet<>();
+        request.path("unplayable").forEach(i -> unplayable.add(i.asInt()));
+        assertEquals(1, unplayable.size(), "one option cannot be paid: " + request);
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < request.path("options").size(); i++) {
+            if (!unplayable.contains(i)) {
+                String label = request.path("options").get(i).path("label").asText();
+                out.add(label.startsWith("Warp") ? "Warp" : label.startsWith("Play land") ? "Play land" : label);
+            }
+        }
+        return out;
     }
 
     private static void waitFor(BooleanSupplier condition, String message) throws InterruptedException {

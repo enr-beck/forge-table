@@ -26,6 +26,8 @@ public sealed interface RequestPayload {
      * shownCards = the cards of options that are not in the state, because Forge shows them to this player only
      * for this choice (e.g. a card revealed from a library for explore). format: for a list of card names, which
      * of them belong to the narrowest format of this player's deck (ChoiceFormat); null for every other choice.
+     * unplayable: for "which ability of this card?", the indices of the options Forge's "playable" test rejects
+     * (forge.player.AbilityChoice); empty for every other choice.
      */
     record Choose(
             String title,
@@ -35,7 +37,8 @@ public sealed interface RequestPayload {
             List<ChoiceOption> options,
             Integer sourceId,
             List<CardState> shownCards,
-            CardNameFormat format)
+            CardNameFormat format,
+            List<Integer> unplayable)
             implements RequestPayload {}
 
     record Input(String title, String text, String initial, boolean numeric, List<String> suggestions)

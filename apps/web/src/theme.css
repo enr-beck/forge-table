@@ -112,6 +112,8 @@
   --color-frame-edge: #141414;
   --color-frame-bar: rgb(248 245 236 / 72%);
   --color-frame-bar-border: rgb(29 29 31 / 45%);
+  /* The small scrollbar of a long text box: the frame's colour, darkened by this one so it shows on the light bar */
+  --color-frame-scroll-shade: #1d1d1f;
   /* Keyword ability icons on cards (draft variants) */
   --color-keyword-bg: #241d14;
   --color-keyword-ring: #c9a227;
