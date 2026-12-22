@@ -90,6 +90,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 067 | [phase-067-art-card-frames.md](phase-067-art-card-frames.md) | "Cards show: only the artwork" like a printed card: proportions of a full image, frame in Forge's colours (gold, hybrid split, land mana), half-transparent bars | in progress |
 | 068 | [phase-068-exiled-with.md](phase-068-exiled-with.md) | Cards a permanent holds in exile (Banisher Priest, Oblivion Ring) lie as a copy behind it | in progress |
 | 069 | [phase-069-drawn-cards.md](phase-069-drawn-cards.md) | Drawn cards fly from the library into the hand, shown large on the way; hand cards dropped between two others | in progress |
+| 070 | [phase-070-deck-editor-cards.md](phase-070-deck-editor-cards.md) | Deck editor: search results above, the deck below as cards in columns by mana value; search fixed for the formats with a commander | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

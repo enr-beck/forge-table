@@ -98,6 +98,23 @@ class DeckEditorTest {
     }
 
     @Test
+    void searchKnowsTheFormatsWithACommander() {
+        for (String format : DeckFormats.WITH_COMMANDER) {
+            assertFalse(CardSearch.search("", "", format, 5, null).cards().isEmpty(), format);
+            assertFalse(
+                    names(CardSearch.search("black lotus", "", format, 5, null).cards())
+                            .contains("Black Lotus"),
+                    format);
+        }
+        assertEquals(
+                "Sol Ring",
+                CardSearch.search("sol ring", "", "Commander", 5, null)
+                        .cards()
+                        .get(0)
+                        .name());
+    }
+
+    @Test
     void checkUsesForgesVerdicts() throws Exception {
         String red = Files.readString(Path.of("../../decks/backup/red-aggro.txt"));
         ServerMessage.DeckCheck casual = DeckCheck.check(1, red, null);

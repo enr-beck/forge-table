@@ -51,6 +51,13 @@ class DraftCardsTest {
     }
 
     @Test
+    void manaValueIsForges() {
+        assertEquals(1, DraftCards.of(card("Lightning Bolt", "M11"), null).manaValue());
+        assertEquals(6, DraftCards.of(card("Niv-Mizzet, Parun", "GRN"), null).manaValue());
+        assertEquals(0, DraftCards.of(card("Plains", "M21"), null).manaValue());
+    }
+
+    @Test
     void basicLandHasNoRating() {
         assertNull(DraftCards.of(card("Plains", "M21"), null).rating());
     }

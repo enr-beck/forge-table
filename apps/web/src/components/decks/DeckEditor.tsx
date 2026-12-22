@@ -14,8 +14,11 @@ import {
 } from "../../decks/deckText.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
-import type { MessageKey } from "../../i18n/index.ts";
 import { Card } from "../Card.tsx";
+import { useCardImages } from "../CardImages.tsx";
+import { loadDeckGrouping, saveDeckGrouping, type DeckGrouping } from "../../decks/deckGrouping.ts";
+import { DeckColumns } from "./DeckColumns.tsx";
+import { MOVES, MOVE_LABELS } from "./deckMoves.ts";
 import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
 
@@ -25,13 +28,13 @@ export const CHECK_DELAY_MS = 500;
 /** Notes share the browser's storage with all decks, so they have a limit. */
 export const NOTES_MAX_LENGTH = 4000;
 
-
-type View = "list" | "text";
+type View = "cards" | "list" | "text";
 
 /**
  * Edits one saved deck: name, format, notes (phase 044), cards. Cards come from Forge's card search (images with the
  * text fallback, large preview on hover), and every change is checked by Forge for the chosen
- * format. Changes are saved at once through onChange.
+ * format. Changes are saved at once through onChange. Search results fill the upper half, the deck the lower half
+ * (phase 070): as cards in columns by mana value, as a list or as text.
  */
 export function DeckEditor({
   deck,
@@ -51,7 +54,13 @@ export function DeckEditor({
 }) {
   const t = useT();
   const id = useId();
-  const [view, setView] = useState<View>("list");
+  const [view, setView] = useState<View>("cards");
+  const [grouping, setGrouping] = useState(loadDeckGrouping);
+  const toggleGrouping = (by: keyof DeckGrouping) => {
+    const next = { ...grouping, [by]: !grouping[by] };
+    setGrouping(next);
+    saveDeckGrouping(next);
+  };
   const [query, setQuery] = useState("");
   const [colors, setColors] = useState("");
   const [legalOnly, setLegalOnly] = useState(true);
@@ -75,8 +84,10 @@ export function DeckEditor({
   }, [connected, editor.formats]);
 
   const searchFormat = legalOnly ? deck.format : null;
+  // With a format the first cards legal in it show at once; without one, every card would match.
+  const searching = query.trim().length >= 2 || colors !== "" || searchFormat !== null;
   useEffect(() => {
-    if (!connected || (query.trim().length < 2 && colors === "")) return;
+    if (!connected || !searching) return;
     const timer = setTimeout(() => {
       nextId.current += 1;
       setSearchId(nextId.current);
@@ -89,7 +100,7 @@ export function DeckEditor({
       });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [connected, query, colors, searchFormat]);
+  }, [connected, searching, query, colors, searchFormat]);
 
   useEffect(() => {
     if (!connected) return;
@@ -101,13 +112,17 @@ export function DeckEditor({
     return () => clearTimeout(timer);
   }, [connected, deck.text, deck.format]);
 
-  const search = editor.search?.searchId === searchId ? editor.search : null;
+  const search = searching && editor.search?.searchId === searchId ? editor.search : null;
+  // New results replace the card under a resting mouse without a mouseleave: its preview must not stay open.
+  const { preview } = useCardImages();
+  useEffect(() => preview(null), [preview, editor.search]);
   const check = editor.check?.checkId === checkId ? editor.check : null;
 
   const add = (name: string, section: DeckSection) => setList(changeCount(list, section, name, 1));
 
   return (
     <div className="deck-editor">
+      <div className="deck-editor__top">
       <div className="deck-editor__head">
         <button type="button" className="button" onClick={onBack}>
           {t("decks.back")}
@@ -151,17 +166,19 @@ export function DeckEditor({
         onSend={onSend}
       />
 
-      <label className="field deck-editor__notes">
-        <span className="field__label">{t("decks.notes")}</span>
+      <details className="deck-editor__notes">
+        <summary>{t("decks.notes")}</summary>
         <textarea
           className="input"
           rows={3}
+          aria-label={t("decks.notes")}
           maxLength={NOTES_MAX_LENGTH}
           placeholder={t("decks.notesPlaceholder")}
           value={deck.notes ?? ""}
           onChange={(e) => update({ notes: e.target.value })}
         />
-      </label>
+      </details>
+      </div>
 
       <div className="deck-editor__body">
         <section className="deck-editor__search" aria-label={t("decks.search")}>
@@ -202,7 +219,7 @@ export function DeckEditor({
           </div>
           {!connected && <p className="muted">{t("start.notConnected")}</p>}
           {search && search.cards.length === 0 && <p className="muted">{t("decks.noResults")}</p>}
-          {search && search.more && <p className="muted small">{t("decks.moreResults")}</p>}
+          {search && search.more && <p className="muted small">{t("decks.moreResults", { n: search.cards.length })}</p>}
           <div className="deck-editor__results">
             {search?.cards.map((card, i) => (
               <div key={card.name} className="deck-editor__result">
@@ -231,7 +248,16 @@ export function DeckEditor({
         </section>
 
         <section className="deck-editor__deck" aria-label={t("decks.cards")}>
-          <div className="deck-editor__tabs" role="tablist">
+          <div className="deck-editor__view"><div className="deck-editor__tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === "cards"}
+              className="button button--small"
+              onClick={() => setView("cards")}
+            >
+              {t("decks.viewCards")}
+            </button>
             <button
               type="button"
               role="tab"
@@ -250,8 +276,33 @@ export function DeckEditor({
             >
               {t("decks.viewText")}
             </button>
+            </div>
+            {view === "cards" && (
+              <div className="deck-editor__grouping" role="group" aria-label={t("decks.groupBy")}>
+                <span className="muted small">{t("decks.groupBy")}</span>
+                {(["type", "mana"] as const).map((by) => (
+                  <button
+                    key={by}
+                    type="button"
+                    className="button button--small"
+                    aria-pressed={grouping[by]}
+                    onClick={() => toggleGrouping(by)}
+                  >
+                    {t(`decks.groupBy.${by}`)}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          {view === "text" ? (
+          {view === "cards" ? (
+            <DeckColumns
+              list={list}
+              known={editor.known}
+              grouping={grouping}
+              onChange={(section, name, delta) => setList(changeCount(list, section, name, delta))}
+              onMove={(section, name, to) => setList(moveOne(list, section, name, to))}
+            />
+          ) : view === "text" ? (
             <textarea
               className="input deck-input deck-editor__text"
               rows={24}
@@ -260,7 +311,7 @@ export function DeckEditor({
               onChange={(e) => update({ text: e.target.value })}
             />
           ) : (
-            <>
+            <div className="deck-editor__list">
               {/* Phase 039: a deck with cards here is a Commander deck. */}
               <DeckRows
                 title={t("decks.commander", { n: countCards(list.commander) })}
@@ -300,7 +351,7 @@ export function DeckEditor({
                 onChange={(name, delta) => setList(changeCount(list, "sideboard", name, delta))}
                 onMove={(name, to) => setList(moveOne(list, "sideboard", name, to))}
               />
-            </>
+            </div>
           )}
         </section>
       </div>
@@ -352,24 +403,6 @@ function DeckStatus({
     </div>
   );
 }
-
-/**
- * Where a row's move buttons send one copy: main deck ↔ sideboard, main deck ↔ commander (phase 039), main deck ↔
- * signature spell (phase 043, only offered once the deck has a commander).
- */
-const MOVES: Readonly<Record<DeckSection, readonly DeckSection[]>> = {
-  main: ["sideboard", "commander", "signature"],
-  sideboard: ["main"],
-  commander: ["main"],
-  signature: ["main"],
-};
-
-const MOVE_LABELS: Readonly<Record<DeckSection, { label: MessageKey; short: MessageKey; mark: string }>> = {
-  main: { label: "decks.toMain", short: "decks.toMainShort", mark: "→MD" },
-  sideboard: { label: "decks.toSideboard", short: "decks.toSideboardShort", mark: "→SB" },
-  commander: { label: "decks.toCommander", short: "decks.toCommanderShort", mark: "→C" },
-  signature: { label: "decks.toSignature", short: "decks.toSignatureShort", mark: "→S" },
-};
 
 function DeckRows({
   title,

@@ -59,6 +59,63 @@ export function groupEntries(
   }));
 }
 
+/** Columns of the deck editor's cards view (phase 070): the spells by Forge's mana value. */
+export const MANA_COLUMNS = ["0-1", "2", "3", "4", "5", "6+"] as const;
+export type ManaColumn = (typeof MANA_COLUMNS)[number];
+
+function manaColumn(card: DraftCard): ManaColumn {
+  const value = card.manaValue ?? 0;
+  if (value <= 1) return "0-1";
+  if (value >= 6) return "6+";
+  return String(value) as ManaColumn;
+}
+
+/** One row of spells: all of them, or those of one card type. */
+export interface SpellRow {
+  /** null = the spells are not grouped by type. */
+  readonly group: CardGroup | null;
+  readonly entries: readonly ShownEntry[];
+  /** The same entries by column, one list for each of SpellLayout.columns (may be empty). */
+  readonly cells: readonly (readonly ShownEntry[])[];
+}
+
+export interface SpellLayout {
+  /** The mana columns that have cards in any row. */
+  readonly columns: readonly ManaColumn[];
+  readonly rows: readonly SpellRow[];
+  readonly lands: readonly ShownEntry[];
+  /** Cards still on their way or unknown to Forge. */
+  readonly other: readonly ShownEntry[];
+}
+
+/** The main deck for the cards view: spells in rows (by type if wanted) and mana columns, lands and the rest apart. */
+export function spellLayout(
+  entries: readonly DeckEntry[],
+  known: Readonly<Record<string, DraftCard>>,
+  byType: boolean,
+): SpellLayout {
+  const shown = entries
+    .map((e): ShownEntry => ({ ...e, card: known[e.name.toLowerCase()] }))
+    .sort((a, b) => (a.card?.manaValue ?? 0) - (b.card?.manaValue ?? 0) || a.name.localeCompare(b.name));
+  const spells = shown.filter((e) => e.card && cardGroup(e.card) !== "land");
+  const inColumn = (list: readonly ShownEntry[], column: ManaColumn) =>
+    list.filter((e) => e.card && manaColumn(e.card) === column);
+  const columns = MANA_COLUMNS.filter((c) => inColumn(spells, c).length > 0);
+  const groups: readonly (CardGroup | null)[] = byType ? CARD_GROUPS : [null];
+  const rows = groups
+    .map((group) => {
+      const inRow = group === null ? spells : spells.filter((e) => cardGroup(e.card) === group);
+      return { group, entries: inRow, cells: columns.map((c) => inColumn(inRow, c)) };
+    })
+    .filter((row) => row.entries.length > 0);
+  return {
+    columns,
+    rows,
+    lands: shown.filter((e) => e.card && cardGroup(e.card) === "land"),
+    other: shown.filter((e) => !e.card),
+  };
+}
+
 /** Names of the entries Forge has not answered for yet: neither a card nor "unknown" (lower-case keys). */
 export function namesToLookUp(
   entries: readonly DeckEntry[],

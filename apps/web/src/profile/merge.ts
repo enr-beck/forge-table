@@ -1,3 +1,4 @@
+import { DECK_GROUPING_KEY } from "../decks/deckGrouping.ts";
 import { DECKS_KEY } from "../decks/deckStore.ts";
 import { FAVOURITES_KEY } from "../decks/favourites.ts";
 import { GAME_LOG_KEY } from "../game/gameLog.ts";
@@ -21,6 +22,7 @@ export const PROFILE_KEYS: readonly string[] = [
   SOLVED_KEY,
   PHASE_STOPS_KEY,
   GAME_LOG_KEY,
+  DECK_GROUPING_KEY,
 ];
 
 /**

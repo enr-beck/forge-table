@@ -66,6 +66,7 @@ const draftBear: DraftCard = {
   imageKey: "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
   rating: 31,
   frameColors: "G",
+  manaValue: 2,
 };
 
 const draftWalker: DraftCard = {
@@ -82,6 +83,7 @@ const draftWalker: DraftCard = {
   imageKey: null,
   rating: null,
   frameColors: "B",
+  manaValue: 6,
 };
 
 const draftLog: DraftLog = {
