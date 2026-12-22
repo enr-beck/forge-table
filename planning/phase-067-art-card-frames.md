@@ -58,7 +58,9 @@ special frames (sagas, planeswalkers, enchantment nyx, devoid).
   from a regular printing. Checked zoomed in (art and text mode).
 - 2026-12-22: Fourth round (owner): split cards turned like the printed card (landscape halves with their half of the
   art, rotated a quarter), in art and text mode. `CardFrame` now has a scenario test (`ScenarioCardDisplayTest`).
+- 2026-12-22: Fifth round (owner: all search hits looked white in the deck editor): `DraftCard.frameColors`
+  (protocol 62) from `CardFrame.of(PaperCard)`, a card of the printing outside any game; deck editor search, draft
+  and sealed now have coloured frames. `DraftCardsTest` and `draft.test.ts` cover it.
 
 ## Open items
 - The large preview with images off draws the adventure columns over the whole height; fine, but could share it.
-- Draft and deck lists: `DraftCard.frameColors` if the plain frame there bothers.

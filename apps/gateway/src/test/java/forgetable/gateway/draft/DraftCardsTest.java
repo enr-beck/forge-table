@@ -42,6 +42,15 @@ class DraftCardsTest {
     }
 
     @Test
+    void frameColoursAsAtTheTable() {
+        // Draft and search cards: the same frame as a card in a game (CardFrame), from the printing alone.
+        assertEquals("R", DraftCards.of(card("Lightning Bolt", "M11"), null).frameColors());
+        assertEquals("M", DraftCards.of(card("Niv-Mizzet, Parun", "GRN"), null).frameColors());
+        assertEquals("W", DraftCards.of(card("Plains", "M21"), null).frameColors());
+        assertEquals("RU", DraftCards.of(card("Fire // Ice", "APC"), null).frameColors());
+    }
+
+    @Test
     void basicLandHasNoRating() {
         assertNull(DraftCards.of(card("Plains", "M21"), null).rating());
     }
