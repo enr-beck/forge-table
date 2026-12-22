@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - **Keep settings and decks when the address changes:** *Settings → General → Your personal code* also keeps your settings, decks, favourites, stops, solved puzzles and name on the host's computer. At a new address or on another device you enter the code once, and everything is back and stays in step. No account: the code (your name with random characters behind it) is the key, so keep it to yourself. New settings for hosts: `FT_PROFILES_ENABLED`, `FT_PROFILE_DIR`, `FT_MAX_PROFILES`, `FT_PROFILE_MAX_BYTES` (phase 065).
 
+### Fixed
+- **Puzzles that never started:** four of Forge's puzzles (Possibility Storm ELD4, NEO4, ONE2 and THB4) left the table empty because Forge cannot set up their board; they are no longer in the list.
+
 ## [0.2.0] - 2026-12-22
 
 Deck building, Commander and other formats, games with 3 or 4 players, spectators, drafts and sealed with Forge's help, puzzles, sounds, keyword icons and a new look. The protocol changed (version 57): everyone needs the new client, and a host has to update the gateway.

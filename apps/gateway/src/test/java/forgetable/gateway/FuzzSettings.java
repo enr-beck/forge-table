@@ -19,6 +19,8 @@ import java.time.Duration;
  * @param gameTime      a game that is not over by then is reported as a timeout
  * @param maxTurns      the bot concedes after this turn (a long game is no bug, but costs time)
  * @param commanderTurns the same with three or four players, where every player's turn counts
+ * @param maxPermanents the bot concedes once a player has more permanents: copies of copies (several Doubling Seasons
+ *                      and Oko) grow so fast that Forge never finishes the next one and fills the memory
  * @param stall         no message from the gateway for this long while the bot has nothing to answer = stall
  * @param quiet         the bot decides once the gateway has sent nothing for this long, see FuzzBot (50 ms like
  *                      TestClient.QUIET; the nightly run keeps the 100 ms of phase 037)
@@ -34,6 +36,7 @@ record FuzzSettings(
         Duration gameTime,
         int maxTurns,
         int commanderTurns,
+        int maxPermanents,
         Duration stall,
         Duration quiet,
         Duration ignoredClick,
@@ -69,6 +72,7 @@ record FuzzSettings(
                 Duration.ofSeconds(intProperty("fuzz.gameSeconds", 240)),
                 intProperty("fuzz.maxTurns", 30),
                 intProperty("fuzz.commanderTurns", 16),
+                intProperty("fuzz.maxPermanents", 150),
                 Duration.ofSeconds(intProperty("fuzz.stallSeconds", 15)),
                 Duration.ofMillis(intProperty("fuzz.quietMillis", 50)),
                 Duration.ofMillis(intProperty("fuzz.ignoredClickMillis", 1500)),
