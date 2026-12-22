@@ -26,8 +26,8 @@ public final class Puzzles {
 
     /**
      * Puzzles whose board Forge 2.0.16 cannot set up: its game thread crashes in GameState.applyToGame, and the table
-     * would stay empty for good. All 375 were tried on 2026-12-22; try these again after a Forge update
-     * (planning/learnings/forge.md).
+     * would stay empty for good. All 375 were tried on 2026-12-22. ForgeBugsTest.forgeStillCannotSetUpThisPuzzle fails
+     * once a new Forge version can set one up.
      */
     private static final Set<String> BROKEN_IN_FORGE = Set.of("PS_ELD4", "PS_NEO4", "PS_ONE2", "PS_THB4");
 

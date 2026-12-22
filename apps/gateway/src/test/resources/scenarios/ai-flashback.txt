@@ -1,0 +1,12 @@
+# Forge's AI with the card Flashback in hand and two in the graveyard; Ornithopter can attack, so combat starts (ForgeBugsTest).
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Ornithopter
+humanlibrary=Island;Island;Island;Island;Island
+aihand=Flashback
+aigraveyard=Flashback;Flashback
+aibattlefield=Mountain;Mountain
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain

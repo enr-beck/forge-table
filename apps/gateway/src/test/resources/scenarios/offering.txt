@@ -1,0 +1,11 @@
+# Costs lowered by a sacrifice: Patron of the Akki {4}{R}{R} with Goblin offering, sacrificing Goblin Piker {1}{R}.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Patron of the Akki
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Goblin Piker
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest

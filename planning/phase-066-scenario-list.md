@@ -42,6 +42,10 @@ Out of scope: boards for three or four players (scenario rooms have two seats), 
 
 - 2026-12-22: Draft and sealed lobby (owner): players and settings side by side, as wide as the start page; the number of seats moved above the list of players and is applied at once.
 
+- 2026-12-22: *Auto* pays emerge and offering costs (owner, `try-alternative-cost`): Forge forgets the chosen creature when it checks whether Auto can pay; `PaymentInfo.payWithAuto` works around it, tested in `ScenarioCommonTest` (red without it). `forgeStillCannotAutoPayAfterASacrifice` notices when Forge has fixed it; that every workaround gets such a test is now a rule in `CLAUDE.md` section 1 (owner). README screenshots current apart from the two below.
+
+- 2026-12-22: The two older workarounds for Forge bugs have their watching test too (owner's rule): `ForgeBugsTest` for the four puzzles Forge cannot set up (a working puzzle as control) and for the Flashback recursion of its AI. The recursion needs two *Flashback* in the graveyard, not one as phase 042 says.
+
 ## Open items
 - Found while trying the new boards, not fixed:
   - A battle that starts on the board asks for the order of its two entering effects first.

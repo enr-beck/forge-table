@@ -4,8 +4,8 @@
 #      2. End your turn. When the AI casts a spell, counter it with Force of Will: pay 1 life and exile a blue card.
 #      3. Start the scenario again, skip step 1 and keep all five Islands: Force of Will now offers both costs.
 # Expect: The menu names each way to pay; it is clear which card you sacrifice or exile, and you can still cancel; the
-#         mana to pay fits the creature you sacrificed. Known weak spots: the menu does not show the emerge cost, and
-#         Auto does nothing while you pay it (tap the Islands yourself).
+#         mana to pay fits the creature you sacrificed. Auto pays it, tapping only the Islands it needs. Known
+#         weak spot: the menu does not show the emerge cost.
 activeplayer=human
 activephase=MAIN1
 turn=3

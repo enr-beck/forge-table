@@ -16,6 +16,7 @@ Only Forge knows the game rules; everything else would drift from it.
 - The protocol lives only in `packages/protocol` (TS) and `forgetable.gateway.protocol` (Java); a contract test checks both sides match. New message = both sides + fixture + test (skill `protocol-change`).
 - A phase that changes the protocol raises the version once on both sides (`packages/protocol/src/version.ts`, `ProtocolVersion.VALUE`); further changes within that unpushed version stay additive.
 - `vendor/forge` is a git submodule, unmodified and pinned to a release tag (`forge.version` in `apps/gateway/pom.xml`), so updates stay a tag bump (`planning/learnings/forge.md`). Patch it only if there is no other way, with the reason in the phase file.
+- Every workaround for a bug in Forge gets a test that notices when it is no longer needed: named `forgeStill…`, it asserts Forge's own faulty behaviour, past our workaround, so it fails once a new Forge version fixes the bug; its message says what to remove. Add the cause and the workaround to `planning/learnings/forge.md`.
 
 ## 2. Hidden information
 - Each client receives only its own filtered view: no opponents' hand cards, no library order, no face-down/morph cards of others.
