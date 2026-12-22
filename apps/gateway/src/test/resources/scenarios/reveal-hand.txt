@@ -1,0 +1,15 @@
+# Goal: Cards Forge only reveals to you (an opponent's hand card) are shown in the middle of the table.
+# Try: Cast Peek on the AI.
+# Expect: "Revealed to you" in the middle of the table shows the AI's two hand cards, not clickable; the prompt says
+#         you are looking at the AI's hand, with OK and End Turn (Forge's choice: End Turn passes until the turn
+#         ends). After OK the cards are gone and you draw a card.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Peek
+humanbattlefield=Island
+humanlibrary=Island;Island;Island;Island;Island
+aihand=Grizzly Bears;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest

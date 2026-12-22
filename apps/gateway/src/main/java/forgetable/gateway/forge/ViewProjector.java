@@ -639,6 +639,15 @@ public final class ViewProjector {
      * dropTargets: the possible targets of the actionable hand cards, see DropTargetFinder.
      */
     public ServerMessage.Selection selection(Selection s) {
+        return selection(s, List.of());
+    }
+
+    /**
+     * As above, plus the cards Forge reveals to this player right now (showRevealedCards, e.g. an opponent's hand
+     * card for Peek or a land an opponent searched for): they come in shownCards too, but not in cardIds, as they
+     * are only there to be looked at. Only cards Forge lets this player see (it does so for the time of the reveal).
+     */
+    public ServerMessage.Selection selection(Selection s, List<CardView> revealed) {
         List<Integer> cards = new ArrayList<>();
         Map<Integer, CardState> shown = new LinkedHashMap<>();
         for (CardView c : s.cards()) {
@@ -646,6 +655,11 @@ public final class ViewProjector {
                 cards.add(c.getId());
             } else if (gui.mayView(c)) {
                 cards.add(c.getId());
+                shown.put(c.getId(), card(c));
+            }
+        }
+        for (CardView c : revealed) {
+            if (gui.mayView(c) && !shown.containsKey(c.getId())) {
                 shown.put(c.getId(), card(c));
             }
         }

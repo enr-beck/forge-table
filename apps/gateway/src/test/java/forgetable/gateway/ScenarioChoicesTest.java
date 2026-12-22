@@ -12,7 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Choices Forge asks while a spell or land resolves, each from a fixed board (Scenario): colour, card name,
- * creature type, which creature to sacrifice, a coin flip call; dividing damage among targets while casting; and
+ * creature type, which creature to sacrifice, a coin flip call, an opponent's hand revealed; dividing damage among targets while casting; and
  * casting a modal double-faced card's land face and a spell with flashback from the graveyard.
  */
 @ExtendWith(TestSeed.class)
@@ -174,6 +174,31 @@ class ScenarioChoicesTest {
             s.payAndResolve();
             assertEquals(18, s.opponent().path("life").asInt());
             assertEquals(List.of("Llanowar Elves"), Scenario.names(s.opponent(), "graveyard"));
+        }
+    }
+
+    /**
+     * Peek: Forge reveals the opponent's hand (showRevealedCards) and waits for OK. The cards travel with the
+     * selection (shownCards) for as long as Forge shows them, not in cardIds: there is nothing to choose.
+     */
+    @Test
+    void lookAtAnOpponentsHand() throws Exception {
+        try (Scenario s = Scenario.start("reveal-hand")) {
+            int opponent = s.opponent().path("id").asInt();
+            s.click(s.card("Peek"));
+            s.await("selection", m -> Scenario.containsPlayer(m.path("targets"), opponent));
+            s.clickPlayer(opponent);
+            JsonNode prompt = s.payAndResolve();
+            assertTrue(prompt.path("text").asText().contains("hand"), prompt.toString());
+            JsonNode shown = s.await("selection", m -> !m.path("shownCards").isEmpty());
+            List<String> names = new ArrayList<>();
+            shown.path("shownCards").forEach(c -> names.add(c.path("name").asText()));
+            assertEquals(List.of("Forest", "Grizzly Bears"), sorted(names), shown.toString());
+            assertTrue(shown.path("cardIds").isEmpty(), "nothing to choose: " + shown);
+            s.ok();
+            s.await("selection", m -> m.path("shownCards").isEmpty());
+            s.passUntilStackEmpty();
+            assertEquals(1, Scenario.names(s.me(), "hand").size(), "Peek draws a card");
         }
     }
 

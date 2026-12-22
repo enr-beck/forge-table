@@ -90,6 +90,11 @@ public final class JsonGuiRemote implements IRemote {
 
     private final ImageRegistry images;
     private ProtocolGuiGame gui;
+    /** Forge's last setSelection, sent again with the revealed cards when they come and go. */
+    private volatile Selection selection = Selection.NONE;
+    /** The cards Forge reveals to this player right now (showRevealedCards), empty otherwise. */
+    private volatile List<CardView> revealed = List.of();
+
     private ViewProjector projector;
     private RequestMapper mapper;
     /** Forge's game log for this player (phase 036). */
@@ -171,9 +176,25 @@ public final class JsonGuiRemote implements IRemote {
                         isAttackDeclaration(),
                         isBlockDeclaration(),
                         AiTips.mayAsk(gui.getGameController())));
-            case setSelection ->
+            case setSelection -> {
                 // (Selection selection) – what the current prompt accepts and marks
-                out.send(projector.selection((Selection) a[0]));
+                selection = (Selection) a[0];
+                out.send(projector.selection(selection, revealed));
+            }
+            case showRevealedCards -> {
+                // (Iterable<CardView> cards) – Forge reveals these cards to this player until hideRevealedCards; its
+                // own client shows them in its card displays. Here they travel with the selection (shownCards).
+                List<CardView> cards = new ArrayList<>();
+                ((Iterable<?>) a[0]).forEach(c -> cards.add((CardView) c));
+                revealed = List.copyOf(cards);
+                out.send(projector.selection(selection, revealed));
+            }
+            case hideRevealedCards -> {
+                if (!revealed.isEmpty()) {
+                    revealed = List.of();
+                    out.send(projector.selection(selection, revealed));
+                }
+            }
             case message -> out.send(new ServerMessage.Notice("info", (String) a[1], text(a[0])));
             case showErrorDialog -> out.send(new ServerMessage.Notice("error", (String) a[1], text(a[0])));
             case flashIncorrectAction -> out.send(new ServerMessage.Notice("warning", null, ""));

@@ -36,6 +36,7 @@ export function PromptBar({
   attackers = 0,
   blockers = 0,
   handView = null,
+  revealed = [],
   skipOffers = [],
   skipped = [],
   onSkip = () => {},
@@ -58,6 +59,8 @@ export function PromptBar({
   /** Your hand, large; shown in the question box during the mulligan. */
   handView?: ReactNode;
   /** Actionable cards that can be skipped for the rest of the turn (game/skipCards.ts), and the skipped ones. */
+  /** Cards Forge reveals to you while it asks this question (nothing to choose): shown in the question box. */
+  revealed?: readonly CardState[];
   skipOffers?: readonly CardState[];
   skipped?: readonly CardState[];
   onSkip?: (cardId: number) => void;
@@ -220,6 +223,13 @@ export function PromptBar({
           {prompt?.shownCard && !mulligan && (
             <div className="prompt-question__card">
               <Card card={prompt.shownCard} />
+            </div>
+          )}
+          {revealed.length > 0 && !mulligan && (
+            <div className="prompt-question__card prompt-question__card--revealed">
+              {revealed.map((card) => (
+                <Card key={card.id} card={card} />
+              ))}
             </div>
           )}
           {mulligan && handView}

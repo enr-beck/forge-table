@@ -157,19 +157,35 @@ function optionText(option: ChoiceOption, cards: ReadonlyMap<number, CardState>,
  * Nothing to choose (max 0): Forge only shows cards, e.g. a revealed library card ("reveal").
  * The options are listed without selection; OK answers with no pick.
  */
+/**
+ * Forge marks the sections of a shown list with lines like "=== Main Deck ===" (PlayerControllerHuman
+ * revealAISkipCards); drawn as a heading instead of an item. Returns the section name, or null for an item.
+ */
+export function sectionName(option: ChoiceOption): string | null {
+  const match = option.ref === null ? /^===\s*(.+?)\s*===$/.exec(option.label ?? "") : null;
+  return match?.[1] ?? null;
+}
+
 function RevealList({ request, cards, onReply }: DialogProps<ChooseRequest>) {
   const t = useT();
   return (
     <>
       <ul className="options">
-        {request.options.map((option, index) => (
-          <li key={index} className="option option--static">
-            <OptionPreview option={option} cards={cards} />
-            <span className="option__label">
-              <OptionLabel option={option} cards={cards} />
-            </span>
-          </li>
-        ))}
+        {request.options.map((option, index) => {
+          const section = sectionName(option);
+          return section !== null ? (
+            <li key={index} className="reveal-heading">
+              {section}
+            </li>
+          ) : (
+            <li key={index} className="option option--static">
+              <OptionPreview option={option} cards={cards} />
+              <span className="option__label">
+                <OptionLabel option={option} cards={cards} />
+              </span>
+            </li>
+          );
+        })}
       </ul>
       <div className="modal__buttons">
         <button

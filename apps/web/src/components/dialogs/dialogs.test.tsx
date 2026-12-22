@@ -372,6 +372,27 @@ describe("reveal (choose with max 0)", () => {
     expect(onSend).toHaveBeenLastCalledWith({ type: "reply", requestId: 9, value: { kind: "indices", indices: [] } });
   });
 
+  it('a list Forge only shows: titled as information, its "=== Main Deck ===" lines as headings', () => {
+    open(9, {
+      kind: "choose",
+      title: null,
+      text: "AI can't play these cards well from AI's Deck",
+      min: 0,
+      max: 0,
+      options: [
+        { label: "=== Main Deck ===", ref: null, mana: null },
+        { label: "Abundance", ref: null, mana: null },
+      ],
+      sourceId: null,
+      shownCards: [],
+      format: null,
+      unplayable: [],
+    });
+    expect(screen.getByRole("heading", { name: "Information" })).toBeDefined();
+    expect(document.querySelector(".reveal-heading")?.textContent).toBe("Main Deck");
+    expect(document.querySelectorAll(".option--static")).toHaveLength(1);
+  });
+
   it("shows a revealed library card (shownCards) as a card with its preview, not only its name", () => {
     const bears = [...cards.values()].find((c) => !c.hidden);
     if (bears === undefined) throw new Error("fixture has a visible card");
