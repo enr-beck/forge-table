@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Mana symbols in the deck lists:** the list of your decks and the sample decks, on the start page (yours and the AI's) and in the room, shows each deck's colours as mana symbols next to its name.
 - **Keep settings and decks when the address changes:** *Settings → General → Your personal code* also keeps your settings, decks, favourites, stops, solved puzzles and name on the host's computer. At a new address or on another device you enter the code once, and everything is back and stays in step. No account: the code (your name with random characters behind it) is the key, so keep it to yourself. New settings for hosts: `FT_PROFILES_ENABLED`, `FT_PROFILE_DIR`, `FT_MAX_PROFILES`, `FT_PROFILE_MAX_BYTES` (phase 065).
 
 ## [0.2.0] - 2026-12-22

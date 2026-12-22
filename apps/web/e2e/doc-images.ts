@@ -167,7 +167,8 @@ async function cast(p: Page, name: string, target?: Locator) {
 test("start", async ({ browser }) => {
   const p = await newPage(browser, {});
   await openStart(p, "Alex");
-  await p.getByLabel("Sample deck").first().selectOption({ label: "Boros Flyers" });
+  await p.getByRole("combobox", { name: "Saved or sample deck" }).first().click();
+  await p.getByRole("option", { name: "Boros Flyers" }).click();
   await p.waitForTimeout(3000); // card images
   await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await p.mouse.move(2, 890);

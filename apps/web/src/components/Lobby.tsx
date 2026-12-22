@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { copyText } from "../game/clipboard.ts";
-import type { SeatState } from "@forge-table/protocol";
-import type { DeckCheck, RoomInfo } from "../game/reducer.ts";
+import type { ClientMessage, SeatState } from "@forge-table/protocol";
+import type { DeckCheck, DeckEditorState, RoomInfo } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import type { SavedDeck } from "../decks/deckStore.ts";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
@@ -23,6 +23,9 @@ export function Lobby({
   deckResult,
   initialDeck,
   savedDecks = [],
+  editor,
+  connected,
+  onSend,
   onSetDeck,
   onReady,
   onFillWithAi,
@@ -34,6 +37,11 @@ export function Lobby({
   initialDeck: string;
   /** The decks saved in this browser, offered with the sample decks. */
   savedDecks?: readonly SavedDeck[];
+  /** What the gateway has said about decks so far, for the colours in the deck list. */
+  editor: DeckEditorState;
+  connected: boolean;
+  /** checkDeckFormats, for those colours. */
+  onSend: (message: ClientMessage) => void;
   onSetDeck: (deck: string) => void;
   onReady: (ready: boolean) => void;
   /** The host fills every free seat with the AI (phase 047). */
@@ -87,7 +95,15 @@ export function Lobby({
         <label className="field__label" htmlFor={`${id}-deck`}>
           {t("start.deck")}
         </label>
-        <DeckSelect deck={deck} saved={savedDecks} mode={room.mode} onPick={setDeck} />
+        <DeckSelect
+          deck={deck}
+          saved={savedDecks}
+          mode={room.mode}
+          editor={editor}
+          connected={connected}
+          onSend={onSend}
+          onPick={setDeck}
+        />
         <textarea
           id={`${id}-deck`}
           className="input deck-input"
