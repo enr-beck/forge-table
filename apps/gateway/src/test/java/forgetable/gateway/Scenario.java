@@ -76,6 +76,11 @@ final class Scenario implements AutoCloseable {
         return start(name, GameHarness.settings(120), "commander", seats, "99 Mountain\nCommander\n1 Krenko, Mob Boss");
     }
 
+    /** A room of a mode in which Forge builds the decks (Momir Basic, MoJhoSto): the avatars join the state file's board. */
+    static Scenario startFixedDeck(String name, String mode) throws Exception {
+        return start(name, GameHarness.settings(120), mode, null, "");
+    }
+
     private static Scenario start(String name, GatewaySettings settings, String mode, Integer seats, String deck)
             throws Exception {
         GatewayServer server = GameHarness.startServer(settings.withStartState(file(name)));

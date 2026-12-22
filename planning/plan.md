@@ -91,6 +91,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 068 | [phase-068-exiled-with.md](phase-068-exiled-with.md) | Cards a permanent holds in exile (Banisher Priest, Oblivion Ring) lie as a copy behind it | in progress |
 | 069 | [phase-069-drawn-cards.md](phase-069-drawn-cards.md) | Drawn cards fly from the library into the hand, shown large on the way; hand cards dropped between two others | in progress |
 | 070 | [phase-070-deck-editor-cards.md](phase-070-deck-editor-cards.md) | Deck editor: search results above, the deck below as cards in columns by mana value; search fixed for the formats with a commander | in progress |
+| 071 | [phase-071-momir-basic.md](phase-071-momir-basic.md) | Momir Basic and MoJhoSto: Forge builds 60 basic lands for everybody, avatars make random creatures, Equipment and spells; 2 to 4 players | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

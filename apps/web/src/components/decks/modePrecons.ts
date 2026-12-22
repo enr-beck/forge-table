@@ -1,10 +1,18 @@
 import type { GameMode, Precon } from "@forge-table/protocol";
 
+/** Modes in which Forge builds every player's deck (phase 071): there is no deck to choose. */
+export type FixedDeckMode = "momirBasic" | "moJhoSto";
+export type CommanderMode = Exclude<GameMode, "constructed" | FixedDeckMode>;
+
+export function hasFixedDeck(mode: GameMode): mode is FixedDeckMode {
+  return mode === "momirBasic" || mode === "moJhoSto";
+}
+
 /**
  * Forge's rules for the modes with a commander, as the gateway names them in the format lists (DeckFormats.COMMANDER,
  * BRAWL, OATHBREAKER, TINY_LEADERS): the format a deck of that mode must be legal in.
  */
-export const MODE_FORMAT: Record<Exclude<GameMode, "constructed">, string> = {
+export const MODE_FORMAT: Record<CommanderMode, string> = {
   commander: "Commander",
   brawl: "Brawl",
   oathbreaker: "Oathbreaker",
@@ -18,6 +26,7 @@ export const MODE_FORMAT: Record<Exclude<GameMode, "constructed">, string> = {
  */
 export function preconsForMode(precons: readonly Precon[] | null, mode: GameMode): readonly Precon[] | null {
   if (precons === null) return null;
+  if (hasFixedDeck(mode)) return [];
   return precons.filter((p) =>
     mode === "constructed" || mode === "commander"
       ? p.commander === (mode === "commander")

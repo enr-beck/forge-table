@@ -23,12 +23,12 @@ function seat(n: number, name: string | null, extra: Partial<SeatState> = {}): S
   };
 }
 
-function renderLobby(seats: readonly SeatState[]) {
+function renderLobby(seats: readonly SeatState[], mode: RoomInfo["mode"] = "commander") {
   const room: RoomInfo = {
     code: "K7QX2M",
     phase: "lobby",
     seats,
-    mode: "commander",
+    mode,
     puzzle: null,
     spectators: [],
     scenario: null,
@@ -70,6 +70,14 @@ describe("Lobby", () => {
     expect(rows[1]?.className).toContain("lobby__seat--ready");
     expect(screen.getByText("Commander")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Fill free seats with the AI" })).toBeTruthy();
+  });
+
+  it("Momir Basic: no deck to choose, the room says what Forge builds (phase 071)", () => {
+    renderLobby([seat(0, "Alex", { deckOk: true }), seat(1, null)], "momirBasic");
+    expect(screen.getByText("Forge builds the deck: 60 basic lands, 12 of each kind.")).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Ready" }).disabled).toBe(false);
   });
 
   it("Forge's decks of the room's mode can be chosen here too (fix after phase 050)", () => {

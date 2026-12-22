@@ -95,7 +95,8 @@ final class Room {
     private GameType gameType = GameType.Constructed;
     /**
      * The room's mode as Forge's game type: Constructed, Commander (phase 039), Brawl (phase 040), Oathbreaker or Tiny
-     * Leaders (phase 043). In all but Constructed every deck needs a commander and passes Forge's check for that format.
+     * Leaders (phase 043), where every deck needs a commander and passes Forge's check for that format; Momir Basic or
+     * MoJhoSto (phase 071), where Forge builds the decks.
      */
     private final GameType mode;
 
@@ -248,6 +249,9 @@ final class Room {
                 }
                 s.name = uniqueName(playerName);
                 s.tokenHash = tokenHash;
+                if (GameModes.hasFixedDeck(mode)) {
+                    s.deck = GameModes.fixedDeck(mode);
+                }
                 touch();
                 return s;
             }
@@ -258,6 +262,11 @@ final class Room {
     synchronized ServerMessage.DeckResult setDeck(Seat seat, String deckText) {
         requireLobby();
         touch();
+        if (GameModes.hasFixedDeck(mode)) {
+            // Forge built the deck when the seat was taken. Someone joining by code learns the mode only afterwards and
+            // has sent their deck already, so the text is ignored instead of refused.
+            return new ServerMessage.DeckResult(true, GameModes.cardCount(seat.deck), null);
+        }
         Deck deck;
         try {
             deck = ForgeDecks.fromText(seat.name, deckText == null ? "" : deckText);
@@ -382,11 +391,16 @@ final class Room {
             for (Seat s : seats) {
                 // forVariants puts the deck's commanders (and an Oathbreaker deck's signature spell) into the command
                 // zone and sets Forge's starting life: Commander 40, Brawl 25 with two players, Tiny Leaders 25,
-                // Oathbreaker 20; as Forge's own lobby does.
-                RegisteredPlayer rp = GameModes.isCommanderType(type)
+                // Oathbreaker 20; as Forge's own lobby does. In Momir Basic and MoJhoSto it does the same for the
+                // deck's
+                // avatars, whose printed numbers change life and hand size (24 and 7, 19 and 9).
+                RegisteredPlayer rp = GameModes.isCommanderType(type) || GameModes.hasFixedDeck(type)
                         ? RegisteredPlayer.forVariants(seats.length, EnumSet.of(type), s.deck, null, false, null, null)
                         : new RegisteredPlayer(s.deck);
                 if (start != null) {
+                    if (GameModes.hasFixedDeck(mode)) {
+                        rp.assignVanguardAvatar(); // the type here is Puzzle, so forVariants was not used
+                    }
                     handSize = rp.getStartingHand();
                     rp.setStartingHand(0); // the state file decides every zone
                 }
@@ -431,6 +445,11 @@ final class Room {
             match.setStartGameHook(() -> {
                 start.applyToGame(match.getGame());
                 for (Player p : match.getGame().getPlayers()) {
+                    if (GameModes.hasFixedDeck(mode)) {
+                        // applyToGame empties the command zone, and a state file cannot name avatars: Forge looks its
+                        // cards up without the Vanguard ones. So Forge puts them there again.
+                        p.initVariantsZones(p.getRegisteredPlayer());
+                    }
                     p.setStartingHandSize(maxHand);
                     p.setMaxHandSize(maxHand);
                 }

@@ -111,8 +111,10 @@ export function PlayerArea(props: PlayerAreaProps) {
     .join(" ");
   // Emblems stay in Forge's command zone, but are shown with the other permanents (phase 046): a pile at the
   // edge would hide them. The command zone pile keeps the commander and Forge's other effects.
-  const emblems = player.command.filter((c) => c.emblem);
-  const command = player.command.filter((c) => !c.emblem);
+  // So are the avatars of Momir Basic and MoJhoSto (phase 071, owner's choice): you use them every turn.
+  const onBattlefield = (c: CardState) => c.emblem || isAvatarCard(c);
+  const emblems = player.command.filter(onBattlefield);
+  const command = player.command.filter((c) => !onBattlefield(c));
   // Cards a permanent holds in exile (phase 068, Forge's "exiled with"): a copy lies behind it like an attachment,
   // to look at; the card itself stays in its owner's exile.
   const exiledUnder = exiledCopies(player.battlefield, props.cardsById);
@@ -406,6 +408,11 @@ export function ManaPool({
       })}
     </span>
   );
+}
+
+/** A Vanguard card (by its type line), whose abilities work from the command zone. */
+function isAvatarCard(card: CardState): boolean {
+  return /\bVanguard\b/.test(card.typeLine ?? "");
 }
 
 /** A card that can be attacked: a planeswalker or battle (by its type line). Forge still decides whether it may be. */

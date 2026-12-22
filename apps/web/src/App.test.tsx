@@ -259,6 +259,19 @@ describe("App", () => {
     expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "tinyLeaders" });
   });
 
+  it("Momir Basic (phase 071): no deck to choose for you or the AI, up to four players", () => {
+    const { current } = setup();
+    current().open();
+    // A choice of another mode must not reach the room.
+    fireEvent.change(screen.getByLabelText("Die KI spielt"), { target: { value: "own" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Momir Basic" }));
+    expect(screen.getByText("Forge baut das Deck: 60 Standardländer, 12 von jeder Sorte.")).toBeDefined();
+    expect(screen.queryByLabelText("Die KI spielt")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Spieler"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
+    expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "momirBasic", seats: 3 });
+  });
+
   it("vs AI with a chosen deck: sends the text from the AI deck field", () => {
     const { current } = setup();
     current().open();

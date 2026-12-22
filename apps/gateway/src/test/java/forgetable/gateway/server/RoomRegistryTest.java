@@ -69,6 +69,20 @@ class RoomRegistryTest {
         assertNotEquals(alex.token(), sam.token());
     }
 
+    /** Someone joining by code has sent their own deck before they know the mode: it is ignored, not refused. */
+    @Test
+    void inMomirBasicForgeBuildsEveryDeck() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership alex = r.create("Alex", "human", null, null, "momirBasic", 3);
+        RoomRegistry.Membership sam = r.join(alex.room().code, "Sam");
+        for (RoomRegistry.Membership m : List.of(alex, sam)) {
+            var result = m.room().setDeck(m.seat(), DECK);
+            assertTrue(result.ok(), result.toString());
+            assertEquals(60, result.cardCount());
+            assertEquals(12, m.seat().deck.getMain().countByName("Mountain"));
+        }
+    }
+
     @Test
     void fullRoomAiRoomAndUnknownCodeLookTheSame() {
         RoomRegistry r = registry(20);

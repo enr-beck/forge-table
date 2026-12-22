@@ -6,7 +6,7 @@ import { useT } from "../i18n/I18nContext.tsx";
 import type { SavedDeck } from "../decks/deckStore.ts";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
-import { preconsForMode } from "./decks/modePrecons.ts";
+import { hasFixedDeck, preconsForMode } from "./decks/modePrecons.ts";
 import { usePrecons } from "./decks/usePrecons.ts";
 import { useSettled } from "./decks/useDeckFacts.ts";
 import { TileIcon } from "./TileIcon.tsx";
@@ -142,57 +142,65 @@ export function Lobby({
         )}
       </section>
 
-      <section className="lobby__panel">
-        <label className="lobby__panel-title" htmlFor={`${id}-deck`}>
-          {t("start.deck")}
-        </label>
-        <div className="start__deck-pick">
-          <DeckSelect
-            deck={deck}
-            saved={savedDecks}
-            mode={room.mode}
-            editor={editor}
-            connected={connected}
-            onSend={onSend}
-            onPick={setDeck}
-          />
-          <button
-            type="button"
-            className="button"
-            disabled={!connected}
-            onClick={() => {
-              needList();
-              setBrowsing(true);
-            }}
-          >
-            {t("start.precons")}
-          </button>
-        </div>
-        {preconMissing && <p className="lobby__deck-error">{t("precons.missing")}</p>}
-        <textarea
-          id={`${id}-deck`}
-          className="input deck-input"
-          rows={16}
-          value={deck}
-          onChange={(e) => setDeck(e.target.value)}
-        />
-        {deck !== settled ? (
-          <span className="muted" role="status">
-            {t("lobby.deckChecking")}
-          </span>
-        ) : (
-          deckResult && (
-            <span
-              className={deckResult.ok ? "lobby__deck-ok" : "lobby__deck-error"}
-              role={deckResult.ok ? "status" : "alert"}
+      {hasFixedDeck(room.mode) ? (
+        <section className="lobby__panel">
+          <h3 className="lobby__panel-title">{t("start.deckHeading")}</h3>
+          <p>{t(`mode.${room.mode}Deck`)}</p>
+          <p className="muted">{t(`mode.${room.mode}Hint`)}</p>
+        </section>
+      ) : (
+        <section className="lobby__panel">
+          <label className="lobby__panel-title" htmlFor={`${id}-deck`}>
+            {t("start.deck")}
+          </label>
+          <div className="start__deck-pick">
+            <DeckSelect
+              deck={deck}
+              saved={savedDecks}
+              mode={room.mode}
+              editor={editor}
+              connected={connected}
+              onSend={onSend}
+              onPick={setDeck}
+            />
+            <button
+              type="button"
+              className="button"
+              disabled={!connected}
+              onClick={() => {
+                needList();
+                setBrowsing(true);
+              }}
             >
-              {deckResult.ok
-                ? t("lobby.deckOk", { n: deckResult.cardCount })
-                : t("lobby.deckBad", { text: deckResult.text ?? "" })}
+              {t("start.precons")}
+            </button>
+          </div>
+          {preconMissing && <p className="lobby__deck-error">{t("precons.missing")}</p>}
+          <textarea
+            id={`${id}-deck`}
+            className="input deck-input"
+            rows={16}
+            value={deck}
+            onChange={(e) => setDeck(e.target.value)}
+          />
+          {deck !== settled ? (
+            <span className="muted" role="status">
+              {t("lobby.deckChecking")}
             </span>
-          )
-        )}
-      </section>
+          ) : (
+            deckResult && (
+              <span
+                className={deckResult.ok ? "lobby__deck-ok" : "lobby__deck-error"}
+                role={deckResult.ok ? "status" : "alert"}
+              >
+                {deckResult.ok
+                  ? t("lobby.deckOk", { n: deckResult.cardCount })
+                  : t("lobby.deckBad", { text: deckResult.text ?? "" })}
+              </span>
+            )
+          )}
+        </section>
+      )}
 
       <div className="lobby__buttons lobby__footer">
         <button

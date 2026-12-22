@@ -1,0 +1,12 @@
+# Goal: Momir Basic: one activation of the avatar for X = 3. The Anthem keeps a random creature
+# with toughness 0 alive, so the test holds with any draw.
+activeplayer=human
+activephase=MAIN1
+turn=5
+humanlife=24
+ailife=24
+humanhand=Plains;Island
+humanbattlefield=Forest;Forest;Forest;Forest;Glorious Anthem
+humanlibrary=Mountain;Mountain;Mountain;Mountain;Mountain
+aibattlefield=Swamp
+ailibrary=Forest;Forest;Forest;Forest;Forest
