@@ -1,0 +1,19 @@
+# Goal: Cards you draw fly from the library into your hand, shown large on the way; sorting the hand.
+# Try: 1. Cast Ancestral Recall on yourself: three cards at once.
+#      2. End your turn and wait for your next draw step: one card.
+#      3. Cast Demonic Tutor and pick a card from your library.
+#      4. Drag a hand card between two others, then to the far left and the far right of your hand.
+#      5. Settings -> General -> Animations "reduced", then draw again.
+# Expect: Every card from your library turns over on the way, is readable for about a second and lands at its place in
+#         your hand. You can click the table and your hand meanwhile. While dragging, the hand opens a gap where the
+#         card will land. With reduced animations the cards are in your hand at once. The AI's draws are not shown.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Ancestral Recall;Demonic Tutor;Grizzly Bears;Giant Growth
+humanbattlefield=Island;Swamp;Swamp;Swamp;Forest;Forest
+humanlibrary=Serra Angel;Lightning Bolt;Shivan Dragon;Hill Giant;Counterspell;Forest;Island;Swamp;Island;Forest
+aibattlefield=Forest;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

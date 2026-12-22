@@ -14,6 +14,7 @@ import {
 import { useT } from "../i18n/I18nContext.tsx";
 import { CardBackPage, type CardBackPageProps } from "./settings/CardBackPage.tsx";
 import type { TableOptions } from "../game/tableOptions.ts";
+import { DRAWN_PLACES, type DrawnPlace } from "../game/drawnCards.ts";
 import { TIMING_RANGES, type Timings } from "../game/timings.ts";
 import { BackgroundPage, type BackgroundPageProps } from "./settings/BackgroundPage.tsx";
 import { Select, Slider, Switch } from "./settings/controls.tsx";
@@ -44,6 +45,8 @@ export function SettingsDialog({
   onHandZoom,
   liftPlayable,
   onLiftPlayable,
+  drawnPlace,
+  onDrawnPlace,
   cardBackPage,
   tableOptions,
   onTableOption,
@@ -76,6 +79,9 @@ export function SettingsDialog({
   onHandZoom: (percent: number) => void;
   liftPlayable: boolean;
   onLiftPlayable: (on: boolean) => void;
+  /** Where drawn cards are shown large on their way into the hand. */
+  drawnPlace: DrawnPlace;
+  onDrawnPlace: (place: DrawnPlace) => void;
   /** Our card back (phase 045), shown to everybody at the table. */
   cardBackPage: CardBackPageProps;
   /** Log order and pile order (phase 047). */
@@ -250,6 +256,14 @@ export function SettingsDialog({
                 on={liftPlayable}
                 onChange={onLiftPlayable}
               />
+              <Select
+                label={t("settings.drawnCards")}
+                hint={t("settings.drawnCardsHint")}
+                value={drawnPlace}
+                options={DRAWN_PLACES.map((value) => ({ value, label: t(`settings.drawnCards.${value}`) }))}
+                onChange={onDrawnPlace}
+              />
+              {drawnPlace !== "off" && timing("drawn")}
               <Switch
                 label={t("settings.showRatings")}
                 hint={t("settings.showRatingsHint")}

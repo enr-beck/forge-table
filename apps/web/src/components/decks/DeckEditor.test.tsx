@@ -51,7 +51,7 @@ describe("DeckEditor", () => {
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "griz" } });
     act(() => void vi.advanceTimersByTime(SEARCH_DELAY_MS));
     const searches = sent.filter((m) => m.type === "searchCards");
-    // The first search is the one for the format alone (phase 069).
+    // The first search is the one for the format alone (phase 070).
     expect(searches).toEqual([
       expect.objectContaining({ query: "", format: "Modern" }),
       expect.objectContaining({ query: "griz", colors: "", format: "Modern" }),
@@ -65,7 +65,7 @@ describe("DeckEditor", () => {
     expect(sent.filter((m) => m.type === "searchCards")).toEqual([]);
   });
 
-  it("shows the deck as cards in columns by mana value, a click takes one copy out (phase 069)", () => {
+  it("shows the deck as cards in columns by mana value, a click takes one copy out (phase 070)", () => {
     const [bear] = fixture("cardSearch").cards;
     if (!bear) throw new Error("no card in the fixture");
     const known = { "grizzly bears": bear };
@@ -145,7 +145,7 @@ describe("DeckEditor", () => {
     expect(status.textContent).toContain("The deck should have at least 60 cards");
   });
 
-  it("groups the spells by type and mana value with two switches and remembers them (phase 069)", () => {
+  it("groups the spells by type and mana value with two switches and remembers them (phase 070)", () => {
     const [bear] = fixture("cardSearch").cards;
     if (!bear) throw new Error("no card in the fixture");
     const editor = { ...initialState.deckEditor, known: { "grizzly bears": bear } };

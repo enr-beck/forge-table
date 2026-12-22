@@ -1,6 +1,6 @@
 import { readStored, writeStored } from "../net/storage.ts";
 
-/** How the deck editor's cards view groups the spells (phase 069): rows by card type, columns by mana value. */
+/** How the deck editor's cards view groups the spells (phase 070): rows by card type, columns by mana value. */
 export interface DeckGrouping {
   readonly type: boolean;
   readonly mana: boolean;

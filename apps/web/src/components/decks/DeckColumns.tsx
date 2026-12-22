@@ -26,7 +26,7 @@ const FIRST_CARD_ID: Readonly<Record<DeckSection, number>> = {
 };
 
 /**
- * The deck as cards (phase 069): commander and signature spell, the spells, then lands and sideboard as overlapping
+ * The deck as cards (phase 070): commander and signature spell, the spells, then lands and sideboard as overlapping
  * columns. The spells lie in columns by Forge's mana value, in rows by card type, in both (types from top to bottom,
  * mana values from left to right) or, without grouping, side by side. Each card once with its number of copies.
  */

@@ -33,6 +33,8 @@ interface CardProps {
   readonly drag?: { readonly onStart: (card: CardState, grab: Grab) => void; readonly onEnd: () => void } | undefined;
   /** The card is being dragged (phase 045): hidden here while DragGhost carries it, its place stays free. */
   readonly lifted?: boolean;
+  /** Just drawn and still flying in (DrawnCards): invisible here, but it can already be clicked. */
+  readonly arriving?: boolean;
   /** Set = a dragged hand card may be dropped on this card (as its target). */
   readonly onDropHere?: (() => void) | undefined;
   /** A printed card outside a game (draft pack or pool): no badges for current P/T or loyalty. */
@@ -57,6 +59,7 @@ export function Card({
   onDropHere,
   printed = false,
   lifted = false,
+  arriving = false,
 }: CardProps) {
   const t = useT();
   const drop = useDropZone(onDropHere);
@@ -86,6 +89,7 @@ export function Card({
     drag ? "card--draggable" : "",
     drop.hover ? "card--drop-hover" : "",
     lifted ? "card--lifted" : "",
+    arriving ? "card--arriving" : "",
   ]
     .filter(Boolean)
     .join(" ");

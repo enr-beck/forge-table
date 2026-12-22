@@ -19,7 +19,7 @@ export interface DragPlay {
   readonly startReorder: (card: CardState, grab: Grab) => void;
   /** The dragged hand card can only be moved within the hand (startReorder). */
   readonly reorderOnly: boolean;
-  /** Drop the dragged hand card on the hand card at this position: it takes that place. */
+  /** Drop the dragged hand card in the hand: it moves to this position (game/handDrop.ts). */
   readonly dropInHand: (index: number) => void;
   readonly end: () => void;
   readonly dropOnBattlefield: () => void;

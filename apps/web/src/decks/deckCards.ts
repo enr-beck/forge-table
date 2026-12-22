@@ -59,7 +59,7 @@ export function groupEntries(
   }));
 }
 
-/** Columns of the deck editor's cards view (phase 069): the spells by Forge's mana value. */
+/** Columns of the deck editor's cards view (phase 070): the spells by Forge's mana value. */
 export const MANA_COLUMNS = ["0-1", "2", "3", "4", "5", "6+"] as const;
 export type ManaColumn = (typeof MANA_COLUMNS)[number];
 

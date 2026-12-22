@@ -34,7 +34,7 @@ type View = "cards" | "list" | "text";
  * Edits one saved deck: name, format, notes (phase 044), cards. Cards come from Forge's card search (images with the
  * text fallback, large preview on hover), and every change is checked by Forge for the chosen
  * format. Changes are saved at once through onChange. Search results fill the upper half, the deck the lower half
- * (phase 069): as cards in columns by mana value, as a list or as text.
+ * (phase 070): as cards in columns by mana value, as a list or as text.
  */
 export function DeckEditor({
   deck,
