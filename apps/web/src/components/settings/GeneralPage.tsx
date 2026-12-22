@@ -4,6 +4,7 @@ import { exportSettings, importSettings, resetSettings } from "../../game/settin
 import { LOCALES, type Locale, type MessageKey } from "../../i18n/index.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import type { Profile } from "../../profile/useProfile.ts";
+import { AppSection } from "./AppSection.tsx";
 import { Select } from "./controls.tsx";
 import { ProfileSection } from "./ProfileSection.tsx";
 
@@ -44,6 +45,7 @@ export function GeneralPage({ locale, onLocale, motion, onMotion, onReload, prof
         onChange={onMotion}
       />
       <ProfileSection profile={profile} />
+      <AppSection />
       <section className="settings__item">
         <h3 className="modal__subtitle">{t("settings.transfer")}</h3>
         <div className="settings__buttons">

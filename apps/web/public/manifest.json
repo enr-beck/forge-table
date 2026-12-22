@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "forge-table",
+  "short_name": "forge-table",
+  "description": "Play card games with your friends, with the Forge rules engine",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#15120e",
+  "theme_color": "#15120e",
+  "icons": [
+    { "src": "/icon-192.webp", "sizes": "192x192", "type": "image/webp" },
+    { "src": "/icon-512.webp", "sizes": "512x512", "type": "image/webp" }
+  ]
+}
