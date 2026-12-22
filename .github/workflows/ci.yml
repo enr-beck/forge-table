@@ -1,37 +1,23 @@
+# MEASUREMENT ONLY (phase 062), never merged: gateway tests with and without Forge's lazy card scripts.
 name: CI
-
 on:
   push:
-    branches: [main, "phase-*", "claude/**"]
-    # Commits that change only docs or decks start no run (ci-watch then finds none: exit 2).
-    paths-ignore: ["**.md", "planning/**", "decks/**"]
-  # Only for PRs from forks, see the "if" of each job: a PR from a branch of this repository already
-  # shows that branch's push run, and with both, each push to it would run everything twice.
-  pull_request:
-    branches: [main]
-    paths-ignore: ["**.md", "planning/**", "decks/**"]
-
-# Fork PRs run other people's code: read access only.
+    branches: ["claude/**"]
 permissions:
   contents: read
-
-# A newer push to the same branch cancels the older, still running run.
-# On main every commit keeps its own run, so each one stays verified.
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
-# No card images in any job, so CI never loads from Scryfall. The image tests use fake downloaders.
-# A step that really needs images sets FT_IMAGES_ENABLED: "true" itself, with the reason next to it.
 env:
   FT_IMAGES_ENABLED: "false"
-
 jobs:
   gateway:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    # the gateway tests include 6 fuzz games (phase 037), about 2.5 minutes in 3 JVMs (phase 057)
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        nomatrix: ["false", "true"]
+        run: [1, 2]
+    env:
+      FT_PROBE_NOMATRIX: ${{ matrix.nomatrix }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -40,106 +26,22 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: maven
-          # The key is a hash of these files. This file is listed only to get another key than the e2e job:
-          # that one ends first and would save its cache, without Spotless and the test plugins, for both.
-          # build-forge.sh: the cache holds the Forge modules it installed, with the marker that lets it skip
-          # the build next time (phase 057); a new script gets a new cache.
-          cache-dependency-path: |
-            **/pom.xml
-            .github/workflows/ci.yml
-            scripts/build-forge.sh
-      # skipped if the Maven cache holds the modules of this submodule commit already (phase 057)
       - name: Install Forge modules into ~/.m2
         run: ./scripts/build-forge.sh 2>&1 | tail -40
-      - name: Java formatting (fix with mvn spotless:apply)
+      - name: Forge start alone, 3 times
         working-directory: apps/gateway
-        run: mvn -q -B spotless:check 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+        run: for i in 1 2 3; do mvn -q -B compile exec:exec@sim 2>&1 | grep -E "FORGE-BOOT|Forge initialised|RESULT|Lazy card"; done
       - name: Gateway tests
         working-directory: apps/gateway
-        # full output into a file, uploaded below: the log itself shows only the end, and nothing if cancelled
-        # forkCount: the test classes run in 3 JVMs at the same time (the runner has 4 CPUs; a 4th brought nothing).
-        # Safe because each JVM has its own Forge and random numbers, and every test writes its own files.
         run: mkdir -p target; mvn -q -B test -DforkCount=3 2>&1 | tee target/gateway-tests.log | tail -40; exit ${PIPESTATUS[0]}
-      # where the test time goes (phase 057): the surefire reports themselves are uploaded only on failure
       - name: Slowest gateway tests
         if: always()
-        run: node scripts/slowest-tests.mjs apps/gateway/target/surefire-reports 15
-      - uses: actions/upload-artifact@v7
-        if: failure() || cancelled()
-        with:
-          name: gateway-tests
-          path: |
-            apps/gateway/target/gateway-tests.log
-            apps/gateway/target/*.jsonl
-            apps/gateway/target/fuzz
-            apps/gateway/target/surefire-reports
-          retention-days: 7
-      - name: AI vs AI simulation (phase 002)
-        working-directory: apps/gateway
-        env:
-          FT_SIM_TIMEOUT_SECONDS: "300"
-        # the seed is in the output; the game log (phase 030) is uploaded, so a strange game can be read and repeated
-        run: mvn -q -B compile exec:exec@sim -Dsim.log=target/sim-game.jsonl 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+        run: grep -hE "FORGE-BOOT|Lazy card" apps/gateway/target/gateway-tests.log; node scripts/slowest-tests.mjs apps/gateway/target/surefire-reports 15
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: sim-game
-          path: apps/gateway/target/sim-game.jsonl
-          if-no-files-found: ignore
-          retention-days: 7
-
-  web:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "22"
-          cache: npm
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-
-  # Playwright smoke test: two browsers play against each other through the real gateway (phase 005).
-  e2e:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          submodules: true
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: maven
-          # with build-forge.sh, see the gateway job
-          cache-dependency-path: |
-            **/pom.xml
-            scripts/build-forge.sh
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "22"
-          cache: npm
-      - name: Install Forge modules into ~/.m2
-        run: ./scripts/build-forge.sh 2>&1 | tail -40
-      - run: npm ci
-      - name: Install Chromium for Playwright
-        working-directory: apps/web
-        run: npx playwright install --with-deps chromium 2>&1 | tail -5
-      - name: Smoke test (two players reach the first turn)
-        working-directory: apps/web
-        run: npx playwright test 2>&1 | grep -v '^\[WebServer\]' | tail -40; exit ${PIPESTATUS[0]}
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: playwright-report
-          path: apps/web/playwright-report
+          name: reports-lazy-${{ matrix.nomatrix }}-${{ matrix.run }}
+          path: |
+            apps/gateway/target/gateway-tests.log
+            apps/gateway/target/surefire-reports
           retention-days: 7
