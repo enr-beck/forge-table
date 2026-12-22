@@ -97,6 +97,12 @@ final class FuzzBot {
      */
     private boolean clickSinceDisplay;
 
+    /**
+     * A notice was the only answer to the last click: Forge refused it. OK would be refused again, so the bot changes
+     * something first if it can.
+     */
+    private boolean refused;
+
     private int ignoredInRow;
     /** Why the bot conceded ("turnLimit", "boardLimit"), null = it did not. */
     private String conceded;
@@ -167,8 +173,10 @@ final class FuzzBot {
             }
             lastMessageNanos = System.nanoTime();
             // Forge ignores a click on a land that is already tapped, and the gateway then only repeats the state:
-            // that is no answer, the old prompt is still open.
-            if (!type.equals("state") || !m.path("state").equals(state)) {
+            // that is no answer, the old prompt is still open. The same goes for a notice: Forge says why it refused
+            // the click, e.g. OK while a creature that must block does not (puzzle PC_072115).
+            if (!type.equals("notice")
+                    && (!type.equals("state") || !m.path("state").equals(state))) {
                 clickPending = false;
             }
             switch (type) {
@@ -181,7 +189,9 @@ final class FuzzBot {
                         }
                     });
                 }
+                case "notice" -> refused = clickPending;
                 case "buttons" -> {
+                    refused = false;
                     buttons = m;
                     displayDue = true;
                     clickSinceDisplay = false;
@@ -190,6 +200,7 @@ final class FuzzBot {
                 // exists, and the old prompt would look open (phase 037). Every input sends prompt and buttons.
                 case "selection" -> selection = m;
                 case "prompt" -> {
+                    refused = false;
                     prompt = m;
                     displayDue = true;
                     clickSinceDisplay = false;
@@ -308,6 +319,16 @@ final class FuzzBot {
                 }
             }
         }
+        // Forge's block prompt also takes a click on "another attacker to declare blockers for"; the selection lists
+        // only
+        // the possible blockers. Without it the bot could block one attacker only, and a board on which several must
+        // be blocked (puzzle PC_072115) would never go on.
+        if (buttons != null && buttons.path("block").asBoolean() && state != null) {
+            for (JsonNode a : state.path("combat").path("attackers")) {
+                int id = a.path("attackerId").asInt();
+                out.putIfAbsent("card " + id, action("selectCard", "cardId", id));
+            }
+        }
         if (withMana && buttons != null && buttons.path("autoPay").asBoolean() && state != null) {
             for (JsonNode p : state.path("players")) {
                 if (p.path("id").asInt() == state.path("youId").asInt()) {
@@ -332,7 +353,7 @@ final class FuzzBot {
         boolean cancel = buttons != null && buttons.path("cancelEnabled").asBoolean();
         choices.put("ok", action("ok"));
         choices.put("cancel", action("cancel"));
-        int okWeight = ok ? OK_WEIGHT : 0;
+        int okWeight = ok && !(again && refused && !others.isEmpty()) ? OK_WEIGHT : 0;
         boolean priority = prompt != null && prompt.path("priority").asBoolean();
         int cancelWeight = cancel && !priority ? CANCEL_WEIGHT : 0;
         int otherWeight = others.isEmpty() ? 0 : OTHER_WEIGHT;
