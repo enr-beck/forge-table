@@ -7,7 +7,7 @@ import type { DeckToCheck } from "@forge-table/protocol";
 export const MAX_CHECK_CHARS = 32_000;
 
 /** FNV-1a over the text: a short, stable fingerprint, so a deck is asked again only when its list changes. */
-function fingerprint(text: string): string {
+export function fingerprint(text: string): string {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     hash ^= text.charCodeAt(i);

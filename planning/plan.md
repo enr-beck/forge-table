@@ -91,6 +91,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 068 | [phase-068-exiled-with.md](phase-068-exiled-with.md) | Cards a permanent holds in exile (Banisher Priest, Oblivion Ring) lie as a copy behind it | in progress |
 | 069 | [phase-069-drawn-cards.md](phase-069-drawn-cards.md) | Drawn cards fly from the library into the hand, shown large on the way; hand cards dropped between two others | in progress |
 | 070 | [phase-070-deck-editor-cards.md](phase-070-deck-editor-cards.md) | Deck editor: search results above, the deck below as cards in columns by mana value; search fixed for the formats with a commander | in progress |
+| 071 | [phase-071-deck-statistics.md](phase-071-deck-statistics.md) | Wins and losses per deck, against friends and the AI, kept under the personal code | in progress |
 | 072 | [phase-072-board-limit.md](phase-072-board-limit.md) | A huge board ends the game in a draw, after a warning, before it takes the gateway down (`FT_MAX_PERMANENTS`) | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).

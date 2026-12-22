@@ -29,6 +29,11 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Always `mvn -q clean test` after changing `forge.version`.** Without `clean`, Maven reused classes compiled against the old Forge, so local tests passed while CI failed to compile (`ProtocolMethod.confirmWithCards`/`showPlanarDiceResult` exist only after 2.0.16).
 - **Check `ProtocolMethod` signatures, not only names:** the gateway reads arguments from `Object[]`, so a changed parameter list compiles but breaks at run time. Compare with `diff <(git -C vendor/forge show OLD:forge-gui/src/main/java/forge/gamemodes/net/ProtocolMethod.java | grep -E "^\s+[a-zA-Z]+\s*\(Mode") <(grep -E "^\s+[a-zA-Z]+\s*\(Mode" vendor/forge/forge-gui/src/main/java/forge/gamemodes/net/ProtocolMethod.java)`.
 
+## 2026-12-22 · The search shortcut kw: finds nothing
+**Problem:** `kw:flying` in Forge's card search (`AdvancedSearchParser`) never matches a card (2.0.16).
+**Cause:** the parser turns the typed value into lower case, `CardRules.hasStartOfKeyword` compares it case-sensitively with the keywords of the card scripts ("Flying").
+**Workaround:** `CardQuery.keyword` in the gateway compares without case. `DeckEditorTest.forgeStillFindsNoKeywordInTheSearch` fails once Forge fixes it.
+
 ## 2026-12-22 · Auto does nothing for emerge and offering
 **Symptom:** while paying for Elder Deep-Fiend with emerge, *Auto* is enabled but a click does nothing.
 **Cause:** Forge enables Auto by trying the payment (`ComputerUtilMana.getManaSourcesToPayCost`); at its end `CostPayment.handleOfferings` with `test = true` forgets the creature chosen for the sacrifice, and the real payment then stops with "nothing was chosen". Same code in 2.0.16 and on `master` (2026-12-22).

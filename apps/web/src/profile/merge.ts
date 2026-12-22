@@ -1,4 +1,5 @@
 import { DECK_GROUPING_KEY } from "../decks/deckGrouping.ts";
+import { DECK_STATS_KEY } from "../decks/deckStats.ts";
 import { DECKS_KEY } from "../decks/deckStore.ts";
 import { FAVOURITES_KEY } from "../decks/favourites.ts";
 import { GAME_LOG_KEY } from "../game/gameLog.ts";
@@ -11,7 +12,7 @@ import { SOLVED_KEY } from "../puzzles/puzzles.ts";
 export type ProfileData = Readonly<Record<string, string>>;
 
 /** Entries that are JSON lists: two browsers' changes are put together item by item, not one list for the other. */
-const LIST_KEYS: ReadonlySet<string> = new Set([DECKS_KEY, FAVOURITES_KEY, SOLVED_KEY]);
+const LIST_KEYS: ReadonlySet<string> = new Set([DECKS_KEY, FAVOURITES_KEY, SOLVED_KEY, DECK_STATS_KEY]);
 
 /** Everything that belongs to the player rather than to this browser tab (no session tokens). */
 export const PROFILE_KEYS: readonly string[] = [
@@ -20,6 +21,7 @@ export const PROFILE_KEYS: readonly string[] = [
   DECKS_KEY,
   FAVOURITES_KEY,
   SOLVED_KEY,
+  DECK_STATS_KEY,
   PHASE_STOPS_KEY,
   GAME_LOG_KEY,
   DECK_GROUPING_KEY,
@@ -83,7 +85,7 @@ function updatedAt(item: unknown): number {
     : 0;
 }
 
-/** The list's items by id: a deck's own id, or the text itself (favourites, solved puzzles). */
+/** The list's items by id: a deck's or played game's own id, or the text itself (favourites, solved puzzles). */
 function items(raw: string | undefined): ReadonlyMap<string, unknown> {
   const found = new Map<string, unknown>();
   let list: unknown;

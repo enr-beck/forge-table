@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { PROTOCOL_VERSION, type ClientMessage, type SeatState, type ServerMessage } from "@forge-table/protocol";
 import { App } from "./App.tsx";
 import type { SocketLike } from "./net/useGateway.ts";
+import { reloadDeckStats } from "./decks/deckStats.ts";
 import { sampleDecks } from "./decks/sampleDecks.ts";
 import { DRAFT_TOKEN_KEY, TOKEN_KEY } from "./net/storage.ts";
 import type { ProfileApi } from "./profile/api.ts";
@@ -119,6 +120,28 @@ function startMatch(socket: FakeSocket) {
 }
 
 describe("App", () => {
+  it("counts a finished game for its deck and shows it on the start page and in the statistics (phase 071)", () => {
+    reloadDeckStats();
+    const { current } = setup();
+    const socket = current();
+    socket.open();
+    startVsAi(socket);
+    const { state } = fixture("state");
+    const me = state.players.find((p) => p.id === state.youId)!.name;
+    socket.receive({ type: "gameOver", winner: me, match: null });
+    socket.receive({ type: "gameOver", winner: me, match: null }); // sent again after a reconnect
+    fireEvent.click(screen.getByRole("button", { name: "Neue Partie" }));
+    expect(screen.getByTitle("1 Siege, 0 Niederlagen, 0 Remis").textContent).toBe("1 : 0");
+
+    fireEvent.click(screen.getByRole("button", { name: "Decks verwalten" }));
+    fireEvent.click(screen.getByRole("button", { name: "Statistik" }));
+    const dialog = screen.getByRole("dialog", { name: "Statistik" });
+    expect(within(dialog).getByText("Beispieldeck")).toBeDefined();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Zurücksetzen" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Wirklich zurücksetzen" }));
+    expect(within(dialog).getByText("Noch keine Spiele")).toBeDefined();
+  });
+
   it("draft replay: opens a pick log file, shows Forge's replay, and closes it", async () => {
     const { current } = setup();
     current().open();

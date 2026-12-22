@@ -1307,6 +1307,7 @@ export type ClientMessage =
   /**
    * Searches Forge's card database for `query` in name, type line or rules text (case-insensitive).
    * colors = WUBRG and C (colourless) letters, a card matches if it has any of them ("" = all colours).
+   * query may also hold Forge's search shortcuts ("t:goblin mv<=2 -c:r", see CardQuery in the gateway).
    * format = only cards Forge allows in that format (a name from deckFormats), null = all. Answer: cardSearch.
    */
   | {

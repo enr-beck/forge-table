@@ -47,6 +47,8 @@ import { gatewayProfiles, type ProfileApi } from "./profile/api.ts";
 import { useProfile } from "./profile/useProfile.ts";
 import { saveSettingsPage } from "./game/settingsPages.ts";
 import { DeckManager } from "./components/decks/DeckManager.tsx";
+import { deckKeyOf, reloadDeckStats, rememberPreconTexts } from "./decks/deckStats.ts";
+import { PLAYED_DECK_KEY, useRecordGame } from "./decks/useRecordGame.ts";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
 import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
 import { loadDrawnPlace, saveDrawnPlace, type DrawnPlace } from "./game/drawnCards.ts";
@@ -407,6 +409,7 @@ function Shell({
     setLogOpen(loadGameLogOpen());
     setDecks(loadDecks());
     reloadFavourites();
+    reloadDeckStats();
     if (START_KEYS.some((key) => keys.has(key))) setStartPage((n) => n + 1);
   });
 
@@ -482,7 +485,17 @@ function Shell({
     },
     [gateway],
   );
-  const sendDeck = useCallback((deck: string) => send({ type: "setDeck", deck }), [send]);
+  const sendDeck = useCallback(
+    (deck: string) => {
+      writeStored("session", PLAYED_DECK_KEY, deckKeyOf(deck, decks));
+      send({ type: "setDeck", deck });
+    },
+    [send, decks],
+  );
+  // Which of Forge's precons a deck text is, for the wins and losses per deck (phase 071).
+  const { preconTexts } = state.deckEditor;
+  useEffect(() => rememberPreconTexts(preconTexts), [preconTexts]);
+  useRecordGame(state);
   useAutoOrder(auto.orderTriggers, state.request, send);
   const act = (action: ClientAction) => {
     send({ type: "action", action });
@@ -490,6 +503,7 @@ function Shell({
   };
   const enter = (request: StartRequest) => {
     pending.current = request;
+    writeStored("session", PLAYED_DECK_KEY, deckKeyOf(request.deck, decks));
     setLobbyDeck(request.deck);
     if (gateway.send(request.message)) dispatch({ type: "entering" });
     else pending.current = null;
@@ -508,6 +522,7 @@ function Shell({
     if (state.seat !== null || state.watching !== null) gateway.send({ type: "leaveRoom" });
     writeStored("session", TOKEN_KEY, null);
     writeStored("session", WATCH_KEY, null);
+    writeStored("session", PLAYED_DECK_KEY, null);
     pending.current = null;
     if (state.draft !== null && state.sessionLost === null) dispatch({ type: "leaveMatch" });
     else {

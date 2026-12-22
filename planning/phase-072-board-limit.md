@@ -24,7 +24,7 @@ Out of scope: a limit for subgames (*Shahrazad*), for AI-vs-AI simulations (they
 - [x] README screenshots: this phase changes none of the views they show (whether earlier phases made one outdated was not checked)
 
 ## Status log
-- 2026-12-22: Phase created and built; all 336 gateway tests green, warning and end dialog looked at in the browser.
+- 2026-12-22: Phase created and built; all 336 gateway tests green, warning and end dialog looked at in the browser. Main merged (phase 071), numbers 072 and protocol 65 confirmed.
 
 ## Open items
 - None.
