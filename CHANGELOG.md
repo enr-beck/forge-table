@@ -93,6 +93,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Mulligan: your opening hand lies large in the middle of the table, with Forge's question (who goes first) and the buttons *Keep* and *Mulligan*; after a mulligan you also choose the cards for the bottom of your library there (phase 029)
 
 ### Changed
+- **The gateway starts faster:** Forge no longer reads the data of its card-based deck generator, which forge-table never uses; that saves about two seconds at every start (phase 062).
 - **Settings on four pages:** the settings popup is divided into *Game*, *Cards*, *Table* and *Sound & language*, is wider with two columns where there is room, keeps its size when you change the page and opens again on the page you used last.
 - **`scripts/build-forge.sh` skips the build** if the Forge modules of the same submodule commit are installed already and `vendor/forge` has no local changes; `FT_FORGE_REBUILD=1` builds anyway (phase 057).
 - **The start page glows like a forge:** the landscape behind the title shows your deck's colours and changes with the deck; sparks rise from below (not with *reduce motion*), the title is in shining gold, and main buttons and dialogs give off a warm light (phase 055).
