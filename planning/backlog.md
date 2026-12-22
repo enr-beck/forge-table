@@ -34,6 +34,28 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Access password on top of invite codes** (phase 006 out of scope).
 
 **D. Tests & quality**
+- [ ] **Play the `try-*` scenarios** (owner, phase 059, 2026-12-22): start each with `./scripts/dev.sh --scenario <name>`, follow the guide at the table, tick it here and note what does not fit. The first ten are the newest.
+  - [ ] `try-piles`: two piles
+  - [ ] `try-class`: class levels
+  - [ ] `try-vehicle`: crewing vehicles
+  - [ ] `try-named-card`: chosen name and creature type
+  - [ ] `try-adventure-split`: adventure and split cards
+  - [ ] `try-storm`: storm copies with targets
+  - [ ] `try-voting`: voting
+  - [ ] `try-delve`: delve
+  - [ ] `try-alternative-cost`: emerge, Force of Will
+  - [ ] `try-saga`: saga chapters
+  - [ ] `try-big-board`: crowded table
+  - [ ] `try-combat-trample`: trample, several blockers
+  - [ ] `try-combat-trick`: trick after blocks
+  - [ ] `try-stack`: counterspell chain
+  - [ ] `try-control`: equip, gain control, copy
+  - [ ] `try-planeswalker`: loyalty abilities
+  - [ ] `try-face-down`: face-down cards
+  - [ ] `try-replacement-order`: order of replacement effects
+  - [ ] `try-game-end`: end of a game
+  - [ ] `try-artwork-only`: setting "Cards show"
+  - [ ] `try-keyword-icons`: keyword icon styles
 - [ ] **More scenarios to play by hand** (owner, phase 059, 2026-12-22): the 19 mechanics left of the 29 ranked for `try-*.txt` boards, most likely to reveal a display or input problem first. Each needs a board only, except the first two:
   - Exile until it leaves (two *Banisher Priests*): which Priest holds which card; the gateway does not send the link (`CardView.getExiledWith`), so gateway and client work first.
   - Three players with goad and monarch: whom each creature attacks, who is goaded; the scenario quick start seats only two players (`RoomRegistry.startScenario`), so gateway work first.
