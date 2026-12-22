@@ -31,7 +31,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Access password on top of invite codes** (phase 006 out of scope).
 
 **D. Tests & quality**
-- [ ] **`forgeStill…` tests for two older workarounds** (owner's rule, 2026-12-22): the four puzzles Forge cannot set up (`Puzzles.BROKEN_IN_FORGE`) and the Flashback recursion of Forge's AI (`FuzzGame.NOT_FOR_THE_AI`) are so far only on the list to check by hand after a Forge update (`planning/learnings/forge.md`).
 - [ ] **Play the `try-*` scenarios** (owner, phase 059, 2026-12-22): start each with `./scripts/dev.sh --scenario <name>`, follow the guide at the table, tick it here and note what does not fit. Or choose them in the browser: `./scripts/dev.sh --scenarios`. The first eight are the newest (phase 066).
   - [ ] `try-cast-options`: kicker, buyback, X, modes, divided damage, colour
   - [ ] `try-paying`: mana pool, undo, Auto, convoke, echo
@@ -72,6 +71,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Generate the last two README screenshots** (owner; after phase 020): all pictures in `docs/images/` except `draft` and `deck-builder` come from fixed boards since phase 046 (`apps/web/e2e/doc-images.ts`, skill `browser-check`). Open: scenes for these two, and a comparison that shows which views changed. The draft needs: a way to seed the server (today only tests and simulator use `GameSeed`; one generator per JVM is fine for a single game), fixed game steps, repeatable draft boosters and AI picks (not checked yet), no random or animated parts in the client. Before each photo the script checks that the expected cards are on the table and otherwise fails, because a Forge update or changed deck list can change the game; then pick another seed. Card images from the local cache, so it runs on the owner's machine, not in CI. Seed rather than recorded gateway messages: recordings lack new protocol fields. Afterwards shorten the screenshot rule in `CLAUDE.md` section 9 to: run it, look at the changed images, commit.
 
 ## Done and discarded
+- **`forgeStill…` tests for two older workarounds** (owner's rule, 2026-12-22) → `ForgeBugsTest` (puzzles Forge cannot set up, Flashback recursion).
 - **State the minimum per target in `Distribute`** (phase 037) → Phase 066: field `least`.
 - **Puzzle PS_ONE2 never starts** (FuzzTest, 2026-12-21) → fixed 2026-12-22: the four puzzles Forge 2.0.16 cannot set up (PS_ELD4, PS_NEO4, PS_ONE2, PS_THB4) are left out of the list (`Puzzles.BROKEN_IN_FORGE`).
 - **Test scenarios in the browser** (owner, 2026-12-21) → Phase 066.
