@@ -25,7 +25,7 @@ public final class CardSearch {
     /** Longer queries are cut to this length (nobody types more; keeps the scan cheap). */
     static final int MAX_QUERY_LENGTH = 100;
 
-    /** cards = at most limit results; more = there were more matches than that. */
+    /** cards = at most limit results from offset on; more = there are more matches after them. */
     public record Result(List<DraftCard> cards, boolean more) {}
 
     private CardSearch() {}
@@ -34,11 +34,13 @@ public final class CardSearch {
      * @param query  text to find in name, type line or rules text, case-insensitive ("" = every card)
      * @param colors letters of WUBRG and C (colourless); a card matches if it has any of them; "" = all
      * @param format a format from {@link DeckFormats#names()}, or null for all cards
+     * @param offset how many matches to skip (the ones sent before)
      * @param limit  most cards to return
      * @param images image ids for the results; null = images switched off
      * @throws IllegalArgumentException for an unknown format
      */
-    public static Result search(String query, String colors, String format, int limit, ImageRegistry images) {
+    public static Result search(
+            String query, String colors, String format, int offset, int limit, ImageRegistry images) {
         String needle = normalise(query);
         String wanted = colors == null ? "" : colors.toUpperCase(Locale.ROOT);
         Predicate<PaperCard> allowed = allowedIn(format);
@@ -53,10 +55,12 @@ public final class CardSearch {
                         (PaperCard c) -> !c.getName().toLowerCase(Locale.ROOT).startsWith(needle))
                 .thenComparing(PaperCard::getName));
         List<DraftCard> out = new ArrayList<>();
-        for (PaperCard card : matches.subList(0, Math.min(limit, matches.size()))) {
+        int from = Math.min(Math.max(0, offset), matches.size());
+        int to = (int) Math.min((long) from + limit, matches.size());
+        for (PaperCard card : matches.subList(from, to)) {
             out.add(DraftCards.of(card, images));
         }
-        return new Result(out, matches.size() > limit);
+        return new Result(out, matches.size() > to);
     }
 
     /** Forge's own filter for the cards of a format; null = every card. Requires a name from DeckFormats.names(). */

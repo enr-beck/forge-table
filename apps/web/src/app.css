@@ -4432,6 +4432,10 @@ button.mana-symbol {
   border-top: 1px solid var(--color-accent);
   padding-top: 0.5rem;
 }
+/* Small windows: search and deck one below the other, nothing to share. */
+.deck-editor__splitter {
+  display: none;
+}
 /* On a window large enough the page is exactly as high as the window and both halves scroll on their own. */
 @media (min-width: 50rem) and (min-height: 38rem) {
   .app:has(.deck-editor) {
@@ -4456,7 +4460,25 @@ button.mana-symbol {
   .deck-editor__body {
     flex: 1;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 0;
+    grid-template-rows: minmax(0, var(--search-share, 1fr)) auto minmax(0, var(--deck-share, 1.15fr));
+  }
+  /* The line between search and deck, to drag (owner); replaces the deck's top border. */
+  .deck-editor__splitter {
+    display: block;
+    height: 0.8rem;
+    cursor: row-resize;
+    touch-action: none;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) center / 100% 1px no-repeat;
+  }
+  .deck-editor__splitter:hover,
+  .deck-editor__splitter:focus-visible {
+    background-size: 100% 3px;
+    outline: none;
+  }
+  .deck-editor__deck {
+    border-top: none;
+    padding-top: 0;
   }
   .deck-editor__search,
   .deck-editor__deck {
@@ -4528,12 +4550,44 @@ button.mana-symbol {
 .deck-editor__search > .muted {
   margin: 0;
 }
+/* As many cards per row as fit (the client asks Forge for whole rows), spread over the full width. */
 .deck-editor__results {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 6.6rem);
+  justify-content: space-between;
   align-content: flex-start;
   gap: 0.4rem;
   padding: 0.2rem;
+}
+.deck-editor__body--large .deck-editor__results {
+  grid-template-columns: repeat(auto-fill, 9.9rem);
+}
+.deck-editor__more {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding: 0.3rem 0;
+}
+.deck-editor__size {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+/* Large cards (owner): half again as large, in the search results and the deck's cards view. */
+.deck-editor__body--large .deck-editor__result .card,
+.deck-editor__body--large .deck-columns__card .card {
+  width: 9.9rem;
+  height: 13.86rem;
+  font-size: 0.9rem;
+}
+.deck-editor__body--large .deck-columns__title {
+  max-width: 9.9rem;
+}
+.deck-editor__body--large .deck-columns__stack {
+  width: 9.9rem;
+}
+.deck-editor__body--large .deck-columns__stack .deck-columns__card + .deck-columns__card {
+  margin-top: -10.58rem;
 }
 .deck-editor__result,
 .deck-columns__card {

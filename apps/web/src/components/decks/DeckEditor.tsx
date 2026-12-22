@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import type { ClientMessage, DraftCard } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { draftCardState } from "../../game/draft.ts";
@@ -18,6 +18,18 @@ import { Card } from "../Card.tsx";
 import { useCardImages } from "../CardImages.tsx";
 import { loadDeckGrouping, saveDeckGrouping, type DeckGrouping } from "../../decks/deckGrouping.ts";
 import { DeckColumns } from "./DeckColumns.tsx";
+import {
+  CARD_GAP_REM,
+  CARD_WIDTH_REM,
+  clampSplit,
+  columnsFor,
+  loadDeckCardSize,
+  loadDeckEditorSplit,
+  nextPart,
+  saveDeckCardSize,
+  saveDeckEditorSplit,
+  type DeckCardSize,
+} from "../../decks/deckEditorView.ts";
 import { MOVES, MOVE_LABELS } from "./deckMoves.ts";
 import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
@@ -34,7 +46,8 @@ type View = "cards" | "list" | "text";
  * Edits one saved deck: name, format, notes (phase 044), cards. Cards come from Forge's card search (images with the
  * text fallback, large preview on hover), and every change is checked by Forge for the chosen
  * format. Changes are saved at once through onChange. Search results fill the upper half, the deck the lower half
- * (phase 070): as cards in columns by mana value, as a list or as text.
+ * (phase 070): as cards in columns by mana value, as a list or as text. The line between the halves can be dragged,
+ * the cards shown small or large; search results come in parts that fill whole rows, the next part on demand.
  */
 export function DeckEditor({
   deck,
@@ -61,6 +74,20 @@ export function DeckEditor({
     setGrouping(next);
     saveDeckGrouping(next);
   };
+  const [cardSize, setCardSize] = useState(loadDeckCardSize);
+  const chooseCardSize = (size: DeckCardSize) => {
+    setCardSize(size);
+    saveDeckCardSize(size);
+  };
+  const [split, setSplit] = useState(loadDeckEditorSplit);
+  const body = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const columns = useResultColumns(results, cardSize);
+  // Read when a search starts; a later change of the width does not start it again.
+  const columnsNow = useRef(columns);
+  useEffect(() => {
+    columnsNow.current = columns;
+  }, [columns]);
   const [query, setQuery] = useState("");
   const [colors, setColors] = useState("");
   const [legalOnly, setLegalOnly] = useState(true);
@@ -97,6 +124,8 @@ export function DeckEditor({
         query: query.trim(),
         colors,
         format: searchFormat,
+        offset: 0,
+        limit: nextPart(0, columnsNow.current),
       });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
@@ -117,6 +146,29 @@ export function DeckEditor({
   const { preview } = useCardImages();
   useEffect(() => preview(null), [preview, editor.search]);
   const check = editor.check?.checkId === checkId ? editor.check : null;
+  // The next part of the same search: asked for once, until its cards are there.
+  const [asked, setAsked] = useState({ searchId: -1, from: -1 });
+  const loadingMore = search !== null && asked.searchId === searchId && asked.from === search.cards.length;
+  const showMore = () => {
+    if (search === null || loadingMore) return;
+    setAsked({ searchId, from: search.cards.length });
+    send.current({
+      type: "searchCards",
+      searchId,
+      query: query.trim(),
+      colors,
+      format: searchFormat,
+      offset: search.cards.length,
+      limit: nextPart(search.cards.length, columns),
+    });
+  };
+  const dragSplit = (e: PointerEvent<HTMLDivElement>) => {
+    const box = body.current?.getBoundingClientRect();
+    if (!box || box.height <= 0) return;
+    const share = clampSplit((e.clientY - box.top) / box.height);
+    setSplit(share);
+    return share;
+  };
 
   const add = (name: string, section: DeckSection) => setList(changeCount(list, section, name, 1));
 
@@ -180,7 +232,11 @@ export function DeckEditor({
       </details>
       </div>
 
-      <div className="deck-editor__body">
+      <div
+        className={`deck-editor__body deck-editor__body--${cardSize}`}
+        ref={body}
+        style={{ "--search-share": `${split}fr`, "--deck-share": `${1 - split}fr` } as CSSProperties}
+      >
         <section className="deck-editor__search" aria-label={t("decks.search")}>
           <div className="deck-editor__filters">
             <input
@@ -216,11 +272,23 @@ export function DeckEditor({
               />
               <span>{t("decks.legalOnly")}</span>
             </label>
+            <div className="deck-editor__size" role="group" aria-label={t("decks.cardSize")}>
+              {(["small", "large"] as const).map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  className="button button--small"
+                  aria-pressed={cardSize === size}
+                  onClick={() => chooseCardSize(size)}
+                >
+                  {t(`decks.cardSize.${size}`)}
+                </button>
+              ))}
+            </div>
           </div>
           {!connected && <p className="muted">{t("start.notConnected")}</p>}
           {search && search.cards.length === 0 && <p className="muted">{t("decks.noResults")}</p>}
-          {search && search.more && <p className="muted small">{t("decks.moreResults", { n: search.cards.length })}</p>}
-          <div className="deck-editor__results">
+          <div className="deck-editor__results" ref={results}>
             {search?.cards.map((card, i) => (
               <div key={card.name} className="deck-editor__result">
                 <Card card={draftCardState(card, i)} printed compact onClick={() => add(card.name, "main")} />
@@ -244,8 +312,45 @@ export function DeckEditor({
                 </div>
               </div>
             ))}
+            {search?.more && (
+              <div className="deck-editor__more">
+                <button type="button" className="button" disabled={loadingMore || !connected} onClick={showMore}>
+                  {t("decks.showMore")}
+                </button>
+              </div>
+            )}
           </div>
         </section>
+
+        <div
+          className="deck-editor__splitter"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label={t("decks.splitter")}
+          aria-valuemin={20}
+          aria-valuemax={80}
+          aria-valuenow={Math.round(split * 100)}
+          tabIndex={0}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            dragSplit(e);
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) dragSplit(e);
+          }}
+          onPointerUp={(e) => {
+            const share = dragSplit(e);
+            if (share !== undefined) saveDeckEditorSplit(share);
+          }}
+          onKeyDown={(e) => {
+            const step = e.key === "ArrowUp" ? -0.05 : e.key === "ArrowDown" ? 0.05 : 0;
+            if (step === 0) return;
+            e.preventDefault();
+            const share = clampSplit(split + step);
+            setSplit(share);
+            saveDeckEditorSplit(share);
+          }}
+        />
 
         <section className="deck-editor__deck" aria-label={t("decks.cards")}>
           <div className="deck-editor__view"><div className="deck-editor__tabs" role="tablist">
@@ -360,6 +465,29 @@ export function DeckEditor({
 }
 
 /** Forge's verdict on the deck: legal for the format, unknown card names, Forge's problem texts. */
+/**
+ * How many search results fit side by side, as the results grid lays them out (auto-fill): from the width of the
+ * results box and the card size; follows the window. 1 until measured (and in tests without layout).
+ */
+function useResultColumns(box: RefObject<HTMLDivElement | null>, size: DeckCardSize): number {
+  const [columns, setColumns] = useState(1);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const style = getComputedStyle(el);
+      const width = el.clientWidth - parseFloat(style.paddingLeft || "0") - parseFloat(style.paddingRight || "0");
+      setColumns(columnsFor(width, CARD_WIDTH_REM[size] * rem, CARD_GAP_REM * rem));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [box, size]);
+  return columns;
+}
+
 function DeckStatus({
   deck,
   check,

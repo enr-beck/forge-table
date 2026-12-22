@@ -162,8 +162,12 @@ public sealed interface ClientMessage {
 
     // ------------------------------------------------------------------ deck editor (phase 016)
 
-    /** colors = letters of WUBRG and C ("" = all); format null = all cards. Answered with CardSearch. */
-    record SearchCards(int searchId, String query, String colors, String format) implements ClientMessage {}
+    /**
+     * colors = letters of WUBRG and C ("" = all); format null = all cards. offset, limit (protocol 64): which part of
+     * the matches to send; limit is capped by Config.cardSearchLimit, 0 = that cap. Answered with CardSearch.
+     */
+    record SearchCards(int searchId, String query, String colors, String format, int offset, int limit)
+            implements ClientMessage {}
 
     record GetDeckFormats() implements ClientMessage {}
 

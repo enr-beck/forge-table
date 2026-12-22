@@ -746,9 +746,16 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       // Only the answer to our own request; a late one after closing is dropped.
       return state.replay ? { ...state, replay: { ...state.replay, replay: message.replay } } : state;
     case "cardSearch": {
-      const { type: _type, ...search } = message;
+      const { type: _type, ...answer } = message;
       const known = { ...state.deckEditor.known };
       for (const card of message.cards) known[card.name.toLowerCase()] = card;
+      // The next cards of the same search (protocol 64) go after those already shown; a first part replaces them.
+      // Next cards that do not fit (another search by now, or sent twice) are dropped.
+      const before = state.deckEditor.search;
+      let search = answer.offset === 0 ? answer : before;
+      if (answer.offset > 0 && before?.searchId === answer.searchId && before.cards.length === answer.offset) {
+        search = { ...answer, offset: 0, cards: [...before.cards, ...answer.cards] };
+      }
       return { ...state, deckEditor: { ...state.deckEditor, search, known } };
     }
     case "cardLookup": {

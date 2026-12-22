@@ -48,7 +48,7 @@ class DeckEditorTest {
 
     @Test
     void searchFindsByNameAndPutsNameStartsFirst() {
-        CardSearch.Result r = CardSearch.search("lightning bolt", "", null, 60, null);
+        CardSearch.Result r = CardSearch.search("lightning bolt", "", null, 0, 60, null);
         assertEquals("Lightning Bolt", r.cards().get(0).name(), names(r.cards()).toString());
         DraftCard bolt = r.cards().get(0);
         assertEquals("{R}", bolt.manaCost());
@@ -58,22 +58,38 @@ class DeckEditorTest {
 
     @Test
     void searchFindsByTypeLineAndRulesText() {
-        assertTrue(
-                names(CardSearch.search("bear", "G", null, 500, null).cards()).contains("Grizzly Bears"));
+        assertTrue(names(CardSearch.search("bear", "G", null, 0, 500, null).cards())
+                .contains("Grizzly Bears"));
         List<String> flyers =
-                names(CardSearch.search("flying", "W", null, 20, null).cards());
+                names(CardSearch.search("flying", "W", null, 0, 20, null).cards());
         assertEquals(20, flyers.size());
+    }
+
+    /** The next cards (protocol 64): from offset on, continuing where the first part ended, without repeats. */
+    @Test
+    void searchSendsTheNextCardsFromAnOffset() {
+        List<String> first =
+                names(CardSearch.search("goblin", "R", null, 0, 5, null).cards());
+        CardSearch.Result next = CardSearch.search("goblin", "R", null, 5, 5, null);
+        List<String> both =
+                names(CardSearch.search("goblin", "R", null, 0, 10, null).cards());
+        assertEquals(both.subList(5, 10), names(next.cards()));
+        assertEquals(both.subList(0, 5), first);
+        assertTrue(next.more());
+        CardSearch.Result end = CardSearch.search("goblin", "R", null, 100_000, 5, null);
+        assertTrue(end.cards().isEmpty());
+        assertFalse(end.more());
     }
 
     @Test
     void searchHonoursLimitAndColours() {
-        CardSearch.Result r = CardSearch.search("goblin", "R", null, 5, null);
+        CardSearch.Result r = CardSearch.search("goblin", "R", null, 0, 5, null);
         assertEquals(5, r.cards().size());
         assertTrue(r.more());
         for (DraftCard c : r.cards()) {
             assertTrue(c.colors().contains("R"), c.name() + " " + c.colors());
         }
-        for (DraftCard c : CardSearch.search("", "C", null, 30, null).cards()) {
+        for (DraftCard c : CardSearch.search("", "C", null, 0, 30, null).cards()) {
             assertEquals("", c.colors(), c.name());
         }
     }
@@ -85,14 +101,14 @@ class DeckEditorTest {
         // Black Lotus is in Forge's database, but not allowed in Modern. Other cards mention it in their text.
         assertEquals(
                 "Black Lotus",
-                CardSearch.search("black lotus", "", null, 5, null)
+                CardSearch.search("black lotus", "", null, 0, 5, null)
                         .cards()
                         .get(0)
                         .name());
         assertFalse(
-                names(CardSearch.search("black lotus", "", "Modern", 5, null).cards())
+                names(CardSearch.search("black lotus", "", "Modern", 0, 5, null).cards())
                         .contains("Black Lotus"));
-        assertFalse(CardSearch.search("lightning bolt", "", "Modern", 5, null)
+        assertFalse(CardSearch.search("lightning bolt", "", "Modern", 0, 5, null)
                 .cards()
                 .isEmpty());
     }
@@ -100,15 +116,16 @@ class DeckEditorTest {
     @Test
     void searchKnowsTheFormatsWithACommander() {
         for (String format : DeckFormats.WITH_COMMANDER) {
-            assertFalse(CardSearch.search("", "", format, 5, null).cards().isEmpty(), format);
+            assertFalse(CardSearch.search("", "", format, 0, 5, null).cards().isEmpty(), format);
             assertFalse(
-                    names(CardSearch.search("black lotus", "", format, 5, null).cards())
+                    names(CardSearch.search("black lotus", "", format, 0, 5, null)
+                                    .cards())
                             .contains("Black Lotus"),
                     format);
         }
         assertEquals(
                 "Sol Ring",
-                CardSearch.search("sol ring", "", "Commander", 5, null)
+                CardSearch.search("sol ring", "", "Commander", 0, 5, null)
                         .cards()
                         .get(0)
                         .name());
@@ -340,10 +357,20 @@ class DeckEditorTest {
         session.onMessage(new ClientMessage.GetDeckFormats());
         assertNotNull(browser.last(ServerMessage.DeckFormats.class));
 
-        session.onMessage(new ClientMessage.SearchCards(9, "grizzly", "", "Modern"));
+        session.onMessage(new ClientMessage.SearchCards(9, "grizzly", "", "Modern", 0, 0));
         ServerMessage.CardSearch search = browser.last(ServerMessage.CardSearch.class);
         assertEquals(9, search.searchId());
         assertTrue(names(search.cards()).contains("Grizzly Bears"));
+
+        // A part of the matches: the limit asked for, the offset echoed; more than FT_CARD_SEARCH_LIMIT never.
+        session.onMessage(new ClientMessage.SearchCards(11, "", "", null, 3, 4));
+        ServerMessage.CardSearch part = browser.last(ServerMessage.CardSearch.class);
+        assertEquals(3, part.offset());
+        assertEquals(4, part.cards().size());
+        session.onMessage(new ClientMessage.SearchCards(12, "", "", null, 0, 100_000));
+        assertEquals(
+                Config.cardSearchLimit(),
+                browser.last(ServerMessage.CardSearch.class).cards().size());
 
         session.onMessage(new ClientMessage.CheckDeck(4, "1 Lightnig Bolt", null));
         assertEquals(
@@ -372,7 +399,7 @@ class DeckEditorTest {
         assertEquals("Mountain", found.get(0).card().name());
         assertNull(found.get(1).card());
 
-        session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format"));
+        session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format", 0, 0));
         assertEquals("unknown_format", browser.lastErrorCode());
     }
 }
