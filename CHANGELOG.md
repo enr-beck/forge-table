@@ -13,6 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 - Protocol version 58: `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario. Everyone needs the new client, and a host has to update the gateway.
 
+### Fixed
+- **Puzzles that never started:** four of Forge's puzzles (Possibility Storm ELD4, NEO4, ONE2 and THB4) left the table empty because Forge cannot set up their board; they are no longer in the list.
+
 ## [0.2.0] - 2026-12-22
 
 Deck building, Commander and other formats, games with 3 or 4 players, spectators, drafts and sealed with Forge's help, puzzles, sounds, keyword icons and a new look. The protocol changed (version 57): everyone needs the new client, and a host has to update the gateway.

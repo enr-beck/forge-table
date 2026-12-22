@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class PuzzleGameTest {
 
     @Test
-    void listsForgesPuzzlesWithoutHumanControlOnes() throws Exception {
+    void listsForgesPuzzlesWithoutHumanControlAndBrokenOnes() throws Exception {
         GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
         int port = server.start("127.0.0.1", 0);
         TestClient bot = TestClient.connect(port);
@@ -31,6 +31,7 @@ class PuzzleGameTest {
             assertTrue(ids.size() > 300, "Forge 2.0.16 has 377 puzzles: " + ids.size());
             assertTrue(ids.contains("INQ01"));
             assertFalse(ids.contains("MTGP_08"), "HumanControl puzzles are left out");
+            assertFalse(ids.contains("PS_ELD4"), "puzzles whose board Forge cannot set up are left out");
             JsonNode inq = puzzles.get(ids.indexOf("INQ01"));
             assertEquals("Inquest Gamer - Dead Man's Hand #01", inq.path("name").asText());
             assertEquals("Rare", inq.path("difficulty").asText());
@@ -38,7 +39,7 @@ class PuzzleGameTest {
             assertEquals(1, inq.path("turns").asInt());
             assertTrue(inq.path("description").asText().contains("\nYou know"), "Forge's \\n becomes a line break");
 
-            bot.msg("type", "startPuzzle", "playerName", "Bot", "puzzleId", "NOPE");
+            bot.msg("type", "startPuzzle", "playerName", "Bot", "puzzleId", "PS_ELD4");
             assertEquals(
                     "bad_puzzle",
                     bot.await("error", m -> true, Duration.ofSeconds(10))

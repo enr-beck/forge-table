@@ -33,14 +33,15 @@ import java.util.TreeMap;
 final class FuzzBot {
 
     /**
-     * Outcome of one game. kind: "gameOver", "turnLimit" (the bot conceded), "out" (lost while three or more played
+     * Outcome of one game. kind: "gameOver", "turnLimit" or "boardLimit" (the bot conceded), "out" (lost while three or more played
      * on), or a failure (see {@link #failed}).
      */
     record Outcome(
             String kind, String detail, int turn, int decisions, Map<String, Integer> tally, List<String> problems) {
 
         boolean failed() {
-            return !problems.isEmpty() || !(kind.equals("gameOver") || kind.equals("turnLimit") || kind.equals("out"));
+            return !problems.isEmpty()
+                    || !List.of("gameOver", "turnLimit", "boardLimit", "out").contains(kind);
         }
     }
 
@@ -96,8 +97,15 @@ final class FuzzBot {
      */
     private boolean clickSinceDisplay;
 
+    /**
+     * A notice was the only answer to the last click: Forge refused it. OK would be refused again, so the bot changes
+     * something first if it can.
+     */
+    private boolean refused;
+
     private int ignoredInRow;
-    private boolean conceded;
+    /** Why the bot conceded ("turnLimit", "boardLimit"), null = it did not. */
+    private String conceded;
 
     private int next;
     /** Forge's random draws when the bot started (FuzzGame seeds right before); see Decision.draws. */
@@ -121,12 +129,12 @@ final class FuzzBot {
             long now = System.nanoTime();
             if (gameOver != null) {
                 return outcome(
-                        conceded ? "turnLimit" : "gameOver",
+                        conceded != null ? conceded : "gameOver",
                         "winner " + gameOver.path("winner").asText(null));
             }
             if (outOfAGameThatGoesOn()) {
                 // With three or four players the game goes on without this player (phase 050): nothing left to do.
-                return outcome(conceded ? "turnLimit" : "out", "out of the game, the others play on");
+                return outcome(conceded != null ? conceded : "out", "out of the game, the others play on");
             }
             if (roomFinishedNanos != 0 && now - roomFinishedNanos > GAME_OVER_GRACE_NANOS) {
                 return outcome("noGameOver", "the room finished without gameOver");
@@ -165,8 +173,10 @@ final class FuzzBot {
             }
             lastMessageNanos = System.nanoTime();
             // Forge ignores a click on a land that is already tapped, and the gateway then only repeats the state:
-            // that is no answer, the old prompt is still open.
-            if (!type.equals("state") || !m.path("state").equals(state)) {
+            // that is no answer, the old prompt is still open. The same goes for a notice: Forge says why it refused
+            // the click, e.g. OK while a creature that must block does not (puzzle PC_072115).
+            if (!type.equals("notice")
+                    && (!type.equals("state") || !m.path("state").equals(state))) {
                 clickPending = false;
             }
             switch (type) {
@@ -179,7 +189,9 @@ final class FuzzBot {
                         }
                     });
                 }
+                case "notice" -> refused = clickPending;
                 case "buttons" -> {
+                    refused = false;
                     buttons = m;
                     displayDue = true;
                     clickSinceDisplay = false;
@@ -188,6 +200,7 @@ final class FuzzBot {
                 // exists, and the old prompt would look open (phase 037). Every input sends prompt and buttons.
                 case "selection" -> selection = m;
                 case "prompt" -> {
+                    refused = false;
                     prompt = m;
                     displayDue = true;
                     clickSinceDisplay = false;
@@ -240,9 +253,15 @@ final class FuzzBot {
         }
         int turnLimit =
                 state != null && state.path("players").size() > 2 ? settings.commanderTurns() : settings.maxTurns();
-        if (state != null && state.path("turn").asInt() > turnLimit && !conceded) {
-            conceded = true;
-            record("turn limit", "concede");
+        String limit = null;
+        if (state != null && state.path("turn").asInt() > turnLimit) {
+            limit = "turnLimit";
+        } else if (state != null && largestBoard() > settings.maxPermanents()) {
+            limit = "boardLimit";
+        }
+        if (limit != null && conceded == null) {
+            conceded = limit;
+            record(limit, "concede");
             send("{\"type\":\"action\",\"action\":{\"kind\":\"concede\"}}");
             return true;
         }
@@ -261,6 +280,15 @@ final class FuzzBot {
         displayDue = false;
         clickOnPrompt(ignored);
         return true;
+    }
+
+    /** The most permanents one player has. */
+    private int largestBoard() {
+        int most = 0;
+        for (JsonNode p : state.path("players")) {
+            most = Math.max(most, p.path("battlefield").size());
+        }
+        return most;
     }
 
     /** Whether the latest display asks this player for something. */
@@ -291,6 +319,16 @@ final class FuzzBot {
                 }
             }
         }
+        // Forge's block prompt also takes a click on "another attacker to declare blockers for"; the selection lists
+        // only
+        // the possible blockers. Without it the bot could block one attacker only, and a board on which several must
+        // be blocked (puzzle PC_072115) would never go on.
+        if (buttons != null && buttons.path("block").asBoolean() && state != null) {
+            for (JsonNode a : state.path("combat").path("attackers")) {
+                int id = a.path("attackerId").asInt();
+                out.putIfAbsent("card " + id, action("selectCard", "cardId", id));
+            }
+        }
         if (withMana && buttons != null && buttons.path("autoPay").asBoolean() && state != null) {
             for (JsonNode p : state.path("players")) {
                 if (p.path("id").asInt() == state.path("youId").asInt()) {
@@ -315,7 +353,7 @@ final class FuzzBot {
         boolean cancel = buttons != null && buttons.path("cancelEnabled").asBoolean();
         choices.put("ok", action("ok"));
         choices.put("cancel", action("cancel"));
-        int okWeight = ok ? OK_WEIGHT : 0;
+        int okWeight = ok && !(again && refused && !others.isEmpty()) ? OK_WEIGHT : 0;
         boolean priority = prompt != null && prompt.path("priority").asBoolean();
         int cancelWeight = cancel && !priority ? CANCEL_WEIGHT : 0;
         int otherWeight = others.isEmpty() ? 0 : OTHER_WEIGHT;

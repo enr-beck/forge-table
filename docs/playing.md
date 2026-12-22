@@ -222,6 +222,6 @@ Every draft can also be repeated from its seed: see [Replay a draft](development
 
 ## Puzzles
 
-Forge comes with 375 puzzles: a fixed board against Forge's AI and a goal, most often "win this turn". On the start page, **Choose a puzzle …** opens the list. Search by name or description, filter by difficulty (Forge's *Common* to *Mythic*), and tick **Hide solved** to see only puzzles you have not won yet in this browser. Click a puzzle to read its description, then **Start puzzle**: the game starts at once, no deck needed.
+Forge comes with several hundred puzzles, 371 of them playable here: a fixed board against Forge's AI and a goal, most often "win this turn". On the start page, **Choose a puzzle …** opens the list. Search by name or description, filter by difficulty (Forge's *Common* to *Mythic*), and tick **Hide solved** to see only puzzles you have not won yet in this browser. Click a puzzle to read its description, then **Start puzzle**: the game starts at once, no deck needed.
 
 At the table the header shows the goal and the turn by which you must reach it (hover it for the description). Forge's **Puzzle Goal** card in your command zone has the full text; Forge checks the goal and makes you lose when the turn limit runs out. After the game, **Try again** starts the same puzzle once more.

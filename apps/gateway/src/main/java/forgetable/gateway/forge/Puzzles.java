@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Forge's puzzles (phase 053): the .pzl files in Forge's res/puzzle folder. A puzzle is a Forge game state (every
@@ -17,11 +18,18 @@ import java.util.Map;
  *
  * Only reading and listing happens here; the game itself is Forge's (Puzzle.applyToGame on the game thread).
  * Left out: puzzles in which the human also makes the opponent's decisions (HumanControl), because a seat only
- * answers for its own player.
+ * answers for its own player; and the puzzles Forge cannot set up (BROKEN_IN_FORGE).
  */
 public final class Puzzles {
 
     private static final String SUFFIX = ".pzl";
+
+    /**
+     * Puzzles whose board Forge 2.0.16 cannot set up: its game thread crashes in GameState.applyToGame, and the table
+     * would stay empty for good. All 375 were tried on 2026-12-22; try these again after a Forge update
+     * (planning/learnings/forge.md).
+     */
+    private static final Set<String> BROKEN_IN_FORGE = Set.of("PS_ELD4", "PS_NEO4", "PS_ONE2", "PS_THB4");
 
     private Puzzles() {}
 
@@ -33,6 +41,9 @@ public final class Puzzles {
             List<PuzzleInfo> list = new ArrayList<>();
             File[] files = new File(ForgeConstants.PUZZLE_DIR).listFiles((dir, name) -> name.endsWith(SUFFIX));
             for (File f : files == null ? new File[0] : files) {
+                if (BROKEN_IN_FORGE.contains(id(f))) {
+                    continue;
+                }
                 PuzzleInfo info = info(id(f), metadata(sections(f)));
                 if (info != null) {
                     list.add(info);
