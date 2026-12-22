@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import type { MatchInfo } from "@forge-table/protocol";
 import type { Notice, SessionLost } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import { logText } from "../game/gameLog.ts";
+import { ManaText } from "./ManaCost.tsx";
 
 /**
  * Result screen; `youName` decides between "you won" and "<name> won". In a match of several games
@@ -214,11 +216,14 @@ function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: num
   } else if (text === "" && notice.level === "warning") {
     text = t("notice.incorrectAction");
   }
+  // Forge's own messages ("Culling Ritual (122)" / "AI picked {B}{B}"): without its card ids, mana as symbols.
+  const fromForge = notice.source === "forge" && notice.code === null && text === notice.text;
+  if (fromForge && title) title = logText(title);
   return (
     <div className={`notice notice--${notice.level}`} role={notice.level === "error" ? "alert" : "status"}>
       <div className="notice__body">
         {title && <strong className="notice__title">{title}</strong>}
-        <span className="notice__text">{text}</span>
+        <span className="notice__text">{fromForge ? <ManaText text={logText(text)} /> : text}</span>
       </div>
       <button
         type="button"

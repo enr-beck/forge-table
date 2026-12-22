@@ -211,6 +211,11 @@ export function GameTable({
   const selectPlayer = (playerId: number) => act({ kind: "selectPlayer", playerId });
   // Keep the opening hand? Which cards go to the bottom? The hand lies large in the question box instead of at the edge.
   const mulligan = (buttons?.mulligan ?? null) !== null && me !== null;
+  const shown = selection?.shownCards ?? [];
+  // Cards Forge only reveals (none of them to choose, e.g. Peek) while it asks a question in the middle of the
+  // table: shown inside the question box, which would otherwise lie on top of them.
+  const revealedInQuestion =
+    buttons?.question === true && shown.length > 0 && !shown.some((c) => (selection?.cardIds ?? []).includes(c.id));
   // Cards you draw fly from the library into your hand, shown large on the way.
   const draws = useDrawnCards(game, mulligan || drawnPlace === "off");
   const drawn = me?.hand.filter((c) => draws.shown.includes(c.id)) ?? [];
@@ -410,7 +415,12 @@ export function GameTable({
         onPassUntilEmpty={() => act({ kind: "passUntilStackEmpty" })}
         onStartAutoYield={(stackId) => act({ kind: "startAutoYield", stackId })}
       />
-      <ShownCards cards={selection?.shownCards ?? []} marks={marks} onSelectCard={selectCard} />
+      <ShownCards
+        cards={revealedInQuestion ? [] : shown}
+        selectable={selection?.cardIds ?? []}
+        marks={marks}
+        onSelectCard={selectCard}
+      />
       {!watching && (
         <PromptBar
           prompt={prompt}
@@ -425,6 +435,7 @@ export function GameTable({
           onUnskip={(cardId) => setSkipped((s) => removeSkipped(s, game.turn, cardId))}
           attackers={game.combat?.attackers.length ?? 0}
           blockers={new Set(game.combat?.attackers.flatMap((a) => a.blockerIds)).size}
+          revealed={revealedInQuestion ? shown : []}
           handView={mulligan ? <MulliganHand cards={me.hand} marks={marks} onSelectCard={selectCard} /> : null}
           onAction={act}
         />

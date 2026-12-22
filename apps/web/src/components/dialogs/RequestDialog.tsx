@@ -1,7 +1,7 @@
 import type { CardState, ChoiceOption, ClientMessage, ReplyValue, RequestPayload } from "@forge-table/protocol";
 import { useLayoutEffect, useState } from "react";
 import type { OpenRequest } from "../../game/reducer.ts";
-import { useT } from "../../i18n/I18nContext.tsx";
+import { useT, type Translator } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
 import { ManaText } from "../ManaCost.tsx";
 import { manaSymbolClass } from "../../game/display.ts";
@@ -67,7 +67,7 @@ export function RequestDialog({
           title={t("panel.moveHint")}
           {...panel.handleProps}
         >
-          {request.title ?? (request.kind === "sideboard" ? t("dialog.sideboard.title") : t("dialog.defaultTitle"))}
+          {request.title ?? defaultTitle(request, t)}
         </h2>
         {/* Forge's text for the sideboard question is only the player's name. */}
         {request.text !== "" && request.kind !== "sideboard" && <p className="modal__text">{request.text}</p>}
@@ -91,6 +91,13 @@ export function RequestDialog({
 
 /** Label of an option: Forge's text, the card's name, or "hidden card". */
 /** The state's cards plus the request's `shownCards` (choose and order only). */
+/** The heading when Forge gives none: a list that is only shown (max 0) is information, not a decision. */
+function defaultTitle(request: RequestPayload, t: Translator): string {
+  if (request.kind === "sideboard") return t("dialog.sideboard.title");
+  if (request.kind === "choose" && request.max === 0) return t("dialog.reveal.title");
+  return t("dialog.defaultTitle");
+}
+
 export function withShownCards(
   cards: ReadonlyMap<number, CardState>,
   request: RequestPayload,

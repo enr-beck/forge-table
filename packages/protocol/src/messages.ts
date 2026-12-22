@@ -531,7 +531,8 @@ export type ServerMessage =
    * accepted on. chosen: what is marked so far. actionableIds: cards with something to do now (while paying mana:
    * usable mana sources). autoTapIds: subset of actionableIds the Auto button would tap.
    * shownCards: the cards of cardIds that are not in the state, because Forge shows them to this player only for
-   * this choice (e.g. the top cards of the library). Usually empty.
+   * this choice (e.g. the top cards of the library). Also the cards Forge reveals to this player right now
+   * (showRevealedCards: an opponent's hand card for Peek), which are not in cardIds: only to look at. Usually empty.
    * dropTargets (phase 047): while Forge waits for priority, the possible targets of actionable hand cards, for
    * dropping a dragged card on. A hand card without an entry may be dropped on any card or player (modal spells,
    * or Forge could not tell).

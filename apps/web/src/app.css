@@ -1736,6 +1736,11 @@ input[type="range"] {
   display: flex;
   justify-content: center;
 }
+/* Cards Forge reveals while it asks (Peek): side by side, wrapping when there are many. */
+.prompt-question__card--revealed {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 .prompt-question__buttons {
   display: flex;
   gap: 0.6rem;
@@ -3928,8 +3933,21 @@ button.mana-symbol {
 }
 
 /* Dialogs: cards only shown (reveal) and the source of a damage split */
+/* Items Forge only shows (reveal): plain rows, so they do not look like buttons to press. */
 .option--static {
   cursor: default;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+}
+/* A section of a shown list, from Forge's "=== Main Deck ===" lines (e.g. cards the AI cannot play well). */
+.reveal-heading {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 .distribute-source {
   display: flex;

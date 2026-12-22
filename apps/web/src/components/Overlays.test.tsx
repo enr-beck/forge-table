@@ -27,6 +27,26 @@ describe("Notices", () => {
     );
     expect(screen.getByText("Sam took a tip.")).toBeDefined();
   });
+
+  it("Forge's message: no card id in the title, mana as symbols", () => {
+    renderIn(
+      <Notices
+        notices={[
+          {
+            id: 1,
+            level: "info",
+            source: "forge",
+            title: "Culling Ritual (122)",
+            text: "AI picked {B}{B}",
+            code: null,
+          },
+        ]}
+        onDismiss={() => {}}
+      />,
+    );
+    expect(document.querySelector(".notice__title")?.textContent).toBe("Culling Ritual");
+    expect(document.querySelectorAll(".notice__text .mana-symbol")).toHaveLength(2);
+  });
 });
 
 describe("GameOverDialog in a match of three games (phase 012)", () => {
