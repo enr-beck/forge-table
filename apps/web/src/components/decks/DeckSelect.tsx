@@ -283,6 +283,11 @@ export function DeckSelect({
             </div>
           ))}
           </div>
+          {allOptions.length === 0 && (
+            <p className="muted small deck-select__none" role="status">
+              {t("start.deckNoneOwn")}
+            </p>
+          )}
           {options.length === 0 && allOptions.length > 0 && (
             <p className="muted small deck-select__none" role="status">
               {t("start.deckNoneMatch")}

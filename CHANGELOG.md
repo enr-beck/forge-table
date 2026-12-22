@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Protocol version 61 (58 to 60 were never released; 61: the `choose` request has `unplayable`): requests to divide an amount name the least per target (`least`), `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario, `CardState` has `frameColors`, `layout` and `parts` (the halves of split and adventure cards), `CardFace` has `frameColors`, `CardState` has `exiledCardIds`. Everyone needs the new client, and a host has to update the gateway.
 
 ### Fixed
+- **Decks in a Commander room:** the room's deck list offered only your own decks with a Commander section, so without one it was empty and Forge's Commander decks could not be chosen there. The room now has **Forge's decks…** like the start page (only decks of the room's mode), and an empty deck list says where to get a deck.
 - **Split and room cards written with one slash in a text list** (*Roaring Furnace / Steaming Sauna*, also *Roaring Furnace/Steaming Sauna*) are found now: the import reads the slash as the " // " Forge uses in their names. Real names with a slash, like *Summon: Choco/Mog*, stay as they are.
 - **Forge's decks and sample decks:** the checkbox *Exactly these colours* stands next to its text again.
 - **Auto pays spells whose cost you lower with a sacrifice** (emerge, e.g. *Elder Deep-Fiend*, and *offering*): the button did nothing there.
