@@ -21,6 +21,7 @@ import type { CardBackDesign } from "../game/cardBacks.ts";
 import type { TableOptions } from "../game/tableOptions.ts";
 import { SOUND_VOLUME_STEP, type SoundSettings } from "../game/sounds.ts";
 import { ModalHead } from "./dialogs/ModalHead.tsx";
+import { resetPanelPositions } from "../game/panelPosition.ts";
 
 /** A switch with its explanation below. */
 function Switch({
@@ -344,6 +345,12 @@ export function SettingsDialog({
                 on={tableOptions.logNewestFirst}
                 onChange={(on) => onTableOption("logNewestFirst", on)}
               />
+              <div className="settings__item">
+                <button type="button" className="button" onClick={resetPanelPositions}>
+                  {t("settings.panelsReset")}
+                </button>
+                <p className="settings__hint">{t("settings.panelsResetHint")}</p>
+              </div>
             </>
           )}
           {page === "general" && (

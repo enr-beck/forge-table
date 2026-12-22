@@ -665,7 +665,7 @@ function Shell({
 
       <Notices notices={state.notices} onDismiss={(id) => dispatch({ type: "dismissNotice", id })} />
 
-      <main className="app-main">
+      <main className="app-main" data-panel-bounds="">
         <CardBacksProvider value={cardBackOf}>
           <DeckLookupProvider editor={state.deckEditor} connected={state.connection === "open"} send={send}>
             {main}

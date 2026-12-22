@@ -293,6 +293,7 @@ export function GameTable({
   return (
     <div
       className={`table table--stack-${stackSide} ${game.stack.length > 0 ? "table--stack-shown" : ""}`}
+      data-panel-bounds=""
       ref={setTableElement}
       onContextMenu={(e) => {
         // Right-click opens a card large (Card); elsewhere on the table no browser menu either, text fields keep it.
