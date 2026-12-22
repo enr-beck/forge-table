@@ -443,7 +443,7 @@
   "settings.keywordIcons.top": "Oben",
   "settings.keywordIcons.bottom": "Unten",
   "settings.keywordIconsHint": "Kleine Symbole auf Karten für Fähigkeiten wie Fliegend, Erstschlag oder Trampelschaden. Für jede Darstellung wählst du die Richtung und die Ecke, in der die Symbole beginnen. Alle Fähigkeiten stehen weiterhin in der Großansicht.",
-  "settings.standardArtHint": "Jede Karte in einer normalen Druckversion zeigen, ohne Secret-Lair-, Promo- oder Showcase-Versionen. Nur das Bild ändert sich.",
+  "settings.standardArtHint": "Jede Karte in einer normalen Druckversion zeigen, ohne Secret-Lair-, Promo- oder Showcase-Versionen. Nur das Bild ändert sich. Bei „Karten zeigen: nur die Illustration“ stammt die Illustration immer aus einer normalen Druckversion.",
   "settings.backgroundMotif": "Hintergrundmotiv",
   "settings.backgroundMotif.landscape": "Landschaft",
   "settings.backgroundMotif.large": "Große Manasymbole",

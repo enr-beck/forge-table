@@ -31,6 +31,9 @@ special frames (sagas, planeswalkers, enchantment nyx, devoid).
   frame is split into its halves' colours (`CardFrame.split`). None for face-down cards.
 - **Symbols:** `ManaSymbol` in `ManaCost.tsx` for costs and texts; {T}/{Q} as our own arrow SVG, hybrid as a circle
   split into the two `--color-mana-*`, Phyrexian with Φ.
+- **Artwork from a regular printing (owner):** the art face always asks for the standard art (`cardImageUrl(card,
+  true, "art")`): Secret Lair or showcase art crops carry text and frames of their own. The set mark still names
+  Forge's printing. "Standard card art" now only applies to whole cards (hint text says so).
 - **Protocol:** version 60 (59 was on main, unreleased): `CardState.frameColors`, `layout`, `parts`,
   `CardFace.frameColors` (additive; fixtures: two prompts showing *Fire // Ice* and *Brazen Borrower*).
 
@@ -51,6 +54,8 @@ special frames (sagas, planeswalkers, enchantment nyx, devoid).
 - 2026-12-22: Second round: symbols in texts, centred cost digits, split and adventure halves (protocol `layout`,
   `parts`). Checked zoomed in the browser (`try-adventure-split`); Card Vitest 36 green. Small text faces stack an
   adventure above the card's text. README image `text-cards.webp` renewed (symbols in texts), the others current.
+- 2026-12-22: Third round (owner): symbols in text centred on the line (`vertical-align: middle`), art face always
+  from a regular printing. Checked zoomed in (art and text mode).
 
 ## Open items
 - The large preview with images off draws the adventure columns over the whole height; fine, but could share it.

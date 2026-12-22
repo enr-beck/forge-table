@@ -2012,16 +2012,17 @@ button.mana-symbol {
 .mana-symbol--untap svg {
   transform: scaleX(-1);
 }
-/* Symbols inside rules text: as tall as a capital letter, in the line */
+/* Symbols inside rules text: a little taller than a capital letter, centred on the line. "middle" does not use the
+   symbol's own baseline, so the tap arrow (no text) and a letter sit at the same height. */
 .card__text .mana-symbol {
   display: inline-flex;
-  min-width: 1.3em;
-  height: 1.3em;
+  min-width: 1.25em;
+  height: 1.25em;
   padding: 0;
   margin: 0 0.05em;
   border-radius: 50%;
   font-size: 0.9em;
-  vertical-align: -0.25em;
+  vertical-align: middle;
 }
 
 /* Cards */

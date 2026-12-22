@@ -66,7 +66,9 @@ export function Card({
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   // "Cards show: only the artwork": our own face with the artwork in it, instead of the image of the whole card.
-  const artUrl = images.enabled && images.style === "art" ? cardImageUrl(card, images.standardArt, "art") : null;
+  // Always from a regular printing (owner): Secret Lair, promo and showcase artworks often carry text or frames of
+  // their own, which clash with our frame. "Standard card art" applies to whole cards only.
+  const artUrl = images.enabled && images.style === "art" ? cardImageUrl(card, true, "art") : null;
   const tryImage = url !== null && artUrl === null && failedUrl !== url;
   const imageReady = tryImage && loadedUrl === url;
   const showBack = card.hidden || (images.enabled && card.faceDown);

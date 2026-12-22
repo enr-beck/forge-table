@@ -453,7 +453,8 @@ describe("only the artwork as a picture", () => {
   it("draws the text face with the artwork in it, and without it when it fails to load", () => {
     const container = renderArt();
     const art = container.querySelector("img.card__art");
-    expect(art?.getAttribute("src")).toBe(`${cardImageUrl(bolt) ?? ""}?crop=art`);
+    // Always a regular printing, whatever "Standard card art" says.
+    expect(art?.getAttribute("src")).toBe(`${cardImageUrl(bolt, true) ?? ""}&crop=art`);
     expect(container.querySelector("img.card__image")).toBeNull();
     expect(container.querySelector(".card__name")?.textContent).toBe(bolt.name);
     fireEvent.error(art!);
