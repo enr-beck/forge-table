@@ -32,6 +32,7 @@ forge-table is meant for private groups of friends, not as a public service.
 - Fewer clicks: automatic mana payment, auto-pass, stops per phase
 - Card images with a large preview, or text cards
 - Backgrounds in the colours of both decks, in several styles; English and German
+- Can be installed as a desktop app with a window of its own (Chrome, Edge, Safari)
 
 **Hosting**
 - One script makes your computer reachable for your friends, without an account or router settings

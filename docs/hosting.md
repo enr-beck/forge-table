@@ -16,6 +16,7 @@ cd forge-table
 The script builds the web client and the gateway, opens the tunnel, starts the gateway (it now also serves the web client, page and WebSocket on port 8080) and prints an address like `https://some-random-words.trycloudflare.com`. Send it to your friends; you play at the same address or at http://localhost:8080. Create a room and send the invite code as well.
 
 - The address is new on **every** start. Browsers keep settings and decks per address; with a [personal code](playing.md#settings) (*Settings → General*) you and your friends get them back at the new one.
+- Want the game in a window of its own? [Install it as an app](playing.md#settings) from http://localhost:8080: that address stays the same, the tunnel address does not.
 - Your computer must stay on and the script running while you play. **Ctrl+C** stops tunnel and gateway.
 - Anyone with the address reaches the start page, but only someone with the invite code gets into your room.
 - A new address needs a few minutes (so far 2 to 7) before it works. The script prints it at once and then reports **"reachable now"**; until then the browser shows "not found".
