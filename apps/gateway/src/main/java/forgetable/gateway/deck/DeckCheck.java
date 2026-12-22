@@ -1,6 +1,5 @@
 package forgetable.gateway.deck;
 
-import forge.StaticData;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
@@ -191,13 +190,14 @@ public final class DeckCheck {
 
     private static void addKnown(CardPool pool, List<DeckText.Entry> entries, List<String> unknown) {
         for (DeckText.Entry e : entries) {
-            if (StaticData.instance().getCommonCards().getCard(e.name()) == null) {
+            String name = ForgeDecks.knownName(e.name());
+            if (name == null) {
                 if (!unknown.contains(e.name())) {
                     unknown.add(e.name());
                 }
                 continue;
             }
-            pool.add(e.name(), e.count());
+            pool.add(name, e.count());
         }
     }
 

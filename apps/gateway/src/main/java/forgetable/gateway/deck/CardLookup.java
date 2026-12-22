@@ -36,7 +36,12 @@ public final class CardLookup {
         }
         List<ServerMessage.FoundCard> out = new ArrayList<>(distinct.size());
         for (String name : distinct) {
-            PaperCard card = StaticData.instance().getCommonCards().getCard(name);
+            // The answer keeps the name as asked, so the client finds it; Forge looks it up as ForgeDecks.knownName
+            // says.
+            String known = ForgeDecks.knownName(name);
+            PaperCard card = known == null
+                    ? null
+                    : StaticData.instance().getCommonCards().getCard(known);
             out.add(new ServerMessage.FoundCard(name, card == null ? null : DraftCards.of(card, images)));
         }
         return out;

@@ -62,6 +62,16 @@ class DeckTextTest {
     }
 
     @Test
+    void readsASingleSlashBetweenNameHalvesAsForgesDoubleSlash() {
+        DeckText.Parsed p = DeckText.parse(
+                "1 Roaring Furnace / Steaming Sauna (DSK) 230\n1 Fire // Ice\n1 Summon: Choco/Mog\n1 SP//dr, Piloted by Peni");
+        assertEquals("Roaring Furnace // Steaming Sauna", p.main().get(0).name());
+        assertEquals("Fire // Ice", p.main().get(1).name());
+        assertEquals("Summon: Choco/Mog", p.main().get(2).name());
+        assertEquals("SP//dr, Piloted by Peni", p.main().get(3).name());
+    }
+
+    @Test
     void rejectsZeroCount() {
         assertThrows(IllegalArgumentException.class, () -> DeckText.parse("0 Mountain"));
     }

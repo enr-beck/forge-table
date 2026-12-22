@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Protocol version 61 (58 to 60 were never released; 61: the `choose` request has `unplayable`): requests to divide an amount name the least per target (`least`), `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario, `CardState` has `frameColors`, `layout` and `parts` (the halves of split and adventure cards), `CardFace` has `frameColors`, `CardState` has `exiledCardIds`. Everyone needs the new client, and a host has to update the gateway.
 
 ### Fixed
+- **Split and room cards written with one slash in a text list** (*Roaring Furnace / Steaming Sauna*, also *Roaring Furnace/Steaming Sauna*) are found now: the import reads the slash as the " // " Forge uses in their names. Real names with a slash, like *Summon: Choco/Mog*, stay as they are.
 - **Forge's decks and sample decks:** the checkbox *Exactly these colours* stands next to its text again.
 - **Auto pays spells whose cost you lower with a sacrifice** (emerge, e.g. *Elder Deep-Fiend*, and *offering*): the button did nothing there.
 - **Dividing damage or counters among targets:** the dialog starts with the 1 each target needs at least, and *Confirm* waits until the whole amount is assigned. Before, you could confirm too early and got an error message.
