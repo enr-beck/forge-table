@@ -112,6 +112,7 @@ Sam (gold border: their turn) attacks with two creatures (red arrows); one is bl
 - **Tip** (box at the bottom right): not sure what to play? Forge's AI shows what it would do now in your place: the card glows yellow and a short text says what to do with it, or to play nothing. Nothing is played for you. It works in your own main phases while the stack is empty, also against friends, and disappears as soon as anything changes. In main phase 1 the AI often waits: ask again in main phase 2. It gives no advice on targets, attacks or blocks. Your opponent gets a short notice that you took a tip, but not which one.
 - When Forge can undo your last action (e.g. tapping a land), its second button reads *Undo*; *Concede* (header) asks first.
 - **Offer draw** (header): the other player gets a question *Accept draw* / *Keep playing*. If they accept, the game ends without a winner; if not, you get a short notice and can offer again later. The button is grey while your offer waits for an answer. Forge's AI always declines.
+- **Very large boards:** with more than 500 permanents for one player (the host can change the number) the game ends in a draw, because it gets too large for the server. A notice warns everybody at more than half of that, unless a single effect jumps past both.
 - After the game, *New game* leaves the room and returns to the start page.
 
 ## Stops and passing

@@ -49,6 +49,34 @@ describe("Notices", () => {
   });
 });
 
+describe("Board limit", () => {
+  const board = { playerName: "Sam", permanents: 269, limit: 500 };
+
+  it("the warning names the player and stays until closed", () => {
+    vi.useFakeTimers();
+    try {
+      const onDismiss = vi.fn();
+      renderIn(
+        <Notices
+          notices={[{ id: 1, level: "warning", source: "client", title: null, text: "", code: "board_large", board }]}
+          onDismiss={onDismiss}
+        />,
+      );
+      expect(screen.getByRole("status").textContent).toContain("Sam's board is getting very large");
+      vi.advanceTimersByTime(60_000);
+      expect(onDismiss).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("the end of the game says why it is a draw", () => {
+    renderIn(<GameOverDialog winner={null} youName="Alex" boardLimit={board} onNewGame={() => {}} />);
+    expect(screen.getByText("Draw.")).toBeDefined();
+    expect(screen.getByText(/Sam had more than 500 permanents/)).toBeDefined();
+  });
+});
+
 describe("GameOverDialog in a match of three games (phase 012)", () => {
   it("shows the score and offers the next game or leaving the match", () => {
     const onNextGame = vi.fn();

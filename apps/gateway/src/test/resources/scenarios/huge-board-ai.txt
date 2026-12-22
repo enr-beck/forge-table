@@ -1,0 +1,10 @@
+activeplayer=human
+activephase=END_OF_TURN
+turn=5
+humanlife=20
+ailife=20
+humanbattlefield=Mountain;Grizzly Bears
+aihand=Raise the Alarm;Raise the Alarm;Memnite
+aibattlefield=Plains;Plains;Plains;Plains;Plains;Plains;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season
+humanlibrary=Plains;Plains;Plains;Plains;Plains
+ailibrary=Plains;Plains;Plains;Plains;Plains
