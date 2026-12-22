@@ -20,7 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * setPhaseStops and passUntilEndOfTurn are forwarded to Forge's yield system (YieldUpdate.SkipPhase,
  * SetAutoPassUntilEndOfTurn). Checked from Forge's own priority prompts ("Priority: Bot / Turn: 3 (AI) /
  * Phase: … / Stack: Empty"): with stops only in the own main phases, Forge must not stop anywhere else
- * while the stack is empty.
+ * while the stack is empty, except after blockers are declared (kept for combat tricks, ScenarioBlockersStopTest).
  */
 @ExtendWith(TestSeed.class)
 class PhaseStopsTest {
@@ -34,7 +34,9 @@ class PhaseStopsTest {
     @Test
     void forgeStopsOnlyInTheChosenPhases() throws Exception {
         List<Stop> stops = play(false);
-        List<Stop> checked = stops.stream().filter(s -> s.turn() >= 3).toList();
+        List<Stop> checked = stops.stream()
+                .filter(s -> s.turn() >= 3 && !s.phase().startsWith("Declare Blockers"))
+                .toList();
         assertTrue(checked.stream().anyMatch(s -> s.turnOwner().equals("Bot")), "bot had its own turns: " + stops);
         for (Stop s : checked) {
             assertEquals("Bot", s.turnOwner(), "no stop in the AI's turn with an empty stack: " + s);
@@ -50,8 +52,9 @@ class PhaseStopsTest {
                 .filter(s -> s.turn() >= 3 && s.turnOwner().equals("Bot"))
                 .findFirst()
                 .orElseThrow();
-        long laterInSameTurn =
-                stops.stream().filter(s -> s.turn() == first.turn()).count();
+        long laterInSameTurn = stops.stream()
+                .filter(s -> s.turn() == first.turn() && !s.phase().startsWith("Declare Blockers"))
+                .count();
         assertEquals(1, laterInSameTurn, "only the stop where the bot passed until end of turn: " + stops);
     }
 

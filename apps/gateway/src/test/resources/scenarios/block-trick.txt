@@ -1,0 +1,11 @@
+# Combat trick after blocks: the AI's Hill Giant attacks, the bot blocks with Grizzly Bears and has Giant Growth.
+activeplayer=human
+activephase=MAIN2
+turn=3
+humanlife=20
+ailife=20
+humanhand=Giant Growth
+humanbattlefield=Forest;Forest;Grizzly Bears
+aibattlefield=Mountain;Mountain;Mountain;Hill Giant
+humanlibrary=Forest;Forest;Forest;Forest;Forest
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain
