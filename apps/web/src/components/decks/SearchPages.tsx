@@ -1,0 +1,147 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import type { DraftCard } from "@forge-table/protocol";
+import { useT } from "../../i18n/I18nContext.tsx";
+
+/** One wheel turn moves one page; further turns within this time are part of the same gesture. */
+export const WHEEL_LOCK_MS = 450;
+
+/**
+ * The deck editor's search results as pages side by side (owner): each page holds what fits into the search half,
+ * scrolling sideways (wheel, touchpad, swipe, the arrows below) moves from page to page. While Forge has more
+ * matches an empty page follows the last one; reaching it asks for its cards (`onNeedMore`), so only what is looked
+ * at is sent.
+ */
+export function SearchPages({
+  box,
+  cards,
+  more,
+  searchId,
+  perPage,
+  columns,
+  fitted,
+  loading,
+  onNeedMore,
+  renderCard,
+}: {
+  /** The box the page size was measured in (DeckEditor); the pages fill it. */
+  box: RefObject<HTMLDivElement | null>;
+  cards: readonly DraftCard[];
+  more: boolean;
+  /** A new search starts again at the first page. */
+  searchId: number;
+  perPage: number;
+  columns: number;
+  /** The search half has a height of its own: the wheel turns pages instead of scrolling the window. */
+  fitted: boolean;
+  loading: boolean;
+  onNeedMore: () => void;
+  renderCard: (card: DraftCard, index: number) => ReactNode;
+}) {
+  const t = useT();
+  const scroller = useRef<HTMLDivElement>(null);
+  // The page in view, for the search it belongs to: a new search starts at the first page.
+  const [at, setAt] = useState({ searchId, page: 0 });
+  const page = at.searchId === searchId ? at.page : 0;
+  const setPage = (p: number) => setAt({ searchId, page: p });
+  const pages: DraftCard[][] = [];
+  for (let i = 0; i < cards.length; i += perPage) pages.push(cards.slice(i, i + perPage));
+  // The empty page after the last one while Forge has more: reaching it loads its cards.
+  const count = pages.length + (more ? 1 : 0);
+  const shown = Math.min(page, Math.max(0, count - 1));
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (el && typeof el.scrollTo === "function") el.scrollTo({ left: 0 });
+  }, [searchId]);
+
+  useEffect(() => {
+    if (more && !loading && shown >= pages.length) onNeedMore();
+  }, [more, loading, shown, pages.length, onNeedMore]);
+
+  const go = (to: number) => {
+    const next = Math.max(0, Math.min(count - 1, to));
+    setPage(next);
+    const el = scroller.current;
+    // Not every browser engine (nor the tests' DOM) scrolls elements by script.
+    if (el && typeof el.scrollTo === "function") el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+  };
+  const goRef = useRef(go);
+  useEffect(() => {
+    goRef.current = go;
+  });
+
+  const hasCards = cards.length > 0;
+  // An up-and-down wheel turns pages: a native listener, as React's wheel events cannot keep the window still.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || !fitted) return;
+    let lockedUntil = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // sideways already scrolls by itself
+      e.preventDefault();
+      const now = performance.now();
+      if (now < lockedUntil) return;
+      lockedUntil = now + WHEEL_LOCK_MS;
+      const current = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+      goRef.current(current + (e.deltaY > 0 ? 1 : -1));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [fitted, hasCards]);
+
+  const grid = { "--columns": columns } as CSSProperties;
+  return (
+    <>
+      {/* Always the same box, even without results: DeckEditor measures it. */}
+      <div className="deck-editor__results" ref={box}>
+        {hasCards && (
+        <div
+          className="deck-editor__pages"
+          ref={scroller}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const at = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+            if (at !== page) setPage(at);
+          }}
+        >
+          {pages.map((cardsOfPage, p) => (
+            <div key={p} className="deck-editor__page" style={grid} role="group" aria-label={t("decks.page", { n: p + 1 })}>
+              {cardsOfPage.map((card, i) => renderCard(card, p * perPage + i))}
+            </div>
+          ))}
+          {more && (
+            <div className="deck-editor__page deck-editor__page--loading" aria-busy="true">
+              <span className="muted">{t("decks.loadingPage")}</span>
+            </div>
+          )}
+        </div>
+        )}
+      </div>
+      {count > 1 && (
+        <div className="deck-editor__pager" role="group" aria-label={t("decks.pages")}>
+          <button
+            type="button"
+            className="button button--small"
+            aria-label={t("decks.previousPage")}
+            disabled={shown === 0}
+            onClick={() => go(shown - 1)}
+          >
+            ‹
+          </button>
+          <span className="muted small">
+            {t(more ? "decks.pageOfMore" : "decks.pageOf", { n: shown + 1, total: pages.length })}
+          </span>
+          <button
+            type="button"
+            className="button button--small"
+            aria-label={t("decks.nextPage")}
+            disabled={shown >= count - 1}
+            onClick={() => go(shown + 1)}
+          >
+            ›
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
