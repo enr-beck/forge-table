@@ -652,6 +652,9 @@ function Shell({
         deckResult={state.deckResult}
         initialDeck={lobbyDeck}
         savedDecks={decks}
+        editor={state.deckEditor}
+        connected={state.connection === "open"}
+        onSend={send}
         onSetDeck={sendDeck}
         onReady={(ready) => send({ type: "setReady", ready })}
         onFillWithAi={() => send({ type: "fillWithAi" })}

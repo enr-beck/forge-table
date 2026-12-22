@@ -734,7 +734,8 @@ describe("personal code (phase 065)", () => {
     expect(await screen.findByText("Settings and decks are saved.")).toBeTruthy();
     expect(screen.getByText("Enrico-K7QM-3XPD-9RTV")).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>("Your name").value).toBe("Enrico");
-    expect(screen.getAllByText("Mein Deck").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("combobox", { name: "Saved or sample deck" }));
+    expect(screen.getByRole("option", { name: "Mein Deck" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /with your code/ })).toBeNull();
   });
 });
