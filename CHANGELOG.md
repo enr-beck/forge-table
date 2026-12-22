@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 - **The stack always starts open,** also with only your own spells and abilities on it. The arrow in its title bar folds it to the small header; the next stack is open again.
+- **Easier to read stack:** card names in its texts are underlined, and Forge's internal numbers after them (*Shock (82)*) are gone.
 - Protocol version 59 (58 was never released): requests to divide an amount name the least per target (`least`), `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario. Everyone needs the new client, and a host has to update the gateway.
 
 ### Fixed

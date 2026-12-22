@@ -6,7 +6,7 @@ import { combatRoles, selectionMarks, withTip } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
 import { DragGhost } from "./DragGhost.tsx";
-import { focusedOpponent, seats } from "../game/display.ts";
+import { cardIndex, focusedOpponent, seats } from "../game/display.ts";
 import { PlayerArea } from "./PlayerArea.tsx";
 import { BRIGHTNESS_DEFAULT, DEFAULT_LOOK, type BackgroundLook } from "../game/backgrounds.ts";
 import { TableBackground } from "./TableBackground.tsx";
@@ -292,6 +292,7 @@ export function GameTable({
 
   useAutoPay(auto.autoPay, buttons, act);
 
+  const cards = useMemo(() => cardIndex(game), [game]);
   // Only your own spells and abilities on the stack, none of them offered as a target: the stack can be
   // folded. The key opens it again for the next stack and as soon as it holds something else.
   const ownStack =
@@ -387,6 +388,7 @@ export function GameTable({
         key={ownStack ? "own" : "all"}
         collapsible={ownStack}
         stack={game.stack}
+        cards={cards}
         playerName={playerName}
         marks={marks}
         onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}

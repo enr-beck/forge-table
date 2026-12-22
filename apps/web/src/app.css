@@ -1893,6 +1893,11 @@ button.stack__item {
   color: var(--color-accent);
   font-weight: 600;
 }
+.stack__card {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 .stack__pass {
   margin-top: 0.5rem;
   width: 100%;

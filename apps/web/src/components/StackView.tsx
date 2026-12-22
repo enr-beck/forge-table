@@ -1,10 +1,13 @@
 import { useState } from "react";
-import type { StackItemState } from "@forge-table/protocol";
+import type { CardState, StackItemState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { NO_MARKS, type Marks } from "../game/marks.ts";
+import { stackPieces } from "../game/stackText.ts";
 import { imageUrl } from "../game/cardImages.ts";
 import { useDraggablePanel } from "./useDraggablePanel.ts";
 import { useCardImages } from "./CardImages.tsx";
+
+const NO_CARDS: ReadonlyMap<number, CardState> = new Map();
 
 /**
  * The stack, top item first (Forge's order). An item Forge offers as a target sends selectStackItem;
@@ -15,6 +18,7 @@ import { useCardImages } from "./CardImages.tsx";
  */
 export function StackView({
   stack,
+  cards = NO_CARDS,
   playerName,
   onSelectCard,
   onSelectStackItem = () => {},
@@ -24,6 +28,8 @@ export function StackView({
   collapsible = false,
 }: {
   stack: readonly StackItemState[];
+  /** The cards this player can see, by id (cardIndex): their names are marked in the texts. */
+  cards?: ReadonlyMap<number, CardState>;
   playerName: (id: number | null) => string | null;
   onSelectCard: (cardId: number) => void;
   onSelectStackItem?: (stackId: number) => void;
@@ -81,7 +87,17 @@ export function StackView({
               {url !== null && <StackThumb url={url} art={images.style === "art"} />}
               <span className="stack__body">
                 {owner && <span className="stack__owner">{owner}</span>}
-                <span className="stack__text">{item.text}</span>
+                <span className="stack__text">
+                  {stackPieces(item, stack, cards).map((piece, i) =>
+                    typeof piece === "string" ? (
+                      piece
+                    ) : (
+                      <span key={i} className="stack__card">
+                        {piece.text}
+                      </span>
+                    ),
+                  )}
+                </span>
               </span>
             </>
           );
