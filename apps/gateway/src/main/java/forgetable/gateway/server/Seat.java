@@ -645,6 +645,8 @@ final class Seat {
      * Phase stops → one Forge SkipPhase per phase and player: skip = the client wants no stop there.
      * "Own turn" are the turns of this seat's player, "opponent turn" those of every other player.
      * Forge itself decides what a skipped phase means (it still asks for attackers, blockers, targets).
+     * Exception: Forge always stops after blockers are declared, so a combat trick fits there. Where the player
+     * chose no stop, the client passes on at once if Forge finds nothing to cast or activate (JsonGuiRemote).
      */
     private void setPhaseStops(IGameController controller, ClientAction.SetPhaseStops stops) {
         Set<PhaseType> own = phases(stops.ownTurn());
@@ -654,10 +656,13 @@ final class Seat {
             send(new ServerMessage.ProtocolError("invalid_phase", "Unknown phase or no game view: " + stops));
             return;
         }
+        remote.setBlockersStops(
+                own.contains(PhaseType.COMBAT_DECLARE_BLOCKERS), opponent.contains(PhaseType.COMBAT_DECLARE_BLOCKERS));
         for (PlayerView player : gui.getGameView().getPlayers()) {
             Set<PhaseType> stopsInTurn = player.equals(you) ? own : opponent;
             for (PhaseType phase : PhaseType.values()) {
-                controller.sendYieldUpdate(new YieldUpdate.SkipPhase(player, phase, !stopsInTurn.contains(phase)));
+                boolean skip = !stopsInTurn.contains(phase) && phase != PhaseType.COMBAT_DECLARE_BLOCKERS;
+                controller.sendYieldUpdate(new YieldUpdate.SkipPhase(player, phase, skip));
             }
         }
     }
