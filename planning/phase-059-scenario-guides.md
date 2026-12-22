@@ -55,6 +55,11 @@ this phase prepares the format, the start message and the panel); multiplayer sc
   (phase 057 is reworking that test).
 - 2026-12-21: Merged main (phases 057 and card ratings): renumbered from phase 058 to 059 (card ratings took 058)
   and protocol 54 to 55 (`protocol-version.sh`). `check.sh quick` and `check.sh protocol` green.
+- 2026-12-22: First feedback on `try-combat-trick`: no priority after the own blocks, because the default stops skip
+  the opponent's declare blockers step. Now the gateway never skips that step (`Seat.setPhaseStops`), and
+  `buttons.autoPass` (Forge's `hasAvailableActions`) lets the client pass on there unless the player set a stop
+  there (`JsonGuiRemote.isUnchosenBlockersStop`). No protocol change (field meaning widened, docs on both sides).
+  New `ScenarioBlockersStopTest` (scenario `block-trick`); `PhaseStopsTest` allows that stop.
 
 ## Open items
 - The expectations in the `try-*` files depend on the AI (whether it blocks, counters or attacks); the steps say
