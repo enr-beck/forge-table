@@ -4,7 +4,8 @@ import { useDraggablePanel } from "./useDraggablePanel.ts";
 
 /**
  * What a test scenario is for (phase 059, dev.sh --scenario): goal, steps and expectation from the comment lines of
- * its start-state file, in a small panel over the table. The text is the file's own (English), not translated.
+ * its start-state file, in a small panel over the table. The text is the file's own (English), not translated,
+ * so its headings are English in de.json too.
  */
 export function ScenarioGuide({
   scenario,

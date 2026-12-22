@@ -6,7 +6,7 @@ import { combatRoles, selectionMarks, withTip } from "../game/marks.ts";
 import { tableArrows } from "../game/arrows.ts";
 import { ArrowLayer } from "./ArrowLayer.tsx";
 import { DragGhost } from "./DragGhost.tsx";
-import { focusedOpponent, seats } from "../game/display.ts";
+import { cardIndex, focusedOpponent, seats } from "../game/display.ts";
 import { PlayerArea } from "./PlayerArea.tsx";
 import { BRIGHTNESS_DEFAULT, DEFAULT_LOOK, type BackgroundLook } from "../game/backgrounds.ts";
 import { TableBackground } from "./TableBackground.tsx";
@@ -292,8 +292,9 @@ export function GameTable({
 
   useAutoPay(auto.autoPay, buttons, act);
 
-  // Only your own spells and abilities on the stack, none of them offered as a target: the stack starts closed
-  // (phase 047). Opened again by the next stack that holds something else (key).
+  const cards = useMemo(() => cardIndex(game), [game]);
+  // Only your own spells and abilities on the stack, none of them offered as a target: the stack can be
+  // folded. The key opens it again for the next stack and as soon as it holds something else.
   const ownStack =
     game.stack.length > 0 &&
     game.stack.every((s) => s.controllerId === game.youId) &&
@@ -385,8 +386,9 @@ export function GameTable({
       )}
       <StackView
         key={ownStack ? "own" : "all"}
-        collapsed={ownStack}
+        collapsible={ownStack}
         stack={game.stack}
+        cards={cards}
         playerName={playerName}
         marks={marks}
         onSelectCard={(cardId) => act({ kind: "selectCard", cardId })}

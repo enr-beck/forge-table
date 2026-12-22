@@ -102,6 +102,14 @@ describe("DraftScreen", () => {
     expect(sent.at(-1)).toEqual({ type: "startDraft" });
   });
 
+  it("changes the number of seats at once, without the edits not applied yet", () => {
+    const sent = renderDraft(draftState(0, "lobby"));
+    fireEvent.change(screen.getByRole("combobox", { name: "Matches" }), { target: { value: "1" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Seats" }), { target: { value: "4" } });
+    expect(sent.at(-1)).toMatchObject({ type: "configureDraft", seats: 4, bestOf: 3 });
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Matches" }).value).toBe("1");
+  });
+
   it("lets the host choose a set per pack round or random sets (phase 052)", () => {
     const sent = renderDraft(draftState(0, "lobby"));
     fireEvent.change(screen.getByRole("combobox", { name: /^Sets/ }), { target: { value: "perRound" } });

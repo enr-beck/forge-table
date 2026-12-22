@@ -650,13 +650,13 @@ describe("App", () => {
       ],
     });
     current().receive(fixture("state"));
-    const guide = screen.getByRole("complementary", { name: "Szenario: try-combat" });
+    const guide = screen.getByRole("complementary", { name: "Scenario: try-combat" });
     expect(guide.textContent).toContain("Split the damage.");
     expect(guide.textContent).toContain("The rest goes to the AI.");
     fireEvent.click(screen.getByRole("button", { name: "Szenario-Hinweise schließen" }));
-    expect(screen.queryByRole("complementary", { name: "Szenario: try-combat" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Scenario: try-combat" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Szenario" }));
-    expect(screen.getByRole("complementary", { name: "Szenario: try-combat" })).toBeDefined();
+    expect(screen.getByRole("complementary", { name: "Scenario: try-combat" })).toBeDefined();
 
     // A reconnect resumes the seat and does not start a second scenario.
     current().drop();
@@ -731,7 +731,7 @@ describe("App", () => {
     ]);
 
     play(list.scenarios[1]!);
-    expect(screen.getByRole("complementary", { name: "Szenario: block" })).toBeDefined();
+    expect(screen.getByRole("complementary", { name: "Scenario: block" })).toBeDefined();
     current().receive({ type: "gameOver", winner: me.name, match: null });
     fireEvent.click(screen.getByRole("button", { name: "Noch einmal" }));
     expect(current().sent.slice(-2)).toEqual([

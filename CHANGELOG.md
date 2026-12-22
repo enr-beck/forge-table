@@ -11,6 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Choose test scenarios in the browser** (for development, phase 066): `./scripts/dev.sh --scenarios` adds *Choose a scenario …* to the start page: the prepared boards with search and steps, each started against the AI at once. *Another scenario …* at the table switches without restarting anything, and *Try again* after the game restarts the same board (also with `--scenario NAME`). New setting `FT_SCENARIO_DIR` (default empty; only `dev.sh --scenarios` sets it, hosts leave it empty). The list shows the 29 boards made for playing by hand, now in a folder of their own (`scenarios/try/`); eight are new: choices while casting, paying, triggers, chance, cards that change, attack targets, auto-pass, dragging cards.
 
 ### Changed
+- **The stack always starts open,** also with only your own spells and abilities on it. The arrow in its title bar folds it to the small header; the next stack is open again.
+- **Easier to read stack:** card names in its texts are underlined, and Forge's internal numbers after them (*Shock (82)*) are gone.
+- **Draft and sealed lobby uses the whole width on a desktop:** players on the left, settings beside them. The number of seats is above the list of players and changes at once, without *Apply settings*.
 - Protocol version 59 (58 was never released): requests to divide an amount name the least per target (`least`), `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario. Everyone needs the new client, and a host has to update the gateway.
 
 ### Fixed

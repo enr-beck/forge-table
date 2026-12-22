@@ -42,18 +42,25 @@ export function markedNames(text: string): string[] {
 
 /**
  * For texts without markup (Forge's deck descriptions; own notes besides their markup): the names a text may
- * mention a deck's card by, each mapped to the name in the deck list – the full name, each face of a two-faced card
- * ("Fire // Ice") and a legendary card's short name before the comma ("Estrid, the Masked" → "Estrid").
+ * mention a deck's card by, each mapped to the name in the deck list (see nameForms).
  */
 export function mentionNames(deckText: string): ReadonlyMap<string, string> {
   const deck = parseDeckText(deckText);
+  return nameForms([...deck.commander, ...deck.main, ...deck.sideboard].map((c) => c.name));
+}
+
+/**
+ * The forms a text may name these cards by, each mapped to the card's name – the full name, each face of a two-faced
+ * card ("Fire // Ice") and a legendary card's short name before the comma ("Estrid, the Masked" → "Estrid").
+ */
+export function nameForms(cardNames: readonly string[]): ReadonlyMap<string, string> {
   const names = new Map<string, string>();
   const add = (alias: string, name: string) => {
     const a = alias.trim();
     // Short forms below 3 letters would mark ordinary words.
     if (a.length >= 3 && !names.has(a)) names.set(a, name);
   };
-  for (const { name } of [...deck.commander, ...deck.main, ...deck.sideboard]) add(name, name);
+  for (const name of cardNames) add(name, name);
   for (const name of [...names.values()]) {
     for (const face of name.split(" // ")) add(face, name);
     const comma = name.indexOf(",");

@@ -1,44 +1,50 @@
 import { useState } from "react";
-import type { StackItemState } from "@forge-table/protocol";
+import type { CardState, StackItemState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { NO_MARKS, type Marks } from "../game/marks.ts";
+import { stackPieces } from "../game/stackText.ts";
 import { imageUrl } from "../game/cardImages.ts";
 import { useDraggablePanel } from "./useDraggablePanel.ts";
 import { useCardImages } from "./CardImages.tsx";
+
+const NO_CARDS: ReadonlyMap<number, CardState> = new Map();
 
 /**
  * The stack, top item first (Forge's order). An item Forge offers as a target sends selectStackItem;
  * other items with a source card send selectCard for that card. Abilities also offer auto-yield (phase 018):
  * Forge then passes for them by itself; the chosen ones are listed in the settings and can be taken back there.
- * Nothing on the stack = nothing shown. Only your own spells and abilities on it (collapsed, phase 047): just a small
- * header that opens the list; they resolve when you pass, and the opponent sees them in full.
+ * Nothing on the stack = nothing shown. It always starts open; with only your own spells and abilities on it
+ * (collapsible) it can be folded to a small header, until the stack changes hands or is empty.
  */
 export function StackView({
   stack,
+  cards = NO_CARDS,
   playerName,
   onSelectCard,
   onSelectStackItem = () => {},
   marks = NO_MARKS,
   onStartAutoYield = () => {},
   onPassUntilEmpty = () => {},
-  collapsed = false,
+  collapsible = false,
 }: {
   stack: readonly StackItemState[];
+  /** The cards this player can see, by id (cardIndex): their names are marked in the texts. */
+  cards?: ReadonlyMap<number, CardState>;
   playerName: (id: number | null) => string | null;
   onSelectCard: (cardId: number) => void;
   onSelectStackItem?: (stackId: number) => void;
   marks?: Marks;
   onStartAutoYield?: (stackId: number) => void;
   onPassUntilEmpty?: () => void;
-  /** Start closed: everything on the stack is your own (see GameTable). */
-  collapsed?: boolean;
+  /** Can be folded: everything on the stack is your own (see GameTable). */
+  collapsible?: boolean;
 }) {
   const t = useT();
   const images = useCardImages();
-  const [opened, setOpened] = useState(false);
+  const [folded, setFolded] = useState(false);
   const panel = useDraggablePanel("stack");
   if (stack.length === 0) return null;
-  if (collapsed && !opened) {
+  if (collapsible && folded) {
     return (
       <section className="stack stack--collapsed" aria-label={t("stack.heading")} {...panel.panelProps}>
         <button
@@ -46,7 +52,7 @@ export function StackView({
           className="stack__open panel-handle"
           aria-expanded={false}
           title={t("panel.moveHint")}
-          onClick={() => setOpened(true)}
+          onClick={() => setFolded(false)}
           {...panel.handleProps}
         >
           {t("stack.collapsed", { n: stack.length })}
@@ -58,6 +64,18 @@ export function StackView({
     <section className="stack" aria-label={t("stack.heading")} {...panel.panelProps}>
       <h2 className="stack__heading panel-handle" title={t("panel.moveHint")} {...panel.handleProps}>
         {t("stack.heading")}
+        {collapsible && (
+          <button
+            type="button"
+            className="stack__fold"
+            aria-expanded={true}
+            aria-label={t("stack.fold")}
+            title={t("stack.fold")}
+            onClick={() => setFolded(true)}
+          >
+            ▾
+          </button>
+        )}
       </h2>
       <ol className="stack__list">
         {stack.map((item) => {
@@ -69,7 +87,17 @@ export function StackView({
               {url !== null && <StackThumb url={url} art={images.style === "art"} />}
               <span className="stack__body">
                 {owner && <span className="stack__owner">{owner}</span>}
-                <span className="stack__text">{item.text}</span>
+                <span className="stack__text">
+                  {stackPieces(item, stack, cards).map((piece, i) =>
+                    typeof piece === "string" ? (
+                      piece
+                    ) : (
+                      <span key={i} className="stack__card">
+                        {piece.text}
+                      </span>
+                    ),
+                  )}
+                </span>
               </span>
             </>
           );

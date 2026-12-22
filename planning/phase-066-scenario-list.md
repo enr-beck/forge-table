@@ -36,7 +36,14 @@ Out of scope: boards for three or four players (scenario rooms have two seats), 
 
 - 2026-12-22: Two weak spots found with the new boards fixed (owner). Divided damage: `distribute` says the least per target (`least`, protocol 59, because 58 is on main); the dialog starts with it and *Confirm* waits for the whole total. "You may" triggers: the gateway adds the trigger's text from Forge to the question (`JsonGuiRemote.withTriggerText`); Forge leaves it out with `UI_DETAILED_SPELLDESC_IN_PROMPT` on, and switching that off would shorten the target and payment prompts.
 
+- 2026-12-22: First feedback from playing the boards (owner). The stack starts open, also with only your own items (it started closed since phase 047); it can still be folded. The scenario texts are English, so their headings (*Scenario*, *Try*, *Expected*) are English in the German client too. Tried in a browser with `try-storm`. README screenshot `text-cards` renewed (own stack with the new arrow); the others are current.
+
+- 2026-12-22: Stack texts without Forge's card ids, card names underlined (owner): `game/stackText.ts`, web only. Tried in a browser with `try-storm`; screenshot `text-cards` renewed.
+
+- 2026-12-22: Draft and sealed lobby (owner): players and settings side by side, as wide as the start page; the number of seats moved above the list of players and is applied at once.
+
 ## Open items
 - Found while trying the new boards, not fixed:
   - A battle that starts on the board asks for the order of its two entering effects first.
 - The owner tries it on his Windows machine.
+- Renew the README screenshots `colours` and `stack-and-preview` there (`doc-images.sh`, needs card images from Scryfall): their stack still shows the card ids and no underlined names.

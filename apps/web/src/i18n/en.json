@@ -106,6 +106,7 @@
   "tip.taken": "{name} took a tip.",
   "stack.heading": "Stack",
   "stack.collapsed": "Stack ({n}, all yours) ▸",
+  "stack.fold": "Fold the stack",
   "stack.passUntilEmpty": "Pass until the stack is empty",
   "stack.passUntilEmptyHint": "Forge passes for you until everything on the stack has resolved. It stops if an opponent casts a spell or attacks you; Forge's Cancel button stops it too.",
   "stack.autoYield": "Always pass",

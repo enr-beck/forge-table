@@ -29,6 +29,10 @@ function setup(game: Partial<typeof fixtureState> = {}) {
   return { onAction, view };
 }
 
+/** The text of a stack item; its card names are elements of their own. */
+const stackText = (text: string) =>
+  screen.getByText((_, el) => el?.classList.contains("stack__text") === true && el.textContent === text);
+
 describe("GameTable for a spectator (phase 051)", () => {
   it("seats the first player below with the hand face down, and has no prompt box", () => {
     const [first, second] = fixtureState.players;
@@ -79,7 +83,7 @@ describe("GameTable from the state fixture", () => {
   it("shows players, turn, stack and card details", () => {
     setup();
     expect(screen.getByText("Turn 3")).toBeDefined();
-    expect(screen.getByText("Lightning Bolt - deals 3 damage to Grizzly Bears")).toBeDefined();
+    expect(stackText("Lightning Bolt - deals 3 damage to Grizzly Bears")).toBeDefined();
     const bears = screen.getByRole("button", { name: "Grizzly Bears" });
     expect(bears.classList.contains("card--tapped")).toBe(true);
     expect(bears.classList.contains("card--highlighted")).toBe(true);
@@ -201,9 +205,9 @@ describe("GameTable with Forge's selection and combat", () => {
 
   it("a stack item offered as a target sends selectStackItem, others select their source card", () => {
     const { onAction } = setupWithSelection();
-    fireEvent.click(screen.getByText("Counterspell - counter target spell"));
+    fireEvent.click(stackText("Counterspell - counter target spell"));
     expect(onAction).toHaveBeenLastCalledWith({ kind: "selectStackItem", stackId: 302 });
-    fireEvent.click(screen.getByText("Lightning Bolt - deals 3 damage to Grizzly Bears"));
+    fireEvent.click(stackText("Lightning Bolt - deals 3 damage to Grizzly Bears"));
     expect(onAction).toHaveBeenLastCalledWith({ kind: "selectCard", cardId: 101 });
   });
 
@@ -414,12 +418,21 @@ describe("GameTable phase stops and pass turn", () => {
     view.unmount();
     const ability = { ...fixtureState.stack[0]!, id: 303, text: "You gain 1 life.", autoYield: false };
     const { onAction } = setup({ stack: [ability, { ...ability, id: 304, autoYield: true }] });
-    // Only your own abilities (phase 047): the stack starts closed.
-    if (ability.controllerId === fixtureState.youId) {
-      fireEvent.click(screen.getByRole("button", { name: "Stack (2, all yours) ▸" }));
-    }
     fireEvent.click(screen.getByRole("button", { name: "Always pass" })); // only one: 304 has it already
     expect(onAction).toHaveBeenLastCalledWith({ kind: "startAutoYield", stackId: 303 });
+  });
+
+  it("a stack of only your own items starts open and can be folded; with an opponent's item it cannot", () => {
+    const own = { ...fixtureState.stack[0]!, controllerId: fixtureState.youId };
+    const { view } = setup({ stack: [own] });
+    fireEvent.click(screen.getByRole("button", { name: "Fold the stack" }));
+    expect(screen.queryByRole("button", { name: "Pass until the stack is empty" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Stack (1, all yours) ▸" }));
+    expect(screen.getByRole("button", { name: "Pass until the stack is empty" })).toBeDefined();
+    view.unmount();
+    setup({ stack: [{ ...own, controllerId: 2 }] });
+    expect(screen.getByRole("button", { name: "Pass until the stack is empty" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Fold the stack" })).toBeNull();
   });
 
   it("pass until the stack is empty: only with something on the stack", () => {
