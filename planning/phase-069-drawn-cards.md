@@ -24,8 +24,8 @@ Web only, no protocol change.
 - **Drop in the hand:** the hand itself is the drop zone (`game/handDrop.ts`). Its cards take no pointer events during a drag:
   when a card moved under the resting pointer, Chromium dropped nothing.
 - **Pile size:** 3.6rem wide instead of 2.5 (`--pile-w`); 4.8rem was tried and shrinks the battlefield cards on a full
-  table (1920 px: 156 to 134 px) or touches them (1440 px). Small opponents (phase 050) keep 2.5rem. The owner was asked
-  to choose the size.
+  table (1920 px: 156 to 134 px) or touches them (1440 px). Small opponents (phase 050) keep 2.5rem. The owner
+  chose 3.6rem.
 
 ## Work packages
 - [x] `DrawnCards`, `useDrawnCards`, `OpponentDraws`, `flight.ts`; `CardPicture` shared with `DragGhost`
