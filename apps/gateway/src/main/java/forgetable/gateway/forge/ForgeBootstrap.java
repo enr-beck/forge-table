@@ -30,21 +30,13 @@ public final class ForgeBootstrap {
         // Must happen before any Forge class reads ForgeConstants (it asks GuiBase for the assets dir).
         GuiBase.setInterface(new HeadlessGuiBase(forgeGuiDir.toFile()));
         createProfileDirs();
-        // MEASUREMENT ONLY (phase 062): FT_PROBE_LAZY=true switches Forge's lazy card scripts on.
-        boolean lazy = "true".equals(System.getenv("FT_PROBE_LAZY"));
-        long t0 = System.nanoTime();
-        FModel.initialize(null, prefs -> {
-            prefs.setPref(FPref.LOAD_CARD_SCRIPTS_LAZILY, lazy);
-            if ("true".equals(System.getenv("FT_PROBE_NOMATRIX"))) {
-                prefs.setPref(FPref.DECKGEN_CARDBASED, false);
-            }
+        // Forge calls this function with its preferences before it loads anything ("return null": it wants a Function,
+        // whose result it ignores). Switched off: the data of Forge's card-based deck generator, which the gateway
+        // never uses and which took about 2 s of every start (phase 062).
+        FModel.initialize(null, preferences -> {
+            preferences.setPref(FPref.DECKGEN_CARDBASED, false);
             return null;
         });
-        System.out.printf(
-                "FORGE-BOOT lazy=%s %d ms, by %s%n",
-                lazy,
-                (System.nanoTime() - t0) / 1_000_000,
-                Thread.currentThread().getName());
         // Forge only fills Selection.actionable (playable cards, mana sources, auto-tap preview)
         // with these two switched on; both default to false. In memory only, nothing is saved.
         FModel.getPreferences().setPref(FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS, true);
