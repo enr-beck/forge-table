@@ -1,10 +1,11 @@
 import { createContext, useContext } from "react";
-import { cardBackDesign, type CardBackDesign } from "../game/cardBacks.ts";
+import { DEFAULT_BACK_LOOK, drawnCardBack, type DrawnCardBack } from "../game/cardBacks.ts";
 
-/** Which design the hidden cards of a player show (phase 045); by Forge's player id, null = not known. */
-export type CardBackOf = (playerId: number | null | undefined) => CardBackDesign;
+/** Which back the hidden cards of a player show (phase 045); by Forge's player id, null = not known. */
+export type CardBackOf = (playerId: number | null | undefined) => DrawnCardBack;
 
-const CardBacksContext = createContext<CardBackOf>(() => cardBackDesign(null));
+const DEFAULT_BACK = drawnCardBack(DEFAULT_BACK_LOOK, { colors: "", name: null });
+const CardBacksContext = createContext<CardBackOf>(() => DEFAULT_BACK);
 
 export const CardBacksProvider = CardBacksContext.Provider;
 

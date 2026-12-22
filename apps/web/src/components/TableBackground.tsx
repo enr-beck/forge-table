@@ -7,6 +7,8 @@ import {
   type BackgroundMotif,
   type BackgroundStyle,
 } from "../game/backgrounds.ts";
+import { ArtNouveau, ArtNouveauSigns } from "./art/ArtNouveau.tsx";
+import { Blueprint, BlueprintSigns } from "./art/Blueprint.tsx";
 import { Illuminated, IlluminatedSigns } from "./art/Illuminated.tsx";
 import { MapSigns, OldMap } from "./art/OldMap.tsx";
 import { PaperCut, PaperCutSigns } from "./art/PaperCut.tsx";
@@ -14,6 +16,7 @@ import { PixelArt, PixelSigns } from "./art/PixelArt.tsx";
 import type { SignProps } from "./art/signs.ts";
 import { GlassSigns, StainedGlass } from "./art/StainedGlass.tsx";
 import { StarChart, StarSigns } from "./art/StarChart.tsx";
+import { Watercolor, WatercolorSigns } from "./art/Watercolor.tsx";
 import { Woodblock, WoodblockSigns } from "./art/Woodblock.tsx";
 import { CombinedLandscape } from "./CombinedLandscape.tsx";
 import { ManaPattern } from "./ManaPattern.tsx";
@@ -34,6 +37,9 @@ const ART: Record<Exclude<BackgroundStyle, "plain" | "off">, Art> = {
   stars: { Landscape: memo(StarChart), Signs: memo(StarSigns) },
   papercut: { Landscape: memo(PaperCut), Signs: memo(PaperCutSigns) },
   manuscript: { Landscape: memo(Illuminated), Signs: memo(IlluminatedSigns) },
+  nouveau: { Landscape: memo(ArtNouveau), Signs: memo(ArtNouveauSigns) },
+  watercolor: { Landscape: memo(Watercolor), Signs: memo(WatercolorSigns) },
+  blueprint: { Landscape: memo(Blueprint), Signs: memo(BlueprintSigns) },
 };
 
 /**

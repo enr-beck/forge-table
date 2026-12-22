@@ -9,10 +9,10 @@ import {
   type BackgroundSetting,
   type OpponentHalf,
 } from "../../game/backgrounds.ts";
-import type { CardBackDesign } from "../../game/cardBacks.ts";
+import type { DrawnCardBack } from "../../game/cardBacks.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { BackgroundPicker } from "../BackgroundPicker.tsx";
-import { CardBack } from "../Card.tsx";
+import { CardBack } from "../CardBack.tsx";
 import { TableBackground } from "../TableBackground.tsx";
 import { Select, Slider } from "./controls.tsx";
 
@@ -30,7 +30,7 @@ export interface BackgroundPageProps {
   opponentHalf: OpponentHalf;
   onOpponentHalf: (half: OpponentHalf) => void;
   /** For the cards in the preview. */
-  cardBack: CardBackDesign;
+  cardBack: DrawnCardBack;
 }
 
 const COLORS = ["W", "U", "B", "R", "G"] as const;
@@ -66,7 +66,7 @@ export function BackgroundPage({
         />
         {[0, 1, 2].map((i) => (
           <span key={i} className="card card--back look-preview__card">
-            <CardBack design={cardBack} />
+            <CardBack back={cardBack} />
           </span>
         ))}
       </div>

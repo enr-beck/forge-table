@@ -61,6 +61,23 @@
   --color-card-back-pattern: #7a5235;
   --color-card-back-emblem: #c9a227;
   /* Card back designs (phase 045): frame, ground and pattern of each */
+  /* Card backs: medal and frames, then the colours to choose; "white" only for a back that matches the deck */
+  --color-back-medal: #1c1610;
+  --color-back-gold: #d6a940;
+  --color-back-gold-light: #f0cf68;
+  --color-back-gold-dark: #8a6417;
+  --color-back-gold-edge: #3a2a08;
+  --color-tint-paper: #e9dcbc;
+  --color-tint-paper-shade: #d3c196;
+  --color-tint-red: #b8392f;
+  --color-tint-gold: #c79a2e;
+  --color-tint-green: #3f8a4c;
+  --color-tint-teal: #2c8f8f;
+  --color-tint-blue: #3468b4;
+  --color-tint-purple: #7a4aa8;
+  --color-tint-silver: #8d95a3;
+  --color-tint-black: #3b3840;
+  --color-tint-white: #cfc4a4;
   --color-back-wood-frame: #2b1a10;
   --color-back-wood: #4a2e1c;
   --color-back-wood-grain: #5d3b25;
@@ -241,6 +258,8 @@
   --color-art-white: #ffffff;
   --color-art-black: #000000;
   --color-art-wood: #5e412b;
+  --color-art-blueprint: #174a86;
+  --color-art-nouveau-gold: #d6a940;
   --color-art-red-sun: #d0503a;
 
   /* Background "Old map": one ground colour per mana colour, then the signs */

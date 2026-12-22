@@ -27,7 +27,14 @@ import { ConcedeDialog, DrawOfferDialog, GameOverDialog, Notices, SessionLostDia
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DeckLookupProvider } from "./components/decks/DeckLookup.tsx";
 import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
-import { cardBackDesign, loadCardBack, saveCardBack, type CardBackDesign } from "./game/cardBacks.ts";
+import {
+  drawnCardBack,
+  loadCardBack,
+  parseCardBack,
+  saveCardBack,
+  wireCardBack,
+  type CardBackLook,
+} from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
 import { DraftRatingsProvider } from "./components/draft/DraftRatings.tsx";
@@ -301,9 +308,9 @@ function Shell({
   };
   // Our card back (phase 045): the gateway shows it to everybody at the table.
   const [cardBack, setCardBack] = useState(loadCardBack);
-  const changeCardBack = (design: CardBackDesign) => {
-    saveCardBack(design);
-    setCardBack(design);
+  const changeCardBack = (look: CardBackLook) => {
+    saveCardBack(look);
+    setCardBack(look);
   };
   // Sounds at the table (phase 049): one player for the tab, its setting kept in this browser.
   const [player] = useState(() => new SoundPlayer());
@@ -485,10 +492,11 @@ function Shell({
   // The gateway learns our card back as soon as we have a seat (also after a resume and in a drafted match), and again
   // when it changes; the room message brings back what it stored.
   const ownSeat = state.room?.seats.find((s) => s.seat === state.seat) ?? null;
+  const backId = wireCardBack(cardBack);
   const storedBack = ownSeat === null ? undefined : ownSeat.cardBack;
   useEffect(() => {
-    if (storedBack !== undefined && storedBack !== cardBack) gateway.send({ type: "setCardBack", cardBack });
-  }, [storedBack, cardBack, gateway]);
+    if (storedBack !== undefined && storedBack !== backId) gateway.send({ type: "setCardBack", cardBack: backId });
+  }, [storedBack, backId, gateway]);
   // Our table background (phase 047), the same way: the gateway shows it to the opponent on our half.
   const storedLook = ownSeat === null ? undefined : ownSeat.background;
   useEffect(() => {
@@ -517,15 +525,24 @@ function Shell({
     youIdRef.current = youId;
   }, [youId]);
   const cardBackOf = useCallback<CardBackOf>(
-    (playerId) =>
-      playerId !== null && playerId !== undefined && playerId === youId
-        ? cardBack
-        : cardBackDesign(seatOf(playerId)?.cardBack),
-    [youId, cardBack, seatOf],
+    (playerId) => {
+      const own = playerId !== null && playerId !== undefined && playerId === youId;
+      const player = gamePlayers?.find((p) => p.id === playerId);
+      return drawnCardBack(own ? cardBack : parseCardBack(seatOf(playerId)?.cardBack), {
+        colors: player?.colors ?? "",
+        name: player?.name ?? null,
+      });
+    },
+    [youId, cardBack, seatOf, gamePlayers],
   );
 
   const cards = useMemo(() => cardIndex(state.game), [state.game]);
   const youName = state.game ? (seats(state.game).me?.name ?? null) : null;
+  // For the pictures in the settings, also before a game.
+  const owner = {
+    colors: gamePlayers?.find((p) => p.id === youId)?.colors ?? SAMPLE_COLORS,
+    name: youName ?? storedPlayerName(),
+  };
   // A won puzzle (phase 053) counts as solved in this browser; whether it was won is Forge's verdict.
   const puzzle = state.room?.puzzle ?? null;
   const wonPuzzle = puzzle !== null && youName !== null && state.gameOver?.winner === youName ? puzzle.id : null;
@@ -835,7 +852,7 @@ function Shell({
           backgroundPage={{
             backgrounds,
             look,
-            deckColors: state.game?.players.find((p) => p.id === state.game?.youId)?.colors ?? SAMPLE_COLORS,
+            deckColors: owner.colors,
             onBackgrounds: changeBackgrounds,
             brightness,
             onBrightness: changeBrightness,
@@ -843,7 +860,7 @@ function Shell({
             onBlur: changeBlur,
             opponentHalf,
             onOpponentHalf: changeOpponentHalf,
-            cardBack,
+            cardBack: drawnCardBack(cardBack, owner),
           }}
           timings={timings}
           onTiming={onTiming}
@@ -856,8 +873,7 @@ function Shell({
           onHandZoom={changeHandZoom}
           liftPlayable={liftPlayable}
           onLiftPlayable={changeLiftPlayable}
-          cardBack={cardBack}
-          onCardBack={changeCardBack}
+          cardBackPage={{ cardBack, onCardBack: changeCardBack, owner }}
           tableOptions={tableOptions}
           onTableOption={changeTableOption}
           soundPage={{

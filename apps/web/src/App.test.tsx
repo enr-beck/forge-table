@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { PROTOCOL_VERSION, type ClientMessage, type SeatState, type ServerMessage } from "@forge-table/protocol";
 import { App } from "./App.tsx";
 import type { SocketLike } from "./net/useGateway.ts";
@@ -476,6 +476,16 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Einfarbig" }));
     expect(current().last("setCardBack")).toEqual({ type: "setCardBack", cardBack: "plain" });
     expect(localStorage.getItem("forge-table.cardBack")).toBe("plain");
+    // Colour, symbol and frame (phase 062) travel in the same id and show at the table at once.
+    const pick = (group: string, name: string) =>
+      fireEvent.click(within(screen.getByRole("group", { name: group })).getByRole("radio", { name }));
+    pick("Farbe", "Mein Deck");
+    pick("Symbol", "Initiale");
+    pick("Rahmen", "Gold");
+    expect(current().last("setCardBack")).toEqual({ type: "setCardBack", cardBack: "plain--deck--name--gold" });
+    const own = document.querySelector(".player-area--you .zone-pile .card-back")!;
+    expect(own.className).toBe("card-back card-back--tinted card-back--edged card-back--symbol card-back--gold");
+    expect(own.querySelector("text")?.textContent).toMatch(/^[A-Z]$/);
   });
 
   it("concede asks for confirmation first", () => {

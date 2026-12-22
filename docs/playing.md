@@ -128,7 +128,7 @@ Sam (gold border: their turn) attacks with two creatures (red arrows); one is bl
 - **Settings** (header) opens a popup with seven pages. The browser remembers the settings; nothing is passed automatically while the popup is open.
   - *Game*: paying mana, passing, ending your main phase and ordering triggers (see below); during a game also the abilities you always pass on
   - *Cards*: *Card images*, *Cards show*, *Standard card art*, *Keyword icons*, *Enlarge hand cards*, *Lift playable hand cards*, *Card ratings in draft and sealed* (see [Draft and sealed](#draft-and-sealed))
-  - *Card back*: the back of your hidden cards (see *Card back* under the cards below)
+  - *Card back*: the back of your hidden cards (see *Card back* further below)
   - *Background*: motif, style, colours, the opponent's half, brightness and blur, with a large preview (see [Backgrounds](#backgrounds))
   - *Table*: the edge for the *Stack*, *Graveyard before the library*, *Game log: newest entries at the top*, how long notices such as *Your turn* stay (0 s: they do not appear)
   - *Sound*: *Sounds* with their volume, and a switch for each kind of sound
@@ -145,7 +145,11 @@ Sam (gold border: their turn) attacks with two creatures (red arrows); one is bl
 ### Card images
 
 - Cards show their real image (from Scryfall, fetched and cached by the gateway); until an image has loaded, or when there is none, the card is shown as text. Hidden and face-down cards show one of forge-table's own card backs (see *Card back* below).
-- **Card back** in the settings chooses the back of your hidden cards from six designs: *Classic*, *Woodblock*, *Star chart*, *Manuscript*, *Five colours* or *Single colour*. It works like a sleeve: everybody at the table sees your hidden cards (hand, library, face-down cards) with your back, and the opponent's with theirs. You can change it during a game.
+- **Card back** (settings page of the same name) chooses the back of your hidden cards, with a large preview. It works like a sleeve: everybody at the table sees your hidden cards (hand, library, face-down cards) with your back, and the opponent's with theirs. You can change it during a game. It has four parts:
+  - *Design*: *Classic*, *Woodblock*, *Star chart*, *Manuscript*, *Five colours* or *Single colour*
+  - *Colour*: the design's original colours, one of eight others, or *My deck*: the colour of your deck, with a second colour on the edge, and gold from three colours on. Opponents see only colours you have already shown, so the back gives nothing away.
+  - *Symbol*: a mana sign, a star, leaf, compass or knot, or the initial of your name, in gold on a dark disc
+  - *Frame*: *Simple*, *Gold* or *Ornate*
 - Cards shown as text carry the **set code** at the right of the type line, on a label in the colour of the printing's rarity, as on printed set symbols: common black, uncommon silver, rare gold, mythic orange-red, special purple; basic lands and tokens grey. Hover it for the rarity's name; narrow cards (pool stacks) show only a dot in that colour. Face-down cards show none.
 - Hover over a card (or focus it with the keyboard) to see it large; cards without an action of their own (e.g. in a dialog) also open the preview on click.
 - **Right-click a card** (or press the context menu key on it, or press and hold on a touch screen where the browser supports it) to open it large until you close it (Escape, *Close* or a click beside it): the image, beside it the card's name, cost, type, rules text and printed power/toughness as text you can select and copy, and the keyword explanations. Useful for old wordings and small print. If the card gained or lost abilities in the game (e.g. flying from *Levitation*, or none left after *Turn to Frog*), the overlay shows its text as it is now, with a switch *Now* / *Printed* to the printed text; otherwise the two are the same and there is no switch. Hidden cards open nothing. At the table the browser's own right-click menu is switched off; text fields keep it.

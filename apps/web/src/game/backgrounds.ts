@@ -15,6 +15,9 @@ export const BACKGROUND_STYLES = [
   "stars",
   "papercut",
   "manuscript",
+  "nouveau",
+  "watercolor",
+  "blueprint",
   "off",
 ] as const;
 export type BackgroundStyle = (typeof BACKGROUND_STYLES)[number];

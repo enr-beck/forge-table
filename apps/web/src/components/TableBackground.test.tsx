@@ -49,7 +49,18 @@ describe("TableBackground", () => {
     expect(new Set(signs.map((s) => s.getAttribute("data-color")))).toEqual(new Set(["U", "R"]));
   });
 
-  describe.each(["woodblock", "pixels", "map", "glass", "stars", "papercut", "manuscript"] as const)("%s", (style) => {
+  describe.each([
+    "woodblock",
+    "pixels",
+    "map",
+    "glass",
+    "stars",
+    "papercut",
+    "manuscript",
+    "nouveau",
+    "watercolor",
+    "blueprint",
+  ] as const)("%s", (style) => {
     it.each(["landscape", "large", "pattern"] as const)("%s: draws every deck, only with theme colours", (motif) => {
       const drawings = ["", "W", "U", "B", "R", "G", "UR", "WUBRG"].map((colors) => {
         const html = draw(colors, style, motif).querySelector(".art")?.innerHTML ?? "";
@@ -63,19 +74,26 @@ describe("TableBackground", () => {
     });
   });
 
-  it.each(["woodblock", "map", "glass", "stars", "papercut", "manuscript"] as const)(
-    "%s: large signs one per colour, the pattern mixes them",
-    (style) => {
-      const signs = (motif: BackgroundMotif) => {
-        const found = [...draw("UR", style, motif).querySelectorAll("[data-sign]")];
-        cleanup();
-        return found.map((s) => s.getAttribute("data-sign"));
-      };
-      expect(new Set(signs("large"))).toEqual(new Set(["U", "R"]));
-      expect(new Set(signs("pattern"))).toEqual(new Set(["U", "R"]));
-      expect(signs("pattern").length).toBeGreaterThan(40);
-    },
-  );
+  it.each([
+    "woodblock",
+    "map",
+    "glass",
+    "stars",
+    "papercut",
+    "manuscript",
+    "nouveau",
+    "watercolor",
+    "blueprint",
+  ] as const)("%s: large signs one per colour, the pattern mixes them", (style) => {
+    const signs = (motif: BackgroundMotif) => {
+      const found = [...draw("UR", style, motif).querySelectorAll("[data-sign]")];
+      cleanup();
+      return found.map((s) => s.getAttribute("data-sign"));
+    };
+    expect(new Set(signs("large"))).toEqual(new Set(["U", "R"]));
+    expect(new Set(signs("pattern"))).toEqual(new Set(["U", "R"]));
+    expect(signs("pattern").length).toBeGreaterThan(40);
+  });
 
   it.each(["map", "stars", "manuscript"] as const)("%s: signs only for the deck's colours", (look) => {
     const signs = [...draw("UR", look).querySelectorAll("[data-sign]")].map((s) => s.getAttribute("data-sign"));

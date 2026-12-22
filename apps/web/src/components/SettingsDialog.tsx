@@ -12,8 +12,7 @@ import {
   type KeywordIconStyle,
 } from "../game/keywordIcons.ts";
 import { useT } from "../i18n/I18nContext.tsx";
-import { CardBackPicker } from "./CardBackPicker.tsx";
-import type { CardBackDesign } from "../game/cardBacks.ts";
+import { CardBackPage, type CardBackPageProps } from "./settings/CardBackPage.tsx";
 import type { TableOptions } from "../game/tableOptions.ts";
 import { TIMING_RANGES, type Timings } from "../game/timings.ts";
 import { BackgroundPage, type BackgroundPageProps } from "./settings/BackgroundPage.tsx";
@@ -44,8 +43,7 @@ export function SettingsDialog({
   onHandZoom,
   liftPlayable,
   onLiftPlayable,
-  cardBack,
-  onCardBack,
+  cardBackPage,
   tableOptions,
   onTableOption,
   timings,
@@ -78,8 +76,7 @@ export function SettingsDialog({
   liftPlayable: boolean;
   onLiftPlayable: (on: boolean) => void;
   /** Our card back (phase 045), shown to everybody at the table. */
-  cardBack: CardBackDesign;
-  onCardBack: (design: CardBackDesign) => void;
+  cardBackPage: CardBackPageProps;
   /** Log order and pile order (phase 047). */
   tableOptions: TableOptions;
   onTableOption: (name: keyof TableOptions, on: boolean) => void;
@@ -261,15 +258,7 @@ export function SettingsDialog({
               {timing("preview")}
             </>
           )}
-          {page === "cardback" && (
-            <>
-              {" "}
-              <div className="settings__item">
-                <CardBackPicker value={cardBack} onChange={onCardBack} />
-                <p className="settings__hint">{t("settings.cardBackHint")}</p>
-              </div>
-            </>
-          )}
+          {page === "cardback" && <CardBackPage {...cardBackPage} />}
           {page === "background" && <BackgroundPage {...backgroundPage} />}
           {page === "table" && (
             <>
