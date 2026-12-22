@@ -3340,13 +3340,41 @@ button.mana-symbol {
 .draft h3 {
   margin: 0;
 }
+/* As wide as the start page: the players on the left, the settings beside them; narrow windows stack both. */
 .draft-lobby {
-  max-width: 44rem;
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1rem 2.5rem;
+  align-items: start;
 }
+.draft-lobby > h2,
+.draft-lobby > .lobby__buttons {
+  grid-column: 1 / -1;
+}
+.draft-lobby__players,
 .draft-lobby__settings {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.9rem;
+}
+.draft-lobby__players p {
+  margin: 0;
+}
+.draft-lobby__players select {
+  flex: none;
+  width: 6rem;
+}
+.draft-lobby__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.9rem 1.2rem;
+  align-items: start;
+}
+.draft-lobby__wide {
+  grid-column: 1 / -1;
 }
 .draft-lobby__sets {
   margin: 0.2rem 0 0.4rem;

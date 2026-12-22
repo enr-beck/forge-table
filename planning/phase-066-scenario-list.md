@@ -40,6 +40,8 @@ Out of scope: boards for three or four players (scenario rooms have two seats), 
 
 - 2026-12-22: Stack texts without Forge's card ids, card names underlined (owner): `game/stackText.ts`, web only. Tried in a browser with `try-storm`; screenshot `text-cards` renewed.
 
+- 2026-12-22: Draft and sealed lobby (owner): players and settings side by side, as wide as the start page; the number of seats moved above the list of players and is applied at once.
+
 ## Open items
 - Found while trying the new boards, not fixed:
   - A battle that starts on the board asks for the order of its two entering effects first.

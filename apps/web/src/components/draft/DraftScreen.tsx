@@ -84,7 +84,6 @@ function DraftLobby({
   const [setMode, setSetMode] = useState<DraftSetMode>(info.setMode);
   const [roundSets, setRoundSets] = useState<readonly string[]>(info.sets.map((s) => s.code));
   const [seed, setSeed] = useState(info.seed);
-  const [seatCount, setSeatCount] = useState(info.seats.length);
   const [format, setFormat] = useState<PodFormat>(info.format);
   const [bestOf, setBestOf] = useState(info.bestOf);
 
@@ -93,7 +92,7 @@ function DraftLobby({
   }, [sets, onSend]);
   // The gateway's values win (e.g. after the host applied them, or for everyone else): taken over while
   // rendering, as soon as one of them has changed.
-  const fromGateway = JSON.stringify([info.sets, info.setMode, info.seed, info.seats.length, info.format, info.bestOf]);
+  const fromGateway = JSON.stringify([info.sets, info.setMode, info.seed, info.format, info.bestOf]);
   const [shown, setShown] = useState(fromGateway);
   if (shown !== fromGateway) {
     setShown(fromGateway);
@@ -101,7 +100,6 @@ function DraftLobby({
     setSetMode(info.setMode);
     setRoundSets(info.sets.map((s) => s.code));
     setSeed(info.seed);
-    setSeatCount(info.seats.length);
     setFormat(info.format);
     setBestOf(info.bestOf);
   }
@@ -114,9 +112,21 @@ function DraftLobby({
       bestOf,
       setCode,
       seed: newSeed,
-      seats: seatCount,
+      seats: info.seats.length,
       setMode,
       setCodes: setMode === "perRound" ? roundSets : null,
+    });
+  /** Applies at once: only the seats change, everything else stays as last applied (edits not applied yet are kept). */
+  const setSeats = (seats: number) =>
+    onSend({
+      type: "configureDraft",
+      format: info.format,
+      bestOf: info.bestOf,
+      setCode: info.setCode,
+      seed: info.seed,
+      seats,
+      setMode: info.setMode,
+      setCodes: info.setMode === "perRound" ? info.sets.map((s) => s.code) : null,
     });
   const setOptions = (sets?.sets ?? info.sets).filter(
     (s, i, all) => all.findIndex((other) => other.code === s.code) === i,
@@ -134,98 +144,13 @@ function DraftLobby({
   return (
     <div className="draft draft-lobby">
       <h2>{t(`draft.lobbyHeading.${info.format}`)}</h2>
-      <CopyValue label={t("lobby.code")} value={info.code} />
-      <p className="muted">{t("draft.shareHint")}</p>
-
-      <ul className="lobby__seats" aria-label={t("lobby.seats")}>
-        {info.seats.map((s) => (
-          <li key={s.seat} className={`lobby__seat ${s.name === null ? "lobby__seat--free" : ""}`}>
-            <span className="lobby__seat-name">
-              {s.name ?? t("draft.freeSeat")}
-              {s.seat === seat && ` (${t("table.you")})`}
-              {s.seat === info.host && ` · ${t("draft.host")}`}
-            </span>
-            {s.name !== null && !s.connected && <span className="muted">{t("lobby.disconnected")}</span>}
-          </li>
-        ))}
-      </ul>
-
-      {isHost ? (
-        <div className="draft-lobby__settings">
-          <label className="field">
-            <span className="field__label">{t("draft.format")}</span>
-            <select className="input" value={format} onChange={(e) => setFormat(e.target.value as PodFormat)}>
-              {POD_FORMATS.map((f) => (
-                <option key={f} value={f}>
-                  {t(`draft.format.${f}`)}
-                </option>
-              ))}
-            </select>
-            <span className="muted">{t(`draft.formatHint.${format}`)}</span>
-          </label>
-          <label className="field">
-            <span className="field__label">{t("draft.bestOf")}</span>
-            <select className="input" value={bestOf} onChange={(e) => setBestOf(Number(e.target.value))}>
-              {[1, 3].map((n) => (
-                <option key={n} value={n}>
-                  {t(n === 1 ? "draft.bestOf.1" : "draft.bestOf.3")}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span className="field__label">{t("draft.setMode")}</span>
-            <select className="input" value={setMode} onChange={(e) => setSetMode(e.target.value as DraftSetMode)}>
-              {DRAFT_SET_MODES.map((m) => (
-                <option key={m} value={m}>
-                  {t(`draft.setMode.${m}`)}
-                </option>
-              ))}
-            </select>
-            <span className="muted">{t(`draft.setModeHint.${setMode}`)}</span>
-          </label>
-          {setMode === "one" && (
-            <label className="field">
-              <span className="field__label">{t("draft.set")}</span>
-              {setSelect(setCode, setSetCode)}
-            </label>
-          )}
-          {setMode === "perRound" &&
-            roundSets.map((code, round) => (
-              <label className="field" key={round}>
-                <span className="field__label">{t("draft.roundSet", { round: round + 1 })}</span>
-                {setSelect(code, (c) => setRoundSets(roundSets.map((old, i) => (i === round ? c : old))))}
-              </label>
-            ))}
-          {setMode === "random" && (
-            <div className="field">
-              <span className="field__label">{t("draft.drawnSets")}</span>
-              {info.setMode === "random" ? (
-                <DrawnSets sets={info.sets} />
-              ) : (
-                <span className="muted">{t("draft.drawnSetsAfterApply")}</span>
-              )}
-              <div>
-                <button type="button" className="button" onClick={() => apply(null)}>
-                  {t("draft.drawAgain")}
-                </button>
-              </div>
-            </div>
-          )}
-          <label className="field">
-            <span className="field__label">{t("draft.seed")}</span>
-            <input
-              className="input draft-lobby__seed"
-              value={seed}
-              maxLength={16}
-              spellCheck={false}
-              onChange={(e) => setSeed(e.target.value.toUpperCase())}
-            />
-            <span className="muted">{t("draft.seedHint")}</span>
-          </label>
-          <label className="field">
+      <section className="draft-lobby__players">
+        <CopyValue label={t("lobby.code")} value={info.code} />
+        <p className="muted">{t("draft.shareHint")}</p>
+        {isHost && (
+          <label className="field field--inline">
             <span className="field__label">{t("draft.seats")}</span>
-            <select className="input" value={seatCount} onChange={(e) => setSeatCount(Number(e.target.value))}>
+            <select className="input" value={info.seats.length} onChange={(e) => setSeats(Number(e.target.value))}>
               {[2, 3, 4, 5, 6, 7, 8]
                 .filter((n) => n >= taken)
                 .map((n) => (
@@ -235,26 +160,116 @@ function DraftLobby({
                 ))}
             </select>
           </label>
-          <div className="lobby__buttons">
-            <button type="button" className="button" onClick={() => apply(seed)}>
-              {t("draft.apply")}
-            </button>
-            <button type="button" className="button" onClick={() => apply(null)}>
-              {t("draft.newSeed")}
-            </button>
+        )}
+        <ul className="lobby__seats" aria-label={t("lobby.seats")}>
+          {info.seats.map((s) => (
+            <li key={s.seat} className={`lobby__seat ${s.name === null ? "lobby__seat--free" : ""}`}>
+              <span className="lobby__seat-name">
+                {s.name ?? t("draft.freeSeat")}
+                {s.seat === seat && ` (${t("table.you")})`}
+                {s.seat === info.host && ` · ${t("draft.host")}`}
+              </span>
+              {s.name !== null && !s.connected && <span className="muted">{t("lobby.disconnected")}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="draft-lobby__settings">
+        {isHost ? (
+          <div className="draft-lobby__fields">
+            <label className="field">
+              <span className="field__label">{t("draft.format")}</span>
+              <select className="input" value={format} onChange={(e) => setFormat(e.target.value as PodFormat)}>
+                {POD_FORMATS.map((f) => (
+                  <option key={f} value={f}>
+                    {t(`draft.format.${f}`)}
+                  </option>
+                ))}
+              </select>
+              <span className="muted">{t(`draft.formatHint.${format}`)}</span>
+            </label>
+            <label className="field">
+              <span className="field__label">{t("draft.bestOf")}</span>
+              <select className="input" value={bestOf} onChange={(e) => setBestOf(Number(e.target.value))}>
+                {[1, 3].map((n) => (
+                  <option key={n} value={n}>
+                    {t(n === 1 ? "draft.bestOf.1" : "draft.bestOf.3")}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span className="field__label">{t("draft.setMode")}</span>
+              <select className="input" value={setMode} onChange={(e) => setSetMode(e.target.value as DraftSetMode)}>
+                {DRAFT_SET_MODES.map((m) => (
+                  <option key={m} value={m}>
+                    {t(`draft.setMode.${m}`)}
+                  </option>
+                ))}
+              </select>
+              <span className="muted">{t(`draft.setModeHint.${setMode}`)}</span>
+            </label>
+            {setMode === "one" && (
+              <label className="field">
+                <span className="field__label">{t("draft.set")}</span>
+                {setSelect(setCode, setSetCode)}
+              </label>
+            )}
+            {setMode === "perRound" &&
+              roundSets.map((code, round) => (
+                <label className="field" key={round}>
+                  <span className="field__label">{t("draft.roundSet", { round: round + 1 })}</span>
+                  {setSelect(code, (c) => setRoundSets(roundSets.map((old, i) => (i === round ? c : old))))}
+                </label>
+              ))}
+            {setMode === "random" && (
+              <div className="field">
+                <span className="field__label">{t("draft.drawnSets")}</span>
+                {info.setMode === "random" ? (
+                  <DrawnSets sets={info.sets} />
+                ) : (
+                  <span className="muted">{t("draft.drawnSetsAfterApply")}</span>
+                )}
+                <div>
+                  <button type="button" className="button" onClick={() => apply(null)}>
+                    {t("draft.drawAgain")}
+                  </button>
+                </div>
+              </div>
+            )}
+            <label className="field draft-lobby__wide">
+              <span className="field__label">{t("draft.seed")}</span>
+              <input
+                className="input draft-lobby__seed"
+                value={seed}
+                maxLength={16}
+                spellCheck={false}
+                onChange={(e) => setSeed(e.target.value.toUpperCase())}
+              />
+              <span className="muted">{t("draft.seedHint")}</span>
+            </label>
+            <div className="lobby__buttons draft-lobby__wide">
+              <button type="button" className="button" onClick={() => apply(seed)}>
+                {t("draft.apply")}
+              </button>
+              <button type="button" className="button" onClick={() => apply(null)}>
+                {t("draft.newSeed")}
+              </button>
+            </div>
           </div>
-        </div>
-      ) : (
-        <p>
-          {t("draft.settings", {
-            format: t(`draft.format.${info.format}`),
-            bestOf: t(info.bestOf === 1 ? "draft.bestOf.1" : "draft.bestOf.3"),
-            set: info.setName,
-            seats: info.seats.length,
-          })}
-        </p>
-      )}
-      <CopyValue label={t("draft.seed")} value={info.seed} />
+        ) : (
+          <p>
+            {t("draft.settings", {
+              format: t(`draft.format.${info.format}`),
+              bestOf: t(info.bestOf === 1 ? "draft.bestOf.1" : "draft.bestOf.3"),
+              set: info.setName,
+              seats: info.seats.length,
+            })}
+          </p>
+        )}
+        <CopyValue label={t("draft.seed")} value={info.seed} />
+      </section>
 
       <div className="lobby__buttons">
         {isHost && (
