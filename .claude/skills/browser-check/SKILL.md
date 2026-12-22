@@ -35,7 +35,7 @@ description: Look at the web client in a real browser - play a short scene again
 - On failure the end of the Playwright output is printed; `gateway.log` and `playwright.log` are in the output directory.
 - A missing helper that a second scene would need too belongs in `table.ts`.
 - The smoke test itself: copy `apps/web/e2e/two-players.spec.ts` as the scene.
-- **A fixed board instead of shuffles:** the scenario files of the gateway tests (`apps/gateway/src/test/resources/scenarios/*.txt`, Forge's puzzle format) work as scenes. Export `FT_START_STATE=<repo>/apps/gateway/src/test/resources/scenarios/<name>.txt` (absolute path) before running `browser-check.sh`; every game then starts from that board, without a mulligan, the bot's seat (`human…` in the file) is the player who created the room. A new file for a scene goes into the scratchpad, not the repo, unless a test uses it too.
+- **A fixed board instead of shuffles:** the scenario files of the gateway tests (`apps/gateway/src/test/resources/scenarios/*.txt`, richer boards in `scenarios/try/`, Forge's puzzle format) work as scenes. Export `FT_START_STATE=<repo>/apps/gateway/src/test/resources/scenarios/<name>.txt` (absolute path) before running `browser-check.sh`; every game then starts from that board, without a mulligan, the bot's seat (`human…` in the file) is the player who created the room. A new file for a scene goes into the scratchpad, not the repo, unless a test uses it too.
 - Shuffles are random (the server has no seed, see the backlog entry "Generate the README screenshots"): wait for a condition, not for a certain card, and use a deck that makes it likely.
 
 ## README screenshots

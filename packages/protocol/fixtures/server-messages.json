@@ -1414,6 +1414,7 @@
       "text": "Assign combat damage",
       "sourceId": 120,
       "total": 4,
+      "least": 0,
       "maySkip": false,
       "targets": [
         {

@@ -63,7 +63,7 @@ public sealed interface RequestPayload {
             implements RequestPayload {}
 
     /**
-     * Split total among targets. Only for combat damage (phase 017, otherwise null), one entry per target:
+     * Split total among targets, each getting at least least (phase 066; 0 = a target may get nothing). Only for combat damage (phase 017, otherwise null), one entry per target:
      * lethal = what kills it (null for the defending player), suggested = a split Forge accepts, to start from.
      */
     record Distribute(
@@ -71,6 +71,7 @@ public sealed interface RequestPayload {
             String text,
             Integer sourceId,
             int total,
+            int least,
             boolean maySkip,
             List<ChoiceOption> targets,
             List<Integer> lethal,

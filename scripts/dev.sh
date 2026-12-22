@@ -8,13 +8,13 @@
 #   cd <repo> && ./scripts/dev.sh
 # Any FT_* setting (see .env.example) can be exported before, except FT_PORT: the dev server expects 8080.
 #
-# Start from a test scenario (a board from apps/gateway/src/test/resources/scenarios/NAME.txt, as the gateway
-# tests use) instead of shuffled decks; without NAME it lists them:
+# Start from a scenario (a fixed board) instead of shuffled decks; without NAME it lists them. The boards to play by
+# hand are in apps/gateway/src/test/resources/scenarios/try/, the ones of the gateway tests in the folder above it:
 #   cd <repo> && ./scripts/dev.sh --scenario dice-and-orb
 # The page then starts the board against the AI by itself and shows the guide from the file's comment lines
 # (Goal / Try / Expect, see docs/development.md) at the table.
 #
-# Choose the scenario in the browser instead (start page, "Choose a scenario ..."; another one any time at the table):
+# Choose one of the boards to play by hand in the browser instead (start page, "Choose a scenario ..."; another one any time at the table):
 #   cd <repo> && ./scripts/dev.sh --scenarios
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,8 +24,14 @@ scenario=""
 choose_scenario=""
 
 list_scenarios() {
-    echo "Scenarios in $scenario_dir:"
-    for f in "$scenario_dir"/*.txt; do
+    echo "To play by hand ($scenario_dir/try):"
+    list_folder "$scenario_dir/try"
+    echo "Of the gateway tests ($scenario_dir):"
+    list_folder "$scenario_dir"
+}
+
+list_folder() {
+    for f in "$1"/*.txt; do
         name="$(basename "$f" .txt)"
         # The first comment line says what the scenario is about ("# Goal: ..." in newer files).
         about="$(grep -m1 "^#" "$f" | sed -e "s/^# *//" -e "s/^Goal: *//")"
@@ -54,20 +60,23 @@ while [ $# -gt 0 ]; do
     esac
 done
 if [ -n "$scenario" ]; then
-    if [ ! -f "$scenario_dir/$scenario.txt" ]; then
+    scenario_file="$scenario.txt"
+    if [ -f "$scenario_dir/try/$scenario.txt" ]; then
+        scenario_file="try/$scenario.txt"
+    elif [ ! -f "$scenario_dir/$scenario.txt" ]; then
         echo "error: no scenario $scenario" >&2
         list_scenarios >&2
         exit 1
     fi
     # Every game in this run starts from this board. Relative to apps/gateway, where the gateway runs: a /c/...
     # path from Git Bash would not be a path for Java on Windows.
-    export FT_START_STATE="src/test/resources/scenarios/$scenario.txt"
+    export FT_START_STATE="src/test/resources/scenarios/$scenario_file"
     # The client starts it at once and shows its guide (phase 059).
     export FT_SCENARIO_GUIDE=true
 fi
 if [ -n "$choose_scenario" ]; then
     # The client lists these files and starts the one chosen (phase 066). Relative for the same reason as above.
-    export FT_SCENARIO_DIR="src/test/resources/scenarios"
+    export FT_SCENARIO_DIR="src/test/resources/scenarios/try"
 fi
 gateway_port=8080
 web_port=5173
@@ -141,7 +150,7 @@ if [ -n "$scenario" ]; then
     echo "  Scenario $scenario: the page starts it against the AI by itself; after the game: Start scenario."
     echo
     # The guide: the comment block before the first game line.
-    sed -n "/^[^#]/q; s/^# \\{0,1\\}/    /p" "$scenario_dir/$scenario.txt"
+    sed -n "/^[^#]/q; s/^# \\{0,1\\}/    /p" "$scenario_dir/$scenario_file"
     echo
 fi
 if [ -n "$choose_scenario" ]; then

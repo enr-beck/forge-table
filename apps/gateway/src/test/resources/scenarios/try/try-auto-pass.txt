@@ -1,0 +1,20 @@
+# Goal: When the game goes on by itself and when it waits for you.
+# Try: 1. Cast Ornithopter (costs 0): you could still answer with Shock, so the game waits for you.
+#      2. Cast Shock with your only Mountain: nothing is left to answer with, so it resolves by itself.
+#      3. Watch your main phase: with nothing left to play it ends by itself.
+#      4. In the AI's turn it may cast creatures: with nothing to answer, you only see them pass by.
+#      5. Start the scenario again, switch off "Auto-pass when I can't respond" and "End my main phase when I can't
+#         play anything else" in the settings, and compare.
+# Expect: The game never passes while you could do something. Before it passes, you have time to see what is on the
+#         stack; the settings change how long.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Ornithopter;Shock
+humanbattlefield=Mountain
+humanlibrary=Island;Island;Island;Island;Island
+aihand=Grizzly Bears;Llanowar Elves
+aibattlefield=Forest;Forest;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest

@@ -1,0 +1,15 @@
+# Goal: Chance: a coin flip with a call, a die, and Chaos Orb falling onto the table.
+# Try: 1. Cast Growth Spurt on Grizzly Bears: a six-sided die decides the bonus.
+#      2. Activate Chaos Orb and choose the card it should fall on: it flips onto the battlefield and may hit the AI's cards.
+#      3. Cast Stitch in Time and call heads or tails: if you win, you take an extra turn.
+# Expect: Die, orb and coin each show their result large on the table, and the game log says the same.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Growth Spurt;Stitch in Time
+humanbattlefield=Forest;Forest;Island;Island;Mountain;Mountain;Grizzly Bears;Chaos Orb
+humanlibrary=Island;Island;Island;Island;Island;Island
+aibattlefield=Forest;Hill Giant;Llanowar Elves
+ailibrary=Forest;Forest;Forest;Forest;Forest

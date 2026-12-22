@@ -92,7 +92,7 @@ class ScenarioStartTest {
                     bot.await("scenarios", m -> true, Duration.ofSeconds(10)).path("scenarios")) {
                 names.add(s.path("name").asText());
             }
-            assertTrue(names.get(0).startsWith("try-"), names.toString());
+            assertEquals(names.stream().sorted().toList(), names);
             assertTrue(names.contains("block"), names.toString());
             assertFalse(names.contains("attack-multiplayer"), "needs more than two seats: " + names);
 

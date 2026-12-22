@@ -85,6 +85,11 @@ class ScenarioCommonTest {
             assertTrue(
                     question.path("text").asText().contains("Use triggered ability of Elvish Pioneer"),
                     question.toString());
+            assertTrue(
+                    question.path("text")
+                            .asText()
+                            .contains("When Elvish Pioneer enters, you may put a basic land card from your hand"),
+                    "says what the ability does: " + question);
             JsonNode buttons =
                     s.bot.ofType("buttons").get(s.bot.ofType("buttons").size() - 1);
             assertTrue(buttons.path("question").asBoolean(), "yes/no in the table centre: " + buttons);

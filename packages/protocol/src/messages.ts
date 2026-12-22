@@ -330,6 +330,8 @@ export interface DistributeRequest {
   readonly text: string;
   readonly sourceId: number | null;
   readonly total: number;
+  /** The smallest amount Forge accepts for each target (phase 066): 1 when dividing among targets, else mostly 0. */
+  readonly least: number;
   readonly maySkip: boolean;
   readonly targets: readonly ChoiceOption[];
   /** Combat damage (phase 017): what kills each target, null for the defending player. null = no combat damage. */
@@ -721,7 +723,7 @@ export type ServerMessage =
   /** Answer to getPuzzles: Forge's puzzles, sorted by name. */
   | { readonly type: "puzzles"; readonly puzzles: readonly PuzzleInfo[] }
   // ---- test scenarios (phase 066)
-  /** Answer to getScenarios: the two-player test scenarios, those made for playing by hand (try-…) first. */
+  /** Answer to getScenarios: the two-player test scenarios the gateway offers, sorted by name. */
   | { readonly type: "scenarios"; readonly scenarios: readonly ScenarioInfo[] };
 
 /**

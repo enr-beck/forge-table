@@ -1,0 +1,17 @@
+# Goal: Dragging cards, sorting your hand and offering a draw.
+# Try: 1. Drag the cards in your hand into another order.
+#      2. Drag the Mountain and Raging Goblin onto the table to play them.
+#      3. Drag Shock over the AI, Grizzly Bears and Gladecover Scout (hexproof), then drop it on a target.
+#      4. Offer a draw with the button in the header.
+# Expect: While you drag Shock, only allowed targets light up, and dropping it on one casts it there. A card dropped
+#         somewhere else goes back to your hand. The AI answers the draw offer.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Shock;Raging Goblin;Mountain;Giant Growth
+humanbattlefield=Mountain;Mountain;Hill Giant
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest;Grizzly Bears;Gladecover Scout
+ailibrary=Forest;Forest;Forest;Forest;Forest

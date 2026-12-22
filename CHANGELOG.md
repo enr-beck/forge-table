@@ -8,12 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - **Mana symbols in the deck lists:** the list of your decks and the sample decks, on the start page (yours and the AI's) and in the room, shows each deck's colours as mana symbols next to its name.
 - **Keep settings and decks when the address changes:** *Settings → General → Your personal code* also keeps your settings, decks, favourites, stops, solved puzzles and name on the host's computer. At a new address or on another device you enter the code once, and everything is back and stays in step. No account: the code (your name with random characters behind it) is the key, so keep it to yourself. New settings for hosts: `FT_PROFILES_ENABLED`, `FT_PROFILE_DIR`, `FT_MAX_PROFILES`, `FT_PROFILE_MAX_BYTES` (phase 065).
-- **Choose test scenarios in the browser** (for development, phase 066): `./scripts/dev.sh --scenarios` adds *Choose a scenario …* to the start page: the prepared boards with search and steps, each started against the AI at once. *Another scenario …* at the table switches without restarting anything, and *Try again* after the game restarts the same board (also with `--scenario NAME`). New setting `FT_SCENARIO_DIR` (default empty; only `dev.sh --scenarios` sets it, hosts leave it empty).
+- **Choose test scenarios in the browser** (for development, phase 066): `./scripts/dev.sh --scenarios` adds *Choose a scenario …* to the start page: the prepared boards with search and steps, each started against the AI at once. *Another scenario …* at the table switches without restarting anything, and *Try again* after the game restarts the same board (also with `--scenario NAME`). New setting `FT_SCENARIO_DIR` (default empty; only `dev.sh --scenarios` sets it, hosts leave it empty). The list shows the 29 boards made for playing by hand, now in a folder of their own (`scenarios/try/`); eight are new: choices while casting, paying, triggers, chance, cards that change, attack targets, auto-pass, dragging cards.
 
 ### Changed
-- Protocol version 58: `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario. Everyone needs the new client, and a host has to update the gateway.
+- Protocol version 59 (58 was never released): requests to divide an amount name the least per target (`least`), `welcome` has `scenarios`, new messages `getScenarios` and `scenarios`, `startScenario` names the scenario. Everyone needs the new client, and a host has to update the gateway.
 
 ### Fixed
+- **Dividing damage or counters among targets:** the dialog starts with the 1 each target needs at least, and *Confirm* waits until the whole amount is assigned. Before, you could confirm too early and got an error message.
+- **"You may" triggers say what they do:** the question shows the ability's text, not only the card's name (*Use triggered ability of Elvish Pioneer?*).
 - **Puzzles that never started:** four of Forge's puzzles (Possibility Storm ELD4, NEO4, ONE2 and THB4) left the table empty because Forge cannot set up their board; they are no longer in the list.
 
 ## [0.2.0] - 2026-12-22

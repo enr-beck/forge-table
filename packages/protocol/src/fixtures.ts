@@ -572,6 +572,7 @@ export const serverMessages: readonly ServerMessage[] = [
       text: "Assign combat damage",
       sourceId: 120,
       total: 4,
+      least: 0,
       maySkip: false,
       targets: [
         { label: "Grizzly Bears", ref: { kind: "card", id: 203 }, mana: null },

@@ -457,6 +457,7 @@ final class RequestMapper {
                         text,
                         source == null ? null : source.getId(),
                         total,
+                        least,
                         maySkip,
                         options,
                         split == null ? null : split.lethalPerTarget(),

@@ -157,6 +157,7 @@ class ScenarioChoicesTest {
             JsonNode divide = s.awaitRequest("distribute");
             JsonNode request = divide.path("request");
             assertEquals(3, request.path("total").asInt(), divide.toString());
+            assertEquals(1, request.path("least").asInt(), "Forge wants at least 1 for each target: " + divide);
             assertEquals(2, request.path("targets").size(), divide.toString());
             assertTrue(request.path("lethal").isNull() || request.path("lethal").isMissingNode(), divide.toString());
             String text = request.path("text").asText();

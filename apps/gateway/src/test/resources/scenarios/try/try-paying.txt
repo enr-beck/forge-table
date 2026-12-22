@@ -1,0 +1,20 @@
+# Goal: Paying: mana in the pool, taking mana back, Auto, convoke, a land that becomes another type.
+# Try: 1. You start with two red mana in your pool. Cast Lightning Bolt with one of them.
+#      2. Tap a Mountain for mana, then take it back with Undo.
+#      3. Cast Mogg War Marshal: the other red mana and one land pay for it.
+#      4. Cast Stoke the Flames and tap your Goblins to help pay (convoke).
+#      5. Cast Realmwright with the Island and choose a basic land type: your lands now make that colour too.
+#      6. Next turn: Forge asks whether you pay the echo of Mogg War Marshal.
+# Expect: The pool shows what is left, Undo untaps the land, tapped creatures count as mana, and the echo is always
+#         asked, also with "Auto mana usage" on.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Lightning Bolt;Mogg War Marshal;Stoke the Flames;Realmwright
+humanmanapool=R R
+humanbattlefield=Mountain;Mountain;Island;Raging Goblin;Goblin Piker
+humanlibrary=Mountain;Mountain;Mountain;Mountain;Mountain
+aibattlefield=Forest;Forest;Grizzly Bears
+ailibrary=Forest;Forest;Forest;Forest;Forest

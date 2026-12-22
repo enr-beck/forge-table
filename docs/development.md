@@ -22,7 +22,7 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 
 ## Run gateway and web client by hand
 
-`scripts/dev.sh` starts both. To try a fixed board instead of shuffled decks, start it with one of the test scenarios in `apps/gateway/src/test/resources/scenarios/` (the files the gateway tests start from; `--scenario` without a name lists them):
+`scripts/dev.sh` starts both. To try a fixed board instead of shuffled decks, start it with a scenario (`--scenario` without a name lists them all): the boards to play by hand are in `apps/gateway/src/test/resources/scenarios/try/`, the small ones the gateway tests start from in the folder above it:
 
 ```bash
 cd forge-table && ./scripts/dev.sh --scenario dice-and-orb
@@ -36,7 +36,7 @@ To choose the scenario in the browser and switch without a restart:
 cd forge-table && ./scripts/dev.sh --scenarios
 ```
 
-*Choose a scenario …* on the start page lists the files (the ones made for playing by hand, `try-*.txt`, first), with a search and each file's steps; *Start* starts the board against the AI at once. At the table, *Another scenario …* in the guide opens the list again, and after the game *Try again* restarts the same board. The gateway reads the files each time, so an edited or new file shows without a restart. The boards for three or four players are not in the list, because a scenario room has two seats. Other games in the same run stay normal. (`dev.sh` sets `FT_SCENARIO_DIR` for this; both options together start one scenario and offer the list as well.)
+*Choose a scenario …* on the start page lists the boards to play by hand (`scenarios/try/`), with a search and each file's steps; *Start* starts the board against the AI at once. At the table, *Another scenario …* in the guide opens the list again, and after the game *Try again* restarts the same board. The gateway reads the files each time, so an edited or new file shows without a restart. The boards of the gateway tests are not in the list; start those with `--scenario NAME`. A file for three or four players is left out too, because a scenario room has two seats. Other games in the same run stay normal. (`dev.sh` sets `FT_SCENARIO_DIR` for this; both options together start one scenario and offer the list as well.)
 
 The guide comes from the comment lines at the top of the file, before the first game line:
 
@@ -47,7 +47,7 @@ The guide comes from the comment lines at the top of the file, before the first 
 # Expect: The trample excess goes to the AI; the arrows show who blocks whom.
 ```
 
-A line without a label continues the one above; in *Try* a line starting with a number starts the next step. Older files without labels show their whole comment as the goal. Files named `try-*.txt` are for playing by hand only, no test reads them, so they can hold a richer board than a test needs; the other files belong to gateway tests and stay as small as their test needs.
+A line without a label continues the one above; in *Try* a line starting with a number starts the next step. Older files without labels show their whole comment as the goal. The files in `scenarios/try/` (`try-*.txt`) are for playing by hand only, no gateway test plays them, so they can hold a richer board than a test needs; the other files belong to gateway tests and stay as small as their test needs.
 
 In two terminals instead:
 

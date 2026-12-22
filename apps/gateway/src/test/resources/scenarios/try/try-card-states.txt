@@ -1,0 +1,20 @@
+# Goal: Cards that change: two faces, day and night, changed text, counters on a player, an extra turn.
+# Try: 1. Hover your Insectile Aberration and the AI's Delver of Secrets, the two faces of the same card.
+#      2. Play Shatterskull Smashing as a land: choose its land face; Forge asks whether you pay 3 life.
+#      3. Cast Turn to Frog on Serra Angel, then right-click the Angel and switch between "Now" and "Printed".
+#         Do the same with Grizzly Bears, which have flying from Levitation.
+#      4. Cast Tavern Ruffian: it becomes day, and the storm count appears at the phase strip.
+#      5. Cast Time Walk and end your turn: the phase strip marks the extra turn.
+# Expect: The table shows the face that counts now, the preview also the other one. Your three energy counters stand
+#         beside your life.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humancounters=ENERGY=3
+humanhand=Shatterskull Smashing;Turn to Frog;Tavern Ruffian;Time Walk
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Island;Island;Island;Island;Delver of Secrets|Transformed;Serra Angel;Grizzly Bears;Levitation
+humanlibrary=Island;Island;Island;Island;Island;Island
+aibattlefield=Forest;Delver of Secrets
+ailibrary=Forest;Forest;Forest;Forest;Forest
