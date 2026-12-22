@@ -46,6 +46,11 @@ editor layouts, custom select arrows.
   setting goes on the page of its topic. No README screenshot shows the settings.
 - 2026-12-21: Settings popup widened to 60rem on the owner's wish, settings in two columns where there is room; at
   1440×900 no page scrolls.
+- 2026-12-22: Room lobby (play with friends) in the same look, following the draft lobby (42ec666): gilded header with
+  mode badge and invite code, players and deck side by side (2:3, stacked below 56rem), seats as cards with initial or AI
+  head and a status pill (`lobby__seat--ready|deck|choosing|away`), free seats dashed and slowly glowing (off with
+  reduced motion). `TileIcon` moved to its own file. `Lobby.test.tsx` new. Screenshots current: no README image shows
+  the room.
 
 ## Open items
 - The table screenshots in `docs/images/` (combat, stack-and-preview, text-cards, commander, stops, …) now show the
