@@ -4,6 +4,7 @@ import forge.card.CardRules;
 import forge.gamemodes.limited.CardRanker;
 import forge.item.PaperCard;
 import forgetable.gateway.forge.CardColors;
+import forgetable.gateway.forge.CardFrame;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.DraftCard;
 import java.util.ArrayList;
@@ -34,7 +35,8 @@ public final class DraftCards {
                 CardColors.letters(rules.getColor()),
                 card.getEdition(),
                 images == null ? null : images.idFor(card.getImageKey(false)),
-                rating(card));
+                rating(card),
+                CardFrame.of(card));
     }
 
     /**

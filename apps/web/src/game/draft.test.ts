@@ -44,6 +44,11 @@ describe("draft helpers", () => {
     expect(s).toMatchObject({ id: 3, hidden: false, name: "Bear", power: 2, toughness: null, tapped: false });
   });
 
+  it("passes the gateway's frame colours on to the art-only face, plain frame from an older gateway", () => {
+    expect(draftCardState({ ...card("Bolt", "R"), frameColors: "R" }, 0).frameColors).toBe("R");
+    expect(draftCardState(card("Bear", "G"), 0).frameColors).toBeNull();
+  });
+
   it("sorts the pool by colour group, then name, keeping the gateway's indices", () => {
     const pool = [card("Zebra", "G"), card("Golem", ""), card("Angel", "W"), card("Gold", "WU"), card("Ant", "G")];
     expect(sortedPoolIndices(pool)).toEqual([2, 4, 0, 3, 1]);
