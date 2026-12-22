@@ -62,7 +62,7 @@ this phase prepares the format, the start message and the panel); multiplayer sc
   `try-storm` (Grapeshot), `try-voting` (Tivit), `try-delve` (Treasure Cruise), `try-alternative-cost` (emerge, Force of
   Will), `try-saga` (History of Benalia, Elspeth Conquers Death). Each was started with
   `./scripts/dev.sh --scenario <name>` and its main steps clicked through in a browser (card images off). Not played:
-  the second vote after combat damage, level 3 casting from the library, the last chapter of Elspeth Conquers Death.
+  the Copter's draw and discard, the second vote after combat damage, casting from the library at class level 3, the last chapter of Elspeth Conquers Death.
   README screenshots current (no change to the client).
 
 ## Open items
