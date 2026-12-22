@@ -699,6 +699,7 @@
   "start.sampleDecks": "Sample decks",
   "start.manageDecks": "Manage decks",
   "start.deckNoneMatch": "No deck matches the filter.",
+  "start.deckNoneOwn": "None of your decks fits this game mode yet. Take one with “Forge's decks…”, or add your own with “Manage decks” on the start page.",
   "start.precons": "Forge's decks…",
   "start.aiDeckSource.precon": "one of Forge's decks I choose",
   "start.aiDeckSource.randomPrecon": "a random Forge deck",

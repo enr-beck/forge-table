@@ -15,6 +15,7 @@ import {
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Card } from "../Card.tsx";
+import { useCardImages } from "../CardImages.tsx";
 import { loadDeckGrouping, saveDeckGrouping, type DeckGrouping } from "../../decks/deckGrouping.ts";
 import { DeckColumns } from "./DeckColumns.tsx";
 import { MOVES, MOVE_LABELS } from "./deckMoves.ts";
@@ -112,6 +113,9 @@ export function DeckEditor({
   }, [connected, deck.text, deck.format]);
 
   const search = searching && editor.search?.searchId === searchId ? editor.search : null;
+  // New results replace the card under a resting mouse without a mouseleave: its preview must not stay open.
+  const { preview } = useCardImages();
+  useEffect(() => preview(null), [preview, editor.search]);
   const check = editor.check?.checkId === checkId ? editor.check : null;
 
   const add = (name: string, section: DeckSection) => setList(changeCount(list, section, name, 1));
