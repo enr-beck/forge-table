@@ -5,6 +5,9 @@ import type { DeckCheck, DeckEditorState, RoomInfo } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import type { SavedDeck } from "../decks/deckStore.ts";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
+import { PreconBrowser } from "./decks/PreconBrowser.tsx";
+import { preconsForMode } from "./decks/modePrecons.ts";
+import { usePrecons } from "./decks/usePrecons.ts";
 import { useSettled } from "./decks/useDeckFacts.ts";
 import { TileIcon } from "./TileIcon.tsx";
 
@@ -70,8 +73,32 @@ export function Lobby({
 
   const taken = room.seats.filter((s) => s.name !== null).length;
 
+  // Forge's decks of the room's mode, as on the start page: in Commander the deck list holds only your own decks with a
+  // Commander section, so without this a player new to the mode had nothing to pick here.
+  const { needList, fetchText } = usePrecons(editor, connected, onSend);
+  const [browsing, setBrowsing] = useState(false);
+  const [preconMissing, setPreconMissing] = useState(false);
+  const pickPrecon = (id: string) => {
+    setBrowsing(false);
+    setPreconMissing(false);
+    fetchText(id, (text) => {
+      if (text === null) setPreconMissing(true);
+      else setDeck(text);
+    });
+  };
+
   return (
     <div className="lobby lobby--room">
+      {browsing && (
+        <PreconBrowser
+          precons={preconsForMode(editor.precons, room.mode)}
+          formats={editor.formats}
+          title={t("precons.titlePlayer")}
+          action={t("precons.usePlayer")}
+          onPick={(precon) => pickPrecon(precon.id)}
+          onClose={() => setBrowsing(false)}
+        />
+      )}
       <header className="lobby__header">
         <div className="lobby__heading">
           <TileIcon kind="friends" />
@@ -119,15 +146,29 @@ export function Lobby({
         <label className="lobby__panel-title" htmlFor={`${id}-deck`}>
           {t("start.deck")}
         </label>
-        <DeckSelect
-          deck={deck}
-          saved={savedDecks}
-          mode={room.mode}
-          editor={editor}
-          connected={connected}
-          onSend={onSend}
-          onPick={setDeck}
-        />
+        <div className="start__deck-pick">
+          <DeckSelect
+            deck={deck}
+            saved={savedDecks}
+            mode={room.mode}
+            editor={editor}
+            connected={connected}
+            onSend={onSend}
+            onPick={setDeck}
+          />
+          <button
+            type="button"
+            className="button"
+            disabled={!connected}
+            onClick={() => {
+              needList();
+              setBrowsing(true);
+            }}
+          >
+            {t("start.precons")}
+          </button>
+        </div>
+        {preconMissing && <p className="lobby__deck-error">{t("precons.missing")}</p>}
         <textarea
           id={`${id}-deck`}
           className="input deck-input"

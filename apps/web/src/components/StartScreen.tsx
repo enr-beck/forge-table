@@ -24,6 +24,7 @@ import { randomPrecon } from "../decks/precons.ts";
 import { isCommanderDeck } from "../decks/deckText.ts";
 import type { DeckEditorState } from "../game/reducer.ts";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
+import { MODE_FORMAT, preconsForMode } from "./decks/modePrecons.ts";
 import { usePrecons } from "./decks/usePrecons.ts";
 import { DeckNotes } from "./decks/DeckNotes.tsx";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
@@ -38,16 +39,6 @@ import { preconKey, randomItem, useFavourites } from "../decks/favourites.ts";
 const MULTIPLAYER_MODES: ReadonlySet<GameMode> = new Set<GameMode>(["commander", "brawl", "oathbreaker"]);
 const PLAYER_COUNTS = [2, 3, 4] as const;
 const MODES: readonly GameMode[] = ["constructed", "commander", "brawl", "oathbreaker", "tinyLeaders"];
-/**
- * Forge's rules for the modes with a commander, as the gateway names them in the format lists (DeckFormats.COMMANDER,
- * BRAWL, OATHBREAKER, TINY_LEADERS): the format a deck of that mode must be legal in.
- */
-const MODE_FORMAT: Record<Exclude<GameMode, "constructed">, string> = {
-  commander: "Commander",
-  brawl: "Brawl",
-  oathbreaker: "Oathbreaker",
-  tinyLeaders: "Tiny Leaders",
-};
 
 /**
  * What the AI plays by default in a mode with a commander: a Commander precon, or in the other modes a deck Forge
@@ -250,18 +241,7 @@ export function StartScreen({
     });
   };
 
-  /**
-   * Forge's decks for this mode (phase 039): those with a commander in Commander, the others in Constructed; in Brawl,
-   * Oathbreaker and Tiny Leaders (phase 040, 043) those Forge finds legal there (none in Forge 2.0.16).
-   */
-  const modePrecons =
-    editor.precons === null
-      ? null
-      : editor.precons.filter((p) =>
-          mode === "constructed" || mode === "commander"
-            ? p.commander === (mode === "commander")
-            : p.formats.includes(MODE_FORMAT[mode]),
-        );
+  const modePrecons = preconsForMode(editor.precons, mode);
   /** In the modes with a commander the random deck is one Forge finds legal there; no other format to choose. */
   const randomFormat = modeFormat ?? aiPreconFormat;
   const randomPool =

@@ -1,0 +1,26 @@
+import type { GameMode, Precon } from "@forge-table/protocol";
+
+/**
+ * Forge's rules for the modes with a commander, as the gateway names them in the format lists (DeckFormats.COMMANDER,
+ * BRAWL, OATHBREAKER, TINY_LEADERS): the format a deck of that mode must be legal in.
+ */
+export const MODE_FORMAT: Record<Exclude<GameMode, "constructed">, string> = {
+  commander: "Commander",
+  brawl: "Brawl",
+  oathbreaker: "Oathbreaker",
+  tinyLeaders: "Tiny Leaders",
+};
+
+/**
+ * Forge's decks for this mode (phase 039): those with a commander in Commander, the others in Constructed; in Brawl,
+ * Oathbreaker and Tiny Leaders (phase 040, 043) those Forge finds legal there (none in Forge 2.0.16). Shared by the
+ * start page and the room (the room got Forge's decks in a fix after phase 050). null = the list is not there yet.
+ */
+export function preconsForMode(precons: readonly Precon[] | null, mode: GameMode): readonly Precon[] | null {
+  if (precons === null) return null;
+  return precons.filter((p) =>
+    mode === "constructed" || mode === "commander"
+      ? p.commander === (mode === "commander")
+      : p.formats.includes(MODE_FORMAT[mode]),
+  );
+}
