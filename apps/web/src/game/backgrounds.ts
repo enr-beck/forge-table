@@ -30,11 +30,11 @@ export type SignMotif = Exclude<BackgroundMotif, "landscape">;
 export interface BackgroundLook {
   readonly style: BackgroundStyle;
   readonly motif: BackgroundMotif;
-  /** Colours chosen by hand (phase 062) as letters in WUBRG order, "" = the neutral one; missing = the deck's. */
+  /** Colours chosen by hand (phase 063) as letters in WUBRG order, "" = the neutral one; missing = the deck's. */
   readonly colors?: string;
 }
 
-/** The own setting: a look, or a style drawn at random for each game (phase 062). */
+/** The own setting: a look, or a style drawn at random for each game (phase 063). */
 export interface BackgroundSetting extends Omit<BackgroundLook, "style"> {
   readonly style: BackgroundStyle | "random";
 }
@@ -133,7 +133,7 @@ export function shuffledStyles(): BackgroundStyle[] {
     .map(({ style }) => style);
 }
 
-/** Setting "Opponent's half" (phase 062): the background the opponent chose, the own one, or none. */
+/** Setting "Opponent's half" (phase 063): the background the opponent chose, the own one, or none. */
 export const OPPONENT_HALVES = ["theirs", "mine", "off"] as const;
 export type OpponentHalf = (typeof OPPONENT_HALVES)[number];
 export const OPPONENT_HALF_KEY = "forge-table.backgroundOpponent";
@@ -152,7 +152,7 @@ export function saveOpponentHalf(half: OpponentHalf): void {
   writeStored("local", OPPONENT_HALF_KEY, half);
 }
 
-/** Setting "Blur" (phase 062) in percent of the strongest blur. */
+/** Setting "Blur" (phase 063) in percent of the strongest blur. */
 export const BLUR_KEY = "forge-table.backgroundBlur";
 export const BLUR_MAX = 100;
 export const BLUR_STEP = 10;

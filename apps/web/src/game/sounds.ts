@@ -22,7 +22,7 @@ export type SoundKind =
   | "win"
   | "lose";
 
-/** What the settings switch on and off one by one (phase 062), each with the sound to hear when it is switched on. */
+/** What the settings switch on and off one by one (phase 063), each with the sound to hear when it is switched on. */
 export const SOUND_GROUPS = ["yourTurn", "theirTurn", "attention", "draw", "damage", "countered", "gameOver"] as const;
 export type SoundGroup = (typeof SOUND_GROUPS)[number];
 
@@ -140,7 +140,7 @@ export interface SoundSettings {
   readonly on: boolean;
   /** 0–100 percent. */
   readonly volume: number;
-  /** Sounds switched off one by one (phase 062). */
+  /** Sounds switched off one by one (phase 063). */
   readonly muted: readonly SoundGroup[];
 }
 

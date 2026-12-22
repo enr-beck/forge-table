@@ -156,7 +156,7 @@ export function App({ initialLocale, createSocket }: { initialLocale: Locale; cr
     saveKeywordIconLayouts(layouts);
     setKeywordIconLayouts(layouts);
   };
-  // Settings imported or reset (phase 062): everything is read again; Shell does the same for its own.
+  // Settings imported or reset (phase 063): everything is read again; Shell does the same for its own.
   const reloadSettings = () => {
     setLocale(loadLocale(navigator.languages));
     setTimings(loadTimings());
@@ -262,7 +262,7 @@ function Shell({
     saveBlur(percent);
     setBlur(percent);
   };
-  // Style "Random" (phase 062): the next one of a shuffled row for each game, also within a match.
+  // Style "Random" (phase 063): the next one of a shuffled row for each game, also within a match.
   const [randomStyles] = useState(shuffledStyles);
   const [games, setGames] = useState(0);
   const playing = state.game !== null && state.gameOver === null;

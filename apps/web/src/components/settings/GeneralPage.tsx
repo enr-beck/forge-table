@@ -14,7 +14,7 @@ export interface GeneralPageProps {
   onReload: () => void;
 }
 
-/** Settings page "General" (phase 062): language, animations, and all settings as a file or back to the defaults. */
+/** Settings page "General" (phase 063): language, animations, and all settings as a file or back to the defaults. */
 export function GeneralPage({ locale, onLocale, motion, onMotion, onReload }: GeneralPageProps) {
   const t = useT();
   const file = useRef<HTMLInputElement>(null);

@@ -101,7 +101,7 @@ describe("setting", () => {
   });
 });
 
-describe("colours, random style and the opponent's half (phase 062)", () => {
+describe("colours, random style and the opponent's half (phase 063)", () => {
   it("remembers chosen colours, and forgets them for the deck's", () => {
     saveBackgroundsSetting({ style: "random", motif: "large", colors: "" });
     expect(loadBackgroundsSetting()).toEqual({ style: "random", motif: "large", colors: "" });
@@ -142,7 +142,7 @@ describe("seatLook (phase 047)", () => {
       expect(seatLook(theirs, mine, "theirs")).toEqual(own);
     }
   });
-  it("follows the setting for the opponent's half (phase 062)", () => {
+  it("follows the setting for the opponent's half (phase 063)", () => {
     const theirs = { style: "pixels", motif: "pattern" };
     expect(seatLook(theirs, own, "mine")).toEqual(own);
     expect(seatLook(theirs, own, "off").style).toBe("off");

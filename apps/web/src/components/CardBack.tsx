@@ -4,7 +4,7 @@ import { useCardBackOf } from "./CardBacks.tsx";
 import { SHAPES } from "./manaShapes.ts";
 
 /**
- * Our own card back, as the card's owner chose it (phase 045; colours, symbols and frames: phase 062). `back` draws
+ * Our own card back, as the card's owner chose it (phase 045; colours, symbols and frames: phase 063). `back` draws
  * one regardless of the table, for the pictures in the settings.
  */
 export function CardBack({ ownerId, back }: { ownerId?: number | null; back?: DrawnCardBack }) {

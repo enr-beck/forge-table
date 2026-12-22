@@ -1,4 +1,4 @@
-# Phase 062 – More settings, own pages for card back and background
+# Phase 063 – More settings, own pages for card back and background
 
 ## Scope
 The settings popup had grown to four full pages; card backs and backgrounds offered little to adjust.
@@ -33,6 +33,8 @@ Out of scope: uploading own images (owner: not needed).
 - 2026-12-21: Phase created; pages, general settings and background options built, Vitest green, all pages looked at in the browser at 1440 and 390 px.
 
 - 2026-12-22: Card back page and the three background styles built from the approved drafts. Two players in the browser (`browser-check`, scenario `try-face-down`): each sees the other's back; the opponent's view of "My deck" had only the colour already shown.
+
+- 2026-12-22: Renumbered from 062, which main took for the lazy card scripts.
 
 ## Open items
 - To try by hand: any scenario, e.g. `./scripts/dev.sh --scenario try-face-down`, then *Settings*.

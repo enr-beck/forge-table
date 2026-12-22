@@ -80,7 +80,7 @@ export function SettingsDialog({
   /** Log order and pile order (phase 047). */
   tableOptions: TableOptions;
   onTableOption: (name: keyof TableOptions, on: boolean) => void;
-  /** Waiting times (phase 062), in ms. */
+  /** Waiting times (phase 063), in ms. */
   timings: Timings;
   onTiming: (name: keyof Timings, ms: number) => void;
   backgroundPage: BackgroundPageProps;

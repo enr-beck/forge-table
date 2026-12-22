@@ -14,7 +14,7 @@ import {
 
 afterEach(() => localStorage.clear());
 
-describe("card backs (phases 045 and 062)", () => {
+describe("card backs (phases 045 and 063)", () => {
   it("every combination travels in an id the gateway accepts, and comes back the same", () => {
     for (const design of CARD_BACKS)
       for (const tint of CARD_BACK_TINTS)

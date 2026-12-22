@@ -21,7 +21,7 @@ import { TABLE_OPTION_KEYS } from "./tableOptions.ts";
 import { TIMING_KEYS } from "./timings.ts";
 
 /**
- * Everything the settings popup changes, for "Reset", "Export" and "Import" (phase 062). Decks, favourites, phase
+ * Everything the settings popup changes, for "Reset", "Export" and "Import" (phase 063). Decks, favourites, phase
  * stops and the player's name are not settings of the popup and stay as they are. A new setting adds its key here.
  */
 export const SETTING_KEYS: readonly string[] = [

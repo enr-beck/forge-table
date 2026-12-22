@@ -3,7 +3,7 @@ import { exportSettings, importSettings, SETTING_KEYS } from "./settingsTransfer
 
 afterEach(() => localStorage.clear());
 
-describe("settings as a file (phase 062)", () => {
+describe("settings as a file (phase 063)", () => {
   it("holds only what was changed, and never tokens, decks or the name", () => {
     localStorage.setItem("forge-table.sounds", "off");
     localStorage.setItem("forge-table.decks", "[]");

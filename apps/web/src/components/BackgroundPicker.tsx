@@ -5,7 +5,7 @@ import { TableBackground } from "./TableBackground.tsx";
 
 const Picture = memo(TableBackground);
 
-/** The styles, and before "Off" one that changes with every game (phase 062). */
+/** The styles, and before "Off" one that changes with every game (phase 063). */
 const CHOICES = [...BACKGROUND_STYLES.filter((s) => s !== "off"), "random", "off"] as const;
 
 /** How many pictures are drawn already: the popup opens at once, then one picture after the other appears. */

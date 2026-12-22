@@ -14,7 +14,7 @@ export interface SoundPageProps {
   onSound: (sound: SoundSettings, sample: SoundKind) => void;
 }
 
-/** Settings page "Sound" (phase 049; one switch per sound since phase 062). */
+/** Settings page "Sound" (phase 049; one switch per sound since phase 063). */
 export function SoundPage({ sound, onSound }: SoundPageProps) {
   const t = useT();
   return (

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { readStored, writeStored } from "../net/storage.ts";
 
-/** Setting "Animations" (phase 062): as the system says ("reduce motion"), always reduced, or always shown. */
+/** Setting "Animations" (phase 063): as the system says ("reduce motion"), always reduced, or always shown. */
 export const MOTION_SETTINGS = ["system", "reduced", "full"] as const;
 export type MotionSetting = (typeof MOTION_SETTINGS)[number];
 

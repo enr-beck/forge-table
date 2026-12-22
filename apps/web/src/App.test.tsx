@@ -476,7 +476,7 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Einfarbig" }));
     expect(current().last("setCardBack")).toEqual({ type: "setCardBack", cardBack: "plain" });
     expect(localStorage.getItem("forge-table.cardBack")).toBe("plain");
-    // Colour, symbol and frame (phase 062) travel in the same id and show at the table at once.
+    // Colour, symbol and frame (phase 063) travel in the same id and show at the table at once.
     const pick = (group: string, name: string) =>
       fireEvent.click(within(screen.getByRole("group", { name: group })).getByRole("radio", { name }));
     pick("Farbe", "Mein Deck");

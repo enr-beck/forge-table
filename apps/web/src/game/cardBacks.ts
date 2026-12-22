@@ -6,7 +6,7 @@ import { readStored, writeStored } from "../net/storage.ts";
  * cards; the gateway shows the choice to everybody at the table, like sleeves. The ids go over the wire
  * (`setCardBack`, `SeatState.cardBack`), so keep them once released; an unknown id is drawn as the default.
  *
- * Since phase 062 a design can be recoloured and carry a symbol and a frame. All four travel in the one id the gateway
+ * Since phase 063 a design can be recoloured and carry a symbol and a frame. All four travel in the one id the gateway
  * passes on unread: "stars" (as before) or "stars--red--leaf--gold". It allows 32 characters, so new parts stay short.
  */
 export const CARD_BACKS = ["classic", "woodblock", "stars", "manuscript", "five-colors", "plain"] as const;

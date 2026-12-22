@@ -17,7 +17,7 @@ export interface CardBackPageProps {
   owner: { colors: string; name: string | null };
 }
 
-/** Settings page "Card back" (phase 062): the back large and in table size, below it the parts to choose. */
+/** Settings page "Card back" (phase 063): the back large and in table size, below it the parts to choose. */
 export function CardBackPage({ cardBack, onCardBack, owner }: CardBackPageProps) {
   const t = useT();
   const picker = <T extends string>(

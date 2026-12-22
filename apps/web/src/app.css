@@ -1966,7 +1966,7 @@ button.mana-symbol {
   inset: 0.35rem;
   border-radius: 0.3rem;
 }
-/* Around it: the owner's colour, symbol and frame (phase 062, CardBack.tsx). */
+/* Around it: the owner's colour, symbol and frame (phase 063, CardBack.tsx). */
 .card-back {
   position: absolute;
   inset: 0;
@@ -4026,7 +4026,7 @@ button.mana-symbol {
   margin-top: 0.15rem;
 }
 
-/* Settings page "Card back" (phase 062): the back large beside its parts, on a narrow screen above them. */
+/* Settings page "Card back" (phase 063): the back large beside its parts, on a narrow screen above them. */
 .card-back-page {
   display: grid;
   grid-template-columns: 13rem minmax(0, 1fr);

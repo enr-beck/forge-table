@@ -7,7 +7,7 @@ export const PREVIEW_DELAY_MS = 350;
 /** How long a notice stays if the player does nothing. */
 export const NOTICE_MS = 2500;
 
-/** Waiting times the player can change (phase 062), in ms. */
+/** Waiting times the player can change (phase 063), in ms. */
 export interface Timings {
   /** Before the client passes for you or ends your main phase (useAutoPass). */
   readonly autoPass: number;

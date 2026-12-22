@@ -35,7 +35,7 @@ export interface BackgroundPageProps {
 
 const COLORS = ["W", "U", "B", "R", "G"] as const;
 
-/** Settings page "Background" (phase 062), with a large preview of the own half on top. */
+/** Settings page "Background" (phase 063), with a large preview of the own half on top. */
 export function BackgroundPage({
   backgrounds,
   look,

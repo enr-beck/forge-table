@@ -92,7 +92,7 @@ export function GameTable({
   brightness?: number;
   /** Setting "Blur" of the backgrounds, in percent. */
   blur?: number;
-  /** Waiting times (phase 062). */
+  /** Waiting times (phase 063). */
   timings?: Timings;
   /** What is clicked for the player (settings popup). */
   auto?: AutoSettings;
