@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import forge.StaticData;
+import forge.item.PaperCard;
+import forge.itemmanager.AdvancedSearchParser;
 import forgetable.gateway.Config;
 import forgetable.gateway.deck.CardLookup;
 import forgetable.gateway.deck.CardSearch;
@@ -111,6 +114,71 @@ class DeckEditorTest {
         assertFalse(CardSearch.search("lightning bolt", "", "Modern", 0, 5, null)
                 .cards()
                 .isEmpty());
+    }
+
+    private static List<String> found(String query) {
+        return names(CardSearch.search(query, "", null, 0, 100000, null).cards());
+    }
+
+    @Test
+    void searchUnderstandsForgesShortcuts() {
+        List<DraftCard> goblins =
+                CardSearch.search("t:goblin mv<=2 -c:r", "", null, 0, 500, null).cards();
+        // "Goblin" may also be the type of a card's other face, so not every type line here has it.
+        assertTrue(goblins.stream().anyMatch(c -> c.typeLine().contains("Goblin")), goblins.toString());
+        for (DraftCard c : goblins) {
+            assertTrue(c.manaValue() <= 2 && !c.colors().contains("R"), c.toString());
+        }
+        for (DraftCard c : CardSearch.search("C=B M:1", "", null, 0, 500, null).cards()) {
+            assertEquals("B", c.colors(), c.name());
+            assertEquals(1, c.manaValue(), c.name());
+        }
+        assertEquals(found("mv=1 c=b"), found("m:1 c=b"));
+        assertTrue(found("kw:flying t:dragon").contains("Shivan Dragon"));
+        assertTrue(found("kw:\"first strike\" c=w").contains("White Knight"));
+        assertTrue(found("pow>=10 tou>=10").contains("Emrakul, the Aeons Torn"));
+        assertTrue(found("o:\"draw a card\" t:instant").contains("Opt"));
+        assertTrue(found("t:planeswalker loy=3").contains("Jace, the Mind Sculptor"));
+        assertTrue(found("t:elf or t:goblin").containsAll(List.of("Llanowar Elves", "Goblin Guide")));
+        assertTrue(found("(t:elf or t:goblin) -c:g m=1").contains("Goblin Guide"));
+        assertFalse(found("(t:elf or t:goblin) -c:g m=1").contains("Llanowar Elves"));
+        assertFalse(found("t:elf -(c:g mv:1)").contains("Llanowar Elves"));
+        // Shortcuts and plain words together; names that start with the words come first.
+        assertEquals("Lightning Bolt", found("lightning bo c:r").get(0));
+    }
+
+    /** Forge 2.0.16 compares the lower-case text with its keywords as they are written ("Flying"). */
+    @Test
+    void forgeStillFindsNoKeywordInTheSearch() {
+        PaperCard dragon = StaticData.instance().getCommonCards().getCard("Shivan Dragon");
+        assertFalse(
+                AdvancedSearchParser.parseAdvancedRulesToken("kw:flying").test(dragon.getRules()),
+                "Forge's kw: shortcut works now: remove CardQuery.keyword and its entry in planning/learnings/forge.md");
+    }
+
+    @Test
+    void searchBySetAndRarityLooksAtEveryPrinting() {
+        // Both were printed many times; Forge's preferred printing is another set's.
+        for (String name : List.of("Llanowar Elves", "Giant Growth")) {
+            assertTrue(found("s:lea").contains(name), name);
+        }
+        for (DraftCard c : CardSearch.search("s:lea", "", null, 0, 500, null).cards()) {
+            assertEquals("LEA", c.setCode(), c.name());
+        }
+        assertTrue(found("r:mythic t:dragon").size() > 5);
+        assertFalse(found("r:mythic").contains("Grizzly Bears"));
+    }
+
+    @Test
+    void searchKeepsResultsWhileAShortcutIsTyped() {
+        List<String> elves = found("t:elf");
+        assertFalse(elves.isEmpty());
+        for (String typed :
+                List.of("t:elf or", "t:elf -", "(t:elf", "t:elf (", "t:elf |", "t:elf )", "t:elf and not")) {
+            assertEquals(elves, found(typed), typed);
+        }
+        // Without a shortcut the text stays one phrase, also with "and" and "or" in it.
+        assertEquals("Sword of Fire and Ice", found("sword of fire and ice").get(0));
     }
 
     @Test

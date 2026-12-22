@@ -36,12 +36,15 @@ import {
   type DeckCardSize,
 } from "../../decks/deckEditorView.ts";
 import { MOVES, MOVE_LABELS } from "./deckMoves.ts";
+import { SearchHelp } from "./SearchHelp.tsx";
 import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
 
 /** Wait this long after the last key press before asking Forge (search) or checking the deck. */
 export const SEARCH_DELAY_MS = 300;
 export const CHECK_DELAY_MS = 500;
+/** The gateway cuts longer searches (CardSearch.MAX_QUERY_LENGTH). */
+const QUERY_MAX_LENGTH = 100;
 /** Notes share the browser's storage with all decks, so they have a limit. */
 export const NOTES_MAX_LENGTH = 4000;
 
@@ -96,6 +99,7 @@ export function DeckEditor({
     perPageNow.current = perPage;
   }, [perPage]);
   const [query, setQuery] = useState("");
+  const [helpOpen, setHelpOpen] = useState(false);
   const [colors, setColors] = useState("");
   const [legalOnly, setLegalOnly] = useState(true);
   // Ids of the last search and check sent: older answers are ignored.
@@ -254,9 +258,20 @@ export function DeckEditor({
               placeholder={t("decks.searchPlaceholder")}
               aria-label={t("decks.search")}
               value={query}
-              maxLength={100}
+              maxLength={QUERY_MAX_LENGTH}
               onChange={(e) => setQuery(e.target.value)}
             />
+            <button
+              type="button"
+              className="button search-help__toggle"
+              aria-label={t("decks.searchHelp")}
+              title={t("decks.searchHelp")}
+              aria-expanded={helpOpen}
+              aria-controls={`${id}-help`}
+              onClick={() => setHelpOpen((open) => !open)}
+            >
+              ?
+            </button>
             <div className="deck-editor__colors" role="group" aria-label={t("decks.colors")}>
               {COLOR_LETTERS.map((letter) => (
                 <button
@@ -294,6 +309,12 @@ export function DeckEditor({
               ))}
             </div>
           </div>
+          {helpOpen && (
+            <SearchHelp
+              id={`${id}-help`}
+              onExample={(example) => setQuery((q) => `${q.trim()} ${example}`.trim().slice(0, QUERY_MAX_LENGTH))}
+            />
+          )}
           {!connected && <p className="muted">{t("start.notConnected")}</p>}
           {search && search.cards.length === 0 && <p className="muted">{t("decks.noResults")}</p>}
           <SearchPages

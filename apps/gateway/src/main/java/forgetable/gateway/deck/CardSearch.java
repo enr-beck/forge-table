@@ -1,6 +1,7 @@
 package forgetable.gateway.deck;
 
 import forge.StaticData;
+import forge.card.CardDb;
 import forge.card.CardRules;
 import forge.game.GameFormat;
 import forge.game.GameType;
@@ -17,8 +18,8 @@ import java.util.function.Predicate;
 
 /**
  * Card search for the deck editor (phase 016): looks through Forge's card database, one printing per
- * card name (the one Forge prefers). Matching is plain text search in what Forge has (name, type line,
- * rules text, colours); which cards a format allows is Forge's own filter. Requires ForgeBootstrap.init().
+ * card name (the one Forge prefers). What the typed text finds is up to CardQuery (plain text or
+ * Forge's search shortcuts); which cards a format allows is Forge's own filter. Requires ForgeBootstrap.init().
  */
 public final class CardSearch {
 
@@ -31,7 +32,7 @@ public final class CardSearch {
     private CardSearch() {}
 
     /**
-     * @param query  text to find in name, type line or rules text, case-insensitive ("" = every card)
+     * @param query  plain text or search shortcuts, see CardQuery, case-insensitive ("" = every card)
      * @param colors letters of WUBRG and C (colourless); a card matches if it has any of them; "" = all
      * @param format a format from {@link DeckFormats#names()}, or null for all cards
      * @param offset how many matches to skip (the ones sent before)
@@ -41,18 +42,24 @@ public final class CardSearch {
      */
     public static Result search(
             String query, String colors, String format, int offset, int limit, ImageRegistry images) {
-        String needle = normalise(query);
+        CardQuery wantedText = new CardQuery(normalise(query));
         String wanted = colors == null ? "" : colors.toUpperCase(Locale.ROOT);
         Predicate<PaperCard> allowed = allowedIn(format);
         List<PaperCard> matches = new ArrayList<>();
-        for (PaperCard card : StaticData.instance().getCommonCards().getUniqueCards()) {
-            if (matchesText(card.getRules(), needle) && matchesColors(card.getRules(), wanted) && allowed.test(card)) {
-                matches.add(card);
+        CardDb db = StaticData.instance().getCommonCards();
+        for (PaperCard card : db.getUniqueCards()) {
+            if (!matchesColors(card.getRules(), wanted) || !allowed.test(card)) {
+                continue;
+            }
+            PaperCard match = matchingPrinting(db, card, wantedText);
+            if (match != null) {
+                matches.add(match);
             }
         }
         // Names that start with the query first ("bolt" finds "Bolt Bend" before "Lightning Bolt"), then A-Z.
+        String nameStart = wantedText.nameStart();
         matches.sort(Comparator.comparing(
-                        (PaperCard c) -> !c.getName().toLowerCase(Locale.ROOT).startsWith(needle))
+                        (PaperCard c) -> !c.getName().toLowerCase(Locale.ROOT).startsWith(nameStart))
                 .thenComparing(PaperCard::getName));
         List<DraftCard> out = new ArrayList<>();
         int from = Math.min(Math.max(0, offset), matches.size());
@@ -61,6 +68,21 @@ public final class CardSearch {
             out.add(DraftCards.of(card, images));
         }
         return new Result(out, matches.size() > to);
+    }
+
+    /** The preferred printing if it matches, for a set or rarity ("s:fdn") else any other that does; null = none. */
+    private static PaperCard matchingPrinting(CardDb db, PaperCard preferred, CardQuery query) {
+        if (query.matches(preferred)) {
+            return preferred;
+        }
+        if (query.aboutPrinting()) {
+            for (PaperCard printing : db.getAllCards(preferred.getName())) {
+                if (query.matches(printing)) {
+                    return printing;
+                }
+            }
+        }
+        return null;
     }
 
     /** Forge's own filter for the cards of a format; null = every card. Requires a name from DeckFormats.names(). */
@@ -83,16 +105,6 @@ public final class CardSearch {
     static String normalise(String query) {
         String q = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
         return q.length() > MAX_QUERY_LENGTH ? q.substring(0, MAX_QUERY_LENGTH) : q;
-    }
-
-    private static boolean matchesText(CardRules rules, String needle) {
-        if (needle.isEmpty()) {
-            return true;
-        }
-        return rules.getName().toLowerCase(Locale.ROOT).contains(needle)
-                || rules.getType().toString().toLowerCase(Locale.ROOT).contains(needle)
-                || (rules.getOracleText() != null
-                        && rules.getOracleText().toLowerCase(Locale.ROOT).contains(needle));
     }
 
     private static boolean matchesColors(CardRules rules, String wanted) {

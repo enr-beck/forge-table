@@ -202,6 +202,15 @@ describe("DeckEditor", () => {
     expect(headings()).toEqual(["Spells (4)"]);
   });
 
+  it("explains the search shortcuts and adds a clicked example to the search (phase 070)", () => {
+    renderEditor(initialState.deckEditor);
+    expect(screen.queryByText("t:goblin")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Search shortcuts" }));
+    fireEvent.click(screen.getByText("t:goblin"));
+    fireEvent.click(screen.getByText("m:1"));
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("t:goblin m:1");
+  });
+
   it("changes counts in the list view", () => {
     const { onChange } = renderEditor(initialState.deckEditor);
     fireEvent.click(screen.getByRole("tab", { name: "List" }));
