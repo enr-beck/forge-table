@@ -5,6 +5,7 @@ import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.images.CardImages;
 import forgetable.gateway.server.GatewayServer;
 import forgetable.gateway.server.GatewaySettings;
+import forgetable.gateway.server.ProfileRoutes;
 
 /** Starts Forge once, then the HTTP/WebSocket server. Settings: see Config / .env.example. */
 public final class GatewayMain {
@@ -23,7 +24,17 @@ public final class GatewayMain {
         } else {
             System.out.println("Card images switched off (FT_IMAGES_ENABLED=false): clients show text cards.");
         }
-        GatewayServer server = new GatewayServer(GatewaySettings.fromConfig(), images);
+        ProfileRoutes profiles = null;
+        if (Config.profilesEnabled()) {
+            profiles = new ProfileRoutes(
+                    Config.profileDir(),
+                    Config.maxProfiles(),
+                    Config.profileMaxBytes(),
+                    Config.rateLimitPerSecond(),
+                    Config.rateLimitBurst());
+            System.out.printf("Players' settings and decks kept in %s (FT_PROFILE_DIR)%n", Config.profileDir());
+        }
+        GatewayServer server = new GatewayServer(GatewaySettings.fromConfig(), images, profiles);
         int port = server.start(Config.host(), Config.port());
         System.out.printf(
                 "forge-table gateway listening on http://%s:%d (web client: /, test console: /console/, WebSocket: /ws)%n",

@@ -84,6 +84,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 061 | [phase-061-suggest-deck.md](phase-061-suggest-deck.md) | Suggest deck: the deck Forge's AI would build from your draft or sealed pool, filled into the deck builder | in progress |
 | 062 | [phase-062-lazy-card-scripts.md](phase-062-lazy-card-scripts.md) | Lazy card scripts: Forge loads a card's script when it is first needed, for a faster gateway start and shorter tests | in progress |
 | 063 | [phase-063-more-settings.md](phase-063-more-settings.md) | Seven settings pages, more options for backgrounds, card backs, waiting times, sounds, animations; export and import | in progress |
+| 065 | [phase-065-profile-code.md](phase-065-profile-code.md) | Settings and decks kept on the gateway under a personal code, so they survive a new address and reach other devices | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

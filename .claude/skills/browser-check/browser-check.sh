@@ -54,6 +54,7 @@ port="$(node -e 'const s=require("net").createServer().listen(0,"127.0.0.1",()=>
 (
     cd "$work/apps/gateway" || exit 1
     export FT_PORT="$port" FT_WEB_DIR="$(native_path "$work")/web" FT_IMAGES_ENABLED="$images"
+    export FT_PROFILE_DIR="$(native_path "$work")/profiles"
     export FT_ALLOWED_ORIGINS="http://127.0.0.1:$port"
     export FT_FORGE_ASSETS_DIR="$(native_path "$repo/vendor/forge/forge-gui")"
     exec mvn -q -B exec:exec@gateway

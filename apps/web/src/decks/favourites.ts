@@ -63,6 +63,12 @@ function store(next: ReadonlySet<string>): void {
   listeners.forEach((l) => l());
 }
 
+/** The stored favourites were replaced (phase 065): every list reads them again. */
+export function reloadFavourites(): void {
+  current = null;
+  listeners.forEach((l) => l());
+}
+
 /** Forgets the copy in memory; for tests that change the storage themselves. */
 export function resetFavouritesForTests(): void {
   current = null;
