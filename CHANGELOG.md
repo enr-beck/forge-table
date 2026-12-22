@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+Deck building, Commander and other formats, games with 3 or 4 players, spectators, drafts and sealed with Forge's help, puzzles, sounds, keyword icons and a new look. The protocol changed (version 57): everyone needs the new client, and a host has to update the gateway.
+
 ### Added
 - **Movable panels:** drag the game log, the stack, Forge's questions and the scenario guide by their title bar to wherever they cover nothing you need. The browser remembers each place; a double-click on the title bar puts a panel back, *Settings → Table → Reset panel positions* all of them. A question moved away from the middle no longer dims the board behind it (phase 064).
 - **More card backs and backgrounds:** each of the six card back designs now comes in eight more colours or matching your deck (opponents see only colours you have already shown), with a symbol in the middle (mana signs, star, leaf, compass, knot or the initial of your name) and a simple, gold or ornate frame. Three new background styles: *Art Nouveau*, *Watercolour* and *Blueprint* (phase 063).
@@ -95,7 +99,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 - **The gateway starts faster:** Forge no longer reads the data of its card-based deck generator, which forge-table never uses; that saves about two seconds at every start (phase 062).
-- **Settings on four pages:** the settings popup is divided into *Game*, *Cards*, *Table* and *Sound & language*, is wider with two columns where there is room, keeps its size when you change the page and opens again on the page you used last.
+- **Settings popup:** wider, with two columns where there is room; it keeps its size when you change the page and opens again on the page you used last (the pages: see *More settings, on seven pages* above).
 - **`scripts/build-forge.sh` skips the build** if the Forge modules of the same submodule commit are installed already and `vendor/forge` has no local changes; `FT_FORGE_REBUILD=1` builds anyway (phase 057).
 - **The start page glows like a forge:** the landscape behind the title shows your deck's colours and changes with the deck; sparks rise from below (not with *reduce motion*), the title is in shining gold, and main buttons and dialogs give off a warm light (phase 055).
 - **New look "Forge"** (phase 055): warm dark brown and gold instead of grey; buttons with light from above that sink in when pressed, gold for the main action, a quiet style for *Cancel*; fields with a gold ring when active. Dialogs have a gilded title line, a close cross at the top right instead of *Close* at the bottom, buttons that stay at the bottom of long dialogs, and fade in briefly (not with *reduce motion*). The start page opens with a drawn landscape, your name and deck in a panel beside the title, the game mode as one row of buttons, and a tile each for friends, the AI and draft; the deck text list is folded away under *Show and edit the list*. Headings use the Cinzel font, shipped with the client.
