@@ -18,6 +18,9 @@ import java.util.Map;
  * frameColors: the frame of the shown face as on a printed card of today (CardFrame): one of W U B R G, M (gold),
  * two or three of W U B R G for a hybrid card or a land making two colours, L for a land without coloured mana, C
  * otherwise; null when hidden.
+ * layout: "split" or "adventure" when the printed card has two halves (as Forge's own card renderer tells them
+ * apart), else null; also null when hidden or face down. parts: the halves as printed (split: left, right;
+ * adventure: the card itself, then its adventure); empty otherwise.
  */
 public record CardState(
         int id,
@@ -46,4 +49,6 @@ public record CardState(
         CardFace otherFace,
         String currentText,
         String rarity,
-        String frameColors) {}
+        String frameColors,
+        String layout,
+        List<CardFace> parts) {}

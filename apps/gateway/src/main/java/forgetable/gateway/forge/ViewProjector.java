@@ -1,6 +1,7 @@
 package forgetable.gateway.forge;
 
 import com.google.common.collect.Multiset;
+import forge.card.CardStateName;
 import forge.card.ColorSet;
 import forge.card.MagicColor;
 import forge.game.Game;
@@ -327,7 +328,9 @@ public final class ViewProjector {
                     null,
                     null,
                     null,
-                    null);
+                    null,
+                    null,
+                    List.of());
         }
         noteColors(c);
         CardStateView s = c.getCurrentState();
@@ -364,7 +367,11 @@ public final class ViewProjector {
                 currentText(s),
                 // Like the set code: a face-down card's rarity would hint at the card below.
                 c.isFaceDown() || s.getRarity() == null ? null : s.getRarity().toString(),
-                CardFrame.colors(s));
+                c.isSplitCard() && !c.isFaceDown()
+                        ? CardFrame.split(c.getLeftSplitState(), c.getRightSplitState())
+                        : CardFrame.colors(s),
+                layout(c),
+                parts(c));
     }
 
     /**
@@ -388,18 +395,62 @@ public final class ViewProjector {
         } else if (!(c.isDoubleFacedCard() || c.isModalCard()) || !gui.mayFlip(c)) {
             return null;
         }
-        boolean creature = alt.getType() != null && alt.getType().isCreature();
-        boolean planeswalker = alt.getType() != null && alt.getType().isPlaneswalker();
+        return face(alt);
+    }
+
+    /** One face or half of a card as CardFace; the caller has already checked that the player may see it. */
+    private CardFace face(CardStateView f) {
+        boolean creature = f.getType() != null && f.getType().isCreature();
+        boolean planeswalker = f.getType() != null && f.getType().isPlaneswalker();
         return new CardFace(
-                alt.getName(),
-                alt.getManaCost() == null ? null : alt.getManaCost().toString(),
-                alt.getType() == null ? null : alt.getType().toString(),
-                alt.getOracleText(),
-                creature ? alt.getPower() : null,
-                creature ? alt.getToughness() : null,
-                planeswalker ? alt.getLoyalty() : null,
-                faceImageKey(alt),
-                keywords(alt.getKeywords()));
+                f.getName(),
+                f.getManaCost() == null ? null : f.getManaCost().toString(),
+                f.getType() == null ? null : f.getType().toString(),
+                f.getOracleText(),
+                creature ? f.getPower() : null,
+                creature ? f.getToughness() : null,
+                planeswalker ? f.getLoyalty() : null,
+                faceImageKey(f),
+                keywords(f.getKeywords()),
+                CardFrame.colors(f));
+    }
+
+    /**
+     * Whether the printed card has two halves, told apart as Forge's own card renderer does (FCardImageRenderer):
+     * a split card, or a card with a secondary state (adventure, omen) or a prepared spell. Null for a face-down
+     * card, whose halves would name the card below.
+     */
+    private static String layout(CardView c) {
+        if (c.isFaceDown()) {
+            return null;
+        }
+        if (c.isSplitCard() && c.getLeftSplitState() != null && c.getRightSplitState() != null) {
+            return "split";
+        }
+        if ((c.hasSecondaryState() || c.hasPreparedSpell()) && c.getAlternateState() != null) {
+            return "adventure";
+        }
+        return null;
+    }
+
+    /** The halves for layout(c), in printed order; the card itself was already checked with mayView. */
+    private List<CardFace> parts(CardView c) {
+        String layout = layout(c);
+        if ("split".equals(layout)) {
+            return List.of(face(c.getLeftSplitState()), face(c.getRightSplitState()));
+        }
+        if ("adventure".equals(layout)) {
+            CardStateView card = c.getState(false);
+            CardStateView adventure = c.getState(true);
+            // On its adventure (cast as one, or in exile after it) the shown state is the adventure itself.
+            if (card.getState() == CardStateName.Secondary || card.getState() == CardStateName.PreparedSpell) {
+                CardStateView swap = card;
+                card = adventure;
+                adventure = swap;
+            }
+            return List.of(face(card), face(adventure));
+        }
+        return List.of();
     }
 
     /** Image id of one face for this player (phase 054); the caller has already checked that the face may be seen. */

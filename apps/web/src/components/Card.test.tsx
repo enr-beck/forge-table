@@ -57,6 +57,68 @@ describe("card image URL", () => {
   });
 });
 
+describe("halves and symbols on the text face", () => {
+  const half = (name: string, manaCost: string, text: string, frameColors: string, typeLine = "Instant") => ({
+    name,
+    manaCost,
+    typeLine,
+    text,
+    power: null,
+    toughness: null,
+    loyalty: null,
+    imageKey: null,
+    keywords: [],
+    frameColors,
+  });
+  const face = (card: CardState) => renderCard(card, false).container;
+
+  it("draws {T}, coloured, generic and hybrid symbols in the rules text", () => {
+    const text = face({ ...bolt, text: "{T}: Add {R}. {2}{R/W}, {Q}: Draw." }).querySelector(".card__text")!;
+    const classes = [...text.querySelectorAll(".mana-symbol")].map((s) => s.className.replace("mana-symbol ", ""));
+    expect(classes).toEqual([
+      "mana-symbol--tap",
+      "mana-symbol--r",
+      "mana-symbol--generic",
+      "mana-symbol--hybrid",
+      "mana-symbol--tap mana-symbol--untap",
+    ]);
+    expect(text.querySelector(".mana-symbol--tap")?.getAttribute("aria-label")).toBe("{T}");
+    expect(text.textContent).toContain(": Add ");
+  });
+
+  it("shows a split card's halves with their own costs instead of the sum", () => {
+    const fireIce: CardState = {
+      ...bolt,
+      name: "Fire // Ice",
+      manaCost: "{2}{R}{U}",
+      layout: "split",
+      parts: [half("Fire", "{1}{R}", "Fire deals 2 damage.", "R"), half("Ice", "{1}{U}", "Tap target permanent.", "U")],
+    };
+    const container = face(fireIce);
+    expect(container.querySelector(".card__title .mana-cost")).toBeNull();
+    const halves = [...container.querySelectorAll(".card__half")];
+    expect(halves.map((h) => h.querySelector(".card__half-name")?.textContent)).toEqual(["Fire", "Ice"]);
+    expect(halves.map((h) => h.querySelector(".mana-cost")?.getAttribute("aria-label"))).toEqual(["{1}{R}", "{1}{U}"]);
+  });
+
+  it("shows an adventure on the left and the card's own text on the right", () => {
+    const borrower: CardState = {
+      ...bolt,
+      name: "Brazen Borrower",
+      manaCost: "{1}{U}{U}",
+      layout: "adventure",
+      parts: [
+        half("Brazen Borrower", "{1}{U}{U}", "Flash", "U", "Creature - Faerie Rogue"),
+        half("Petty Theft", "{1}{U}", "Return target nonland permanent.", "U", "Instant - Adventure"),
+      ],
+    };
+    const halves = face(borrower).querySelector(".card__halves--adventure")!;
+    expect(halves.querySelector(".card__half-name")?.textContent).toBe("Petty Theft");
+    expect(halves.querySelector(".card__half-type")?.textContent).toBe("Instant - Adventure");
+    expect(halves.lastElementChild?.textContent).toBe("Flash");
+  });
+});
+
 describe("Card faces", () => {
   it("shows the text face while the image loads, then the image", () => {
     const view = renderCard(bolt);

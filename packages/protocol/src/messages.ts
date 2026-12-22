@@ -100,6 +100,13 @@ export interface CardState {
    * C for another colourless card. Null when hidden. For display only.
    */
   readonly frameColors: string | null;
+  /**
+   * "split" or "adventure" when the printed card has two halves (as Forge's own card renderer tells them apart),
+   * else null; also null when hidden or face down.
+   */
+  readonly layout: "split" | "adventure" | null;
+  /** The halves as printed (split: left, right; adventure: the card itself, then its adventure); empty otherwise. */
+  readonly parts: readonly CardFace[];
 }
 
 /** One face of a card (phase 054), filled like the matching fields of CardState. */
@@ -113,6 +120,8 @@ export interface CardFace {
   readonly loyalty: string | null;
   readonly imageKey: string | null;
   readonly keywords: readonly KeywordState[];
+  /** As CardState.frameColors, for this face or half. */
+  readonly frameColors: string | null;
 }
 
 /** A keyword ability as Forge names and explains it (phase 025). Forge's English texts, not translated. */

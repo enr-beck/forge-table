@@ -35,6 +35,27 @@ final class CardFrame {
         return letters(colors);
     }
 
+    /**
+     * A split card: each half has its own frame, so the card's frame is split into the halves' colours (Fire // Ice:
+     * "RU"); gold when a half is gold or together more than three colours.
+     */
+    static String split(CardStateView left, CardStateView right) {
+        String both = colors(left) + colors(right);
+        StringBuilder sb = new StringBuilder();
+        for (char ch : both.toCharArray()) {
+            if (sb.indexOf(String.valueOf(ch)) < 0) {
+                sb.append(ch);
+            }
+        }
+        String letters = sb.toString();
+        if (letters.contains("M") || letters.length() > 3) {
+            return "M";
+        }
+        // A colourless half (C or L) beside a coloured one adds nothing to the frame.
+        String coloured = letters.replaceAll("[CL]", "");
+        return coloured.isEmpty() ? letters.substring(0, 1) : coloured;
+    }
+
     private static String letters(List<DetailColors> colors) {
         StringBuilder sb = new StringBuilder();
         for (DetailColors color : colors) {

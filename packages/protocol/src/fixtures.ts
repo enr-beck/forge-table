@@ -33,6 +33,8 @@ const bolt: CardState = {
   currentText: "Lightning Bolt deals 3 damage to any target.",
   rarity: "C",
   frameColors: "R",
+  layout: null,
+  parts: [],
 };
 
 /** A card Forge shows only for a choice: not part of the state. */
@@ -123,6 +125,8 @@ const hiddenCard: CardState = {
   currentText: null,
   rarity: null,
   frameColors: null,
+  layout: null,
+  parts: [],
 };
 
 /** An emblem in the command zone (phase 046). */
@@ -203,7 +207,94 @@ const werewolf: CardState = {
     loyalty: null,
     imageKey: "0b1c2d3e4f5a69788796a5b4c3d2e1f0",
     keywords: [{ title: "Defender", reminder: "This creature can't attack." }],
+    frameColors: "G",
   },
+};
+
+/** A split card (Forge's combined name, cost and text) with its two halves. */
+const fireIce: CardState = {
+  ...bolt,
+  id: 205,
+  zone: "graveyard",
+  name: "Fire // Ice",
+  manaCost: "{1}{R} // {1}{U}",
+  typeLine: "Instant",
+  text: "(Fire) Fire deals 2 damage divided as you choose among one or two targets.\r\n(Ice) Tap target permanent.\r\nDraw a card.",
+  currentText: null,
+  setCode: "DMR",
+  rarity: "U",
+  frameColors: "RU",
+  layout: "split",
+  parts: [
+    {
+      name: "Fire",
+      manaCost: "{1}{R}",
+      typeLine: "Instant",
+      text: "Fire deals 2 damage divided as you choose among one or two targets.",
+      power: null,
+      toughness: null,
+      loyalty: null,
+      imageKey: null,
+      keywords: [],
+      frameColors: "R",
+    },
+    {
+      name: "Ice",
+      manaCost: "{1}{U}",
+      typeLine: "Instant",
+      text: "Tap target permanent.\r\nDraw a card.",
+      power: null,
+      toughness: null,
+      loyalty: null,
+      imageKey: null,
+      keywords: [],
+      frameColors: "U",
+    },
+  ],
+};
+
+/** An adventure card on its adventure in exile: the card itself first, then the adventure. */
+const borrower: CardState = {
+  ...bolt,
+  id: 206,
+  zone: "exile",
+  name: "Brazen Borrower",
+  manaCost: "{1}{U}{U}",
+  typeLine: "Creature - Faerie Rogue",
+  text: "Flash\r\nFlying\r\nBrazen Borrower can block only creatures with flying.",
+  currentText: null,
+  power: 3,
+  toughness: 1,
+  setCode: "ELD",
+  rarity: "M",
+  frameColors: "U",
+  layout: "adventure",
+  parts: [
+    {
+      name: "Brazen Borrower",
+      manaCost: "{1}{U}{U}",
+      typeLine: "Creature - Faerie Rogue",
+      text: "Flash\r\nFlying\r\nBrazen Borrower can block only creatures with flying.",
+      power: 3,
+      toughness: 1,
+      loyalty: null,
+      imageKey: null,
+      keywords: [],
+      frameColors: "U",
+    },
+    {
+      name: "Petty Theft",
+      manaCost: "{1}{U}",
+      typeLine: "Instant - Adventure",
+      text: "Return target nonland permanent an opponent controls to its owner's hand.",
+      power: null,
+      toughness: null,
+      loyalty: null,
+      imageKey: null,
+      keywords: [],
+      frameColors: "U",
+    },
+  ],
 };
 
 const state: GameState = {
@@ -308,6 +399,9 @@ export const serverMessages: readonly ServerMessage[] = [
     priority: false,
     shownCard: libraryCard,
   },
+  // Split and adventure cards with their halves (layout, parts)
+  { type: "prompt", text: "Cast Fire // Ice?", cardId: 205, priority: false, shownCard: fireIce },
+  { type: "prompt", text: "Cast Petty Theft?", cardId: 206, priority: false, shownCard: borrower },
   {
     type: "buttons",
     okLabel: "OK",

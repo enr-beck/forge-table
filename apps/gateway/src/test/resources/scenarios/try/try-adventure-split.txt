@@ -3,8 +3,10 @@
 #      2. Cast Petty Theft, the adventure of Brazen Borrower, on the AI's Hill Giant.
 #      3. Brazen Borrower now lies in your exile: open the pile and cast it from there.
 #      4. Cast Fire // Ice: choose a half. Fire splits 2 damage among up to two targets, Ice taps a permanent.
-# Expect: It is clear which half you cast; the exile pile shows that it holds a card you can cast. Known weak spots:
-#         a card shown as text has only one of its halves, and the menu describes Petty Theft without its name or cost.
+# Expect: It is clear which half you cast; the exile pile shows that it holds a card you can cast. With "Cards show:
+#         only the artwork" or as text, Fire // Ice shows both halves, each with its own name, cost and colour (no
+#         summed cost at the top), and Brazen Borrower its adventure on the left, the creature text on the right.
+#         Known weak spot: the menu describes Petty Theft without its name or cost.
 activeplayer=human
 activephase=MAIN1
 turn=3

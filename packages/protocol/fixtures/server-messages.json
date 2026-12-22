@@ -62,7 +62,9 @@
               "otherFace": null,
               "currentText": "Lightning Bolt deals 3 damage to any target.",
               "rarity": "C",
-              "frameColors": "R"
+              "frameColors": "R",
+              "layout": null,
+              "parts": []
             }
           ],
           "battlefield": [],
@@ -96,7 +98,9 @@
               "otherFace": null,
               "currentText": "Whenever you gain life, target opponent loses that much life.",
               "rarity": "T",
-              "frameColors": "C"
+              "frameColors": "C",
+              "layout": null,
+              "parts": []
             }
           ],
           "manaPool": {
@@ -158,7 +162,9 @@
               "otherFace": null,
               "currentText": null,
               "rarity": null,
-              "frameColors": null
+              "frameColors": null,
+              "layout": null,
+              "parts": []
             }
           ],
           "battlefield": [
@@ -200,7 +206,9 @@
               "otherFace": null,
               "currentText": "Flying\r\n\r\nWard {2}",
               "rarity": "C",
-              "frameColors": "G"
+              "frameColors": "G",
+              "layout": null,
+              "parts": []
             },
             {
               "id": 204,
@@ -240,11 +248,14 @@
                     "title": "Defender",
                     "reminder": "This creature can't attack."
                   }
-                ]
+                ],
+                "frameColors": "G"
               },
               "currentText": "Trample, haste",
               "rarity": "M",
-              "frameColors": "G"
+              "frameColors": "G",
+              "layout": null,
+              "parts": []
             }
           ],
           "graveyard": [],
@@ -366,7 +377,133 @@
       "otherFace": null,
       "currentText": "Scry 1. Draw a card.",
       "rarity": "C",
-      "frameColors": "U"
+      "frameColors": "U",
+      "layout": null,
+      "parts": []
+    }
+  },
+  {
+    "type": "prompt",
+    "text": "Cast Fire // Ice?",
+    "cardId": 205,
+    "priority": false,
+    "shownCard": {
+      "id": 205,
+      "hidden": false,
+      "zone": "graveyard",
+      "ownerId": 1,
+      "controllerId": 1,
+      "name": "Fire // Ice",
+      "manaCost": "{1}{R} // {1}{U}",
+      "typeLine": "Instant",
+      "text": "(Fire) Fire deals 2 damage divided as you choose among one or two targets.\r\n(Ice) Tap target permanent.\r\nDraw a card.",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "setCode": "DMR",
+      "imageKey": "3f1c0a9e5b7d24c68e0f1a2b3c4d5e6f",
+      "tapped": false,
+      "faceDown": false,
+      "sick": false,
+      "token": false,
+      "damage": 0,
+      "attachedToId": null,
+      "counters": {},
+      "keywords": [],
+      "emblem": false,
+      "otherFace": null,
+      "currentText": null,
+      "rarity": "U",
+      "frameColors": "RU",
+      "layout": "split",
+      "parts": [
+        {
+          "name": "Fire",
+          "manaCost": "{1}{R}",
+          "typeLine": "Instant",
+          "text": "Fire deals 2 damage divided as you choose among one or two targets.",
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "imageKey": null,
+          "keywords": [],
+          "frameColors": "R"
+        },
+        {
+          "name": "Ice",
+          "manaCost": "{1}{U}",
+          "typeLine": "Instant",
+          "text": "Tap target permanent.\r\nDraw a card.",
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "imageKey": null,
+          "keywords": [],
+          "frameColors": "U"
+        }
+      ]
+    }
+  },
+  {
+    "type": "prompt",
+    "text": "Cast Petty Theft?",
+    "cardId": 206,
+    "priority": false,
+    "shownCard": {
+      "id": 206,
+      "hidden": false,
+      "zone": "exile",
+      "ownerId": 1,
+      "controllerId": 1,
+      "name": "Brazen Borrower",
+      "manaCost": "{1}{U}{U}",
+      "typeLine": "Creature - Faerie Rogue",
+      "text": "Flash\r\nFlying\r\nBrazen Borrower can block only creatures with flying.",
+      "power": 3,
+      "toughness": 1,
+      "loyalty": null,
+      "setCode": "ELD",
+      "imageKey": "3f1c0a9e5b7d24c68e0f1a2b3c4d5e6f",
+      "tapped": false,
+      "faceDown": false,
+      "sick": false,
+      "token": false,
+      "damage": 0,
+      "attachedToId": null,
+      "counters": {},
+      "keywords": [],
+      "emblem": false,
+      "otherFace": null,
+      "currentText": null,
+      "rarity": "M",
+      "frameColors": "U",
+      "layout": "adventure",
+      "parts": [
+        {
+          "name": "Brazen Borrower",
+          "manaCost": "{1}{U}{U}",
+          "typeLine": "Creature - Faerie Rogue",
+          "text": "Flash\r\nFlying\r\nBrazen Borrower can block only creatures with flying.",
+          "power": 3,
+          "toughness": 1,
+          "loyalty": null,
+          "imageKey": null,
+          "keywords": [],
+          "frameColors": "U"
+        },
+        {
+          "name": "Petty Theft",
+          "manaCost": "{1}{U}",
+          "typeLine": "Instant - Adventure",
+          "text": "Return target nonland permanent an opponent controls to its owner's hand.",
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "imageKey": null,
+          "keywords": [],
+          "frameColors": "U"
+        }
+      ]
     }
   },
   {
@@ -529,7 +666,9 @@
         "otherFace": null,
         "currentText": "Scry 1. Draw a card.",
         "rarity": "C",
-        "frameColors": "U"
+        "frameColors": "U",
+        "layout": null,
+        "parts": []
       },
       {
         "id": 131,
@@ -558,7 +697,9 @@
         "otherFace": null,
         "currentText": "Scry 1. Draw a card.",
         "rarity": "C",
-        "frameColors": "U"
+        "frameColors": "U",
+        "layout": null,
+        "parts": []
       }
     ],
     "dropTargets": []
@@ -606,7 +747,9 @@
               "otherFace": null,
               "currentText": "Lightning Bolt deals 3 damage to any target.",
               "rarity": "C",
-              "frameColors": "R"
+              "frameColors": "R",
+              "layout": null,
+              "parts": []
             }
           ],
           "battlefield": [],
@@ -640,7 +783,9 @@
               "otherFace": null,
               "currentText": "Whenever you gain life, target opponent loses that much life.",
               "rarity": "T",
-              "frameColors": "C"
+              "frameColors": "C",
+              "layout": null,
+              "parts": []
             }
           ],
           "manaPool": {
@@ -702,7 +847,9 @@
               "otherFace": null,
               "currentText": null,
               "rarity": null,
-              "frameColors": null
+              "frameColors": null,
+              "layout": null,
+              "parts": []
             }
           ],
           "battlefield": [
@@ -744,7 +891,9 @@
               "otherFace": null,
               "currentText": "Flying\r\n\r\nWard {2}",
               "rarity": "C",
-              "frameColors": "G"
+              "frameColors": "G",
+              "layout": null,
+              "parts": []
             },
             {
               "id": 204,
@@ -784,11 +933,14 @@
                     "title": "Defender",
                     "reminder": "This creature can't attack."
                   }
-                ]
+                ],
+                "frameColors": "G"
               },
               "currentText": "Trample, haste",
               "rarity": "M",
-              "frameColors": "G"
+              "frameColors": "G",
+              "layout": null,
+              "parts": []
             }
           ],
           "graveyard": [],
@@ -867,7 +1019,9 @@
               "otherFace": null,
               "currentText": "Lightning Bolt deals 3 damage to any target.",
               "rarity": "C",
-              "frameColors": "R"
+              "frameColors": "R",
+              "layout": null,
+              "parts": []
             }
           ],
           "battlefield": [],
@@ -901,7 +1055,9 @@
               "otherFace": null,
               "currentText": "Whenever you gain life, target opponent loses that much life.",
               "rarity": "T",
-              "frameColors": "C"
+              "frameColors": "C",
+              "layout": null,
+              "parts": []
             }
           ],
           "manaPool": {
@@ -963,7 +1119,9 @@
               "otherFace": null,
               "currentText": null,
               "rarity": null,
-              "frameColors": null
+              "frameColors": null,
+              "layout": null,
+              "parts": []
             }
           ],
           "battlefield": [
@@ -1005,7 +1163,9 @@
               "otherFace": null,
               "currentText": "Flying\r\n\r\nWard {2}",
               "rarity": "C",
-              "frameColors": "G"
+              "frameColors": "G",
+              "layout": null,
+              "parts": []
             },
             {
               "id": 204,
@@ -1045,11 +1205,14 @@
                     "title": "Defender",
                     "reminder": "This creature can't attack."
                   }
-                ]
+                ],
+                "frameColors": "G"
               },
               "currentText": "Trample, haste",
               "rarity": "M",
-              "frameColors": "G"
+              "frameColors": "G",
+              "layout": null,
+              "parts": []
             }
           ],
           "graveyard": [],
@@ -1192,7 +1355,9 @@
           "otherFace": null,
           "currentText": "Scry 1. Draw a card.",
           "rarity": "C",
-          "frameColors": "U"
+          "frameColors": "U",
+          "layout": null,
+          "parts": []
         }
       ],
       "format": null
@@ -1390,7 +1555,9 @@
           "otherFace": null,
           "currentText": "Scry 1. Draw a card.",
           "rarity": "C",
-          "frameColors": "U"
+          "frameColors": "U",
+          "layout": null,
+          "parts": []
         },
         {
           "id": 131,
@@ -1419,7 +1586,9 @@
           "otherFace": null,
           "currentText": "Scry 1. Draw a card.",
           "rarity": "C",
-          "frameColors": "U"
+          "frameColors": "U",
+          "layout": null,
+          "parts": []
         }
       ],
       "toTop": true,

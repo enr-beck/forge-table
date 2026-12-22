@@ -42,6 +42,7 @@ class HiddenInfoTest {
         "currentText",
         "rarity",
         "frameColors",
+        "layout",
         "otherFace"
     };
 
@@ -826,12 +827,14 @@ class HiddenInfoTest {
                 // Forge's face-down state has no colours, so its frame must not hint at the card below either.
                 String frame = node.path("frameColors").asText("C");
                 assertTrue("C".equals(frame), "face-down card exposes its colours: " + node);
+                assertTrue(node.path("parts").isEmpty(), "face-down card exposes its halves: " + node);
             }
             if (node.path("hidden").asBoolean(false)) {
                 for (String field : DETAIL_FIELDS) {
                     assertTrue(node.path(field).isNull(), "hidden card exposes " + field + ": " + node);
                 }
                 assertTrue(node.path("counters").isEmpty(), "hidden card exposes counters: " + node);
+                assertTrue(node.path("parts").isEmpty(), "hidden card exposes its halves: " + node);
                 assertTrue(node.path("keywords").isEmpty(), "hidden card exposes keywords: " + node);
             }
             Iterator<JsonNode> it = node.elements();

@@ -1949,6 +1949,8 @@ button.stack__item {
   border-radius: 0.7rem;
   font-size: 0.75rem;
   font-weight: 700;
+  /* Number or letter in the middle of the circle, also in the small chips of hand cards */
+  line-height: 1;
   border: 1px solid var(--color-card-border);
   font-family: inherit;
 }
@@ -1986,6 +1988,40 @@ button.mana-symbol {
 .mana-symbol--multi {
   background: var(--color-mana-multi);
   color: var(--color-mana-text-dark);
+}
+/* Hybrid: the circle split diagonally into its two colours (ManaSymbol in ManaCost.tsx) */
+.mana-symbol--hybrid {
+  background: linear-gradient(135deg, var(--mana-a) 50%, var(--mana-b) 50%);
+  color: var(--color-mana-text-dark);
+}
+/* {T}: the tap arrow on the grey of generic mana; {Q} turns it around */
+.mana-symbol--tap {
+  padding: 0;
+  background: var(--color-mana-generic);
+  color: var(--color-mana-text-dark);
+}
+.mana-symbol--tap svg {
+  width: 70%;
+  height: 70%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mana-symbol--untap svg {
+  transform: scaleX(-1);
+}
+/* Symbols inside rules text: as tall as a capital letter, in the line */
+.card__text .mana-symbol {
+  display: inline-flex;
+  min-width: 1.3em;
+  height: 1.3em;
+  padding: 0;
+  margin: 0 0.05em;
+  border-radius: 50%;
+  font-size: 0.9em;
+  vertical-align: -0.25em;
 }
 
 /* Cards */
@@ -2407,6 +2443,93 @@ button.mana-symbol {
   border-radius: 1cqi;
   font-size: 5.3cqi;
   line-height: 1.2;
+}
+/* Split and adventure cards: the halves with their own name, cost and text (CardHalf in Card.tsx). A split card
+   stacks them, an adventure has its adventure on the left and the card's text on the right, as printed. */
+.card__halves {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  gap: 0.2rem;
+}
+.card__halves--split {
+  flex-direction: column;
+}
+.card__halves > * {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.card__half {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.card__half-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 700;
+}
+.card__half-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card__half-type {
+  font-style: italic;
+  font-size: 0.9em;
+}
+.card__half .card__text {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.card__half .mana-cost {
+  flex: none;
+}
+.card__half-title .mana-symbol {
+  min-width: 1.15em;
+  height: 1.15em;
+  padding: 0;
+  font-size: 0.8em;
+}
+/* A small text face has no room for two columns: the adventure above the card's own text. */
+@container card-face (max-width: 12rem) {
+  .card__face:not(.card__face--art) .card__halves--adventure {
+    flex-direction: column;
+  }
+}
+/* On the art face like the printed halves: each in its own colour, its name in a bar. */
+.card__face--art .card__halves {
+  gap: 1.6cqi;
+}
+.card__face--art .card__half {
+  gap: 1cqi;
+  padding: 1cqi;
+  border-radius: 1.6cqi;
+  font-size: 5cqi;
+}
+.card__face--art .card__half[style*="--frame"] {
+  background: var(--frame);
+}
+.card__face--art .card__half-title,
+.card__face--art .card__half-type {
+  padding: 0.3cqi 1.5cqi;
+  border: 1px solid var(--color-frame-bar-border);
+  border-radius: 1.2cqi;
+  background: var(--color-frame-bar);
+  color: var(--color-card-text);
+}
+.card__face--art .card__half-type {
+  font-size: 4.4cqi;
+}
+.card__face--art .card__half .card__text {
+  font-size: 4.6cqi;
+}
+.card__face--art .card__halves--adventure > .card__text {
+  font-size: 4.6cqi;
 }
 .card__face--art .card__footer {
   position: absolute;

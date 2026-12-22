@@ -41,6 +41,8 @@ export function draftCardState(card: DraftCard, id: number): CardState {
     rarity: card.rarity,
     // DraftCard has no frame from Forge: the art-only face stays neutral.
     frameColors: null,
+    layout: null,
+    parts: [],
   };
 }
 
