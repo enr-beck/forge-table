@@ -93,6 +93,26 @@ export interface CardState {
    * ?. Null when hidden or face down, like setCode.
    */
   readonly rarity: string | null;
+  /**
+   * The frame of the shown face as on a printed card of today, from Forge's colours: one of W U B R G, M (gold: a
+   * multicoloured card), two or three of W U B R G in Forge's order for a hybrid card (a split frame), L for a
+   * colourless land that makes no coloured mana (else the colours of its mana, like a hybrid card; three or more: M),
+   * C for another colourless card. Null when hidden. For display only.
+   */
+  readonly frameColors: string | null;
+  /**
+   * "split" or "adventure" when the printed card has two halves (as Forge's own card renderer tells them apart),
+   * else null; also null when hidden or face down.
+   */
+  readonly layout: "split" | "adventure" | null;
+  /** The halves as printed (split: left, right; adventure: the card itself, then its adventure); empty otherwise. */
+  readonly parts: readonly CardFace[];
+  /**
+   * The cards this card has exiled that are still in exile (phase 068), as Forge's own card detail lists them, e.g.
+   * the card under a Banisher Priest. Only ids: the cards come with their exile zone (a face-down one hidden).
+   * Empty when hidden.
+   */
+  readonly exiledCardIds: readonly number[];
 }
 
 /** One face of a card (phase 054), filled like the matching fields of CardState. */
@@ -106,6 +126,8 @@ export interface CardFace {
   readonly loyalty: string | null;
   readonly imageKey: string | null;
   readonly keywords: readonly KeywordState[];
+  /** As CardState.frameColors, for this face or half. */
+  readonly frameColors: string | null;
 }
 
 /** A keyword ability as Forge names and explains it (phase 025). Forge's English texts, not translated. */

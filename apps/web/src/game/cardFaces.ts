@@ -17,6 +17,9 @@ export function otherFaceCard(card: CardState): CardState | null {
     damage: 0,
     counters: {},
     otherFace: null,
+    layout: null,
+    parts: [],
+    exiledCardIds: [],
     // Forge sends the current text only for the shown face; the other face shows its printed text.
     currentText: null,
   };

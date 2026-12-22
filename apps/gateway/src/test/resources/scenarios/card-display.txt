@@ -1,0 +1,14 @@
+# Phases 067 and 068: what a card shows besides its text. Frame colours as on a printed card (gold, hybrid split, a
+# land in the colours of its mana, colourless), the halves of a split and an adventure card, and the cards a
+# Banisher Priest holds in exile (one face up, one face down).
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Fire // Ice;Brazen Borrower
+humanbattlefield=Island;Azorius Guildgate;Sol Ring;Sprouting Thrinax;Boros Reckoner;Banisher Priest|Id:900
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest;Forest
+aiexile=Grizzly Bears|ExiledWith:900;Hill Giant|FaceDown|ExiledWith:900
+ailibrary=Forest;Forest;Forest;Forest;Forest

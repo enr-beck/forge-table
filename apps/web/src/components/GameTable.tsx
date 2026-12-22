@@ -338,6 +338,7 @@ export function GameTable({
                 single={opponents.length === 1}
               >
                 <PlayerArea
+                  cardsById={cards}
                   player={opponent}
                   isYou={false}
                   graveyardFirst={tableOptions.graveyardFirst}
@@ -367,6 +368,7 @@ export function GameTable({
       />
       {me && (
         <PlayerArea
+          cardsById={cards}
           player={me}
           isYou
           isActive={me.id === game.activePlayerId}

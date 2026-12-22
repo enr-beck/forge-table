@@ -1297,6 +1297,13 @@ input[type="range"] {
 .slot--covering {
   margin-left: calc(var(--card-w) * var(--slot-shift));
 }
+/* A card a permanent holds in exile (phase 068): a copy behind it, a little faded, to look at only. */
+.exiled-under {
+  pointer-events: auto;
+}
+.exiled-under .card {
+  filter: grayscale(0.4) brightness(0.9);
+}
 .slot .card {
   width: var(--card-w);
   height: calc(var(--card-w) * 88 / 63);
@@ -1949,6 +1956,8 @@ button.stack__item {
   border-radius: 0.7rem;
   font-size: 0.75rem;
   font-weight: 700;
+  /* Number or letter in the middle of the circle, also in the small chips of hand cards */
+  line-height: 1;
   border: 1px solid var(--color-card-border);
   font-family: inherit;
 }
@@ -1986,6 +1995,41 @@ button.mana-symbol {
 .mana-symbol--multi {
   background: var(--color-mana-multi);
   color: var(--color-mana-text-dark);
+}
+/* Hybrid: the circle split diagonally into its two colours (ManaSymbol in ManaCost.tsx) */
+.mana-symbol--hybrid {
+  background: linear-gradient(135deg, var(--mana-a) 50%, var(--mana-b) 50%);
+  color: var(--color-mana-text-dark);
+}
+/* {T}: the tap arrow on the grey of generic mana; {Q} turns it around */
+.mana-symbol--tap {
+  padding: 0;
+  background: var(--color-mana-generic);
+  color: var(--color-mana-text-dark);
+}
+.mana-symbol--tap svg {
+  width: 70%;
+  height: 70%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mana-symbol--untap svg {
+  transform: scaleX(-1);
+}
+/* Symbols inside rules text: a little taller than a capital letter, centred on the line. "middle" does not use the
+   symbol's own baseline, so the tap arrow (no text) and a letter sit at the same height. */
+.card__text .mana-symbol {
+  display: inline-flex;
+  min-width: 1.25em;
+  height: 1.25em;
+  padding: 0;
+  margin: 0 0.05em;
+  border-radius: 50%;
+  font-size: 0.9em;
+  vertical-align: middle;
 }
 
 /* Cards */
@@ -2322,51 +2366,280 @@ button.mana-symbol {
 .card__image--ready {
   opacity: 1;
 }
-/* "Cards show: only the artwork": Scryfall's art crop (626 x 457) inside the text face; the rules text gets the rest. */
-.card__art {
-  display: block;
-  flex: none;
-  width: 100%;
-  aspect-ratio: 626 / 457;
-  object-fit: cover;
-  border-radius: 0.15rem;
-  background: var(--color-card-image-bg);
-  pointer-events: none;
+/* "Cards show: only the artwork": laid out like a printed card, so that it looks like the full card image at every
+   size - name bar, Scryfall's art crop (626 x 457), type bar, text box, P/T box over its lower right corner. All sizes
+   in cqi follow the width of the card (the face is the container), like the print on an image; the card itself is
+   one too, for the face's own padding and gaps. */
+.card:has(.card__face--art) {
+  container-type: inline-size;
 }
-/* The name keeps to two lines and the cost stays whole, so that the artwork sits at nearly the same height everywhere. */
+.card__face--art {
+  gap: 1.6cqi;
+  padding: 3.5cqi;
+}
+/* The frame as on a printed card: one colour, gold, or split for a hybrid card (frameStyle in Card.tsx). */
+.card__face--art[style*="--frame"] {
+  background: var(--frame);
+  box-shadow: inset 0 0 0 1.4cqi var(--color-frame-edge);
+}
+.card__face--art > * {
+  flex: none;
+}
+/* Half transparent, so the frame's colour shows through; the text stays dark and readable on every colour. */
+.card__face--art .card__title,
+.card__face--art .card__type,
+.card__face--art .card__text,
+.card__face--art .card__pt,
+.card__face--art .card__loyalty {
+  border: 1px solid var(--color-frame-bar-border);
+  background: var(--color-frame-bar);
+  color: var(--color-card-text);
+}
+.card__face--art .card__title,
+.card__face--art .card__type {
+  align-items: center;
+  gap: 1.5cqi;
+  padding: 0.6cqi 2cqi;
+  border-radius: 1.6cqi;
+}
+.card__face--art .card__title {
+  font-size: 7cqi;
+}
+/* One line like on the card; on a covered card in a pile the visible strip shows its start. */
 .card__face--art .card__name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
 }
 .card__face--art .mana-cost {
   flex: none;
+  gap: 0.5cqi;
 }
 .card__face--art .card__title .mana-symbol {
-  min-width: 1.35em;
-  height: 1.35em;
+  min-width: 7cqi;
+  height: 7cqi;
   padding: 0;
-  font-size: 0.75em;
+  font-size: 4.8cqi;
 }
-.card__face--art .card__footer {
-  margin-top: auto;
+.card__art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 626 / 457;
+  object-fit: cover;
+  box-sizing: border-box;
+  border: 1px solid var(--color-card-border);
+  background: var(--color-card-image-bg);
+  pointer-events: none;
 }
 .card__face--art .card__type {
-  flex: none;
+  font-size: 5.8cqi;
+  font-style: normal;
+  line-height: 1.3;
 }
 .card__face--art .card__type-line {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.card__face--art .card__text {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 1cqi 2cqi;
+  border-radius: 1cqi;
+  font-size: 5.3cqi;
+  line-height: 1.2;
+}
+/* Split and adventure cards: the halves with their own name, cost and text (CardHalf in Card.tsx). A split card
+   stacks them, an adventure has its adventure on the left and the card's text on the right, as printed. */
+.card__halves {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  gap: 0.2rem;
+}
+.card__halves > * {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.card__half {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.card__half-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 700;
+}
+.card__half-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card__half-type {
+  font-style: italic;
+  font-size: 0.9em;
+}
+.card__half .card__text {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.card__half .mana-cost {
+  flex: none;
+}
+.card__half-title .mana-symbol {
+  min-width: 1.15em;
+  height: 1.15em;
+  padding: 0;
+  font-size: 0.8em;
+}
+/* A split card as printed (phase 067): a landscape card with the halves side by side, turned a quarter
+   anticlockwise into the upright frame, so its left half lies at the bottom and the text reads upwards. The face is
+   a size container: the turned box is as wide as the card is high (cqh) and as high as it is wide (cqw); sizes in it
+   use cqi, the card's width, like the rest of the face. */
+.card__face--split {
+  position: relative;
+  container-type: size;
+  padding: 0;
+}
+.card__split {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  gap: 2cqi;
+  width: 100cqh;
+  height: 100cqw;
+  padding: 3cqi;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.card__split .card__half {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  gap: 1.2cqi;
+  font-size: 4.6cqi;
+}
+.card__split .card__half-title {
+  font-size: 5.2cqi;
+}
+.card__split .card__half-type {
+  display: flex;
+  align-items: center;
+  gap: 1cqi;
+  font-size: 4.2cqi;
+}
+.card__split .card__half-type .card__type-line {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card__split .card__text {
+  flex: 1 1 0;
+  min-height: 0;
+  font-size: 4.2cqi;
+}
+.card__split-art {
+  position: relative;
+  flex: 1.3 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-card-border);
+  background: var(--color-card-image-bg);
+}
+/* As text: each half framed, its name over a rule, like the bars of the art face. */
+.card__face--split:not(.card__face--art) .card__half {
+  padding: 1.5cqi;
+  border: 1px solid var(--color-card-border);
+  border-radius: 1.6cqi;
+}
+.card__face--split:not(.card__face--art) .card__half-title {
+  padding-bottom: 0.8cqi;
+  border-bottom: 1px solid var(--color-card-border);
+}
+/* Twice as wide as the box: the left half shows the art's left half, the right one its right half. */
+.card__split-art-img {
+  position: absolute;
+  top: 50%;
+  width: 200%;
+  height: auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.card__split-art-img--left {
+  left: 0;
+}
+.card__split-art-img--right {
+  left: -100%;
+}
+/* A text face has no room for two columns at its font size: the adventure above the card's own text. */
+.card__face:not(.card__face--art) .card__halves--adventure {
+  flex-direction: column;
+}
+/* The adventure keeps its whole text; the card's own text below gets what is left, like any long text face. */
+.card__face:not(.card__face--art) .card__halves--adventure > .card__half,
+.card__face:not(.card__face--art) .card__halves--adventure > .card__half .card__text {
+  flex: none;
+}
+/* On the art face like the printed halves: each in its own colour, its name in a bar. */
+.card__face--art .card__halves {
+  gap: 1.6cqi;
+}
+.card__face--art .card__half {
+  gap: 1cqi;
+  padding: 1cqi;
+  border-radius: 1.6cqi;
+  font-size: 5cqi;
+}
+.card__face--art .card__half[style*="--frame"] {
+  background: var(--frame);
+}
+.card__face--art .card__half-title,
+.card__face--art .card__half-type {
+  padding: 0.3cqi 1.5cqi;
+  border: 1px solid var(--color-frame-bar-border);
+  border-radius: 1.2cqi;
+  background: var(--color-frame-bar);
+  color: var(--color-card-text);
+}
+.card__face--art .card__half-type {
+  font-size: 3.8cqi;
+}
+/* Smaller than a whole text box, like the two pages of a printed adventure card */
+.card__face--art .card__half .card__text {
+  font-size: 4cqi;
+}
+.card__face--art .card__halves--adventure > .card__text {
+  font-size: 4.2cqi;
+}
+.card__face--art .card__footer {
+  position: absolute;
+  right: 3cqi;
+  bottom: 2.5cqi;
+  font-size: 6.5cqi;
+}
+.card__face--art .card__pt,
+.card__face--art .card__loyalty {
+  padding: 0.3cqi 2cqi;
+  border-radius: 1.6cqi;
+}
+.card__face--art .card__token {
+  font-size: 4.5cqi;
+}
 .card--image {
   background: var(--color-card-image-bg);
 }
 /* On an image, badges sit over the art box, so the artist and copyright line at the bottom stay visible. */
-/* The artwork in the text face gets them too, below a name of two lines. */
+/* The artwork in the text face gets them too, below its name bar. */
 .card--image .card__overlays,
 .card:has(.card__face--art) .card__overlays {
   position: absolute;
@@ -2377,7 +2650,7 @@ button.mana-symbol {
   border-top: none;
 }
 .card:has(.card__face--art) .card__overlays {
-  top: 22%;
+  top: 15%;
 }
 /* Tapped image: the card turns, but its badges stay level and readable. */
 .card--tapped.card--image .card__overlays,

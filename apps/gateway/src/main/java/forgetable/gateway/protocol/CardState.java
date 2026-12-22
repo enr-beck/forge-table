@@ -15,6 +15,14 @@ import java.util.Map;
  * (phase 056); null when hidden or when Forge has no text.
  * rarity: Forge's short rarity of the printing (L, C, U, R, M, S, T, ?; phase 060), as DraftCard.rarity; null when
  * hidden or face down, like setCode.
+ * frameColors: the frame of the shown face as on a printed card of today (CardFrame): one of W U B R G, M (gold),
+ * two or three of W U B R G for a hybrid card or a land making two colours, L for a land without coloured mana, C
+ * otherwise; null when hidden.
+ * layout: "split" or "adventure" when the printed card has two halves (as Forge's own card renderer tells them
+ * apart), else null; also null when hidden or face down. parts: the halves as printed (split: left, right;
+ * adventure: the card itself, then its adventure); empty otherwise.
+ * exiledCardIds: the cards this card has exiled and that are still in exile (Forge's CardView.getExiledCards, as
+ * its own card detail shows them, phase 068), e.g. the card under a Banisher Priest; empty when hidden.
  */
 public record CardState(
         int id,
@@ -42,4 +50,8 @@ public record CardState(
         boolean emblem,
         CardFace otherFace,
         String currentText,
-        String rarity) {}
+        String rarity,
+        String frameColors,
+        String layout,
+        List<CardFace> parts,
+        List<Integer> exiledCardIds) {}

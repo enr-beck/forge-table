@@ -57,6 +57,68 @@ describe("card image URL", () => {
   });
 });
 
+describe("halves and symbols on the text face", () => {
+  const half = (name: string, manaCost: string, text: string, frameColors: string, typeLine = "Instant") => ({
+    name,
+    manaCost,
+    typeLine,
+    text,
+    power: null,
+    toughness: null,
+    loyalty: null,
+    imageKey: null,
+    keywords: [],
+    frameColors,
+  });
+  const face = (card: CardState) => renderCard(card, false).container;
+
+  it("draws {T}, coloured, generic and hybrid symbols in the rules text", () => {
+    const text = face({ ...bolt, text: "{T}: Add {R}. {2}{R/W}, {Q}: Draw." }).querySelector(".card__text")!;
+    const classes = [...text.querySelectorAll(".mana-symbol")].map((s) => s.className.replace("mana-symbol ", ""));
+    expect(classes).toEqual([
+      "mana-symbol--tap",
+      "mana-symbol--r",
+      "mana-symbol--generic",
+      "mana-symbol--hybrid",
+      "mana-symbol--tap mana-symbol--untap",
+    ]);
+    expect(text.querySelector(".mana-symbol--tap")?.getAttribute("aria-label")).toBe("{T}");
+    expect(text.textContent).toContain(": Add ");
+  });
+
+  it("shows a split card's halves with their own costs instead of the sum", () => {
+    const fireIce: CardState = {
+      ...bolt,
+      name: "Fire // Ice",
+      manaCost: "{2}{R}{U}",
+      layout: "split",
+      parts: [half("Fire", "{1}{R}", "Fire deals 2 damage.", "R"), half("Ice", "{1}{U}", "Tap target permanent.", "U")],
+    };
+    const container = face(fireIce);
+    expect(container.querySelector(".card__title .mana-cost")).toBeNull();
+    const halves = [...container.querySelectorAll(".card__half")];
+    expect(halves.map((h) => h.querySelector(".card__half-name")?.textContent)).toEqual(["Fire", "Ice"]);
+    expect(halves.map((h) => h.querySelector(".mana-cost")?.getAttribute("aria-label"))).toEqual(["{1}{R}", "{1}{U}"]);
+  });
+
+  it("shows an adventure on the left and the card's own text on the right", () => {
+    const borrower: CardState = {
+      ...bolt,
+      name: "Brazen Borrower",
+      manaCost: "{1}{U}{U}",
+      layout: "adventure",
+      parts: [
+        half("Brazen Borrower", "{1}{U}{U}", "Flash", "U", "Creature - Faerie Rogue"),
+        half("Petty Theft", "{1}{U}", "Return target nonland permanent.", "U", "Instant - Adventure"),
+      ],
+    };
+    const halves = face(borrower).querySelector(".card__halves--adventure")!;
+    expect(halves.querySelector(".card__half-name")?.textContent).toBe("Petty Theft");
+    expect(halves.querySelector(".card__half-type")?.textContent).toBe("Instant - Adventure");
+    expect(halves.lastElementChild?.textContent).toBe("Flash");
+  });
+});
+
 describe("Card faces", () => {
   it("shows the text face while the image loads, then the image", () => {
     const view = renderCard(bolt);
@@ -391,12 +453,26 @@ describe("only the artwork as a picture", () => {
   it("draws the text face with the artwork in it, and without it when it fails to load", () => {
     const container = renderArt();
     const art = container.querySelector("img.card__art");
-    expect(art?.getAttribute("src")).toBe(`${cardImageUrl(bolt) ?? ""}?crop=art`);
+    // Always a regular printing, whatever "Standard card art" says.
+    expect(art?.getAttribute("src")).toBe(`${cardImageUrl(bolt, true) ?? ""}&crop=art`);
     expect(container.querySelector("img.card__image")).toBeNull();
     expect(container.querySelector(".card__name")?.textContent).toBe(bolt.name);
     fireEvent.error(art!);
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector(".card__text")).not.toBeNull();
+  });
+
+  it("colours the frame as Forge reports it and keeps the text box without rules text", () => {
+    const face = (card: CardState) => renderArt(card).querySelector<HTMLElement>(".card__face--art")!;
+    expect(face(bolt).style.getPropertyValue("--frame")).toBe("var(--color-frame-r)");
+    cleanup();
+    const hybrid = face({ ...bolt, frameColors: "RW", text: "" });
+    expect(hybrid.style.getPropertyValue("--frame")).toBe(
+      "linear-gradient(90deg, var(--color-frame-r) 46%, var(--color-frame-w) 54%)",
+    );
+    expect(hybrid.querySelector(".card__text")).not.toBeNull();
+    cleanup();
+    expect(face({ ...bolt, frameColors: null }).style.getPropertyValue("--frame")).toBe("");
   });
 
   it("combines with the standard card art and shows no picture of hidden cards", () => {
