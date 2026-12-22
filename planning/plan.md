@@ -82,7 +82,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 059 | [phase-059-scenario-guides.md](phase-059-scenario-guides.md) | Test scenarios for playing by hand: quick start from `dev.sh --scenario`, guide (goal, steps, expectation) at the table, nine `try-*` boards | in progress |
 | 060 | [phase-060-rarity-and-pick-tip.md](phase-060-rarity-and-pick-tip.md) | Set code in the rarity's colour on text cards; Forge's pick tip (its AI's top 3 for your pack, counting your picks) in drafts | done |
 | 061 | [phase-061-suggest-deck.md](phase-061-suggest-deck.md) | Suggest deck: the deck Forge's AI would build from your draft or sealed pool, filled into the deck builder | in progress |
-| 062 | [phase-062-lazy-card-scripts.md](phase-062-lazy-card-scripts.md) | Lazy card scripts: Forge loads a card's script when it is first needed, for a faster gateway start and shorter tests | in progress |
+| 062 | [phase-062-lazy-card-scripts.md](phase-062-lazy-card-scripts.md) | Faster gateway start: lazy card scripts measured and rejected (they break the card search and random AI decks), Forge's unused deck generator data left out instead | done |
 | 063 | [phase-063-more-settings.md](phase-063-more-settings.md) | Seven settings pages, more options for backgrounds, card backs, waiting times, sounds, animations; export and import | in progress |
 | 065 | [phase-065-profile-code.md](phase-065-profile-code.md) | Settings and decks kept on the gateway under a personal code, so they survive a new address and reach other devices | in progress |
 
