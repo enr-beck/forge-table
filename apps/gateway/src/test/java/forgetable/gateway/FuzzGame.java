@@ -126,7 +126,7 @@ final class FuzzGame {
         try {
             TestClient first = TestClient.connect(port);
             clients.add(first);
-            bots.add(new FuzzBot(first, setup.botSeed(), settings, keepStates));
+            bots.add(new FuzzBot(server, first, setup.botSeed(), settings, keepStates));
             switch (setup.mode()) {
                 case CONSTRUCTED -> {
                     String code = createRoom(first, "Fuzz", "ai", GameHarness.deck(setup.aiDeck()), setup, null);
@@ -146,7 +146,8 @@ final class FuzzGame {
                     TestClient second = TestClient.connect(port);
                     clients.add(second);
                     // The second bot's seed: another number from the first one's, so one seed names both.
-                    bots.add(new FuzzBot(second, new SplittableRandom(setup.botSeed()).nextLong(), settings, false));
+                    bots.add(new FuzzBot(
+                            server, second, new SplittableRandom(setup.botSeed()).nextLong(), settings, false));
                     second.msg("type", "joinRoom", "code", code, "playerName", "Fuzz Two");
                     second.await("joined", m -> true, Duration.ofSeconds(10));
                     first.msg("type", "fillWithAi");

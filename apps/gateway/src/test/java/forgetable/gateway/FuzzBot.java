@@ -3,6 +3,9 @@ package forgetable.gateway;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import forge.gui.FThreads;
+import forgetable.gateway.server.ForgeAccess;
+import forgetable.gateway.server.GatewayServer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -10,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /**
  * A seeded random player for one seat (phase 037). It reads what a TestClient (autoPlay off) receives and, whenever
@@ -21,12 +26,15 @@ import java.util.TreeMap;
  * <p><b>When it acts.</b> Only when Forge waits for this player: an open request, or a prompt shown since the bot's
  * last action that has something to answer (an enabled button, or a selection with something to click). Forge's
  * "waiting for the opponent" display has neither, so it is no prompt. The display of one prompt is several messages
- * (prompt, buttons, selection, state) without an end marker, so the bot decides once the gateway has sent nothing for
- * {@code quiet}. While Forge waits for this player its game thread is parked and nothing else changes, so the
- * decision sees the complete prompt; the time only decides <i>when</i> it acts, never <i>what</i> it sees.
+ * (prompt, buttons, selection, state) without an end marker. Silence alone does not say that it is complete, nor that
+ * Forge is waiting: on a busy machine there may be a long pause between two of them, or after a click. So once the
+ * gateway has sent nothing for {@code quiet}, the bot, which runs in the gateway's JVM, asks the seat whether Forge
+ * really waits ({@link ForgeAccess#waitsForClick}) and lets everything sent so far arrive ({@link #allArrived}). Then
+ * the game thread is parked and nothing else changes; the time only decides <i>when</i> it acts, never <i>what</i>
+ * it sees.
  *
  * <p>Forge may ignore a click without sending anything (a card it cannot use after all). Then nothing would move:
- * after {@code ignoredClick} without any message the bot decides again on the same prompt.
+ * after {@code ignoredClick} without any message the bot decides again on the same prompt, if Forge still waits there.
  *
  * <p>The same game seed and bot seed therefore give the same game ({@link FuzzRepeatTest}).
  */
@@ -65,6 +73,12 @@ final class FuzzBot {
     /** At most this many decisions in a row on the same prompt without any message from the gateway. */
     private static final int MAX_IGNORED = 20;
 
+    /** How long one look at whether Forge waits may take; then the bot reads its messages and looks again. */
+    private static final long LOOK_MILLIS = 200;
+    /** Pause after a look that found Forge busy. */
+    private static final long BUSY_PAUSE_MILLIS = 20;
+
+    private final GatewayServer server;
     private final TestClient client;
     private final Random random;
     private final FuzzSettings settings;
@@ -108,13 +122,20 @@ final class FuzzBot {
     private String conceded;
 
     private int next;
+    /** Messages read so far that say something about the game (not the bot's own, not pongs). */
+    private int messagesRead;
+
+    private int pingsSent;
+    private int pongsRead;
     /** Forge's random draws when the bot started (FuzzGame seeds right before); see Decision.draws. */
     private final long drawsAtStart = forge.util.MyRandom.callCount();
 
     private long lastMessageNanos = System.nanoTime();
     private long lastActionNanos = System.nanoTime();
 
-    FuzzBot(TestClient client, long seed, FuzzSettings settings, boolean keepStates) {
+    /** server: the gateway the client is connected to, in this JVM. */
+    FuzzBot(GatewayServer server, TestClient client, long seed, FuzzSettings settings, boolean keepStates) {
+        this.server = server;
         this.client = client;
         this.random = new Random(seed);
         this.settings = settings;
@@ -171,6 +192,11 @@ final class FuzzBot {
             if (type.equals("_sent")) {
                 continue;
             }
+            if (type.equals("pong")) {
+                pongsRead++;
+                continue;
+            }
+            messagesRead++;
             lastMessageNanos = System.nanoTime();
             // Forge ignores a click on a land that is already tapped, and the gateway then only repeats the state:
             // that is no answer, the old prompt is still open. The same goes for a notice: Forge says why it refused
@@ -241,12 +267,45 @@ final class FuzzBot {
 
     // ------------------------------------------------------------------ deciding
 
+    /**
+     * Whether everything the gateway has sent this player so far had arrived already. Otherwise it is read now and the
+     * bot has to look again. Two steps: Forge's GUI thread finishes what it still has to show (bounded, because a
+     * question may be blocking that thread), then a ping: its pong comes after all messages sent before it.
+     */
+    private boolean allArrived() throws InterruptedException {
+        int before = messagesRead;
+        CountDownLatch shown = new CountDownLatch(1);
+        FThreads.invokeInEdtLater(shown::countDown);
+        shown.await(LOOK_MILLIS, TimeUnit.MILLISECONDS);
+        client.send("{\"type\":\"ping\"}");
+        pingsSent++;
+        long giveUp = System.nanoTime() + settings.stall().toNanos();
+        while (pongsRead < pingsSent && System.nanoTime() < giveUp) {
+            drain();
+            Thread.sleep(1);
+        }
+        return pongsRead == pingsSent && messagesRead == before;
+    }
+
+    /** Whether Forge waits for a click of this player (see the class comment). */
+    private boolean forgeWaits() throws InterruptedException {
+        String token = client.ofType("joined").get(0).path("token").asText();
+        if (ForgeAccess.waitsForClick(server, token, LOOK_MILLIS)) {
+            return true;
+        }
+        Thread.sleep(BUSY_PAUSE_MILLIS);
+        return false;
+    }
+
     /** One step if Forge waits for this player; returns whether the bot sent something. */
-    private boolean act(long now) {
+    private boolean act(long now) throws InterruptedException {
         if (state != null && state.path("gameOver").asBoolean()) {
             return false;
         }
         if (!requests.isEmpty()) {
+            if (!allArrived()) {
+                return false;
+            }
             Map.Entry<Integer, JsonNode> first = requests.pollFirstEntry();
             answer(first.getKey(), first.getValue());
             return true;
@@ -267,7 +326,7 @@ final class FuzzBot {
         }
         boolean ignored =
                 clickPending && now - lastActionNanos >= settings.ignoredClick().toNanos();
-        if (!(displayDue || ignored) || !isPrompt()) {
+        if (!(displayDue || ignored) || !isPrompt() || !forgeWaits() || !allArrived()) {
             return false;
         }
         if (ignored && ++ignoredInRow > MAX_IGNORED) {

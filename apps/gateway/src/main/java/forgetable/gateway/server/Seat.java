@@ -41,7 +41,9 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * One place at a room's table: a human (with a browser connection that may come and go) or the AI.
@@ -525,6 +527,25 @@ final class Seat {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt(); // room shut down while the action waited
         }
+    }
+
+    /**
+     * For tests (FuzzBot): Forge's open prompt for this player, once every click that has arrived is handled, the game
+     * thread is parked on the prompt and its display is sent; null if Forge asks nothing by then. A Future is a result
+     * that comes later: this runs in line behind the clicks, on the thread that handles them.
+     */
+    Future<Input> settledPrompt() {
+        return actions.submit(() -> {
+            Input prompt = openPrompt();
+            AtomicReference<Input> settled = new AtomicReference<>();
+            if (prompt != null) {
+                inputGate.runWhenAwaitingInput(() -> openPrompt() == prompt, () -> {
+                    FThreads.invokeInEdtAndWait(() -> {}); // as in runAction
+                    settled.set(prompt);
+                });
+            }
+            return settled.get();
+        });
     }
 
     /** Clicks that answer Forge's current input; they go through the input gate. */
