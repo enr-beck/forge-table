@@ -11,6 +11,7 @@ public record GameState(
         List<StackItemState> stack,
         CombatState combat,
         List<AutoYieldState> autoYields,
+        PassUntilState passUntil,
         boolean gameOver,
         String dayTime,
         int stormCount,

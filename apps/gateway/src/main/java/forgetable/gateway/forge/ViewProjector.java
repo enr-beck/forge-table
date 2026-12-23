@@ -73,6 +73,7 @@ public final class ViewProjector {
     private final Map<Integer, Integer> seenColors = new ConcurrentHashMap<>();
 
     private final AutoYields autoYields;
+    private final PassUntil passUntil;
 
     /** For spectators (phase 051): no player of their own, so the gui's mayView alone decides (SpectatorFeed). */
     private final boolean forSpectators;
@@ -86,6 +87,7 @@ public final class ViewProjector {
         this.images = images;
         this.deckColors = deckColors;
         this.autoYields = new AutoYields(gui);
+        this.passUntil = new PassUntil(gui);
         this.forSpectators = forSpectators;
     }
 
@@ -96,6 +98,10 @@ public final class ViewProjector {
 
     public AutoYields autoYields() {
         return autoYields;
+    }
+
+    public PassUntil passUntil() {
+        return passUntil;
     }
 
     /** Card image ids; null = images switched off. */
@@ -112,7 +118,8 @@ public final class ViewProjector {
         GameView game = gui.getGameView();
         PlayerView you = you();
         if (game == null) {
-            return new GameState(id(you), 0, null, null, List.of(), List.of(), null, List.of(), false, null, 0, false);
+            return new GameState(
+                    id(you), 0, null, null, List.of(), List.of(), null, List.of(), null, false, null, 0, false);
         }
         List<StackItemState> stack = new ArrayList<>();
         if (game.getStack() != null) {
@@ -134,6 +141,7 @@ public final class ViewProjector {
                 stack,
                 combat(game.getCombat()),
                 autoYields.list(),
+                passUntil.state(),
                 game.isGameOver(),
                 dayTime(gui.getDayTime()),
                 game.getStormCount(),

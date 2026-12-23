@@ -43,6 +43,8 @@ export interface PromptState {
   readonly priority: boolean;
   /** The card Forge shows with the prompt when it is not on the table (a card an explore revealed). */
   readonly shownCard: CardState | null;
+  /** A "you may" question Forge can answer by itself from now on (action alwaysAnswer). */
+  readonly canRemember: boolean;
 }
 
 export interface ButtonsState {
@@ -539,6 +541,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           cardId: message.cardId,
           priority: message.priority,
           shownCard: message.shownCard,
+          canRemember: message.canRemember,
         },
       };
     case "buttons":

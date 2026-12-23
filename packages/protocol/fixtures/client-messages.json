@@ -127,6 +127,17 @@
   {
     "type": "action",
     "action": {
+      "kind": "selectCards",
+      "cardIds": [
+        101,
+        102,
+        103
+      ]
+    }
+  },
+  {
+    "type": "action",
+    "action": {
       "kind": "selectPlayer",
       "playerId": 2
     }
@@ -196,6 +207,27 @@
     "type": "action",
     "action": {
       "kind": "passUntilStackEmpty"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "passUntil",
+      "playerId": 2,
+      "phase": "END_OF_TURN"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "stopPassUntil"
+    }
+  },
+  {
+    "type": "action",
+    "action": {
+      "kind": "alwaysAnswer",
+      "yes": true
     }
   },
   {

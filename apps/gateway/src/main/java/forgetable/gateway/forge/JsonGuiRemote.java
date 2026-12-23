@@ -95,6 +95,9 @@ public final class JsonGuiRemote implements IRemote {
     /** The cards Forge reveals to this player right now (showRevealedCards), empty otherwise. */
     private volatile List<CardView> revealed = List.of();
 
+    /** The trigger Forge's last prompt asks about ("you may"), null for any other prompt. */
+    private volatile SpellAbility askingTrigger;
+
     private ViewProjector projector;
     private RequestMapper mapper;
     /** Forge's game log for this player (phase 036). */
@@ -151,14 +154,17 @@ public final class JsonGuiRemote implements IRemote {
             case showPromptMessage -> {
                 // (PlayerView player, String message, CardView card)
                 CardView card = (CardView) a[2];
-                String text = withTriggerText(text(a[1]));
+                SpellAbility trigger = askingTrigger(text(a[1]));
+                askingTrigger = trigger;
+                String text = trigger == null ? text(a[1]) : withTriggerText(text(a[1]), trigger);
                 boolean visible = card != null && gui.mayView(card);
                 List<CardState> shown = visible ? projector.shownCards(List.of(card)) : List.of();
                 out.send(new ServerMessage.Prompt(
                         text,
                         visible ? card.getId() : null,
                         isPriorityPrompt(text),
-                        shown.isEmpty() ? null : shown.get(0)));
+                        shown.isEmpty() ? null : shown.get(0),
+                        trigger != null));
             }
             case updateButtons ->
                 // (PlayerView owner, String label1, String label2, boolean enable1, boolean enable2, boolean focus1)
@@ -195,6 +201,8 @@ public final class JsonGuiRemote implements IRemote {
                     out.send(projector.selection(selection, revealed));
                 }
             }
+            // Forge has ended a "pass until": at the target, or because an opponent did something.
+            case applyYieldUpdate -> sendState();
             case message -> out.send(new ServerMessage.Notice("info", (String) a[1], text(a[0])));
             case showErrorDialog -> out.send(new ServerMessage.Notice("error", (String) a[1], text(a[0])));
             case flashIncorrectAction -> out.send(new ServerMessage.Notice("warning", null, ""));
@@ -300,21 +308,30 @@ public final class JsonGuiRemote implements IRemote {
      * below the question, as Forge itself does with detailed prompts off. Forge asks while the trigger resolves, so
      * it is the top of the stack; the card's name in the question makes sure it is this one.
      */
-    private String withTriggerText(String text) {
-        String question = Localizer.getInstance().getMessage("lblUseTriggeredAbilityOf");
-        if (!text.startsWith(question) || !(gui.getGameController() instanceof PlayerControllerHuman controller)) {
-            return text;
+    private static String withTriggerText(String text, SpellAbility trigger) {
+        String firstLine = triggerQuestion(trigger);
+        String ability = AutoYields.triggerText(trigger);
+        return ability.isBlank() ? text : firstLine + "\n" + ability + text.substring(firstLine.length());
+    }
+
+    /** The trigger on top of the stack if this is Forge's "you may" question about it, otherwise null. */
+    private SpellAbility askingTrigger(String text) {
+        if (!text.startsWith(Localizer.getInstance().getMessage("lblUseTriggeredAbilityOf"))
+                || !(gui.getGameController() instanceof PlayerControllerHuman controller)) {
+            return null;
         }
         SpellAbility top = controller.getGame().getStack().peekAbility();
-        if (top == null || !top.isTrigger()) {
-            return text;
-        }
-        String firstLine = question + " " + top.getTrigger().getHostCard() + "?";
-        String ability = top.getTrigger().replaceAbilityText(top.getTrigger().toString(), top);
-        if (!text.startsWith(firstLine) || ability.isBlank()) {
-            return text;
-        }
-        return firstLine + "\n" + ability + text.substring(firstLine.length());
+        return top != null && top.isTrigger() && text.startsWith(triggerQuestion(top)) ? top : null;
+    }
+
+    private static String triggerQuestion(SpellAbility trigger) {
+        return Localizer.getInstance().getMessage("lblUseTriggeredAbilityOf") + " "
+                + trigger.getTrigger().getHostCard() + "?";
+    }
+
+    /** The trigger the open prompt asks about with "you may" (see askingTrigger), otherwise null. */
+    public SpellAbility askingTrigger() {
+        return askingTrigger;
     }
 
     /** Whether Forge's current prompt is a question with two answers (InputConfirm: yes/no, or keep/mulligan). */
@@ -388,7 +405,8 @@ public final class JsonGuiRemote implements IRemote {
      */
     private boolean isUnchosenBlockersStop(PlayerControllerHuman controller) {
         PhaseHandler phases = controller.getGame().getPhaseHandler();
-        if (phases.getPhase() != PhaseType.COMBAT_DECLARE_BLOCKERS) {
+        if (phases.getPhase() != PhaseType.COMBAT_DECLARE_BLOCKERS
+                || projector.passUntil().reached()) {
             return false;
         }
         return phases.isPlayerTurn(controller.getPlayer()) ? !blockersStopOwn : !blockersStopOthers;

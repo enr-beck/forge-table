@@ -38,7 +38,7 @@ export function useAutoPass(
   const noteAction = (action: ClientAction) => {
     clearTimeout(timer.current);
     paused.current = action.kind === "cancel" || action.kind === "undo";
-    if (action.kind === "selectCard") playedIn.current = phaseKey;
+    if (action.kind === "selectCard" || action.kind === "selectCards") playedIn.current = phaseKey;
     // The stops are also sent when the table opens, without the player doing anything.
     if (action.kind !== "setPhaseStops" && phase !== "UPKEEP") actedInTurn.current = turn;
   };
