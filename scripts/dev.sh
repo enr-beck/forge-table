@@ -14,7 +14,7 @@
 # The page then starts the board against the AI by itself and shows the guide from the file's comment lines
 # (Goal / Try / Expect, see docs/development.md) at the table.
 #
-# Choose one of the boards to play by hand in the browser instead (start page, "Choose a scenario ..."; another one any time at the table):
+# Choose one of the boards to play by hand in the browser instead (the last tile of the start page lists them; another one any time at the table):
 #   cd <repo> && ./scripts/dev.sh --scenarios
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"

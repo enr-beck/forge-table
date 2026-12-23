@@ -1352,6 +1352,5 @@
   "scenario.startNamed": "{name} starten",
   "scenario.chooseOther": "Anderes Szenario …",
   "start.scenarios": "Test-Szenarien",
-  "start.scenariosHint": "Spiele ein vorbereitetes Spielfeld gegen die KI und folge der Anleitung. Nur auf einem Entwicklungs-Gateway.",
-  "start.chooseScenario": "Szenario wählen …"
+  "start.scenariosHint": "Spiele ein vorbereitetes Spielfeld gegen die KI und folge der Anleitung. Nur auf einem Entwicklungs-Gateway."
 }

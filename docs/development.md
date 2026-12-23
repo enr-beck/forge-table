@@ -36,7 +36,7 @@ To choose the scenario in the browser and switch without a restart:
 cd forge-table && ./scripts/dev.sh --scenarios
 ```
 
-*Choose a scenario …* on the start page lists the boards to play by hand (`scenarios/try/`), with a search and each file's steps; *Start* starts the board against the AI at once. At the table, *Another scenario …* in the guide opens the list again, and after the game *Try again* restarts the same board. The gateway reads the files each time, so an edited or new file shows without a restart. The boards of the gateway tests are not in the list; start those with `--scenario NAME`. A file for three or four players is left out too, because a scenario room has two seats. Other games in the same run stay normal. (`dev.sh` sets `FT_SCENARIO_DIR` for this; both options together start one scenario and offer the list as well.)
+The last tile of the start page, across its whole width, lists the boards to play by hand (`scenarios/try/`), with a search and each file's steps; *Start* starts the board against the AI at once. At the table, *Another scenario …* in the guide opens the list again, and after the game *Try again* restarts the same board. The gateway reads the files each time, so an edited or new file shows without a restart. The boards of the gateway tests are not in the list; start those with `--scenario NAME`. A file for three or four players is left out too, because a scenario room has two seats. Other games in the same run stay normal. (`dev.sh` sets `FT_SCENARIO_DIR` for this; both options together start one scenario and offer the list as well.)
 
 The seasonal look goes by the date; `?season=winter`, `?season=christmas` or `?season=newyear` behind the address shows another one, e.g. `http://localhost:5173/?season=newyear`.
 

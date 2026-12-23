@@ -805,7 +805,10 @@ function Shell({
           onScenario={(playerName) => {
             startScenario(playerName, null);
           }}
-          {...(state.scenariosOffered ? { onChooseScenario: chooseScenario } : {})}
+          scenarios={state.scenarios}
+          {...(state.scenariosOffered
+            ? { onStartListed: (playerName: string, name: string) => startScenario(playerName, name) }
+            : {})}
         />
         <p className="muted small">{t("app.protocol", { version: PROTOCOL_VERSION })}</p>
       </div>

@@ -808,12 +808,14 @@ describe("App", () => {
     const { current } = setup();
     current().open();
     current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario: null, scenarios: false });
-    expect(screen.queryByRole("button", { name: "Szenario wählen …" })).toBeNull(); // never when hosting
+    expect(screen.queryByRole("heading", { name: "Test-Szenarien" })).toBeNull(); // never when hosting
+    expect(current().last("getScenarios")).toBeUndefined();
     current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario: null, scenarios: true });
     expect(current().last("startScenario")).toBeUndefined();
-    fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Kim" } });
-    fireEvent.click(screen.getByRole("button", { name: "Szenario wählen …" }));
+    // The start page shows the list in its last tile, across the whole width, and asks for it at once.
     expect(current().last("getScenarios")).toEqual({ type: "getScenarios" });
+    expect(screen.getByRole("heading", { name: "Test-Szenarien" })).toBeDefined();
+    fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Kim" } });
     expect(screen.getByText("Szenarien werden geladen …")).toBeDefined();
     const list = fixture("scenarios");
     current().receive(list);
