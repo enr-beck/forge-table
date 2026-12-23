@@ -18,8 +18,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **More game modes from Forge** (Forge survey, 2026-12-19; Commander with 3–4 seats has its own entry): Forge's `GameType` also has Two-Headed Giant, Planechase, Archenemy, Vanguard and Gauntlet; drafts also as Winston or Commander draft. Commander for two players exists since phase 039 (command zone, tax, damage display), Brawl since phase 040, Oathbreaker and Tiny Leaders since phase 043, Momir Basic and MoJhoSto since phase 073; most of the others can reuse it.
 - [ ] **Record and repeat clicks (macros)** (Forge survey, 2026-12-23): Forge can record a series of clicks and play it back (`IGameController.macros()`), e.g. for a combo repeated many times. Open: how recording and repeating look at the table.
 - [ ] **Card suggestions for a commander** (Forge survey, 2026-12-23): Forge ships data on which cards are often played with a commander (`CardRelationMatrixGenerator`, used for its generated Commander decks). Could be a list in the deck editor to add from.
-- [ ] **AI changes its deck between games** (Forge survey, 2026-12-23): in a best of three the AI keeps its deck, because `Room` builds the `GameRules` itself and only `HostedMatch.getDefaultRules` switches on `setAISideboardingEnabled`. With the AI profiles' `FLAT_MC_ENABLED` it also works in draft and sealed.
-- [ ] **Choose the themes of random draft sets** (Forge survey, 2026-12-23): *Random sets* draws from all sets. Forge knows themes for chaos drafts (`ThemedChaosDraft`), e.g. only core sets or one plane.
 - [ ] **German card names** (Forge survey, 2026-12-23): Forge ships `languages/cardnames-de-DE.txt`. The names are good, the rules texts of older cards are outdated, so perhaps names only, and searching by German name.
 - [ ] **Achievements** (Forge survey, 2026-12-23): Forge counts them per game mode (`forge.localinstance.achievements`), per installation, not per player; ours would have to go with the personal code.
 - [ ] **Watch a finished game again** (Forge survey, 2026-12-23): Forge has `gamemodes/replay`; not checked yet how complete it is and how it would keep hidden cards hidden.
@@ -77,6 +75,8 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 ## Done and discarded
 - **Tutorial** (Forge survey, 2026-12-23) → Phase 080: Forge has one practice game, explained at our table with our own texts.
+- **AI changes its deck between games** (Forge survey, 2026-12-23) → Phase 078.
+- **Choose the themes of random draft sets** (Forge survey, 2026-12-23) → Phase 078, together with the reprint sets.
 - **Momir Basic** (from *More game modes from Forge*) → Phase 073, together with MoJhoSto.
 - **Huge boards can exhaust the gateway's memory** (sample deck *Bant Tokens*, 2026-12-20) → Phase 072: draw at `FT_MAX_PERMANENTS`.
 - **Exile until it leaves** (more scenarios to play by hand, phase 059) → Phase 068: cards a permanent exiled lie behind it, `try-exiled-with`.

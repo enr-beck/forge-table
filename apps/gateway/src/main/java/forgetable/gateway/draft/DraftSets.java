@@ -8,8 +8,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The sets offered for a draft, straight from Forge's edition data: core sets and expansions for
- * which Forge has a booster definition and a normal draft. Left out: Commander drafts and the
+ * The sets offered for a draft, straight from Forge's edition data: core sets, expansions and reprint
+ * sets (e.g. Modern Masters) for which Forge has a booster definition and a normal draft. Left out: Commander drafts and the
  * "draft matters" sets (Conspiracy, type DRAFT in Forge), whose cards ask questions during the
  * draft that forge-table does not show yet. Sets released after today are left out too.
  */
@@ -54,9 +54,19 @@ public final class DraftSets {
 
     static boolean isDraftable(CardEdition e) {
         CardEdition.Type type = e.getType();
-        return (type == CardEdition.Type.CORE || type == CardEdition.Type.EXPANSION)
+        boolean kind = type == CardEdition.Type.CORE || type == CardEdition.Type.EXPANSION || isFullReprintSet(e);
+        return kind
                 && e.getDraftType() == CardEdition.DraftType.Normal
                 && FModel.getMagicDb().getBoosters().contains(e.getCode())
                 && !e.getDate().after(new java.util.Date()); // not yet released: Forge's card data may be incomplete
+    }
+
+    /** A reprint set Forge also offers for its drafts with random sets: not Chronicles, whose boosters are small. */
+    private static boolean isFullReprintSet(CardEdition e) {
+        return e.getType() == CardEdition.Type.REPRINT
+                && FModel.getThemedChaosDrafts()
+                        .get(DraftThemes.ALL_SETS)
+                        .getEditionFilter()
+                        .test(e);
     }
 }

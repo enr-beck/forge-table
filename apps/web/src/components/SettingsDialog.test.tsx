@@ -8,6 +8,7 @@ import { BACKGROUND_STYLES, loadBackgroundsSetting, loadBrightness } from "../ga
 import { HAND_ZOOM_DEFAULT, loadHandZoom } from "../game/handZoom.ts";
 import { LIFT_PLAYABLE_KEY, loadLiftPlayable } from "../game/liftPlayable.ts";
 import { exportSettings } from "../game/settingsTransfer.ts";
+import { loadSeasonal } from "../game/season.ts";
 import { loadSoundSettings } from "../game/sounds.ts";
 import { loadStackSide } from "../game/stackSide.ts";
 import { fixture } from "../test/fixtures.ts";
@@ -282,6 +283,14 @@ describe("settings popup", () => {
     expect(document.documentElement.dataset["motion"]).toBe("full");
     fireEvent.change(screen.getByRole("combobox", { name: "Animations" }), { target: { value: "reduced" } });
     expect(document.documentElement.dataset["motion"]).toBe("reduced");
+  });
+
+  it("seasonal look: switched off and remembered", () => {
+    setup();
+    openPage("General");
+    fireEvent.click(box(/^Seasonal look/));
+    expect(box(/^Seasonal look/).checked).toBe(false);
+    expect(loadSeasonal()).toBe(false);
   });
 
   it("resets everything after asking, and takes over an exported file", async () => {

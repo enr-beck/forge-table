@@ -48,6 +48,7 @@ function renderDraft(draft: DraftState, ratings?: DraftRatings) {
         ],
         defaultSet: "FDN",
         cubes: fixture("draftSets").cubes,
+        themes: [...fixture("draftSets").themes, { id: "NEW_ONE", name: "Forge's new theme", sets: 5 }],
       }}
       deckResult={null}
       onSend={onSend}
@@ -75,6 +76,7 @@ describe("DraftScreen", () => {
       setMode: "one",
       setCodes: null,
       cube: null,
+      theme: null,
     });
     fireEvent.click(screen.getByRole("button", { name: "New random seed" }));
     expect(sent.at(-1)).toEqual({
@@ -87,6 +89,7 @@ describe("DraftScreen", () => {
       setMode: "one",
       setCodes: null,
       cube: null,
+      theme: null,
     });
     // Phase 012: format and match length.
     fireEvent.change(screen.getByRole("combobox", { name: /^Format/ }), { target: { value: "sealed" } });
@@ -103,6 +106,7 @@ describe("DraftScreen", () => {
       setMode: "one",
       setCodes: null,
       cube: null,
+      theme: null,
     });
     fireEvent.click(screen.getByRole("button", { name: "Start draft" }));
     expect(sent.at(-1)).toEqual({ type: "startDraft" });
@@ -128,6 +132,22 @@ describe("DraftScreen", () => {
     expect(screen.getByText("Apply to draw the sets.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Draw new sets" }));
     expect(sent.at(-1)).toMatchObject({ setMode: "random", setCodes: null, seed: null });
+  });
+
+  it("draws random sets from a theme at once; an unknown theme keeps Forge's name", () => {
+    const sent = renderDraft(draftState(0, "lobby"));
+    fireEvent.change(screen.getByRole("combobox", { name: /^Cards from/ }), { target: { value: "random" } });
+    const theme = screen.getByRole<HTMLSelectElement>("combobox", { name: "Theme" });
+    expect([...theme.options].map((o) => o.text)).toEqual([
+      "All sets (2 sets)",
+      "Core sets (20 sets)",
+      "Plane: Ravnica (9 sets)",
+      "Forge's new theme (5 sets)",
+    ]);
+    fireEvent.change(theme, { target: { value: "RAVNICA" } });
+    expect(sent.at(-1)).toMatchObject({ setMode: "random", theme: "RAVNICA", seed: "3F2A09C1D4E5B677" });
+    fireEvent.change(theme, { target: { value: "" } });
+    expect(sent.at(-1)).toMatchObject({ setMode: "random", theme: null });
   });
 
   it("drafts from one of Forge's cubes or an own list, pasted and saved in the lobby", () => {

@@ -28,6 +28,7 @@ Out of scope: Forge's demo mode (it plays the game itself while you watch), more
 
 ## Status log
 - 2026-12-23: Phase created and built. Played in a browser from the start page to the win by clicking only what the notes outline (German, 1440×900, card images off).
+- 2026-12-23: Merged main (phases 078 and 082); `check.sh` passed and the tutorial played to the win again in a browser.
 
 ## Open items
 - The notes name the cards in English, as the table shows them; adjust them when German card names arrive.

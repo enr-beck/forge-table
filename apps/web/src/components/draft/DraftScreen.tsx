@@ -87,6 +87,8 @@ function DraftLobby({
   const [setCode, setSetCode] = useState(setCodeOf);
   const [setMode, setSetMode] = useState<DraftSetMode>(info.setMode);
   const [roundSets, setRoundSets] = useState<readonly string[]>(roundSetsOf);
+  /** "" = random sets from all sets. */
+  const [theme, setTheme] = useState(info.theme ?? "");
   const [cube, setCube] = useState(() => cubeValue(info.cube));
   const [seed, setSeed] = useState(info.seed);
   const [format, setFormat] = useState<PodFormat>(info.format);
@@ -97,7 +99,15 @@ function DraftLobby({
   }, [sets, onSend]);
   // The gateway's values win (e.g. after the host applied them, or for everyone else): taken over while
   // rendering, as soon as one of them has changed.
-  const fromGateway = JSON.stringify([info.sets, info.cube, info.setMode, info.seed, info.format, info.bestOf]);
+  const fromGateway = JSON.stringify([
+    info.sets,
+    info.cube,
+    info.setMode,
+    info.theme,
+    info.seed,
+    info.format,
+    info.bestOf,
+  ]);
   const [shown, setShown] = useState(fromGateway);
   if (shown !== fromGateway) {
     setShown(fromGateway);
@@ -110,13 +120,14 @@ function DraftLobby({
       if (now !== "") setCube(now);
     }
     setSetMode(info.setMode);
+    setTheme(info.theme ?? "");
     setSeed(info.seed);
     setFormat(info.format);
     setBestOf(info.bestOf);
   }
 
   const taken = info.seats.filter((s) => s.name !== null).length;
-  const apply = (newSeed: string | null, chosenCube = cube) =>
+  const apply = (newSeed: string | null, chosenCube = cube, chosenTheme = theme) =>
     onSend({
       type: "configureDraft",
       format,
@@ -127,6 +138,7 @@ function DraftLobby({
       setMode,
       setCodes: setMode === "perRound" ? roundSets : null,
       cube: setMode === "cube" ? cubeChoice(chosenCube) : null,
+      theme: setMode === "random" && chosenTheme !== "" ? chosenTheme : null,
     });
   /** Applies at once: only the seats change, everything else stays as last applied (edits not applied yet are kept). */
   const setSeats = (seats: number) =>
@@ -140,6 +152,7 @@ function DraftLobby({
       setMode: info.setMode,
       setCodes: info.setMode === "perRound" ? info.sets.map((s) => s.code) : null,
       cube: null, // the gateway keeps its cube
+      theme: info.theme,
     });
   const cubeMissing = setMode === "cube" && cube === "" && info.cube === null;
   /** Seats the cube is enough for, null = no cube or enough. The gateway refuses the start as well. */
@@ -253,6 +266,30 @@ function DraftLobby({
                   apply(seed, value);
                 }}
               />
+            )}
+            {setMode === "random" && (
+              <label className="field">
+                <span className="field__label">{t("draft.theme")}</span>
+                <select
+                  className="input"
+                  value={theme}
+                  onChange={(e) => {
+                    setTheme(e.target.value);
+                    apply(seed, cube, e.target.value); // draws at once, so the sets below fit the theme
+                  }}
+                >
+                  <option value="">
+                    {sets === null
+                      ? t("draft.theme.all")
+                      : t("draft.theme.option", { name: t("draft.theme.all"), count: sets.sets.length })}
+                  </option>
+                  {(sets?.themes ?? []).map((th) => (
+                    <option key={th.id} value={th.id}>
+                      {t("draft.theme.option", { name: t.optional(`draft.theme.${th.id}`, th.name), count: th.sets })}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
             {setMode === "random" && (
               <div className="field">

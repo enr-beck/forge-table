@@ -12,6 +12,7 @@ import { DragGhost } from "./DragGhost.tsx";
 import { cardIndex, focusedOpponent, seats } from "../game/display.ts";
 import { PlayerArea } from "./PlayerArea.tsx";
 import { BRIGHTNESS_DEFAULT, DEFAULT_LOOK, type BackgroundLook } from "../game/backgrounds.ts";
+import { TableSeason } from "./Season.tsx";
 import { TableBackground } from "./TableBackground.tsx";
 import { StackView } from "./StackView.tsx";
 import { PromptBar } from "./PromptBar.tsx";
@@ -343,6 +344,7 @@ export function GameTable({
         />
       )}
       {me && <TableBackground side="you" colors={me.colors} {...backgrounds} brightness={brightness} blur={blur} />}
+      <TableSeason />
       {opponents.length > 0 && (
         <div className={`opponents opponents--${opponents.length}`}>
           {opponents.map((opponent) => {
