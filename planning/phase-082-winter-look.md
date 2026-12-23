@@ -24,7 +24,7 @@ Out of scope: snow on the other background styles, sounds, looks for other seaso
 - [x] `CHANGELOG.md`, `docs/playing.md`, `docs/development.md`
 - [x] Looked at in the browser (1440×900, all three seasons, start page and table)
 - [x] README screenshots checked
-- [ ] CI green
+- [x] CI green
 
 ## Status log
 - 2026-12-23: Phase created after drafts; built. All three seasons looked at in the browser on the start page and a full table; `scripts/check.sh` green. README screenshots: not renewed for this phase, they show the client outside the season (`doc-images.ts` switches the look off).
