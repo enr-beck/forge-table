@@ -22,7 +22,7 @@ class GermanNamesTest {
     }
 
     private static List<String> found(String query, boolean germanNames) {
-        return CardSearch.search(query, "", null, 0, 100_000, null, germanNames).cards().stream()
+        return CardSearch.search(query, "", null, null, 0, 100_000, null, germanNames).cards().stream()
                 .map(DraftCard::name)
                 .toList();
     }

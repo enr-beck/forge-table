@@ -2857,7 +2857,8 @@
       }
     ],
     "more": true,
-    "total": 3
+    "total": 3,
+    "suggested": null
   },
   {
     "type": "cardSearch",
@@ -2882,7 +2883,8 @@
       }
     ],
     "more": false,
-    "total": 3
+    "total": 3,
+    "suggested": null
   },
   {
     "type": "cardSearch",
@@ -2890,7 +2892,42 @@
     "offset": 0,
     "cards": [],
     "more": false,
-    "total": 0
+    "total": 0,
+    "suggested": null
+  },
+  {
+    "type": "cardSearch",
+    "searchId": 9,
+    "offset": 0,
+    "cards": [
+      {
+        "name": "Grizzly Bears",
+        "manaCost": "{1}{G}",
+        "typeLine": "Creature - Bear",
+        "text": "",
+        "power": "2",
+        "toughness": "2",
+        "loyalty": null,
+        "rarity": "C",
+        "colors": "G",
+        "setCode": "FDN",
+        "imageKey": "9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+        "rating": 31,
+        "frameColors": "G",
+        "manaValue": 2
+      }
+    ],
+    "more": false,
+    "total": 1,
+    "suggested": {
+      "commanders": [
+        "Krenko, Mob Boss"
+      ],
+      "withoutData": [],
+      "sources": [
+        "https://edhrec.com/commanders/krenko-mob-boss"
+      ]
+    }
   },
   {
     "type": "deckFormats",
@@ -3037,6 +3074,7 @@
         "id": "quest:Grave Power",
         "name": "Grave Power",
         "source": "quest",
+        "kind": "intro",
         "set": "DKA",
         "setName": "Dark Ascension",
         "year": 2012,
@@ -3054,6 +3092,7 @@
         "id": "commander:Elven Empire [KHC] [2021]",
         "name": "Elven Empire [KHC] [2021]",
         "source": "commander",
+        "kind": "commander",
         "set": null,
         "setName": null,
         "year": null,
@@ -3064,6 +3103,23 @@
         "description": null,
         "cards": 100,
         "commander": true
+      },
+      {
+        "id": "extra:DDS Mind",
+        "name": "Mind",
+        "source": "extra",
+        "kind": "duel",
+        "set": "DDS",
+        "setName": "Duel Decks: Mind vs. Might",
+        "year": 2017,
+        "colors": "UR",
+        "formats": [
+          "Legacy",
+          "Vintage"
+        ],
+        "description": null,
+        "cards": 60,
+        "commander": false
       }
     ]
   },

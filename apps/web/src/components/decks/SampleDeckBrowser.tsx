@@ -10,7 +10,10 @@ import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
 import { SampleDeckGuide } from "./SampleDeckGuide.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
 import { FavouriteStar } from "./FavouriteStar.tsx";
-import { favouritesFirst, sampleKey, useFavourites } from "../../decks/favourites.ts";
+import { groupByStyle } from "../../decks/sampleStyles.ts";
+import { DeckGroup } from "./DeckGroup.tsx";
+import { useOpenGroups } from "./useOpenGroups.ts";
+import { sampleKey, useFavourites } from "../../decks/favourites.ts";
 import { ModalHead } from "../dialogs/ModalHead.tsx";
 
 /** Sample decks are checked under their own ids, so they never meet a saved deck's answer. */
@@ -21,7 +24,7 @@ export function sampleCheckable(deck: SampleDeck): { id: string; text: string } 
 /**
  * The sample decks from `decks/` in a dialog (phase 038): each with Forge's colours as mana symbols, the formats
  * Forge finds it legal in and why not in the others, filters by format and colour, and a button to copy it into
- * My decks. Below the name: how to play the deck. Without a connection colours and formats are missing.
+ * My decks. Favourites come first, the others in groups by play style (phase 084). Below the name: how to play the deck. Without a connection colours and formats are missing.
  */
 export function SampleDeckBrowser({
   decks = sampleDecks,
@@ -56,41 +59,13 @@ export function SampleDeckBrowser({
         );
       })
     : decks;
-  const shown = favouritesFirst(filtered, (d) => favourites.has(sampleKey(d.id)));
+  const marked = filtered.filter((d) => favourites.has(sampleKey(d.id)));
+  const groups = groupByStyle(filtered.filter((d) => !favourites.has(sampleKey(d.id))));
+  const { isOpen, toggle } = useOpenGroups(filtering || groups.length === 1);
 
-  return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="samples-title">
-        <ModalHead
-          id="samples-title"
-          title={t("samples.title")}
-          closeLabel={t("precons.close")}
-          onClose={onClose}
-        />
-        <div className="precons__filters">
-          <select
-            className="input"
-            aria-label={t("decks.filter")}
-            value={format}
-            disabled={!connected || editor.formats === null}
-            onChange={(e) => setFormat(e.target.value)}
-          >
-            <option value="">{t("precons.allFormats")}</option>
-            {(editor.formats ?? []).map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-          <ColorFilter value={colors} disabled={!connected} onChange={setColors} />
-        </div>
-        {!connected && <p className="muted small">{t("decks.filterOffline")}</p>}
-        <div className="choose-scroll">
-          {shown.length === 0 ? (
-            <p className="muted">{t("samples.noneMatch")}</p>
-          ) : (
+  const list = (items: readonly SampleDeck[]) => (
             <ul className="decks__list">
-              {shown.map((d) => {
+              {items.map((d) => {
                 const facts = factsOf(sampleCheckable(d));
                 const list = parseDeckText(d.text);
                 return (
@@ -126,6 +101,61 @@ export function SampleDeckBrowser({
                 );
               })}
             </ul>
+  );
+
+  return (
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="samples-title">
+        <ModalHead
+          id="samples-title"
+          title={t("samples.title")}
+          closeLabel={t("precons.close")}
+          onClose={onClose}
+        />
+        <div className="precons__filters">
+          <select
+            className="input"
+            aria-label={t("decks.filter")}
+            value={format}
+            disabled={!connected || editor.formats === null}
+            onChange={(e) => setFormat(e.target.value)}
+          >
+            <option value="">{t("precons.allFormats")}</option>
+            {(editor.formats ?? []).map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </select>
+          <ColorFilter value={colors} disabled={!connected} onChange={setColors} />
+        </div>
+        {!connected && <p className="muted small">{t("decks.filterOffline")}</p>}
+        <div className="choose-scroll">
+          {filtered.length === 0 ? (
+            <p className="muted">{t("samples.noneMatch")}</p>
+          ) : (
+            <>
+              {marked.length > 0 && (
+                <section className="deck-group">
+                  <h3 className="deck-group__head">{t("start.favourites")}</h3>
+                  {list(marked)}
+                </section>
+              )}
+              {groups.map((group) => {
+                const key = group.style ?? "other";
+                return (
+                  <DeckGroup
+                    key={key}
+                    title={t(`samples.style.${key}`)}
+                    count={group.items.length}
+                    open={isOpen(key)}
+                    onToggle={() => toggle(key)}
+                  >
+                    {list(group.items)}
+                  </DeckGroup>
+                );
+              })}
+            </>
           )}
         </div>
       </div>

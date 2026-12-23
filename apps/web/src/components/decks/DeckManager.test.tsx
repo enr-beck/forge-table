@@ -130,6 +130,7 @@ describe("DeckManager", () => {
     const dialog = screen.getByRole("dialog", { name: "Sample decks" });
     const asked = sent.find((m) => m.type === "checkDeckFormats");
     expect(asked?.type === "checkDeckFormats" && asked.decks.every((d) => d.id.startsWith("sample:"))).toBe(true);
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Aggro/ }));
     expect(within(dialog).getAllByRole("button", { name: "Copy to my decks" }).length).toBeGreaterThan(0);
   });
 
@@ -162,14 +163,15 @@ describe("DeckManager: Forge's precons", () => {
       </LocaleProvider>
     );
     const view = render(manager({ ...answered, precons: null }));
-    fireEvent.click(screen.getByRole("button", { name: "Copy one of Forge's decks…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy a preconstructed deck…" }));
     expect(sent.filter((m) => m.type === "getPrecons")).toHaveLength(1);
-    expect(screen.getByText("Loading Forge's decks …")).toBeTruthy();
+    expect(screen.getByText("Loading the preconstructed decks …")).toBeTruthy();
     view.rerender(manager({ ...answered, precons }));
+    expect(screen.getByText("Decks: 3")).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "U" }));
     expect(screen.getByText("Decks: 2")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "U" }));
-    expect(screen.getByText("Decks: 1")).toBeTruthy();
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "U" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Intro and Clash Packs/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Grave Power/ }));
     fireEvent.click(screen.getByRole("button", { name: "Copy to my decks" }));
     expect(sent.at(-1)).toEqual({ type: "getPreconDeck", id: grave.id });
@@ -183,7 +185,7 @@ describe("DeckManager: Forge's precons", () => {
 describe("reducer: precons", () => {
   it("keeps the list and every fetched text", () => {
     const listed = reducer(initialState, { type: "server", message: fixture("precons") });
-    expect(listed.deckEditor.precons).toHaveLength(2);
+    expect(listed.deckEditor.precons).toHaveLength(3);
     const fetched = reducer(listed, { type: "server", message: fixture("preconDeck") });
     expect(fetched.deckEditor.preconTexts["quest:Grave Power"]).toContain("Forest");
     const unknown = reducer(fetched, { type: "server", message: { type: "preconDeck", id: "quest:x", deck: null } });

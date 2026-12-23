@@ -21,6 +21,7 @@ import forgetable.gateway.protocol.ServerMessage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -51,7 +52,7 @@ class DeckEditorTest {
 
     @Test
     void searchFindsByNameAndPutsNameStartsFirst() {
-        CardSearch.Result r = CardSearch.search("lightning bolt", "", null, 0, 60, null, false);
+        CardSearch.Result r = CardSearch.search("lightning bolt", "", null, 0, 60, null);
         assertEquals("Lightning Bolt", r.cards().get(0).name(), names(r.cards()).toString());
         DraftCard bolt = r.cards().get(0);
         assertEquals("{R}", bolt.manaCost());
@@ -61,11 +62,10 @@ class DeckEditorTest {
 
     @Test
     void searchFindsByTypeLineAndRulesText() {
-        assertTrue(
-                names(CardSearch.search("bear", "G", null, 0, 500, null, false).cards())
-                        .contains("Grizzly Bears"));
+        assertTrue(names(CardSearch.search("bear", "G", null, 0, 500, null).cards())
+                .contains("Grizzly Bears"));
         List<String> flyers =
-                names(CardSearch.search("flying", "W", null, 0, 20, null, false).cards());
+                names(CardSearch.search("flying", "W", null, 0, 20, null).cards());
         assertEquals(20, flyers.size());
     }
 
@@ -73,14 +73,14 @@ class DeckEditorTest {
     @Test
     void searchSendsTheNextCardsFromAnOffset() {
         List<String> first =
-                names(CardSearch.search("goblin", "R", null, 0, 5, null, false).cards());
-        CardSearch.Result next = CardSearch.search("goblin", "R", null, 5, 5, null, false);
+                names(CardSearch.search("goblin", "R", null, 0, 5, null).cards());
+        CardSearch.Result next = CardSearch.search("goblin", "R", null, 5, 5, null);
         List<String> both =
-                names(CardSearch.search("goblin", "R", null, 0, 10, null, false).cards());
+                names(CardSearch.search("goblin", "R", null, 0, 10, null).cards());
         assertEquals(both.subList(5, 10), names(next.cards()));
         assertEquals(both.subList(0, 5), first);
         assertTrue(next.more());
-        CardSearch.Result end = CardSearch.search("goblin", "R", null, 100_000, 5, null, false);
+        CardSearch.Result end = CardSearch.search("goblin", "R", null, 100_000, 5, null);
         assertTrue(end.cards().isEmpty());
         assertFalse(end.more());
         // total (protocol 70): all matches, the same for every part, as many as one part with room for all.
@@ -88,7 +88,7 @@ class DeckEditorTest {
         assertEquals(total, end.total());
         assertEquals(
                 total,
-                CardSearch.search("goblin", "R", null, 0, total + 1, null, false)
+                CardSearch.search("goblin", "R", null, 0, total + 1, null)
                         .cards()
                         .size());
         assertTrue(total > 10, "goblins: " + total);
@@ -96,13 +96,13 @@ class DeckEditorTest {
 
     @Test
     void searchHonoursLimitAndColours() {
-        CardSearch.Result r = CardSearch.search("goblin", "R", null, 0, 5, null, false);
+        CardSearch.Result r = CardSearch.search("goblin", "R", null, 0, 5, null);
         assertEquals(5, r.cards().size());
         assertTrue(r.more());
         for (DraftCard c : r.cards()) {
             assertTrue(c.colors().contains("R"), c.name() + " " + c.colors());
         }
-        for (DraftCard c : CardSearch.search("", "C", null, 0, 30, null, false).cards()) {
+        for (DraftCard c : CardSearch.search("", "C", null, 0, 30, null).cards()) {
             assertEquals("", c.colors(), c.name());
         }
     }
@@ -114,33 +114,32 @@ class DeckEditorTest {
         // Black Lotus is in Forge's database, but not allowed in Modern. Other cards mention it in their text.
         assertEquals(
                 "Black Lotus",
-                CardSearch.search("black lotus", "", null, 0, 5, null, false)
+                CardSearch.search("black lotus", "", null, 0, 5, null)
                         .cards()
                         .get(0)
                         .name());
-        assertFalse(names(CardSearch.search("black lotus", "", "Modern", 0, 5, null, false)
-                        .cards())
-                .contains("Black Lotus"));
-        assertFalse(CardSearch.search("lightning bolt", "", "Modern", 0, 5, null, false)
+        assertFalse(
+                names(CardSearch.search("black lotus", "", "Modern", 0, 5, null).cards())
+                        .contains("Black Lotus"));
+        assertFalse(CardSearch.search("lightning bolt", "", "Modern", 0, 5, null)
                 .cards()
                 .isEmpty());
     }
 
     private static List<String> found(String query) {
-        return names(CardSearch.search(query, "", null, 0, 100000, null, false).cards());
+        return names(CardSearch.search(query, "", null, 0, 100000, null).cards());
     }
 
     @Test
     void searchUnderstandsForgesShortcuts() {
-        List<DraftCard> goblins = CardSearch.search("t:goblin mv<=2 -c:r", "", null, 0, 500, null, false)
-                .cards();
+        List<DraftCard> goblins =
+                CardSearch.search("t:goblin mv<=2 -c:r", "", null, 0, 500, null).cards();
         // "Goblin" may also be the type of a card's other face, so not every type line here has it.
         assertTrue(goblins.stream().anyMatch(c -> c.typeLine().contains("Goblin")), goblins.toString());
         for (DraftCard c : goblins) {
             assertTrue(c.manaValue() <= 2 && !c.colors().contains("R"), c.toString());
         }
-        for (DraftCard c :
-                CardSearch.search("C=B M:1", "", null, 0, 500, null, false).cards()) {
+        for (DraftCard c : CardSearch.search("C=B M:1", "", null, 0, 500, null).cards()) {
             assertEquals("B", c.colors(), c.name());
             assertEquals(1, c.manaValue(), c.name());
         }
@@ -171,17 +170,15 @@ class DeckEditorTest {
     @Test
     void searchUnderstandsTheFilterButtons() {
         assertEquals(
-                names(CardSearch.search("goblin", "RC", null, 0, 100000, null, false)
-                        .cards()),
+                names(CardSearch.search("goblin", "RC", null, 0, 100000, null).cards()),
                 found("(c:r or c:c) \"goblin\""),
                 "any of the colours, as the colour filter of the protocol");
-        for (DraftCard c : CardSearch.search("c<=ur t:instant", "", null, 0, 500, null, false)
-                .cards()) {
+        for (DraftCard c :
+                CardSearch.search("c<=ur t:instant", "", null, 0, 500, null).cards()) {
             assertTrue(c.colors().matches("U?R?"), c.name() + " " + c.colors());
         }
         assertTrue(found("c:ur c:m").contains("Izzet Charm"));
-        for (DraftCard c : CardSearch.search(
-                        "(mv=1 or mv>=7) (t:creature or t:artifact)", "", null, 0, 500, null, false)
+        for (DraftCard c : CardSearch.search("(mv=1 or mv>=7) (t:creature or t:artifact)", "", null, 0, 500, null)
                 .cards()) {
             assertTrue(c.manaValue() == 1 || c.manaValue() >= 7, c.toString());
         }
@@ -219,8 +216,7 @@ class DeckEditorTest {
         for (String name : List.of("Llanowar Elves", "Giant Growth")) {
             assertTrue(found("s:lea").contains(name), name);
         }
-        for (DraftCard c :
-                CardSearch.search("s:lea", "", null, 0, 500, null, false).cards()) {
+        for (DraftCard c : CardSearch.search("s:lea", "", null, 0, 500, null).cards()) {
             assertEquals("LEA", c.setCode(), c.name());
         }
         assertTrue(found("r:mythic t:dragon").size() > 5);
@@ -242,17 +238,16 @@ class DeckEditorTest {
     @Test
     void searchKnowsTheFormatsWithACommander() {
         for (String format : DeckFormats.WITH_COMMANDER) {
+            assertFalse(CardSearch.search("", "", format, 0, 5, null).cards().isEmpty(), format);
             assertFalse(
-                    CardSearch.search("", "", format, 0, 5, null, false).cards().isEmpty(), format);
-            assertFalse(
-                    names(CardSearch.search("black lotus", "", format, 0, 5, null, false)
+                    names(CardSearch.search("black lotus", "", format, 0, 5, null)
                                     .cards())
                             .contains("Black Lotus"),
                     format);
         }
         assertEquals(
                 "Sol Ring",
-                CardSearch.search("sol ring", "", "Commander", 0, 5, null, false)
+                CardSearch.search("sol ring", "", "Commander", 0, 5, null)
                         .cards()
                         .get(0)
                         .name());
@@ -461,7 +456,7 @@ class DeckEditorTest {
     }
 
     @Test
-    void sessionAnswersWithoutARoom() {
+    void sessionAnswersWithoutARoom() throws Exception {
         GatewaySettings settings = new GatewaySettings(
                 List.of(),
                 65536,
@@ -484,20 +479,30 @@ class DeckEditorTest {
         session.onMessage(new ClientMessage.GetDeckFormats());
         assertNotNull(browser.last(ServerMessage.DeckFormats.class));
 
-        session.onMessage(new ClientMessage.SearchCards(9, "grizzly", "", "Modern", 0, 0, false));
+        session.onMessage(new ClientMessage.SearchCards(9, "grizzly", "", "Modern", 0, 0, null, false));
         ServerMessage.CardSearch search = browser.last(ServerMessage.CardSearch.class);
         assertEquals(9, search.searchId());
         assertTrue(names(search.cards()).contains("Grizzly Bears"));
 
         // A part of the matches: the limit asked for, the offset echoed; more than FT_CARD_SEARCH_LIMIT never.
-        session.onMessage(new ClientMessage.SearchCards(11, "", "", null, 3, 4, false));
+        session.onMessage(new ClientMessage.SearchCards(11, "", "", null, 3, 4, null, false));
         ServerMessage.CardSearch part = browser.last(ServerMessage.CardSearch.class);
         assertEquals(3, part.offset());
         assertEquals(4, part.cards().size());
-        session.onMessage(new ClientMessage.SearchCards(12, "", "", null, 0, 100_000, false));
+        session.onMessage(new ClientMessage.SearchCards(12, "", "", null, 0, 100_000, null, false));
         assertEquals(
                 Config.cardSearchLimit(),
                 browser.last(ServerMessage.CardSearch.class).cards().size());
+
+        // Phase 079: suggestions for a commander, with the names they are about.
+        assertNull(search.suggested());
+        ClientMessage.SuggestFor krenko = new ClientMessage.SuggestFor(List.of("Krenko, Mob Boss"), null);
+        session.onMessage(new ClientMessage.SearchCards(13, "", "", "Commander", 0, 20, krenko, false));
+        // They are answered on another thread; an empty task behind it waits for it.
+        registry.suggestionThread().submit(() -> {}).get(30, TimeUnit.SECONDS);
+        ServerMessage.CardSearch suggestions = browser.last(ServerMessage.CardSearch.class);
+        assertEquals(List.of("Krenko, Mob Boss"), suggestions.suggested().commanders());
+        assertTrue(names(suggestions.cards()).contains("Goblin Warchief"));
 
         // Phase 075: a link is always answered, here without asking any site.
         session.onMessage(new ClientMessage.LoadDeckLink("x".repeat(501)));
@@ -530,7 +535,7 @@ class DeckEditorTest {
         assertEquals("Mountain", found.get(0).card().name());
         assertNull(found.get(1).card());
 
-        session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format", 0, 0, false));
+        session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format", 0, 0, null, false));
         assertEquals("unknown_format", browser.lastErrorCode());
     }
 }

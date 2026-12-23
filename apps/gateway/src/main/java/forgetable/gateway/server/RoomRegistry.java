@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -60,6 +61,12 @@ public final class RoomRegistry {
     private final Map<DraftSeat, DraftPod> podsBySeat = new ConcurrentHashMap<>();
     private final DraftReplays replays;
     private final DeckLinks deckLinks = new DeckLinks();
+    /** One thread for all card suggestions, so a website is asked one question at a time (phase 083). */
+    private final ExecutorService suggestionThread = Executors.newSingleThreadExecutor(task -> {
+        Thread t = new Thread(task, "card-suggestions");
+        t.setDaemon(true);
+        return t;
+    });
 
     public RoomRegistry(GatewaySettings settings) {
         this(settings, null);
@@ -90,6 +97,7 @@ public final class RoomRegistry {
 
     public void shutdown() {
         timers.shutdownNow();
+        suggestionThread.shutdownNow();
         for (Room room : rooms.values()) {
             forget(room);
         }
@@ -104,6 +112,10 @@ public final class RoomRegistry {
 
     DeckLinks deckLinks() {
         return deckLinks;
+    }
+
+    ExecutorService suggestionThread() {
+        return suggestionThread;
     }
 
     /** Card image ids (phase 009); null = images switched off. */

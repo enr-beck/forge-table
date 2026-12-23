@@ -187,12 +187,23 @@ public sealed interface ClientMessage {
 
     /**
      * colors = letters of WUBRG and C ("" = all); format null = all cards. offset, limit (protocol 64): which part of
-     * the matches to send; limit is capped by Config.cardSearchLimit, 0 = that cap.
-     * germanNames (protocol 76): also find cards by their German name. Answered with CardSearch.
+     * the matches to send; limit is capped by Config.cardSearchLimit, 0 = that cap. suggestFor (phase 079): only cards
+     * often played with this deck's commander, the most played ones first; null = all cards. germanNames (protocol 79):
+     * also find cards by their German name. Answered with CardSearch.
      */
     record SearchCards(
-            int searchId, String query, String colors, String format, int offset, int limit, boolean germanNames)
+            int searchId,
+            String query,
+            String colors,
+            String format,
+            int offset,
+            int limit,
+            SuggestFor suggestFor,
+            boolean germanNames)
             implements ClientMessage {}
+
+    /** commanders = names of the deck's commanders; inDeck = names of its other cards, which are not suggested again. */
+    record SuggestFor(List<String> commanders, List<String> inDeck) {}
 
     record GetDeckFormats() implements ClientMessage {}
 

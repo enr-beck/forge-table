@@ -3881,6 +3881,35 @@ button.mana-symbol {
 .option__label {
   flex: 1;
 }
+/* What a named mode does, from the card's text, below its name */
+.option__text {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+/* Modes of one card: the card once on the left, its text (if the options need it) and the options beside it */
+.choose-modes {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+.choose-modes > .card {
+  flex: none;
+}
+.choose-modes__options {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.choose-modes__text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
 .suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -4783,6 +4812,24 @@ button.mana-symbol {
   background: var(--color-mana-multi);
 }
 /* The filter bar below the search field (phase 077). */
+.suggest-toggle[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+/* On a suggested card that was added to the deck since the search. */
+.deck-editor__in-deck {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.3rem;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .search-filters__toggle[aria-expanded="true"] {
   border-color: var(--color-accent);
 }
@@ -4882,9 +4929,13 @@ button.mana-symbol {
 .deck-editor__pager {
   flex: none;
   display: flex;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
   align-items: center;
   justify-content: center;
+}
+.deck-editor__pager a {
+  color: var(--color-accent-light);
 }
 /* Card size (owner): a slider sets --deck-card-scale on .deck-editor__body, for the search results and the deck. */
 .deck-editor__size {
@@ -5119,6 +5170,39 @@ button.mana-symbol {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+.set-symbol {
+  margin-right: 0.35rem;
+  font-family: Keyrune;
+  line-height: 1;
+}
+.deck-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: none;
+}
+.deck-group__head {
+  margin: 0;
+  font-size: 1rem;
+}
+.deck-group__toggle {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.deck-group__toggle:hover {
+  border-color: var(--color-accent);
+}
+.deck-group__arrow {
+  display: inline-block;
+  width: 1rem;
 }
 .precons__more {
   flex: none;
@@ -6357,4 +6441,12 @@ button.mana-symbol {
   .fireworks__burst {
     animation: none;
   }
+}
+/* The test scenarios' tile (dev.sh --scenarios) comes last on the start page, across the whole width, with the list in it */
+.start__tile--wide {
+  grid-column: 1 / -1;
+  align-items: stretch;
+}
+.start__tile--wide .choose-scroll {
+  max-height: 28rem;
 }

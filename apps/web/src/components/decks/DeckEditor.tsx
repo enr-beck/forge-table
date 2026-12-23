@@ -1,6 +1,6 @@
 import { useCardNames } from "../CardNames.tsx";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
-import type { ClientMessage, DraftCard } from "@forge-table/protocol";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
+import type { ClientMessage, DraftCard, SuggestFor, SuggestedFor } from "@forge-table/protocol";
 import type { DeckEditorState, DeckFacts } from "../../game/reducer.ts";
 import { draftCardState } from "../../game/draft.ts";
 import { NO_FILTERS, countFilters, parseSearch, setFilters, type ColorMode } from "../../decks/searchFilters.ts";
@@ -123,6 +123,9 @@ export function DeckEditor({
   const nextId = useRef(0);
   const [searchId, setSearchId] = useState(-1);
   const [checkId, setCheckId] = useState(-1);
+  const [suggest, setSuggest] = useState(false);
+  // The deck as the shown search asked with it: its next pages must ask with the same one.
+  const [suggestFor, setSuggestFor] = useState<SuggestFor | null>(null);
 
   const list = useMemo(() => parseDeckText(deck.text), [deck.text]);
   const update = (change: Partial<Pick<SavedDeck, "name" | "text" | "format" | "notes">>) => onChange({ ...deck, ...change });
@@ -140,12 +143,22 @@ export function DeckEditor({
 
   const searchFormat = legalOnly ? deck.format : null;
   // With a format the first cards legal in it show at once; without one, every card would match.
-  const searching = query.trim().length >= 2 || searchFormat !== null;
+  // Suggestions (phase 079) need no text either: the cards often played with the deck's commander.
+  const commanders = list.commander.map((e) => e.name).join("\n");
+  const suggesting = suggest && commanders !== "";
+  const searching = query.trim().length >= 2 || searchFormat !== null || suggesting;
+  // Read when a search starts, so that adding a suggested card does not start it again and move the others.
+  const inDeck = useRef<readonly string[]>([]);
+  useEffect(() => {
+    inDeck.current = [...list.main, ...list.sideboard, ...list.signature].map((e) => e.name);
+  }, [list]);
   useEffect(() => {
     if (!connected || !searching) return;
     const timer = setTimeout(() => {
       nextId.current += 1;
       setSearchId(nextId.current);
+      const deckNow = suggesting ? { commanders: commanders.split("\n"), inDeck: inDeck.current } : null;
+      setSuggestFor(deckNow);
       send.current({
         type: "searchCards",
         searchId: nextId.current,
@@ -154,11 +167,12 @@ export function DeckEditor({
         format: searchFormat,
         offset: 0,
         limit: nextPart(0, perPageNow.current),
+        suggestFor: deckNow,
         germanNames: names.german,
       });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [connected, searching, query, searchFormat, names.german]);
+  }, [connected, searching, query, searchFormat, suggesting, commanders, names.german]);
 
   useEffect(() => {
     if (!connected) return;
@@ -190,9 +204,10 @@ export function DeckEditor({
       format: searchFormat,
       offset: shownCount,
       limit: nextPart(shownCount, loadPerPage),
+      suggestFor,
       germanNames: names.german,
     });
-  }, [connected, searchId, shownCount, query, searchFormat, loadPerPage, names.german]);
+  }, [connected, searchId, shownCount, query, searchFormat, loadPerPage, suggestFor, names.german]);
   const dragSplit = (e: PointerEvent<HTMLDivElement>) => {
     const box = body.current?.getBoundingClientRect();
     if (!box || box.height <= 0) return;
@@ -201,6 +216,8 @@ export function DeckEditor({
     return share;
   };
 
+  // Suggestions added meanwhile stay where they are, marked.
+  const deckNames = new Set([...list.main, ...list.sideboard, ...list.signature].map((e) => e.name));
   const add = (name: string, section: DeckSection) => setList(changeCount(list, section, name, 1));
 
   return (
@@ -324,6 +341,17 @@ export function DeckEditor({
                 {t("decks.filtersReset")}
               </button>
             )}
+            {commanders !== "" && (
+              <button
+                type="button"
+                className="button suggest-toggle"
+                aria-pressed={suggest}
+                title={t("decks.suggestHint")}
+                onClick={() => setSuggest(!suggest)}
+              >
+                {t("decks.suggest")}
+              </button>
+            )}
             <label className="field field--inline">
               <input
                 type="checkbox"
@@ -354,6 +382,7 @@ export function DeckEditor({
             />
           )}
           {!connected && <p className="muted">{t("start.notConnected")}</p>}
+          {suggesting && !search && <p className="muted small">{t("decks.suggestLoading")}</p>}
           {search && search.cards.length === 0 && <p className="muted">{t("decks.noResults")}</p>}
           <SearchPages
             box={results}
@@ -366,10 +395,14 @@ export function DeckEditor({
             columns={grid.columns}
             fitted={grid.fitted}
             loading={loadingMore}
+            note={search?.suggested && <SuggestedNote suggested={search.suggested} />}
             onNeedMore={needMore}
             renderCard={(card, i) => (
               <div key={card.name} className="deck-editor__result">
                 <Card card={draftCardState(card, i)} printed compact onClick={() => add(card.name, "main")} />
+                {search?.suggested && deckNames.has(card.name) && (
+                  <span className="deck-editor__in-deck">{t("decks.inDeck")}</span>
+                )}
                 <div className="deck-editor__result-actions">
                   <button
                     type="button"
@@ -543,6 +576,27 @@ export function DeckEditor({
         </section>
       </div>
     </div>
+  );
+}
+
+/** Whom the suggestions are about; without data for the commander they are about the colours. */
+function SuggestedNote({ suggested: { commanders, withoutData, sources } }: { suggested: SuggestedFor }) {
+  const t = useT();
+  const cardNames = useCardNames();
+  return (
+    <span className="muted small">
+      {commanders.length > 0
+        ? t("decks.suggestedFor", { names: commanders.map(cardNames.of).join(" + ") })
+        : t("decks.suggestedColors", { names: withoutData.map(cardNames.of).join(" + ") })}
+      {sources.map((page) => (
+        <Fragment key={page}>
+          {" · "}
+          <a href={page} target="_blank" rel="noreferrer">
+            {t("decks.suggestedSource")}
+          </a>
+        </Fragment>
+      ))}
+    </span>
   );
 }
 

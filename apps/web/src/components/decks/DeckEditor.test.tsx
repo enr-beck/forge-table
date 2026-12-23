@@ -163,6 +163,58 @@ describe("DeckEditor", () => {
     expect(Number(localStorage.getItem(DECK_EDITOR_SPLIT_KEY))).toBeCloseTo(SPLIT_DEFAULT + 0.05, 3);
   });
 
+  it("suggests cards for the deck's commander and marks those added since (phase 079)", () => {
+    vi.useFakeTimers();
+    const commanderDeck = { ...deck, format: "Commander", text: "1 Sol Ring\n\nCommander\n1 Krenko, Mob Boss\n" };
+    let editor = initialState.deckEditor;
+    const { sent, onChange, view } = renderEditor(editor, commanderDeck);
+    fireEvent.click(screen.getByRole("button", { name: "Suggestions for the commander" }));
+    act(() => void vi.advanceTimersByTime(SEARCH_DELAY_MS));
+    const search = sent.filter((m) => m.type === "searchCards").at(-1);
+    if (search?.type !== "searchCards") throw new Error("no search sent");
+    expect(search.suggestFor).toEqual({ commanders: ["Krenko, Mob Boss"], inDeck: ["Sol Ring"] });
+    expect(screen.getByText("Loading suggestions …")).toBeTruthy();
+
+    const show = (suggested: { commanders: string[]; withoutData: string[]; sources: string[] }, text: string) => {
+      const answer = { ...fixture("cardSearch"), searchId: search.searchId, total: 45, more: true, suggested };
+      editor = reducer({ ...initialState, deckEditor: editor }, { type: "server", message: answer }).deckEditor;
+      view.rerender(
+        <LocaleProvider value="en">
+          <DeckEditor
+            deck={{ ...commanderDeck, text }}
+            editor={editor}
+            connected
+            onChange={onChange}
+            onSend={(m) => sent.push(m)}
+            onBack={() => {}}
+          />
+        </LocaleProvider>,
+      );
+    };
+    const page = "https://edhrec.com/commanders/krenko-mob-boss";
+    show({ commanders: ["Krenko, Mob Boss"], withoutData: [], sources: [page] }, commanderDeck.text);
+    expect(screen.getByRole("link", { name: "Data from EDHREC" }).getAttribute("href")).toBe(page);
+    expect(screen.getByText(/^Often played with Krenko, Mob Boss, the most played cards first/)).toBeTruthy();
+    expect(screen.queryByText("In the deck")).toBeNull();
+
+    // An added card stays in its place, marked; the next page still asks with the deck of the first one.
+    const searches = () => sent.filter((m) => m.type === "searchCards");
+    show({ commanders: [], withoutData: ["Krenko, Mob Boss"], sources: [] }, `1 Grizzly Bears\n${commanderDeck.text}`);
+    act(() => void vi.advanceTimersByTime(CHECK_DELAY_MS));
+    expect(screen.getAllByText("In the deck")).toHaveLength(1);
+    expect(screen.getByText(/^There is no data for Krenko, Mob Boss\./)).toBeTruthy();
+    expect(searches().at(-1)).toMatchObject({ searchId: search.searchId, suggestFor: search.suggestFor });
+
+    fireEvent.click(screen.getByRole("button", { name: "Suggestions for the commander" }));
+    act(() => void vi.advanceTimersByTime(SEARCH_DELAY_MS));
+    expect(searches().at(-1)).toMatchObject({ offset: 0, suggestFor: null });
+  });
+
+  it("offers suggestions only for a deck with a commander (phase 079)", () => {
+    renderEditor(initialState.deckEditor);
+    expect(screen.queryByRole("button", { name: "Suggestions for the commander" })).toBeNull();
+  });
+
   it("ignores answers to older searches", () => {
     const editor: DeckEditorState = { ...initialState.deckEditor, search: { ...fixture("cardSearch"), searchId: 99 } };
     renderEditor(editor);

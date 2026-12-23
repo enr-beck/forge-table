@@ -59,7 +59,7 @@ public final class DeckLink {
     }
 
     /** Deck pages name both faces of a double-faced card ("Front // Back"), Forge only the front one. */
-    private static String forgeName(String name) {
+    static String forgeName(String name) {
         String known = ForgeDecks.knownName(name);
         if (known != null) {
             return known;

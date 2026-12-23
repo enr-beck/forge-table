@@ -70,6 +70,9 @@ If the plan stays unclear (how the deck wins, which cards carry it, what a card 
   other form with the card's full name after `|`: `[[Felothar|Felothar the Steadfast]]`, `[[Gev|Gev, Scaled
   Scorch]]`. A possessive stays outside: `[[Gev|Gev, Scaled Scorch]]s Schaden`. Lengths count the shown text.
 
+**Play style:** add the id to `STYLES` in `apps/web/src/decks/sampleStyles.ts` (the group in the deck lists;
+`sampleStyles.test.ts` notices a missing one).
+
 ## 4. Check, play, measure
 `verify` and the web test together in one tool call. The games run one after the other, never at the same time:
 the AI thinks within a time limit and the game tests fail on long silences, so a busy machine changes the results.

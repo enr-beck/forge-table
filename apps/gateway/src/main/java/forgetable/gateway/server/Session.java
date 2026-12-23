@@ -3,6 +3,7 @@ package forgetable.gateway.server;
 import forgetable.gateway.Config;
 import forgetable.gateway.deck.CardLookup;
 import forgetable.gateway.deck.CardSearch;
+import forgetable.gateway.deck.CommanderSuggestions;
 import forgetable.gateway.deck.DeckCheck;
 import forgetable.gateway.deck.DeckFormats;
 import forgetable.gateway.deck.PreconDecks;
@@ -89,8 +90,12 @@ public final class Session {
         try {
             dispatch(message);
         } catch (RoomException e) {
-            send(new ServerMessage.ProtocolError(e.code(), e.getMessage() == null ? "" : e.getMessage()));
+            sendError(e);
         }
+    }
+
+    private void sendError(RoomException e) {
+        send(new ServerMessage.ProtocolError(e.code(), e.getMessage() == null ? "" : e.getMessage()));
     }
 
     /** Connection closed: the seat stays (a game waits for a resume, see Room.detach). */
@@ -260,17 +265,19 @@ public final class Session {
     /** Card search, deck check (phase 016), card lookup (phase 041) and Forge's precons (phase 033); need no room or draft. False = not one of them. */
     private boolean dispatchDeckEditor(ClientMessage message) {
         if (message instanceof ClientMessage.SearchCards m) {
-            CardSearch.Result result;
-            int cap = Config.cardSearchLimit();
-            int limit = m.limit() <= 0 ? cap : Math.min(m.limit(), cap);
-            int offset = Math.max(0, m.offset());
-            try {
-                result = CardSearch.search(
-                        m.query(), m.colors(), m.format(), offset, limit, registry.images(), m.germanNames());
-            } catch (IllegalArgumentException e) {
-                throw new RoomException("unknown_format", e.getMessage());
+            if (m.suggestFor() == null) {
+                searchCards(m);
+            } else {
+                // May ask a website, which can take seconds: on a thread of its own, so this connection keeps
+                // answering.
+                registry.suggestionThread().execute(() -> {
+                    try {
+                        searchCards(m);
+                    } catch (RoomException e) {
+                        sendError(e);
+                    }
+                });
             }
-            send(new ServerMessage.CardSearch(m.searchId(), offset, result.cards(), result.more(), result.total()));
         } else if (message instanceof ClientMessage.GetDeckFormats) {
             send(new ServerMessage.DeckFormats(DeckFormats.names()));
         } else if (message instanceof ClientMessage.CheckDeck m) {
@@ -302,6 +309,32 @@ public final class Session {
             return false;
         }
         return true;
+    }
+
+    private void searchCards(ClientMessage.SearchCards m) {
+        CardSearch.Result result;
+        ClientMessage.SuggestFor deck = m.suggestFor();
+        CommanderSuggestions.Suggestions suggestions = deck == null
+                ? null
+                : CommanderSuggestions.forDeck(
+                        deck.commanders() == null ? List.of() : deck.commanders(),
+                        deck.inDeck() == null ? List.of() : deck.inDeck(),
+                        m.format());
+        int cap = Config.cardSearchLimit();
+        int limit = m.limit() <= 0 ? cap : Math.min(m.limit(), cap);
+        int offset = Math.max(0, m.offset());
+        try {
+            result = CardSearch.search(
+                    m.query(), m.colors(), m.format(), suggestions, offset, limit, registry.images(), m.germanNames());
+        } catch (IllegalArgumentException e) {
+            throw new RoomException("unknown_format", e.getMessage());
+        }
+        ServerMessage.Suggested suggested = suggestions == null
+                ? null
+                : new ServerMessage.Suggested(
+                        suggestions.commanders(), suggestions.withoutData(), suggestions.sources());
+        send(new ServerMessage.CardSearch(
+                m.searchId(), offset, result.cards(), result.more(), result.total(), suggested));
     }
 
     private void dispatchDraft(ClientMessage message) {

@@ -2,6 +2,9 @@ import { useMemo, useState } from "react";
 import type { CardState, ChoiceOption, ChooseRequest } from "@forge-table/protocol";
 import { useT, type Translator } from "../../i18n/I18nContext.tsx";
 import { useCardNames, type CardNames } from "../CardNames.tsx";
+import { isPrintedMode, modeText } from "../../game/modeTexts.ts";
+import { Card } from "../Card.tsx";
+import { ManaText } from "../ManaCost.tsx";
 import { OptionLabel, OptionPreview, type DialogProps } from "./RequestDialog.tsx";
 
 /**
@@ -51,6 +54,13 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
     });
   };
 
+  // Modes of one card (Windcrag Siege: "Mardu" or "Jeskai"): the card once beside the options, and what they do.
+  const modesOf = modesCard(request, cards);
+  const cardText = modesOf?.text ?? "";
+  const explained = request.options.every(
+    ({ label }) => label !== null && (modeText(cardText, label) !== null || isPrintedMode(cardText, label)),
+  );
+
   const list = (
     <ul className="options">
       {shown.map((index) => {
@@ -66,9 +76,10 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
               disabled={request.unplayable.includes(index)}
               onClick={() => toggle(index)}
             >
-              <OptionPreview option={option} cards={cards} />
+              {modesOf === null && <OptionPreview option={option} cards={cards} />}
               <span className="option__label">
                 <OptionLabel option={option} cards={cards} cardName={request.format !== null} />
+                <ModeText cardText={cardText} label={option.label} />
               </span>
             </button>
           </li>
@@ -106,6 +117,19 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
             )}
           </div>
         </>
+      ) : modesOf !== null ? (
+        <div className="choose-modes">
+          <Card card={modesOf} compact />
+          <div className="choose-modes__options">
+            {/* No line for each option in the card's text ("choose land or nonland"): the whole text, once. */}
+            {!explained && cardText !== "" && (
+              <p className="choose-modes__text">
+                <ManaText text={cardText} />
+              </p>
+            )}
+            {list}
+          </div>
+        </div>
       ) : (
         list
       )}
@@ -126,6 +150,29 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
       )}
     </>
   );
+}
+
+/** What the card's text says about a mode that is only a name, below that name. */
+function ModeText({ cardText, label }: { cardText: string; label: string | null }) {
+  const text = label === null ? null : modeText(cardText, label);
+  if (text === null) return null;
+  return (
+    <span className="option__text">
+      <ManaText text={text} />
+    </span>
+  );
+}
+
+/**
+ * The card whose modes or abilities the options are: every option has a text of its own but refers to the same card.
+ * Null for other choices, and for "which ability of this card do you play?" (sourceId), which names the costs.
+ */
+function modesCard(request: ChooseRequest, cards: ReadonlyMap<number, CardState>): CardState | null {
+  const first = request.options[0]?.ref;
+  if (request.sourceId !== null || request.options.length < 2 || first?.kind !== "card") return null;
+  const same = request.options.every((o) => o.label !== null && o.ref?.kind === "card" && o.ref.id === first.id);
+  const card = same ? cards.get(first.id) : undefined;
+  return card === undefined || card.hidden ? null : card;
 }
 
 /**

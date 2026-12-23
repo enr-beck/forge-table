@@ -43,9 +43,21 @@ public final class CardSearch {
      * @throws IllegalArgumentException for an unknown format
      */
     public static Result search(
+            String query, String colors, String format, int offset, int limit, ImageRegistry images) {
+        return search(query, colors, format, null, offset, limit, images, false);
+    }
+
+    /**
+     * As above, but only the cards suggested for a deck's commander (phase 079), the most played ones first.
+     *
+     * @param suggestions from {@link CommanderSuggestions#forDeck}, or null for every card
+     * @param germanNames also find cards by their German name, and sort by it
+     */
+    public static Result search(
             String query,
             String colors,
             String format,
+            CommanderSuggestions.Suggestions suggestions,
             int offset,
             int limit,
             ImageRegistry images,
@@ -59,6 +71,9 @@ public final class CardSearch {
             if (!matchesColors(card.getRules(), wanted) || !allowed.test(card)) {
                 continue;
             }
+            if (suggestions != null && suggestions.decksWith(card) == 0) {
+                continue;
+            }
             PaperCard match = matchingPrinting(db, card, wantedText);
             if (match != null) {
                 matches.add(match);
@@ -67,10 +82,15 @@ public final class CardSearch {
         // Names that start with the query first ("bolt" finds "Bolt Bend" before "Lightning Bolt"), then A-Z.
         String nameStart = wantedText.nameStart();
         // Collator = alphabetical order of a language: in German "Ä" stands next to "A", not after "Z".
-        Comparator<Object> order =
+        Comparator<Object> alphabet =
                 germanNames ? Collator.getInstance(Locale.GERMAN) : Comparator.comparing(Object::toString);
-        matches.sort(Comparator.comparing((PaperCard c) -> !startsWith(c.getRules(), nameStart, germanNames))
-                .thenComparing(c -> germanNames ? GermanNames.of(c.getRules()) : c.getName(), order));
+        Comparator<PaperCard> order = Comparator.comparing(
+                        (PaperCard c) -> !startsWith(c.getRules(), nameStart, germanNames))
+                .thenComparing(c -> germanNames ? GermanNames.of(c.getRules()) : c.getName(), alphabet);
+        if (suggestions != null) {
+            order = Comparator.comparingInt(suggestions::decksWith).reversed().thenComparing(order);
+        }
+        matches.sort(order);
         List<DraftCard> out = new ArrayList<>();
         int from = Math.min(Math.max(0, offset), matches.size());
         int to = (int) Math.min((long) from + limit, matches.size());

@@ -306,7 +306,8 @@ export interface ChooseRequest {
   readonly sourceId: number | null;
   /**
    * The cards of options that are not in the state, because Forge shows them to this player only for this choice
-   * (e.g. a card revealed from a library for explore). Usually empty.
+   * (e.g. a card revealed from a library for explore), and the card on the stack whose modes or abilities are the
+   * options (ref = that card), so its text can be shown with them. Usually empty.
    */
   readonly shownCards: readonly CardState[];
   /** For a list of card names: which of them belong to the format of the player's deck; null for other choices. */
@@ -470,6 +471,23 @@ export interface DropTargets {
 export interface DrawVote {
   readonly playerId: number;
   readonly vote: "pending" | "accepted" | "declined";
+}
+
+/** The deck suggestions are asked for: names of its commanders, and of its other cards, which are not suggested again. */
+export interface SuggestFor {
+  readonly commanders: readonly string[];
+  readonly inDeck: readonly string[];
+}
+
+/**
+ * commanders = the deck's commanders Forge has data for; withoutData = those it has none for. With no name in
+ * commanders the cards are the ones often played in the colours of withoutData. sources (phase 083) = addresses of the
+ * edhrec.com pages the data comes from; empty = all of it is Forge's.
+ */
+export interface SuggestedFor {
+  readonly commanders: readonly string[];
+  readonly withoutData: readonly string[];
+  readonly sources: readonly string[];
 }
 
 export type ServerMessage =
@@ -756,6 +774,7 @@ export type ServerMessage =
    * Answer to searchCards. searchId = the request's, so the client can drop answers to older searches.
    * cards = one printing per card name (the one Forge prefers), the matches from offset on (the request's);
    * more = Forge found more after them; total = how many cards match in all (protocol 70).
+   * suggested = whom the suggestions are about if searchCards.suggestFor was set, else null (phase 079).
    */
   | {
       readonly type: "cardSearch";
@@ -764,6 +783,7 @@ export type ServerMessage =
       readonly cards: readonly DraftCard[];
       readonly more: boolean;
       readonly total: number;
+      readonly suggested: SuggestedFor | null;
     }
   /** Answer to getDeckFormats: Forge's names of the constructed formats a deck can be checked against. */
   | { readonly type: "deckFormats"; readonly formats: readonly string[] }
@@ -847,8 +867,15 @@ export interface FoundCard {
   readonly card: DraftCard | null;
 }
 
-/** Where one of Forge's preconstructed decks comes from: the quest decks or the commander decks. */
-export type PreconSource = "quest" | "commander";
+/** Where a preconstructed deck comes from: Forge's quest decks, its commander decks, or our own list (phase 084). */
+export type PreconSource = "quest" | "commander" | "extra";
+
+/**
+ * Which kind of product a preconstructed deck was (phase 084), to group the list: duel = Duel Decks and Premium Decks,
+ * tournament = World Championship and Pro Tour decks, challenger = Challenger and Event Decks, theme = theme decks,
+ * intro = Intro and Clash Packs, starter = Planeswalker, welcome, starter kit and Game Night decks; other = unknown.
+ */
+export type PreconKind = "commander" | "duel" | "tournament" | "challenger" | "theme" | "intro" | "starter" | "other";
 
 /**
  * One of Forge's preconstructed decks (phase 033). Every field comes from Forge: set, setName and year from the
@@ -859,6 +886,7 @@ export interface Precon {
   readonly id: string;
   readonly name: string;
   readonly source: PreconSource;
+  readonly kind: PreconKind;
   readonly set: string | null;
   readonly setName: string | null;
   readonly year: number | null;
@@ -1459,7 +1487,9 @@ export type ClientMessage =
    * format = only cards Forge allows in that format (a name from deckFormats), null = all. Answer: cardSearch.
    * offset, limit: which part of the matches to send (protocol 64), e.g. 0 and 32, then 32 and 32 for the next ones;
    * the gateway sends at most FT_CARD_SEARCH_LIMIT cards per answer, whatever limit asks for.
-   * germanNames (protocol 76): also find cards by the German names Forge comes with, and sort by them.
+   * suggestFor (phase 079): only cards often played with this deck's commander, the most played ones first;
+   * null = all cards.
+   * germanNames (protocol 79): also find cards by the German names Forge comes with, and sort by them.
    */
   | {
       readonly type: "searchCards";
@@ -1469,6 +1499,7 @@ export type ClientMessage =
       readonly format: string | null;
       readonly offset: number;
       readonly limit: number;
+      readonly suggestFor: SuggestFor | null;
       readonly germanNames: boolean;
     }
   /** Asks for the formats a deck can be checked against. Answer: deckFormats. */

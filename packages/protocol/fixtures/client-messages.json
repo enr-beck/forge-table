@@ -618,6 +618,7 @@
     "format": null,
     "offset": 0,
     "limit": 32,
+    "suggestFor": null,
     "germanNames": false
   },
   {
@@ -628,7 +629,27 @@
     "format": "Modern",
     "offset": 32,
     "limit": 32,
+    "suggestFor": null,
     "germanNames": true
+  },
+  {
+    "type": "searchCards",
+    "searchId": 9,
+    "query": "",
+    "colors": "",
+    "format": "Commander",
+    "offset": 0,
+    "limit": 32,
+    "suggestFor": {
+      "commanders": [
+        "Krenko, Mob Boss"
+      ],
+      "inDeck": [
+        "Sol Ring",
+        "Mountain"
+      ]
+    },
+    "germanNames": false
   },
   {
     "type": "getDeckFormats"

@@ -253,13 +253,27 @@ describe("App", () => {
     // No sample deck is a Commander deck, and the random sample deck is not offered.
     expect(screen.queryByRole("group", { name: "Beispieldecks" })).toBeNull();
     expect(screen.queryByRole("option", { name: "ein zufälliges Beispieldeck" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fertige Decks…" }));
     current().receive(fixture("precons"));
     expect(screen.getByText("Decks: 1")).toBeDefined();
     expect(screen.getByRole("button", { name: /^Elven Empire/ })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
     fireEvent.click(screen.getByRole("button", { name: "Gegen KI spielen" }));
     expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "commander" });
+  });
+
+  it("keeps the game mode while the page is open and starts with Constructed after a reload", () => {
+    const first = setup();
+    first.current().open();
+    const mode = (name: string) => screen.getByRole<HTMLInputElement>("radio", { name });
+    fireEvent.click(mode("Commander"));
+    fireEvent.click(screen.getByRole("button", { name: "Decks verwalten" }));
+    expect(screen.queryByRole("radio", { name: "Commander" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Zurück zum Start" }));
+    expect(mode("Commander").checked).toBe(true);
+    cleanup();
+    setup().current().open();
+    expect(mode("Constructed").checked).toBe(true);
   });
 
   it("Brawl (phase 040): only decks Forge finds legal in Brawl, the room asks for Brawl, the gateway builds the AI deck", () => {
@@ -270,7 +284,7 @@ describe("App", () => {
     expect(screen.queryByRole("group", { name: "Beispieldecks" })).toBeNull();
     expect(screen.queryByRole("option", { name: "ein zufälliges Beispieldeck" })).toBeNull();
     // The fixture's commander precon is legal only in Commander, so Forge's decks dialog has nothing for Brawl.
-    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fertige Decks…" }));
     current().receive(fixture("precons"));
     expect(screen.queryByRole("button", { name: /^Elven Empire/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
@@ -335,7 +349,7 @@ describe("App", () => {
     current().receive(fixture("precons"));
     current().receive(fixture("deckFormats"));
     fireEvent.change(screen.getByLabelText("Legal in"), { target: { value: "Modern" } });
-    expect(screen.getByText(/aus 1 Forge-Decks/)).toBeDefined();
+    expect(screen.getByText(/aus 1 fertigen Decks/)).toBeDefined();
     fireEvent.click(play);
     expect(current().last("getPreconDeck")).toEqual({ type: "getPreconDeck", id: "quest:Grave Power" });
     expect(current().last("createRoom")).toBeUndefined();
@@ -346,13 +360,13 @@ describe("App", () => {
   it("your deck from Forge's decks: search, pick, and the text fills the deck field", () => {
     const { current } = setup();
     current().open();
-    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fertige Decks…" }));
     expect(current().last("getPrecons")).toEqual({ type: "getPrecons" });
-    expect(screen.getByText("Forge-Decks werden geladen …")).toBeDefined();
+    expect(screen.getByText("Fertige Decks werden geladen …")).toBeDefined();
     current().receive(fixture("precons"));
     // Constructed: the Commander deck of the list is not offered (phase 039).
-    expect(screen.getByText("Decks: 1")).toBeDefined();
-    fireEvent.change(screen.getByLabelText("Forge-Decks durchsuchen"), { target: { value: "dark ascension" } });
+    expect(screen.getByText("Decks: 2")).toBeDefined();
+    fireEvent.change(screen.getByLabelText("Fertige Decks durchsuchen"), { target: { value: "dark ascension" } });
     expect(screen.getByText("Decks: 1")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /^Grave Power/ }));
     expect(screen.getByText(/reap the rewards/)).toBeDefined();
@@ -794,12 +808,14 @@ describe("App", () => {
     const { current } = setup();
     current().open();
     current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario: null, scenarios: false });
-    expect(screen.queryByRole("button", { name: "Szenario wählen …" })).toBeNull(); // never when hosting
+    expect(screen.queryByRole("heading", { name: "Test-Szenarien" })).toBeNull(); // never when hosting
+    expect(current().last("getScenarios")).toBeUndefined();
     current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario: null, scenarios: true });
     expect(current().last("startScenario")).toBeUndefined();
-    fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Kim" } });
-    fireEvent.click(screen.getByRole("button", { name: "Szenario wählen …" }));
+    // The start page shows the list in its last tile, across the whole width, and asks for it at once.
     expect(current().last("getScenarios")).toEqual({ type: "getScenarios" });
+    expect(screen.getByRole("heading", { name: "Test-Szenarien" })).toBeDefined();
+    fireEvent.change(screen.getByLabelText("Dein Name"), { target: { value: "Kim" } });
     expect(screen.getByText("Szenarien werden geladen …")).toBeDefined();
     const list = fixture("scenarios");
     current().receive(list);

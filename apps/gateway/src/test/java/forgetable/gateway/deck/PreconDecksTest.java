@@ -37,13 +37,15 @@ class PreconDecksTest {
         long quest = all.stream().filter(p -> p.source().equals("quest")).count();
         long commander =
                 all.stream().filter(p -> p.source().equals("commander")).count();
-        // Forge 2.0.16 ships 505 and 184; a later Forge may add some, and leaves out none we know of.
-        assertTrue(quest >= 500, "quest precons: " + quest);
+        // Forge 2.0.16 ships 505 (59 of them among the Commander decks too) and 184; a later Forge may add some, and
+        // leaves out none we know of.
+        assertTrue(quest >= 440, "quest precons: " + quest);
         assertTrue(commander >= 180, "commander precons: " + commander);
         Set<String> ids = new HashSet<>();
         for (ServerMessage.Precon p : all) {
             assertTrue(ids.add(p.id()), "duplicate id " + p.id());
-            assertTrue(p.id().equals(p.source() + ":" + p.name()), p.id());
+            String name = p.source().equals("extra") ? p.set() + " " + p.name() : p.name();
+            assertEquals(p.source() + ":" + name, p.id());
         }
         for (int i = 1; i < all.size(); i++) {
             assertTrue(
@@ -110,6 +112,49 @@ class PreconDecksTest {
             // fromText throws on a card name Forge does not know.
             Deck deck = ForgeDecks.fromText(p.name(), text);
             assertEquals(p.cards(), GameModes.cardCount(deck), p.id());
+        }
+    }
+
+    @Test
+    void everyDeckForgeDoesNotShipIsLoadedWithForgesColoursAndFormats() {
+        long extra = PreconDecks.infos().stream()
+                .filter(p -> p.source().equals("extra"))
+                .count();
+        // A deck with a card Forge does not know would be left out.
+        assertEquals(ExtraPrecons.decks().size(), extra);
+        ServerMessage.Precon mind = find("extra:DDS Mind");
+        assertEquals("duel", mind.kind());
+        assertEquals("Duel Decks: Mind vs. Might", mind.setName());
+        assertEquals(2017, mind.year());
+        assertEquals("UR", mind.colors());
+        assertEquals(60, mind.cards());
+        assertTrue(mind.formats().contains("Legacy"), mind.formats().toString());
+        ServerMessage.Precon commander = find("extra:SLD 20 Ways to Win");
+        assertEquals(100, commander.cards());
+        assertTrue(commander.commander());
+        assertEquals(List.of("Commander"), commander.formats());
+    }
+
+    /** Fails when a new Forge brings decks we have not sorted yet: run scripts/import-precons.mjs again. */
+    @Test
+    void everyDeckHasAKind() {
+        Set<String> kinds =
+                Set.of("commander", "duel", "tournament", "challenger", "theme", "intro", "starter", "other");
+        for (ServerMessage.Precon p : PreconDecks.infos()) {
+            assertTrue(kinds.contains(p.kind()), p.id() + " " + p.kind());
+            assertEquals(p.commander(), p.kind().equals("commander"), p.id());
+        }
+    }
+
+    @Test
+    void aCommanderDeckInBothOfForgesFoldersIsListedOnceWithItsYear() {
+        List<ServerMessage.Precon> elves = PreconDecks.infos().stream()
+                .filter(p -> p.name().startsWith("Elven Empire"))
+                .toList();
+        assertEquals(1, elves.size());
+        assertEquals(2021, elves.get(0).year());
+        for (ServerMessage.Precon p : PreconDecks.infos()) {
+            assertNotNull(p.year(), p.id());
         }
     }
 
