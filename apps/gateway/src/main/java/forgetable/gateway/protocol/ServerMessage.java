@@ -23,6 +23,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.DrawOffer.class, name = "drawOffer"),
     @JsonSubTypes.Type(value = ServerMessage.GameLogMessage.class, name = "gameLog"),
     @JsonSubTypes.Type(value = ServerMessage.GameEvents.class, name = "gameEvents"),
+    @JsonSubTypes.Type(value = ServerMessage.BoardLimit.class, name = "boardLimit"),
     @JsonSubTypes.Type(value = ServerMessage.GameOver.class, name = "gameOver"),
     @JsonSubTypes.Type(value = ServerMessage.ProtocolError.class, name = "error"),
     @JsonSubTypes.Type(value = ServerMessage.Pong.class, name = "pong"),
@@ -175,6 +176,12 @@ public sealed interface ServerMessage {
      */
     record GameEvents(List<GameEventEntry> events) implements ServerMessage {}
 
+    /**
+     * JSON type "boardLimit": a player has very many permanents. reached = false: warning, once per game, at half the
+     * limit; true: more than the limit (FT_MAX_PERMANENTS), the game ends in a draw and gameOver follows. To everyone.
+     */
+    record BoardLimit(boolean reached, String playerName, int permanents, int limit) implements ServerMessage {}
+
     /** winner = winner of this game (null = draw). match = score of a best-of match (phase 012), null for single games. */
     record GameOver(String winner, MatchInfo match) implements ServerMessage {}
 
@@ -271,7 +278,7 @@ public sealed interface ServerMessage {
     // ------------------------------------------------------------------ deck editor (phase 016)
 
     /** Answer to SearchCards: one printing per card name; more = Forge found more than were sent. */
-    record CardSearch(int searchId, List<DraftCard> cards, boolean more) implements ServerMessage {}
+    record CardSearch(int searchId, int offset, List<DraftCard> cards, boolean more) implements ServerMessage {}
 
     /** Forge's names of the formats a deck can be checked against. */
     record DeckFormats(List<String> formats) implements ServerMessage {}

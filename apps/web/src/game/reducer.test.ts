@@ -217,6 +217,29 @@ describe("reducer: server messages", () => {
     expect(s.notices.at(-1)?.id).toBe(MAX_NOTICES + 2);
   });
 
+  it("boardLimit warns first, then explains the draw until the next game of the match", () => {
+    const warned = server(withRequest(), {
+      type: "boardLimit",
+      reached: false,
+      playerName: "Sam",
+      permanents: 269,
+      limit: 500,
+    });
+    expect(warned.boardLimit).toBeNull();
+    expect(warned.notices.at(-1)).toMatchObject({ code: "board_large", board: { playerName: "Sam", permanents: 269 } });
+    const reached = server(warned, {
+      type: "boardLimit",
+      reached: true,
+      playerName: "Sam",
+      permanents: 501,
+      limit: 500,
+    });
+    const over = server(reached, { type: "gameOver", winner: null, match: null });
+    expect(over.boardLimit).toEqual({ playerName: "Sam", permanents: 501, limit: 500 });
+    const next = server(over, { type: "state", state: { ...fixtureState, gameOver: false } });
+    expect(next.boardLimit).toBeNull();
+  });
+
   it("gameOver stores the winner and closes request and prompt", () => {
     const s = server(server(withRequest(), fixture("prompt")), fixture("gameOver"));
     expect(s.gameOver).toEqual({ winner: "AI", match: null, nextGameSent: false });
@@ -258,6 +281,19 @@ describe("reducer: server messages", () => {
 
   it("pong changes nothing", () => {
     expect(server(initialState, fixture("pong"))).toBe(initialState);
+  });
+
+  it("card search: the next cards of the same search are added, a late part of another is dropped", () => {
+    const [first, next] = serverMessages.filter((m) => m.type === "cardSearch");
+    if (first?.type !== "cardSearch" || next?.type !== "cardSearch") throw new Error("fixtures");
+    const s = server(server(initialState, first), next);
+    expect(s.deckEditor.search?.cards.map((c) => c.name)).toEqual([...first.cards, ...next.cards].map((c) => c.name));
+    expect(s.deckEditor.search?.more).toBe(false);
+    // Sent twice: the cards no longer fit after those shown.
+    expect(server(s, next).deckEditor.search?.cards).toHaveLength(first.cards.length + next.cards.length);
+    expect(server(server(initialState, first), { ...next, searchId: 99 }).deckEditor.search?.cards).toHaveLength(
+      first.cards.length,
+    );
   });
 });
 

@@ -1,0 +1,16 @@
+# Goal: A board that grows too large for the server ends the game in a draw, after a warning (FT_MAX_PERMANENTS=500).
+# Try: 1. Cast Raise the Alarm: seven Doubling Seasons make 256 Soldier tokens (Forge asks for their
+#         order a few times, just confirm). Read the notice.
+#      2. Look at the table: are the tokens stacked, can you still click and scroll?
+#      3. Cast the second Raise the Alarm (256 more).
+# Expect: 1. A notice that the board is getting too large. 3. The game ends at once in a draw; the dialog says why.
+activeplayer=human
+activephase=MAIN1
+turn=5
+humanlife=20
+ailife=20
+humanhand=Raise the Alarm;Raise the Alarm;Raise the Alarm
+humanbattlefield=Plains;Plains;Plains;Plains;Plains;Plains;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season
+aibattlefield=Mountain;Mountain;Grizzly Bears
+humanlibrary=Plains;Plains;Plains;Plains;Plains
+ailibrary=Forest;Forest;Forest;Forest;Forest

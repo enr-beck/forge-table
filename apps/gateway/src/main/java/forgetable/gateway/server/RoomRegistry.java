@@ -123,8 +123,8 @@ public final class RoomRegistry {
     // ------------------------------------------------------------------ create / join / resume
 
     /**
-     * A new room; its creator takes seat 0. seats: 2 to Room.MAX_SEATS (null = 2), more than two only in Commander,
-     * Brawl and Oathbreaker (phase 050). Against the AI every other seat is an AI player: the first gets aiDeckText
+     * A new room; its creator takes seat 0. seats: 2 to Room.MAX_SEATS (null = 2), more than two not in
+     * Constructed and Tiny Leaders (phase 050). Against the AI every other seat is an AI player: the first gets aiDeckText
      * (null = Forge's choice for the mode), the others Forge's choice.
      */
     Membership create(
@@ -143,8 +143,7 @@ public final class RoomRegistry {
             throw new RoomException("bad_seats", "A room has 2 to " + Room.MAX_SEATS + " seats.");
         }
         if (seatCount > 2 && !GameModes.allowsMultiplayer(type)) {
-            throw new RoomException(
-                    "bad_seats", "Only Commander, Brawl and Oathbreaker rooms can have more than two seats.");
+            throw new RoomException("bad_seats", "Constructed and Tiny Leaders rooms have two seats.");
         }
         String aiProfile = AiLevels.profileOf(aiLevel);
         List<Deck> aiDecks = new ArrayList<>();
@@ -217,11 +216,19 @@ public final class RoomRegistry {
                             ? "This gateway runs no test scenario."
                             : "This gateway has no test scenario " + name + ".");
         }
-        Room room = newRoom(Seat.AI, 2, AiLevels.FORGE_DEFAULT, GameType.Constructed);
+        GameType mode;
+        try {
+            mode = GameModes.gameType(ScenarioGuide.mode(file));
+        } catch (IllegalArgumentException | IOException e) {
+            throw new RoomException("no_scenario", "The test scenario cannot be read: " + e.getMessage());
+        }
+        // In Momir Basic and MoJhoSto the avatars come from the deck, not from the state file.
+        boolean fixedDeck = GameModes.hasFixedDeck(mode);
+        Room room = newRoom(Seat.AI, 2, AiLevels.FORGE_DEFAULT, mode);
         room.configureScenario(file);
-        room.seatAi(new Deck(), "Scenario (AI)", AiLevels.FORGE_DEFAULT);
+        room.seatAi(fixedDeck ? GameModes.fixedDeck(mode) : new Deck(), "Scenario (AI)", AiLevels.FORGE_DEFAULT);
         Membership m = takeSeat(room, playerName);
-        room.presetDeck(m.seat(), new Deck());
+        room.presetDeck(m.seat(), fixedDeck ? GameModes.fixedDeck(mode) : new Deck());
         return m;
     }
 
@@ -491,6 +498,9 @@ public final class RoomRegistry {
     private Deck loadAiDeck(String aiDeckText, GameType mode) {
         try {
             Deck deck;
+            if (GameModes.hasFixedDeck(mode)) {
+                return GameModes.fixedDeck(mode);
+            }
             if (aiDeckText != null) {
                 deck = ForgeDecks.fromText("AI", aiDeckText);
             } else if (mode == GameType.Commander) {

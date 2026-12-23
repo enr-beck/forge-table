@@ -16,6 +16,16 @@ import org.junit.jupiter.api.Test;
 /** The guide in the comment lines of a scenario file (phase 059): labels, steps, continuation lines, old files. */
 class ScenarioGuideTest {
 
+    /** The mode line is for the room: it must not show up in the guide. */
+    @Test
+    void readsTheModeApartFromTheGuide() throws Exception {
+        Path file = Path.of("src/test/resources/scenarios/try/try-momir.txt");
+        assertEquals("moJhoSto", ScenarioGuide.mode(file));
+        ScenarioInfo info = ScenarioGuide.read(file);
+        assertFalse((info.goal() + info.steps() + info.expect()).contains("moJhoSto"), info.toString());
+        assertNull(ScenarioGuide.mode(Path.of("src/test/resources/scenarios/try/try-storm.txt")));
+    }
+
     @Test
     void readsGoalStepsAndExpectation() {
         ScenarioInfo info = ScenarioGuide.parse(

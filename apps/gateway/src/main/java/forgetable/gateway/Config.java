@@ -157,6 +157,14 @@ public final class Config {
         return positiveIntEnv("FT_GAME_THREAD_WAIT_SECONDS", 10);
     }
 
+    /**
+     * Most permanents one player may have; with more the game ends in a draw. Tokens that double each other
+     * (Doubling Season) otherwise grow until Forge never finishes an effect and the memory of all games is full.
+     */
+    public static int maxPermanents() {
+        return positiveIntEnv("FT_MAX_PERMANENTS", 500);
+    }
+
     // ------------------------------------------------------------------ card images (phase 009)
 
     /** Card images from Scryfall through the gateway. false = clients get imageKey null and show text. */

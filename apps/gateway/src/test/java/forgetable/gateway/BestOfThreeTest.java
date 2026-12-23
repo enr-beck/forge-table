@@ -199,6 +199,21 @@ class BestOfThreeTest {
         assertEquals(originalMain, names(again.path("request").path("main")));
     }
 
+    /** A game that ends at the board limit is a draw, and the match goes on with its next game. */
+    @Test
+    void theMatchGoesOnAfterTheBoardLimit() throws Exception {
+        server.stop();
+        server = GameHarness.startServer(GameHarness.settings(2).withMaxPermanents(2));
+        port = server.start("127.0.0.1", 0);
+        TestClient alex = sealedPodWithDeck();
+        playAi(alex);
+        JsonNode over = alex.await("gameOver", m -> true, GAME);
+        alex.autoPlay = false;
+        assertTrue(over.path("winner").isNull(), "a draw: " + over);
+        assertFalse(over.path("match").path("over").asBoolean());
+        nextGameSideboard(alex);
+    }
+
     @Test
     void leavingTheRoomQuitsTheMatch() throws Exception {
         TestClient alex = sealedPodWithDeck();

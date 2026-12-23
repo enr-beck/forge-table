@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { MatchInfo } from "@forge-table/protocol";
-import type { Notice, SessionLost } from "../game/reducer.ts";
+import type { BoardSize, Notice, SessionLost } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { logText } from "../game/gameLog.ts";
 import { ManaText } from "./ManaCost.tsx";
@@ -20,6 +20,7 @@ export function GameOverDialog({
   onNextGame,
   onRetry,
   watching = false,
+  boardLimit = null,
 }: {
   winner: string | null;
   youName: string | null;
@@ -35,6 +36,8 @@ export function GameOverDialog({
   onRetry?: () => void;
   /** A spectator (phase 051): no next game of their own; they keep watching or leave (onNewGame). */
   watching?: boolean;
+  /** The game ended because this board got too large for the gateway. */
+  boardLimit?: BoardSize | null;
 }) {
   const t = useT();
   const text =
@@ -62,6 +65,11 @@ export function GameOverDialog({
           {match ? t("gameOver.gameOfMatch", { n: match.game, bestOf: match.bestOf }) : t("gameOver.title")}
         </h2>
         <p className="modal__text">{text}</p>
+        {boardLimit && (
+          <p className="modal__text">
+            {t("gameOver.boardLimit", { name: boardLimit.playerName, limit: boardLimit.limit })}
+          </p>
+        )}
         {match && (
           <p className="modal__text game-over__score" aria-label={t("gameOver.scoreLabel")}>
             {match.scores.map((s) => `${s.name}: ${s.wins}`).join(" · ")}
@@ -197,7 +205,8 @@ export function Notices({ notices, onDismiss }: { notices: readonly Notice[]; on
 function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: number) => void }) {
   const t = useT();
   useEffect(() => {
-    if (notice.level === "error") return;
+    // The board warning stays too: missing it, a draw a turn later would come out of nowhere.
+    if (notice.level === "error" || notice.code === "board_large") return;
     const timer = setTimeout(() => onDismiss(notice.id), AUTO_DISMISS_MS);
     return () => clearTimeout(timer);
   }, [notice, onDismiss]);
@@ -211,6 +220,11 @@ function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: num
     text = t("tip.taken", { name: notice.text });
   } else if (notice.code === "draw_declined") {
     text = t("draw.declined");
+  } else if (notice.code === "board_large" && notice.board) {
+    text = t("notice.boardLarge", {
+      name: notice.board.playerName,
+      limit: notice.board.limit,
+    });
   } else if (notice.code !== null) {
     title = t("notice.errorCode", { code: notice.code });
   } else if (text === "" && notice.level === "warning") {

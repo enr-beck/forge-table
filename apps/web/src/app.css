@@ -4375,6 +4375,55 @@ button.mana-symbol {
   color: var(--color-warning);
   text-decoration: line-through;
 }
+/* Wins and losses per deck (phase 071) */
+.deck-record {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.1rem;
+}
+.deck-stats {
+  width: 100%;
+  border-collapse: collapse;
+}
+.deck-stats th,
+.deck-stats td {
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+}
+.deck-stats tr + tr > *,
+.deck-stats tbody > tr:first-child > *,
+.deck-stats tfoot > tr > * {
+  border-top: 1px solid var(--color-border);
+}
+.deck-stats th .muted,
+.deck-stats thead th {
+  font-weight: 400;
+}
+.deck-stats__numbers {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+.deck-stats__bar {
+  display: flex;
+  gap: 2px;
+  min-width: 7rem;
+  height: 0.45rem;
+  margin-top: 0.25rem;
+}
+.deck-stats__bar > * {
+  border-radius: 3px;
+}
+.deck-stats__won {
+  background: var(--color-ok);
+}
+.deck-stats__drawn {
+  background: var(--color-text-muted);
+}
+.deck-stats__lost {
+  background: var(--color-danger);
+}
 .decks__item-actions {
   display: flex;
   gap: 0.4rem;
@@ -4438,6 +4487,10 @@ button.mana-symbol {
   border-top: 1px solid var(--color-accent);
   padding-top: 0.5rem;
 }
+/* Small windows: search and deck one below the other, nothing to share. */
+.deck-editor__splitter {
+  display: none;
+}
 /* On a window large enough the page is exactly as high as the window and both halves scroll on their own. */
 @media (min-width: 50rem) and (min-height: 38rem) {
   .app:has(.deck-editor) {
@@ -4462,13 +4515,35 @@ button.mana-symbol {
   .deck-editor__body {
     flex: 1;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 0;
+    grid-template-rows: minmax(0, var(--search-share, 1fr)) auto minmax(0, var(--deck-share, 1.15fr));
+  }
+  /* The line between search and deck, to drag (owner); replaces the deck's top border. */
+  .deck-editor__splitter {
+    display: block;
+    height: 0.8rem;
+    cursor: row-resize;
+    touch-action: none;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) center / 100% 1px no-repeat;
+  }
+  .deck-editor__splitter:hover,
+  .deck-editor__splitter:focus-visible {
+    background-size: 100% 3px;
+    outline: none;
+  }
+  .deck-editor__deck {
+    border-top: none;
+    padding-top: 0;
   }
   .deck-editor__search,
   .deck-editor__deck {
     min-height: 0;
   }
-  .deck-editor__results,
+  .deck-editor__results {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
   .deck-editor__list,
   .deck-editor__text,
   .deck-columns {
@@ -4586,12 +4661,67 @@ button.mana-symbol {
 .deck-editor__search > .muted {
   margin: 0;
 }
+/*
+ * Search results as pages side by side (owner): each page as wide as the box and holding what fits into it
+ * (DeckEditor measures), scrolled sideways one page at a time. --columns comes from that measurement.
+ */
 .deck-editor__results {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 0.4rem;
   padding: 0.2rem;
+}
+.deck-editor__pages {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.deck-editor__page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 1), 6.6rem);
+  justify-content: space-between;
+  align-content: start;
+  gap: 0.4rem;
+}
+.deck-editor__body--large .deck-editor__page {
+  grid-template-columns: repeat(var(--columns, 1), 9.9rem);
+}
+.deck-editor__page--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.deck-editor__pager {
+  flex: none;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+}
+.deck-editor__size {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+/* Large cards (owner): half again as large, in the search results and the deck's cards view. */
+.deck-editor__body--large .deck-editor__result .card,
+.deck-editor__body--large .deck-columns__card .card {
+  width: 9.9rem;
+  height: 13.86rem;
+  font-size: 0.9rem;
+}
+.deck-editor__body--large .deck-columns__title {
+  max-width: 9.9rem;
+}
+.deck-editor__body--large .deck-columns__stack {
+  width: 9.9rem;
+}
+.deck-editor__body--large .deck-columns__stack .deck-columns__card + .deck-columns__card {
+  margin-top: -10.58rem;
 }
 .deck-editor__result,
 .deck-columns__card {

@@ -56,6 +56,24 @@
   {
     "type": "createRoom",
     "playerName": "Alex",
+    "opponent": "ai",
+    "aiDeck": null,
+    "aiLevel": null,
+    "mode": "momirBasic",
+    "seats": null
+  },
+  {
+    "type": "createRoom",
+    "playerName": "Alex",
+    "opponent": "ai",
+    "aiDeck": null,
+    "aiLevel": null,
+    "mode": "moJhoSto",
+    "seats": 4
+  },
+  {
+    "type": "createRoom",
+    "playerName": "Alex",
     "opponent": "human",
     "aiDeck": null,
     "aiLevel": null,
@@ -562,14 +580,18 @@
     "searchId": 7,
     "query": "bolt",
     "colors": "",
-    "format": null
+    "format": null,
+    "offset": 0,
+    "limit": 32
   },
   {
     "type": "searchCards",
     "searchId": 8,
     "query": "goblin",
     "colors": "RC",
-    "format": "Modern"
+    "format": "Modern",
+    "offset": 32,
+    "limit": 32
   },
   {
     "type": "getDeckFormats"

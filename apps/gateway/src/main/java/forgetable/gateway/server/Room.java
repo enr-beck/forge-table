@@ -17,6 +17,8 @@ import forge.player.GamePlayerUtil;
 import forgetable.gateway.Config;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
+import forgetable.gateway.forge.BoardGuard;
+import forgetable.gateway.forge.GuardedAi;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.MatchScores;
 import forgetable.gateway.forge.Puzzles;
@@ -95,7 +97,8 @@ final class Room {
     private GameType gameType = GameType.Constructed;
     /**
      * The room's mode as Forge's game type: Constructed, Commander (phase 039), Brawl (phase 040), Oathbreaker or Tiny
-     * Leaders (phase 043). In all but Constructed every deck needs a commander and passes Forge's check for that format.
+     * Leaders (phase 043), where every deck needs a commander and passes Forge's check for that format; Momir Basic or
+     * MoJhoSto (phase 073), where Forge builds the decks.
      */
     private final GameType mode;
 
@@ -124,6 +127,8 @@ final class Room {
     private final List<Spectator> spectators = new CopyOnWriteArrayList<>();
     /** What spectators see, read from seat 0's GUI; null before the match starts. */
     private volatile SpectatorFeed spectatorFeed;
+    /** Set when the current game ended because of its huge board (BoardGuard), for whoever connects afterwards. */
+    private volatile ServerMessage.BoardLimit boardLimit;
 
     Room(
             String code,
@@ -248,6 +253,9 @@ final class Room {
                 }
                 s.name = uniqueName(playerName);
                 s.tokenHash = tokenHash;
+                if (GameModes.hasFixedDeck(mode)) {
+                    s.deck = GameModes.fixedDeck(mode);
+                }
                 touch();
                 return s;
             }
@@ -258,6 +266,11 @@ final class Room {
     synchronized ServerMessage.DeckResult setDeck(Seat seat, String deckText) {
         requireLobby();
         touch();
+        if (GameModes.hasFixedDeck(mode)) {
+            // Forge built the deck when the seat was taken. Someone joining by code learns the mode only afterwards and
+            // has sent their deck already, so the text is ignored instead of refused.
+            return new ServerMessage.DeckResult(true, GameModes.cardCount(seat.deck), null);
+        }
         Deck deck;
         try {
             deck = ForgeDecks.fromText(seat.name, deckText == null ? "" : deckText);
@@ -367,7 +380,7 @@ final class Room {
         GameRules rules;
         HostedMatch match = new HostedMatch();
         // Tests and visual checks: the game starts from a fixed board (FT_START_STATE) instead of shuffled decks.
-        GameState start;
+        final GameState start;
         GameType type;
         int handSize = 0; // Forge's usual starting hand, noted for a start state
         synchronized (this) {
@@ -382,11 +395,16 @@ final class Room {
             for (Seat s : seats) {
                 // forVariants puts the deck's commanders (and an Oathbreaker deck's signature spell) into the command
                 // zone and sets Forge's starting life: Commander 40, Brawl 25 with two players, Tiny Leaders 25,
-                // Oathbreaker 20; as Forge's own lobby does.
-                RegisteredPlayer rp = GameModes.isCommanderType(type)
+                // Oathbreaker 20; as Forge's own lobby does. In Momir Basic and MoJhoSto it does the same for the
+                // deck's
+                // avatars, whose printed numbers change life and hand size (24 and 7, 19 and 9).
+                RegisteredPlayer rp = GameModes.isCommanderType(type) || GameModes.hasFixedDeck(type)
                         ? RegisteredPlayer.forVariants(seats.length, EnumSet.of(type), s.deck, null, false, null, null)
                         : new RegisteredPlayer(s.deck);
                 if (start != null) {
+                    if (GameModes.hasFixedDeck(mode)) {
+                        rp.assignVanguardAvatar(); // the type here is Puzzle, so forVariants was not used
+                    }
                     handSize = rp.getStartingHand();
                     rp.setStartingHand(0); // the state file decides every zone
                 }
@@ -407,7 +425,7 @@ final class Room {
                                     Duration.ofMillis(settings.tipTimeoutMs()),
                                     images));
                 } else {
-                    rp.setPlayer(GamePlayerUtil.createAiPlayer(s.name, 1, aiProfile));
+                    rp.setPlayer(GuardedAi.create(s.name, 1, aiProfile, settings.maxPermanents()));
                 }
                 players.add(rp);
             }
@@ -422,20 +440,31 @@ final class Room {
         match.setOnMatchOver(this::onGameOver);
         // Runs on Forge's game thread when a game has ended (after its outcome and last events).
         match.setEndGameHook(() -> gameThreadDone(match));
-        if (start != null) {
-            // Runs on Forge's game thread when the first turn is set up, before anyone has priority (as in Forge's
-            // puzzle mode). Called from any other thread, applyToGame would only queue the change on that thread.
-            // Forge also takes the starting hand of 0 as maximum hand size; like Forge's puzzle mode
-            // (Puzzle.setupMaxPlayerHandSize) the hand size goes back to its usual value once the state is applied.
-            int maxHand = handSize;
-            match.setStartGameHook(() -> {
-                start.applyToGame(match.getGame());
-                for (Player p : match.getGame().getPlayers()) {
+        // Runs on Forge's game thread when the first turn is set up, before anyone has priority; at its end the hook
+        // plays the game itself, so that BoardGuard can end one with an endless board. For a start state this is
+        // also the moment to apply it (as in Forge's puzzle mode): called from any other thread, applyToGame would
+        // only queue the change on that thread. Forge also takes the starting hand of 0 as maximum hand size; like
+        // Forge's puzzle mode (Puzzle.setupMaxPlayerHandSize) the hand size goes back to its usual value afterwards.
+        int maxHand = handSize;
+        match.setStartGameHook(() -> {
+            Game game = match.getGame();
+            boardLimit = null;
+            if (start != null) {
+                start.applyToGame(game);
+                for (Player p : game.getPlayers()) {
+                    if (GameModes.hasFixedDeck(mode)) {
+                        // applyToGame empties the command zone, and a state file cannot name avatars: Forge looks its
+                        // cards up without the Vanguard ones. So Forge puts them there again.
+                        p.initVariantsZones(p.getRegisteredPlayer());
+                    }
                     p.setStartingHandSize(maxHand);
                     p.setMaxHandSize(maxHand);
                 }
-            });
-        }
+                // After its hook Forge lets the first player act in this very step; the only public way to say so.
+                game.getPhaseHandler().onStackResolved();
+            }
+            BoardGuard.play(game, settings.maxPermanents(), this::sendBoardLimit);
+        });
         // HostedMatch wires each GUI to its human's PlayerControllerHuman and runs the game on its own thread.
         // With several games per match it waits between games for every human's "next game" (Seat.nextGame).
         if (puzzle == null) {
@@ -504,6 +533,22 @@ final class Room {
             throw new RoomException("no_next_game", "There is no next game in this room.");
         }
         seat.nextGame();
+    }
+
+    /**
+     * Game thread (BoardGuard): warning or end of a game with a huge board, to players and spectators. Not
+     * synchronized, like watchedSeatSent.
+     */
+    private void sendBoardLimit(ServerMessage.BoardLimit message) {
+        if (message.reached()) {
+            boardLimit = message;
+        }
+        for (Seat s : seats) {
+            s.send(message);
+        }
+        for (Spectator sp : spectators) {
+            sp.connection.send(message);
+        }
     }
 
     /** Ends the room and tells the pod the result (games from Forge's match; a player who left loses). */
@@ -597,6 +642,9 @@ final class Room {
         touch();
         session.send(new ServerMessage.Joined(code, seat.index, token));
         broadcastRoom();
+        if (boardLimit != null) {
+            session.send(boardLimit); // before gameOver, as during the game
+        }
         seat.resync();
     }
 
@@ -752,6 +800,9 @@ final class Room {
         touch();
         session.send(new ServerMessage.Watching(code, sp.name));
         broadcastRoom();
+        if (boardLimit != null) {
+            session.send(boardLimit);
+        }
         SpectatorFeed feed = spectatorFeed;
         if (feed != null) {
             for (ServerMessage m : feed.all()) {

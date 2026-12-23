@@ -26,13 +26,14 @@ public record GatewaySettings(
         int roomFinishedTtlSeconds,
         int tipTimeoutMs,
         int gameThreadWaitSeconds,
+        int maxPermanents,
         Path aiDeckPath,
         Path webDir,
         Path startState,
         boolean scenarioGuide,
         Path scenarioDir) {
 
-    /** Without a start state: every game starts normally (the usual case, and most tests). */
+    /** Without a start state and with the usual board limit: every game starts normally (the usual case, and most tests). */
     public GatewaySettings(
             List<String> allowedOrigins,
             int maxMessageBytes,
@@ -61,6 +62,7 @@ public record GatewaySettings(
                 roomFinishedTtlSeconds,
                 tipTimeoutMs,
                 gameThreadWaitSeconds,
+                Config.maxPermanents(),
                 aiDeckPath,
                 webDir,
                 null,
@@ -83,10 +85,34 @@ public record GatewaySettings(
                 roomFinishedTtlSeconds,
                 tipTimeoutMs,
                 gameThreadWaitSeconds,
+                maxPermanents,
                 aiDeckPath,
                 webDir,
                 file,
                 false,
+                scenarioDir);
+    }
+
+    /** The same settings, with another board limit (see Config.maxPermanents). */
+    public GatewaySettings withMaxPermanents(int limit) {
+        return new GatewaySettings(
+                allowedOrigins,
+                maxMessageBytes,
+                rateLimitPerSecond,
+                rateLimitBurst,
+                heartbeatTimeoutSeconds,
+                replyTimeoutSeconds,
+                reconnectGraceSeconds,
+                maxRooms,
+                roomIdleTimeoutSeconds,
+                roomFinishedTtlSeconds,
+                tipTimeoutMs,
+                gameThreadWaitSeconds,
+                limit,
+                aiDeckPath,
+                webDir,
+                startState,
+                scenarioGuide,
                 scenarioDir);
     }
 
@@ -105,6 +131,7 @@ public record GatewaySettings(
                 roomFinishedTtlSeconds,
                 tipTimeoutMs,
                 gameThreadWaitSeconds,
+                maxPermanents,
                 aiDeckPath,
                 webDir,
                 startState,
@@ -127,6 +154,7 @@ public record GatewaySettings(
                 roomFinishedTtlSeconds,
                 tipTimeoutMs,
                 gameThreadWaitSeconds,
+                maxPermanents,
                 aiDeckPath,
                 webDir,
                 startState,
@@ -148,6 +176,7 @@ public record GatewaySettings(
                 Config.roomFinishedTtlSeconds(),
                 Config.tipTimeoutMs(),
                 Config.gameThreadWaitSeconds(),
+                Config.maxPermanents(),
                 Config.aiDeckPath(),
                 Config.webDir(),
                 Config.startState(),

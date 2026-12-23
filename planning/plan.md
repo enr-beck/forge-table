@@ -91,7 +91,10 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 068 | [phase-068-exiled-with.md](phase-068-exiled-with.md) | Cards a permanent holds in exile (Banisher Priest, Oblivion Ring) lie as a copy behind it | in progress |
 | 069 | [phase-069-drawn-cards.md](phase-069-drawn-cards.md) | Drawn cards fly from the library into the hand, shown large on the way; hand cards dropped between two others | in progress |
 | 070 | [phase-070-deck-editor-cards.md](phase-070-deck-editor-cards.md) | Deck editor: search results above, the deck below as cards in columns by mana value; search fixed for the formats with a commander | in progress |
-| 071 | [phase-071-cube-draft.md](phase-071-cube-draft.md) | Draft and sealed from a cube: own card lists pasted in the lobby, or the cubes that come with Forge | in progress |
+| 071 | [phase-071-deck-statistics.md](phase-071-deck-statistics.md) | Wins and losses per deck, against friends and the AI, kept under the personal code | in progress |
+| 072 | [phase-072-board-limit.md](phase-072-board-limit.md) | A huge board ends the game in a draw, after a warning, before it takes the gateway down (`FT_MAX_PERMANENTS`) | in progress |
+| 073 | [phase-073-momir-basic.md](phase-073-momir-basic.md) | Momir Basic and MoJhoSto: Forge builds 60 basic lands for everybody, avatars make random creatures, Equipment and spells; 2 to 4 players | in progress |
+| 074 | [phase-074-cube-draft.md](phase-074-cube-draft.md) | Draft and sealed from a cube: own card lists pasted in the lobby, or the cubes that come with Forge | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

@@ -1,0 +1,21 @@
+# Mode: moJhoSto
+# Goal: MoJhoSto: random creatures with random Equipment, and random spells, for lands you discard. Momir Basic is the
+#       same with the first avatar only.
+# Try: 1. Click Momir Vig among your permanents, choose X = 5, pay, and discard a land.
+#      2. Look at the Equipment the creature brought (Stonehewer Giant).
+#      3. Click Jhoira, choose the instants or the sorceries, and cast one of the three copies for free.
+#      4. Click Momir Vig again in the same turn, then pass to the next turn and look again.
+#      5. Watch the AI do the same in its turn.
+# Expect: The avatars lie open beside your lands and glow only while they can be used; Momir works once per turn and
+#         only in your main phase; a creature with mana value 5 arrives with cheaper Equipment attached.
+activeplayer=human
+activephase=MAIN1
+turn=9
+humanlife=19
+ailife=19
+humanhand=Plains;Island;Swamp;Mountain;Forest;Forest
+humanbattlefield=Plains;Plains;Island;Island;Swamp;Swamp;Mountain;Mountain;Forest;Forest;Forest
+humanlibrary=Plains;Island;Swamp;Mountain;Forest;Plains;Island;Swamp;Mountain;Forest
+aihand=Plains;Island;Swamp;Mountain
+aibattlefield=Plains;Island;Swamp;Mountain;Forest;Forest
+ailibrary=Plains;Island;Swamp;Mountain;Forest;Plains;Island;Swamp;Mountain;Forest
