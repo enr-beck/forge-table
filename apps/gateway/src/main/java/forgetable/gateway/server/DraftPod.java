@@ -45,6 +45,8 @@ import java.util.concurrent.TimeUnit;
  *
  * Hidden information: a seat's pack and pool are only ever sent to that seat; everyone else sees
  * counts (DraftSeatState). The pick log, which names every pick, is sent when the draft is over.
+ * The seed is as secret as the packs, because anybody can look them up with it (a second pod, a replay):
+ * see visibleSeed.
  *
  * Locking: every method that reads or changes the pod is "synchronized". Forge's draft calls are
  * fast (milliseconds), so they run under the lock too.
@@ -125,6 +127,9 @@ final class DraftPod {
     private String theme;
 
     private long seed;
+    /** The host typed the seed; false = random, then nobody is told it before the end of the draft. */
+    private boolean seedTyped;
+
     private Phase phase = Phase.LOBBY;
     private DraftEngine engine;
     private ScheduledFuture<?> pickTimer;
@@ -139,6 +144,7 @@ final class DraftPod {
             String setMode,
             DraftSetList sets,
             long seed,
+            boolean seedTyped,
             int seatCount,
             GatewaySettings settings,
             DraftSettings draftSettings,
@@ -151,6 +157,7 @@ final class DraftPod {
         this.setMode = setMode;
         this.sets = sets;
         this.seed = seed;
+        this.seedTyped = seedTyped;
         this.settings = settings;
         this.draftSettings = draftSettings;
         this.timers = timers;
@@ -184,6 +191,7 @@ final class DraftPod {
             int games,
             String setCode,
             String seedText,
+            boolean keepSeed,
             int seatCount,
             String mode,
             List<String> setCodes,
@@ -194,7 +202,7 @@ final class DraftPod {
         Format f = Format.parse(formatJson);
         int b = checkBestOf(games);
         String m = parseSetMode(mode);
-        long s = parseSeed(seedText);
+        long s = keepSeed ? seed : parseSeed(seedText);
         String th = DraftSetList.RANDOM.equals(m) ? checkTheme(themeId) : null;
         DraftSetList chosen = DraftSetList.CUBE.equals(m)
                 ? DraftSetList.of(chooseCube(cube))
@@ -213,6 +221,7 @@ final class DraftPod {
         theme = th;
         sets = chosen;
         seed = s;
+        seedTyped = keepSeed ? seedTyped : isTyped(seedText);
         resize(seatCount);
         touch();
         broadcast();
@@ -613,6 +622,14 @@ final class DraftPod {
             }
         }
         if (seat.index == host) {
+            if (phase == Phase.LOBBY && seedTyped) {
+                // The host who leaves knows this seed and could look up the packs; the next host must not learn it.
+                seed = DraftSeeds.random();
+                seedTyped = false;
+                if (DraftSetList.RANDOM.equals(setMode)) {
+                    sets = DraftSetList.random(seed, theme); // drawn from the seed
+                }
+            }
             for (DraftSeat s : seats) {
                 if (s.isHuman() && s.isTaken() && !s.left) {
                     host = s.index;
@@ -667,7 +684,20 @@ final class DraftPod {
 
     // ------------------------------------------------------------------ views
 
-    synchronized ServerMessage.Draft view() {
+    /**
+     * What this seat may know of the seed (16 hex digits), null = nothing. Lobby: only the host, and only a seed they
+     * typed. While drafting: nobody. After the last pick of a draft: everybody, as in the pick log. Sealed: nobody
+     * till the pod is closed, because players choose freely whom they play and how often, so no match is surely the
+     * last one.
+     */
+    private String visibleSeed(DraftSeat to) {
+        boolean visible =
+                phase == Phase.LOBBY ? seedTyped && to.index == host : phase == Phase.BUILDING && sealed == null;
+        return visible ? DraftSeeds.format(seed) : null;
+    }
+
+    /** The pod as this seat may see it. */
+    synchronized ServerMessage.Draft view(DraftSeat to) {
         List<DraftSeatState> list = new ArrayList<>();
         for (DraftSeat s : seats) {
             boolean connected = !s.isHuman() || s.connection() != null;
@@ -688,7 +718,7 @@ final class DraftPod {
                 bestOf,
                 sets.firstCode(),
                 sets.names(),
-                DraftSeeds.format(seed),
+                visibleSeed(to),
                 list,
                 round,
                 pick,
@@ -706,9 +736,12 @@ final class DraftPod {
         return phase;
     }
 
-    /** True while a replay of this seed would show packs or pools that are still secret (phase 015). */
+    /**
+     * True while a replay of this seed would show packs or pools that are still secret (phase 015). For sealed as
+     * long as the pod exists (see visibleSeed): a replay with the same cube deals the same cards.
+     */
     synchronized boolean keepsSeedSecret(long s) {
-        return seed == s && phase != Phase.BUILDING;
+        return seed == s && (phase != Phase.BUILDING || sealed != null);
     }
 
     /** For tests: the engine (null in the lobby). */
@@ -717,9 +750,8 @@ final class DraftPod {
     }
 
     private void broadcast() {
-        ServerMessage.Draft view = view();
         for (DraftSeat s : seats) {
-            s.send(view);
+            s.send(view(s));
         }
     }
 
@@ -868,8 +900,13 @@ final class DraftPod {
         return e;
     }
 
+    /** false = the gateway draws a random seed. */
+    static boolean isTyped(String seedText) {
+        return seedText != null && !seedText.isBlank();
+    }
+
     static long parseSeed(String seedText) {
-        if (seedText == null || seedText.isBlank()) {
+        if (!isTyped(seedText)) {
             return DraftSeeds.random();
         }
         try {

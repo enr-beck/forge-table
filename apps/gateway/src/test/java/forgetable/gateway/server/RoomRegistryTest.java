@@ -137,6 +137,39 @@ class RoomRegistryTest {
         assertEquals(0, r.roomCount());
     }
 
+    /**
+     * FT_MAX_DECK_CARDS (1000): Forge makes an object of every card when a game starts, so one line of text could fill
+     * the memory of all rooms. Main deck, sideboard and commander count together.
+     */
+    @Test
+    void decksHaveAnUpperLimit() {
+        RoomRegistry r = registry(20);
+        RoomRegistry.Membership m = r.create("Alex", "human", null, null, null, null);
+        Room room = m.room();
+        ServerMessage.DeckResult full = room.setDeck(m.seat(), "990 Mountain\nSideboard\n10 Mountain");
+        assertTrue(full.ok(), full.text());
+        assertEquals(990, full.cardCount());
+        for (String tooLarge : List.of(
+                "991 Mountain\nSideboard\n10 Mountain",
+                "990 Mountain\nSideboard\n10 Mountain\nCommander\n1 Krenko, Mob Boss",
+                "2000000000 Mountain",
+                "2000000000 Mountain\nSideboard\n2000000000 Mountain")) { // the sum is more than an int can hold
+            ServerMessage.DeckResult refused = room.setDeck(m.seat(), tooLarge);
+            assertFalse(refused.ok(), tooLarge);
+            assertTrue(refused.text().contains("at most 1000 cards"), refused.text());
+            assertFalse(room.view().seats().get(0).deckOk(), "the seat has no deck: " + tooLarge);
+        }
+        ServerMessage.DeckResult unreadable = room.setDeck(m.seat(), "99999999999 Mountain");
+        assertFalse(unreadable.ok());
+        assertTrue(unreadable.text().contains("too many cards"), unreadable.text());
+
+        r.create("B", "ai", "1000 Mountain", null, null, null);
+        int rooms = r.roomCount();
+        assertCode("invalid_deck", () -> r.create("B", "ai", "1001 Mountain", null, null, null));
+        assertCode("invalid_deck", () -> r.create("B", "ai", "2000000000 Mountain", null, null, null));
+        assertEquals(rooms, r.roomCount());
+    }
+
     @Test
     void deckAndReadyRules() {
         RoomRegistry r = registry(20);

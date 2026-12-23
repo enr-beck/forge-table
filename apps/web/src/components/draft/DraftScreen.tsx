@@ -90,7 +90,8 @@ function DraftLobby({
   /** "" = random sets from all sets. */
   const [theme, setTheme] = useState(info.theme ?? "");
   const [cube, setCube] = useState(() => cubeValue(info.cube));
-  const [seed, setSeed] = useState(info.seed);
+  /** "" = random; the gateway tells the host only a seed they typed. */
+  const [seed, setSeed] = useState(info.seed ?? "");
   const [format, setFormat] = useState<PodFormat>(info.format);
   const [bestOf, setBestOf] = useState(info.bestOf);
 
@@ -121,13 +122,20 @@ function DraftLobby({
     }
     setSetMode(info.setMode);
     setTheme(info.theme ?? "");
-    setSeed(info.seed);
+    setSeed(info.seed ?? "");
     setFormat(info.format);
     setBestOf(info.bestOf);
   }
 
   const taken = info.seats.filter((s) => s.name !== null).length;
-  const apply = (newSeed: string | null, chosenCube = cube, chosenTheme = theme) =>
+  /** With the seed in the field. An empty field keeps a random seed, and draws one if the host has deleted a typed one. */
+  const apply = (chosenCube = cube, chosenTheme = theme) =>
+    configure(seed === "" ? null : seed, seed === "" && info.seed === null, chosenCube, chosenTheme);
+  const applyRandomSeed = () => {
+    setSeed("");
+    configure(null, false, cube, theme);
+  };
+  const configure = (newSeed: string | null, keepSeed: boolean, chosenCube: string, chosenTheme: string) =>
     onSend({
       type: "configureDraft",
       format,
@@ -139,6 +147,7 @@ function DraftLobby({
       setCodes: setMode === "perRound" ? roundSets : null,
       cube: setMode === "cube" ? cubeChoice(chosenCube) : null,
       theme: setMode === "random" && chosenTheme !== "" ? chosenTheme : null,
+      keepSeed,
     });
   /** Applies at once: only the seats change, everything else stays as last applied (edits not applied yet are kept). */
   const setSeats = (seats: number) =>
@@ -147,12 +156,13 @@ function DraftLobby({
       format: info.format,
       bestOf: info.bestOf,
       setCode: info.setCode,
-      seed: info.seed,
+      seed: null,
       seats,
       setMode: info.setMode,
       setCodes: info.setMode === "perRound" ? info.sets.map((s) => s.code) : null,
       cube: null, // the gateway keeps its cube
       theme: info.theme,
+      keepSeed: true,
     });
   const cubeMissing = setMode === "cube" && cube === "" && info.cube === null;
   /** Seats the cube is enough for, null = no cube or enough. The gateway refuses the start as well. */
@@ -263,7 +273,7 @@ function DraftLobby({
                 forgeCubes={sets?.cubes ?? null}
                 onChoose={(value) => {
                   setCube(value);
-                  apply(seed, value);
+                  apply(value);
                 }}
               />
             )}
@@ -275,7 +285,7 @@ function DraftLobby({
                   value={theme}
                   onChange={(e) => {
                     setTheme(e.target.value);
-                    apply(seed, cube, e.target.value); // draws at once, so the sets below fit the theme
+                    apply(cube, e.target.value); // draws at once, so the sets below fit the theme
                   }}
                 >
                   <option value="">
@@ -300,7 +310,7 @@ function DraftLobby({
                   <span className="muted">{t("draft.drawnSetsAfterApply")}</span>
                 )}
                 <div>
-                  <button type="button" className="button" onClick={() => apply(null)}>
+                  <button type="button" className="button" onClick={applyRandomSeed}>
                     {t("draft.drawAgain")}
                   </button>
                 </div>
@@ -311,6 +321,7 @@ function DraftLobby({
               <input
                 className="input draft-lobby__seed"
                 value={seed}
+                placeholder={t("draft.seedRandom")}
                 maxLength={16}
                 spellCheck={false}
                 onChange={(e) => setSeed(e.target.value.toUpperCase())}
@@ -318,10 +329,10 @@ function DraftLobby({
               <span className="muted">{t("draft.seedHint")}</span>
             </label>
             <div className="lobby__buttons draft-lobby__wide">
-              <button type="button" className="button" disabled={cubeMissing} onClick={() => apply(seed)}>
+              <button type="button" className="button" disabled={cubeMissing} onClick={() => apply()}>
                 {t("draft.apply")}
               </button>
-              <button type="button" className="button" disabled={cubeMissing} onClick={() => apply(null)}>
+              <button type="button" className="button" disabled={cubeMissing} onClick={applyRandomSeed}>
                 {t("draft.newSeed")}
               </button>
             </div>
@@ -339,7 +350,13 @@ function DraftLobby({
             {info.cube !== null && <CubeFacts cube={info.cube} format={info.format} />}
           </>
         )}
-        <CopyValue label={t("draft.seed")} value={info.seed} />
+        {isHost && info.seed !== null && <CopyValue label={t("draft.seed")} value={info.seed} />}
+        {isHost && info.seed === null && (
+          <div className="copy-value">
+            <span className="field__label">{t("draft.seed")}</span>
+            <strong>{t("draft.seedRandom")}</strong>
+          </div>
+        )}
       </section>
 
       <div className="lobby__buttons">
@@ -425,7 +442,6 @@ function DraftPicking({
             {t("draft.timer", { n: left })}
           </span>
         )}
-        <CopyValue label={t("draft.seed")} value={info.seed} />
       </div>
 
       <SeatsBar

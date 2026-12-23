@@ -25,10 +25,26 @@ class DistributeTest {
         assertEquals(Map.of("A", 5, "B", 0), divideFive(false).convert().apply(amounts(5, 0)));
     }
 
+    /** As an int the first three add up to exactly 5: the sum runs over the largest int and starts again from below. */
+    @Test
+    void hugeAmountsAreRefused() {
+        RequestMapper.Prepared divided = divideFive(false, "A", "B", "C");
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> divided.convert().apply(amounts(Integer.MAX_VALUE, Integer.MAX_VALUE, 7)));
+        assertThrows(IllegalArgumentException.class, () -> divided.convert().apply(amounts(6, 0, 0)));
+        assertEquals(Map.of("A", 2, "B", 2, "C", 1), divided.convert().apply(amounts(2, 2, 1)));
+    }
+
     private static RequestMapper.Prepared divideFive(boolean atLeastOne) {
-        Map<Object, Integer> targets = new LinkedHashMap<>(); // keeps the order: A, B
-        targets.put("A", 5);
-        targets.put("B", 5);
+        return divideFive(atLeastOne, "A", "B");
+    }
+
+    private static RequestMapper.Prepared divideFive(boolean atLeastOne, String... names) {
+        Map<Object, Integer> targets = new LinkedHashMap<>(); // keeps the order: A, B, ...
+        for (String name : names) {
+            targets.put(name, 5);
+        }
         RequestMapper mapper = new RequestMapper(new ViewProjector(null, null, ""));
         return mapper.prepare(
                 ProtocolMethod.assignGenericAmount, new Object[] {null, targets, 5, atLeastOne, "damage"});

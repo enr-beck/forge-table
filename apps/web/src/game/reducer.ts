@@ -151,7 +151,8 @@ export interface DraftInfo {
   readonly bestOf: number;
   readonly setCode: string;
   readonly setName: string;
-  readonly seed: string;
+  /** null = random, or secret for now (anybody could look up the packs with it). */
+  readonly seed: string | null;
   readonly seats: readonly DraftSeatState[];
   readonly round: number;
   readonly pick: number;

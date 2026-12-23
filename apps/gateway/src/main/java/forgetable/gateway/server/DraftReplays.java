@@ -50,7 +50,8 @@ final class DraftReplays {
         }
         if (registry.seedIsSecret(DraftSeeds.parse(log.seed()))) {
             throw new RoomException(
-                    "replay_running", "A draft with this seed is still running. Replay it after the last pick.");
+                    "replay_running",
+                    "A draft or sealed event with this seed is still running. Replay it once it is over.");
         }
         if (!slots.tryAcquire()) {
             throw new RoomException("replay_busy", "Other replays are running. Try again in a moment.");

@@ -378,6 +378,7 @@ public final class Session {
                             m.bestOf(),
                             m.setCode(),
                             m.seed(),
+                            m.keepSeed(),
                             m.seats(),
                             m.setMode(),
                             m.setCodes(),
