@@ -89,6 +89,8 @@ public final class JsonGuiRemote implements IRemote {
     private final AtomicInteger givingUp = new AtomicInteger();
 
     private volatile boolean closed;
+    /** For tests: runs just before a question is noted as open, the moment a closing seat used to miss. */
+    volatile Runnable beforePending = () -> {};
     /** The room's gate (Seat sets it); the game thread counts as waiting while it waits for an answer here. */
     private volatile InputGate gate;
     /** The player's own stops after blockers are declared, in their own turns and in the others' (setPhaseStops). */
@@ -451,16 +453,20 @@ public final class JsonGuiRemote implements IRemote {
         if (prepared == null) {
             return RequestMapper.immediateAnswer(e.getMethod(), e.getObjects());
         }
-        if (closed) {
-            return prepared.fallback();
-        }
         int id = nextRequestId.getAndIncrement();
         // A question asked inside a click comes on the seat's action thread; only the game thread parks here.
         boolean ofClick = !ThreadUtil.isGameThread();
         Pending p = new Pending(prepared, new CompletableFuture<>(), ofClick);
+        beforePending.run();
         pending.put(id, p);
-        // Looked at after pending.put, and startGivingUp counts up before it looks at pending: whichever comes
-        // first, one of the two notices the other.
+        // Looked at after pending.put, while close() and startGivingUp do it the other way round (first their mark,
+        // then
+        // the open questions): whichever comes first, one of the two notices the other.
+        if (closed) {
+            pending.remove(id);
+            finishedRequests.incrementAndGet();
+            return prepared.fallback();
+        }
         if (ofClick && givingUp.get() > 0) {
             pending.remove(id);
             finishedRequests.incrementAndGet();
