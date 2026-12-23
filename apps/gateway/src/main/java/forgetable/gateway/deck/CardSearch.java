@@ -23,8 +23,8 @@ import java.util.function.Predicate;
  */
 public final class CardSearch {
 
-    /** Longer queries are cut to this length (nobody types more; keeps the scan cheap). */
-    static final int MAX_QUERY_LENGTH = 100;
+    /** Longer queries are cut to this length (all filter buttons at once stay below it; keeps the scan cheap). */
+    static final int MAX_QUERY_LENGTH = 500;
 
     /** cards = at most limit results from offset on; more = there are more matches after them; total = all matches. */
     public record Result(List<DraftCard> cards, boolean more, int total) {}
@@ -93,7 +93,9 @@ public final class CardSearch {
         // Commander, Brawl, Oathbreaker and Tiny Leaders are no GameFormats; their card pool is part of DeckFormat.
         GameType commanderType = DeckFormats.commanderType(format);
         if (commanderType != null) {
-            return commanderType.getDeckFormat().isLegalCardPredicate();
+            Predicate<PaperCard> legal = commanderType.getDeckFormat().isLegalCardPredicate();
+            GameFormat pool = DeckFormats.extraPool(format);
+            return pool == null ? legal : legal.and(pool.getFilterRules());
         }
         GameFormat gameFormat = DeckFormats.find(format);
         if (gameFormat == null) {

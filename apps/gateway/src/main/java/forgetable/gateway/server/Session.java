@@ -283,13 +283,17 @@ public final class Session {
                         DeckCheck.colors(d.deck()),
                         legality.unknownCards(),
                         legality.problems(),
-                        legality.formatProblems()));
+                        legality.formatProblems(),
+                        legality.analysis(),
+                        legality.bracket()));
             }
             send(new ServerMessage.DeckLegality(results));
         } else if (message instanceof ClientMessage.GetPrecons) {
             send(new ServerMessage.Precons(PreconDecks.infos()));
         } else if (message instanceof ClientMessage.LookupCards m) {
             send(new ServerMessage.CardLookup(CardLookup.lookup(m.names(), registry.images())));
+        } else if (message instanceof ClientMessage.LoadDeckLink m) {
+            registry.deckLinks().start(m.link(), this::send);
         } else if (message instanceof ClientMessage.GetPreconDeck m) {
             send(new ServerMessage.PreconDeck(m.id(), m.id() == null ? null : PreconDecks.text(m.id())));
         } else {

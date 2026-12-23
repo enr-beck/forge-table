@@ -8,7 +8,7 @@ import { legalityKey } from "../../decks/deckLegality.ts";
 import { renderIn } from "../../test/render.tsx";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 import { fixture } from "../../test/fixtures.ts";
-import { DECK_CARD_SIZE_KEY, DECK_EDITOR_SPLIT_KEY, SPLIT_DEFAULT } from "../../decks/deckEditorView.ts";
+import { DECK_CARD_SIZE_KEY, DECK_EDITOR_SPLIT_KEY, DECK_FILTERS_KEY, SPLIT_DEFAULT } from "../../decks/deckEditorView.ts";
 
 afterEach(() => {
   cleanup();
@@ -222,6 +222,50 @@ describe("DeckEditor", () => {
     fireEvent.click(screen.getByText("t:goblin"));
     fireEvent.click(screen.getByText("m:1"));
     expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("t:goblin m:1");
+  });
+
+  it("filter buttons write the search text and follow what is typed (phase 077)", () => {
+    localStorage.setItem(DECK_FILTERS_KEY, "open");
+    vi.useFakeTimers();
+    const { sent } = renderEditor(initialState.deckEditor);
+    const text = () => screen.getByRole<HTMLInputElement>("searchbox").value;
+    const button = (name: string) => screen.getByRole("button", { name });
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "draw a card" } });
+    fireEvent.click(button("U"));
+    fireEvent.click(button("R"));
+    fireEvent.click(button("Instant"));
+    expect(text()).toBe('(c:u or c:r) t:instant "draw a card"');
+    fireEvent.change(screen.getByLabelText("How the colours are meant"), { target: { value: "atMost" } });
+    fireEvent.change(screen.getByLabelText("Add keyword"), { target: { value: "first strike" } });
+    expect(text()).toBe('c<=ur t:instant kw:"first strike" "draw a card"');
+    act(() => void vi.advanceTimersByTime(SEARCH_DELAY_MS));
+    expect(sent.at(-1)).toMatchObject({ type: "searchCards", query: text(), colors: "" });
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "c=g mv<=1 r:rare elf" } });
+    expect(button("G").getAttribute("aria-pressed")).toBe("true");
+    expect(button("U").getAttribute("aria-pressed")).toBe("false");
+    expect(button("1").getAttribute("aria-pressed")).toBe("true");
+    expect(button("2").getAttribute("aria-pressed")).toBe("false");
+    expect(button("Rare").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByLabelText<HTMLSelectElement>("How the colours are meant").value).toBe("exact");
+
+    fireEvent.click(button("Reset filters"));
+    expect(text()).toBe("elf");
+    expect(screen.getByLabelText<HTMLSelectElement>("How the colours are meant").value).toBe("any");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Reset filters" }).disabled).toBe(true);
+  });
+
+  it("the filter bar folds away, which is kept, and its button still counts the filters (phase 077)", () => {
+    // Closed at first: the tests' window is small.
+    const { view } = renderEditor(initialState.deckEditor);
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Creature" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters (1)" }));
+    expect(screen.queryByRole("button", { name: "Creature" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Filters (1)" }).getAttribute("aria-expanded")).toBe("false");
+    view.unmount();
+    renderEditor(initialState.deckEditor);
+    expect(screen.queryByRole("button", { name: "Creature" })).toBeNull();
   });
 
   it("changes counts in the list view", () => {

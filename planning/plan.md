@@ -95,6 +95,8 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 072 | [phase-072-board-limit.md](phase-072-board-limit.md) | A huge board ends the game in a draw, after a warning, before it takes the gateway down (`FT_MAX_PERMANENTS`) | in progress |
 | 073 | [phase-073-momir-basic.md](phase-073-momir-basic.md) | Momir Basic and MoJhoSto: Forge builds 60 basic lands for everybody, avatars make random creatures, Equipment and spells; 2 to 4 players | in progress |
 | 074 | [phase-074-cube-draft.md](phase-074-cube-draft.md) | Draft and sealed from a cube: own card lists pasted in the lobby, or the cubes that come with Forge | in progress |
+| 075 | [phase-075-deck-analysis.md](phase-075-deck-analysis.md) | Decks from links, deck analysis and Commander bracket, three more formats to check against | in progress |
+| 077 | [phase-077-deck-search-filters.md](phase-077-deck-search-filters.md) | Deck editor: filter bar with buttons for colours, mana value, type, rarity and keywords that write Forge's search shortcuts | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

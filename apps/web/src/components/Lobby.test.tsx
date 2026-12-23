@@ -19,6 +19,7 @@ function seat(n: number, name: string | null, extra: Partial<SeatState> = {}): S
     deckOk: false,
     cardBack: null,
     background: null,
+    bracket: null,
     ...extra,
   };
 }
@@ -52,6 +53,11 @@ function renderLobby(seats: readonly SeatState[], mode: RoomInfo["mode"] = "comm
 }
 
 describe("Lobby", () => {
+  it("shows the Commander bracket Forge found for each deck (phase 075)", () => {
+    renderLobby([seat(0, "Alex", { deckOk: true, bracket: 3 }), seat(1, "Sam")]);
+    expect(screen.getAllByText(/^bracket \d\+$|^ab Stufe \d$/).map((e) => e.textContent)).toHaveLength(1);
+  });
+
   it("counts the taken seats and shows each player's status", () => {
     renderLobby([
       seat(0, "Alex", { deckOk: true }),

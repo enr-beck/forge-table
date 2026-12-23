@@ -82,7 +82,7 @@ class DeckEditorTest {
         CardSearch.Result end = CardSearch.search("goblin", "R", null, 100_000, 5, null);
         assertTrue(end.cards().isEmpty());
         assertFalse(end.more());
-        // total (protocol 68): all matches, the same for every part, as many as one part with room for all.
+        // total (protocol 69): all matches, the same for every part, as many as one part with room for all.
         int total = next.total();
         assertEquals(total, end.total());
         assertEquals(
@@ -163,6 +163,50 @@ class DeckEditorTest {
         assertFalse(
                 AdvancedSearchParser.parseAdvancedRulesToken("kw:flying").test(dragon.getRules()),
                 "Forge's kw: shortcut works now: remove CardQuery.keyword and its entry in planning/learnings/forge.md");
+    }
+
+    /** What the filter buttons of the deck editor write (web client, searchFilters.ts; phase 077). */
+    @Test
+    void searchUnderstandsTheFilterButtons() {
+        assertEquals(
+                names(CardSearch.search("goblin", "RC", null, 0, 100000, null).cards()),
+                found("(c:r or c:c) \"goblin\""),
+                "any of the colours, as the colour filter of the protocol");
+        for (DraftCard c :
+                CardSearch.search("c<=ur t:instant", "", null, 0, 500, null).cards()) {
+            assertTrue(c.colors().matches("U?R?"), c.name() + " " + c.colors());
+        }
+        assertTrue(found("c:ur c:m").contains("Izzet Charm"));
+        for (DraftCard c : CardSearch.search("(mv=1 or mv>=7) (t:creature or t:artifact)", "", null, 0, 500, null)
+                .cards()) {
+            assertTrue(c.manaValue() == 1 || c.manaValue() >= 7, c.toString());
+        }
+        assertTrue(found("(r:common or r:uncommon)").contains("Lightning Bolt"));
+        for (String keyword : List.of(
+                "flying",
+                "trample",
+                "haste",
+                "vigilance",
+                "lifelink",
+                "deathtouch",
+                "first strike",
+                "double strike",
+                "reach",
+                "menace",
+                "flash",
+                "hexproof",
+                "ward",
+                "indestructible",
+                "defender",
+                "prowess")) {
+            assertTrue(found("kw:\"" + keyword + "\"").size() > 20, keyword);
+        }
+        // Many buttons at once are a long text; its end must count too.
+        String many = "(c:w or c:u or c:b or c:r or c:g) (mv=0 or mv=2 or mv=4 or mv=6) (t:creature or t:instant"
+                + " or t:sorcery or t:artifact or t:enchantment or t:planeswalker) (r:common or r:rare) kw:flying";
+        List<String> flyers = found(many);
+        assertTrue(flyers.contains("Serra Avenger"), many);
+        assertFalse(flyers.contains("Grizzly Bears"), many);
     }
 
     @Test
@@ -275,10 +319,10 @@ class DeckEditorTest {
                     format);
         }
         assertEquals(
-                List.of("Commander", "Brawl", "Oathbreaker", "Tiny Leaders"),
+                List.of("Commander", "Brawl", "Oathbreaker", "Tiny Leaders", "PreDH"),
                 DeckFormats.names()
                         .subList(
-                                DeckFormats.names().size() - 4,
+                                DeckFormats.names().size() - 5,
                                 DeckFormats.names().size()));
         assertFalse(DeckCheck.check(1, "60 Mountain", "Commander").legal());
         assertFalse(DeckCheck.check(1, "60 Mountain", "Brawl").legal());
@@ -288,7 +332,7 @@ class DeckEditorTest {
         DeckCheck.Legality wrongColour =
                 DeckCheck.legality("98 Mountain\n1 Llanowar Elves\nCommander\n1 Krenko, Tin Street Kingpin");
         assertEquals(List.of(), wrongColour.formats());
-        assertEquals(4, wrongColour.formatProblems().size(), wrongColour.toString());
+        assertEquals(5, wrongColour.formatProblems().size(), wrongColour.toString());
         assertEquals("Commander", wrongColour.formatProblems().get(0).format());
         assertTrue(wrongColour.formatProblems().get(0).problem().contains("Llanowar Elves"), wrongColour.toString());
         assertEquals("R", DeckCheck.colors(krenko));
@@ -448,6 +492,10 @@ class DeckEditorTest {
         assertEquals(
                 Config.cardSearchLimit(),
                 browser.last(ServerMessage.CardSearch.class).cards().size());
+
+        // Phase 075: a link is always answered, here without asking any site.
+        session.onMessage(new ClientMessage.LoadDeckLink("x".repeat(501)));
+        assertNotNull(browser.last(ServerMessage.DeckFromLink.class).problem());
 
         session.onMessage(new ClientMessage.CheckDeck(4, "1 Lightnig Bolt", null));
         assertEquals(

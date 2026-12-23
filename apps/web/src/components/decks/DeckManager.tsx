@@ -13,6 +13,7 @@ import { usePrecons } from "./usePrecons.ts";
 import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
 import { SampleDeckBrowser } from "./SampleDeckBrowser.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
+import { DeckLinkField } from "./DeckLinkField.tsx";
 import { DeckNotes } from "./DeckNotes.tsx";
 import { DeckCardsDialog } from "./DeckCardsDialog.tsx";
 import { DeckRecordLine } from "./DeckRecordLine.tsx";
@@ -197,6 +198,15 @@ export function DeckManager({
       )}
       {importing && (
         <div className="field decks__import">
+          <DeckLinkField
+            editor={editor}
+            connected={connected}
+            onSend={onSend}
+            onDeck={(name, text) => {
+              create(newDeck(name || t("decks.importedName"), text));
+              setImporting(false);
+            }}
+          />
           <textarea
             className="input deck-input"
             rows={10}

@@ -14,6 +14,11 @@ export const DECK_CARD_SIZE_KEY = "forge-table.deckCardSize";
 /** localStorage key of the search half's share of the editor's height; this browser only (depends on the screen). */
 export const DECK_EDITOR_SPLIT_KEY = "forge-table.deckEditorSplit";
 
+/** localStorage key of the filter bar ("open" or "closed"); this browser only (depends on the screen). */
+export const DECK_FILTERS_KEY = "forge-table.deckFilters";
+/** Windows where the open filter bar leaves room for a whole row of results: there it is open at first. */
+const FILTERS_FIT = "(min-width: 50rem) and (min-height: 52.5rem)";
+
 /** The search half's share: from a fifth to four fifths; the default is the split before it could be moved. */
 export const SPLIT_MIN = 0.2;
 export const SPLIT_MAX = 0.8;
@@ -42,6 +47,17 @@ export function loadDeckCardScale(): number {
 
 export function saveDeckCardScale(scale: number): void {
   writeStored("local", DECK_CARD_SIZE_KEY, String(scale));
+}
+
+export function loadDeckFiltersOpen(): boolean {
+  const stored = readStored("local", DECK_FILTERS_KEY);
+  if (stored === "open" || stored === "closed") return stored === "open";
+  // The tests' DOM has no matchMedia.
+  return typeof window.matchMedia === "function" && window.matchMedia(FILTERS_FIT).matches;
+}
+
+export function saveDeckFiltersOpen(open: boolean): void {
+  writeStored("local", DECK_FILTERS_KEY, open ? "open" : "closed");
 }
 
 export function clampSplit(share: number): number {

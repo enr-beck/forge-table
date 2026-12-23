@@ -1954,7 +1954,8 @@
         "background": {
           "style": "woodblock",
           "motif": "large"
-        }
+        },
+        "bracket": 3
       },
       {
         "seat": 1,
@@ -1964,7 +1965,8 @@
         "connected": false,
         "deckOk": false,
         "cardBack": null,
-        "background": null
+        "background": null,
+        "bracket": null
       }
     ],
     "mode": "commander",
@@ -1985,7 +1987,8 @@
         "connected": false,
         "deckOk": true,
         "cardBack": null,
-        "background": null
+        "background": null,
+        "bracket": null
       },
       {
         "seat": 1,
@@ -1995,7 +1998,8 @@
         "connected": true,
         "deckOk": true,
         "cardBack": null,
-        "background": null
+        "background": null,
+        "bracket": null
       }
     ],
     "mode": "constructed",
@@ -2025,7 +2029,8 @@
         "connected": true,
         "deckOk": true,
         "cardBack": null,
-        "background": null
+        "background": null,
+        "bracket": null
       },
       {
         "seat": 1,
@@ -2035,7 +2040,8 @@
         "connected": true,
         "deckOk": true,
         "cardBack": null,
-        "background": null
+        "background": null,
+        "bracket": null
       }
     ],
     "mode": "constructed",
@@ -2899,7 +2905,74 @@
             "format": "Standard",
             "problem": "The following cards are not legal:\n\nLightning Bolt"
           }
-        ]
+        ],
+        "analysis": {
+          "cards": 60,
+          "lands": 20,
+          "averageManaValue": 1.75,
+          "curve": [
+            {
+              "permanents": 0,
+              "spells": 0
+            },
+            {
+              "permanents": 12,
+              "spells": 12
+            },
+            {
+              "permanents": 8,
+              "spells": 0
+            },
+            {
+              "permanents": 8,
+              "spells": 0
+            },
+            {
+              "permanents": 0,
+              "spells": 0
+            },
+            {
+              "permanents": 0,
+              "spells": 0
+            },
+            {
+              "permanents": 0,
+              "spells": 0
+            },
+            {
+              "permanents": 0,
+              "spells": 0
+            },
+            {
+              "permanents": 0,
+              "spells": 0
+            }
+          ],
+          "manaSymbols": {
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 44,
+            "G": 0,
+            "C": 0
+          },
+          "landSources": {
+            "W": 0,
+            "U": 0,
+            "B": 0,
+            "R": 20,
+            "G": 0,
+            "C": 0
+          },
+          "uncastable": [
+            "Grizzly Bears"
+          ],
+          "points": "Canadian Highlander points: 3 / 10"
+        },
+        "bracket": {
+          "bracket": 3,
+          "explanation": "Minimum Commander Bracket: 3\n\nGame Changers\n  Rhystic Study\n"
+        }
       },
       {
         "id": "deck-2",
@@ -2911,7 +2984,9 @@
         "problems": [
           "The deck should have at least 60 cards"
         ],
-        "formatProblems": []
+        "formatProblems": [],
+        "analysis": null,
+        "bracket": null
       }
     ]
   },
@@ -2989,6 +3064,20 @@
         "card": null
       }
     ]
+  },
+  {
+    "type": "deckFromLink",
+    "link": "https://moxfield.com/decks/abc123",
+    "name": "Burn",
+    "deck": "20 Mountain\n4 Lightning Bolt\n",
+    "problem": null
+  },
+  {
+    "type": "deckFromLink",
+    "link": "example.com",
+    "name": null,
+    "deck": null,
+    "problem": "This is not a link to a deck."
   },
   {
     "type": "puzzles",
