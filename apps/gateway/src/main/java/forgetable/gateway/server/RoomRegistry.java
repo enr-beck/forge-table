@@ -522,7 +522,7 @@ public final class RoomRegistry {
                 return GameModes.fixedDeck(mode);
             }
             if (aiDeckText != null) {
-                deck = ForgeDecks.fromText("AI", aiDeckText);
+                deck = ForgeDecks.fromClientText("AI", aiDeckText);
             } else if (mode == GameType.Commander) {
                 List<String> precons = PreconDecks.commanderTexts();
                 deck = ForgeDecks.fromText("AI", precons.get(random.nextInt(precons.size())));

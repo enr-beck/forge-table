@@ -7,6 +7,7 @@ import forge.deck.DeckProxy;
 import forge.deck.DeckSection;
 import forge.game.GameFormat;
 import forge.game.GameType;
+import forgetable.gateway.Config;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.protocol.DeckAnalysis;
 import forgetable.gateway.protocol.DeckBracket;
@@ -21,6 +22,7 @@ import java.util.List;
  * A deck with a Commander section (phase 039) is checked only against the formats with a commander (Commander, Brawl
  * from phase 040, Oathbreaker and Tiny Leaders from phase 043), and a deck without one only against the constructed
  * formats: decks with a commander are played only as such.
+ * A list with more cards than FT_MAX_DECK_CARDS counts as one that cannot be read.
  * Requires ForgeBootstrap.init().
  */
 public final class DeckCheck {
@@ -32,7 +34,7 @@ public final class DeckCheck {
         List<String> problems = new ArrayList<>();
         DeckText.Parsed parsed;
         try {
-            parsed = DeckText.parse(text == null ? "" : text);
+            parsed = DeckText.parse(text == null ? "" : text, Config.maxDeckCards());
         } catch (IllegalArgumentException e) {
             problems.add(e.getMessage());
             return new ServerMessage.DeckCheck(checkId, format, false, 0, 0, List.of(), problems);
@@ -93,7 +95,7 @@ public final class DeckCheck {
     public static Legality legality(String text) {
         DeckText.Parsed parsed;
         try {
-            parsed = DeckText.parse(text == null ? "" : text);
+            parsed = DeckText.parse(text == null ? "" : text, Config.maxDeckCards());
         } catch (IllegalArgumentException e) {
             return new Legality(List.of(), List.of(), List.of(e.getMessage()), List.of(), null, null);
         }
@@ -154,7 +156,7 @@ public final class DeckCheck {
     public static String colors(String text) {
         DeckText.Parsed parsed;
         try {
-            parsed = DeckText.parse(text == null ? "" : text);
+            parsed = DeckText.parse(text == null ? "" : text, Config.maxDeckCards());
         } catch (IllegalArgumentException e) {
             return "";
         }

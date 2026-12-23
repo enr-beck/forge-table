@@ -249,6 +249,14 @@ public final class Config {
         return positiveIntEnv("FT_CARD_SEARCH_LIMIT", 60);
     }
 
+    /**
+     * Most cards in a deck a player sends, main deck, sideboard and commander together. No game rule: Forge makes an
+     * object of every card when a game starts, and the memory belongs to all rooms.
+     */
+    public static int maxDeckCards() {
+        return positiveIntEnv("FT_MAX_DECK_CARDS", 1000);
+    }
+
     /** Load decks from links to deck sites (phase 075); the gateway asks those sites. false = switched off. */
     public static boolean deckLinksEnabled() {
         return boolEnv("FT_DECK_LINKS_ENABLED", true);

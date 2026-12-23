@@ -277,7 +277,7 @@ final class Room {
         }
         Deck deck;
         try {
-            deck = ForgeDecks.fromText(seat.name, deckText == null ? "" : deckText);
+            deck = ForgeDecks.fromClientText(seat.name, deckText);
         } catch (IllegalArgumentException e) {
             seat.deck = null;
             seat.ready = false;

@@ -68,6 +68,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 - **Dividing damage or counters:** the gateway refuses amounts larger than the whole. A manipulated client could send numbers so large that they added up to the right total after an overflow, and deal billions of damage.
+- **Decks have an upper limit:** a deck can have at most 1000 cards, main deck, sideboard and commander together; a larger one is refused with a message. Before, a single line like *2000000000 Mountain* filled the server's memory and hit every room. New setting `FT_MAX_DECK_CARDS`.
 - **A huge board no longer takes the server down:** tokens that double each other (*Doubling Season*) could keep Forge busy forever and fill the memory of all games. With more than 500 permanents for one player the game now ends in a draw and says why; at more than half a notice warns everybody. Also when Forge's AI only tries such a play out in its thoughts. New setting `FT_MAX_PERMANENTS` (phase 072).
 - **Graveyard, exile and command zone close by themselves:** an opened zone closes on a click anywhere else, or with Escape.
 - **Card search in the deck editor for Commander, Brawl, Oathbreaker and Tiny Leaders:** with one of these formats chosen, *Only cards legal in the format* ended in an error instead of results; now it lists the cards Forge allows there.

@@ -75,6 +75,7 @@ Booster draft (phase 010):
 | `FT_MAX_CUBE_CARDS` | `2000` | Most cards in a player's own cube list. |
 | `FT_MAX_DRAFT_REPLAYS` | `2` | Most draft replays (**Replay a draft**) running at the same time; more get `replay_busy`. |
 | `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one answer of the deck editor's card search returns; the editor asks for one page of what fits on the screen, the next page when it is turned to. |
+| `FT_MAX_DECK_CARDS` | `1000` | Most cards in a deck, main deck, sideboard and commander together. Protects the other games: Forge keeps every card of a running game in memory. |
 | `FT_DECK_LINKS_ENABLED` | `true` | `false` = nobody can load a deck from a link. When on, the gateway asks Moxfield, Archidekt, TappedOut or MTGGoldfish for the deck. |
 | `FT_MAX_DECK_LINKS` | `4` | Most decks being loaded from links at the same time. |
 | `FT_EDHREC_ENABLED` | `true` | `false` = the gateway never asks edhrec.com. When on, it asks for a commander Forge has no card suggestions for, when a player wants them. EDHREC has no official interface, so this may stop working at any time. |
