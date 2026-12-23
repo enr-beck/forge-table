@@ -50,6 +50,9 @@ import java.util.regex.Pattern;
  * Locking: every method that reads or changes seats is "synchronized" (only one thread at a time
  * may run any of them on the same room). Calls into Forge that may take long or call back into
  * us (starting the match, conceding) run outside the lock or on a seat's action thread.
+ *
+ * Order of the locks: pod, registry, room, then a seat's order of messages (JsonGuiRemote.order), then the spectators'
+ * feed. Whoever holds a later one never asks for an earlier one.
  */
 final class Room {
 
@@ -884,8 +887,10 @@ final class Room {
         }
         SpectatorFeed feed = spectatorFeed;
         if (feed != null) {
-            for (ServerMessage m : feed.all()) {
-                session.send(m);
+            synchronized (feed) { // see watchedSeatSent
+                for (ServerMessage m : feed.all()) {
+                    session.send(m);
+                }
             }
         }
         return sp;
@@ -908,21 +913,25 @@ final class Room {
         if (feed == null || spectators.isEmpty()) {
             return;
         }
-        List<ServerMessage> out;
-        if (message instanceof ServerMessage.CoinFlip
-                || message instanceof ServerMessage.DiceRoll
-                || message instanceof ServerMessage.FlipOntoBattlefield) {
-            out = List.of(message);
-        } else if (message instanceof ServerMessage.State
-                || message instanceof ServerMessage.GameLogMessage
-                || message instanceof ServerMessage.GameOver) {
-            out = feed.update();
-        } else {
-            return;
-        }
-        for (Spectator sp : spectators) {
-            for (ServerMessage m : out) {
-                sp.connection.send(m);
+        // Made and sent in one piece, so that nobody who just came in gets an older state after a newer one. The feed's
+        // own methods use the same lock.
+        synchronized (feed) {
+            List<ServerMessage> out;
+            if (message instanceof ServerMessage.CoinFlip
+                    || message instanceof ServerMessage.DiceRoll
+                    || message instanceof ServerMessage.FlipOntoBattlefield) {
+                out = List.of(message);
+            } else if (message instanceof ServerMessage.State
+                    || message instanceof ServerMessage.GameLogMessage
+                    || message instanceof ServerMessage.GameOver) {
+                out = feed.update();
+            } else {
+                return;
+            }
+            for (Spectator sp : spectators) {
+                for (ServerMessage m : out) {
+                    sp.connection.send(m);
+                }
             }
         }
     }

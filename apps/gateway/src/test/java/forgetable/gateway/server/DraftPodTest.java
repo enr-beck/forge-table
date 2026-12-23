@@ -44,7 +44,7 @@ import org.junit.jupiter.api.Test;
 class DraftPodTest {
 
     /** Records what the gateway sends to one browser. */
-    static final class FakeBrowser implements Session.Transport {
+    static class FakeBrowser implements Session.Transport {
         final List<ServerMessage> got = new CopyOnWriteArrayList<>();
         volatile boolean closed;
 

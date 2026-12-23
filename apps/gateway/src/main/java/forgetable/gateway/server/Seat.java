@@ -151,7 +151,19 @@ final class Seat {
      */
     ProtocolGuiGame createGui(Duration replyTimeout, Duration tipLimit, ImageRegistry images) {
         this.tipLimit = tipLimit;
-        remote = new JsonGuiRemote(this::deliver, replyTimeout, images);
+        // Anonymous class: an Outbox written down right where it is needed.
+        JsonGuiRemote.Outbox outbox = new JsonGuiRemote.Outbox() {
+            @Override
+            public void send(ServerMessage message) {
+                deliver(message);
+            }
+
+            @Override
+            public void gameOverSent() {
+                room.onGameOver();
+            }
+        };
+        remote = new JsonGuiRemote(outbox, replyTimeout, images);
         // Anonymous subclass ("new X(...) { ... }"): ProtocolGuiGame with two methods replaced.
         // Forge's game thread parks in awaitInput; the gate keeps clicks out until it is parked.
         gui = new ProtocolGuiGame(remote) {
@@ -205,8 +217,17 @@ final class Seat {
         return gui;
     }
 
-    /** Everything Forge sends for this player passes here (game thread or action thread). */
+    /**
+     * Everything Forge sends for this player passes here (game thread, action thread or GUI thread), one message at a
+     * time. No call from here may wait for the room's lock: a reconnect holds it while it waits for its turn.
+     */
     private void deliver(ServerMessage message) {
+        synchronized (remote.order()) {
+            deliverInOrder(message);
+        }
+    }
+
+    private void deliverInOrder(ServerMessage message) {
         if (message instanceof ServerMessage.Prompt p) {
             lastPrompt = p;
         } else if (message instanceof ServerMessage.Buttons b) {
@@ -215,7 +236,6 @@ final class Seat {
             lastSelection = s;
         } else if (message instanceof ServerMessage.GameOver) {
             lastSelection = null; // nothing to choose any more; a reconnect must not bring it back
-            room.onGameOver();
         }
         send(message);
         if (index == 0) {
@@ -237,23 +257,28 @@ final class Seat {
         }
     }
 
-    /** After a reconnect: state, open questions, prompt, buttons and selection again. */
+    /**
+     * After a reconnect, under the room's lock: state, open questions, prompt, buttons and selection again. All of it in
+     * one piece: what Forge sends meanwhile is newer and comes after it.
+     */
     void resync() {
         if (remote == null) {
             return;
         }
-        remote.resync();
-        ServerMessage.Prompt p = lastPrompt;
-        ServerMessage.Buttons b = lastButtons;
-        if (p != null) {
-            send(p);
-        }
-        if (b != null) {
-            send(b);
-        }
-        ServerMessage.Selection s = lastSelection;
-        if (s != null) {
-            send(s);
+        synchronized (remote.order()) {
+            remote.resync();
+            ServerMessage.Prompt p = lastPrompt;
+            ServerMessage.Buttons b = lastButtons;
+            if (p != null) {
+                send(p);
+            }
+            if (b != null) {
+                send(b);
+            }
+            ServerMessage.Selection s = lastSelection;
+            if (s != null) {
+                send(s);
+            }
         }
     }
 
