@@ -19,7 +19,7 @@ const burn: SavedDeck = { id: "d1", name: "Burn", text: "60 Mountain", format: n
 const azorius: SavedDeck = { id: "d2", name: "Azorius", text: "30 Island\n30 Plains", format: null, updatedAt: 1 };
 
 function facts(colors: string): DeckFacts {
-  return { colors, formats: [], unknownCards: [], problems: [], formatProblems: [] };
+  return { colors, formats: [], unknownCards: [], problems: [], formatProblems: [], analysis: null, bracket: null };
 }
 const answered: DeckEditorState = {
   ...initialState.deckEditor,

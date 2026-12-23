@@ -21,7 +21,7 @@ forge-table is meant for private groups of friends, not as a public service.
 - Booster draft and sealed for up to 8 seats, from Forge's sets or a cube (your own card list); the AI takes the empty ones
 - Replay a past draft pick by pick: every pack, every pick, every pool
 - Deck building from your picks, best of three with sideboarding, standings
-- 53 Standard sample decks, or build and save your own: deck editor with card search and Forge's format check
+- 53 Standard sample decks, or build and save your own: deck editor with card search, Forge's format check and deck analysis; decks from Moxfield, Archidekt, TappedOut and MTGGoldfish by link
 - Lost the connection or reloaded the page? You get your seat back
 
 **At the table**

@@ -59,6 +59,7 @@ public final class RoomRegistry {
     private final Map<String, DraftSeat> draftSeatsByTokenHash = new ConcurrentHashMap<>();
     private final Map<DraftSeat, DraftPod> podsBySeat = new ConcurrentHashMap<>();
     private final DraftReplays replays;
+    private final DeckLinks deckLinks = new DeckLinks();
 
     public RoomRegistry(GatewaySettings settings) {
         this(settings, null);
@@ -99,6 +100,10 @@ public final class RoomRegistry {
 
     DraftReplays replays() {
         return replays;
+    }
+
+    DeckLinks deckLinks() {
+        return deckLinks;
     }
 
     /** Card image ids (phase 009); null = images switched off. */

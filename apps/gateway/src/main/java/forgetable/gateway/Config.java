@@ -249,6 +249,16 @@ public final class Config {
         return positiveIntEnv("FT_CARD_SEARCH_LIMIT", 60);
     }
 
+    /** Load decks from links to deck sites (phase 075); the gateway asks those sites. false = switched off. */
+    public static boolean deckLinksEnabled() {
+        return boolEnv("FT_DECK_LINKS_ENABLED", true);
+    }
+
+    /** Most decks being loaded from links at the same time. */
+    public static int maxDeckLinks() {
+        return positiveIntEnv("FT_MAX_DECK_LINKS", 4);
+    }
+
     // ------------------------------------------------------------------ profiles (phase 065)
 
     /** Keep players' settings and decks on this machine under a personal code. false = only in their browsers. */
