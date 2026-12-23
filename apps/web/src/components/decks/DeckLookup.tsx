@@ -34,6 +34,9 @@ export function useDeckLookup(): DeckLookupValue {
   return useContext(DeckLookupContext);
 }
 
+/** Names in one lookupCards message at most: many saved decks at once would exceed the gateway's message size. */
+const MAX_NAMES = 1000;
+
 /**
  * Forge's cards for the given names (lookupCards, as DeckCardsDialog asks), by lower-case name. Names not answered
  * yet are asked for once per connection; until the answer arrives they are missing from the result.
@@ -57,7 +60,9 @@ export function useCardsByName(names: readonly string[]): Readonly<Record<string
     ).filter((n) => !asked.current.has(n.toLowerCase()));
     if (missing.length === 0) return;
     for (const n of missing) asked.current.add(n.toLowerCase());
-    sendRef.current({ type: "lookupCards", names: missing });
+    for (let i = 0; i < missing.length; i += MAX_NAMES) {
+      sendRef.current({ type: "lookupCards", names: missing.slice(i, i + MAX_NAMES) });
+    }
   }, [names, connected, editor.known, editor.unknown]);
   return editor.known;
 }

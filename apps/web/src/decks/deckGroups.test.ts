@@ -15,6 +15,7 @@ const precon = (name: string, kind: Precon["kind"], year: number | null): Precon
   description: null,
   cards: 60,
   commander: kind === "commander",
+  commanders: [],
 });
 
 describe("groupPrecons", () => {

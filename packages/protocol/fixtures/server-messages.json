@@ -3086,7 +3086,8 @@
         ],
         "description": "Fill your graveyard with creatures and then reap the rewards on the battlefield.",
         "cards": 60,
-        "commander": false
+        "commander": false,
+        "commanders": []
       },
       {
         "id": "commander:Elven Empire [KHC] [2021]",
@@ -3102,7 +3103,10 @@
         ],
         "description": null,
         "cards": 100,
-        "commander": true
+        "commander": true,
+        "commanders": [
+          "Lathril, Blade of the Elves"
+        ]
       },
       {
         "id": "extra:DDS Mind",
@@ -3119,7 +3123,8 @@
         ],
         "description": null,
         "cards": 60,
-        "commander": false
+        "commander": false,
+        "commanders": []
       }
     ]
   },

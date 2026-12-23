@@ -7,13 +7,17 @@ import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
-import { SampleDeckGuide } from "./SampleDeckGuide.tsx";
+import { DeckArts } from "./DeckArts.tsx";
+import { useCardsByName, useDeckLookup } from "./DeckLookup.tsx";
+import { sampleArtNames, SampleDeckGuide } from "./SampleDeckGuide.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
 import { FavouriteStar } from "./FavouriteStar.tsx";
 import { groupByStyle } from "../../decks/sampleStyles.ts";
 import { DeckGroup } from "./DeckGroup.tsx";
 import { useOpenGroups } from "./useOpenGroups.ts";
 import { sampleKey, useFavourites } from "../../decks/favourites.ts";
+import { firstKnown } from "../../decks/deckArt.ts";
+import { useCardImages } from "../CardImages.tsx";
 import { ModalHead } from "../dialogs/ModalHead.tsx";
 
 /** Sample decks are checked under their own ids, so they never meet a saved deck's answer. */
@@ -24,7 +28,7 @@ export function sampleCheckable(deck: SampleDeck): { id: string; text: string } 
 /**
  * The sample decks from `decks/` in a dialog (phase 038): each with Forge's colours as mana symbols, the formats
  * Forge finds it legal in and why not in the others, filters by format and colour, and a button to copy it into
- * My decks. Favourites come first, the others in groups by play style (phase 084). Below the name: how to play the deck. Without a connection colours and formats are missing.
+ * My decks. Each shows the artwork of a key card (phase 086). Favourites come first, the others in groups by play style (phase 084). Below the name: how to play the deck. Without a connection colours and formats are missing.
  */
 export function SampleDeckBrowser({
   decks = sampleDecks,
@@ -39,7 +43,8 @@ export function SampleDeckBrowser({
   editor: DeckEditorState;
   connected: boolean;
   onSend: (message: ClientMessage) => void;
-  onPick: (deck: SampleDeck) => void;
+  /** art = the card that stands for the deck, for the copy. */
+  onPick: (deck: SampleDeck, art?: string) => void;
   /** Shows the deck's cards (phase 041). */
   onShowCards?: (deck: SampleDeck) => void;
   onClose: () => void;
@@ -63,13 +68,19 @@ export function SampleDeckBrowser({
   const groups = groupByStyle(filtered.filter((d) => !favourites.has(sampleKey(d.id))));
   const { isOpen, toggle } = useOpenGroups(filtering || groups.length === 1);
 
+  const images = useCardImages();
+  const cards = useCardsByName(images.enabled ? decks.flatMap((d) => sampleArtNames(t, d)) : []);
+  const { unknown } = useDeckLookup().editor;
+
   const list = (items: readonly SampleDeck[]) => (
             <ul className="decks__list">
               {items.map((d) => {
                 const facts = factsOf(sampleCheckable(d));
                 const list = parseDeckText(d.text);
+                const art = firstKnown(sampleArtNames(t, d), cards, unknown);
                 return (
                   <li key={d.id} className="decks__item">
+                    <DeckArts names={art === null ? [] : [art]} cards={cards} />
                     <div className="decks__item-info">
                       <span className="precons__name">
                         <FavouriteStar favourite={sampleKey(d.id)} name={d.name} />
@@ -88,7 +99,7 @@ export function SampleDeckBrowser({
                       )}
                     </div>
                     <div className="decks__item-actions">
-                      <button type="button" className="button button--small button--primary" onClick={() => onPick(d)}>
+                      <button type="button" className="button button--small button--primary" onClick={() => onPick(d, art ?? undefined)}>
                         {t("samples.copy")}
                       </button>
                       {onShowCards && (

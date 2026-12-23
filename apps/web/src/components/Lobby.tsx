@@ -5,6 +5,7 @@ import type { DeckCheck, DeckEditorState, RoomInfo } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import type { SavedDeck } from "../decks/deckStore.ts";
 import { DeckLinkField } from "./decks/DeckLinkField.tsx";
+import { DeckCommanderLine } from "./decks/Commanders.tsx";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
 import { PreconBrowser } from "./decks/PreconBrowser.tsx";
 import { hasFixedDeck, preconsForMode } from "./decks/modePrecons.ts";
@@ -176,6 +177,7 @@ export function Lobby({
               {t("start.precons")}
             </button>
           </div>
+          <DeckCommanderLine text={deck} />
           {preconMissing && <p className="lobby__deck-error">{t("precons.missing")}</p>}
           <DeckLinkField
             editor={editor}

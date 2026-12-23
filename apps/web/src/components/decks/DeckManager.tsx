@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { countCards, parseDeckText } from "../../decks/deckText.ts";
@@ -14,6 +14,12 @@ import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
 import { SampleDeckBrowser } from "./SampleDeckBrowser.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
 import { DeckLinkField } from "./DeckLinkField.tsx";
+import { DeckArts } from "./DeckArts.tsx";
+import { DeckArtDialog } from "./DeckArtDialog.tsx";
+import { useCardsByName } from "./DeckLookup.tsx";
+import { useCardImages } from "../CardImages.tsx";
+import { savedArt, savedArtNames } from "../../decks/deckArt.ts";
+import { DeckCommanderLine } from "./Commanders.tsx";
 import { DeckNotes } from "./DeckNotes.tsx";
 import { DeckCardsDialog } from "./DeckCardsDialog.tsx";
 import { DeckRecordLine } from "./DeckRecordLine.tsx";
@@ -29,7 +35,8 @@ import { favouritesFirst, savedKey, useFavourites } from "../../decks/favourites
  * Forge finds the deck legal in, and the list can be filtered by one (phase 024). One of Forge's preconstructed decks
  * can be copied in as a new deck (phase 033). Each row shows Forge's colours of the deck, and the list can be filtered
  * by them (phase 035). Each row also says why the deck is not legal in the other formats, and the sample decks are
- * picked from a list with their colours and formats (phase 038).
+ * picked from a list with their colours and formats (phase 038). Each row shows an artwork: the commander's or one
+ * chosen from the deck (phase 086); a click on it chooses another.
  */
 export function DeckManager({
   decks,
@@ -75,6 +82,21 @@ export function DeckManager({
 
   // Ask Forge once per version of each deck; a deck changed in the editor is asked again on the way back.
   const factsOf = useDeckFacts(decks, editor, connected, onSend, editing !== null);
+
+  const [choosingArt, setChoosingArt] = useState<string | null>(null);
+  const images = useCardImages();
+  const artNames = useMemo(() => (images.enabled ? decks.flatMap(savedArtNames) : []), [images.enabled, decks]);
+  const cards = useCardsByName(artNames);
+  const artDeck = decks.find((d) => d.id === choosingArt);
+  /** `updatedAt` stays: another picture is no change of the deck and must not move it to the top. */
+  const setArt = (id: string, art: string | null) =>
+    onDecks((all) =>
+      all.map((d) => {
+        if (d.id !== id) return d;
+        const { art: _before, ...rest } = d;
+        return art === null ? rest : { ...rest, art };
+      }),
+    );
 
   const open = decks.find((d) => d.id === editing);
   if (open) {
@@ -162,11 +184,11 @@ export function DeckManager({
           formats={editor.formats}
           title={t("precons.titleCopy")}
           action={t("precons.copy")}
-          onPick={(precon) => {
+          onPick={(precon, art) => {
             setBrowsing(false);
             fetchText(precon.id, (text) => {
               if (text === null) setPreconMissing(true);
-              else create(newDeck(precon.name, text));
+              else create({ ...newDeck(precon.name, text), ...(art !== undefined && { art }) });
             });
           }}
           onShowCards={viewer.showPrecon}
@@ -178,9 +200,9 @@ export function DeckManager({
           editor={editor}
           connected={connected}
           onSend={onSend}
-          onPick={(sample) => {
+          onPick={(sample, art) => {
             setBrowsingSamples(false);
-            create(newDeck(sample.name, sample.text));
+            create({ ...newDeck(sample.name, sample.text), ...(art !== undefined && { art }) });
           }}
           onShowCards={(sample) => viewer.showText(sample.name, sample.text)}
           onClose={() => setBrowsingSamples(false)}
@@ -194,6 +216,17 @@ export function DeckManager({
           connected={connected}
           onSend={onSend}
           onClose={viewer.close}
+        />
+      )}
+      {artDeck && (
+        <DeckArtDialog
+          deck={artDeck}
+          shown={savedArt(artDeck, cards)}
+          onPick={(name) => {
+            setArt(artDeck.id, name);
+            setChoosingArt(null);
+          }}
+          onClose={() => setChoosingArt(null)}
         />
       )}
       {importing && (
@@ -265,6 +298,9 @@ export function DeckManager({
             const legal = facts?.formats;
             return (
               <li key={d.id} className="decks__item">
+                {d.text.trim() !== "" && (
+                  <DeckArts names={savedArt(d, cards)} cards={cards} onChoose={() => setChoosingArt(d.id)} />
+                )}
                 <div className="decks__item-info">
                   <span className="precons__name">
                     <FavouriteStar favourite={savedKey(d.id)} name={d.name || t("decks.unnamed")} />
@@ -275,6 +311,7 @@ export function DeckManager({
                     {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
                     {legal === undefined && d.format ? ` · ${d.format}` : ""}
                   </span>
+                  <DeckCommanderLine text={d.text} />
                   {facts !== undefined && (
                     <>
                       <LegalFormats legal={facts.formats} target={d.format} />
@@ -302,6 +339,7 @@ export function DeckManager({
                       create({
                         ...newDeck(t("decks.copyName", { name: d.name }), d.text, d.format),
                         ...(d.notes !== undefined && { notes: d.notes }),
+                        ...(d.art !== undefined && { art: d.art }),
                       })
                     }
                   >

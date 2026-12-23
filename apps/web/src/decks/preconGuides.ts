@@ -30,10 +30,15 @@ export function findGuide(guides: Guides, precon: Pick<Precon, "name" | "set">):
   return key === undefined ? null : (guides[key] ?? null);
 }
 
+/** All guides in the player's language. */
+export async function loadPreconGuides(locale: Locale): Promise<Guides> {
+  return (await loaders[locale]()).default;
+}
+
 /** The guide of a deck in the player's language, or null if there is none. */
 export async function loadPreconGuide(
   locale: Locale,
   precon: Pick<Precon, "name" | "set">,
 ): Promise<DeckGuideTexts | null> {
-  return findGuide((await loaders[locale]()).default, precon);
+  return findGuide(await loadPreconGuides(locale), precon);
 }

@@ -141,4 +141,21 @@ describe("DeckSelect", () => {
     fireEvent.blur(field);
     expect(screen.queryByRole("listbox")).toBeNull();
   });
+
+  it("names the commander below a deck with one", () => {
+    const elves: SavedDeck = { ...burn, id: "d3", name: "Elves", text: "99 Forest\nCommander\n1 Lathril, Blade of the Elves" };
+    renderIn(
+      <DeckSelect
+        deck=""
+        saved={[elves]}
+        mode="commander"
+        editor={initialState.deckEditor}
+        connected={false}
+        onSend={() => undefined}
+        onPick={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole("combobox"));
+    expect(screen.getByRole("option").textContent).toBe("ElvesLathril, Blade of the Elves");
+  });
 });

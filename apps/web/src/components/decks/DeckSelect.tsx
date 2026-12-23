@@ -3,14 +3,20 @@ import type { ClientMessage, GameMode } from "@forge-table/protocol";
 import { sampleDecks } from "../../decks/sampleDecks.ts";
 import { groupByStyle } from "../../decks/sampleStyles.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
-import { isCommanderDeck } from "../../decks/deckText.ts";
+import { isCommanderDeck, parseDeckText } from "../../decks/deckText.ts";
 import { MAX_CHECK_CHARS } from "../../decks/deckLegality.ts";
 import { matchesColors, NO_COLOR_FILTER, type ColorFilterValue } from "../../decks/colorFilter.ts";
 import { useFavourites } from "../../decks/favourites.ts";
 import type { DeckEditorState } from "../../game/reducer.ts";
+import { useCardNames } from "../CardNames.tsx";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckColors } from "./DeckFacts.tsx";
+import { DeckArts } from "./DeckArts.tsx";
+import { useCardsByName, useDeckLookup } from "./DeckLookup.tsx";
+import { sampleArtNames } from "./SampleDeckGuide.tsx";
+import { useCardImages } from "../CardImages.tsx";
+import { firstKnown, savedArt, savedArtNames } from "../../decks/deckArt.ts";
 import { useDeckFacts } from "./useDeckFacts.ts";
 
 /** Letters typed within this time belong to one search for a deck name. */
@@ -24,6 +30,10 @@ interface DeckOption {
   readonly value: string;
   readonly name: string;
   readonly text: string;
+  /** The commanders' names, shown below the deck's; empty for a deck without one. */
+  readonly commanders: readonly string[];
+  /** The saved deck, null for a sample deck. */
+  readonly saved: SavedDeck | null;
 }
 
 /** What Forge is asked about an option; the ids are those of My decks and the sample deck list, to share the answers. */
@@ -51,7 +61,7 @@ function listPosition(field: DOMRect): CSSProperties {
  * grouped by play style (phase 084). On the start page and, from
  * phase 047, in the room.
  *
- * Each deck carries Forge's colours as mana symbols. A native select shows only text, so this is a button with a list
+ * In the list each deck shows a small artwork (phase 086). Each deck carries Forge's colours as mana symbols. A native select shows only text, so this is a button with a list
  * of its own, with the keys of a native one (arrows, Home, End, Enter, Escape, typing a name). Forge is asked about
  * the shown deck at once, about the others when the list first opens. A colour filter stands above the list; the
  * chosen deck stays chosen when the filter hides it.
@@ -76,6 +86,7 @@ export function DeckSelect({
 }) {
   const t = useT();
   const id = useId();
+  const cardNames = useCardNames();
   const favourites = useFavourites();
   const fieldRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
@@ -92,10 +103,14 @@ export function DeckSelect({
     const withCommander = mode !== "constructed";
     const mine: DeckOption[] = saved
       .filter((d) => isCommanderDeck(d.text) === withCommander)
-      .map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"), text: d.text }));
+      .map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"),
+        text: d.text,
+        commanders: withCommander ? parseDeckText(d.text).commander.map((c) => c.name) : [],
+        saved: d,
+      }));
     const styles = groupByStyle(withCommander ? [] : sampleDecks).map((g) => ({
       label: t("start.sampleDecksOf", { style: t(`samples.style.${g.style ?? "other"}`) }),
-      options: g.items.map((d): DeckOption => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
+      options: g.items.map((d): DeckOption => ({ value: `sample:${d.id}`, name: d.name, text: d.text, commanders: [], saved: null })),
     }));
     const samples = styles.flatMap((g) => g.options);
     const isFavourite = (o: DeckOption) => favourites.has(o.value);
@@ -121,6 +136,25 @@ export function DeckSelect({
     if (!connected || colorFilter.colors === "") return true;
     const facts = factsOf(checkable(option));
     return facts !== undefined && matchesColors(facts.colors, colorFilter);
+  };
+  // Asked for only once the list has been opened, like the colours.
+  const images = useCardImages();
+  const sampleId = (o: DeckOption) => o.value.replace(/^sample:/, "");
+  const artNames = useMemo(
+    () =>
+      everOpened && images.enabled
+        ? allOptions.flatMap((o) =>
+            o.saved ? savedArtNames(o.saved) : sampleArtNames(t, { id: sampleId(o), name: o.name }),
+          )
+        : [],
+    [everOpened, images.enabled, allOptions, t],
+  );
+  const cards = useCardsByName(artNames);
+  const { unknown } = useDeckLookup().editor;
+  const artOf = (o: DeckOption): readonly string[] => {
+    if (o.saved) return savedArt(o.saved, cards);
+    const name = firstKnown(sampleArtNames(t, { id: sampleId(o), name: o.name }), cards, unknown);
+    return name === null ? [] : [name];
   };
   const groups = allGroups
     .map((g) => ({ ...g, options: g.options.filter(passes) }))
@@ -239,7 +273,7 @@ export function DeckSelect({
       {position && (
         <div
           ref={popupRef}
-          className="deck-select__popup"
+          className={images.enabled ? "deck-select__popup deck-select__popup--arts" : "deck-select__popup"}
           style={position}
           // A click leaves the focus on the field, so its keys keep working.
           onMouseDown={(e) => e.preventDefault()}
@@ -277,8 +311,16 @@ export function DeckSelect({
                     onMouseMove={() => setActive(index)}
                     onClick={() => pick(option)}
                   >
-                    <span className="deck-select__name">{option.name}</span>
+                    <span className="deck-select__name">
+                      {option.name}
+                      {option.commanders.length > 0 && (
+                        <span className="muted small deck-select__commander">
+                          {option.commanders.map(cardNames.of).join(" + ")}
+                        </span>
+                      )}
+                    </span>
                     {colorsOf(option)}
+                    <DeckArts names={artOf(option)} cards={cards} />
                   </div>
                 );
               })}

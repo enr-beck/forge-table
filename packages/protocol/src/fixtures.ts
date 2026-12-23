@@ -1350,6 +1350,7 @@ export const serverMessages: readonly ServerMessage[] = [
         description: "Fill your graveyard with creatures and then reap the rewards on the battlefield.",
         cards: 60,
         commander: false,
+        commanders: [],
       },
       {
         id: "commander:Elven Empire [KHC] [2021]",
@@ -1364,6 +1365,7 @@ export const serverMessages: readonly ServerMessage[] = [
         description: null,
         cards: 100,
         commander: true,
+        commanders: ["Lathril, Blade of the Elves"],
       },
       {
         id: "extra:DDS Mind",
@@ -1378,6 +1380,7 @@ export const serverMessages: readonly ServerMessage[] = [
         description: null,
         cards: 60,
         commander: false,
+        commanders: [],
       },
     ],
   },

@@ -4,11 +4,16 @@ import type { Precon } from "@forge-table/protocol";
 export const SHOWN_PRECONS = 100;
 
 /**
- * Forge's precons that match the search text (in name, set code, set name or description, ignoring case) and are
+ * Forge's precons that match the search text (in name, commander, set code, set name or description, ignoring case) and are
  * legal in `format` ("" = any). Order of the list (Forge's names, sorted by the gateway) is kept, but names that
- * start with the text come first. Display only: the formats are Forge's verdict from the list.
+ * start with the text come first. `nameOf` gives a card's name in the player's language: a commander is found by both. Display only: the formats are Forge's verdict from the list.
  */
-export function searchPrecons(precons: readonly Precon[], query: string, format: string): Precon[] {
+export function searchPrecons(
+  precons: readonly Precon[],
+  query: string,
+  format: string,
+  nameOf: (card: string) => string = (card) => card,
+): Precon[] {
   const q = query.trim().toLowerCase();
   const inFormat = format === "" ? precons : precons.filter((p) => p.formats.includes(format));
   if (q === "") return [...inFormat];
@@ -19,6 +24,7 @@ export function searchPrecons(precons: readonly Precon[], query: string, format:
     if (name.startsWith(q)) starts.push(p);
     else if (
       name.includes(q) ||
+      p.commanders.some((c) => c.toLowerCase().includes(q) || nameOf(c).toLowerCase().includes(q)) ||
       p.set?.toLowerCase() === q ||
       (p.setName?.toLowerCase().includes(q) ?? false) ||
       (p.description?.toLowerCase().includes(q) ?? false)
