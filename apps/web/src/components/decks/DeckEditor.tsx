@@ -46,7 +46,7 @@ import { ManaCost } from "../ManaCost.tsx";
 /** Wait this long after the last key press before asking Forge (search) or checking the deck. */
 export const SEARCH_DELAY_MS = 300;
 export const CHECK_DELAY_MS = 500;
-/** The card size is kept this long after the slider last moved. */
+/** The card size is kept, and the cards it has room for loaded, this long after the slider last moved. */
 export const CARD_SCALE_SAVE_MS = 400;
 /** The gateway cuts longer searches (CardSearch.MAX_QUERY_LENGTH). */
 const QUERY_MAX_LENGTH = 100;
@@ -99,6 +99,8 @@ export function DeckEditor({
   const results = useRef<HTMLDivElement>(null);
   const grid = useResultGrid(results, cardScale);
   const perPage = pageSize(grid.columns, grid.rows, grid.fitted);
+  // The page size cards are loaded for: once the slider or the window rests, so dragging asks Forge once, not per step.
+  const loadPerPage = useSettled(perPage, CARD_SCALE_SAVE_MS);
   // Read when a search starts; a later change of the size does not start it again.
   const perPageNow = useRef(perPage);
   useEffect(() => {
@@ -177,9 +179,9 @@ export function DeckEditor({
       colors,
       format: searchFormat,
       offset: shownCount,
-      limit: nextPart(shownCount, perPage),
+      limit: nextPart(shownCount, loadPerPage),
     });
-  }, [connected, searchId, shownCount, query, colors, searchFormat, perPage]);
+  }, [connected, searchId, shownCount, query, colors, searchFormat, loadPerPage]);
   const dragSplit = (e: PointerEvent<HTMLDivElement>) => {
     const box = body.current?.getBoundingClientRect();
     if (!box || box.height <= 0) return;
@@ -335,6 +337,7 @@ export function DeckEditor({
             total={search?.total ?? 0}
             searchId={searchId}
             perPage={perPage}
+            loadPerPage={loadPerPage}
             columns={grid.columns}
             fitted={grid.fitted}
             loading={loadingMore}
@@ -508,6 +511,16 @@ export function DeckEditor({
 }
 
 /** Forge's verdict on the deck: legal for the format, unknown card names, Forge's problem texts. */
+/** The value once it has not changed for this long; the first value at once. */
+function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
+
 /**
  * How many search results fit side by side and one above the other in the results box, as the pages lay them out:
  * from the box's size and the card size; follows the window and the line between the halves. fitted = the editor

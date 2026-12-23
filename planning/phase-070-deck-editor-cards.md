@@ -31,7 +31,7 @@ Out of scope: limiting the search to the commander's colour identity.
 - 2026-12-22: Merged main, renumbered from 069 (taken by the drawn cards); protocol 63 stays.
 - 2026-12-22: Pull request 120 merged. Search shortcuts with help on branch `claude/deck-search-shortcuts`; `scripts/check.sh` and `DeckEditorTest` green, looked at in the browser.
 - 2026-12-23: Search answers carry `total` (protocol 68, branch `claude/search-result-count`): the pager shows the exact number of pages and the cards in view ("Page 2 of 4 · 21–40 of 75") instead of "Page 2 of 2+".
-- 2026-12-23: Card size as a slider (owner: Small/Large not enough): factor 0.7–2 in `--deck-card-scale`, stored under the old key (`large` reads as 1.5).
+- 2026-12-23: Card size as a slider (owner: Small/Large not enough): factor 0.7–2 in `--deck-card-scale`, stored under the old key (`large` reads as 1.5). A page in view with room for more cards loads them (before only an empty page did, so smaller cards left the first page part empty), for the page size once it rests 400 ms: one request per slider drag. No scrollbar on the result pages.
 
 ## Open items
 - Look at it with real card images on the owner's machine (Scryfall is blocked in the cloud).

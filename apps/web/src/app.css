@@ -4731,7 +4731,11 @@ button.mana-symbol {
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+  /* No scrollbar (owner): pages turn with the wheel, a swipe and the arrows below. */
+  scrollbar-width: none;
+}
+.deck-editor__pages::-webkit-scrollbar {
+  display: none;
 }
 .deck-editor__page {
   flex: 0 0 100%;

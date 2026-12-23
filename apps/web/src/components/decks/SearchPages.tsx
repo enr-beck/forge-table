@@ -9,7 +9,7 @@ export const WHEEL_LOCK_MS = 450;
  * The deck editor's search results as pages side by side (owner): each page holds what fits into the search half,
  * scrolling sideways (wheel, touchpad, swipe, the arrows below) moves from page to page. While Forge has more
  * matches an empty page follows the last one; reaching it asks for its cards (`onNeedMore`), so only what is looked
- * at is sent. Forge counts all matches (`total`), so the pager names the number of pages and of cards before they are
+ * at is sent. So does a page in view that got room for more cards (smaller cards, larger window). Forge counts all matches (`total`), so the pager names the number of pages and of cards before they are
  * all loaded.
  */
 export function SearchPages({
@@ -19,6 +19,7 @@ export function SearchPages({
   total,
   searchId,
   perPage,
+  loadPerPage,
   columns,
   fitted,
   loading,
@@ -34,6 +35,8 @@ export function SearchPages({
   /** A new search starts again at the first page. */
   searchId: number;
   perPage: number;
+  /** The page size missing cards are loaded for: perPage once it rests (DeckEditor), so a dragged slider asks once. */
+  loadPerPage: number;
   columns: number;
   /** The search half has a height of its own: the wheel turns pages instead of scrolling the window. */
   fitted: boolean;
@@ -64,9 +67,12 @@ export function SearchPages({
     if (el && typeof el.scrollTo === "function") el.scrollTo({ left: 0 });
   }, [searchId]);
 
+  // The page in view is not full while Forge has more: an empty page reached, or the pages got larger (smaller cards,
+  // larger window) after its cards came.
+  const pageUnfilled = cards.length < (shown + 1) * Math.min(perPage, loadPerPage);
   useEffect(() => {
-    if (more && !loading && shown >= pages.length) onNeedMore();
-  }, [more, loading, shown, pages.length, onNeedMore]);
+    if (more && !loading && pageUnfilled) onNeedMore();
+  }, [more, loading, pageUnfilled, onNeedMore]);
 
   const go = (to: number) => {
     const next = Math.max(0, Math.min(count - 1, to));

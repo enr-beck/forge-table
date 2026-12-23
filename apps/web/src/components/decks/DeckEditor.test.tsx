@@ -115,15 +115,12 @@ describe("DeckEditor", () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ text: "4 Lightning Bolt\n\nSideboard\n1 Grizzly Bears\n" }),
     );
-    // A page of whole rows of at least 20 cards (one column without a layout here). Forge has more: an empty page
-    // follows, and only going there asks for its cards, up to the end of that page.
+    // A page of whole rows of at least 20 cards (one column without a layout here). Forge counts all 45 matches: three
+    // pages of 20, named before they are loaded.
     expect(search).toMatchObject({ offset: 0, limit: 20 });
-    const searches = () => sent.filter((m) => m.type === "searchCards").length;
-    const before = searches();
-    // Forge counts all 45 matches: three pages of 20, named before they are loaded; the first page holds two so far.
     expect(screen.getByText("Page 1 of 3 · 1–20 of 45")).toBeTruthy();
-    expect(searches()).toBe(before);
-    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    // The page in view holds two of its 20 (as after making the cards smaller, owner): the rest of it is asked for
+    // at once, without turning a page.
     expect(sent.at(-1)).toMatchObject({
       type: "searchCards",
       searchId: search.searchId,
@@ -131,7 +128,11 @@ describe("DeckEditor", () => {
       offset: answer.cards.length,
       limit: 20 - answer.cards.length,
     });
-    expect(searches()).toBe(before + 1);
+    const searches = () => sent.filter((m) => m.type === "searchCards").length;
+    const before = searches();
+    // Asked once, until the cards are there.
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(searches()).toBe(before);
     expect(screen.getByText("Loading the next cards …")).toBeTruthy();
   });
 
