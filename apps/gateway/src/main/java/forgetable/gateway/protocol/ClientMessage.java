@@ -227,7 +227,7 @@ public sealed interface ClientMessage {
     record GetPuzzles() implements ClientMessage {}
 
     /**
-     * Opens a room with Forge's puzzle puzzleId (an id from Puzzles) against Forge's AI and starts it at once;
+     * Opens a room with Forge's puzzle puzzleId (an id from Puzzles, or "HowToPlay" for Forge's practice game) against Forge's AI and starts it at once;
      * answered like CreateRoom (Joined, Room, then the game).
      */
     record StartPuzzle(String playerName, String puzzleId) implements ClientMessage {}

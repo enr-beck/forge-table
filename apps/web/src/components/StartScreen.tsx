@@ -17,6 +17,7 @@ import { TileIcon } from "./TileIcon.tsx";
 import { SingleLandscape } from "./SingleLandscape.tsx";
 import { DeckLandscape } from "./TableBackground.tsx";
 import { readSolved } from "../puzzles/puzzles.ts";
+import { TUTORIAL_ID } from "../tutorial/steps.ts";
 import type { MessageKey } from "../i18n/index.ts";
 import { readStored, writeStored } from "../net/storage.ts";
 import { parsePickLog } from "../game/replay.ts";
@@ -162,6 +163,7 @@ export function StartScreen({
   const t = useT();
   const id = useId();
   const [name, setName] = useState(() => readStored("local", NAME_KEY) ?? "");
+  const [tutorialDone] = useState(() => readSolved().has(TUTORIAL_ID));
   const [draftCode, setDraftCode] = useState("");
   const draft = (message: Extract<ClientMessage, { type: "createDraft" | "joinDraft" }>) => {
     writeStored("local", NAME_KEY, name);
@@ -784,6 +786,30 @@ export function StartScreen({
                 }}
               >
                 {t("start.chooseScenario")}
+              </button>
+            </div>
+          </section>
+        )}
+        {onPuzzle && (
+          <section className="start__tile start__tile--small start__tile--tutorial">
+            <h3 className="start__tile-title">
+              <TileIcon kind="tutorial" />
+              {t("start.tutorial")}
+            </h3>
+            <p className="muted">{t("start.tutorialHint")}</p>
+            {tutorialDone && <p className="muted small">✓ {t("start.tutorialDone")}</p>}
+            <div className="start__actions">
+              <button
+                type="button"
+                className="button"
+                disabled={!connected}
+                onClick={() => {
+                  writeStored("local", NAME_KEY, name);
+                  const playerName = name.trim() === "" ? t("tutorial.defaultName") : name;
+                  onPuzzle({ type: "startPuzzle", playerName, puzzleId: TUTORIAL_ID });
+                }}
+              >
+                {t("start.startTutorial")}
               </button>
             </div>
           </section>

@@ -678,6 +678,58 @@ describe("App", () => {
     expect(current().sent.at(-1)?.type).toBe("startPuzzle");
   });
 
+  it("tutorial (phase 080): starts Forge's practice game, tours the table, hides and shows the notes, says what is next", () => {
+    localStorage.setItem("forge-table.phaseStops", JSON.stringify({ ownTurn: [], opponentTurn: ["END_OF_TURN"] }));
+    const { current } = setup();
+    current().open();
+    fireEvent.click(screen.getByRole("button", { name: "Tutorial starten" }));
+    expect(current().last("startPuzzle")).toEqual({
+      type: "startPuzzle",
+      playerName: "Spieler",
+      puzzleId: "HowToPlay",
+    });
+    current().receive({ type: "joined", roomCode: "Q2W3E4", seat: 0, token: TOKEN });
+    current().receive({
+      type: "room",
+      mode: "constructed",
+      puzzle: { id: "HowToPlay", name: "How to Play", difficulty: "Common", goal: "Win", turns: 12, description: null },
+      spectators: [],
+      scenario: null,
+      code: "Q2W3E4",
+      phase: "playing",
+      seats: [
+        seat(0, "Spieler", { ready: true, deckOk: true }),
+        seat(1, "Tutorial (AI)", { kind: "ai", ready: true, deckOk: true }),
+      ],
+    });
+    const state = fixture("state").state;
+    current().receive({ type: "state", state: { ...state, turn: 1 } });
+    expect(screen.queryByText(/^Puzzle:/)).toBeNull();
+
+    // The default stops, whatever this browser remembers; and it goes on remembering its own.
+    expect(current().last("action")).toEqual({
+      type: "action",
+      action: { kind: "setPhaseStops", ownTurn: ["MAIN1", "MAIN2"], opponentTurn: [] },
+    });
+    expect(localStorage.getItem("forge-table.phaseStops")).toContain("END_OF_TURN");
+
+    const notes = () => screen.queryByRole("complementary", { name: "Tutorial" });
+    expect(notes()?.textContent).toContain("Du und dein Gegner");
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    expect(notes()?.textContent).toContain("Deine Hand");
+    fireEvent.click(screen.getByRole("button", { name: "Hinweise ausblenden" }));
+    expect(notes()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Tutorial" }));
+    expect(notes()).not.toBeNull();
+
+    const me = state.players.find((p) => p.id === state.youId)!;
+    current().receive({ type: "gameOver", winner: me.name, match: null });
+    expect(notes()).toBeNull();
+    expect(screen.getByText(/Probier als Nächstes eine Partie gegen die KI/)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Neue Partie" }));
+    expect(screen.getByText(/Du hast das Übungsspiel schon gewonnen/)).toBeDefined();
+  });
+
   it("test scenario (phase 059): starts at once, shows its guide at the table, and again from the start page", () => {
     vi.useFakeTimers();
     localStorage.setItem("forge-table.playerName", "Enrico");

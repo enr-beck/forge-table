@@ -31,6 +31,12 @@ public final class Puzzles {
      */
     private static final Set<String> BROKEN_IN_FORGE = Set.of("PS_ELD4", "PS_NEO4", "PS_ONE2", "PS_THB4");
 
+    /**
+     * Forge's practice game for beginners (phase 080): a file in the puzzle format in a folder of its own. It is not in
+     * the list, but starts like a puzzle; the client explains it. TUTORIAL_ID in apps/web/src/tutorial/steps.ts.
+     */
+    public static final String TUTORIAL_ID = "HowToPlay";
+
     private Puzzles() {}
 
     private static List<PuzzleInfo> cached;
@@ -56,8 +62,11 @@ public final class Puzzles {
         return cached;
     }
 
-    /** The listed puzzle with this id, or null. */
+    /** The listed puzzle with this id, or Forge's practice game, or null. */
     public static PuzzleInfo find(String id) {
+        if (TUTORIAL_ID.equals(id)) {
+            return info(id, metadata(sections(file(id))));
+        }
         for (PuzzleInfo p : list()) {
             if (p.id().equals(id)) {
                 return p;
@@ -71,7 +80,11 @@ public final class Puzzles {
         if (find(id) == null) {
             throw new IllegalArgumentException("Forge has no puzzle " + id);
         }
-        return new Puzzle(sections(new File(ForgeConstants.PUZZLE_DIR, id + SUFFIX)), id, false);
+        return new Puzzle(sections(file(id)), id, false);
+    }
+
+    private static File file(String id) {
+        return new File(TUTORIAL_ID.equals(id) ? ForgeConstants.TUTORIAL_DIR : ForgeConstants.PUZZLE_DIR, id + SUFFIX);
     }
 
     private static String id(File f) {
