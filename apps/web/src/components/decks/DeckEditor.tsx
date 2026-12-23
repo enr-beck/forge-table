@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSPrope
 import type { ClientMessage, DraftCard } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { draftCardState } from "../../game/draft.ts";
-import { COLOR_LETTERS, toggleColor } from "../../decks/colorFilter.ts";
+import { NO_FILTERS, countFilters, parseSearch, setFilters, type ColorMode } from "../../decks/searchFilters.ts";
 import {
   changeCount,
   countCards,
@@ -28,14 +28,17 @@ import {
   FITTED_LAYOUT,
   loadDeckCardSize,
   loadDeckEditorSplit,
+  loadDeckFiltersOpen,
   nextPart,
   pageSize,
   rowsFor,
   saveDeckCardSize,
   saveDeckEditorSplit,
+  saveDeckFiltersOpen,
   type DeckCardSize,
 } from "../../decks/deckEditorView.ts";
 import { MOVES, MOVE_LABELS } from "./deckMoves.ts";
+import { SearchFilters } from "./SearchFilters.tsx";
 import { SearchHelp } from "./SearchHelp.tsx";
 import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
@@ -44,7 +47,7 @@ import { ManaCost } from "../ManaCost.tsx";
 export const SEARCH_DELAY_MS = 300;
 export const CHECK_DELAY_MS = 500;
 /** The gateway cuts longer searches (CardSearch.MAX_QUERY_LENGTH). */
-const QUERY_MAX_LENGTH = 100;
+const QUERY_MAX_LENGTH = 500;
 /** Notes share the browser's storage with all decks, so they have a limit. */
 export const NOTES_MAX_LENGTH = 4000;
 
@@ -100,7 +103,9 @@ export function DeckEditor({
   }, [perPage]);
   const [query, setQuery] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
-  const [colors, setColors] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(loadDeckFiltersOpen);
+  const [colorMode, setColorMode] = useState<ColorMode>("any");
+  const filterCount = countFilters(parseSearch(query).filters);
   const [legalOnly, setLegalOnly] = useState(true);
   // Ids of the last search and check sent: older answers are ignored.
   const nextId = useRef(0);
@@ -123,7 +128,7 @@ export function DeckEditor({
 
   const searchFormat = legalOnly ? deck.format : null;
   // With a format the first cards legal in it show at once; without one, every card would match.
-  const searching = query.trim().length >= 2 || colors !== "" || searchFormat !== null;
+  const searching = query.trim().length >= 2 || searchFormat !== null;
   useEffect(() => {
     if (!connected || !searching) return;
     const timer = setTimeout(() => {
@@ -133,14 +138,14 @@ export function DeckEditor({
         type: "searchCards",
         searchId: nextId.current,
         query: query.trim(),
-        colors,
+        colors: "",
         format: searchFormat,
         offset: 0,
         limit: nextPart(0, perPageNow.current),
       });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [connected, searching, query, colors, searchFormat]);
+  }, [connected, searching, query, searchFormat]);
 
   useEffect(() => {
     if (!connected) return;
@@ -168,12 +173,12 @@ export function DeckEditor({
       type: "searchCards",
       searchId,
       query: query.trim(),
-      colors,
+      colors: "",
       format: searchFormat,
       offset: shownCount,
       limit: nextPart(shownCount, perPage),
     });
-  }, [connected, searchId, shownCount, query, colors, searchFormat, perPage]);
+  }, [connected, searchId, shownCount, query, searchFormat, perPage]);
   const dragSplit = (e: PointerEvent<HTMLDivElement>) => {
     const box = body.current?.getBoundingClientRect();
     if (!box || box.height <= 0) return;
@@ -272,20 +277,32 @@ export function DeckEditor({
             >
               ?
             </button>
-            <div className="deck-editor__colors" role="group" aria-label={t("decks.colors")}>
-              {COLOR_LETTERS.map((letter) => (
-                <button
-                  key={letter}
-                  type="button"
-                  className={`mana-toggle mana-toggle--${letter.toLowerCase()}`}
-                  aria-pressed={colors.includes(letter)}
-                  title={t(`decks.color.${letter}`)}
-                  onClick={() => setColors((c) => toggleColor(c, letter))}
-                >
-                  {letter}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              className="button search-filters__toggle"
+              aria-expanded={filtersOpen}
+              aria-controls={`${id}-filters`}
+              onClick={() => {
+                setFiltersOpen(!filtersOpen);
+                saveDeckFiltersOpen(!filtersOpen);
+              }}
+            >
+              {filterCount > 0 ? t("decks.filtersCount", { n: filterCount }) : t("decks.filters")}{" "}
+              <span aria-hidden="true">{filtersOpen ? "▴" : "▾"}</span>
+            </button>
+            {(filtersOpen || filterCount > 0) && (
+              <button
+                type="button"
+                className="button"
+                disabled={filterCount === 0}
+                onClick={() => {
+                  setQuery(setFilters(query, NO_FILTERS));
+                  setColorMode("any");
+                }}
+              >
+                {t("decks.filtersReset")}
+              </button>
+            )}
             <label className="field field--inline">
               <input
                 type="checkbox"
@@ -309,6 +326,7 @@ export function DeckEditor({
               ))}
             </div>
           </div>
+          {filtersOpen && <SearchFilters id={`${id}-filters`} query={query} colorMode={colorMode} onQuery={setQuery} onColorMode={setColorMode} />}
           {helpOpen && (
             <SearchHelp
               id={`${id}-help`}

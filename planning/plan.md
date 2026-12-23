@@ -96,6 +96,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 073 | [phase-073-momir-basic.md](phase-073-momir-basic.md) | Momir Basic and MoJhoSto: Forge builds 60 basic lands for everybody, avatars make random creatures, Equipment and spells; 2 to 4 players | in progress |
 | 074 | [phase-074-cube-draft.md](phase-074-cube-draft.md) | Draft and sealed from a cube: own card lists pasted in the lobby, or the cubes that come with Forge | in progress |
 | 076 | [phase-076-fewer-clicks.md](phase-076-fewer-clicks.md) | Fewer clicks at the table: "Always yes / no" for "you may" abilities, pass until a phase of a certain player, a whole pile attacks | in progress |
+| 077 | [phase-077-deck-search-filters.md](phase-077-deck-search-filters.md) | Deck editor: filter bar with buttons for colours, mana value, type, rarity and keywords that write Forge's search shortcuts | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

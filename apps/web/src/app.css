@@ -4775,6 +4775,68 @@ button.mana-symbol {
 .mana-toggle--c {
   background: var(--color-mana-c);
 }
+.mana-toggle--m {
+  background: var(--color-mana-multi);
+}
+/* The filter bar below the search field (phase 077). */
+.search-filters__toggle[aria-expanded="true"] {
+  border-color: var(--color-accent);
+}
+.search-filters {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.2rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: var(--color-surface-raised);
+}
+.search-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.search-filters__label {
+  margin-right: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.search-filters__select {
+  width: auto;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.85rem;
+}
+.filter-chip {
+  min-width: 2rem;
+}
+.filter-chip[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+.filter-chip__rarity {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+.filter-chip__rarity--common {
+  background: var(--color-rarity-c);
+}
+.filter-chip__rarity--uncommon {
+  background: var(--color-rarity-u);
+}
+.filter-chip__rarity--rare {
+  background: var(--color-rarity-r);
+}
+.filter-chip__rarity--mythic {
+  background: var(--color-rarity-m);
+}
 .deck-editor__search > .muted {
   margin: 0;
 }
