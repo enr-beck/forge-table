@@ -18,6 +18,7 @@ export function GameOverDialog({
   roomFinished = false,
   nextGameSent = false,
   onNextGame,
+  note = null,
   onRetry,
   watching = false,
   boardLimit = null,
@@ -32,6 +33,8 @@ export function GameOverDialog({
   roomFinished?: boolean;
   nextGameSent?: boolean;
   onNextGame?: () => void;
+  /** One more sentence below the result (the tutorial, phase 080). */
+  note?: string | null;
   /** A puzzle (phase 053): start the same puzzle again. */
   onRetry?: () => void;
   /** A spectator (phase 051): no next game of their own; they keep watching or leave (onNewGame). */
@@ -65,6 +68,7 @@ export function GameOverDialog({
           {match ? t("gameOver.gameOfMatch", { n: match.game, bestOf: match.bestOf }) : t("gameOver.title")}
         </h2>
         <p className="modal__text">{text}</p>
+        {note && <p className="modal__text">{note}</p>}
         {boardLimit && (
           <p className="modal__text">
             {t("gameOver.boardLimit", { name: boardLimit.playerName, limit: boardLimit.limit })}

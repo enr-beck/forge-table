@@ -100,6 +100,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 077 | [phase-077-deck-search-filters.md](phase-077-deck-search-filters.md) | Deck editor: filter bar with buttons for colours, mana value, type, rarity and keywords that write Forge's search shortcuts | in progress |
 | 078 | [phase-078-better-drafts.md](phase-078-better-drafts.md) | Better drafts: Forge's AI sideboards between games, random sets from a theme, reprint sets | in progress |
 | 079 | [phase-079-commander-suggestions.md](phase-079-commander-suggestions.md) | Deck editor: cards often played with the deck's commander, from Forge's data, as a button in the card search | in progress |
+| 080 | [phase-080-tutorial.md](phase-080-tutorial.md) | Tutorial for new players: Forge's practice game with a tour of the table and a note beside each step | in progress |
 | 082 | [phase-082-winter-look.md](phase-082-winter-look.md) | Seasonal look by date: snow in winter, a garland over Christmas, fireworks at New Year; three card back symbols | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).

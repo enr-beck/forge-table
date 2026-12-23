@@ -85,6 +85,48 @@ class PuzzleGameTest {
     }
 
     /**
+     * The tutorial (phase 080): Forge's practice game is not in the list, but starts like a puzzle. The client's notes
+     * (apps/web/src/tutorial/steps.ts) name these cards and the opponent's 5 life, so a new Forge version that changes
+     * the practice game shows up here.
+     */
+    @Test
+    void theTutorialStartsForgesPracticeGame() throws Exception {
+        GatewayServer server = GameHarness.startServer(GameHarness.settings(120));
+        int port = server.start("127.0.0.1", 0);
+        TestClient bot = TestClient.connect(port);
+        try {
+            bot.msg("type", "getPuzzles");
+            for (JsonNode p :
+                    bot.await("puzzles", m -> true, Duration.ofSeconds(20)).path("puzzles")) {
+                assertFalse("HowToPlay".equals(p.path("id").asText()), "the practice game is not a puzzle to solve");
+            }
+            bot.msg("type", "startPuzzle", "playerName", "Bot", "puzzleId", "HowToPlay");
+            JsonNode room = bot.await("room", m -> true, Duration.ofSeconds(10));
+            assertEquals("HowToPlay", room.path("puzzle").path("id").asText());
+            assertEquals("Tutorial (AI)", room.path("seats").get(1).path("name").asText());
+
+            JsonNode state = bot.await(
+                            "state",
+                            m -> m.path("state").path("players").size() == 2
+                                    && hasCard(you(m.path("state")), "hand", "Raging Goblin"),
+                            Duration.ofSeconds(30))
+                    .path("state");
+            JsonNode you = you(state);
+            assertEquals(20, you.path("life").asInt());
+            assertEquals(4, you.path("hand").size(), you.path("hand").toString());
+            assertTrue(hasCard(you, "hand", "Mountain"));
+            assertTrue(hasCard(you, "battlefield", "Hill Giant"));
+            assertFalse(hasCard(you, "command", "Puzzle Goal"), "Forge hides the goal of its practice game");
+            JsonNode opponent = player(state, "Tutorial (AI)");
+            assertEquals(5, opponent.path("life").asInt());
+            assertTrue(hasCard(opponent, "battlefield", "Goblin Brigand"));
+        } finally {
+            bot.close();
+            server.stop();
+        }
+    }
+
+    /**
      * A spectator of a puzzle (phases 051, 053): the room starts at once, so the spectator always comes in late. It
      * sees the board and Forge's goal card, never the puzzle's hand or library (INQ01's description tells its top
      * cards, but the cards themselves stay hidden), and the same end of the game.

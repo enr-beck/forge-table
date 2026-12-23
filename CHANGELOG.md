@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - **Card suggestions for your commander:** in the deck editor, *Suggestions for the commander* shows the cards that are often played with it, the most played ones first, from data that ships with Forge. Search text and filters narrow them; cards already in the deck are left out. Forge has data for about a quarter of all commanders, few of the newest; for the others the editor says so and shows what is often played in the same colours (phase 079).
+- **Tutorial for new players:** *Learn to play* on the start page starts Forge's short practice game against the AI. A tour shows the table, then a note beside the right card or button explains each step: land, creature, mana, attack, block, win. In German and English, no deck needed (phase 080).
 - **The AI sideboards:** between the games of a best of three in draft and sealed, Forge's AI swaps cards that do little against your deck for better ones from its pool. It goes by the deck you played in the last game, and the game log names the swaps and the reason (phase 078).
 - **Themes for random sets:** in the draft and sealed lobby, *Cards from → Random sets* can draw from one theme only: core sets, masters sets, one plane (Mirrodin, Ravnica), graveyard sets, or sets legal in Modern, Pioneer or Standard (phase 078).
 - **Reprint sets for draft and sealed:** Modern Masters, Double Masters, Innistrad Remastered and eleven more can be chosen as a set, and are drawn with *Random sets* too (phase 078).

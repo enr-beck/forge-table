@@ -1509,7 +1509,7 @@ export type ClientMessage =
   // ---- puzzles (phase 053)
   /** Answered with puzzles. */
   | { readonly type: "getPuzzles" }
-  /** Opens a room with one of Forge's puzzles (id from puzzles) against Forge's AI; it starts at once. */
+  /** Opens a room with one of Forge's puzzles (id from puzzles, or "HowToPlay" for its practice game, phase 080) against Forge's AI; it starts at once. */
   | { readonly type: "startPuzzle"; readonly playerName: string; readonly puzzleId: string }
   // ---- test scenarios (phase 059)
   /** Answered with scenarios (phase 066; only when welcome says scenarios). */
