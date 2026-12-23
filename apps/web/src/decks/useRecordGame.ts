@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { ClientState } from "../game/reducer.ts";
 import { seats } from "../game/display.ts";
 import { readStored } from "../net/storage.ts";
+import { hasFixedDeck } from "../components/decks/modePrecons.ts";
 import { addGame, type GameResult } from "./deckStats.ts";
 
 /** Session entry: the deck (key as in deckStats.ts) this tab sent to its room last; none for any other deck text. */
@@ -9,7 +10,7 @@ export const PLAYED_DECK_KEY = "forge-table.playedDeck";
 
 /**
  * Counts each finished game for the deck it was played with (phase 071). Not counted: watched games, drafted matches,
- * puzzles and test scenarios (no deck of the player's), and games left without a result from Forge. A player who is
+ * puzzles, test scenarios, Momir Basic and MoJhoSto (no deck of the player's), and games left without a result from Forge. A player who is
  * out while the others play on has lost, even if they leave before the end.
  */
 export function useRecordGame(state: ClientState): void {
@@ -24,7 +25,8 @@ export function useRecordGame(state: ClientState): void {
     state.watching === null &&
     state.draft === null &&
     room.puzzle === null &&
-    room.scenario === null;
+    room.scenario === null &&
+    !hasFixedDeck(room.mode);
   const id = counted ? `${room.code}-${seat}-${gameOver?.match?.game ?? 1}` : null;
   const against = room?.seats.some((s) => s.seat !== seat && s.kind === "human") ? "friends" : "ai";
   let result: GameResult | null = null;

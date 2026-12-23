@@ -21,11 +21,13 @@ import java.util.regex.Pattern;
  * # Expect: The rest goes to the AI.
  * </pre>
  *
+ * "Mode" (e.g. momirBasic, the protocol's name) is for the room, not for the player: see mode(Path).
+ *
  * A line without a label continues the section above it; in "Try" a line starting with "2." (any number) starts the
  * next step. Older files without labels: the whole comment block is the goal.
  */
 final class ScenarioGuide {
-    private static final Pattern LABEL = Pattern.compile("(?i)^(goal|try|expect):\\s*(.*)$");
+    private static final Pattern LABEL = Pattern.compile("(?i)^(goal|try|expect|mode):\\s*(.*)$");
     private static final Pattern STEP = Pattern.compile("^\\d+[.)]\\s*(.*)$");
 
     private ScenarioGuide() {}
@@ -38,6 +40,21 @@ final class ScenarioGuide {
         } catch (IOException | UncheckedIOException e) {
             return null;
         }
+    }
+
+    /** The game mode named in the file's "Mode" line, null without one: Constructed. */
+    static String mode(Path file) throws IOException {
+        for (String raw : Files.readAllLines(file)) {
+            String line = raw.strip();
+            if (!line.isEmpty() && !line.startsWith("#")) {
+                break;
+            }
+            Matcher label = LABEL.matcher(line.replaceFirst("^#\\s*", ""));
+            if (label.matches() && label.group(1).equalsIgnoreCase("mode")) {
+                return label.group(2).strip();
+            }
+        }
+        return null;
     }
 
     static ScenarioInfo parse(String name, List<String> lines) {
@@ -75,6 +92,9 @@ final class ScenarioGuide {
                 } else {
                     steps.set(steps.size() - 1, steps.get(steps.size() - 1) + " " + text);
                 }
+                continue;
+            }
+            if (section.equals("mode")) {
                 continue;
             }
             StringBuilder target = section.equals("expect") ? expect : goal;

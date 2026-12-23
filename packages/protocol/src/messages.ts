@@ -405,9 +405,11 @@ export type RoomPhase = "lobby" | "playing" | "finished";
 
 /**
  * Forge's game type of a room: constructed decks, or decks with a Commander section for Commander (phase 039),
- * Brawl (phase 040), Oathbreaker or Tiny Leaders (phase 043).
+ * Brawl (phase 040), Oathbreaker or Tiny Leaders (phase 043). In Momir Basic and MoJhoSto (phase 073) Forge builds
+ * every player's deck; the gateway ignores a setDeck there and answers with the deck Forge built.
  */
-export type GameMode = "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders";
+export type GameMode =
+  "constructed" | "commander" | "brawl" | "oathbreaker" | "tinyLeaders" | "momirBasic" | "moJhoSto";
 
 export interface SeatState {
   /** 0 = room creator (the host), then 1 to 3 in turn of joining (phase 050: up to four seats). */
@@ -1213,7 +1215,7 @@ export type ClientMessage =
       readonly aiLevel: AiLevel | null;
       readonly mode: GameMode;
       /**
-       * Number of seats (phase 050): 2 to 4, more than 2 only in Commander, Brawl and Oathbreaker; null = 2. Forge
+       * Number of seats (phase 050): 2 to 4, more than 2 not in Constructed and Tiny Leaders; null = 2. Forge
        * sets the starting life for the player count.
        */
       readonly seats: number | null;

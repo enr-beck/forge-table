@@ -17,7 +17,7 @@ forge-table is meant for private groups of friends, not as a public service.
 ## Features
 
 **Play**
-- Against a friend (room with an invite code) or against the Forge AI, in Constructed, Commander, Brawl, Oathbreaker or Tiny Leaders (one against one; Commander, Brawl and Oathbreaker also with 3 or 4 players)
+- Against a friend (room with an invite code) or against the Forge AI, in Constructed, Commander, Brawl, Oathbreaker or Tiny Leaders, or without a deck in Momir Basic and MoJhoSto (one against one; all but Constructed and Tiny Leaders also with 3 or 4 players)
 - Booster draft and sealed for up to 8 seats; the AI takes the empty ones
 - Replay a past draft pick by pick: every pack, every pick, every pool
 - Deck building from your picks, best of three with sideboarding, standings

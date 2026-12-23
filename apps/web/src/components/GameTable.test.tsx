@@ -68,6 +68,18 @@ describe("GameTable from the state fixture", () => {
     expect(within(yours as HTMLElement).queryByRole("button", { name: /^Command zone/ })).toBeNull();
   });
 
+  it("shows the avatars of Momir Basic open on the battlefield too (phase 073)", () => {
+    const { view } = setup({
+      players: fixtureState.players.map((p) => ({
+        ...p,
+        command: p.command.map((c) => ({ ...c, emblem: false, typeLine: "Vanguard" })),
+      })),
+    });
+    const yours = view.container.querySelector(".player-area--you")!;
+    expect(yours.querySelector('.battlefield [data-card-id="140"]')).not.toBeNull();
+    expect(within(yours as HTMLElement).queryByRole("button", { name: /^Command zone/ })).toBeNull();
+  });
+
   it("shows player counters beside life, translated where there is a name, and the game's state at the phase bar (phase 054)", () => {
     const { view } = setup();
     const yours = view.container.querySelector(".player-area--you")!;
