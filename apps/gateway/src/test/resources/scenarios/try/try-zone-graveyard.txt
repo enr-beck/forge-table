@@ -1,0 +1,23 @@
+# Goal: Graveyard and library: scry and surveil in a row, milling, dredge instead of a draw, madness, cycling.
+# Try: 1. Cast Opt: scry 1, keep the card on top or put it on the bottom. Opt then draws: Forge asks whether you
+#         dredge Darkblast from your graveyard instead. Say no for now.
+#      2. Cast Notion Rain: surveil 2, choose which of the top two go to the graveyard and the order of the rest. It
+#         draws two (say no to dredge again) and deals 2 damage to you.
+#      3. Cast Thought Scour on yourself: two cards go into your graveyard. This time dredge: three cards go from
+#         your library to the graveyard and Darkblast comes back to your hand instead of the draw.
+#      4. Discard Fiery Temper to Wild Mongrel: madness offers to cast it for {R}; deal 3 damage to the AI.
+#      5. Cycle Censor for {U}: it goes to the graveyard and you draw a card.
+# Expect: Scry and surveil show the cards only to you, with a clear choice of top, bottom or graveyard; every draw
+#         asks about dredge while Darkblast is in the graveyard; the madness card can be cast from exile; the
+#         graveyard grows with every step.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Opt;Notion Rain;Thought Scour;Fiery Temper;Censor
+humanbattlefield=Island;Island;Island;Island;Swamp;Mountain;Mountain;Wild Mongrel
+humangraveyard=Darkblast
+humanlibrary=Shock;Giant Growth;Hill Giant;Divination;Grizzly Bears;Lightning Bolt;Island;Mountain;Swamp;Forest;Island;Mountain;Swamp;Forest;Island;Mountain
+aibattlefield=Forest;Forest;Forest;Grizzly Bears
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

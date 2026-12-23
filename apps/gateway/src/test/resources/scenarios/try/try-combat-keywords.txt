@@ -1,0 +1,20 @@
+# Goal: Combat keywords: first strike, double strike, deathtouch with trample, menace, and an extra combat phase.
+# Try: 1. Attack with everything; Aurelia's trigger untaps your creatures and adds a combat phase after this one.
+#      2. The AI blocks as it likes. Boggart Brute (menace) can only be blocked by two or more creatures.
+#      3. If Typhoid Rats (Rancor: 3/1, trample, deathtouch) is blocked, assign 1 damage to the blocker and the rest
+#         to the AI: deathtouch makes 1 lethal.
+#      4. Watch the two damage steps: White Knight (first strike) and Boros Swiftblade (double strike) deal damage
+#         first, Swiftblade again with the others.
+#      5. Attack again in the extra combat phase. In the AI's turn, if its Boggart Brute attacks, try to block it
+#         with one creature only.
+# Expect: An extra combat damage step for first strike, the trample split accepts 1 as lethal, a second combat
+#         phase in the phase bar; a menace creature blocked by one is refused with Forge's reason.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Plains;Plains;Plains;Mountain;Mountain;Swamp;Forest;White Knight;Boros Swiftblade;Typhoid Rats|Id:901;Rancor|AttachedTo:901;Boggart Brute;Aurelia, the Warleader
+humanlibrary=Plains;Mountain;Swamp;Forest;Plains;Mountain
+aibattlefield=Forest;Forest;Forest;Mountain;Mountain;Hill Giant;Craw Wurm;Grizzly Bears;Gray Ogre;Boggart Brute
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

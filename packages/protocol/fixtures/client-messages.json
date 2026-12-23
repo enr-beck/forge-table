@@ -719,6 +719,6 @@
   {
     "type": "startScenario",
     "playerName": "Alex",
-    "scenario": "try-saga"
+    "scenario": "try-permanent-saga"
   }
 ]

@@ -1,0 +1,20 @@
+# Goal: Casting a spell as another version of itself: overload, cleave, prototype, and escape from the graveyard.
+# Try: 1. Cast Electrickery for its overload cost ({1}{R}): no target, 1 damage to each creature the AI controls.
+#      2. Cast Steel Seraph as a prototype ({1}{W}{W}): a 3/3 instead of a 5/4, with the same abilities.
+#      3. Cast Woe Strider from your graveyard with escape ({3}{B}{B}, exile four other cards from your graveyard): it
+#         enters with two +1/+1 counters.
+#      4. Next turn: cast Path of Peril. Forge offers the normal cost (destroy creatures with mana value 2 or less) or
+#         cleave ({4}{W}{B}, destroy all creatures).
+# Expect: The cast menu names each version with its cost; the prototype shows its smaller size; escape asks which
+#         graveyard cards to exile; cleave changes what the spell destroys.
+activeplayer=human
+activephase=MAIN1
+turn=4
+humanlife=20
+ailife=20
+humanhand=Electrickery;Steel Seraph;Path of Peril
+humanbattlefield=Mountain;Mountain;Plains;Plains;Plains;Swamp;Swamp;Swamp;Swamp;Swamp;Island
+humangraveyard=Woe Strider;Shock;Opt;Island;Mountain;Giant Growth
+humanlibrary=Plains;Swamp;Mountain;Plains;Swamp;Mountain
+aibattlefield=Forest;Forest;Forest;Llanowar Elves;Raging Goblin;Birds of Paradise;Hill Giant
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

@@ -1,7 +1,22 @@
 import { useMemo, useState } from "react";
 import type { ScenarioInfo } from "@forge-table/protocol";
-import { useT } from "../i18n/I18nContext.tsx";
+import { useT, type Translator } from "../i18n/I18nContext.tsx";
+import { compareGroups, scenarioName } from "../game/scenarioName.ts";
 import { ModalHead } from "./dialogs/ModalHead.tsx";
+import { DeckGroup } from "./decks/DeckGroup.tsx";
+import { useOpenGroups } from "./decks/useOpenGroups.ts";
+
+/** Heading of a scenario group: a translated name for the groups the docs list, else the file name's word. */
+export function scenarioGroupTitle(t: Translator, group: string | null): string {
+  if (group === null) return t("scenario.group.other");
+  return t.optional(`scenario.group.${group}`, group.charAt(0).toUpperCase() + group.slice(1));
+}
+
+/** A scenario's name where no group heading stands above it (guide, start page): "Combat · Ninjutsu fight". */
+export function scenarioLabel(t: Translator, name: string): string {
+  const { group, title } = scenarioName(name);
+  return group === null ? title : `${scenarioGroupTitle(t, group)} · ${title}`;
+}
 
 /**
  * The gateway's test scenarios (phase 066, dev.sh --scenarios) in a dialog like the puzzles', opened at the table.
@@ -40,7 +55,8 @@ export function ScenarioBrowser({
 }
 
 /**
- * The list itself: search, open a row for its steps, start one. In the dialog at the table and, without it, on the
+ * The list itself, in groups by the file name (try-<group>-<topic>): search, open a group, open a row for its steps,
+ * start one. In the dialog at the table and, without it, on the
  * start page.
  */
 export function ScenarioList({
@@ -64,10 +80,34 @@ export function ScenarioList({
   const matches = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/);
     return (scenarios ?? []).filter((s) => {
-      const text = [s.name, s.goal, ...s.steps, s.expect ?? ""].join(" ").toLowerCase();
+      const text = [s.name, scenarioLabel(t, s.name), s.goal, ...s.steps, s.expect ?? ""].join(" ").toLowerCase();
       return words.every((word) => text.includes(word));
     });
-  }, [scenarios, query]);
+  }, [scenarios, query, t]);
+  const groups = useMemo(() => {
+    const byGroup = new Map<string | null, ScenarioInfo[]>();
+    for (const s of matches) {
+      const { group } = scenarioName(s.name);
+      byGroup.set(group, [...(byGroup.get(group) ?? []), s]);
+    }
+    return [...byGroup.entries()].sort(([a], [b]) => compareGroups(a, b));
+  }, [matches]);
+  const { isOpen, toggle } = useOpenGroups(query.trim() !== "" || groups.length === 1);
+  const rows = (list: readonly ScenarioInfo[]) => (
+    <ul className="decks__list">
+      {list.map((s) => (
+        <ScenarioRow
+          key={s.name}
+          scenario={s}
+          current={s.name === current}
+          open={picked === s.name}
+          connected={connected}
+          onToggle={() => setPicked(picked === s.name ? null : s.name)}
+          onStart={() => onStart(s.name)}
+        />
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -90,19 +130,20 @@ export function ScenarioList({
             {t("scenario.count", { count: matches.length })}
           </p>
           <div className="choose-scroll">
-            <ul className="decks__list">
-              {matches.map((s) => (
-                <ScenarioRow
-                  key={s.name}
-                  scenario={s}
-                  current={s.name === current}
-                  open={picked === s.name}
-                  connected={connected}
-                  onToggle={() => setPicked(picked === s.name ? null : s.name)}
-                  onStart={() => onStart(s.name)}
-                />
-              ))}
-            </ul>
+            {groups.map(([group, list]) => {
+              const key = group ?? "";
+              return (
+                <DeckGroup
+                  key={key}
+                  title={scenarioGroupTitle(t, group)}
+                  count={list.length}
+                  open={isOpen(key)}
+                  onToggle={() => toggle(key)}
+                >
+                  {rows(list)}
+                </DeckGroup>
+              );
+            })}
           </div>
         </>
       )}
@@ -127,10 +168,11 @@ function ScenarioRow({
 }) {
   const t = useT();
   const hasDetails = scenario.steps.length > 0 || scenario.expect !== null;
+  const { title } = scenarioName(scenario.name);
   const text = (
     <>
       <span className="precons__name">
-        <strong>{scenario.name}</strong>
+        <strong title={scenario.name}>{title}</strong>
         {current && <span className="muted small">{t("scenario.current")}</span>}
       </span>
       <span className="muted small">{scenario.goal}</span>
@@ -149,7 +191,7 @@ function ScenarioRow({
         <button
           type="button"
           className="button button--primary button--small"
-          aria-label={t("scenario.startNamed", { name: scenario.name })}
+          aria-label={t("scenario.startNamed", { name: title })}
           disabled={!connected}
           onClick={onStart}
         >

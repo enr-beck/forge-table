@@ -792,7 +792,7 @@ describe("App", () => {
     const { current } = setup();
     current().open();
     const scenario = {
-      name: "try-combat",
+      name: "try-combat-trample",
       goal: "Trample damage.",
       steps: ["Attack.", "Split the damage."],
       expect: "The rest goes to the AI.",
@@ -814,13 +814,13 @@ describe("App", () => {
       ],
     });
     current().receive(fixture("state"));
-    const guide = screen.getByRole("complementary", { name: "Scenario: try-combat" });
+    const guide = screen.getByRole("complementary", { name: "Scenario: Kampf · Trample" });
     expect(guide.textContent).toContain("Split the damage.");
     expect(guide.textContent).toContain("The rest goes to the AI.");
     fireEvent.click(screen.getByRole("button", { name: "Szenario-Hinweise schließen" }));
-    expect(screen.queryByRole("complementary", { name: "Scenario: try-combat" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Scenario: Kampf · Trample" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Szenario" }));
-    expect(screen.getByRole("complementary", { name: "Scenario: try-combat" })).toBeDefined();
+    expect(screen.getByRole("complementary", { name: "Scenario: Kampf · Trample" })).toBeDefined();
 
     // A reconnect resumes the seat and does not start a second scenario.
     current().drop();
@@ -862,11 +862,17 @@ describe("App", () => {
     const list = fixture("scenarios");
     current().receive(list);
     fireEvent.change(screen.getByLabelText("Szenarien durchsuchen"), { target: { value: "chapter saga" } });
-    expect(screen.queryByText("block")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^try-saga/, expanded: false }));
+    expect(screen.queryByText("Block")).toBeNull();
+    // Searching opens every group; the row shows the name without its group, under the group heading.
+    expect(screen.getByRole("button", { name: /^Bleibende Karten/, expanded: true })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /^Saga/, expanded: false }));
     expect(screen.getByText("Cast it.")).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: "try-saga starten" }));
-    expect(current().last("startScenario")).toEqual({ type: "startScenario", playerName: "Kim", scenario: "try-saga" });
+    fireEvent.click(screen.getByRole("button", { name: "Saga starten" }));
+    expect(current().last("startScenario")).toEqual({
+      type: "startScenario",
+      playerName: "Kim",
+      scenario: "try-permanent-saga",
+    });
     expect(screen.queryByRole("dialog")).toBeNull();
 
     const state = fixture("state");
@@ -890,14 +896,17 @@ describe("App", () => {
     };
     play(list.scenarios[0]!);
     fireEvent.click(screen.getByRole("button", { name: "Anderes Szenario …" }));
-    fireEvent.click(screen.getByRole("button", { name: "block starten" }));
+    // Without a search the groups start closed; the gateway tests' boards have none and stand under "Weitere".
+    expect(screen.queryByRole("button", { name: "Block starten" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Weitere/, expanded: false }));
+    fireEvent.click(screen.getByRole("button", { name: "Block starten" }));
     expect(current().sent.slice(-2)).toEqual([
       { type: "leaveRoom" },
       { type: "startScenario", playerName: me.name, scenario: "block" },
     ]);
 
     play(list.scenarios[1]!);
-    expect(screen.getByRole("complementary", { name: "Scenario: block" })).toBeDefined();
+    expect(screen.getByRole("complementary", { name: "Scenario: Block" })).toBeDefined();
     current().receive({ type: "gameOver", winner: me.name, match: null });
     fireEvent.click(screen.getByRole("button", { name: "Noch einmal" }));
     expect(current().sent.slice(-2)).toEqual([
