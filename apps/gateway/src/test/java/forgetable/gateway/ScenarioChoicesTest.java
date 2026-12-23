@@ -35,6 +35,38 @@ class ScenarioChoicesTest {
         }
     }
 
+    /** Modes that are only names: the request brings the card from the stack, whose text explains them. */
+    @Test
+    void namedModesComeWithTheirCard() throws Exception {
+        try (Scenario s = Scenario.start("named-modes")) {
+            int siege = s.card("Windcrag Siege");
+            s.click(siege);
+            JsonNode modes = s.payAndResolve();
+            assertEquals(List.of("Mardu", "Jeskai"), labels(modes), modes.toString());
+            JsonNode shown = modes.path("request").path("shownCards");
+            assertEquals(1, shown.size(), modes.toString());
+            assertEquals("Windcrag Siege", shown.get(0).path("name").asText());
+            assertTrue(shown.get(0).path("text").asText().contains("• Mardu — If a creature"), shown.toString());
+            for (JsonNode option : modes.path("request").path("options")) {
+                assertEquals(shown.get(0).path("id"), option.path("ref").path("id"), modes.toString());
+            }
+            s.choose(modes, Scenario.option(modes, "Jeskai"));
+            s.passUntilStackEmpty();
+            assertTrue(Scenario.names(s.me(), "battlefield").contains("Windcrag Siege"));
+
+            s.click(s.card("Abundant Harvest"));
+            JsonNode kinds = s.payAndResolve();
+            assertEquals(List.of("Land", "Nonland"), labels(kinds), kinds.toString());
+            String text = kinds.path("request")
+                    .path("shownCards")
+                    .path(0)
+                    .path("text")
+                    .asText();
+            assertTrue(text.startsWith("Choose land or nonland."), kinds.toString());
+            s.assertNoCrash();
+        }
+    }
+
     /** Forge offers every card name (thousands); the answer is one of them. */
     @Test
     void nameACard() throws Exception {

@@ -306,7 +306,8 @@ export interface ChooseRequest {
   readonly sourceId: number | null;
   /**
    * The cards of options that are not in the state, because Forge shows them to this player only for this choice
-   * (e.g. a card revealed from a library for explore). Usually empty.
+   * (e.g. a card revealed from a library for explore), and the card on the stack whose modes or abilities are the
+   * options (ref = that card), so its text can be shown with them. Usually empty.
    */
   readonly shownCards: readonly CardState[];
   /** For a list of card names: which of them belong to the format of the player's deck; null for other choices. */

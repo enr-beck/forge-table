@@ -1,0 +1,16 @@
+# Goal: Choosing between modes that are only names, you see what each of them does.
+# Try: 1. Cast Windcrag Siege and choose Mardu or Jeskai.
+#      2. Cast Abundant Harvest and choose land or nonland.
+#      3. Cast Abzan Charm, whose modes are whole sentences.
+# Expect: Windcrag Siege stands once beside the options, and below each name is its text. For Abundant Harvest the
+#         card's text stands above the options. For Abzan Charm only the card is added, no text is repeated.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Windcrag Siege;Abundant Harvest;Abzan Charm
+humanbattlefield=Plains;Mountain;Mountain;Forest;Plains;Swamp;Forest
+humanlibrary=Island;Grizzly Bears;Island;Island;Island
+aibattlefield=Grizzly Bears
+ailibrary=Forest;Forest;Forest;Forest;Forest

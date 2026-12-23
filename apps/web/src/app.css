@@ -3881,6 +3881,35 @@ button.mana-symbol {
 .option__label {
   flex: 1;
 }
+/* What a named mode does, from the card's text, below its name */
+.option__text {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+/* Modes of one card: the card once on the left, its text (if the options need it) and the options beside it */
+.choose-modes {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+.choose-modes > .card {
+  flex: none;
+}
+.choose-modes__options {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.choose-modes__text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
 .suggestions {
   display: flex;
   flex-wrap: wrap;

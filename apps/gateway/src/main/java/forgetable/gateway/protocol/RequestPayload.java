@@ -24,7 +24,8 @@ public sealed interface RequestPayload {
     /** sourceId: the card the choice is about (only for "which ability of this card?"), else null. */
     /**
      * shownCards = the cards of options that are not in the state, because Forge shows them to this player only
-     * for this choice (e.g. a card revealed from a library for explore). format: for a list of card names, which
+     * for this choice (e.g. a card revealed from a library for explore), and the card on the stack whose modes are
+     * the options. format: for a list of card names, which
      * of them belong to the narrowest format of this player's deck (ChoiceFormat); null for every other choice.
      * unplayable: for "which ability of this card?", the indices of the options Forge's "playable" test rejects
      * (forge.player.AbilityChoice); empty for every other choice.
