@@ -8,6 +8,7 @@ import type {
   DraftSeatState,
   DraftSet,
   DraftSetMode,
+  DraftTheme,
   EntityRef,
   GameMode,
   GameState,
@@ -163,13 +164,16 @@ export interface DraftInfo {
   readonly sets: readonly DraftSet[];
   /** The cube instead of sets, null for sets. */
   readonly cube: DraftCube | null;
+  /** The theme random sets are drawn from, null = all sets. */
+  readonly theme: string | null;
 }
 
-/** What a draft can use (gateway's `draftSets`): sets, the gateway's default set, Forge's cubes. */
+/** What a draft can use (gateway's `draftSets`): sets, the gateway's default set, Forge's cubes and themes. */
 export interface DraftSources {
   readonly sets: readonly DraftSet[];
   readonly defaultSet: string;
   readonly cubes: readonly DraftCube[];
+  readonly themes: readonly DraftTheme[];
 }
 
 /** Your current pack. `receivedAt` (ms) lets the pick timer count down locally. */
@@ -749,7 +753,15 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     case "deckResult":
       return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
     case "draftSets":
-      return { ...state, draftSets: { sets: message.sets, defaultSet: message.defaultSet, cubes: message.cubes } };
+      return {
+        ...state,
+        draftSets: {
+          sets: message.sets,
+          defaultSet: message.defaultSet,
+          cubes: message.cubes,
+          themes: message.themes,
+        },
+      };
     case "draftJoined":
       return {
         ...state,

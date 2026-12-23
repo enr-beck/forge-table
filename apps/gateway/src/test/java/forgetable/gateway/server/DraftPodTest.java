@@ -522,7 +522,7 @@ class DraftPodTest {
         d = sam.browser.last(ServerMessage.Draft.class);
         assertEquals("random", d.setMode());
         List<String> drawn = d.sets().stream().map(DraftSet::code).toList();
-        assertEquals(DraftSetList.random(0xBEEFL).codes(), drawn);
+        assertEquals(DraftSetList.random(0xBEEFL, null).codes(), drawn);
         assertEquals(3, drawn.stream().distinct().count());
         assertEquals(drawn.get(0), d.setCode());
         assertTrue(d.setName().contains(" / "), d.setName());
@@ -535,6 +535,21 @@ class DraftPodTest {
                     .toList());
         }
         assertTrue(seen.stream().distinct().count() > 1, "six seeds drew the same sets: " + seen);
+
+        // A theme limits the draw; it is forgotten with another set mode.
+        alex.send(new ClientMessage.GetDraftSets());
+        assertTrue(alex.browser.last(ServerMessage.DraftSets.class).themes().stream()
+                .anyMatch(t -> t.id().equals("RAVNICA")));
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "random", null, null, "RAVNICA"));
+        d = sam.browser.last(ServerMessage.Draft.class);
+        assertEquals("RAVNICA", d.theme());
+        assertEquals(
+                DraftSetList.random(0xBEEFL, "RAVNICA").codes(),
+                d.sets().stream().map(DraftSet::code).toList());
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "random", null, null, "NOPE"));
+        assertEquals("bad_set", alex.browser.lastErrorCode());
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 4, "one", null, null, "RAVNICA"));
+        assertNull(sam.browser.last(ServerMessage.Draft.class).theme());
 
         alex.send(new ClientMessage.ConfigureDraft(
                 "draft", 3, "M21", "BEEF", 4, "perRound", List.of("M21", "FDN"), null));

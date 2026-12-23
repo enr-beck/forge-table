@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import forge.deck.Deck;
+import forge.deck.DeckSection;
+import forge.game.player.RegisteredPlayer;
+import forgetable.gateway.server.ForgeAccess;
 import forgetable.gateway.server.GatewayServer;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -13,6 +17,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -129,6 +135,32 @@ class BestOfThreeTest {
                 GAME);
     }
 
+    /** The deck of Forge's AI in the running match. */
+    private Deck aiDeck(TestClient alex) {
+        List<JsonNode> joined = alex.ofType("joined");
+        String token = joined.get(joined.size() - 1).path("token").asText();
+        for (RegisteredPlayer p :
+                ForgeAccess.human(server, token).getGame().getMatch().getPlayers()) {
+            if (p.getPlayer().getName().equals("AI 1")) {
+                return p.getDeck();
+            }
+        }
+        throw new AssertionError("no AI in this match");
+    }
+
+    /** Everything Forge's log said about sideboarding. */
+    private static List<String> sideboardLog(TestClient alex) {
+        List<String> out = new ArrayList<>();
+        for (JsonNode message : alex.ofType("gameLog")) {
+            for (JsonNode entry : message.path("entries")) {
+                if ("sideboard".equals(entry.path("kind").asText())) {
+                    out.add(entry.path("text").asText());
+                }
+            }
+        }
+        return out;
+    }
+
     private static List<String> names(JsonNode cards) {
         List<String> out = new ArrayList<>();
         for (JsonNode c : cards) {
@@ -173,6 +205,22 @@ class BestOfThreeTest {
                         + ",\"value\":{\"kind\":\"indices\",\"indices\":[" + newMain + "]}}");
         alex.autoPlay = true;
         awaitNewState(alex);
+
+        // Forge's AI sideboards too, against the deck Alex played, and says so in the log of game two.
+        List<String> sideboardLog = sideboardLog(alex);
+        assertTrue(sideboardLog.get(0).startsWith("AI 1 studied the deck of Alex"), "log: " + sideboardLog);
+        // Pool and decks come from the seed, so the plan is always the same. If a new Forge version plans no swap for
+        // this pool, choose another seed in sealedPodWithDeck.
+        assertTrue(sideboardLog.size() > 1, "no swap: " + sideboardLog);
+        // "AI 1 -Out +In (reason)"
+        Matcher swap = Pattern.compile("AI 1 -(.+) \\+(.+?) \\(.*").matcher(sideboardLog.get(1));
+        assertTrue(swap.matches(), "log: " + sideboardLog);
+        Deck aiDeck = aiDeck(alex);
+        assertEquals(40, aiDeck.getMain().countAll());
+        assertTrue(
+                aiDeck.getMain().toFlatList().stream().anyMatch(c -> c.getName().equals(swap.group(2))));
+        assertTrue(aiDeck.get(DeckSection.Sideboard).toFlatList().stream()
+                .anyMatch(c -> c.getName().equals(swap.group(1))));
 
         JsonNode second = concedeGame(alex, 2);
         match = second.path("match");
