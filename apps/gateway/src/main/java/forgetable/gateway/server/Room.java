@@ -366,15 +366,43 @@ final class Room {
                 () -> {
                     try {
                         startGame();
-                    } catch (RuntimeException e) {
-                        for (Seat s : seats) {
-                            s.send(new ServerMessage.ProtocolError("start_failed", e.toString()));
-                        }
+                    } catch (Throwable e) {
+                        // Throwable, not Exception: it also covers Java's "Error" (e.g. OutOfMemoryError), a separate
+                        // family of failures that "catch (RuntimeException e)" lets through.
+                        startFailed(e);
                     }
                 },
                 "room-start-" + code);
         t.setDaemon(true);
         t.start();
+    }
+
+    /**
+     * The game did not start: the room is over, so that it is removed after the usual time, and the threads of its seats
+     * end now. The players keep their seats until they leave. A pod gets no result: nothing was played.
+     */
+    private synchronized void startFailed(Throwable cause) {
+        if (phase != Phase.PLAYING) {
+            return; // closed or over in the meantime
+        }
+        phase = Phase.FINISHED;
+        finishedAtMillis = System.currentTimeMillis();
+        resultListener = null;
+        System.err.println("room " + code + ": the game could not be started:");
+        cause.printStackTrace();
+        for (Seat s : seats) {
+            s.shutdown();
+        }
+        broadcastRoom();
+        ServerMessage message = new ServerMessage.ProtocolError(
+                "start_failed", "The game could not be started. Leave the room and try again.");
+        for (Seat s : seats) {
+            s.send(message);
+        }
+        for (Spectator sp : spectators) {
+            sp.connection.send(message);
+        }
+        endRunningGame(); // in case Forge had begun already
     }
 
     /** Builds the Forge match: one ProtocolGuiGame per human, the AI as Forge AI player. */
@@ -457,18 +485,13 @@ final class Room {
             Game game = match.getGame();
             boardLimit = null;
             if (start != null) {
-                start.applyToGame(game);
-                for (Player p : game.getPlayers()) {
-                    if (GameModes.hasFixedDeck(mode)) {
-                        // applyToGame empties the command zone, and a state file cannot name avatars: Forge looks its
-                        // cards up without the Vanguard ones. So Forge puts them there again.
-                        p.initVariantsZones(p.getRegisteredPlayer());
-                    }
-                    p.setStartingHandSize(maxHand);
-                    p.setMaxHandSize(maxHand);
+                try {
+                    applyStartState(start, game, maxHand);
+                } catch (RuntimeException | Error e) {
+                    // On another thread: this one is Forge's game thread and must not wait for the room's lock.
+                    timers.execute(() -> startFailed(e));
+                    throw e;
                 }
-                // After its hook Forge lets the first player act in this very step; the only public way to say so.
-                game.getPhaseHandler().onStackResolved();
             }
             BoardGuard.play(game, settings.maxPermanents(), this::sendBoardLimit);
         });
@@ -483,6 +506,22 @@ final class Room {
             GamePlayerUtil.getGuiPlayer().setName(seats[0].name);
             match.startMatch(rules, EnumSet.of(type), players, guis, null);
         }
+    }
+
+    /** Game thread: puts the board of a start-state file or puzzle on the table (see startGame). */
+    private void applyStartState(GameState start, Game game, int maxHand) {
+        start.applyToGame(game);
+        for (Player p : game.getPlayers()) {
+            if (GameModes.hasFixedDeck(mode)) {
+                // applyToGame empties the command zone, and a state file cannot name avatars: Forge looks its
+                // cards up without the Vanguard ones. So Forge puts them there again.
+                p.initVariantsZones(p.getRegisteredPlayer());
+            }
+            p.setStartingHandSize(maxHand);
+            p.setMaxHandSize(maxHand);
+        }
+        // After its hook Forge lets the first player act in this very step; the only public way to say so.
+        game.getPhaseHandler().onStackResolved();
     }
 
     /** Reads a Forge game-state file (the format of Forge's puzzles). */

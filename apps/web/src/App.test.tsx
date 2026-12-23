@@ -126,6 +126,23 @@ function startMatch(socket: FakeSocket) {
   socket.receive(fixture("state"));
 }
 
+/** The room of startMatch once the gateway could not start its game. */
+function finishedRoom(): Extract<ServerMessage, { type: "room" }> {
+  return {
+    type: "room",
+    spectators: [],
+    scenario: null,
+    mode: "constructed",
+    puzzle: null,
+    code: "P4HN8R",
+    phase: "finished",
+    seats: [
+      seat(0, "Enrico", { ready: true, deckOk: true }),
+      seat(1, "AI 1", { kind: "ai", ready: true, deckOk: true }),
+    ],
+  };
+}
+
 describe("App", () => {
   it("counts a finished game for its deck and shows it on the start page and in the statistics (phase 071)", () => {
     reloadDeckStats();
@@ -647,6 +664,31 @@ describe("App", () => {
     expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
     expect(screen.getByText("Draft-Lobby")).toBeDefined();
     expect(sessionStorage.getItem(DRAFT_TOKEN_KEY)).toBe("draft-tok");
+  });
+
+  it("a game that could not start: says so instead of waiting, and leaves the room", () => {
+    const { current } = setup();
+    current().open();
+    startMatch(current());
+    current().receive(finishedRoom());
+    current().receive({ type: "error", code: "start_failed", text: "The game could not be started." });
+    expect(screen.getByText("Das Spiel konnte nicht gestartet werden")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Raum verlassen" }));
+    expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
+    expect(screen.getByRole("button", { name: "Raum erstellen" })).toBeDefined();
+  });
+
+  it("a drafted match that could not start leads back to the draft", () => {
+    const { current } = setup();
+    current().open();
+    current().receive({ type: "draftJoined", code: "D3KQ7P", seat: 0, token: "draft-tok" });
+    current().receive({ ...fixture("draft"), phase: "lobby" as const });
+    startMatch(current());
+    current().receive(finishedRoom());
+    current().receive({ type: "error", code: "start_failed", text: "The game could not be started." });
+    fireEvent.click(screen.getByRole("button", { name: "Zurück zum Draft" }));
+    expect(current().last("leaveRoom")).toEqual({ type: "leaveRoom" });
+    expect(screen.getByText("Draft-Lobby")).toBeDefined();
   });
 
   it("puzzle: choose one of Forge's puzzles, play it, count a win as solved and try again (phase 053)", () => {

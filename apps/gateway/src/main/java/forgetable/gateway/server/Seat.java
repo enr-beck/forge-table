@@ -273,7 +273,7 @@ final class Seat {
     }
 
     void act(ClientAction action) {
-        if (actions == null) {
+        if (actions == null || actions.isShutdown()) { // shut down: the game could not be started
             send(new ServerMessage.ProtocolError("no_game", "No game is running."));
             return;
         }
@@ -492,7 +492,7 @@ final class Seat {
         }
     }
 
-    /** Room removed: release a waiting game thread and stop the action thread. */
+    /** Room removed, or its game did not start: release a waiting game thread and stop the action thread. */
     void shutdown() {
         if (remote != null) {
             remote.close();
