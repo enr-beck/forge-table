@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { CardState } from "@forge-table/protocol";
-import { battlefieldLines, battlefieldRows, CARD_RATIO, fitCardWidth, MAX_CARD, type Slot } from "./battlefield.ts";
+import {
+  attackPiles,
+  battlefieldLines,
+  battlefieldRows,
+  CARD_RATIO,
+  fitCardWidth,
+  MAX_CARD,
+  type Slot,
+} from "./battlefield.ts";
 import { fixtureState } from "../test/fixtures.ts";
 
 const bears: CardState = { ...fixtureState.players[1]!.battlefield[0]!, tapped: false };
@@ -191,5 +199,19 @@ describe("battlefieldLines", () => {
     const crowd = Array.from({ length: 30 }, (_, i) => creature(i, { name: `C${i % 10}` }));
     const lines = battlefieldLines(battlefieldRows(crowd, NO_ROLES), { ...space, width: 500, height: 600 });
     for (const line of lines) expect(line.groups.flat()[0]?.shift ?? null).toBeNull();
+  });
+});
+
+describe("attackPiles (phase 076)", () => {
+  const rows = battlefieldRows([creature(1), creature(2), creature(3), creature(4, { name: "Alone" })], NO_ROLES);
+
+  it("names the attackers of a pile at its top card, that one first", () => {
+    expect([...attackPiles(rows, new Set([1, 2, 3, 4]))]).toEqual([[3, [3, 2, 1]]]);
+  });
+
+  it("leaves out cards that cannot attack, and piles with only one that can", () => {
+    expect([...attackPiles(rows, new Set([1, 3]))]).toEqual([[3, [3, 1]]]);
+    expect(attackPiles(rows, new Set([2])).size).toBe(0);
+    expect(attackPiles(rows, new Set()).size).toBe(0);
   });
 });

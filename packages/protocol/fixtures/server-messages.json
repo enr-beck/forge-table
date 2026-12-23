@@ -337,6 +337,7 @@
         ]
       },
       "autoYields": [],
+      "passUntil": null,
       "gameOver": false,
       "dayTime": "night",
       "stormCount": 2,
@@ -348,7 +349,8 @@
     "text": "Play a spell or pass priority.",
     "cardId": null,
     "priority": true,
-    "shownCard": null
+    "shownCard": null,
+    "canRemember": false
   },
   {
     "type": "prompt",
@@ -386,7 +388,16 @@
       "layout": null,
       "parts": [],
       "exiledCardIds": []
-    }
+    },
+    "canRemember": false
+  },
+  {
+    "type": "prompt",
+    "text": "Use triggered ability of Soul's Attendant (744)?\nWhenever another creature enters, you may gain 1 life.",
+    "cardId": null,
+    "priority": false,
+    "shownCard": null,
+    "canRemember": true
   },
   {
     "type": "prompt",
@@ -449,7 +460,8 @@
         }
       ],
       "exiledCardIds": []
-    }
+    },
+    "canRemember": false
   },
   {
     "type": "prompt",
@@ -512,7 +524,8 @@
         }
       ],
       "exiledCardIds": []
-    }
+    },
+    "canRemember": false
   },
   {
     "type": "buttons",
@@ -985,6 +998,7 @@
       "stack": [],
       "combat": null,
       "autoYields": [],
+      "passUntil": null,
       "gameOver": false,
       "dayTime": "night",
       "stormCount": 2,
@@ -1274,9 +1288,19 @@
       "autoYields": [
         {
           "id": 1,
-          "text": "At the beginning of your upkeep, scry 1."
+          "text": "At the beginning of your upkeep, scry 1.",
+          "answer": "pass"
+        },
+        {
+          "id": 2,
+          "text": "Soul's Attendant: Whenever another creature enters, you may gain 1 life.",
+          "answer": "yes"
         }
       ],
+      "passUntil": {
+        "playerId": 2,
+        "phase": "END_OF_TURN"
+      },
       "gameOver": false,
       "dayTime": "night",
       "stormCount": 2,

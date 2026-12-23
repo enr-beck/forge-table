@@ -33,6 +33,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Search shortcut `kw:` finds nothing in Forge: `CardQuery.keyword`
 - `PlayerView.getHasPriority` lags: false for everybody before the first pass; use `PhaseHandler.getPriorityPlayer`
 - An endless effect (huge board) cannot be stopped from outside: throw an `Error` from an event listener (`BoardGuard`, `GuardedAi`)
+- "Pass until" ends without a prompt: the target phase is a skipped one; `PassUntil` lends it a stop
 
 ## Gateway tests → [gateway-tests.md](learnings/gateway-tests.md)
 - **Hanging gateway tests:** `STALL`, transcripts in `target/*.jsonl`, clicks racing Forge's threads (`InputGate`)

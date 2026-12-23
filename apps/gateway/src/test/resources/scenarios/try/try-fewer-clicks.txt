@@ -1,0 +1,17 @@
+# Goal: Fewer clicks: "Always yes / no", "Pass until ..." and a whole pile that attacks.
+# Try: 1. Cast Grizzly Bears. Both Soul's Attendants ask whether you gain 1 life: answer "Always yes" once.
+#      2. Cast Hill Giant: nobody asks. In the settings, "Ask again" takes the answer back.
+#      3. Go to your attack: the pile of Goblin Pikers has the button "All 6". Take one back with a click.
+#      4. After the attack open "Pass until ..." and choose the end step in the AI's turn.
+# Expect: Two life for each creature with one answer; all six Goblins attack with one click, a click on a card moves
+#         only that card; Forge asks again in the AI's end step, or earlier if the AI casts a spell or attacks you.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=30
+humanhand=Grizzly Bears;Hill Giant;Lightning Bolt
+humanbattlefield=Forest;Forest;Forest;Mountain;Mountain;Mountain;Mountain;Soul's Attendant;Soul's Attendant;Goblin Piker;Goblin Piker;Goblin Piker;Goblin Piker;Goblin Piker;Goblin Piker
+humanlibrary=Island;Island;Island;Island;Island;Island;Island;Island
+aibattlefield=Forest;Forest;Wall of Wood
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Forest

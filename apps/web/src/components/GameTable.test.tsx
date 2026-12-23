@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import type { ClientAction } from "@forge-table/protocol";
+import type { ClientAction, GameState } from "@forge-table/protocol";
 import { GameTable } from "./GameTable.tsx";
 import { NOTICE_MS } from "../game/timings.ts";
 import { blockState, fixture, fixtureState, fourPlayerState, serverMessages } from "../test/fixtures.ts";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
-import type { CoinFlipState, SelectionState } from "../game/reducer.ts";
+import type { ButtonsState, CoinFlipState, SelectionState } from "../game/reducer.ts";
 import { COIN_FLIP_MS } from "./CoinFlip.tsx";
 import { DICE_ROLL_MS } from "./DiceRoll.tsx";
 import { CARD_FLIP_MS } from "./CardFlip.tsx";
@@ -21,7 +21,7 @@ function setup(game: Partial<typeof fixtureState> = {}) {
   const view = renderIn(
     <GameTable
       game={{ ...fixtureState, ...game }}
-      prompt={{ text: "Play a spell", cardId: 203, priority: false, shownCard: null }}
+      prompt={{ text: "Play a spell", cardId: 203, priority: false, shownCard: null, canRemember: false }}
       buttons={null}
       onAction={onAction}
     />,
@@ -581,7 +581,7 @@ describe("GameTable with cards to choose that are not on the table", () => {
   const table = (sel: SelectionState, onAction: (a: ClientAction) => void) => (
     <GameTable
       game={fixtureState}
-      prompt={{ text: "Choose", cardId: 203, priority: false, shownCard: null }}
+      prompt={{ text: "Choose", cardId: 203, priority: false, shownCard: null, canRemember: false }}
       buttons={null}
       selection={sel}
       onAction={onAction}
@@ -611,7 +611,13 @@ describe("GameTable with cards to choose that are not on the table", () => {
     renderIn(
       <GameTable
         game={fixtureState}
-        prompt={{ text: "Looking at cards in AI's hand", cardId: null, priority: false, shownCard: null }}
+        prompt={{
+          text: "Looking at cards in AI's hand",
+          cardId: null,
+          priority: false,
+          shownCard: null,
+          canRemember: false,
+        }}
         buttons={{
           okLabel: "OK",
           cancelLabel: "End Turn",
@@ -790,6 +796,60 @@ describe("GameTable drag a blocker onto an attacker", () => {
   });
 });
 
+describe("GameTable: a whole pile attacks (phase 076)", () => {
+  const you = fixtureState.players.find((p) => p.id === fixtureState.youId)!;
+  const bear = { ...fixtureState.players.find((p) => p.id !== fixtureState.youId)!.battlefield[0]!, tapped: false };
+  const goblins = [501, 502, 503].map((id) => ({ ...bear, id, attachedToId: null }));
+  const game: GameState = {
+    ...fixtureState,
+    combat: null,
+    players: fixtureState.players.map((p) => (p === you ? { ...p, battlefield: goblins } : p)),
+  };
+  const selection: SelectionState = {
+    cardIds: [],
+    min: 0,
+    max: 0,
+    targets: [],
+    chosen: [],
+    actionableIds: [501, 502, 503],
+    autoTapIds: [],
+    shownCards: [],
+  };
+  const buttons = (attack: boolean): ButtonsState => ({
+    okLabel: "OK",
+    cancelLabel: "Alpha Strike",
+    okEnabled: true,
+    cancelEnabled: true,
+    focusOk: true,
+    autoPay: false,
+    autoPass: false,
+    autoEndMain: false,
+    question: false,
+    mulligan: null,
+    attack,
+    block: false,
+  });
+  const show = (attack: boolean) => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(
+      <GameTable game={game} prompt={null} buttons={buttons(attack)} selection={selection} onAction={onAction} />,
+    );
+    onAction.mockClear();
+    return onAction;
+  };
+
+  it("sends all its cards with one click", () => {
+    const onAction = show(true);
+    fireEvent.click(screen.getByRole("button", { name: /^Attack with all 3/ }));
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "selectCards", cardIds: [503, 502, 501] });
+  });
+
+  it("has the button only while you declare attackers", () => {
+    show(false);
+    expect(screen.queryByRole("button", { name: /^Attack with all 3/ })).toBeNull();
+  });
+});
+
 describe("opening hand at the mulligan (buttons.mulligan)", () => {
   const question = {
     okLabel: "Keep",
@@ -814,6 +874,7 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
           cardId: null,
           priority: false,
           shownCard: null,
+          canRemember: false,
         }}
         buttons={{ ...question, mulligan: mulligan ? "keep" : null }}
         onAction={onAction}
@@ -866,6 +927,7 @@ describe("opening hand at the mulligan (buttons.mulligan)", () => {
           cardId: null,
           priority: false,
           shownCard: null,
+          canRemember: false,
         }}
         buttons={{ ...question, okLabel: "OK", cancelLabel: "Auto", question: false, mulligan: "bottom" }}
         selection={{

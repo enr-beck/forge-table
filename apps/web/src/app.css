@@ -1578,6 +1578,7 @@ input[type="range"] {
 }
 /* A slot only reserves room; clicks go to the cards, also to one that is partly covered. */
 .slot {
+  position: relative;
   flex: none;
   display: flex;
   justify-content: center;
@@ -1815,6 +1816,9 @@ input[type="range"] {
   display: flex;
   gap: 0.6rem;
   justify-content: center;
+}
+.prompt-question__buttons--always {
+  margin-top: -0.4rem;
 }
 .prompt-question__buttons .button {
   min-width: 7rem;
@@ -3583,6 +3587,64 @@ button.mana-symbol {
   flex: 1 1 auto;
   font-size: 0.75rem;
   padding: 0.2rem 0.4rem;
+}
+
+/* "Pass until …" (phase 076): the grid opens above the box, a row per player with the icons of the phase bar. */
+.pass-until {
+  flex: 1 1 auto;
+  display: flex;
+}
+.pass-until__grid {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.4rem);
+  padding: 0.6rem 0.8rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 24px var(--color-backdrop);
+}
+.pass-until__title {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+.pass-until__row {
+  display: grid;
+  grid-template-columns: 6rem repeat(11, 2.2rem);
+  column-gap: 0.2rem;
+  align-items: center;
+  height: 1.8rem;
+}
+.pass-until__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+/* Two classes: .prompt-bar__extra .button does not apply here, .phase-bar__phase does. */
+.pass-until__grid .pass-until__phase {
+  color: var(--color-text-muted);
+}
+.pass-until__grid .pass-until__phase:hover {
+  color: var(--color-text);
+  box-shadow: 0 0 0 2px var(--color-highlight);
+}
+/* A whole pile attacks (phase 076): in the middle of the pile's upper edge. */
+.pile-attack {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: calc(50% - var(--card-w) * var(--pile-back));
+  transform: translate(-50%, -40%);
+  padding: 0.1rem 0.55rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.pile-attack:active:not(:disabled) {
+  transform: translate(-50%, -30%);
 }
 
 /* Dialogs. Look "Forge" (phase 055): gold rim, a gilded line under the title, footer fixed at the bottom. */
