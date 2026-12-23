@@ -43,7 +43,8 @@ async function newPage(browser: Browser, settings: Settings, scale = 1): Promise
     locale: "en-US",
   });
   await context.addInitScript((s) => {
-    for (const [k, v] of Object.entries(s))
+    for (const [k, v] of Object.entries({ season: "off", ...s }))
+      // the same picture in winter and summer
       if (localStorage.getItem(`forge-table.${k}`) === null) localStorage.setItem(`forge-table.${k}`, v);
   }, settings);
   return context.newPage();
