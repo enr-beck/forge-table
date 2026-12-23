@@ -31,10 +31,7 @@ class FailedStartTest {
             Player[] p = table.room(null, 2);
             Player watcher = table.connect();
             watcher.send(new ClientMessage.WatchRoom(FakeTable.joined(p[0]).roomCode(), "Watcher"));
-            for (Player player : p) {
-                player.send(new ClientMessage.SetDeck(FakeTable.DECK));
-                player.send(new ClientMessage.SetReady(true));
-            }
+            FakeTable.start(p, FakeTable.DECK);
             for (Player player : new Player[] {p[0], p[1], watcher}) {
                 FakeTable.await(
                         "start_failed",

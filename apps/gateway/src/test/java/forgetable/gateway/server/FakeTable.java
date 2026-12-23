@@ -56,19 +56,28 @@ final class FakeTable implements AutoCloseable {
         return new Player(new Session(browser, registry, settings), browser);
     }
 
-    /** Opens a room for this many people; the first of the players returned is the host. No deck chosen yet. */
+    /** Opens a room and seats this many people (one leaves a seat free); the first is the host. No deck chosen yet. */
     Player[] room(String mode, int people) {
         Player[] players = new Player[people];
         for (int i = 0; i < people; i++) {
             players[i] = connect();
             if (i == 0) {
-                players[0].send(new ClientMessage.CreateRoom("Player 1", "human", null, null, mode, people));
+                players[0].send(
+                        new ClientMessage.CreateRoom("Player 1", "human", null, null, mode, Math.max(2, people)));
             } else {
                 String code = joined(players[0]).roomCode();
                 players[i].send(new ClientMessage.JoinRoom(code, "Player " + (i + 1)));
             }
         }
         return players;
+    }
+
+    /** Everybody chooses this deck and is ready, so the gateway starts the game. */
+    static void start(Player[] players, String deck) {
+        for (Player player : players) {
+            player.send(new ClientMessage.SetDeck(deck));
+            player.send(new ClientMessage.SetReady(true));
+        }
     }
 
     static ServerMessage.Joined joined(Player player) {

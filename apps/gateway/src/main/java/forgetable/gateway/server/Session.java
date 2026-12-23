@@ -20,8 +20,9 @@ import java.util.List;
  * One browser connection. It may be attached to a seat of a room (after createRoom, joinRoom or
  * resume); the seat, not the connection, is the player – so a player survives a reconnect.
  *
- * Threads: onMessage and onClose run on the WebSocket thread. Game clicks are handed to the seat's
- * action thread; replies go straight to the waiting game thread.
+ * Threads: onMessage runs on the WebSocket thread, onClose on GatewayServer's "ws-close" thread, so a connection can
+ * close while a message of it still takes a seat (see closed). Game clicks are handed to the seat's action thread;
+ * replies go straight to the waiting game thread.
  */
 public final class Session {
 
@@ -43,6 +44,11 @@ public final class Session {
     private final int maxViolations;
     private volatile long lastMessageMillis = System.currentTimeMillis();
     private int violations;
+    /**
+     * The connection is gone. onClose sets this before it looks for a seat to let go, and whoever takes a seat looks at
+     * it afterwards: whichever comes first, one of the two lets go of the seat.
+     */
+    private volatile boolean closed;
 
     private volatile Room room;
     private volatile Seat seat;
@@ -100,7 +106,13 @@ public final class Session {
 
     /** Connection closed: the seat stays (a game waits for a resume, see Room.detach). */
     public void onClose() {
+        closed = true;
         stopWatching();
+        detachSeat();
+        detachDraftSeat();
+    }
+
+    private void detachSeat() {
         Room r = room;
         Seat s = seat;
         if (r != null && s != null) {
@@ -108,6 +120,9 @@ public final class Session {
         }
         room = null;
         seat = null;
+    }
+
+    private void detachDraftSeat() {
         DraftPod p = draftPod;
         DraftSeat ds = draftSeat;
         if (p != null && ds != null) {
@@ -222,6 +237,9 @@ public final class Session {
                 // The room sends watching and the game first; the spectator must be known here before the next
                 // message from this connection, which arrives on this same thread.
                 watchedRoom = registry.watch(m.code(), m.playerName(), this, sp -> spectator = sp);
+                if (closed) {
+                    stopWatching();
+                }
             } catch (RoomException e) {
                 limiter.penalize(WRONG_CODE_PENALTY);
                 throw e;
@@ -411,6 +429,9 @@ public final class Session {
         draftPod = m.pod();
         draftSeat = m.seat();
         m.pod().attach(m.seat(), this, m.token());
+        if (closed) {
+            detachDraftSeat();
+        }
     }
 
     private void requireNoDraft() {
@@ -440,6 +461,9 @@ public final class Session {
         room = m.room();
         seat = m.seat();
         m.room().attach(m.seat(), this, m.token());
+        if (closed) {
+            detachSeat(); // from now on the seat waits for a resume, as after any lost connection
+        }
     }
 
     private void requireNoSeat() {
