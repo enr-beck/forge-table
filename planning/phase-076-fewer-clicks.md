@@ -38,11 +38,12 @@ Out of scope: macros (backlog); dragging a whole pile onto an opponent (click th
 - [x] Web: `PromptBar`, `PassUntil`, `PlayerArea`, settings, texts, Vitest
 - [x] Scenario to try it by hand: `./scripts/dev.sh --scenario try-fewer-clicks`
 - [x] `CHANGELOG.md`, `docs/playing.md`
-- [ ] `scripts/check.sh --full`
+- [x] `scripts/check.sh --full`
 - [x] README screenshots checked: see open items
 
 ## Status log
 - 2026-12-23: Phase created and built, after the owner chose from drafts.
+- 2026-12-23: `scripts/check.sh --full` and CI passed on `claude/fewer-table-clicks`; pull request waits for the owner's OK.
 
 ## Open items
 - README screenshots on the owner's machine (`browser-check --images`; Scryfall is blocked in the cloud workspace): the
