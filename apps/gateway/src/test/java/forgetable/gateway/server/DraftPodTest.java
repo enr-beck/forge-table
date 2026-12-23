@@ -330,7 +330,8 @@ class DraftPodTest {
         assertEquals(1, pack.secondsLeft());
         DraftEngine engine = pod(alex).engine();
         long until = System.currentTimeMillis() + 10_000;
-        while (engine.step() == 1 && System.currentTimeMillis() < until) {
+        // Wait for the message, not for engine.step(): the timer's thread picks first and sends the pack after that.
+        while (alex.browser.last(ServerMessage.DraftPack.class).step() == 1 && System.currentTimeMillis() < until) {
             Thread.sleep(50);
         }
         assertEquals(2, alex.browser.last(ServerMessage.DraftPack.class).step());
