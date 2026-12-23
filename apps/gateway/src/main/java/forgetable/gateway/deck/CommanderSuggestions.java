@@ -17,8 +17,8 @@ import java.util.function.Predicate;
 /**
  * Cards that are often played with a commander, for the deck editor (phase 079). The numbers are Forge's: it ships, for
  * about 1000 commanders, how many decks play which card (res/deckgendecks, made for its own generated decks). Forge
- * knows nothing about the other commanders; for those the cards count that are played with the known commanders of the
- * same colours.
+ * knows nothing about the other commanders; for those EDHREC is asked if the host allows it (phase 083), else the cards
+ * count that are played with the known commanders of the same colours.
  *
  * <p>Read at the first question and kept in memory (2 to 4 s, about 20 MB), not at the start: many gateways never need
  * it (phase 062). Requires ForgeBootstrap.init().
@@ -27,10 +27,15 @@ public final class CommanderSuggestions {
 
     /**
      * The answer for one deck. commanders = the deck's commanders the numbers are about; withoutData = those Forge has
-     * no numbers for (if commanders is empty, the numbers are about their colours).
+     * no numbers for (if commanders is empty, the numbers are about their colours). sources = the pages of edhrec.com
+     * numbers were taken from; empty = all of them are Forge's.
      */
     public record Suggestions(
-            List<String> commanders, List<String> withoutData, Map<String, Integer> decks, Predicate<PaperCard> fits) {
+            List<String> commanders,
+            List<String> withoutData,
+            List<String> sources,
+            Map<String, Integer> decks,
+            Predicate<PaperCard> fits) {
 
         /** In how many decks this card is played with the commander, only to compare cards; 0 = not suggested. */
         int decksWith(PaperCard card) {
@@ -41,7 +46,15 @@ public final class CommanderSuggestions {
     /** Forge's data: commander's name -> the cards played with it, each with its number of decks. */
     private static final Map<DeckFormat, Map<String, List<Map.Entry<PaperCard, Integer>>>> CACHE = new HashMap<>();
 
+    /** null = not asked; so are the tests, which must not depend on a website. */
+    private static volatile Edhrec edhrec;
+
     private CommanderSuggestions() {}
+
+    /** Asks this website about commanders Forge has no data for (the gateway's start calls it, see Config). */
+    public static void useWebsite(Edhrec website) {
+        edhrec = website;
+    }
 
     /**
      * @param commanders names of the deck's commanders; names Forge does not know are left out
@@ -58,6 +71,7 @@ public final class CommanderSuggestions {
         List<PaperCard> cards = new ArrayList<>();
         List<String> withData = new ArrayList<>();
         List<String> withoutData = new ArrayList<>();
+        List<String> sources = new ArrayList<>();
         Map<String, Integer> decks = new HashMap<>();
         for (String name : commanders) {
             PaperCard commander = find(name);
@@ -66,11 +80,16 @@ public final class CommanderSuggestions {
             }
             cards.add(commander);
             List<Map.Entry<PaperCard, Integer>> played = data.get(commander.getName());
-            if (played == null) {
-                withoutData.add(commander.getName());
-            } else {
+            Edhrec.Page page = played == null ? askWebsite(commander, rules) : null;
+            if (played != null) {
                 withData.add(commander.getName());
                 addAll(decks, played);
+            } else if (page != null) {
+                withData.add(commander.getName());
+                sources.add(page.page());
+                page.cards().forEach((card, weight) -> decks.merge(card, weight, Integer::sum));
+            } else {
+                withoutData.add(commander.getName());
             }
         }
         if (withData.isEmpty() && !cards.isEmpty()) {
@@ -97,7 +116,18 @@ public final class CommanderSuggestions {
         Predicate<PaperCard> fits = rules.isLegalCardForCommanderPredicate(cards)
                 .and(PaperCardPredicates.NOT_TRUE_BASIC_LAND)
                 .and(card -> !have.contains(card.getName()));
-        return new Suggestions(withData, withoutData, decks, fits);
+        return new Suggestions(withData, withoutData, sources, decks, fits);
+    }
+
+    /** Only for real commanders, so that nobody can make the gateway ask for any card; EDHREC has no Oathbreaker pages. */
+    private static Edhrec.Page askWebsite(PaperCard commander, DeckFormat rules) {
+        Edhrec website = edhrec;
+        if (website == null
+                || rules == DeckFormat.Oathbreaker
+                || !DeckFormat.Commander.isLegalCommander(commander.getRules())) {
+            return null;
+        }
+        return website.cardsFor(commander.getName());
     }
 
     private static PaperCard find(String name) {

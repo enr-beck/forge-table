@@ -259,6 +259,21 @@ public final class Config {
         return positiveIntEnv("FT_MAX_DECK_LINKS", 4);
     }
 
+    /** Ask edhrec.com about commanders Forge has no card suggestions for (phase 083). false = switched off. */
+    public static boolean edhrecEnabled() {
+        return boolEnv("FT_EDHREC_ENABLED", true);
+    }
+
+    /** Where its answers are kept, one file per commander, outside the repository ("~" as in imageCacheDir). */
+    public static Path edhrecCacheDir() {
+        return homePath(env("FT_EDHREC_CACHE_DIR", "~/.forge-table/edhrec"));
+    }
+
+    /** After this many days a commander is asked for again. */
+    public static int edhrecCacheDays() {
+        return positiveIntEnv("FT_EDHREC_CACHE_DAYS", 30);
+    }
+
     // ------------------------------------------------------------------ profiles (phase 065)
 
     /** Keep players' settings and decks on this machine under a personal code. false = only in their browsers. */

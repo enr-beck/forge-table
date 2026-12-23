@@ -1263,7 +1263,11 @@ export const serverMessages: readonly ServerMessage[] = [
     cards: [draftBear],
     more: false,
     total: 1,
-    suggested: { commanders: ["Krenko, Mob Boss"], withoutData: [] },
+    suggested: {
+      commanders: ["Krenko, Mob Boss"],
+      withoutData: [],
+      sources: ["https://edhrec.com/commanders/krenko-mob-boss"],
+    },
   },
   { type: "deckFormats", formats: ["Standard", "Pioneer", "Modern", "Legacy", "Vintage", "Pauper"] },
   {

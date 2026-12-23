@@ -480,11 +480,13 @@ export interface SuggestFor {
 
 /**
  * commanders = the deck's commanders Forge has data for; withoutData = those it has none for. With no name in
- * commanders the cards are the ones often played in the colours of withoutData.
+ * commanders the cards are the ones often played in the colours of withoutData. sources (phase 083) = addresses of the
+ * edhrec.com pages the data comes from; empty = all of it is Forge's.
  */
 export interface SuggestedFor {
   readonly commanders: readonly string[];
   readonly withoutData: readonly string[];
+  readonly sources: readonly string[];
 }
 
 export type ServerMessage =

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import type { ClientMessage, DraftCard, SuggestFor, SuggestedFor } from "@forge-table/protocol";
 import type { DeckEditorState, DeckFacts } from "../../game/reducer.ts";
 import { draftCardState } from "../../game/draft.ts";
@@ -575,14 +575,22 @@ export function DeckEditor({
   );
 }
 
-/** Whom the suggestions are about; Forge has no data for many commanders, then they are about the colours. */
-function SuggestedNote({ suggested: { commanders, withoutData } }: { suggested: SuggestedFor }) {
+/** Whom the suggestions are about; without data for the commander they are about the colours. */
+function SuggestedNote({ suggested: { commanders, withoutData, sources } }: { suggested: SuggestedFor }) {
   const t = useT();
   return (
     <span className="muted small">
       {commanders.length > 0
         ? t("decks.suggestedFor", { names: commanders.join(" + ") })
         : t("decks.suggestedColors", { names: withoutData.join(" + ") })}
+      {sources.map((page) => (
+        <Fragment key={page}>
+          {" · "}
+          <a href={page} target="_blank" rel="noreferrer">
+            {t("decks.suggestedSource")}
+          </a>
+        </Fragment>
+      ))}
     </span>
   );
 }

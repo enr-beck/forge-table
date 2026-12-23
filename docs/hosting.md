@@ -77,6 +77,9 @@ Booster draft (phase 010):
 | `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one answer of the deck editor's card search returns; the editor asks for one page of what fits on the screen, the next page when it is turned to. |
 | `FT_DECK_LINKS_ENABLED` | `true` | `false` = nobody can load a deck from a link. When on, the gateway asks Moxfield, Archidekt, TappedOut or MTGGoldfish for the deck. |
 | `FT_MAX_DECK_LINKS` | `4` | Most decks being loaded from links at the same time. |
+| `FT_EDHREC_ENABLED` | `true` | `false` = the gateway never asks edhrec.com. When on, it asks for a commander Forge has no card suggestions for, when a player wants them. EDHREC has no official interface, so this may stop working at any time. |
+| `FT_EDHREC_CACHE_DIR` | `~/.forge-table/edhrec` | Where its answers are kept, one small file per commander. |
+| `FT_EDHREC_CACHE_DAYS` | `30` | After this many days a commander is asked for again. |
 
 For tests and visual checks only:
 

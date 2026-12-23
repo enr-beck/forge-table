@@ -175,7 +175,7 @@ describe("DeckEditor", () => {
     expect(search.suggestFor).toEqual({ commanders: ["Krenko, Mob Boss"], inDeck: ["Sol Ring"] });
     expect(screen.getByText("Loading suggestions …")).toBeTruthy();
 
-    const show = (suggested: { commanders: string[]; withoutData: string[] }, text: string) => {
+    const show = (suggested: { commanders: string[]; withoutData: string[]; sources: string[] }, text: string) => {
       const answer = { ...fixture("cardSearch"), searchId: search.searchId, total: 45, more: true, suggested };
       editor = reducer({ ...initialState, deckEditor: editor }, { type: "server", message: answer }).deckEditor;
       view.rerender(
@@ -191,16 +191,18 @@ describe("DeckEditor", () => {
         </LocaleProvider>,
       );
     };
-    show({ commanders: ["Krenko, Mob Boss"], withoutData: [] }, commanderDeck.text);
-    expect(screen.getByText("Often played with Krenko, Mob Boss, the most played cards first")).toBeTruthy();
+    const page = "https://edhrec.com/commanders/krenko-mob-boss";
+    show({ commanders: ["Krenko, Mob Boss"], withoutData: [], sources: [page] }, commanderDeck.text);
+    expect(screen.getByRole("link", { name: "Data from EDHREC" }).getAttribute("href")).toBe(page);
+    expect(screen.getByText(/^Often played with Krenko, Mob Boss, the most played cards first/)).toBeTruthy();
     expect(screen.queryByText("In the deck")).toBeNull();
 
     // An added card stays in its place, marked; the next page still asks with the deck of the first one.
     const searches = () => sent.filter((m) => m.type === "searchCards");
-    show({ commanders: [], withoutData: ["Krenko, Mob Boss"] }, `1 Grizzly Bears\n${commanderDeck.text}`);
+    show({ commanders: [], withoutData: ["Krenko, Mob Boss"], sources: [] }, `1 Grizzly Bears\n${commanderDeck.text}`);
     act(() => void vi.advanceTimersByTime(CHECK_DELAY_MS));
     expect(screen.getAllByText("In the deck")).toHaveLength(1);
-    expect(screen.getByText(/^Forge has no data for Krenko, Mob Boss\./)).toBeTruthy();
+    expect(screen.getByText(/^There is no data for Krenko, Mob Boss\./)).toBeTruthy();
     expect(searches().at(-1)).toMatchObject({ searchId: search.searchId, suggestFor: search.suggestFor });
 
     fireEvent.click(screen.getByRole("button", { name: "Suggestions for the commander" }));
