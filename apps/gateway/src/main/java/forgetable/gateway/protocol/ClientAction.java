@@ -8,6 +8,7 @@ import java.util.List;
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
 @JsonSubTypes({
     @JsonSubTypes.Type(value = ClientAction.SelectCard.class, name = "selectCard"),
+    @JsonSubTypes.Type(value = ClientAction.SelectCards.class, name = "selectCards"),
     @JsonSubTypes.Type(value = ClientAction.SelectPlayer.class, name = "selectPlayer"),
     @JsonSubTypes.Type(value = ClientAction.SelectStackItem.class, name = "selectStackItem"),
     @JsonSubTypes.Type(value = ClientAction.Ok.class, name = "ok"),
@@ -18,6 +19,9 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientAction.SetPhaseStops.class, name = "setPhaseStops"),
     @JsonSubTypes.Type(value = ClientAction.PassUntilEndOfTurn.class, name = "passUntilEndOfTurn"),
     @JsonSubTypes.Type(value = ClientAction.PassUntilStackEmpty.class, name = "passUntilStackEmpty"),
+    @JsonSubTypes.Type(value = ClientAction.PassUntil.class, name = "passUntil"),
+    @JsonSubTypes.Type(value = ClientAction.StopPassUntil.class, name = "stopPassUntil"),
+    @JsonSubTypes.Type(value = ClientAction.AlwaysAnswer.class, name = "alwaysAnswer"),
     @JsonSubTypes.Type(value = ClientAction.StartAutoYield.class, name = "startAutoYield"),
     @JsonSubTypes.Type(value = ClientAction.StopAutoYield.class, name = "stopAutoYield"),
     @JsonSubTypes.Type(value = ClientAction.AskTip.class, name = "askTip"),
@@ -29,6 +33,9 @@ import java.util.List;
 public sealed interface ClientAction {
 
     record SelectCard(int cardId) implements ClientAction {}
+
+    /** A click on the first card that takes the others along, e.g. a pile of equal attackers (phase 076). */
+    record SelectCards(List<Integer> cardIds) implements ClientAction {}
 
     record SelectPlayer(int playerId) implements ClientAction {}
 
@@ -53,6 +60,15 @@ public sealed interface ClientAction {
 
     /** Pass until the stack is empty (Forge's YieldUpdate.StackYield, ended early by an opponent's spell). */
     record PassUntilStackEmpty() implements ClientAction {}
+
+    /** Pass until this phase of this player's turn (Forge's YieldUpdate.SetMarker, phase 076). */
+    record PassUntil(int playerId, String phase) implements ClientAction {}
+
+    /** Ends PassUntil early; Forge's own Cancel button is off from the first turn change on. */
+    record StopPassUntil() implements ClientAction {}
+
+    /** Answers the open "you may" question and the same one from now on (Forge's YieldUpdate.TriggerDecision). */
+    record AlwaysAnswer(boolean yes) implements ClientAction {}
 
     /** Pass for this ability whenever it is on top of the stack (Forge's YieldUpdate.CardAutoYield). */
     record StartAutoYield(int stackId) implements ClientAction {}

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { CardState, ClientAction } from "@forge-table/protocol";
+import type { CardState, ClientAction, GameState } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, TipState } from "../game/reducer.ts";
 import { useT, type Translator } from "../i18n/I18nContext.tsx";
 import { ManaText } from "./ManaCost.tsx";
 import { Card } from "./Card.tsx";
+import { PassUntil, passUntilTarget } from "./PassUntil.tsx";
 
 /**
  * After a click on OK, further OK clicks are ignored for this long. Forge often shows the next prompt
@@ -33,6 +34,7 @@ export function PromptBar({
   canTip = false,
   phase = null,
   hasPriority = false,
+  game = null,
   attackers = 0,
   blockers = 0,
   handView = null,
@@ -52,6 +54,8 @@ export function PromptBar({
   phase?: string | null;
   /** Whether you have priority now (GameState). */
   hasPriority?: boolean;
+  /** The players for "Pass until …", and whether Forge passes for it now. */
+  game?: Pick<GameState, "players" | "youId" | "passUntil"> | null;
   /** How many creatures attack so far. */
   attackers?: number;
   /** How many creatures block so far. */
@@ -95,8 +99,13 @@ export function PromptBar({
   const priority = prompt?.priority === true;
   const stale = buttons !== null && buttons === answered;
   const waiting = (priority && !hasPriority) || stale;
+  const passUntil = game?.passUntil ?? null;
+  // While Forge passes, its own two buttons are off or say nothing useful: one button of ours ends it.
+  const passing = passUntil !== null && !stale && !canAnswerAnything(buttons);
   const text = stale ? (
     t("prompt.waiting")
+  ) : game !== null && passUntil !== null && passing ? (
+    t("passUntil.running", { target: passUntilTarget(t, passUntil, game.players, game.youId) })
   ) : priority ? (
     t(hasPriority ? "prompt.priority" : "prompt.waiting")
   ) : prompt && prompt.text !== "" ? (
@@ -186,7 +195,15 @@ export function PromptBar({
             ))}
           </div>
         )}
-        {!waiting && <div className="prompt-bar__buttons">{!question && answers}</div>}
+        {passing ? (
+          <div className="prompt-bar__buttons">
+            <button type="button" className="button" onClick={() => onAction({ kind: "stopPassUntil" })}>
+              {t("passUntil.stop")}
+            </button>
+          </div>
+        ) : (
+          !waiting && <div className="prompt-bar__buttons">{!question && answers}</div>
+        )}
         <div className="prompt-bar__extra">
           {!waiting && (
             <button
@@ -208,6 +225,7 @@ export function PromptBar({
           >
             {t("actions.passTurn")}
           </button>
+          {game && <PassUntil players={game.players} youId={game.youId} disabled={!canPassTurn} onAction={onAction} />}
         </div>
       </div>
       {question && (
@@ -234,10 +252,34 @@ export function PromptBar({
           )}
           {mulligan && handView}
           <div className="prompt-question__buttons">{answers}</div>
+          {/* A "you may" ability: Forge can give the same answer from now on (phase 076). */}
+          {prompt?.canRemember === true && (
+            <div className="prompt-question__buttons prompt-question__buttons--always">
+              {([true, false] as const).map((yes) => (
+                <button
+                  key={String(yes)}
+                  type="button"
+                  className="button button--small"
+                  title={t("prompt.alwaysHint")}
+                  onClick={() => {
+                    setAnswered(buttons);
+                    onAction({ kind: "alwaysAnswer", yes });
+                  }}
+                >
+                  {t(yes ? "prompt.alwaysYes" : "prompt.alwaysNo")}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </>
   );
+}
+
+/** OK is on: Forge asks something. While it passes for you only its Cancel button is. */
+function canAnswerAnything(buttons: ButtonsState | null): boolean {
+  return buttons?.okEnabled === true;
 }
 
 /** The tip as a sentence. Forge's AI often keeps creatures for the second main phase, so a pass in the first says so. */

@@ -199,11 +199,19 @@ export interface StackItemState {
   readonly autoYield: boolean | null;
 }
 
-/** An ability Forge passes for by itself (phase 018). */
+/** An ability Forge passes for by itself (phase 018), or whose "you may" question it answers (phase 076). */
 export interface AutoYieldState {
   readonly id: number;
   /** The ability as it was on the stack. */
   readonly text: string;
+  /** pass: Forge passes priority for it; yes / no: its answer to the question. */
+  readonly answer: "pass" | "yes" | "no";
+}
+
+/** Forge passes for you until this phase of this player's turn (phase 076). */
+export interface PassUntilState {
+  readonly playerId: number;
+  readonly phase: Phase;
 }
 
 /** One attacking creature, from Forge's CombatView. */
@@ -231,6 +239,8 @@ export interface GameState {
   readonly combat: CombatState | null;
   /** Your own auto-yields in this game, in the order you chose them. */
   readonly autoYields: readonly AutoYieldState[];
+  /** Set while Forge passes for you because of passUntil; otherwise null. */
+  readonly passUntil: PassUntilState | null;
   readonly gameOver: boolean;
   /** Forge's day/night (phase 054); null until a card makes it day or night. */
   readonly dayTime: "day" | "night" | null;
@@ -486,6 +496,8 @@ export type ServerMessage =
        * e.g. the card an explore revealed ("Put Opt in your graveyard?"); otherwise null.
        */
       readonly shownCard: CardState | null;
+      /** A "you may" question Forge can answer by itself from now on (action alwaysAnswer, phase 076). */
+      readonly canRemember: boolean;
     }
   | {
       readonly type: "buttons";
@@ -737,7 +749,7 @@ export type ServerMessage =
   /**
    * Answer to searchCards. searchId = the request's, so the client can drop answers to older searches.
    * cards = one printing per card name (the one Forge prefers), the matches from offset on (the request's);
-   * more = Forge found more after them; total = how many cards match in all (protocol 69).
+   * more = Forge found more after them; total = how many cards match in all (protocol 70).
    */
   | {
       readonly type: "cardSearch";
@@ -1227,6 +1239,8 @@ export const SERVER_MESSAGE_TYPES = [
 
 export type ClientAction =
   | { readonly kind: "selectCard"; readonly cardId: number }
+  /** A click on the first card that takes the others along, e.g. a pile of equal attackers (phase 076). */
+  | { readonly kind: "selectCards"; readonly cardIds: readonly number[] }
   | { readonly kind: "selectPlayer"; readonly playerId: number }
   /** Click on a stack item Forge offers as a target (selection.targets with kind "stack"). */
   | { readonly kind: "selectStackItem"; readonly stackId: number }
@@ -1247,6 +1261,18 @@ export type ClientAction =
    * you; its Cancel button stops it too. Ignored while the stack is empty.
    */
   | { readonly kind: "passUntilStackEmpty" }
+  /**
+   * Pass until this phase of this player's next turn that reaches it (phase 076). Forge stops early if an opponent
+   * casts a spell or attacks you. Not for UNTAP and CLEANUP.
+   */
+  | { readonly kind: "passUntil"; readonly playerId: number; readonly phase: Phase }
+  /** Ends passUntil early: Forge asks again at your own stops. */
+  | { readonly kind: "stopPassUntil" }
+  /**
+   * Answers the open "you may" question (prompt.canRemember) and every later one about the same ability, until the
+   * game ends or stopAutoYield. Ignored for any other prompt.
+   */
+  | { readonly kind: "alwaysAnswer"; readonly yes: boolean }
   /** Pass for this ability of this card whenever it is on top of the stack, until the game ends (Forge's auto-yield). */
   | { readonly kind: "startAutoYield"; readonly stackId: number }
   /** Ask what Forge's AI would play (answer: tip). Only while buttons.tip is true, otherwise ignored. */
@@ -1272,6 +1298,7 @@ export type ClientAction =
   | { readonly kind: "reorderHand"; readonly cardId: number; readonly index: number };
 export const ACTION_KINDS = [
   "selectCard",
+  "selectCards",
   "selectPlayer",
   "selectStackItem",
   "ok",
@@ -1282,6 +1309,9 @@ export const ACTION_KINDS = [
   "setPhaseStops",
   "passUntilEndOfTurn",
   "passUntilStackEmpty",
+  "passUntil",
+  "stopPassUntil",
+  "alwaysAnswer",
   "startAutoYield",
   "stopAutoYield",
   "askTip",
