@@ -104,7 +104,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 082 | [phase-082-winter-look.md](phase-082-winter-look.md) | Seasonal look by date: snow in winter, a garland over Christmas, fireworks at New Year; three card back symbols | in progress |
 | 083 | [phase-083-edhrec-suggestions.md](phase-083-edhrec-suggestions.md) | Deck editor: suggestions from EDHREC for commanders Forge has no data for | in progress |
 | 084 | [phase-084-more-precons.md](phase-084-more-precons.md) | 205 preconstructed decks Forge does not ship, all deck lists in groups, set symbols | in progress |
-| 085 | [phase-085-precon-guides.md](phase-085-precon-guides.md) | How to play the 205 preconstructed decks Forge does not ship | in progress |
+| 085 | [phase-085-precon-guides.md](phase-085-precon-guides.md) | How to play the preconstructed decks: guides for the 205 Forge does not ship and Forge's own | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

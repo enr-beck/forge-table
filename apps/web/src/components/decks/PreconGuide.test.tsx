@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { Precon } from "@forge-table/protocol";
-import { guideKey, loadPreconGuide, type DeckGuideTexts } from "../../decks/preconGuides.ts";
+import { findGuide, loadPreconGuide, type Guides } from "../../decks/preconGuides.ts";
 import { markedNames, plainText } from "../../decks/cardMentions.ts";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 import de from "../../i18n/preconGuides/de.json";
@@ -11,10 +11,13 @@ import { PreconGuide } from "./PreconGuide.tsx";
 
 afterEach(cleanup);
 
-/** The decks Forge does not ship, as the gateway reads them. */
-const { decks: extraDecks } = JSON.parse(
+/** The decks Forge does not ship and the names and sets of Forge's quest decks, as the gateway reads them. */
+const { decks: extraDecks, forgeDecks } = JSON.parse(
   readFileSync("../gateway/src/main/resources/precons.json", "utf8"),
-) as { decks: { name: string; set: string; deck: string[] }[] };
+) as {
+  decks: { name: string; set: string; deck: string[] }[];
+  forgeDecks: Record<string, { kind: string; set: string }>;
+};
 
 const precon = (name: string, commander: boolean): Precon => ({
   id: `quest:${name}`,
@@ -55,19 +58,19 @@ describe("PreconGuide", () => {
   });
 
   it("finds a deck without the set and year in Forge's name, so reprints share a guide", async () => {
-    expect(guideKey(precon("Breed Lethality [CM2] [2018]", true))).toBe("Breed Lethality");
-    expect(guideKey(precon("Breed Lethality [C16] [2016]", true))).toBe("Breed Lethality");
-    expect(await loadPreconGuide("en", "Breed Lethality")).toEqual(en["Breed Lethality"]);
-    expect(await loadPreconGuide("en", "Unknown")).toBeNull();
-    expect(await loadPreconGuide("en", "constructor")).toBeNull();
+    for (const name of ["Breed Lethality [CM2] [2018]", "Breed Lethality [C16] [2016]"]) {
+      expect(await loadPreconGuide("en", precon(name, true))).toEqual(en["Breed Lethality"]);
+    }
+    expect(await loadPreconGuide("en", precon("Unknown", true))).toBeNull();
+    expect(await loadPreconGuide("en", precon("constructor", true))).toBeNull();
   });
 
   it("has a guide for every deck Forge does not ship, naming only cards of that deck", () => {
     const problems: string[] = [];
     for (const { name, set, deck } of extraDecks) {
-      const key = guideKey(extra(name, set)) ?? "";
+      const key = `${name} [${set}]`;
       const cards = deck.join("\n");
-      for (const [lang, guides] of Object.entries<Record<string, DeckGuideTexts>>({ de, en })) {
+      for (const [lang, guides] of Object.entries<Guides>({ de, en })) {
         const guide = guides[key];
         if (!guide) problems.push(`${lang} ${key}: no guide`);
         for (const card of markedNames(Object.values(guide ?? {}).join(" "))) {
@@ -76,13 +79,26 @@ describe("PreconGuide", () => {
       }
     }
     expect(problems).toEqual([]);
-    // No guide without its deck either, e.g. after a renamed deck.
-    expect(Object.keys(en).filter((key) => key.endsWith("]"))).toHaveLength(extraDecks.length);
+    // No guide without its deck either, e.g. after a renamed deck. "Grave Danger [TOR]" is one of Forge's decks.
+    expect(Object.keys(en).filter((key) => key.endsWith("]"))).toHaveLength(extraDecks.length + 1);
+  });
+
+  it("has a guide for every deck in Forge's list", () => {
+    const missing: string[] = [];
+    for (const [name, { kind, set }] of Object.entries(forgeDecks)) {
+      // The Commander decks among them stand in the list from Forge's other folder (PreconDecks.load).
+      if (kind === "commander") continue;
+      if (!findGuide(de, { name, set }) || !findGuide(en, { name, set })) missing.push(name);
+    }
+    expect(missing).toEqual([]);
   });
 
   it("tells decks of the same name from different sets apart", () => {
-    expect(guideKey(extra("Draconic Fury", "GN2"))).toBe("Draconic Fury [GN2]");
-    expect(en["Draconic Fury [GN2]"]).not.toEqual(en["Draconic Fury [GN3]"]);
+    expect(findGuide(en, extra("Draconic Fury", "GN2"))).toBe(en["Draconic Fury [GN2]"]);
+    expect(findGuide(en, extra("Draconic Fury", "GN3"))).toBe(en["Draconic Fury [GN3]"]);
+    // A theme deck from 2002 and a Commander deck from 2022.
+    expect(findGuide(en, { name: "Grave Danger", set: "TOR" })).toBe(en["Grave Danger [TOR]"]);
+    expect(findGuide(en, { name: "Grave Danger [SCD] [2022]", set: "SCD" })).toBe(en["Grave Danger"]);
   });
 
   it("shows plan, key cards and tips in the player's language", async () => {
@@ -101,9 +117,14 @@ describe("PreconGuide", () => {
     expect(await screen.findByText(plainText(en["Draconic Fury [GN2]"].plan))).toBeDefined();
   });
 
-  it("shows nothing for one of Forge's decks without a commander", async () => {
-    const { container } = render(<PreconGuide precon={precon("Arm for Battle", false)} />);
-    await loadPreconGuide("en", "Arm for Battle");
+  it("shows the guide of one of Forge's decks without a commander", async () => {
+    render(<PreconGuide precon={precon("Goblin Mob", false)} />);
+    expect(await screen.findByText(plainText(en["Goblin Mob"].plan))).toBeDefined();
+  });
+
+  it("shows nothing for a deck without a guide", async () => {
+    const { container } = render(<PreconGuide precon={precon("Brand New Deck", false)} />);
+    await loadPreconGuide("en", precon("Brand New Deck", false));
     expect(container.innerHTML).toBe("");
   });
 });
