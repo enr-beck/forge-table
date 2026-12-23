@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
-- **The commander when choosing a deck:** the preconstructed decks, *My decks*, the deck list and the chosen deck on the start page and in the room name the commander, and pointing at the name shows the card. A preconstructed deck you click shows its commander's card beside the guide. The search there finds decks by their commander too (phase 086).
+- **The commander when choosing a deck:** the preconstructed decks, *My decks*, the deck list and the chosen deck on the start page and in the room name the commander, and pointing at the name shows the card. Each row of the preconstructed decks shows the commander's artwork, and the deck you click its whole card beside the guide. The search there finds decks by their commander too (phase 086).
 - **German card names:** cards carry their German names, on card images over the printed name, and in lists, dialogs, stack and game log. The card search and "name a card" find cards by the German and the English name. On by default with the German interface; *Settings → Cards → Card names* switches it. The names come with Forge; about 800 cards have none there and stay English, as do all rules texts (phase 081).
 - **205 more preconstructed decks:** World Championship and Pro Tour decks, Duel Decks, Challenger and Event Decks, theme decks, Game Night and starter decks from 1996 to 2026, and the two Commander decks from Secret Lair that Forge does not ship. *Forge's decks…* is now called *Precon decks…* (phase 084).
 - **How to play the preconstructed decks:** every deck in the list now has a short guide in English and German: plan, key cards and tips. So far only the Commander decks had one (phase 085).

@@ -5231,6 +5231,32 @@ button.mana-symbol {
 .precons__picked .precons__details {
   flex: 1 1 18rem;
 }
+/* Right in the row, over its whole height; the text beside it keeps clear of it */
+.precons__item {
+  position: relative;
+}
+.commander-arts {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  right: 0.7rem;
+  display: flex;
+  gap: 0.4rem;
+}
+.commander-art {
+  cursor: pointer;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+}
+.precons__item:has(.commander-art) {
+  padding-right: 8.5rem;
+}
+.precons__item:has(.commander-art + .commander-art) {
+  padding-right: 16rem;
+}
 .commander-cards {
   display: flex;
   gap: 0.5rem;
