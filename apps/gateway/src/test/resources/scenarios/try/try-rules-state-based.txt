@@ -1,0 +1,19 @@
+# Goal: State-based actions: what Forge cleans up by itself between spells.
+# Try: 1. Cast your second Isamaru, Hound of Konda: the legend rule makes you keep one of the two.
+#      2. Cast Disfigure at Grizzly Bears (2/2): toughness 0, it dies, and your Pacifism on it goes to the graveyard.
+#      3. Cast Grim Affliction at your Runeclaw Bear with two +1/+1 counters: the -1/-1 counter and one +1/+1 counter
+#         cancel each other; proliferate then adds to the remaining one.
+#      4. Cast Shock at the AI's Jace Beleren (2 loyalty): no loyalty left, it goes to the graveyard.
+#      5. Cast Lightning Bolt at the Knight token: it dies and does not stay in the graveyard.
+# Expect: Forge asks for the legend you keep; everything else happens without a question, and the cards end up where
+#         the rules put them.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Isamaru, Hound of Konda;Disfigure;Grim Affliction;Shock;Lightning Bolt
+humanbattlefield=Plains;Swamp;Swamp;Swamp;Swamp;Mountain;Mountain;Isamaru, Hound of Konda;Runeclaw Bear|Counters:P1P1=2;Pacifism|AttachedTo:902
+humanlibrary=Plains;Swamp;Mountain;Plains;Swamp;Mountain
+aibattlefield=Forest;Forest;Forest;Grizzly Bears|Id:902;Jace Beleren|Counters:LOYALTY=2;T:w_2_2_knight_vigilance
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

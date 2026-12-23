@@ -1,0 +1,21 @@
+# Goal: Counters on players: energy and poison, and proliferate on players.
+# Try: 1. Cast Harnessed Lightning at Hill Giant: you get three energy (five in all), then choose how many to pay;
+#         pay three to kill it.
+#      2. Cast Grim Affliction at Grizzly Bears: a -1/-1 counter, then proliferate: choose the Bears, yourself
+#         (energy) and the AI (poison).
+#      3. Attack with Glistener Elf and Plague Stinger (infect): their damage gives the AI poison counters instead of
+#         lowering its life. Ten poison counters and the AI loses.
+# Expect: Energy and poison are shown at the players with their number; the amount of energy to pay is a number
+#         choice; the poison count rises with infect damage and proliferate.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humancounters=ENERGY=2
+aicounters=POISON=6
+humanhand=Harnessed Lightning;Grim Affliction
+humanbattlefield=Mountain;Mountain;Swamp;Swamp;Swamp;Forest;Glistener Elf;Plague Stinger
+humanlibrary=Mountain;Swamp;Forest;Mountain;Swamp;Forest
+aibattlefield=Forest;Forest;Forest;Hill Giant;Grizzly Bears
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

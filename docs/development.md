@@ -49,7 +49,7 @@ The guide comes from the comment lines at the top of the file, before the first 
 # Expect: The trample excess goes to the AI; the arrows show who blocks whom.
 ```
 
-A line without a label continues the one above; in *Try* a line starting with a number starts the next step. Older files without labels show their whole comment as the goal. A line `# Mode: momirBasic` (or `moJhoSto`) starts the scenario in that game mode, with its avatars; the state file cannot name them. The files in `scenarios/try/` (`try-*.txt`) are for playing by hand only, no gateway test plays them, so they can hold a richer board than a test needs; the other files belong to gateway tests and stay as small as their test needs.
+A line without a label continues the one above; in *Try* a line starting with a number starts the next step. Older files without labels show their whole comment as the goal. A line `# Mode: momirBasic` (or `moJhoSto`) starts the scenario in that game mode, with its avatars; the state file cannot name them. The files in `scenarios/try/` are named `try-<group>-<topic>.txt`, so the sorted list shows them in groups: `cast` (casting and paying), `combat`, `permanent` (permanents that change, tokens, protection), `zone` (graveyard, library, exile, outside the game), `rules` (stack, triggers, state-based actions, turn structure, designations, ways to win), `table` (display and handling of the table) and `mode` (game modes). They are for playing by hand only, no gateway test plays them, so they can hold a richer board than a test needs; the other files belong to gateway tests and stay as small as their test needs.
 
 In two terminals instead:
 

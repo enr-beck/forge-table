@@ -1,0 +1,20 @@
+# Goal: Creatures that change: mutate, bestow, adapt, meld and monstrosity.
+# Try: 1. Cast Pouncing Shoreshark for its mutate cost ({3}{U}) onto Grizzly Bears, on top: one creature, 4/3,
+#         with both cards.
+#      2. Cast Boon Satyr bestowed ({3}{G}{G}) on Graf Rats: an Aura that gives +4/+2.
+#      3. Activate Growth-Chamber Guardian ({2}{G}): adapt 2 puts two +1/+1 counters on it; decline the search.
+#      4. Go to combat: at its beginning Graf Rats and Midnight Scavengers meld into Chittering Host (Boon Satyr
+#         falls off and becomes a creature again).
+#      5. Next turn: Nessian Asp's monstrosity ({6}{G}) puts four +1/+1 counters on it.
+# Expect: The mutated creature shows the cards under it; the bestowed Satyr is attached as an Aura, then a creature
+#         of its own; the melded card shows its combined face; counters and "monstrous" are visible.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Pouncing Shoreshark;Boon Satyr
+humanbattlefield=Forest;Forest;Forest;Forest;Forest;Forest;Forest;Island;Island;Island;Swamp;Swamp;Grizzly Bears;Graf Rats;Midnight Scavengers;Growth-Chamber Guardian;Nessian Asp
+humanlibrary=Forest;Island;Forest;Island;Forest;Island;Growth-Chamber Guardian
+aibattlefield=Mountain;Mountain;Mountain;Hill Giant
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain
