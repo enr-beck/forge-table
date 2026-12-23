@@ -25,7 +25,7 @@ Out of scope: Forge's 505 other preconstructed decks. The owner wants them next,
 - [x] README screenshots checked
 
 ## Status log
-- 2026-12-23: Phase created and built; `scripts/check.sh` green, screenshots current (no picture shows the dialog).
+- 2026-12-23: Phase created and built; `scripts/check.sh`, all 387 gateway tests and CI green, screenshots current (no picture shows the dialog).
 
 ## Open items
 - None.
