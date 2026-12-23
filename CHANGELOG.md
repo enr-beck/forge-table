@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Tutorial for new players:** *Learn to play* on the start page starts Forge's short practice game against the AI. A tour shows the table, then a note beside the right card or button explains each step: land, creature, mana, attack, block, win. In German and English, no deck needed (phase 080).
 - **"Always yes" and "Always no":** when Forge asks whether you want to use a "you may" ability (e.g. *Soul's Attendant*), two small buttons below *Yes* and *No* give this answer for the rest of the game, for every card with the same ability. *Settings → Game* lists the remembered answers and takes them back (phase 076).
 - **Pass until a phase:** *Pass until …* in the box at the bottom right opens a grid with a row for each player and a column for each phase. One click, and Forge passes until it gets there, e.g. to the end step of a certain opponent. It stops early if an opponent casts a spell or attacks you, or with *Stop passing* (phase 076).
 - **A whole pile attacks with one click:** while you declare attackers, a pile of equal creatures has a button *All 6*. A click on a card still moves only that card (phase 076).

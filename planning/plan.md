@@ -98,6 +98,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 075 | [phase-075-deck-analysis.md](phase-075-deck-analysis.md) | Decks from links, deck analysis and Commander bracket, three more formats to check against | in progress |
 | 076 | [phase-076-fewer-clicks.md](phase-076-fewer-clicks.md) | Fewer clicks at the table: "Always yes / no" for "you may" abilities, pass until a phase of a certain player, a whole pile attacks | in progress |
 | 077 | [phase-077-deck-search-filters.md](phase-077-deck-search-filters.md) | Deck editor: filter bar with buttons for colours, mana value, type, rarity and keywords that write Forge's search shortcuts | in progress |
+| 080 | [phase-080-tutorial.md](phase-080-tutorial.md) | Tutorial for new players: Forge's practice game with a tour of the table and a note beside each step | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

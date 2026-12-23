@@ -2,7 +2,7 @@
 
 forge-table shows what the Forge engine offers; Forge decides every rule. If a click does nothing, Forge does not allow it right now.
 
-- [Start a game](#start-a-game) · [The table](#the-table) · [What the colours mean](#what-the-colours-mean) · [Playing cards, attacking, blocking](#playing-cards-attacking-blocking) · [Stops and passing](#stops-and-passing) · [Settings](#settings) · [Draft and sealed](#draft-and-sealed) · [Puzzles](#puzzles)
+- [Start a game](#start-a-game) · [The table](#the-table) · [What the colours mean](#what-the-colours-mean) · [Playing cards, attacking, blocking](#playing-cards-attacking-blocking) · [Stops and passing](#stops-and-passing) · [Settings](#settings) · [Draft and sealed](#draft-and-sealed) · [Tutorial](#tutorial) · [Puzzles](#puzzles)
 
 ## Start a game
 
@@ -243,6 +243,12 @@ A booster draft for up to 8 seats: people and Forge AI drafters open packs of on
 **Watch a draft again:** after the last pick, **Download pick log** saves the draft as a JSON file. Later, open it under **Replay a draft** on the start page: Forge plays the draft again from it, and you step through it pick by pick (**Previous** / **Next**, the slider, or the arrow keys). Choose a seat to see the pack in front of it, with its pick marked; the bar of seats shows what everyone took in this step, and below the pack is the seat's pool so far. A draft still running on the same gateway with the same seed cannot be replayed until its last pick, so nobody can look into the packs of a running draft. If the gateway runs another Forge version than the draft did, a warning names the first pick that comes out differently.
 
 Every draft can also be repeated from its seed: see [Replay a draft](development.md#replay-a-draft).
+
+## Tutorial
+
+New to Magic, or new to this table? **Start the tutorial** under *Learn to play* on the start page opens Forge's short practice game against the AI, without a deck. First a tour shows the parts of the table (**Skip the tour** goes straight to the game). Then a note beside each card or button says what happens and what to click: play a land, cast a creature and pay for it, attack, end your turn, block, and win. The rest of the table is darker, but nothing is locked: play something else and the notes follow.
+
+The practice game always starts the same way. In it you pay mana yourself and the stops are the default ones; your own settings and stops stay as they are. **×** hides the notes, *Tutorial* in the header brings them back. After the game, **Try again** starts it once more.
 
 ## Puzzles
 

@@ -26,7 +26,7 @@ import { useShownOnce } from "./useShownOnce.ts";
 import { noticeFor, type NoticeKind } from "../game/notices.ts";
 import { TIMING_DEFAULTS, type Timings } from "../game/timings.ts";
 import { PhaseBar } from "./PhaseBar.tsx";
-import { loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
+import { DEFAULT_PHASE_STOPS, loadPhaseStops, savePhaseStops, togglePhaseStop } from "../game/phaseStops.ts";
 import { useAutoPay } from "./useAutoPay.ts";
 import { useAutoPass } from "./useAutoPass.ts";
 import type { StackSide } from "../game/stackSide.ts";
@@ -67,6 +67,7 @@ export function GameTable({
   blur = 0,
   timings = TIMING_DEFAULTS,
   auto = AUTO_DEFAULTS,
+  defaultStops = false,
   stackSide = "left",
   handZoom = HAND_ZOOM_DEFAULT,
   liftPlayable = true,
@@ -101,6 +102,8 @@ export function GameTable({
   timings?: Timings;
   /** What is clicked for the player (settings popup). */
   auto?: AutoSettings;
+  /** Start with the default stops and do not remember changes (tutorial, phase 080). */
+  defaultStops?: boolean;
   /** Setting "Stack": the edge it is shown at. */
   stackSide?: StackSide;
   /** Setting "Enlarge hand cards" in percent. */
@@ -300,11 +303,11 @@ export function GameTable({
   }, [selection]);
 
   // Phase stops: saved in this browser, sent to Forge when the table opens and on every change.
-  const [stops, setStops] = useState(loadPhaseStops);
+  const [stops, setStops] = useState(() => (defaultStops ? DEFAULT_PHASE_STOPS : loadPhaseStops()));
   useEffect(() => {
-    savePhaseStops(stops);
+    if (!defaultStops) savePhaseStops(stops);
     sendAction({ kind: "setPhaseStops", ownTurn: stops.ownTurn, opponentTurn: stops.opponentTurn });
-  }, [stops]);
+  }, [stops, defaultStops]);
 
   useAutoPay(auto.autoPay, buttons, act);
 

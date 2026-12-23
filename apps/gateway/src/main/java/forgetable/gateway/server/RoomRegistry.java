@@ -175,7 +175,10 @@ public final class RoomRegistry {
         }
         Room room = newRoom(Seat.AI, 2, AiLevels.FORGE_DEFAULT, GameType.Constructed);
         room.configurePuzzle(puzzle);
-        room.seatAi(new Deck(), "Puzzle (AI)", AiLevels.FORGE_DEFAULT);
+        room.seatAi(
+                new Deck(),
+                Puzzles.TUTORIAL_ID.equals(puzzleId) ? "Tutorial (AI)" : "Puzzle (AI)",
+                AiLevels.FORGE_DEFAULT);
         Membership m = takeSeat(room, playerName);
         room.presetDeck(m.seat(), new Deck());
         return m;

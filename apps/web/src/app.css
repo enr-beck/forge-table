@@ -522,7 +522,8 @@ input[type="range"] {
   .start__tile--draft,
   .start__tile--scenario,
   .start__tile--replay,
-  .start__tile--puzzle
+  .start__tile--puzzle,
+  .start__tile--tutorial
 )::before {
   content: "";
   position: absolute;
@@ -570,6 +571,9 @@ input[type="range"] {
   --tile-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 34h15a9 9 0 1 1 18 0h15v15a9 9 0 1 1 0 18v15H57a9 9 0 1 0-18 0H24V67a9 9 0 1 0 0-18z'/%3E%3C/svg%3E");
 }
 /* The quickest way in stands out a little */
+.start__tile--tutorial {
+  --tile-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 30c-8-6-20-8-36-8v52c16 0 28 2 36 8 8-6 20-8 36-8V22c-16 0-28 2-36 8zM50 30v52M24 36c7 0 12 1 16 3M24 48c7 0 12 1 16 3M76 36c-7 0-12 1-16 3M76 48c-7 0-12 1-16 3'/%3E%3C/svg%3E");
+}
 .start__tile--main {
   border-color: var(--color-dialog-border);
   box-shadow:
@@ -6107,4 +6111,72 @@ button.mana-symbol {
 }
 .scenario-guide__steps li + li {
   margin-top: 0.2rem;
+}
+
+/* The tutorial's notes (TutorialCoach.tsx, phase 080): the table a little darker, what a note is about outlined, the
+   note beside it. Above the table and its prompt, below dialogs; the dark layer lets every click through. */
+.tutorial-spotlight {
+  position: fixed;
+  z-index: 21;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tutorial-spotlight__shade {
+  fill: var(--color-tutorial-shade);
+}
+.tutorial-spotlight__ring {
+  fill: none;
+  stroke: var(--color-accent-light);
+  stroke-width: 3;
+  animation: tutorial-ring 1.6s ease-in-out infinite;
+}
+@keyframes tutorial-ring {
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+.tutorial-note {
+  position: fixed;
+  z-index: 22;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.9rem 0.9rem;
+  background: linear-gradient(180deg, var(--color-dialog-top), var(--color-surface));
+  border: 1px solid var(--color-accent);
+  border-radius: 0.6rem;
+  box-shadow: 0 8px 28px var(--color-shadow);
+}
+.tutorial-note__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tutorial-note__progress {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+.tutorial-note__title {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+  color: var(--color-title);
+}
+.tutorial-note__text {
+  margin: 0;
+  line-height: 1.45;
+}
+.tutorial-note__todo {
+  margin: 0.6rem 0 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--color-accent);
+  font-weight: 600;
+}
+.tutorial-note__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+[data-motion="reduced"] .tutorial-spotlight__ring {
+  animation: none;
 }

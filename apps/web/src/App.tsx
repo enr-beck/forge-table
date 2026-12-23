@@ -20,6 +20,8 @@ import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
 import { ScenarioBrowser } from "./components/ScenarioBrowser.tsx";
 import { ScenarioGuide } from "./components/ScenarioGuide.tsx";
 import { markSolved } from "./puzzles/puzzles.ts";
+import { TutorialCoach } from "./tutorial/TutorialCoach.tsx";
+import { TUTORIAL_ID, tutorialAuto } from "./tutorial/steps.ts";
 import { WatchingRoom } from "./components/WatchingRoom.tsx";
 import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
@@ -378,6 +380,8 @@ function Shell({
   const [confirmConcede, setConfirmConcede] = useState(false);
   // The guide of a test scenario (phase 059) is open at the start; the header button opens it again.
   const [scenarioOpen, setScenarioOpen] = useState(true);
+  // The tutorial's notes (phase 080), shown until hidden; the header button brings them back.
+  const [coachOpen, setCoachOpen] = useState(true);
   // The list of test scenarios (phase 066) is open for a player of this name; null = closed.
   const [scenarioChooser, setScenarioChooser] = useState<string | null>(null);
   // The start page's choice, kept until the seat is ours and the deck has been sent.
@@ -510,6 +514,7 @@ function Shell({
   };
   /** Starts one of Forge's puzzles (phase 053): the gateway seats us and starts the game, no deck to send. */
   const enterPuzzle = (message: Extract<ClientMessage, { type: "startPuzzle" }>) => {
+    setCoachOpen(true);
     pending.current = null;
     if (gateway.send(message)) dispatch({ type: "entering" });
   };
@@ -608,6 +613,7 @@ function Shell({
   };
   // A won puzzle (phase 053) counts as solved in this browser; whether it was won is Forge's verdict.
   const puzzle = state.room?.puzzle ?? null;
+  const tutorial = puzzle?.id === TUTORIAL_ID;
   const scenario = state.room?.scenario ?? null;
   const wonPuzzle = puzzle !== null && youName !== null && state.gameOver?.winner === youName ? puzzle.id : null;
   useEffect(() => {
@@ -654,7 +660,8 @@ function Shell({
           brightness={brightness}
           blur={blur}
           timings={timings}
-          auto={activeAuto}
+          auto={tutorial && !settingsOpen ? tutorialAuto(state.game) : activeAuto}
+          defaultStops={tutorial}
           stackSide={stackSide}
           handZoom={handZoom}
           liftPlayable={liftPlayable}
@@ -675,6 +682,15 @@ function Shell({
           // Spectators (phase 051) only look: nothing they click goes to the gateway.
           onAction={state.watching ? ignoreAction : act}
         />
+        {tutorial && coachOpen && state.watching === null && !state.gameOver && (
+          <TutorialCoach
+            game={state.game}
+            prompt={state.prompt}
+            buttons={state.buttons}
+            selection={state.selection}
+            onClose={() => setCoachOpen(false)}
+          />
+        )}
         {state.room?.scenario && scenarioOpen && (
           <ScenarioGuide
             scenario={state.room.scenario}
@@ -793,7 +809,7 @@ function Shell({
             )}
           </div>
         )}
-        {state.room?.puzzle && (
+        {state.room?.puzzle && !tutorial && (
           <span className="app-header__puzzle" title={state.room.puzzle.description ?? state.room.puzzle.name}>
             {t("puzzle.header", { goal: puzzleGoal(t, state.room.puzzle) })}
           </span>
@@ -806,6 +822,16 @@ function Shell({
         <span className={`conn conn--${state.connection}`} role="status">
           {t(`conn.${state.connection}`)}
         </span>
+        {state.game && tutorial && state.watching === null && (
+          <button
+            type="button"
+            className="button app-header__button"
+            aria-pressed={coachOpen}
+            onClick={() => setCoachOpen(!coachOpen)}
+          >
+            {t("tutorial.title")}
+          </button>
+        )}
         {state.game && state.room?.scenario && (
           <button
             type="button"
@@ -898,6 +924,11 @@ function Shell({
           boardLimit={state.boardLimit}
           youName={youName}
           onNewGame={backToStart}
+          note={
+            tutorial && state.watching === null
+              ? t(state.gameOver.winner === youName ? "tutorial.won" : "tutorial.lost")
+              : null
+          }
           {...(puzzle !== null &&
             youName !== null && {
               onRetry: () => {
