@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ManaColor } from "@forge-table/protocol";
-import { fir } from "./firs.ts";
+import { FirSnow } from "./FirSnow.tsx";
+import { fir, firSnow } from "./firs.ts";
 
 /**
  * One landscape for a deck with several colours: every colour has its own place in the depth of the picture
@@ -135,13 +136,25 @@ const LAYERS: readonly { id: string; color: ManaColor; drawing: ReactNode }[] = 
           className="scene__far"
           d={`M640 300Q800 226 1200 206V300z${RIGHT_FIRS.back.map(([x, y, h]) => fir(x, y, h)).join("")}`}
         />
+        <FirSnow
+          ground="M640 300Q800 226 1200 206V300z"
+          firs={RIGHT_FIRS.back.map(([x, y, h]) => firSnow(x, y, h)).join("")}
+        />
         <path
           className="scene__mid"
           d={`M690 300Q860 250 1200 232V300z${RIGHT_FIRS.middle.map(([x, y, h]) => fir(x, y, h)).join("")}`}
         />
+        <FirSnow
+          ground="M690 300Q860 250 1200 232V300z"
+          firs={RIGHT_FIRS.middle.map(([x, y, h]) => firSnow(x, y, h)).join("")}
+        />
         <path
           className="scene__near"
           d={`M740 300Q900 272 1200 258V300z${RIGHT_FIRS.front.map(([x, y, h]) => fir(x, y, h)).join("")}`}
+        />
+        <FirSnow
+          ground="M740 300Q900 272 1200 258V300z"
+          firs={RIGHT_FIRS.front.map(([x, y, h]) => firSnow(x, y, h)).join("")}
         />
       </>
     ),
