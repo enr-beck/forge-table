@@ -5,6 +5,7 @@ import { DeckSelect } from "./DeckSelect.tsx";
 import { initialState, type DeckEditorState, type DeckFacts } from "../../game/reducer.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { legalityKey } from "../../decks/deckLegality.ts";
+import { groupByStyle } from "../../decks/sampleStyles.ts";
 import { sampleDecks } from "../../decks/sampleDecks.ts";
 import { resetFavouritesForTests } from "../../decks/favourites.ts";
 import { renderIn } from "../../test/render.tsx";
@@ -86,7 +87,7 @@ describe("DeckSelect", () => {
     fireEvent.keyDown(field, { key: "ArrowDown" });
     expect(activeName(field)).toBe("Azorius");
     fireEvent.keyDown(field, { key: "End" });
-    expect(activeName(field)).toBe(sampleDecks.at(-1)?.name);
+    expect(activeName(field)).toBe(groupByStyle(sampleDecks).at(-1)?.items.at(-1)?.name);
     fireEvent.keyDown(field, { key: "b" });
     fireEvent.keyDown(field, { key: "u" });
     expect(activeName(field)).toMatch(/^Bu/);

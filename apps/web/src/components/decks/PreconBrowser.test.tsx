@@ -12,6 +12,7 @@ const precons: Precon[] = Array.from({ length: 2 * SHOWN_PRECONS + 5 }, (_, i) =
   id: `p${i}`,
   name: `Deck ${i}`,
   source: "quest",
+  kind: "theme",
   set: null,
   setName: null,
   year: null,
@@ -39,7 +40,7 @@ describe("PreconBrowser", () => {
     expect(rows()).toBe(SHOWN_PRECONS);
     fireEvent.click(screen.getByRole("button", { name: "Show 100 more" }));
     expect(rows()).toBe(2 * SHOWN_PRECONS);
-    expect(screen.getByText("Showing 200 of 205 decks.")).toBeTruthy();
+    expect(screen.getByText("Decks: 205")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show 5 more" }));
     expect(rows()).toBe(precons.length);
     expect(screen.queryByRole("button", { name: /^Show \d+ more$/ })).toBeNull();
@@ -47,5 +48,30 @@ describe("PreconBrowser", () => {
     fireEvent.click(screen.getByRole("button", { name: "R" }));
     expect(rows()).toBe(SHOWN_PRECONS);
     expect(screen.getByRole("button", { name: "Show 3 more" })).toBeTruthy();
+  });
+
+  it("groups by kind of product: closed at first, open while searching, and each opens with a click", () => {
+    const mixed = precons.slice(0, 6).map((p, i): Precon => ({ ...p, kind: i < 2 ? "duel" : "theme" }));
+    renderIn(
+      <PreconBrowser
+        precons={mixed}
+        formats={[]}
+        title="Decks"
+        action="Play"
+        onPick={() => undefined}
+        onClose={() => undefined}
+      />,
+    );
+    const heads = () => screen.getAllByRole("button", { expanded: false }).map((b) => b.textContent);
+    expect(heads()).toEqual(["▸Duel Decks 2", "▸Theme decks 4"]);
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: /^Duel Decks/ }));
+    expect(rows()).toBe(2);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "deck" } });
+    expect(rows()).toBe(6);
+    fireEvent.click(screen.getByRole("button", { name: /^Theme decks/ }));
+    expect(rows()).toBe(2);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+    expect(rows()).toBe(2);
   });
 });

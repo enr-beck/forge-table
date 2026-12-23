@@ -120,7 +120,7 @@ describe("Lobby", () => {
     fireEvent.click(screen.getByRole("combobox", { name: "Saved or sample deck" }));
     expect(screen.getByText(/None of your decks fits this game mode yet/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Forge's decks…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Precon decks…" }));
     expect(sent.filter((m) => m.type === "getPrecons")).toHaveLength(1);
     const precons = fixture("precons").decks;
     view.rerender(lobby({ ...initialState.deckEditor, precons }));

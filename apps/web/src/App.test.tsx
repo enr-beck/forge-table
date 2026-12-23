@@ -253,7 +253,7 @@ describe("App", () => {
     // No sample deck is a Commander deck, and the random sample deck is not offered.
     expect(screen.queryByRole("group", { name: "Beispieldecks" })).toBeNull();
     expect(screen.queryByRole("option", { name: "ein zufälliges Beispieldeck" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fertige Decks…" }));
     current().receive(fixture("precons"));
     expect(screen.getByText("Decks: 1")).toBeDefined();
     expect(screen.getByRole("button", { name: /^Elven Empire/ })).toBeDefined();
@@ -270,7 +270,7 @@ describe("App", () => {
     expect(screen.queryByRole("group", { name: "Beispieldecks" })).toBeNull();
     expect(screen.queryByRole("option", { name: "ein zufälliges Beispieldeck" })).toBeNull();
     // The fixture's commander precon is legal only in Commander, so Forge's decks dialog has nothing for Brawl.
-    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fertige Decks…" }));
     current().receive(fixture("precons"));
     expect(screen.queryByRole("button", { name: /^Elven Empire/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Schließen" }));
@@ -335,7 +335,7 @@ describe("App", () => {
     current().receive(fixture("precons"));
     current().receive(fixture("deckFormats"));
     fireEvent.change(screen.getByLabelText("Legal in"), { target: { value: "Modern" } });
-    expect(screen.getByText(/aus 1 Forge-Decks/)).toBeDefined();
+    expect(screen.getByText(/aus 1 fertigen Decks/)).toBeDefined();
     fireEvent.click(play);
     expect(current().last("getPreconDeck")).toEqual({ type: "getPreconDeck", id: "quest:Grave Power" });
     expect(current().last("createRoom")).toBeUndefined();
@@ -346,13 +346,13 @@ describe("App", () => {
   it("your deck from Forge's decks: search, pick, and the text fills the deck field", () => {
     const { current } = setup();
     current().open();
-    fireEvent.click(screen.getByRole("button", { name: "Forge-Decks…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fertige Decks…" }));
     expect(current().last("getPrecons")).toEqual({ type: "getPrecons" });
-    expect(screen.getByText("Forge-Decks werden geladen …")).toBeDefined();
+    expect(screen.getByText("Fertige Decks werden geladen …")).toBeDefined();
     current().receive(fixture("precons"));
     // Constructed: the Commander deck of the list is not offered (phase 039).
-    expect(screen.getByText("Decks: 1")).toBeDefined();
-    fireEvent.change(screen.getByLabelText("Forge-Decks durchsuchen"), { target: { value: "dark ascension" } });
+    expect(screen.getByText("Decks: 2")).toBeDefined();
+    fireEvent.change(screen.getByLabelText("Fertige Decks durchsuchen"), { target: { value: "dark ascension" } });
     expect(screen.getByText("Decks: 1")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /^Grave Power/ }));
     expect(screen.getByText(/reap the rewards/)).toBeDefined();

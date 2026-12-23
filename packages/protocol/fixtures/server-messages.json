@@ -3071,6 +3071,7 @@
         "id": "quest:Grave Power",
         "name": "Grave Power",
         "source": "quest",
+        "kind": "intro",
         "set": "DKA",
         "setName": "Dark Ascension",
         "year": 2012,
@@ -3088,6 +3089,7 @@
         "id": "commander:Elven Empire [KHC] [2021]",
         "name": "Elven Empire [KHC] [2021]",
         "source": "commander",
+        "kind": "commander",
         "set": null,
         "setName": null,
         "year": null,
@@ -3098,6 +3100,23 @@
         "description": null,
         "cards": 100,
         "commander": true
+      },
+      {
+        "id": "extra:DDS Mind",
+        "name": "Mind",
+        "source": "extra",
+        "kind": "duel",
+        "set": "DDS",
+        "setName": "Duel Decks: Mind vs. Might",
+        "year": 2017,
+        "colors": "UR",
+        "formats": [
+          "Legacy",
+          "Vintage"
+        ],
+        "description": null,
+        "cards": 60,
+        "commander": false
       }
     ]
   },

@@ -5139,6 +5139,39 @@ button.mana-symbol {
   text-align: left;
   cursor: pointer;
 }
+.set-symbol {
+  margin-right: 0.35rem;
+  font-family: Keyrune;
+  line-height: 1;
+}
+.deck-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: none;
+}
+.deck-group__head {
+  margin: 0;
+  font-size: 1rem;
+}
+.deck-group__toggle {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.deck-group__toggle:hover {
+  border-color: var(--color-accent);
+}
+.deck-group__arrow {
+  display: inline-block;
+  width: 1rem;
+}
 .precons__more {
   flex: none;
   align-self: center;

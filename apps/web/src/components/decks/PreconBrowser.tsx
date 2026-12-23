@@ -7,13 +7,20 @@ import { ManaCost } from "../ManaCost.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { PreconGuide } from "./PreconGuide.tsx";
 import { LegalFormats } from "./DeckFacts.tsx";
+import { DeckGroup } from "./DeckGroup.tsx";
+import { useSetSymbols } from "./useSetSymbols.ts";
+import { useOpenGroups } from "./useOpenGroups.ts";
 import { FavouriteStar } from "./FavouriteStar.tsx";
-import { favouritesFirst, preconKey, useFavourites } from "../../decks/favourites.ts";
+import { setSymbol } from "../../decks/setSymbols.ts";
+import { groupPrecons, type PreconGroup } from "../../decks/deckGroups.ts";
+import { preconKey, useFavourites } from "../../decks/favourites.ts";
 import { ModalHead } from "../dialogs/ModalHead.tsx";
 
 /**
- * Forge's preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
- * Forge finds the deck legal in and by colours (phase 035), pick one. Long lists grow with "Show more". Each row shows name, set and year, colours and formats; the picked row
+ * The preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
+ * Forge finds the deck legal in and by colours (phase 035), pick one. Favourites come first, the others in groups by
+ * kind of product that open with a click, or all at once while searching (phase 084). Long groups grow with "Show
+ * more". Each row shows name, set and year, colours and formats; the picked row
  * also Forge's description, our guide for a Commander deck (phase 044) and the action button. Everything else shown
  * comes from the gateway's list.
  */
@@ -42,20 +49,59 @@ export function PreconBrowser({
   const [format, setFormat] = useState("");
   const [colors, setColors] = useState(NO_COLOR_FILTER);
   const [picked, setPicked] = useState<string | null>(null);
-  /** Rows drawn at most; back to the start with every change of the filters. */
-  const [limit, setLimit] = useState(SHOWN_PRECONS);
+  /** Rows drawn at most per group (without an entry: SHOWN_PRECONS); empty again with every change of the filters. */
+  const [limits, setLimits] = useState<Readonly<Record<string, number>>>({});
+  const symbols = useSetSymbols();
   const favourites = useFavourites();
   const { keys } = favourites;
   const matches = useMemo(
     () =>
-      favouritesFirst(
-        searchPrecons(precons ?? [], query, format).filter((p) => matchesColors(p.colors, colors)),
-        (p) => keys.has(preconKey(p.id)),
-      ),
-    [precons, query, format, colors, keys],
+      searchPrecons(precons ?? [], query, format).filter((p) => matchesColors(p.colors, colors)),
+    [precons, query, format, colors],
   );
-  const shown = matches.slice(0, limit);
-  const next = Math.min(SHOWN_PRECONS, matches.length - shown.length);
+  const marked = matches.filter((p) => keys.has(preconKey(p.id)));
+  const groups = useMemo(
+    () => groupPrecons(precons ?? [], matches.filter((p) => !keys.has(preconKey(p.id)))),
+    [precons, matches, keys],
+  );
+  const { isOpen, toggle } = useOpenGroups(query.trim() !== "" || groups.length === 1);
+  const titleOf = (group: PreconGroup) =>
+    group.year === undefined
+      ? t(`precons.kind.${group.kind}`)
+      : group.year === null
+        ? t("precons.noYear")
+        : String(group.year);
+  const list = (key: string, decks: readonly Precon[]) => {
+    const limit = limits[key] ?? SHOWN_PRECONS;
+    const next = Math.min(SHOWN_PRECONS, decks.length - limit);
+    return (
+      <>
+        <ul className="decks__list">
+          {decks.slice(0, limit).map((p) => (
+            <PreconRow
+              key={p.id}
+              precon={p}
+              symbol={setSymbol(symbols, p.set)}
+              picked={picked === p.id}
+              action={action}
+              onSelect={() => setPicked(picked === p.id ? null : p.id)}
+              onPick={() => onPick(p)}
+              {...(onShowCards && { onShowCards: () => onShowCards(p) })}
+            />
+          ))}
+        </ul>
+        {next > 0 && (
+          <button
+            type="button"
+            className="button precons__more"
+            onClick={() => setLimits({ ...limits, [key]: limit + SHOWN_PRECONS })}
+          >
+            {t("precons.more", { count: next })}
+          </button>
+        )}
+      </>
+    );
+  };
 
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -76,7 +122,7 @@ export function PreconBrowser({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setLimit(SHOWN_PRECONS);
+              setLimits({});
             }}
           />
           <select
@@ -86,7 +132,7 @@ export function PreconBrowser({
             disabled={formats === null}
             onChange={(e) => {
               setFormat(e.target.value);
-              setLimit(SHOWN_PRECONS);
+              setLimits({});
             }}
           >
             <option value="">{t("precons.allFormats")}</option>
@@ -100,7 +146,7 @@ export function PreconBrowser({
             value={colors}
             onChange={(value) => {
               setColors(value);
-              setLimit(SHOWN_PRECONS);
+              setLimits({});
             }}
           />
         </div>
@@ -109,29 +155,26 @@ export function PreconBrowser({
         ) : (
           <>
             <p className="muted small" aria-live="polite">
-              {matches.length > shown.length
-                ? t("precons.countMore", { shown: shown.length, total: matches.length })
-                : t("precons.count", { count: matches.length })}
+              {t("precons.count", { count: matches.length })}
             </p>
             <div className="choose-scroll">
-              <ul className="decks__list">
-                {shown.map((p) => (
-                  <PreconRow
-                    key={p.id}
-                    precon={p}
-                    picked={picked === p.id}
-                    action={action}
-                    onSelect={() => setPicked(picked === p.id ? null : p.id)}
-                    onPick={() => onPick(p)}
-                    {...(onShowCards && { onShowCards: () => onShowCards(p) })}
-                  />
-                ))}
-              </ul>
-              {next > 0 && (
-                <button type="button" className="button precons__more" onClick={() => setLimit(limit + SHOWN_PRECONS)}>
-                  {t("precons.more", { count: next })}
-                </button>
+              {marked.length > 0 && (
+                <section className="deck-group">
+                  <h3 className="deck-group__head">{t("start.favourites")}</h3>
+                  {list("favourites", marked)}
+                </section>
               )}
+              {groups.map((group) => (
+                <DeckGroup
+                  key={group.key}
+                  title={titleOf(group)}
+                  count={group.decks.length}
+                  open={isOpen(group.key)}
+                  onToggle={() => toggle(group.key)}
+                >
+                  {list(group.key, group.decks)}
+                </DeckGroup>
+              ))}
             </div>
           </>
         )}
@@ -142,6 +185,7 @@ export function PreconBrowser({
 
 function PreconRow({
   precon,
+  symbol,
   picked,
   action,
   onSelect,
@@ -149,6 +193,8 @@ function PreconRow({
   onShowCards,
 }: {
   precon: Precon;
+  /** The set's symbol as a character of the font Keyrune, or null. */
+  symbol: string | null;
   picked: boolean;
   action: string;
   onSelect: () => void;
@@ -160,7 +206,7 @@ function PreconRow({
   const meta = [
     set === null ? t("precons.noSet") : set,
     precon.year === null ? null : String(precon.year),
-    t(`precons.source.${precon.source}`),
+    t(`precons.kindOne.${precon.kind}`),
     t("precons.cards", { count: precon.cards }),
   ].filter((part) => part !== null);
   return (
@@ -176,7 +222,14 @@ function PreconRow({
             <ManaCost cost={colorSymbols(precon.colors)} />
           )}
         </span>
-        <span className="muted small">{meta.join(" · ")}</span>
+        <span className="muted small">
+            {symbol !== null && (
+              <span className="set-symbol" aria-hidden="true">
+                {symbol}
+              </span>
+            )}
+            {meta.join(" · ")}
+          </span>
         </button>
       </div>
       <LegalFormats legal={precon.formats} target={null} />
