@@ -597,6 +597,7 @@
   "start.replay": "Draft nachspielen",
   "start.replayHint": "Öffne ein Pick-Log, das du nach einem Draft heruntergeladen hast, und blättere Pick für Pick durch: jedes Pack, was alle genommen haben, wie die Pools gewachsen sind.",
   "start.replayFile": "Pick-Log-Datei (.json)",
+  "start.replayOpen": "Pick-Log öffnen …",
   "start.replayWrongFile": "Diese Datei ist kein Pick-Log. Nimm die Datei von „Pick-Log herunterladen“ nach einem Draft.",
   "replay.loading": "Forge spielt den Draft nach …",
   "replay.close": "Replay schließen",
