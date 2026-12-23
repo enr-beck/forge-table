@@ -12,6 +12,7 @@ Out of scope: suggestions for decks without a commander, data from other sites (
 - **Source:** `res/deckgendecks/Commander.dat` and `Oathbreaker.dat`, read with Forge's `CardThemedMatrixIO.loadMatrix`. Tiny Leaders, Brawl and PreDH use Commander's data (as Forge does for Tiny Leaders); the format filter removes what they do not allow. Not `CardRelationMatrixGenerator.initialize`: if a file cannot be read, it writes a new one into `res/`.
 - **Read at the first question**, not at the start (phase 062 took it out there): about 2 to 4 s once per gateway, about 20 MB.
 - **Part of the search, no list of its own:** the search text and the filter buttons narrow the suggestions, pages work as before.
+- **Opened by the button** (owner, 2026-12-23), over on at once for decks with a commander or a tab of their own: a normal search always finds all cards.
 - **Left out:** basic lands (they would lead every list) and the cards already in the deck. A suggestion added meanwhile stays in its place, marked *In the deck*, so the cards do not move under the mouse.
 - **Colour identity:** Forge's `isLegalCardForCommanderPredicate`; needed for partners, whose data holds cards of all their partners' colours.
 - **No numbers shown:** what Forge's counts are measured against is not documented, so only their order is used.
@@ -25,7 +26,7 @@ Out of scope: suggestions for decks without a commander, data from other sites (
 - [x] Protocol, fixtures, contract test
 - [x] Web: button, note, mark on added cards, texts + `DeckEditor.test.tsx`
 - [x] `CHANGELOG.md`, `docs/playing.md`
-- [ ] Owner's choice: how the suggestions open
+- [x] Owner's choice: how the suggestions open
 - [x] CI green
 
 ## Status log
