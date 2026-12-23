@@ -30,6 +30,7 @@ Out of scope: the other findings of the review.
 
 ## Status log
 - 2026-12-23: Phase created and implemented. README screenshots: nothing to renew for this phase (no change in `apps/web/src`).
+- 2026-12-23: `scripts/check.sh --full` passed (410 gateway tests, 518 s on 4 cores); CI green for 7d99d01.
 
 ## Open items
 - An own card that was hidden from its owner in exile and returns to the hand in the same state as a draw may be shown as drawn too: the client sees a new id in the hand (`drawnCards.ts`). Only a picture.
