@@ -9,6 +9,8 @@ export interface SavedDeck {
   readonly format: string | null;
   /** The player's own notes, e.g. how to play the deck (phase 044); missing in decks saved before. */
   readonly notes?: string;
+  /** Name of the card whose artwork the player chose for the deck lists (phase 086); missing = chosen by itself. */
+  readonly art?: string;
   /** Milliseconds since 1970 of the last change. */
   readonly updatedAt: number;
 }
@@ -24,6 +26,7 @@ function isSavedDeck(value: unknown): value is SavedDeck {
     typeof d["text"] === "string" &&
     (d["format"] === null || typeof d["format"] === "string") &&
     (d["notes"] === undefined || typeof d["notes"] === "string") &&
+    (d["art"] === undefined || typeof d["art"] === "string") &&
     typeof d["updatedAt"] === "number"
   );
 }

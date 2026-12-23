@@ -108,11 +108,11 @@ describe("PreconBrowser", () => {
     );
     const lines = container.querySelectorAll(".commander-line");
     expect([...lines].map((l) => l.textContent)).toEqual(["Commander: Tymna the Weaver + Thrasios, Triton Hero"]);
-    expect(container.querySelector(".commander-cards")).toBeNull();
+    expect(container.querySelector(".deck-face-cards")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Deck 0/ }));
-    expect([...container.querySelectorAll(".commander-cards .card")].map((c) => c.textContent)).toEqual(partners);
+    expect([...container.querySelectorAll(".deck-face-cards .card")].map((c) => c.textContent)).toEqual(partners);
     fireEvent.click(screen.getByRole("button", { name: /^Deck 1/ }));
-    expect(container.querySelector(".commander-cards")).toBeNull();
+    expect(container.querySelector(".deck-face-cards")).toBeNull();
   });
 
   it("shows the commanders' artworks in the rows, asked for in one message, and not in the picked row", async () => {
@@ -149,7 +149,7 @@ describe("PreconBrowser", () => {
     expect(sent).toEqual([{ type: "lookupCards", names }]);
     const known = Object.fromEntries(names.map((n) => [n.toLowerCase(), { ...sampleCard, name: n }]));
     rerender(browser(true, known));
-    const arts = () => [...container.querySelectorAll(".commander-art")];
+    const arts = () => [...container.querySelectorAll(".deck-art")];
     expect(arts()).toHaveLength(2);
     expect(arts()[0]?.getAttribute("src")).toContain("crop=art");
     fireEvent.click(screen.getByRole("button", { name: /^Deck 0/ }));
@@ -162,6 +162,6 @@ describe("PreconBrowser", () => {
     fireEvent.click(art);
     expect(arts()).toHaveLength(1);
     expect(document.querySelector(".card-preview")).toBeNull();
-    expect(container.querySelectorAll(".commander-cards .card")).toHaveLength(1);
+    expect(container.querySelectorAll(".deck-face-cards .card")).toHaveLength(1);
   });
 });

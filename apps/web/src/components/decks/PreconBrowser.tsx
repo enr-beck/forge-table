@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DraftCard, Precon } from "@forge-table/protocol";
 import { colorSymbols, searchPrecons, SHOWN_PRECONS } from "../../decks/precons.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
@@ -6,8 +6,9 @@ import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { useCardNames } from "../CardNames.tsx";
 import { useCardImages } from "../CardImages.tsx";
 import { ManaCost } from "../ManaCost.tsx";
-import { CommanderArts, CommanderCards, CommanderLine } from "./Commanders.tsx";
-import { useCardsByName } from "./DeckLookup.tsx";
+import { CommanderLine, DeckFaceCards } from "./Commanders.tsx";
+import { DeckArts } from "./DeckArts.tsx";
+import { useCardsByName, useDeckLookup } from "./DeckLookup.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { PreconGuide } from "./PreconGuide.tsx";
 import { LegalFormats } from "./DeckFacts.tsx";
@@ -16,6 +17,8 @@ import { useSetSymbols } from "./useSetSymbols.ts";
 import { useOpenGroups } from "./useOpenGroups.ts";
 import { FavouriteStar } from "./FavouriteStar.tsx";
 import { setSymbol } from "../../decks/setSymbols.ts";
+import { firstKnown, guideCards } from "../../decks/deckArt.ts";
+import { findGuide, loadPreconGuides, type Guides } from "../../decks/preconGuides.ts";
 import { groupPrecons, type PreconGroup } from "../../decks/deckGroups.ts";
 import { preconKey, useFavourites } from "../../decks/favourites.ts";
 import { ModalHead } from "../dialogs/ModalHead.tsx";
@@ -25,7 +28,8 @@ import { ModalHead } from "../dialogs/ModalHead.tsx";
  * Forge finds the deck legal in and by colours (phase 035), pick one. Favourites come first, the others in groups by
  * kind of product that open with a click, or all at once while searching (phase 084). Long groups grow with "Show
  * more". Each row shows name, set and year, commander, colours and formats; the picked row
- * also the commander's card (phase 086, the other rows a small artwork), Forge's description, our guide for a Commander deck (phase 044) and the action button. Everything else shown
+ * also the card that stands for the deck (phase 086: the commander, or a key card of our guide; the other rows show its
+ * artwork), Forge's description, our guide for a Commander deck (phase 044) and the action button. Everything else shown
  * comes from the gateway's list.
  */
 export function PreconBrowser({
@@ -43,7 +47,8 @@ export function PreconBrowser({
   title: string;
   /** Label of the button on the picked deck, e.g. "Play this deck". */
   action: string;
-  onPick: (precon: Precon) => void;
+  /** art = the card that stands for the deck, for a copy of it; undefined for the default (commander, unknown). */
+  onPick: (precon: Precon, art?: string) => void;
   /** Shows the deck's cards (phase 041); without it the picked row has no such button. */
   onShowCards?: (precon: Precon) => void;
   onClose: () => void;
@@ -73,11 +78,36 @@ export function PreconBrowser({
   const limitOf = (key: string) => limits[key] ?? SHOWN_PRECONS;
   // The artworks of all rows drawn now, asked for together: one message, not one per row.
   const images = useCardImages();
+  const { locale } = t;
+  const [guides, setGuides] = useState<Guides>({});
+  useEffect(() => {
+    let current = true;
+    loadPreconGuides(locale).then(
+      (g) => current && setGuides(g),
+      // The texts could not be loaded (connection lost): the decks without a commander have no artwork then.
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [locale]);
+  const { unknown } = useDeckLookup().editor;
+  /** Commanders, or the cards that may stand for the deck, best first. */
+  const faceNames = (p: Precon): readonly string[] => {
+    if (p.commanders.length > 0) return p.commanders;
+    const guide = findGuide(guides, p);
+    return guide === null ? [] : guideCards(p.name, guide);
+  };
   const drawn = [
     ...marked.slice(0, limitOf("favourites")),
     ...groups.flatMap((g) => (isOpen(g.key) ? g.decks.slice(0, limitOf(g.key)) : [])),
   ];
-  const cards = useCardsByName(images.enabled ? drawn.flatMap((p) => p.commanders) : []);
+  const cards = useCardsByName(images.enabled ? drawn.flatMap(faceNames) : []);
+  const faceOf = (p: Precon): readonly string[] => {
+    if (p.commanders.length > 0) return p.commanders;
+    const name = firstKnown(faceNames(p), cards, unknown);
+    return name === null ? [] : [name];
+  };
   const titleOf = (group: PreconGroup) =>
     group.year === undefined
       ? t(`precons.kind.${group.kind}`)
@@ -95,11 +125,12 @@ export function PreconBrowser({
               key={p.id}
               precon={p}
               cards={cards}
+              face={faceOf(p)}
               symbol={setSymbol(symbols, p.set)}
               picked={picked === p.id}
               action={action}
               onSelect={() => setPicked(picked === p.id ? null : p.id)}
-              onPick={() => onPick(p)}
+              onPick={() => onPick(p, p.commanders.length > 0 ? undefined : faceOf(p)[0])}
               {...(onShowCards && { onShowCards: () => onShowCards(p) })}
             />
           ))}
@@ -200,6 +231,7 @@ export function PreconBrowser({
 function PreconRow({
   precon,
   cards,
+  face,
   symbol,
   picked,
   action,
@@ -208,8 +240,10 @@ function PreconRow({
   onShowCards,
 }: {
   precon: Precon;
-  /** Forge's cards by lower-case name, for the commanders' artworks. */
+  /** Forge's cards by lower-case name, for the artworks. */
   cards: Readonly<Record<string, DraftCard>>;
+  /** Names of the cards that stand for the deck. */
+  face: readonly string[];
   /** The set's symbol as a character of the font Keyrune, or null. */
   symbol: string | null;
   picked: boolean;
@@ -249,7 +283,7 @@ function PreconRow({
           </span>
         </button>
       </div>
-      {!picked && <CommanderArts names={precon.commanders} cards={cards} onClick={onSelect} />}
+      {!picked && <DeckArts names={face} cards={cards} onClick={onSelect} />}
       <CommanderLine names={precon.commanders} />
       <LegalFormats legal={precon.formats} target={null} />
       {picked && (
@@ -265,7 +299,7 @@ function PreconRow({
               </button>
             )}
           </div>
-          <CommanderCards names={precon.commanders} />
+          <DeckFaceCards names={face} />
         </div>
       )}
     </li>

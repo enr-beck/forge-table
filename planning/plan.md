@@ -106,7 +106,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 083 | [phase-083-edhrec-suggestions.md](phase-083-edhrec-suggestions.md) | Deck editor: suggestions from EDHREC for commanders Forge has no data for | in progress |
 | 084 | [phase-084-more-precons.md](phase-084-more-precons.md) | 205 preconstructed decks Forge does not ship, all deck lists in groups, set symbols | in progress |
 | 085 | [phase-085-precon-guides.md](phase-085-precon-guides.md) | How to play the preconstructed decks: guides for the 205 Forge does not ship and Forge's own | in progress |
-| 086 | [phase-086-commander-in-deck-choice.md](phase-086-commander-in-deck-choice.md) | Deck choice names the commander and shows the card | in progress |
+| 086 | [phase-086-commander-in-deck-choice.md](phase-086-commander-in-deck-choice.md) | Deck choice names the commander; every deck list shows an artwork per deck, own decks choose theirs | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

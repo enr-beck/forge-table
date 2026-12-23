@@ -5152,6 +5152,7 @@ button.mana-symbol {
   width: auto;
 }
 .precons__item {
+  justify-content: flex-start;
   flex-direction: column;
   align-items: stretch;
   gap: 0.3rem;
@@ -5220,7 +5221,7 @@ button.mana-symbol {
   align-items: flex-start;
   gap: 0.4rem;
 }
-/* The picked deck: guide on the left, the commander's card on the right (phase 086), on a narrow screen below it */
+/* The picked deck: guide on the left, the card that stands for it on the right (phase 086), on a narrow screen below it */
 .precons__picked {
   display: flex;
   flex-wrap: wrap;
@@ -5231,37 +5232,102 @@ button.mana-symbol {
 .precons__picked .precons__details {
   flex: 1 1 18rem;
 }
-/* Right in the row, over its whole height; the text beside it keeps clear of it */
-.precons__item {
+/* The artwork that stands for a deck (phase 086): right in the row; the content beside it keeps clear of it */
+.decks__item {
+  --deck-art-height: 4.6rem;
   position: relative;
 }
-.commander-arts {
+.decks__item:has(.deck-arts .deck-art) {
+  box-sizing: border-box;
+  min-height: calc(var(--deck-art-height) + 1rem);
+  padding-right: calc(var(--deck-art-height) * 4 / 3 + 1.5rem);
+}
+.decks__item:has(.deck-arts .deck-art + .deck-art) {
+  padding-right: calc(var(--deck-art-height) * 8 / 3 + 1.9rem);
+}
+.decks__item > .deck-arts {
   position: absolute;
   top: 0.5rem;
-  bottom: 0.5rem;
   right: 0.7rem;
+}
+.deck-arts {
+  flex: none;
   display: flex;
   gap: 0.4rem;
 }
-.commander-art {
-  cursor: pointer;
-  height: 100%;
+.deck-art {
+  box-sizing: border-box;
+  height: var(--deck-art-height);
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border: 1px solid var(--color-border);
   border-radius: 0.3rem;
+  cursor: pointer;
 }
-.precons__item:has(.commander-art) {
-  padding-right: 8.5rem;
+.deck-select__option {
+  --deck-art-height: 2.4rem;
 }
-.precons__item:has(.commander-art + .commander-art) {
-  padding-right: 16rem;
+/* As high without an artwork as with one, so the list does not move when they arrive */
+.deck-select__popup--arts .deck-select__option {
+  min-height: 2.8rem;
 }
-.commander-cards {
+.deck-select__option .deck-arts {
+  gap: 0.2rem;
+}
+/* Own decks: a button that chooses another picture */
+.deck-arts--choose {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.deck-arts__pencil {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 1.4rem;
+  line-height: 1.4rem;
+  text-align: center;
+  border-radius: 0.3rem;
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+.deck-arts--choose:hover .deck-art,
+.deck-arts--choose:focus-visible .deck-art {
+  border-color: var(--color-accent);
+}
+.deck-art-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+}
+.deck-art-choice__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.deck-art-choice__card:hover,
+.deck-art-choice__card[aria-pressed="true"] {
+  border-color: var(--color-accent);
+}
+.deck-art-choice .deck-art {
+  width: 100%;
+  height: auto;
+}
+.deck-face-cards {
   display: flex;
   gap: 0.5rem;
 }
-.commander-cards .card {
+.deck-face-cards .card {
   width: 12rem;
   height: 16.8rem;
   font-size: 0.9rem;
