@@ -1352,6 +1352,5 @@
   "scenario.startNamed": "Start {name}",
   "scenario.chooseOther": "Another scenario …",
   "start.scenarios": "Test scenarios",
-  "start.scenariosHint": "Play a prepared board against the AI and follow its guide. Only on a development gateway.",
-  "start.chooseScenario": "Choose a scenario …"
+  "start.scenariosHint": "Play a prepared board against the AI and follow its guide. Only on a development gateway."
 }
