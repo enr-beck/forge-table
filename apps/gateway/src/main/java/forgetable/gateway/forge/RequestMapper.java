@@ -370,7 +370,7 @@ final class RequestMapper {
         }
         return new Prepared(
                 new RequestPayload.Choose(
-                        title, text, min, max, options, sourceId, projector.shownCards(choices), null, unplayable),
+                        title, text, min, max, options, sourceId, projector.shownForChoice(choices), null, unplayable),
                 reply -> {
                     List<Object> picked = new ArrayList<>();
                     for (int i : indices(reply, choices.size(), min, max)) {

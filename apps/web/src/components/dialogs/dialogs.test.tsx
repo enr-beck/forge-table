@@ -69,6 +69,45 @@ describe("choose", () => {
   });
 });
 
+describe("choose a mode of a card", () => {
+  const some = [...cards.values()].find((c) => !c.hidden);
+  if (some === undefined) throw new Error("fixture has a visible card");
+  const modes = (text: string, labels: string[]): ChooseRequest => ({
+    kind: "choose",
+    title: null,
+    text: "Choose",
+    min: 1,
+    max: 1,
+    options: labels.map((label) => ({ label, ref: { kind: "card", id: 998 }, mana: null })),
+    sourceId: null,
+    shownCards: [{ ...some, id: 998, name: "Some Siege", text }],
+    format: null,
+    unplayable: [],
+  });
+
+  it("shows below each name what the mode does, and the card once", () => {
+    const onSend = open(
+      9,
+      modes("Choose A or B.\n• Mardu — Draw a card.\n• Jeskai — Gain 1 life.", ["Mardu", "Jeskai"]),
+    );
+    expect(screen.getByRole("button", { name: /Mardu/ }).textContent).toContain("Draw a card.");
+    expect(document.querySelectorAll('[data-card-id="998"]')).toHaveLength(1);
+    expect(document.querySelector(".choose-modes__text")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Jeskai.*Gain 1 life/ }));
+    expect(onSend).toHaveBeenCalledWith({ type: "reply", requestId: 9, value: { kind: "indices", indices: [1] } });
+  });
+
+  it("shows the card's whole text if it has no line for each name", () => {
+    open(9, modes("Choose land or nonland. Reveal cards.", ["Land", "Nonland"]));
+    expect(document.querySelector(".choose-modes__text")?.textContent).toBe("Choose land or nonland. Reveal cards.");
+  });
+
+  it("does not repeat the text when the options are the printed modes", () => {
+    open(9, modes("Choose one —\n• Draw a card.\n• Gain 1 life.", ["Draw a card.", "Gain 1 life."]));
+    expect(document.querySelector(".choose-modes__text")).toBeNull();
+  });
+});
+
 describe("choose a colour or basic land type (phase 056)", () => {
   it("shows each option's mana symbol beside Forge's label and answers with its index", () => {
     const message = serverMessages.find((m) => m.type === "request" && m.requestId === 9);
