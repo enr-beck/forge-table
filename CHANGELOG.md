@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - **German card names:** cards carry their German names, on card images over the printed name, and in lists, dialogs, stack and game log. The card search and "name a card" find cards by the German and the English name. On by default with the German interface; *Settings → Cards → Card names* switches it. The names come with Forge; about 800 cards have none there and stay English, as do all rules texts (phase 081).
+- **Tutorial for new players:** *Learn to play* on the start page starts Forge's short practice game against the AI. A tour shows the table, then a note beside the right card or button explains each step: land, creature, mana, attack, block, win. In German and English, no deck needed (phase 080).
 - **The AI sideboards:** between the games of a best of three in draft and sealed, Forge's AI swaps cards that do little against your deck for better ones from its pool. It goes by the deck you played in the last game, and the game log names the swaps and the reason (phase 078).
 - **Themes for random sets:** in the draft and sealed lobby, *Cards from → Random sets* can draw from one theme only: core sets, masters sets, one plane (Mirrodin, Ravnica), graveyard sets, or sets legal in Modern, Pioneer or Standard (phase 078).
 - **Reprint sets for draft and sealed:** Modern Masters, Double Masters, Innistrad Remastered and eleven more can be chosen as a set, and are drawn with *Random sets* too (phase 078).
