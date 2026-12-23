@@ -69,6 +69,11 @@
     "cards": "[[Eivor, Battle-Ready]] greift sofort als 5/5 an und macht für jede Ausrüstung 1 Schaden. [[Raven Clan War-Axe]] holt sie aus der Bibliothek. [[Bureau Headmaster]] macht Ausrüstung und das Ausrüsten billiger. [[Surtr, Fiery Jötun]] macht für jedes Artefakt und jede legendäre Karte, die du wirkst, 3 Schaden. [[Headsplitter]] bringt seine eigene Kreatur mit. [[Misthios's Fury]] und [[Detained by Legionnaires]] beseitigen Kreaturen.",
     "tips": "Behalte drei Länder mit beiden Farben und [[Bureau Headmaster]] oder eine andere Kreatur für zwei Mana. Spiel eine Ausrüstung vor [[Settlement Blacksmith]], dann zieht er eine Karte. [[Hookblade]] lässt den Träger in deinem Zug fliegen und passt zu deiner größten Kreatur. [[Labyrinth Adversary]] hält mit jedem Angriff einen Blocker fern. Ausrüstung bleibt, wenn eine Kreatur stirbt, greif also oft an."
   },
+  "Angelic Fury": {
+    "plan": "Greif mit billigen, schnellen Kreaturen an und hilf mit Tricks nach, die jeden Kampf gewinnen.",
+    "cards": "[[Flameblade Angel]] fliegt als 4/4 und beantwortet jeden Schaden an dir mit 1 eigenem. [[Nahiri's Machinations]] machen jeden Zug einen Angreifer unzerstörbar. [[Cathar's Companion]] wird mit jedem Zauber unzerstörbar. [[Pyre Hound]] wächst mit jedem Spontanzauber und jeder Hexerei. [[Runaway Carriage]] ist für einen Kampf eine 5/6. [[Devils' Playground]] bringt vier Teufel. [[Lightning Axe]] und [[Inner Struggle]] entfernen Kreaturen.",
+    "tips": "Behalte drei Länder mit beiden Farben und eine Kreatur für zwei Mana. Spiel [[Nahiri's Machinations]] ab Zug zwei vor dem Kampf: Von da an greift deine beste Kreatur ohne Risiko an. Kreaturen mit Stärke 3 wie [[Devilthorn Fox]] machen früh Druck, also tausch sie gegen größere. Wirf übrige Länder für [[Lightning Axe]], [[Stern Constable]] oder [[Murderer's Axe]] ab."
+  },
   "Angelic Might": {
     "plan": "Übersteh die ersten Züge mit Menschen und Mauern und schick dann einen Engel nach dem anderen in den Kampf.",
     "cards": "[[Seraph of Dawn]] fliegt und bringt mit jedem Treffer Leben. [[Serra Angel]] und [[Archangel]] fliegen, greifen an und verteidigen trotzdem. [[Herald of War]] wächst mit jedem Angriff und macht weitere Engel billiger. [[Emancipation Angel]] ist eine fliegende 3/3 für drei Mana. [[Angel of Glory's Rise]] bringt alle toten Menschen zurück. [[Goldnight Redeemer]] bringt Leben. [[Defang]] und [[Oblivion Ring]] stoppen Kreaturen.",
@@ -464,6 +469,11 @@
     "cards": "[[Woolly Thoctar]] ist eine 5/4 für drei Mana. [[Meglonoth]] ist eine 6/6, die angreift, blockt und dabei dem Angreifer schadet. [[Bull Cerodon]] greift sofort als 5/5 an. [[Brion Stoutarm]] bringt mit jedem Treffer Leben und wirft andere Kreaturen auf den Spieler. [[Kalonian Behemoth]] ist eine 9/9, auf die niemand zielen kann. [[Pacifism]] und [[Incinerate]] erledigen einzelne Kreaturen.",
     "tips": "Behalte drei Länder mit grünem Mana; [[Rampant Growth]], [[Farhaven Elf]] und [[Terramorphic Expanse]] finden die anderen Farben. Hol zuerst die Farbe, die dir für [[Woolly Thoctar]] fehlt. [[Pariah]] an [[Cho-Manno, Revolutionary]] bedeutet, dass dir nichts mehr Schaden zufügt. Wirf mit [[Brion Stoutarm]] eine Kreatur, wenn sie ohnehin stirbt. Spät im Spiel macht [[Blaze]] die letzten Schadenspunkte."
   },
+  "Concerted Effort": {
+    "plan": "Füll den Tisch mit billigen Kreaturen und verteil dann +1/+1-Marken auf sie alle.",
+    "cards": "[[Gladehart Cavalry]] ist eine 6/6, die sechs anderen Kreaturen eine Marke gibt. [[Relief Captain]] tut das für drei und [[Expedition Raptor]] für zwei. [[Veteran Warleader]] ist so groß wie die Zahl deiner Kreaturen. [[Steppe Glider]] lässt jede Kreatur mit Marke fliegen. [[Angel of Renewal]] fliegt und bringt Leben. [[Joraga Auxiliary]] verteilt immer wieder Marken. [[Isolation Zone]] und [[Immolating Glare]] entfernen Kreaturen.",
+    "tips": "Behalte drei Länder mit weißem Mana und zwei billige Kreaturen. Spiel erst Kreaturen und dann Marken, damit keine verfällt. Leg Marken auf [[Kitesail Scout]], [[Makindi Aeronaut]] und [[Shadow Glider]]: Sie fliegen und werden selten geblockt. [[Lead by Example]] überrascht im Kampf und kann zwei Kämpfe gewinnen."
+  },
   "Conquering Hordes": {
     "plan": "Spiel Zug für Zug billige Krieger und mach die ganze Horde stärker.",
     "cards": "[[Chief of the Edge]] gibt allen anderen Kriegern +1/+0, [[Chief of the Scale]] +0/+1. [[Raiders' Spoils]] verstärkt sie weiter und zieht Karten, wenn sie treffen. [[Spear of Heliod]] und [[Dictate of Heliod]] machen jede Kreatur größer. [[Seeker of the Way]] wächst und bringt Leben mit jedem Zauber, der keine Kreatur ist. [[Mardu Hordechief]] bringt einen zweiten Krieger, wenn du vorher angegriffen hast.",
@@ -589,6 +599,11 @@
     "cards": "Mit [[Ashling|Ashling, the Limitless]] kannst du jedes Elementarwesen aus deiner Hand für vier Mana wirken: Es kommt ins Spiel, wird geopfert, und du bekommst eine Kopie mit Eile. [[Mulldrifter]] zieht so vier Karten, [[Shriekmaw]] zerstört zwei Kreaturen. [[Risen Reef]] bringt für jedes neue Elementarwesen eine Karte oder ein Land. [[Yarok|Yarok, the Desecrated]] verdoppelt diese Effekte noch einmal.",
     "tips": "Behalte eine Hand mit Mana in mehreren Farben; [[Smokebraider]] und [[Flamebraider]] geben zwei Mana beliebiger Farben für Elementarwesen. Eine Kopie wird in deinem nächsten Endsegment geopfert, wenn du nicht ein Mana jeder Farbe zahlst, greif also vorher mit ihr an. Spiel teure Elementarwesen mit [[Ashling|Ashling, the Limitless]] für vier Mana, statt auf sieben zu warten."
   },
+  "Dangerous Knowledge": {
+    "plan": "Wirke einen billigen Zauber nach dem anderen, denn jeder macht nebenbei Schaden oder tappt Kreaturen.",
+    "cards": "[[Thermo-Alchemist]] macht jeden Zug 1 Schaden und bei jedem Zauber noch einen. [[Weaver of Lightning]] schießt jedes Mal auf eine Kreatur. [[Niblis of Frost]] fliegt und friert mit jedem Zauber eine Kreatur ein. [[Mercurial Geists]] fliegen und bekommen +3/+0. [[Pyre Hound]] wächst dauerhaft. [[Bedlam Reveler]] wird spät billig und zieht drei Karten. [[Rise from the Tides]] macht aus deinen Zaubern Zombies. [[Galvanic Bombardment]] wächst mit jedem Exemplar.",
+    "tips": "Behalte drei Länder mit beiden Farben und [[Thermo-Alchemist]] oder einen billigen Zauber. Tapp [[Thermo-Alchemist]] vor deinem ersten Zauber, damit er enttappt und noch einmal schießt. Sammle mehrere Zauber und greif im selben Zug mit [[Mercurial Geists]] an. [[Take Inventory]] zieht mit jedem Exemplar mehr. Entferne erst kleine Kreaturen und heb [[Reduce to Ashes]] für eine große auf."
+  },
   "Dangerous [ORI]": {
     "plan": "Leg +1/+1-Marken auf deine Kreaturen und gib ihnen damit allen zugleich neue Fähigkeiten.",
     "cards": "Mit [[Abzan Falconer]] fliegt jede Kreatur mit einer Marke, [[Abzan Battle Priest]] gibt ihnen Lebensverknüpfung, [[Ainok Bond-Kin]] Erstschlag und [[Tuskguard Captain]] Trampelschaden. [[Dromoka, the Eternal]] fliegt und verteilt mit jedem Angriff zwei Marken. [[Siege Rhino]] nimmt 3 Leben. [[Citadel Siege]] legt jeden Zug zwei Marken. [[Elite Scaleguard]] tappt Blocker.",
@@ -679,6 +694,11 @@
     "cards": "[[Morska|Morska, Undersea Sleuth]] bringt in jedem deiner Züge einen Hinweis und bekommt mit deiner zweiten Karte in einem Zug zwei +1/+1-Marken. [[Tireless Tracker]] und [[Lonis|Lonis, Cryptozoologist]] bringen weitere Hinweise, [[Academy Manufactor]] legt zu jedem eine Speise und einen Schatz dazu. [[Psychosis Crawler]] nimmt jedem Gegner für jede gezogene Karte 1 Leben. [[Mechanized Production]] auf einem Hinweis gewinnt mit acht davon.",
     "tips": "Behalte Länder und eine Karte, die früh Hinweise bringt. Einen Hinweis zu opfern kostet zwei Mana: Mach das in den Zügen deiner Gegner mit übrigem Mana, denn die zweite Karte zählt in jedem Zug. Mit [[Morska|Morska, Undersea Sleuth]] hast du kein Handkartenlimit. Opfere nicht alle Hinweise: [[Shimmer Dragon]], [[Kappa Cannoneer]] und [[Inspiring Statuary]] nutzen Artefakte auf dem Spielfeld."
   },
+  "Demonic Deals": {
+    "plan": "Stiehl gegnerische Kreaturen für einen Zug, greif mit ihnen an und opfere sie dann endgültig.",
+    "cards": "[[Kothophed, Soul Hoarder]] fliegt als 6/6 und zieht für jede verlorene Karte des Gegners eine Karte. [[Nantuko Husk]] bekommt für jede gefressene Kreatur +2/+2. [[Blazing Hellhound]] macht Kreaturen zu Schaden. [[Act of Treason]] und [[Enthralling Victor]] stehlen Angreifer. [[Revenant]] fliegt und wächst mit deinen Toten. [[Reave Soul]], [[Unholy Hunger]] und [[Cruel Revival]] zerstören Kreaturen. [[Chandra's Ignition]] räumt den Tisch.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und etwas für zwei oder drei Mana. Spiel erst [[Nantuko Husk]] und einen Zug später [[Act of Treason]]: Die gestohlene Kreatur greift an und wird dann gefressen. Opfere eigene Kreaturen, wenn sie ohnehin sterben würden. [[Undead Servant]] wird mit jedem Exemplar im Friedhof besser. Heb billige Zerstörungszauber früh für schnelle Angreifer auf."
+  },
   "Demonic [DDC]": {
     "plan": "Greif mit billigen Imps in der Luft an, räum Blocker weg und bring einen riesigen Dämon, der das Spiel beendet.",
     "cards": "[[Lord of the Pit]] ist eine fliegende 7/7 mit Trampelschaden, verlangt aber jeden Zug eine Kreatur. [[Reiver Demon]] zerstört alle Kreaturen, die weder schwarz noch Artefakte sind. [[Promise of Power]] macht einen fliegenden Dämon, so groß wie deine Hand, oder zieht fünf Karten. [[Abyssal Specter]] nimmt mit jedem Treffer eine Karte. [[Corrupt]] und [[Consume Spirit]] machen Schaden und bringen dir Leben, [[Demonic Tutor]] holt, was du brauchst.",
@@ -693,6 +713,11 @@
     "plan": "Bring Länder, vor allem Wüsten, in deinen Friedhof und spiel sie noch einmal: Jeder Schritt bringt Kreaturen.",
     "cards": "[[Yuma|Yuma, Proud Protector]] wird mit jedem Land in deinem Friedhof billiger und macht für jede Wüste, die dorthin kommt, eine 4/2-Kreatur. Mit [[Ramunap Excavator]] und [[Ancient Greenwarden]] spielst du Länder aus dem Friedhof, mit [[Hazezon|Hazezon, Shaper of Sand]] Wüsten, und er macht für jede neue zwei Krieger. [[Scute Swarm]], [[Omnath|Omnath, Locus of Rage]] und [[Avenger of Zendikar]] belohnen jedes Land.",
     "tips": "Behalte drei Länder und eine Karte, die weitere findet. Viele Wüsten kannst du umwandeln (Cycling) oder opfern, das löst [[Yuma|Yuma, Proud Protector]] sofort aus. Greift [[Yuma|Yuma, Proud Protector]] an, darfst du ein Land für eine Karte opfern: Nimm eine Wüste und spiel sie mit [[Ramunap Excavator]] wieder aus. Spiel Kreaturen, die Länder belohnen, vor dem Land des Zuges."
+  },
+  "Desperate Stand": {
+    "plan": "Lass deine Verbündeten aus sicherer Stellung paarweise arbeiten und saug den Gegner langsam aus.",
+    "cards": "[[Drana's Chosen]] macht jeden Zug einen Zombie. [[Munda's Vanguard]] legt auf jede deiner Kreaturen eine Marke. [[Zulaport Chainmage]] nimmt jedes Mal 2 Leben und [[Spawnbinder Mage]] tappt eine Kreatur. [[Cliffhaven Vampire]] fliegt und nimmt 1 Leben, sobald du welches bekommst. [[Kalastria Healer]] saugt mit jedem neuen Verbündeten 1 Leben. [[Drana's Emissary]] tut es jeden Zug. [[Tar Snare]] und [[Gideon's Reproach]] entfernen Kreaturen.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und einen Verbündeten für zwei Mana. Viele Fähigkeiten brauchen die Kreatur selbst und einen zweiten ungetappten Verbündeten, der auch gerade erst gekommen sein darf. Überlass das Kreaturen, die schlecht angreifen. Mit [[Cliffhaven Vampire]] im Spiel bringt [[Ondu War Cleric]] jeden Zug 2 Leben und schadet dem Gegner."
   },
   "Devotion to Darkness": {
     "plan": "Sammle schwarze Manasymbole im Spiel und mach daraus geraubtes Leben und fliegende Harpyien.",
@@ -1154,6 +1179,11 @@
     "cards": "[[Dark Ritual]] bringt in Zug eins [[Hypnotic Specter]], das fliegt und den Gegner mit jedem Treffer eine zufällige Karte kostet. [[Hymn to Tourach]] nimmt für zwei Mana zwei zufällige Karten. [[Order of the Ebon Hand]] und [[Knight of Stromgald]] sind vor weißen Decks sicher und machen aus schwarzem Mana Stärke. [[Lightning Bolt]] und [[Fireball]] räumen den Weg frei oder beenden das Spiel.",
     "tips": "Behalte zwei oder drei Länder mit schwarzem Mana und eine Kreatur. [[Hymn to Tourach]] ist in Zug zwei am besten, wenn der Gegner noch Länder hält. Gib den Rittern vor dem Schaden für ein schwarzes Mana Erstschlag, das gewinnt die meisten Kämpfe. Grünes Mana ist selten: Eine Hand mit [[Erhnam Djinn]] braucht [[City of Brass]], [[Karplusan Forest]] oder [[Barbed Sextant]]."
   },
+  "Ghostly Tide": {
+    "plan": "Lass fliegende Geister im Zug des Gegners erscheinen und gewinne dort, wo sie niemand blockt.",
+    "cards": "[[Rattlechains]] schützt einen Geist und lässt dich alle im Zug des Gegners spielen. [[Drogskol Cavalry]] fliegt als 4/4 und macht jeden Zug einen neuen Geist. [[Stormrider Spirit]] überrascht als fliegende 3/3. [[Emissary of the Sleepless]] und [[Nearheath Chaplain]] bringen weitere. [[Spectral Shepherd]] nimmt einen Geist zurück, damit du ihn noch einmal nutzt. [[Bound by Moonsilver]], [[Puncturing Light]] und [[Silverstrike]] stoppen Kreaturen.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und etwas für zwei Mana. Gib den Zug mit [[Rattlechains]] im Spiel mit offenem Mana ab und entscheide später: Spiel einen Geist oder nutz [[Deny Existence]]. [[Silent Observer]] und [[Seagraf Skaab]] blocken, während die anderen fliegen. [[Dauntless Cathar]] und [[Nearheath Chaplain]] geben selbst aus dem Friedhof Geister, also tausch sie früh ab."
+  },
   "Gideon, Martial Paragon": {
     "plan": "Greif mit vielen Kreaturen auf einmal an und lass sie sich gegenseitig verstärken.",
     "cards": "[[Honored Crop-Captain]] gibt jedem anderen Angreifer +1/+0. [[Gust Walker]] fliegt, wenn du ihn erschöpfst, bleibt dann aber in deinem nächsten Zug getappt. [[Tah-Crop Elite]] verstärkt auf dieselbe Weise alle, [[Ahn-Crop Crasher]] schaltet einen Blocker aus. [[Trial of Zeal]] macht 3 Schaden und noch einmal, wenn eine Kartusche es zurückholt. [[Gideon, Martial Paragon]] enttappt deine Kreaturen und gibt ihnen +1/+1.",
@@ -1354,6 +1384,11 @@
     "cards": "[[Honor of the Pure]] gibt allen deinen weißen Kreaturen +1/+1. [[Accorder Paladin]] verstärkt jeden anderen Angreifer. [[Champion of the Parish]] wächst mit jedem Menschen, den du danach spielst. [[Fiend Hunter]] und [[Oblivion Ring]] schicken ins Exil, was im Weg steht. [[Bonds of Faith]] ist zwei Karten in einer: +2/+2 für einen Menschen oder eine Sperre für jede andere Kreatur. [[Mirran Crusader]] schlägt doppelt zu und ignoriert schwarze und grüne Karten.",
     "tips": "Behalte zwei oder drei Ebenen und mehrere Kreaturen für ein oder zwei Mana. Spiel [[Champion of the Parish]] zuerst. Tapp vor dem Angriff mit [[Gideon's Lawkeeper]] den besten Blocker. Leg [[Butcher's Cleaver]] oder [[Silver-Inlaid Dagger]] an [[Mirran Crusader]]: Doppelschlag verdoppelt den Bonus. Halte ein oder zwei Kreaturen zurück, wenn der Gegner alles zerstören könnte."
   },
+  "Horrific Visions": {
+    "plan": "Bring vier Arten von Karten in deinen Friedhof, dann werden fast alle deine Kreaturen zu Monstern.",
+    "cards": "[[Soul Swallower]] trampelt und bekommt dann jeden Zug drei Marken. [[Inexorable Blob]] bringt bei jedem Angriff noch eine 3/3. [[Tooth Collector]] schwächt jeden Zug eine Kreatur und [[Obsessive Skinner]] lässt eine eigene wachsen. [[Kessig Dire Swine]] ist eine 6/6, die trampelt. [[Moldgraf Scavenger]] wird von der Mauer zur 3/4. [[Dead Weight]], [[Rabid Bite]] und [[Throttle]] entfernen Kreaturen. [[Ghoulsteed]] kehrt aus dem Friedhof zurück.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und etwas für zwei Mana. Als Arten zählen Kreatur, Land, Artefakt, Verzauberung, Spontanzauber und Hexerei. [[Vessel of Nascency]] bringt oft drei auf einmal, [[Fork in the Road]] ein Land, [[Explosive Apparatus]] ein Artefakt und [[Wicker Witch]] sogar zwei Arten. Block früh mit [[Moldgraf Scavenger]]."
+  },
   "Huatli, Dinosaur Knight": {
     "plan": "Spiel Dinosaurier, die größer sind als alles zum selben Preis, und hör nie auf anzugreifen.",
     "cards": "[[Burning Sun's Avatar]] ist eine 6/6 und macht 3 Schaden beim Gegner und 3 an einer Kreatur. [[Bonded Horncrest]] ist eine 5/5 für vier Mana, die zum Angreifen Begleitung braucht. [[Territorial Hammerskull]] tappt bei jedem Angriff einen Blocker. [[Goring Ceratops]] gibt allen Doppelschlag. [[Huatli, Dinosaur Knight]] legt jeden Zug zwei Marken auf einen Dinosaurier oder lässt ihn eine Kreatur zerstören. [[Sun-Blessed Mount]] holt sie.",
@@ -1363,6 +1398,11 @@
     "plan": "Verbinde kleine Kreaturen zu Paaren, damit beide fliegen, Karten ziehen oder Leben bringen, und schaff Blocker aus dem Weg.",
     "cards": "[[Wingcrafter]] und die Kreatur, mit der er ein Paar bildet, fliegen. [[Tandem Lookout]] zieht eine Karte, sooft eine der beiden einem Gegner Schaden zufügt, [[Nearheath Pilgrim]] gibt beiden Lebensverknüpfung. [[Mirran Crusader]] mit seinem Doppelschlag ist der beste Partner. [[Fiend Hunter]] und [[Oblivion Ring]] schicken ins Exil, was im Weg steht, [[Blade Splicer]] bringt noch einen 3/3-Golem mit.",
     "tips": "Behalte Länder beider Farben und zwei billige Kreaturen. [[Gideon's Lawkeeper]] tappt vor deinem Angriff den besten Blocker oder im Zug des Gegners den besten Angreifer. Mit [[Nephalia Smuggler]] kommen [[Fiend Hunter]] oder [[Blade Splicer]] noch einmal ins Spiel. [[Porcelain Legionnaire]], [[Dismember]] und [[Mental Misstep]] kannst du teilweise mit Leben bezahlen; tu das, solange du vorn liegst."
+  },
+  "Hunting Pack": {
+    "plan": "Versammle viele Elfen, denn deine besten Karten zählen sie und dein Massenzauber verschont sie.",
+    "cards": "[[Dwynen, Gilt-Leaf Daen]] gibt anderen Elfen +1/+1 und bringt bei jedem Angriff Leben. [[Shaman of the Pack]] nimmt für jeden deiner Elfen 1 Leben. [[Eyeblight Massacre]] schwächt nur Kreaturen, die keine Elfen sind. [[Sylvan Messenger]] findet bis zu vier neue. [[Dwynen's Elite]] bringt einen zweiten Elfen. [[Skysnare Spider]] ist eine 6/6, die angreift und trotzdem blockt. [[Joraga Invocation]] gibt allen +3/+3.",
+    "tips": "Behalte drei Länder mit beiden Farben oder zwei mit [[Leaf Gilder]]. Spiel einen billigen Elfen vor [[Dwynen's Elite]], damit sie ihren Spielstein bringt. Spar [[Shaman of the Pack]], bis du vier oder fünf Elfen hast, dann beendet er oft das Spiel, und [[Macabre Waltz]] holt ihn zurück. Wirke [[Eyeblight Massacre]], wenn der Gegner viele kleine Kreaturen hat. [[Managorger Hydra]] in Zug drei wächst mit jedem Zauber beider Spieler."
   },
   "Illusionary Might [M12]": {
     "plan": "Greif früh mit Illusionen an, die für ihre Kosten viel zu groß sind, und schütz sie mit ein paar Gegenzaubern.",
@@ -2494,6 +2534,11 @@
     "cards": "[[Call of the Conclave]] macht für zwei Mana einen 3/3 Zentauren. [[Coursers' Accord]], [[Eyes in the Skies]] und [[Rootborn Defenses]] kopieren einen Spielstein, den du schon hast. [[Wayfaring Temple]] ist so groß wie die Zahl deiner Kreaturen und kopiert mit jedem Treffer einen. [[Grove of the Guardian]] wird zum 8/8 Spielstein, dem besten zum Kopieren. [[Phantom General]] gibt Spielsteinen +1/+1. [[Trostani's Judgment]] schickt eine Kreatur ins Exil und kopiert einen Spielstein.",
     "tips": "Behalte drei Länder mit beiden Farben und etwas für ein oder zwei Mana. Mach in Zug drei aus [[Centaur's Herald]] einen Zentauren. Kopiere erst, wenn ein großer Spielstein im Spiel ist, keinen Vogel. Nutz [[Druid's Deliverance]] oder [[Rootborn Defenses]] im Kampf: Sie schützen dich und bringen eine Kreatur. Mit vielen Kreaturen gewinnt [[Chorus of Might]] auf einem ungeblockten Angreifer das Spiel."
   },
+  "Shallow Graves": {
+    "plan": "Wirf deine Zombies ohne Reue in den Friedhof, denn er nährt sie und gibt sie zurück.",
+    "cards": "[[Noosegraf Mob]] ist eine 5/5, die aus jedem Zauber einen neuen Zombie macht. [[Cryptbreaker]] macht aus jeder Karte einen Zombie und zieht später Karten. [[Graf Harvest]] macht Zombies schwer blockbar und weckt neue. [[Advanced Stitchwing]] und [[Stitchwing Skaab]] fliegen und kehren für zwei abgeworfene Karten zurück. [[Liliana's Elite]] wächst mit deinen Toten. [[Cemetery Recruitment]] holt einen Zombie und zieht eine Karte. [[Murder]] und [[Throttle]] zerstören Kreaturen.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und etwas für zwei Mana. Füll den Friedhof mit [[Laboratory Brute]], [[Wailing Ghoul]] und [[Crow of Dark Tidings]]. Wirf übrige Länder ab, um deine fliegenden Zombies zurückzuholen: Das ist ein neuer Angreifer für drei Mana. [[Cryptbreaker]] in Zug eins ist dein bester Start, also schütz ihn."
+  },
   "Shawn Hammer Regnier, Quarterfinalist [PTC]": {
     "plan": "Neutralisier oder zerstör alles, was der Gegner spielt, und leere langsam seine Bibliothek.",
     "cards": "[[Counterspell]], [[Power Sink]] und [[Spell Blast]] stoppen Zauber jeder Art. [[Swords to Plowshares]] und [[Wrath of God]] beseitigen Kreaturen, die durchrutschen. [[Millstone]] gewinnt das Spiel, indem er jeden Zug zwei Karten aus der Bibliothek des Gegners in den Friedhof legt. [[Mishra's Factory]] ist der einzige Angreifer. [[Land Tax]] sorgt für Länder.",
@@ -2654,6 +2699,11 @@
     "cards": "[[Regisaur Alpha]] bringt einen zweiten Dinosaurier und gibt den anderen Eile. [[Burning Sun's Avatar]] ist eine 6/6, die dem Gegner und einer Kreatur je 3 Schaden macht. [[Charging Monstrosaur]] greift sofort als 5/5 mit Trampelschaden an. [[Thundering Spineback]] macht Dinosaurier größer. [[Path to Exile]] und [[Lightning Helix]] beseitigen billig Kreaturen. [[Drover of the Mighty]] gibt Mana.",
     "tips": "Behalte drei Länder und etwas für die ersten Züge; [[Drover of the Mighty]] und [[Borderland Ranger]] helfen bei den drei Farben. [[Savage Stomp]] kostet nur ein Mana, wenn du deinen eigenen Dinosaurier wählst. Kreaturen mit Erzürnen nehmen gern Schaden: [[Raging Swordtooth]] macht allen 1 Schaden und bringt [[Raptor Hatchling]] so einen 3/3-Partner. Mit fünf Mana extra lässt dich [[Aggravated Assault]] zweimal angreifen."
   },
+  "Surge of Resistance": {
+    "plan": "Wirke zwei Zauber in einem Zug, denn der zweite wird dann viel billiger oder stärker.",
+    "cards": "[[Tyrant of Valakut]] fliegt als 5/4 und macht als zweiter Zauber 3 Schaden. [[Reckless Bushwhacker]] gibt der Truppe dann Eile und +1/+0. [[Goblin Freerunner]], [[Jwar Isle Avenger]] und [[Boulder Salvo]] werden billiger. [[Pyromancer's Assault]] macht mit jedem zweiten Zauber 2 Schaden. [[Stormchaser Mage]] fliegt und wächst mit jedem Zauber. [[Cyclone Sire]] fliegt und hinterlässt ein Land als Kreatur.",
+    "tips": "Behalte drei Länder mit beiden Farben und etwas für zwei Mana. Beginn so einen Zug mit einem billigen Zauber: [[Expedite]] kostet ein Mana und zieht sogar eine Karte, [[Anticipate]] findet ein Land. Oft ist es richtig, einen Zug zu warten und dann zwei Karten auf einmal zu spielen. Versuch das mit [[Pyromancer's Assault]] im Spiel auch im Zug des Gegners. Greif früh mit [[Stormchaser Mage]] an."
+  },
   "Surprise Attack": {
     "plan": "Spiel deine Kreaturen verdeckt, damit der Gegner nie weiß, was ihn erwartet.",
     "cards": "[[Temur War Shaman]] ist eine 4/5, die eine verdeckte Kreatur bringt und mit jeder aufgedeckten einen Kampf beginnt. [[Thousand Winds]] fliegt als 5/6 und schickt alle getappten Kreaturen zurück. [[Woolly Loxodon]] wird zur 6/7. [[Secret Plans]] zieht für jede aufgedeckte Kreatur eine Karte. [[Icefeather Aven]] fliegt und schickt eine Kreatur zurück. [[Ethereal Ambush]] bringt zwei Blocker auf einmal. [[Reality Shift]] schickt eine Kreatur ins Exil.",
@@ -2693,6 +2743,11 @@
     "plan": "Bring Kreaturen mit vielen Fähigkeiten in deinen Friedhof und lass [[Kathril|Kathril, Aspect Warper]] diese verteilen.",
     "cards": "Kommt [[Kathril|Kathril, Aspect Warper]] ins Spiel, legst du für jede Fähigkeit, die Kreaturen in deinem Friedhof haben, eine Marke auf eine Kreatur: Flugfähigkeit, Doppelschlag, Trampelschaden, Unzerstörbarkeit und andere. Für jede bekommt [[Kathril|Kathril, Aspect Warper]] eine +1/+1-Marke. [[Zetalpa|Zetalpa, Primal Dawn]] allein bringt fünf, [[Akroma|Akroma, Angel of Wrath]] vier, [[Vampire Nighthawk]] drei. [[Odric|Odric, Lunarch Marshal]] teilt solche Fähigkeiten mit dem ganzen Team, [[Majestic Myriarch]] übernimmt sie auch.",
     "tips": "Behalte Länder in zwei Farben und etwas, das den Friedhof füllt: [[Satyr Wayfinder]], [[Grisly Salvage]] oder [[Nyx Weaver]]. Warte mit [[Kathril|Kathril, Aspect Warper]], bis drei oder mehr Fähigkeiten da sind. [[Void Beckoner]] und [[Titanoth Rex]] haben Umwandlung: Sie geben eine Marke und liegen danach im Friedhof. Leg Unzerstörbarkeit und Flugfähigkeit auf dieselbe Kreatur. [[Unburial Rites]] holt [[Zetalpa|Zetalpa, Primal Dawn]] selbst ins Spiel."
+  },
+  "Take to the Sky": {
+    "plan": "Halt den Boden mit zähen Blockern und gewinne in der Luft mit einem Schwarm, der gemeinsam wächst.",
+    "cards": "[[Thunderclap Wyvern]] erscheint im Zug des Gegners und gibt anderen fliegenden Kreaturen +1/+1. [[Alhammarret, High Arbiter]] fliegt als 5/5 und verbietet die beste Karte des Gegners. [[Tower Geist]] fliegt und zieht eine Karte. [[Soulblade Djinn]] stärkt mit jedem Zauber alle. [[Totem-Guide Hartebeest]] findet [[Claustrophobia]] oder [[Suppression Bonds]], die jede Kreatur stoppen. [[Celestial Flare]] entfernt einen Angreifer.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und einen Blocker. [[Yoked Ox]], [[Watercourser]] und [[Nivix Barrier]] bewachen den Boden, während deine Vögel angreifen. Spiel [[Faerie Miscreant]] mehrfach: Ab dem zweiten zieht jeder eine Karte. Lass vier Mana offen, denn dann muss der Gegner [[Thunderclap Wyvern]] und [[Nivix Barrier]] fürchten. Nutz [[Sigiled Starfish]] jeden Zug."
   },
   "Teferi, Timebender": {
     "plan": "Schlüpf mit kleinen Kreaturen an Blockern vorbei und halte den Gegner auf, bis deine fliegenden gewinnen.",
@@ -2829,6 +2884,11 @@
     "cards": "Bekommst du das erste Mal in einem Zug einen Spielstein, kann [[Leonardo|Leonardo, the Balance]] eine +1/+1-Marke auf jede deiner Kreaturen legen. [[Michelangelo|Michelangelo, the Heart]] bringt nach jedem Angriff ein Essen und eine Marke. [[Endless Foot Assault]] macht angreifende Ninjas, so wächst dein Team noch vor dem Schaden. [[Corpsejack Menace]] verdoppelt die Marken, [[High Score]] gibt eine dazu. [[Heroes in a Half Shell]] zieht eine Karte, wenn Turtles, Ninjas oder Mutanten treffen.",
     "tips": "Das Deck hat alle fünf Farben: Behalte Länder mehrerer Farben, am besten mit [[Arcane Signet]] oder [[Cultivate]]. Spiel erst Kreaturen und mach dann den Spielstein, damit alle eine Marke bekommen. Greif für [[Michelangelo|Michelangelo, the Heart]] jeden Zug mit etwas an. Mit je einem Mana jeder Farbe gibt [[Leonardo|Leonardo, the Balance]] dem Team Bedrohlichkeit, Trampelschaden und Lebensverknüpfung."
   },
+  "Twisted Reality": {
+    "plan": "Lass deine seltsamen Kreaturen mit farblosem Mana aus [[Wastes]] fliegen, Blocker tappen und Karten ziehen.",
+    "cards": "[[Walker of the Wastes]] trampelt und bekommt für jedes [[Wastes]] +1/+1. [[Deepfathom Skulker]] zieht mit jedem Treffer eine Karte und macht Kreaturen unblockbar. [[Bane of Bala Ged]] schickt bei jedem Angriff zwei Karten vom Tisch ins Exil. [[Endless One]] ist so groß wie dein Mana. [[Gravity Negator]] fliegt und nimmt eine andere Kreatur mit. [[Blinding Drone]] tappt jeden Zug eine Kreatur. [[Ruination Guide]] gibt +1/+0. [[Spatial Contortion]] entfernt eine Kreatur.",
+    "tips": "Behalte drei oder vier Länder mit mindestens einer Insel und einem [[Wastes]]. Auch [[Cultivator Drone]] und [[Kozilek's Channeler]] geben farbloses Mana und bringen deine Riesen früher. Greif ab Zug drei mit [[Mist Intruder]] und [[Eldrazi Skyspawner]] in der Luft an. Jeder Treffer des ersten schickt eine Karte ins Exil, die [[Murk Strider]] braucht, um eine Kreatur zurückzuschicken."
+  },
   "Tyranid Swarm": {
     "plan": "Wirk Tyraniden mit großem X, bedeck sie mit Marken und zieh Karten, wenn sie sterben.",
     "cards": "Stirbt eine deiner Kreaturen mit einer Marke, ziehst du durch [[The Swarmlord]] eine Karte. Kreaturen mit Ravenous kommen mit X +1/+1-Marken ins Spiel und ziehen eine Karte, wenn X mindestens 5 ist. [[Magus Lucea Kane]] gibt zwei Mana und kopiert deinen nächsten Zauber mit X. [[Hardened Scales]] gibt jedes Mal eine Marke dazu. [[Winged Hive Tyrant]] gibt allen Kreaturen mit Marken Flugfähigkeit und Eile.",
@@ -2849,6 +2909,11 @@
     "cards": "[[Tormented Hero]] und [[Rakdos Cackler]] eröffnen den Angriff in Zug eins. [[Spiteful Returned]] kostet den Gegner bei jedem Angriff 2 Leben, als Kreatur oder als Aura auf einer anderen. [[Mogis's Marauder]] gibt mehreren Kreaturen Einschüchtern und Eile für einen großen Angriff. [[Desecration Demon]] ist eine fliegende 6/6 für vier Mana, die der Gegner nur mit geopferten Kreaturen aufhält.",
     "tips": "Behalte zwei oder drei Sümpfe, eine billige Kreatur und möglichst einen Zerstörungszauber. [[Pack Rat]] gewinnt lange Spiele allein: Jede übrige Karte wird zu einer weiteren Ratte, und alle wachsen. Stirbt die verzauberte Kreatur, bleiben [[Spiteful Returned]] und [[Herald of Torment]] als Kreaturen im Spiel. [[Crypt Ghast]] verdoppelt das Mana deiner Sümpfe, so ist auch eine volle Hand schnell ausgespielt."
   },
+  "Unearthed Secrets": {
+    "plan": "Sammle mit fast jeder Karte Hinweise und mach daraus Karten, Leben und größere Kreaturen.",
+    "cards": "[[Tireless Tracker]] bringt mit jedem Land einen Hinweis und wächst mit jedem, den du einlöst. [[Ulvenwald Mysteries]] macht pro eingelöstem Hinweis einen Soldaten. [[Graf Mole]] bringt jedes Mal 3 Leben. [[Erdwal Illuminator]] fliegt und verdoppelt jeden Zug deinen ersten Hinweis. [[Ongoing Investigation]] gibt für Treffer einen Hinweis. [[Nephalia Moondrakes]] fliegen als 5/5. [[Confront the Unknown]] macht eine Kreatur riesig. [[Gone Missing]] entfernt alles.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und eine Kreatur für zwei oder drei Mana. Einen Hinweis einzulösen kostet zwei Mana und zieht eine Karte, also tu es am Ende des gegnerischen Zugs, wenn Mana übrig ist. Lös nicht alle auf einmal ein, wenn du [[Confront the Unknown]] auf der Hand hast. Drei Hinweise in einem Zug bringen mit [[Briarbridge Patrol]] eine Kreatur kostenlos ins Spiel."
+  },
   "Unflinching Assault": {
     "plan": "Greif jeden Zug mit billigen Kriegern an und mach sie Stück für Stück stärker.",
     "cards": "[[Chief of the Edge]] gibt anderen Kriegern +1/+0 und [[Chief of the Scale]] +0/+1. [[Raiders' Spoils]] stärkt alle und zieht mit jedem Treffer eine Karte. [[Elite Scaleguard]] tappt für jeden Angreifer mit Marke einen Blocker. [[Dragonscale General]] verteilt nach jedem Angriff Marken. [[Abzan Skycaptain]] fliegt. [[Harsh Sustenance]] macht Schaden nach der Zahl deiner Kreaturen. [[Throttle]] und [[Sandblast]] entfernen Kreaturen.",
@@ -2859,6 +2924,11 @@
     "cards": "[[Benalish Marshal]] gibt jeder anderen Kreatur +1/+1. [[Pride of Conquerors]] gibt allen +1/+1 oder ab zehn Karten im Spiel +2/+2. [[History of Benalia]] macht zwei Ritter und verstärkt sie für einen Angriff. [[Adanto Vanguard]] greift als 3/1 an und überlebt für 4 Leben fast alles. [[Ajani's Pridemate]] wächst, wenn du Leben bekommst, etwa durch [[Healer's Hawk]]. [[Conclave Tribunal]] schickt jedes Problem ins Exil, und deine Kreaturen bezahlen mit.",
     "tips": "Behalte zwei oder drei Ebenen und mehrere Kreaturen für ein Mana. Spiel [[Legion's Landing]] früh: Ein Angriff mit drei Kreaturen macht daraus ein Land, das Vampire erzeugt. Nenn mit [[Dauntless Bodyguard]] deine beste Kreatur, also spiel die zuerst. Greif mit allem an, wenn der Gegner schlecht blocken kann, und wirke [[Pride of Conquerors]] nach dem Blocken."
   },
+  "Unlikely Alliances": {
+    "plan": "Greif mit vielen kleinen Geistern an und saug dem Gegner mit jedem einzelnen Angreifer Leben ab.",
+    "cards": "[[Campaign of Vengeance]] nimmt für jede angreifende Kreatur 1 Leben und gibt es dir. [[Sanctifier of Souls]] macht jeden Zug aus deinen toten Kreaturen einen fliegenden Geist. [[Haunted Dead]], [[Spectral Reserves]] und [[Vessel of Ephemera]] bringen Geister. [[Morkrut Necropod]] ist eine 7/7, die Länder oder Kreaturen frisst. [[Ruthless Disposal]] zerstört zwei Kreaturen. [[Angelic Purge]] beseitigt ein Problem. [[Providence]] setzt dein Leben auf 26.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und eine Kreatur für drei Mana. Manche Kreaturen sterben gern: [[Desperate Sentry]] hinterlässt eine 3/2 und [[Nearheath Chaplain]] gibt aus dem Friedhof zwei Geister. Nimm sie für [[Angelic Purge]] und [[Ruthless Disposal]]. Greif mit [[Campaign of Vengeance]] im Spiel mit jeder fliegenden Kreatur an."
+  },
   "Unnatural Schemes": {
     "plan": "Nimm dem Gegner Karten und Kreaturen, während ein paar schwer zu stoppende Zombies die Arbeit tun.",
     "cards": "[[Nemesis of Reason]] ist eine 3/7, die bei jedem Angriff zehn Karten der gegnerischen Bibliothek in den Friedhof legt. [[Lich Lord of Unx]] macht jeden Zug einen Zombie und saugt später Leben. [[Agony Warp]] tötet eine Kreatur und schwächt eine andere. [[Countersquall]] und [[Soul Manipulation]] neutralisieren Zauber. [[Tidehollow Strix]] fliegt und tötet jeden Kampfpartner. [[Grixis Slavedriver]] hinterlässt jedes Mal einen Zombie.",
@@ -2868,6 +2938,11 @@
     "plan": "Spiel jeden Zug ein Land, denn jedes verstärkt deine Kreaturen oder stiehlt dem Gegner eine.",
     "cards": "[[Roil Elemental]] fliegt und übernimmt mit jedem Land, das du spielst, eine Kreatur. [[Sphinx of Jwar Isle]] fliegt als 5/5 und ist kein erlaubtes Ziel. [[Baloth Woodcrasher]] wird mit jedem Land für einen Zug zur 8/8 mit Trampelschaden. [[Territorial Baloth]] und [[Windrider Eel]] bekommen +2/+2. [[Living Tsunami]] fliegt als 4/4 und nimmt jeden Zug ein Land zurück, das du neu spielen kannst. [[Mind Control]] stiehlt eine Kreatur.",
     "tips": "Behalte drei oder vier Länder mit beiden Farben. Behalte später ein Land für den nächsten Zug auf der Hand und spiel dein Land immer vor dem Kampf. Nutz [[Harrow]] oder [[Terramorphic Expanse]] im Kampf als Überraschung. Schütz [[Roil Elemental]], denn alle gestohlenen Kreaturen gehen zurück, wenn es das Spiel verlässt. [[Ior Ruin Expedition]] ist in Zug zwei am besten."
+  },
+  "Untamed Wild": {
+    "plan": "Greif jeden Zug mit Wölfen an und lass einen davon doppelt zuschlagen, wenn es darauf ankommt.",
+    "cards": "[[Assembled Alphas]] sind eine 5/5, die in jedem Kampf Kreatur und Spieler verletzt. [[Blood Mist]] gibt jeden Zug einer Kreatur Doppelschlag. [[Brazen Wolves]] greifen als 4/3 an. [[Silverfur Partisan]] bringt einen neuen Wolf, sobald ein Zauber auf einen zielt. [[Somberwald Stag]] kämpft beim Ausspielen. [[Quilled Wolf]] wächst spät um +4/+4. [[Lightning Axe]], [[Clear Shot]] und [[Prey Upon]] entfernen Kreaturen. [[Spreading Flames]] trifft mehrere.",
+    "tips": "Behalte drei Länder mit beiden Farben und eine Kreatur für zwei Mana. Spiel [[Blood Mist]] in Zug vier und wähl deinen größten Angreifer, dann überleben nur wenige Blocker. Richte deine Tricks auf Wölfe, wenn [[Silverfur Partisan]] im Spiel ist: Selbst [[Prey Upon]] bringt einen neuen. Wirf übrige Länder für [[Noose Constrictor]], [[Furyblade Vampire]] oder [[Lightning Axe]] ab."
   },
   "Up and Away [SNC]": {
     "plan": "Greif mit kleinen Fliegern an, die Karten ziehen, und schick zurück, was im Weg steht.",
@@ -2899,6 +2974,11 @@
     "cards": "Wirkst du einen anderen Vampir, bekommst du einen 1/1-Vampir dazu, sogar wenn [[Edgar|Edgar Markov]] noch in der Kommandozone liegt. Greift er an, bekommt jeder deiner Vampire eine +1/+1-Marke, und er hat Eile. [[Captivating Vampire]] und [[Stromkirk Captain]] machen die anderen größer. Mit fünf Vampiren kann [[Captivating Vampire]] sogar jeden Zug eine Kreatur stehlen.",
     "tips": "Behalte Länder mehrerer Farben und billige Vampire; mit [[Edgar|Edgar Markov]] hast du keine Eile. Wirk ihn, wenn du ein paar Vampire hast, und greif sofort an. Durch [[Anowon|Anowon, the Ruin Sage]] opfert jeder Spieler in jedem deiner Züge eine Kreatur, die kein Vampir ist, das trifft dich selten. Wähl für [[Door of Destinies]] und [[Kindred Charge]] Vampire. [[Teferi's Protection]] rettet dich und dein Spielfeld eine Runde lang."
   },
+  "Vampiric Thirst": {
+    "plan": "Greif früh mit Vampiren an und wirf Karten ab, die du dann billiger spielen darfst.",
+    "cards": "[[Markov Dreadknight]] fliegt und bekommt für jede abgeworfene Karte zwei Marken. [[Incorrigible Youths]] treffen sofort als 4/3 und kosten abgeworfen nur drei Mana. [[Bloodmad Vampire]] ist eine 4/1, die mit Treffern wächst. [[Stromkirk Mentor]] stärkt einen anderen Vampir. [[Indulgent Aristocrat]] lässt die ganze Familie wachsen. [[Fiery Temper]], [[Murderous Compulsion]] und [[Sinister Concoction]] entfernen Kreaturen. [[Alms of the Vein]] saugt 3 Leben.",
+    "tips": "Behalte drei Länder mit beiden Farben und eine Kreatur für zwei Mana. Wirf gezielt ab: [[Fiery Temper]] oder [[Alms of the Vein]] kosten nur ein Mana, wenn du sie für [[Ravenous Bloodseeker]] abwirfst. [[Tormenting Voice]] zieht dazu noch zwei Karten. Halt immer Mana für die abgeworfene Karte offen. Stiehl mit [[Malevolent Whispers]] einen Blocker und opfere ihn für [[Indulgent Aristocrat]]."
+  },
   "Vehicle Rush": {
     "plan": "Spiel billige Artefakte und Zwerge, bemann deine Fahrzeuge und schlag zu, bevor der Gegner Blocker hat.",
     "cards": "[[Heart of Kiran]] ist eine fliegende 4/4 für zwei Mana und braucht eine Besatzung mit Stärke 3. [[Veteran Motorist]] und [[Scrapheap Scrounger]] schaffen das allein, und [[Veteran Motorist]] macht das Fahrzeug größer. [[Toolcraft Exemplar]] trifft mit einem Artefakt ab Zug zwei für 3. [[Depala, Pilot Exemplar]] verstärkt Zwerge und Fahrzeuge und findet neue. [[Skysovereign, Consul Flagship]] schießt bei jedem Angriff 3 Schaden.",
@@ -2913,6 +2993,11 @@
     "plan": "Lass Kreaturen gehen und wiederkommen, damit ihre Fähigkeiten erneut auslösen, und greif mit schwer zu blockenden Kreaturen an.",
     "cards": "[[Venser|Venser, the Sojourner]] schickt jeden Zug eine deiner Karten ins Exil und holt sie zurück oder macht alle Kreaturen für einen Zug unblockbar. [[Mistmeadow Witch]] und [[Galepowder Mage]] tun dasselbe mit Kreaturen. [[Sunblast Angel]] zerstört alle getappten Kreaturen, [[Sphinx of Uthuun]] und [[Sawtooth Loon]] bringen neue Karten. [[Steel of the Godhead]] macht eine weiß-blaue Kreatur unblockbar und gibt ihr Lebensverknüpfung.",
     "tips": "Behalte drei oder vier Länder beider Farben und eine billige Kreatur. Gute Ziele für Venser sind [[Kor Cartographer]] für ein Land pro Zug und [[Oblivion Ring]], der dann etwas Besseres nehmen kann. [[Wall of Denial]] schützt dich und Venser vor fast jedem Angreifer. Rette mit [[Whitemane Lion]] eine Kreatur, die gleich zerstört wird."
+  },
+  "Vicious Cycle": {
+    "plan": "Tausch Kreaturen unbesorgt ab, denn dein Friedhof macht aus jedem Verlust etwas Neues.",
+    "cards": "[[Seed Guardian]] hinterlässt einen Spielstein, so groß wie die Zahl deiner toten Kreaturen. [[Baloth Null]] ist eine 4/5, die zwei Kreaturen zurückholt. [[Null Caller]] weckt Zombies aus dem Friedhof. [[Dread Defiler]] ist eine 6/8, die tote Kreaturen auf den Gegner wirft. [[Smothering Abomination]] fliegt und zieht für jedes Opfer eine Karte. [[Oblivion Strike]], [[Bone Splinters]] und [[Grasp of Darkness]] entfernen Kreaturen.",
+    "tips": "Behalte drei oder vier Länder mit beiden Farben und eine Kreatur für zwei Mana. Block und tausch früh: [[Carrier Thrall]] und [[Blisterpod]] hinterlassen einen Ableger, den du für [[Bone Splinters]] oder [[Smothering Abomination]] opfern kannst. [[Corpse Churn]] und [[Pulse of Murasa]] holen [[Seed Guardian]] oder [[Baloth Null]] zurück. Schick nur Kreaturen aus dem Friedhof ins Exil, die du nicht mehr brauchst."
   },
   "Virtue and Valor": {
     "plan": "Leg Auren auf deine Kreaturen, greif an und zieh für jede verzauberte, die trifft, eine Karte.",
@@ -2968,6 +3053,11 @@
     "plan": "Bau einen Schwarm aus Borg, in dem jeder neue seine Fähigkeit allen anderen gibt.",
     "cards": "Deine Borg sind Artefaktkreaturen, und viele teilen eine Fähigkeit mit allen: [[Co-Option Adjutant]] zieht pro Treffer eine Karte, [[Locutus of Borg]] macht einen neuen Borg. [[The Borg Queen]] gibt ihnen +2/+2. Kommt sie ins Spiel oder greift an, nimmt sie eine Kreatur aus der Bibliothek eines Gegners und macht sie zu deiner. [[One, Borg Evolved]] gibt dem Schwarm Flugfähigkeit, Doppelschlag und Lebensverknüpfung.",
     "tips": "[[The Borg Queen]] kostet sieben: Behalte Länder, ein Manaartefakt und frühe Borg. [[Tempered Steel]] macht selbst 1/1-Spielsteine stark. Tappe frische Kreaturen, um Raumschiffe aufzuladen; mit sechs Marken gibt [[Borg Scout Sphere]] dem Schwarm Flugfähigkeit. [[Battle of Wolf 359]] schwächt nur Kreaturen, die keine Artefakte sind. [[Emergency Regeneration]] rettet alle deine Artefakte für zwei Mana."
+  },
+  "Weapons and Wards": {
+    "plan": "Rüste einfache Menschen mit Waffen und Auren aus, bis jeder von ihnen ein Monster besiegt.",
+    "cards": "[[Faith Unbroken]] schickt eine Kreatur ins Exil und gibt deiner +2/+2. [[Slayer's Cleaver]] gibt +3/+1 und [[Cultist's Staff]] +2/+2. [[Hope Against Hope]] wächst mit der Zahl deiner Kreaturen. [[Subjugator Angel]] fliegt und tappt für einen Angriff alle gegnerischen Kreaturen. [[Hamlet Captain]] stärkt angreifende Menschen. [[Fiend Binder]] tappt jedes Mal einen Blocker. [[Ulvenwald Observer]] ist eine 6/6, die Karten zieht.",
+    "tips": "Behalte drei Länder mit beiden Farben und einen Menschen für ein oder zwei Mana. Waffen bleiben im Spiel, wenn ihr Träger stirbt, Auren aber nicht, also leg Auren an Kreaturen, denen nichts droht. [[Ironclad Slayer]] holt eine von beiden zurück. [[Gryff's Boon]] lässt eine Kreatur fliegen und kommt später für vier Mana wieder. Mit einer Waffe im Spiel bringt [[Strength of Arms]] auch einen Soldaten."
   },
   "White [GNT]": {
     "plan": "Bau eine breite Front aus Rittern auf, mach sie alle größer und gewinne mit Engeln in der Luft.",
