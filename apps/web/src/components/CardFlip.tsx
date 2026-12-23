@@ -1,5 +1,6 @@
 import type { CardFlipState } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import { useCardNames } from "./CardNames.tsx";
 
 /** How long the result stays on the table (ms). */
 export const CARD_FLIP_MS = 4000;
@@ -11,13 +12,15 @@ export const CARD_FLIP_MS = 4000;
  */
 export function CardFlip({ flip }: { flip: CardFlipState }) {
   const t = useT();
-  const names = flip.hitNames.map((n) => n ?? t("cardFlip.faceDown")).join(", ");
+  const cardNames = useCardNames();
+  const card = cardNames.of(flip.cardName);
+  const names = flip.hitNames.map((n) => (n !== null ? cardNames.of(n) : t("cardFlip.faceDown"))).join(", ");
   const text =
     flip.timesFlipped === 0
-      ? t("cardFlip.noTurn", { card: flip.cardName })
+      ? t("cardFlip.noTurn", { card })
       : flip.hitNames.length === 0
-        ? t("cardFlip.missed", { card: flip.cardName, times: flip.timesFlipped })
-        : t("cardFlip.landed", { card: flip.cardName, times: flip.timesFlipped, names });
+        ? t("cardFlip.missed", { card, times: flip.timesFlipped })
+        : t("cardFlip.landed", { card, times: flip.timesFlipped, names });
   return (
     <div className="chance-box card-flip" role="status">
       <div

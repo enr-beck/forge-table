@@ -1,6 +1,7 @@
 package forgetable.gateway.server;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import forgetable.gateway.deck.GermanNames;
 import forgetable.gateway.images.CardImages;
 import forgetable.gateway.images.ImageCache;
 import forgetable.gateway.protocol.ClientMessage;
@@ -93,6 +94,7 @@ public final class GatewayServer {
                     "/img/{id}",
                     ctx -> serveImage(ctx, images, ctx.pathParam("id"), ctx.queryParam("art"), ctx.queryParam("crop")));
         }
+        app.get("/card-names/de", GatewayServer::serveGermanNames);
         if (profiles != null) {
             profiles.register(app, settings.allowedOrigins());
         }
@@ -182,6 +184,15 @@ public final class GatewayServer {
         ctx.header("Cache-Control", cache);
         ctx.contentType(image.contentType());
         ctx.result(image.bytes());
+    }
+
+    /**
+     * GET /card-names/de: Forge's German card names as JSON {"Shock": "Schock", …} (phase 081). Asked for only by
+     * clients that show them (about 0.5 MB, compressed by Javalin); the names change only with a new Forge version.
+     */
+    static void serveGermanNames(Context ctx) {
+        ctx.header("Cache-Control", "public, max-age=86400");
+        ctx.json(GermanNames.all());
     }
 
     public void stop() {

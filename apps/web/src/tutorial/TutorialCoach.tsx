@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import type { GameState } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, SelectionState } from "../game/reducer.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import { useCardNames } from "../components/CardNames.tsx";
 import { ManaText } from "../components/ManaCost.tsx";
 import { placeBubble, union, type Box } from "./placement.ts";
-import { AREAS, LESSONS, noteFor, TOUR, type TutorialNote } from "./steps.ts";
+import { AREAS, cardParams, LESSONS, noteFor, TOUR, type TutorialNote } from "./steps.ts";
 
 /** Cards and panels move (a card flies to its place, a hand card is raised), so the places are measured again this often. */
 const MEASURE_MS = 200;
@@ -31,6 +32,7 @@ export function TutorialCoach({
   onClose: () => void;
 }) {
   const t = useT();
+  const names = useCardNames();
   /** The stop of the tour; TOUR.length = over. */
   const [stop, setStop] = useState(0);
   const now = noteFor(game, prompt, buttons, selection);
@@ -83,6 +85,7 @@ export function TutorialCoach({
   }, [touring, stop]);
 
   if (note === null) return null;
+  const params = { ...note.params, ...cardParams(names.of) };
   const style: CSSProperties = place === null ? { visibility: "hidden" } : place;
   return (
     <>
@@ -111,9 +114,9 @@ export function TutorialCoach({
         <div aria-live="polite">
           <h2 className="tutorial-note__title">{t(note.title)}</h2>
           <p className="tutorial-note__text">
-            <ManaText text={t(note.text, note.params)} />
+            <ManaText text={t(note.text, params)} />
           </p>
-          {note.todo !== null && <p className="tutorial-note__todo">{t(note.todo, note.params)}</p>}
+          {note.todo !== null && <p className="tutorial-note__todo">{t(note.todo, params)}</p>}
         </div>
         {touring && (
           <div className="tutorial-note__buttons">

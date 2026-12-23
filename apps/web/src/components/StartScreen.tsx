@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type {
   AiLevel,
   ClientMessage,
@@ -12,6 +12,7 @@ import defaultDeck from "../../../../decks/mono-red-chandra-ramp.txt?raw";
 import { currentSampleText, randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PuzzleBrowser } from "./PuzzleBrowser.tsx";
+import { ScenarioList } from "./ScenarioBrowser.tsx";
 import { StartSeason } from "./Season.tsx";
 import { TileIcon } from "./TileIcon.tsx";
 import { SingleLandscape } from "./SingleLandscape.tsx";
@@ -125,7 +126,8 @@ export function StartScreen({
   onPuzzle,
   scenario = null,
   onScenario,
-  onChooseScenario,
+  scenarios = null,
+  onStartListed,
   onLoadProfile,
 }: {
   connected: boolean;
@@ -154,8 +156,10 @@ export function StartScreen({
   scenario?: ScenarioInfo | null;
   /** Starts that scenario against the AI. */
   onScenario?: (playerName: string) => void;
-  /** Opens the list of test scenarios (phase 066, dev.sh --scenarios); missing = the gateway offers none. */
-  onChooseScenario?: (playerName: string) => void;
+  /** The gateway's list of test scenarios (phase 066, dev.sh --scenarios); null = not here yet. */
+  scenarios?: readonly ScenarioInfo[] | null;
+  /** Starts one scenario of that list; missing = the gateway offers none. */
+  onStartListed?: (playerName: string, scenario: string) => void;
   /** Opens the place to enter a personal code (phase 065); missing = this browser has one already. */
   onLoadProfile?: () => void;
 }) {
@@ -765,28 +769,6 @@ export function StartScreen({
             </div>
           </section>
         )}
-        {onChooseScenario && (
-          <section className="start__tile start__tile--small start__tile--scenario">
-            <h3 className="start__tile-title">
-              <TileIcon kind="puzzle" />
-              {t("start.scenarios")}
-            </h3>
-            <p className="muted">{t("start.scenariosHint")}</p>
-            <div className="start__actions">
-              <button
-                type="button"
-                className="button"
-                disabled={!connected}
-                onClick={() => {
-                  writeStored("local", NAME_KEY, name);
-                  onChooseScenario(name.trim() === "" ? t("scenario.defaultName") : name);
-                }}
-              >
-                {t("start.chooseScenario")}
-              </button>
-            </div>
-          </section>
-        )}
         {onPuzzle && (
           <section className="start__tile start__tile--small start__tile--tutorial">
             <h3 className="start__tile-title">
@@ -823,9 +805,57 @@ export function StartScreen({
             }}
           />
         )}
+        {onStartListed && (
+          <ScenarioOption
+            connected={connected}
+            scenarios={scenarios}
+            onSend={onSend}
+            onStart={(scenario) => {
+              writeStored("local", NAME_KEY, name);
+              onStartListed(name.trim() === "" ? t("scenario.defaultName") : name, scenario);
+            }}
+          />
+        )}
       </div>
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
     </div>
+  );
+}
+
+/**
+ * The test scenarios (phase 066, dev.sh --scenarios): the last tile, across the whole width, with the list in it. It
+ * asks for the list whenever the start page shows or the connection comes back, so an edited or new file shows without
+ * a restart.
+ */
+function ScenarioOption({
+  connected,
+  scenarios,
+  onSend,
+  onStart,
+}: {
+  connected: boolean;
+  scenarios: readonly ScenarioInfo[] | null;
+  onSend: (message: ClientMessage) => void;
+  onStart: (scenario: string) => void;
+}) {
+  const t = useT();
+  // The caller's onSend may be a new function on every render; asking must not repeat then.
+  const send = useRef(onSend);
+  useEffect(() => {
+    send.current = onSend;
+  }, [onSend]);
+  useEffect(() => {
+    if (connected) send.current({ type: "getScenarios" });
+  }, [connected]);
+  return (
+    <section className="start__tile start__tile--small start__tile--scenario start__tile--wide">
+      <h3 className="start__tile-title">
+        <TileIcon kind="puzzle" />
+        {t("start.scenarios")}
+      </h3>
+      <p className="muted">{t("start.scenariosHint")}</p>
+      <ScenarioList scenarios={scenarios} current={null} connected={connected} onStart={onStart} />
+    </section>
   );
 }
 

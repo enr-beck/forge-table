@@ -2,6 +2,7 @@ import type { CardState, ChoiceOption, ClientMessage, ReplyValue, RequestPayload
 import { useLayoutEffect, useState } from "react";
 import type { OpenRequest } from "../../game/reducer.ts";
 import { useT, type Translator } from "../../i18n/I18nContext.tsx";
+import { useCardNames } from "../CardNames.tsx";
 import { Card } from "../Card.tsx";
 import { ManaText } from "../ManaCost.tsx";
 import { manaSymbolClass } from "../../game/display.ts";
@@ -32,6 +33,7 @@ export function RequestDialog({
   onSend: (message: ClientMessage) => void;
 }) {
   const t = useT();
+  const names = useCardNames();
   const { request, requestId } = open;
   const onReply = (value: ReplyValue) => onSend({ type: "reply", requestId, value });
   // Cards Forge shows only for this choice (a card revealed from a library) are not in the state: add them, so the
@@ -67,10 +69,12 @@ export function RequestDialog({
           title={t("panel.moveHint")}
           {...panel.handleProps}
         >
-          {request.title ?? defaultTitle(request, t)}
+          {request.title !== null ? names.inText(request.title) : defaultTitle(request, t)}
         </h2>
         {/* Forge's text for the sideboard question is only the player's name. */}
-        {request.text !== "" && request.kind !== "sideboard" && <p className="modal__text">{request.text}</p>}
+        {request.text !== "" && request.kind !== "sideboard" && (
+          <p className="modal__text">{names.inText(request.text)}</p>
+        )}
         {open.error !== null && (
           <p className="modal__error" role="alert">
             {t("dialog.invalid", { text: open.error })}
@@ -109,12 +113,22 @@ export function withShownCards(
   return merged;
 }
 
-export function OptionLabel({ option, cards }: { option: ChoiceOption; cards: ReadonlyMap<number, CardState> }) {
+/** cardName: the option is one of a list of card names, not a word that happens to be one ("Forest" as a land type). */
+export function OptionLabel({
+  option,
+  cards,
+  cardName = false,
+}: {
+  option: ChoiceOption;
+  cards: ReadonlyMap<number, CardState>;
+  cardName?: boolean;
+}) {
   const t = useT();
+  const names = useCardNames();
   // Forge's labels carry costs like "Warp {W}" or "Cycling {R}": drawn as mana symbols, as in card texts.
-  if (option.label !== null) return <ManaText text={option.label} />;
+  if (option.label !== null) return <ManaText text={cardName ? names.of(option.label) : option.label} />;
   const card = option.ref?.kind === "card" ? cards.get(option.ref.id) : undefined;
-  return <>{card?.name ?? t("dialog.hiddenOption")}</>;
+  return <>{card?.name ? names.of(card.name) : t("dialog.hiddenOption")}</>;
 }
 
 /** Small card preview for an option that refers to a card in the current state. */

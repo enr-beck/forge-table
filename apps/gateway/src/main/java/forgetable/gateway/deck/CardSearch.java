@@ -10,6 +10,7 @@ import forgetable.gateway.draft.DraftCards;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.DraftCard;
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -38,17 +39,19 @@ public final class CardSearch {
      * @param offset how many matches to skip (the ones sent before)
      * @param limit  most cards to return
      * @param images image ids for the results; null = images switched off
+     * @param germanNames also find cards by their German name, and sort by it
      * @throws IllegalArgumentException for an unknown format
      */
     public static Result search(
             String query, String colors, String format, int offset, int limit, ImageRegistry images) {
-        return search(query, colors, format, null, offset, limit, images);
+        return search(query, colors, format, null, offset, limit, images, false);
     }
 
     /**
      * As above, but only the cards suggested for a deck's commander (phase 079), the most played ones first.
      *
      * @param suggestions from {@link CommanderSuggestions#forDeck}, or null for every card
+     * @param germanNames also find cards by their German name, and sort by it
      */
     public static Result search(
             String query,
@@ -57,8 +60,9 @@ public final class CardSearch {
             CommanderSuggestions.Suggestions suggestions,
             int offset,
             int limit,
-            ImageRegistry images) {
-        CardQuery wantedText = new CardQuery(normalise(query));
+            ImageRegistry images,
+            boolean germanNames) {
+        CardQuery wantedText = new CardQuery(normalise(query), germanNames);
         String wanted = colors == null ? "" : colors.toUpperCase(Locale.ROOT);
         Predicate<PaperCard> allowed = allowedIn(format);
         List<PaperCard> matches = new ArrayList<>();
@@ -77,9 +81,12 @@ public final class CardSearch {
         }
         // Names that start with the query first ("bolt" finds "Bolt Bend" before "Lightning Bolt"), then A-Z.
         String nameStart = wantedText.nameStart();
+        // Collator = alphabetical order of a language: in German "Ä" stands next to "A", not after "Z".
+        Comparator<Object> alphabet =
+                germanNames ? Collator.getInstance(Locale.GERMAN) : Comparator.comparing(Object::toString);
         Comparator<PaperCard> order = Comparator.comparing(
-                        (PaperCard c) -> !c.getName().toLowerCase(Locale.ROOT).startsWith(nameStart))
-                .thenComparing(PaperCard::getName);
+                        (PaperCard c) -> !startsWith(c.getRules(), nameStart, germanNames))
+                .thenComparing(c -> germanNames ? GermanNames.of(c.getRules()) : c.getName(), alphabet);
         if (suggestions != null) {
             order = Comparator.comparingInt(suggestions::decksWith).reversed().thenComparing(order);
         }
@@ -91,6 +98,11 @@ public final class CardSearch {
             out.add(DraftCards.of(card, images));
         }
         return new Result(out, matches.size() > to, matches.size());
+    }
+
+    private static boolean startsWith(CardRules rules, String start, boolean germanNames) {
+        return rules.getName().toLowerCase(Locale.ROOT).startsWith(start)
+                || (germanNames && GermanNames.anyFace(rules, name -> name.startsWith(start)));
     }
 
     /** The preferred printing if it matches, for a set or rarity ("s:fdn") else any other that does; null = none. */

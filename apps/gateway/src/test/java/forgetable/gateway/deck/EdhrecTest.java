@@ -85,7 +85,7 @@ class EdhrecTest {
         // The most played first; without the basic land and the red card, which Forge does not allow with Jedit.
         assertEquals(
                 List.of("Seaside Haven", "Leonin Skyhunter"),
-                CardSearch.search("", "", "Commander", s, 0, 10, null).cards().stream()
+                CardSearch.search("", "", "Commander", s, 0, 10, null, false).cards().stream()
                         .map(c -> c.name())
                         .toList());
         assertTrue(

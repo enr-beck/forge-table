@@ -1,3 +1,4 @@
+import { useCardNames } from "../CardNames.tsx";
 import { useState } from "react";
 import type { ArrangeRequest } from "@forge-table/protocol";
 import { useT } from "../../i18n/I18nContext.tsx";
@@ -14,6 +15,7 @@ type Places = Readonly<Record<Place, readonly number[]>>;
  */
 export function ArrangeDialog({ request, onReply }: Pick<DialogProps<ArrangeRequest>, "request" | "onReply">) {
   const t = useT();
+  const names = useCardNames();
   const [places, setPlaces] = useState<Places>(() => {
     const all = request.cards.map((_, i) => i);
     return request.toTop ? { top: all, bottom: [] } : { top: [], bottom: all };
@@ -46,7 +48,7 @@ export function ArrangeDialog({ request, onReply }: Pick<DialogProps<ArrangeRequ
             <li key={index} className="order-list__item">
               <Card card={card} compact />
               <span className="option__label">
-                {card.name ?? t("dialog.hiddenOption")}
+                {card.name ? names.of(card.name) : t("dialog.hiddenOption")}
                 {place === "top" && pos === 0 && <span className="arrange__note">{t("dialog.arrange.first")}</span>}
                 {place === "bottom" && last && <span className="arrange__note">{t("dialog.arrange.last")}</span>}
               </span>

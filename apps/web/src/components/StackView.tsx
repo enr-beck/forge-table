@@ -6,6 +6,7 @@ import { stackPieces } from "../game/stackText.ts";
 import { imageUrl } from "../game/cardImages.ts";
 import { useDraggablePanel } from "./useDraggablePanel.ts";
 import { useCardImages } from "./CardImages.tsx";
+import { useCardNames } from "./CardNames.tsx";
 
 const NO_CARDS: ReadonlyMap<number, CardState> = new Map();
 
@@ -41,6 +42,7 @@ export function StackView({
 }) {
   const t = useT();
   const images = useCardImages();
+  const names = useCardNames();
   const [folded, setFolded] = useState(false);
   const panel = useDraggablePanel("stack");
   if (stack.length === 0) return null;
@@ -93,7 +95,7 @@ export function StackView({
                       piece
                     ) : (
                       <span key={i} className="stack__card">
-                        {piece.text}
+                        {piece.text === piece.name ? names.of(piece.name) : piece.text}
                       </span>
                     ),
                   )}

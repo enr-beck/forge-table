@@ -3881,6 +3881,35 @@ button.mana-symbol {
 .option__label {
   flex: 1;
 }
+/* What a named mode does, from the card's text, below its name */
+.option__text {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+/* Modes of one card: the card once on the left, its text (if the options need it) and the options beside it */
+.choose-modes {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+.choose-modes > .card {
+  flex: none;
+}
+.choose-modes__options {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.choose-modes__text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
 .suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -6167,6 +6196,34 @@ button.mana-symbol {
 .scenario-guide__steps li + li {
   margin-top: 0.2rem;
 }
+/* The German name over the printed title on a card image (setting "Card names", phase 081). The box is the container,
+   so sizes in cqi follow the width of the card like the print; the mana cost at the right stays free. */
+.card-name-band {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.card-name-band__name {
+  position: absolute;
+  top: 5.9cqi;
+  left: 5.4cqi;
+  min-width: min(66cqi, calc(var(--printed-letters) * 3.6cqi + 4cqi));
+  max-width: 66cqi;
+  height: 9.2cqi;
+  box-sizing: border-box;
+  /* Space above instead of a line height: Chromium rounds that, and on small cards the text would sit too high. */
+  padding: 1.5cqi 2cqi 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 1.6cqi;
+  background: var(--color-card);
+  color: var(--color-card-text);
+  font-size: 6.6cqi;
+  font-weight: 700;
+  line-height: 1;
+}
 
 /* The tutorial's notes (TutorialCoach.tsx, phase 080): the table a little darker, what a note is about outlined, the
    note beside it. Above the table and its prompt, below dialogs; the dark layer lets every click through. */
@@ -6384,4 +6441,12 @@ button.mana-symbol {
   .fireworks__burst {
     animation: none;
   }
+}
+/* The test scenarios' tile (dev.sh --scenarios) comes last on the start page, across the whole width, with the list in it */
+.start__tile--wide {
+  grid-column: 1 / -1;
+  align-items: stretch;
+}
+.start__tile--wide .choose-scroll {
+  max-height: 28rem;
 }

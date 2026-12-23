@@ -101,6 +101,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 078 | [phase-078-better-drafts.md](phase-078-better-drafts.md) | Better drafts: Forge's AI sideboards between games, random sets from a theme, reprint sets | in progress |
 | 079 | [phase-079-commander-suggestions.md](phase-079-commander-suggestions.md) | Deck editor: cards often played with the deck's commander, from Forge's data, as a button in the card search | in progress |
 | 080 | [phase-080-tutorial.md](phase-080-tutorial.md) | Tutorial for new players: Forge's practice game with a tour of the table and a note beside each step | in progress |
+| 081 | [phase-081-german-card-names.md](phase-081-german-card-names.md) | German card names from Forge on cards, in lists and texts, and in the card search | in progress |
 | 082 | [phase-082-winter-look.md](phase-082-winter-look.md) | Seasonal look by date: snow in winter, a garland over Christmas, fireworks at New Year; three card back symbols | in progress |
 | 083 | [phase-083-edhrec-suggestions.md](phase-083-edhrec-suggestions.md) | Deck editor: suggestions from EDHREC for commanders Forge has no data for | in progress |
 | 084 | [phase-084-more-precons.md](phase-084-more-precons.md) | 205 preconstructed decks Forge does not ship, all deck lists in groups, set symbols | in progress |

@@ -306,7 +306,8 @@ export interface ChooseRequest {
   readonly sourceId: number | null;
   /**
    * The cards of options that are not in the state, because Forge shows them to this player only for this choice
-   * (e.g. a card revealed from a library for explore). Usually empty.
+   * (e.g. a card revealed from a library for explore), and the card on the stack whose modes or abilities are the
+   * options (ref = that card), so its text can be shown with them. Usually empty.
    */
   readonly shownCards: readonly CardState[];
   /** For a list of card names: which of them belong to the format of the player's deck; null for other choices. */
@@ -1488,6 +1489,7 @@ export type ClientMessage =
    * the gateway sends at most FT_CARD_SEARCH_LIMIT cards per answer, whatever limit asks for.
    * suggestFor (phase 079): only cards often played with this deck's commander, the most played ones first;
    * null = all cards.
+   * germanNames (protocol 79): also find cards by the German names Forge comes with, and sort by them.
    */
   | {
       readonly type: "searchCards";
@@ -1498,6 +1500,7 @@ export type ClientMessage =
       readonly offset: number;
       readonly limit: number;
       readonly suggestFor: SuggestFor | null;
+      readonly germanNames: boolean;
     }
   /** Asks for the formats a deck can be checked against. Answer: deckFormats. */
   | { readonly type: "getDeckFormats" }

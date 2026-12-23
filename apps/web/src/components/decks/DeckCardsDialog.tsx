@@ -1,3 +1,4 @@
+import { useCardNames } from "../CardNames.tsx";
 import { useEffect, useMemo, useRef } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
@@ -117,6 +118,7 @@ function Section({
   offset: number;
 }) {
   const t = useT();
+  const names = useCardNames();
   return (
     <section className="deck-cards__section">
       <h3 className="deck-cards__title">{title}</h3>
@@ -128,7 +130,7 @@ function Section({
               {card ? (
                 <Card card={draftCardState(card, offset + i)} printed compact />
               ) : (
-                <div className="card card--compact deck-cards__placeholder">{e.name}</div>
+                <div className="card card--compact deck-cards__placeholder">{names.of(e.name)}</div>
               )}
               {e.count > 1 && <span className="card-stack__count">{t("draft.copies", { n: e.count })}</span>}
             </div>

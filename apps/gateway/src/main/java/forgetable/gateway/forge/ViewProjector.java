@@ -842,6 +842,29 @@ public final class ViewProjector {
         return List.copyOf(shown.values());
     }
 
+    /**
+     * For a choice between options: {@link #shownCards}, plus the card whose modes or abilities are the options
+     * (e.g. Windcrag Siege: "Mardu" or "Jeskai"), so the client can show its text beside them. While such a card is
+     * cast or enters it lies on the stack, and the state has no details of cards there.
+     */
+    public List<CardState> shownForChoice(List<?> options) {
+        Map<Integer, CardState> shown = new LinkedHashMap<>();
+        for (CardState c : shownCards(options)) {
+            shown.put(c.id(), c);
+        }
+        for (Object o : options) {
+            CardView host = o instanceof SpellAbilityView sa ? sa.getHostCard() : null;
+            if (host != null && !detailsInState(host) && gui.mayView(host)) {
+                shown.putIfAbsent(host.getId(), card(host));
+            }
+        }
+        return List.copyOf(shown.values());
+    }
+
+    private boolean detailsInState(CardView c) {
+        return listed(c) && c.getZone() != ZoneType.Stack;
+    }
+
     /** Those of the cards this player may see (Forge's mayView). */
     public List<CardView> onlyVisible(Iterable<CardView> cards) {
         List<CardView> visible = new ArrayList<>();

@@ -1,3 +1,4 @@
+import { useCardNames } from "../CardNames.tsx";
 import { useMemo } from "react";
 import type { DraftCard } from "@forge-table/protocol";
 import { spellLayout } from "../../decks/deckCards.ts";
@@ -123,6 +124,7 @@ function DeckCard({
 }: DeckColumnsProps & { readonly section: DeckSection; readonly entry: DeckEntry; readonly id: number }) {
   const t = useT();
   const { name, count } = entry;
+  const shownName = useCardNames().of(name);
   const card = known[name.toLowerCase()];
   // The signature spell is only offered once the deck has a commander, as in the list.
   const moves = MOVES[section].filter((to) => to !== "signature" || list.commander.length > 0);
@@ -131,14 +133,14 @@ function DeckCard({
       {card ? (
         <Card card={draftCardState(card, id)} printed compact onClick={() => onChange(section, name, -1)} />
       ) : (
-        <div className="card card--compact deck-cards__placeholder">{name}</div>
+        <div className="card card--compact deck-cards__placeholder">{shownName}</div>
       )}
       <span className="deck-columns__count">{t("draft.copies", { n: count })}</span>
       <span className="deck-columns__actions">
         <button
           type="button"
           className="button button--small"
-          aria-label={t("decks.removeOne", { name })}
+          aria-label={t("decks.removeOne", { name: shownName })}
           onClick={() => onChange(section, name, -1)}
         >
           −
@@ -146,7 +148,7 @@ function DeckCard({
         <button
           type="button"
           className="button button--small"
-          aria-label={t("decks.addOne", { name })}
+          aria-label={t("decks.addOne", { name: shownName })}
           onClick={() => onChange(section, name, 1)}
         >
           +
@@ -156,7 +158,7 @@ function DeckCard({
             key={to}
             type="button"
             className="button button--small"
-            aria-label={t(MOVE_LABELS[to].label, { name })}
+            aria-label={t(MOVE_LABELS[to].label, { name: shownName })}
             title={t(MOVE_LABELS[to].short)}
             onClick={() => onMove(section, name, to)}
           >
