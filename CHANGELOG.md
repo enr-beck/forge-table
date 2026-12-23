@@ -40,6 +40,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **New sample deck Jeskai Mirrorform Overlords** (Standard): fills the board with Troubling Tribbles that double every turn and cheap enchantments and turns them all into copies of Overlord of the Mistmoors with Mirrorform.
 
 ### Changed
+- **Choosing a mode shows what it does:** when a card asks for a mode that is only a name (*Windcrag Siege*: Mardu or Jeskai), its text stands below each name, with the card beside the options. For choices like *land or nonland* the card's whole text stands above them.
 - **The start page opens with Constructed:** after a reload or when the app starts, *Constructed* is chosen, no longer the mode used last time.
 - **Sample decks named after a key card:** every sample deck's name now contains (part of) the name of one of its key cards, e.g. *Gruul Stompy* → *Gruul Ouroboroid Stompy*, *Mono Red Ramp* → *Mono Red Chandra Ramp*; 49 decks were renamed. Favourites, wins and losses and the deck chosen last stay with the renamed deck. A host whose `FT_AI_DECK` points to one of the old files in `decks/` has to use the new file name; the default is now `decks/mono-green-hydra-landfall.txt`.
 - **Tidier start page:** the tiles in a row are equally tall and their buttons sit at the bottom, level with each other. Each tile carries a faint pattern of its own (people, robot, cards, board, rewind, puzzle piece) to find it again at a glance. *Replay a draft* opens the pick log with a button of its own instead of the browser's file picker.
