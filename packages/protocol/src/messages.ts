@@ -693,12 +693,16 @@ export type ServerMessage =
     }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
   | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null }
-  /** Answer to getDraftSets: the sets a draft can use, newest first, the gateway's default, and Forge's cubes by name. */
+  /**
+   * Answer to getDraftSets: the sets a draft can use, newest first, the gateway's default, Forge's cubes by name and
+   * its themes for random sets.
+   */
   | {
       readonly type: "draftSets";
       readonly sets: readonly DraftSet[];
       readonly defaultSet: string;
       readonly cubes: readonly DraftCube[];
+      readonly themes: readonly DraftTheme[];
     }
   /** Sent once after createDraft/joinDraft (and after resumeDraft). Keep `token` for resumeDraft. */
   | { readonly type: "draftJoined"; readonly code: string; readonly seat: number; readonly token: string }
@@ -732,6 +736,8 @@ export type ServerMessage =
       readonly sets: readonly DraftSet[];
       /** The cube when setMode is "cube" (setCode is "" then, setName the cube's name), otherwise null. */
       readonly cube: DraftCube | null;
+      /** Id of the theme random sets are drawn from, null = from all sets (and for the other modes). */
+      readonly theme: string | null;
     }
   /**
    * Your current pack (only ever sent to its seat). `cards` is empty while you wait for the others.
@@ -963,6 +969,16 @@ export interface DraftSet {
  */
 export type DraftSetMode = "one" | "perRound" | "random" | "cube";
 export const DRAFT_SET_MODES = ["one", "perRound", "random", "cube"] as const;
+
+/** A theme of Forge's that random sets can be drawn from, e.g. only core sets or one plane. */
+export interface DraftTheme {
+  /** Forge's tag, e.g. "CORE_SET". */
+  readonly id: string;
+  /** Forge's English label. */
+  readonly name: string;
+  /** How many sets belong to it, at least 3. */
+  readonly sets: number;
+}
 
 /** The cube the host chose: one of Forge's (id from draftSets, name and text null) or an own text list (id null). */
 export interface CubeChoice {
@@ -1412,7 +1428,8 @@ export type ClientMessage =
   /**
    * Host only, in the lobby: change format, match length, sets, seed (null = new random seed, in "random" mode
    * also new sets) and number of seats. setCodes = one set per round for "perRound", otherwise null. cube = the cube
-   * for "cube" (null = keep the one already chosen), otherwise null. Errors: bad_cube, e.g. unknown card names.
+   * for "cube" (null = keep the one already chosen), otherwise null. theme = for "random", the id of a theme from
+   * draftSets (null = all sets), otherwise null. Errors: bad_cube, e.g. unknown card names; bad_set.
    */
   | {
       readonly type: "configureDraft";
@@ -1424,6 +1441,7 @@ export type ClientMessage =
       readonly setMode: DraftSetMode;
       readonly setCodes: readonly string[] | null;
       readonly cube: CubeChoice | null;
+      readonly theme: string | null;
     }
   /** Takes a free seat of a draft lobby. The code is case-insensitive. */
   | { readonly type: "joinDraft"; readonly code: string; readonly playerName: string }

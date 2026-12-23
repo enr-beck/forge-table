@@ -223,8 +223,9 @@ public sealed interface ServerMessage {
 
     // ------------------------------------------------------------------ booster draft (phase 010)
 
-    /** The sets and Forge's own cubes a draft can use. */
-    record DraftSets(List<DraftSet> sets, String defaultSet, List<DraftCube> cubes) implements ServerMessage {}
+    /** The sets and Forge's own cubes a draft can use, and Forge's themes to draw random sets from. */
+    record DraftSets(List<DraftSet> sets, String defaultSet, List<DraftCube> cubes, List<DraftTheme> themes)
+            implements ServerMessage {}
 
     /** Sent once after createDraft/joinDraft/resumeDraft. The token lets the client resume its draft seat. */
     record DraftJoined(String code, int seat, String token) implements ServerMessage {}
@@ -234,6 +235,7 @@ public sealed interface ServerMessage {
      * format "draft" or "sealed", bestOf = games per match (phase 012); results and standings of finished matches.
      * setMode "one", "perRound" or "random" and sets = the set of each pack round (phase 052); setCode/setName =
      * the first round's set. setMode "cube": cube = the cube, setCode "", setName its name, sets empty; else cube null.
+     * theme = id of the theme random sets were drawn from, null = from all sets (and for the other modes).
      */
     record Draft(
             String code,
@@ -253,7 +255,8 @@ public sealed interface ServerMessage {
             List<Standing> standings,
             String setMode,
             List<DraftSet> sets,
-            DraftCube cube)
+            DraftCube cube,
+            String theme)
             implements ServerMessage {}
 
     /**

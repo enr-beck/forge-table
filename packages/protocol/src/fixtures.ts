@@ -947,6 +947,10 @@ export const serverMessages: readonly ServerMessage[] = [
         leftOut: ["Cogwork Librarian"],
       },
     ],
+    themes: [
+      { id: "CORE_SET", name: "Core Sets", sets: 20 },
+      { id: "RAVNICA", name: "Ravnica (Plane)", sets: 9 },
+    ],
   },
   { type: "draftJoined", code: "D3KQ7P", seat: 2, token: "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE" },
   {
@@ -965,6 +969,7 @@ export const serverMessages: readonly ServerMessage[] = [
       { code: "FDN", name: "Foundations" },
     ],
     cube: null,
+    theme: null,
     seed: "3F2A09C1D4E5B677",
     seats: [
       {
@@ -1028,6 +1033,7 @@ export const serverMessages: readonly ServerMessage[] = [
       { code: "M21", name: "Core Set 2021" },
     ],
     cube: null,
+    theme: null,
     seed: "3F2A09C1D4E5B677",
     seats: [
       {
@@ -1094,6 +1100,7 @@ export const serverMessages: readonly ServerMessage[] = [
       { code: "FDN", name: "Foundations" },
     ],
     cube: null,
+    theme: null,
     seed: "00000000005EA1ED",
     seats: [
       {
@@ -1141,6 +1148,7 @@ export const serverMessages: readonly ServerMessage[] = [
     setMode: "cube",
     sets: [],
     cube: { id: null, name: "Pauper night", cards: 405, draftSeats: 8, sealedSeats: 4, leftOut: [] },
+    theme: null,
     seed: "00000000005EA1ED",
     seats: [
       {
@@ -1538,6 +1546,7 @@ export const clientMessages: readonly ClientMessage[] = [
     setMode: "random",
     setCodes: null,
     cube: null,
+    theme: "CORE_SET",
   },
   {
     type: "configureDraft",
@@ -1549,6 +1558,7 @@ export const clientMessages: readonly ClientMessage[] = [
     setMode: "cube",
     setCodes: null,
     cube: { id: null, name: "Pauper night", text: "1 Lightning Bolt\n1 Counterspell" },
+    theme: null,
   },
   {
     type: "configureDraft",
@@ -1560,6 +1570,7 @@ export const clientMessages: readonly ClientMessage[] = [
     setMode: "cube",
     setCodes: null,
     cube: { id: "LSVCube", name: null, text: null },
+    theme: null,
   },
   { type: "joinDraft", code: "d3kq7p", playerName: "Sam" },
   { type: "resumeDraft", token: "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE" },

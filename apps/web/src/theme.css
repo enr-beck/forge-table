@@ -308,6 +308,29 @@
   --color-book-gold-light: #f3d884;
   --color-book-gold-dark: #7d5a1a;
 
+  /* Seasonal look (phase 082): snow, fir garland, fireworks (components/Season.tsx) */
+  --color-snow: #f0f6fc;
+  --color-snow-shade: #c5d7ea;
+  --color-snow-haze: #b4cbe2;
+  --color-snow-glow: rgb(170 210 255 / 40%);
+  --color-garland: #1f5233;
+  --color-garland-dark: #12301f;
+  --color-garland-light: #3c7d4e;
+  --color-garland-glow: #ffb347;
+  --color-garland-lamp: #fff0c0;
+  --color-bauble-gold: #d9ad3a;
+  --color-bauble-gold-light: #fff3c4;
+  --color-bauble-gold-dark: #7a5510;
+  --color-bauble-red: #c9372e;
+  --color-bauble-red-light: #ffb0a0;
+  --color-bauble-red-dark: #5c1110;
+  --color-bow-shade: #a3261f;
+  --color-firework-1: #ffd36b;
+  --color-firework-2: #ff7a6b;
+  --color-firework-3: #8fd0ff;
+  --color-firework-4: #9be8a8;
+  --color-firework-5: #e7a6ff;
+
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Headings of the start page and dialogs (phase 055); bundled with the client, not loaded from a font service */
   --font-display: "Cinzel", Georgia, serif;

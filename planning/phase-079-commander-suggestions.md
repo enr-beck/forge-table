@@ -16,7 +16,7 @@ Out of scope: suggestions for decks without a commander, data from other sites (
 - **Colour identity:** Forge's `isLegalCardForCommanderPredicate`; needed for partners, whose data holds cards of all their partners' colours.
 - **No numbers shown:** what Forge's counts are measured against is not documented, so only their order is used.
 - **Commander without data:** the cards played with the known commanders of exactly the same colours, and the editor says so.
-- **Protocol 71:** `suggestFor` in `searchCards`, `suggested` in `cardSearch`.
+- **Protocol 75:** `suggestFor` in `searchCards`, `suggested` in `cardSearch`.
 - **No table scenario:** nothing changes at the table. To try it by hand: *Manage decks → Edit* a deck with a commander, press *Suggestions for the commander*.
 
 ## Work packages
@@ -26,11 +26,12 @@ Out of scope: suggestions for decks without a commander, data from other sites (
 - [x] Web: button, note, mark on added cards, texts + `DeckEditor.test.tsx`
 - [x] `CHANGELOG.md`, `docs/playing.md`
 - [ ] Owner's choice: how the suggestions open
-- [ ] CI green
+- [x] CI green
 
 ## Status log
 - 2026-12-23: Phase created from the backlog. Forge's data looked at (2.0.16): good for the commanders it has (Krenko: Goblin Warchief, Skirk Prospector, Impact Tremors), about 270 cards each. It has 1023 of the 3973 cards Forge accepts as a commander: 31 of 920 from 2026, 121 of 470 from 2025. Oathbreaker is thin: 109 of 340, often counted from one or two decks.
 - 2026-12-23: Built; looked at in the browser (1440×900 and phone, German). README screenshots current: none shows the deck editor.
+- 2026-12-23: CI green on the branch (run 51343172846, all gateway game tests). Main merged, protocol 75 instead of 71.
 
 ## Open items
 - `searchCards.colors` is still unused by the client (phase 077).
