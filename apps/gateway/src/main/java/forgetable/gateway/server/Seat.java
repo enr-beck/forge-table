@@ -298,8 +298,9 @@ final class Seat {
         actions.submit(() -> {
             // A click can make Forge ask back (ability menu), which blocks this thread. Clicks made beside
             // the open menu pile up here; they must not be carried out once the menu is answered.
+            // Neither may a click start anything once the player concedes or leaves behind it.
             boolean besideQuestion = remote.finishedRequests() != finishedRequests;
-            if (!besideQuestion || action instanceof ClientAction.SetPhaseStops) {
+            if (!besideQuestion && !remote.isGivingUp() || action instanceof ClientAction.SetPhaseStops) {
                 runAction(action, prompt);
             }
         });
@@ -313,7 +314,9 @@ final class Seat {
         if (actions == null) {
             return;
         }
+        remote.startGivingUp(); // an open ability menu holds up the action thread: close it first
         actions.submit(() -> {
+            remote.givingUpRuns();
             try {
                 concedeWhenGameWaits();
             } catch (InterruptedException e) {
@@ -463,7 +466,9 @@ final class Seat {
         if (actions == null) {
             return;
         }
+        remote.startGivingUp(); // as in concede
         actions.submit(() -> {
+            remote.givingUpRuns();
             try {
                 concedeWhenGameWaits();
                 IGameController controller = gui.getGameController();
