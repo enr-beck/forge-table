@@ -35,16 +35,24 @@ public final class GatewayServer {
     private final CardImages images;
     private final ProfileRoutes profiles;
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
-    private final Map<String, WsContext> contexts = new ConcurrentHashMap<>();
-    private ScheduledExecutorService heartbeat;
+    private final Map<String, SendQueue> queues = new ConcurrentHashMap<>();
+
+    /** Heartbeat check, pings, and the time limit for closing a connection. Nothing on it may wait for the network. */
+    private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "ws-timer");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /** Seconds between two pings to a browser, so that proxies and tunnels keep a quiet connection open. */
+    private static final int PING_SECONDS = 15;
 
     /**
      * Runs Session.onClose, one closed connection after the other. Jetty may report a connection as closed on the
-     * thread whose send just failed, inside GatewayServer.send, which holds that connection's lock. onClose then
-     * takes the room's lock, while another thread holding the room's lock may be sending to the same connection:
-     * both wait for ever, and with them Forge's game thread (found by FuzzTest: a spectator's connection broke while a
-     * player's dropped). On a thread of its own, onClose never runs inside a send. (An ExecutorService runs submitted
-     * tasks on its own threads; a single-thread one keeps them in order.)
+     * thread that ends it, inside a send of a full SendQueue: that can be Forge's game thread or one that holds a lock,
+     * and onClose takes the room's lock, so both could wait for ever (found by FuzzTest: a spectator's connection broke
+     * while a player's dropped). On a thread of its own, onClose never runs inside a send. (An ExecutorService runs
+     * submitted tasks on its own threads; a single-thread one keeps them in order.)
      */
     private final ExecutorService closes = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ws-close");
@@ -105,24 +113,25 @@ public final class GatewayServer {
                     ctx.closeSession(Session.POLICY_VIOLATION, "Origin not allowed");
                     return;
                 }
-                ctx.enableAutomaticPings();
-                Session session = new Session(transport(ctx), registry, settings);
+                SendQueue queue = new SendQueue(wire(ctx), settings.maxSendQueueBytes(), timer);
+                Session session = new Session(transport(queue), registry, settings);
+                queues.put(ctx.sessionId(), queue);
                 sessions.put(ctx.sessionId(), session);
-                contexts.put(ctx.sessionId(), ctx);
                 send(
-                        ctx,
+                        queue,
                         new ServerMessage.Welcome(
                                 ProtocolVersion.VALUE, registry.scenario(), registry.offersScenarios()));
             });
             ws.onMessage(ctx -> {
                 Session session = sessions.get(ctx.sessionId());
-                if (session == null || !session.allowMessage()) {
+                SendQueue queue = queues.get(ctx.sessionId());
+                if (session == null || queue == null || queue.isClosing() || !session.allowMessage()) {
                     return;
                 }
                 String text = ctx.message();
                 if (text.getBytes(StandardCharsets.UTF_8).length > settings.maxMessageBytes()) {
                     send(
-                            ctx,
+                            queue,
                             new ServerMessage.ProtocolError(
                                     "too_large", "Message exceeds " + settings.maxMessageBytes() + " bytes."));
                     return;
@@ -131,13 +140,16 @@ public final class GatewayServer {
                 try {
                     message = ProtocolJson.readClient(text);
                 } catch (JsonProcessingException e) {
-                    send(ctx, new ServerMessage.ProtocolError("bad_message", e.getOriginalMessage()));
+                    send(queue, new ServerMessage.ProtocolError("bad_message", e.getOriginalMessage()));
                     return;
                 }
                 session.onMessage(message);
             });
             ws.onClose(ctx -> {
-                contexts.remove(ctx.sessionId());
+                SendQueue queue = queues.remove(ctx.sessionId());
+                if (queue != null) {
+                    queue.stop();
+                }
                 Session session = sessions.remove(ctx.sessionId());
                 if (session != null) {
                     try {
@@ -150,6 +162,8 @@ public final class GatewayServer {
         });
         app.start(host, port);
         startHeartbeatCheck();
+        timer.scheduleWithFixedDelay(
+                () -> queues.values().forEach(SendQueue::ping), PING_SECONDS, PING_SECONDS, TimeUnit.SECONDS);
         return app.port();
     }
 
@@ -196,12 +210,11 @@ public final class GatewayServer {
     }
 
     public void stop() {
-        if (heartbeat != null) {
-            heartbeat.shutdownNow();
-        }
+        timer.shutdownNow();
         if (app != null) {
             app.stop();
         }
+        queues.values().forEach(SendQueue::stop); // in case Jetty did not report every connection as closed
         registry.shutdown();
         closes.shutdownNow();
     }
@@ -216,21 +229,16 @@ public final class GatewayServer {
      * The browser then reconnects and resumes its seat.
      */
     private void startHeartbeatCheck() {
-        heartbeat = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "heartbeat-check");
-            t.setDaemon(true);
-            return t;
-        });
         long timeoutMillis = settings.heartbeatTimeoutSeconds() * 1000L;
         long every = Math.max(1, settings.heartbeatTimeoutSeconds() / 3);
-        heartbeat.scheduleWithFixedDelay(
+        timer.scheduleWithFixedDelay(
                 () -> {
                     long now = System.currentTimeMillis();
                     for (Map.Entry<String, Session> e : sessions.entrySet()) {
                         if (now - e.getValue().lastMessageMillis() > timeoutMillis) {
-                            WsContext ctx = contexts.get(e.getKey());
-                            if (ctx != null) {
-                                ctx.closeSession(1001, "Heartbeat timeout");
+                            SendQueue queue = queues.get(e.getKey());
+                            if (queue != null) {
+                                queue.close(1001, "Heartbeat timeout");
                             }
                         }
                     }
@@ -240,37 +248,47 @@ public final class GatewayServer {
                 TimeUnit.SECONDS);
     }
 
-    private static Session.Transport transport(WsContext ctx) {
+    private static Session.Transport transport(SendQueue queue) {
         return new Session.Transport() {
             @Override
             public void send(ServerMessage message) {
-                GatewayServer.send(ctx, message);
+                GatewayServer.send(queue, message);
             }
 
             @Override
             public void close(int statusCode, String reason) {
-                try {
-                    ctx.closeSession(statusCode, reason);
-                } catch (RuntimeException e) {
-                    // already closed
-                }
+                queue.close(statusCode, reason);
             }
         };
     }
 
-    /**
-     * One WebSocket must not be written from two threads at once, hence synchronized on the context.
-     * Catches every exception: Javalin (written in Kotlin) can throw a checked IOException here without
-     * declaring it when the connection just dropped, and it must never reach Forge's game thread.
-     */
-    private static void send(WsContext ctx, ServerMessage message) {
-        String json = ProtocolJson.write(message);
-        synchronized (ctx) {
-            try {
-                ctx.send(json);
-            } catch (Exception e) {
-                // Connection already closed: nothing to deliver to.
+    /** What the queue does with the real connection. Only its thread writes, so no two threads write at once. */
+    private static SendQueue.Wire wire(WsContext ctx) {
+        return new SendQueue.Wire() {
+            @Override
+            public void send(String text) {
+                ctx.send(text);
             }
-        }
+
+            @Override
+            public void ping() {
+                ctx.sendPing();
+            }
+
+            @Override
+            public void close(int statusCode, String reason) {
+                ctx.closeSession(statusCode, reason);
+            }
+
+            @Override
+            public void cut() {
+                ctx.session.disconnect();
+            }
+        };
+    }
+
+    /** Puts the message in line and returns at once. */
+    private static void send(SendQueue queue, ServerMessage message) {
+        queue.send(ProtocolJson.write(message));
     }
 }

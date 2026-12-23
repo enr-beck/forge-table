@@ -16,6 +16,7 @@ import java.util.List;
 public record GatewaySettings(
         List<String> allowedOrigins,
         int maxMessageBytes,
+        int maxSendQueueBytes,
         int rateLimitPerSecond,
         int rateLimitBurst,
         int heartbeatTimeoutSeconds,
@@ -52,6 +53,7 @@ public record GatewaySettings(
         this(
                 allowedOrigins,
                 maxMessageBytes,
+                Config.maxSendQueueBytes(),
                 rateLimitPerSecond,
                 rateLimitBurst,
                 heartbeatTimeoutSeconds,
@@ -75,6 +77,7 @@ public record GatewaySettings(
         return new GatewaySettings(
                 allowedOrigins,
                 maxMessageBytes,
+                maxSendQueueBytes,
                 rateLimitPerSecond,
                 rateLimitBurst,
                 heartbeatTimeoutSeconds,
@@ -98,6 +101,7 @@ public record GatewaySettings(
         return new GatewaySettings(
                 allowedOrigins,
                 maxMessageBytes,
+                maxSendQueueBytes,
                 rateLimitPerSecond,
                 rateLimitBurst,
                 heartbeatTimeoutSeconds,
@@ -121,6 +125,7 @@ public record GatewaySettings(
         return new GatewaySettings(
                 allowedOrigins,
                 maxMessageBytes,
+                maxSendQueueBytes,
                 rateLimitPerSecond,
                 rateLimitBurst,
                 heartbeatTimeoutSeconds,
@@ -144,6 +149,7 @@ public record GatewaySettings(
         return new GatewaySettings(
                 allowedOrigins,
                 maxMessageBytes,
+                maxSendQueueBytes,
                 rateLimitPerSecond,
                 rateLimitBurst,
                 heartbeatTimeoutSeconds,
@@ -162,10 +168,35 @@ public record GatewaySettings(
                 dir);
     }
 
+    /** The same settings, with another limit for messages waiting to be sent (see Config.maxSendQueueBytes). */
+    public GatewaySettings withMaxSendQueueBytes(int bytes) {
+        return new GatewaySettings(
+                allowedOrigins,
+                maxMessageBytes,
+                bytes,
+                rateLimitPerSecond,
+                rateLimitBurst,
+                heartbeatTimeoutSeconds,
+                replyTimeoutSeconds,
+                reconnectGraceSeconds,
+                maxRooms,
+                roomIdleTimeoutSeconds,
+                roomFinishedTtlSeconds,
+                tipTimeoutMs,
+                gameThreadWaitSeconds,
+                maxPermanents,
+                aiDeckPath,
+                webDir,
+                startState,
+                scenarioGuide,
+                scenarioDir);
+    }
+
     public static GatewaySettings fromConfig() {
         return new GatewaySettings(
                 Config.allowedOrigins(),
                 Config.maxMessageBytes(),
+                Config.maxSendQueueBytes(),
                 Config.rateLimitPerSecond(),
                 Config.rateLimitBurst(),
                 Config.heartbeatTimeoutSeconds(),

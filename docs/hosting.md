@@ -51,6 +51,12 @@ Tips (phase 020):
 |---|---|---|
 | `FT_TIP_TIMEOUT_MS` | `2000` | Milliseconds Forge's AI may think about a tip; the game waits meanwhile (normally well under 100 ms). |
 
+Slow connections:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FT_MAX_SEND_QUEUE_BYTES` | `4000000` | Most bytes that may wait to be sent to one browser, e.g. on a phone that fell asleep. With more, its connection is closed; the browser connects again and gets the current state. The others at the table never wait for it. |
+
 End of a game:
 
 | Setting | Default | Meaning |
