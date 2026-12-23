@@ -156,6 +156,50 @@ class DeckEditorTest {
                 "Forge's kw: shortcut works now: remove CardQuery.keyword and its entry in planning/learnings/forge.md");
     }
 
+    /** What the filter buttons of the deck editor write (web client, searchFilters.ts; phase 077). */
+    @Test
+    void searchUnderstandsTheFilterButtons() {
+        assertEquals(
+                names(CardSearch.search("goblin", "RC", null, 0, 100000, null).cards()),
+                found("(c:r or c:c) \"goblin\""),
+                "any of the colours, as the colour filter of the protocol");
+        for (DraftCard c :
+                CardSearch.search("c<=ur t:instant", "", null, 0, 500, null).cards()) {
+            assertTrue(c.colors().matches("U?R?"), c.name() + " " + c.colors());
+        }
+        assertTrue(found("c:ur c:m").contains("Izzet Charm"));
+        for (DraftCard c : CardSearch.search("(mv=1 or mv>=7) (t:creature or t:artifact)", "", null, 0, 500, null)
+                .cards()) {
+            assertTrue(c.manaValue() == 1 || c.manaValue() >= 7, c.toString());
+        }
+        assertTrue(found("(r:common or r:uncommon)").contains("Lightning Bolt"));
+        for (String keyword : List.of(
+                "flying",
+                "trample",
+                "haste",
+                "vigilance",
+                "lifelink",
+                "deathtouch",
+                "first strike",
+                "double strike",
+                "reach",
+                "menace",
+                "flash",
+                "hexproof",
+                "ward",
+                "indestructible",
+                "defender",
+                "prowess")) {
+            assertTrue(found("kw:\"" + keyword + "\"").size() > 20, keyword);
+        }
+        // Many buttons at once are a long text; its end must count too.
+        String many = "(c:w or c:u or c:b or c:r or c:g) (mv=0 or mv=2 or mv=4 or mv=6) (t:creature or t:instant"
+                + " or t:sorcery or t:artifact or t:enchantment or t:planeswalker) (r:common or r:rare) kw:flying";
+        List<String> flyers = found(many);
+        assertTrue(flyers.contains("Serra Avenger"), many);
+        assertFalse(flyers.contains("Grizzly Bears"), many);
+    }
+
     @Test
     void searchBySetAndRarityLooksAtEveryPrinting() {
         // Both were printed many times; Forge's preferred printing is another set's.
