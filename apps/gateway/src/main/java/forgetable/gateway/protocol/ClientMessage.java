@@ -173,9 +173,11 @@ public sealed interface ClientMessage {
 
     /**
      * colors = letters of WUBRG and C ("" = all); format null = all cards. offset, limit (protocol 64): which part of
-     * the matches to send; limit is capped by Config.cardSearchLimit, 0 = that cap. Answered with CardSearch.
+     * the matches to send; limit is capped by Config.cardSearchLimit, 0 = that cap.
+     * germanNames (protocol 73): also find cards by their German name. Answered with CardSearch.
      */
-    record SearchCards(int searchId, String query, String colors, String format, int offset, int limit)
+    record SearchCards(
+            int searchId, String query, String colors, String format, int offset, int limit, boolean germanNames)
             implements ClientMessage {}
 
     record GetDeckFormats() implements ClientMessage {}

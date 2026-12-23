@@ -1441,6 +1441,7 @@ export type ClientMessage =
    * format = only cards Forge allows in that format (a name from deckFormats), null = all. Answer: cardSearch.
    * offset, limit: which part of the matches to send (protocol 64), e.g. 0 and 32, then 32 and 32 for the next ones;
    * the gateway sends at most FT_CARD_SEARCH_LIMIT cards per answer, whatever limit asks for.
+   * germanNames (protocol 73): also find cards by the German names Forge comes with, and sort by them.
    */
   | {
       readonly type: "searchCards";
@@ -1450,6 +1451,7 @@ export type ClientMessage =
       readonly format: string | null;
       readonly offset: number;
       readonly limit: number;
+      readonly germanNames: boolean;
     }
   /** Asks for the formats a deck can be checked against. Answer: deckFormats. */
   | { readonly type: "getDeckFormats" }

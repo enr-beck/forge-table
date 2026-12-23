@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { CardState, ChoiceOption, ChooseRequest } from "@forge-table/protocol";
 import { useT, type Translator } from "../../i18n/I18nContext.tsx";
+import { useCardNames, type CardNames } from "../CardNames.tsx";
 import { OptionLabel, OptionPreview, type DialogProps } from "./RequestDialog.tsx";
 
 /**
@@ -14,6 +15,7 @@ export const SHOWN_MATCHES = 100;
 
 export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequest>) {
   const t = useT();
+  const names = useCardNames();
   const [selected, setSelected] = useState<number[]>([]);
   const [query, setQuery] = useState("");
   // A list of card names comes with the format of your own deck: only its cards at first, the rest on demand.
@@ -24,9 +26,11 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
     [request.format, onlyFormat],
   );
   const matches = useMemo(() => {
-    const found = searchable ? searchOptions(request.options, cards, t, query) : request.options.map((_, i) => i);
+    const found = searchable
+      ? searchOptions(request.options, cards, t, query, names)
+      : request.options.map((_, i) => i);
     return inFormat ? found.filter((i) => inFormat.has(i)) : found;
-  }, [searchable, request.options, cards, t, query, inFormat]);
+  }, [searchable, request.options, cards, t, query, inFormat, names]);
   const shown = searchable ? matches.slice(0, SHOWN_MATCHES) : matches;
   const single = request.max === 1 && request.min === 1;
   const countOk = selected.length >= request.min && selected.length <= request.max;
@@ -64,7 +68,7 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
             >
               <OptionPreview option={option} cards={cards} />
               <span className="option__label">
-                <OptionLabel option={option} cards={cards} />
+                <OptionLabel option={option} cards={cards} cardName={request.format !== null} />
               </span>
             </button>
           </li>
@@ -126,22 +130,24 @@ export function ChooseDialog({ request, cards, onReply }: DialogProps<ChooseRequ
 
 /**
  * Indices of the options whose shown name contains the query (case ignored), names that start with it first,
- * otherwise in Forge's order. Only a filter for the eye: every index still means Forge's option.
+ * otherwise in Forge's order. With German card names the German and the English name both count. Only a filter for the eye: every index still means Forge's option.
  */
 export function searchOptions(
   options: readonly ChoiceOption[],
   cards: ReadonlyMap<number, CardState>,
   t: Translator,
   query: string,
+  names?: CardNames,
 ): number[] {
   const q = query.trim().toLocaleLowerCase();
   if (q === "") return options.map((_, i) => i);
   const starts: number[] = [];
   const contains: number[] = [];
   options.forEach((option, i) => {
-    const name = optionText(option, cards, t).toLocaleLowerCase();
-    if (name.startsWith(q)) starts.push(i);
-    else if (name.includes(q)) contains.push(i);
+    const name = optionText(option, cards, t);
+    const texts = [name, ...(names?.german ? [names.of(name)] : [])].map((text) => text.toLocaleLowerCase());
+    if (texts.some((text) => text.startsWith(q))) starts.push(i);
+    else if (texts.some((text) => text.includes(q))) contains.push(i);
   });
   return [...starts, ...contains];
 }

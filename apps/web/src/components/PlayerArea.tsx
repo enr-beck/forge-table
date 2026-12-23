@@ -1,3 +1,4 @@
+import { useCardNames } from "./CardNames.tsx";
 import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { MANA_COLORS, type CardState, type ManaColor, type PlayerState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
@@ -69,6 +70,7 @@ export function PlayerArea(props: PlayerAreaProps) {
   const marks = props.marks ?? NO_MARKS;
   const roles = props.combatRoles ?? NO_ROLES;
   const t = useT();
+  const names = useCardNames();
   const playerMark = marks.player(player.id);
   // Drag & drop (state in GameTable): only cards Forge marks "actionable" can be dragged. Dropped on
   // your battlefield = play it (same selectCard as a click); dropped on a card or player = play it with
@@ -136,7 +138,7 @@ export function PlayerArea(props: PlayerAreaProps) {
     if (host !== undefined) {
       const hostName = player.battlefield.find((c) => c.id === host)?.name ?? "";
       return (
-        <div className="exiled-under" title={t("card.exiledWith", { name: hostName })}>
+        <div className="exiled-under" title={t("card.exiledWith", { name: names.of(hostName) })}>
           <Card card={card} />
         </div>
       );
@@ -152,8 +154,8 @@ export function PlayerArea(props: PlayerAreaProps) {
           // Middle of the pile: half of the visible strips left of the top card. Custom properties are not part of
           // React's CSSProperties type.
           style={{ "--pile-back": ((pile.length - 1) * PILE_STRIP) / 2 } as CSSProperties}
-          aria-label={t("attack.pileLabel", { n: pile.length, name: card.name ?? "" })}
-          title={t("attack.pileLabel", { n: pile.length, name: card.name ?? "" })}
+          aria-label={t("attack.pileLabel", { n: pile.length, name: names.of(card.name ?? "") })}
+          title={t("attack.pileLabel", { n: pile.length, name: names.of(card.name ?? "") })}
           onClick={() => onAttackPile(pile)}
         >
           ⚔ {t("attack.pile", { n: pile.length })}
@@ -211,7 +213,7 @@ export function PlayerArea(props: PlayerAreaProps) {
             key={`cast:${c.name}`}
             label={t("player.commanderCasts")}
             value={c.casts}
-            title={t("player.commanderCastsTitle", { name: c.name, n: c.casts })}
+            title={t("player.commanderCastsTitle", { name: names.of(c.name), n: c.casts })}
           />
         ))}
       {player.commanderDamage.map((d) => (
@@ -219,7 +221,7 @@ export function PlayerArea(props: PlayerAreaProps) {
           key={`damage:${d.ownerId}:${d.commander}`}
           label={t("player.commanderDamage")}
           value={d.damage}
-          title={t("player.commanderDamageTitle", { name: d.commander, n: d.damage })}
+          title={t("player.commanderDamageTitle", { name: names.of(d.commander), n: d.damage })}
         />
       ))}
       <ManaPool pool={player.manaPool} onUseMana={onUseMana} />
@@ -391,16 +393,17 @@ export function ZoneCounter({
 /** Top card of a zone pile: its image, a card back, or (images off, none known) its name. */
 function PileTop({ card }: { card: CardState | undefined }) {
   const images = useCardImages();
+  const names = useCardNames();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (!card) return null;
   if (card.hidden || card.faceDown) return <CardBack ownerId={card.ownerId} />;
   const url = images.enabled ? cardImageUrl(card, images.standardArt, images.style) : null;
-  if (url === null || url === failedUrl) return <span className="zone-pile__name">{card.name}</span>;
+  if (url === null || url === failedUrl) return <span className="zone-pile__name">{names.of(card.name ?? "")}</span>;
   const image = <img className="zone-pile__image" src={url} alt="" onError={() => setFailedUrl(url)} />;
   if (images.style === "full") return image;
   return (
     <span className="zone-pile__art">
-      <span className="zone-pile__name">{card.name}</span>
+      <span className="zone-pile__name">{names.of(card.name ?? "")}</span>
       {image}
     </span>
   );

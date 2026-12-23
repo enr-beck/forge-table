@@ -21,7 +21,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **AI changes its deck between games** (Forge survey, 2026-12-23): in a best of three the AI keeps its deck, because `Room` builds the `GameRules` itself and only `HostedMatch.getDefaultRules` switches on `setAISideboardingEnabled`. With the AI profiles' `FLAT_MC_ENABLED` it also works in draft and sealed.
 - [ ] **Choose the themes of random draft sets** (Forge survey, 2026-12-23): *Random sets* draws from all sets. Forge knows themes for chaos drafts (`ThemedChaosDraft`), e.g. only core sets or one plane.
 - [ ] **Tutorial** (Forge survey, 2026-12-23): Forge has lessons for beginners (`gamemodes/tutorial`) with prepared boards; the scenario guide at the table could carry their texts.
-- [ ] **German card names** (Forge survey, 2026-12-23): Forge ships `languages/cardnames-de-DE.txt`. The names are good, the rules texts of older cards are outdated, so perhaps names only, and searching by German name.
+- [ ] **Alphabetical order by German name** (phase 081): with German card names, the deck view, draft pool and deck lists still sort by the English name; only the card search sorts by the German one. Token names (*Goblin Token*) stay English too; Forge translates those word by word in its own client.
 - [ ] **Achievements** (Forge survey, 2026-12-23): Forge counts them per game mode (`forge.localinstance.achievements`), per installation, not per player; ours would have to go with the personal code.
 - [ ] **Watch a finished game again** (Forge survey, 2026-12-23): Forge has `gamemodes/replay`; not checked yet how complete it is and how it would keep hidden cards hidden.
 **B. Gateway & protocol**
@@ -77,6 +77,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Generate the last two README screenshots** (owner; after phase 020): all pictures in `docs/images/` except `draft` and `deck-builder` come from fixed boards since phase 046 (`apps/web/e2e/doc-images.ts`, skill `browser-check`). Open: scenes for these two, and a comparison that shows which views changed. The draft needs: a way to seed the server (today only tests and simulator use `GameSeed`; one generator per JVM is fine for a single game), fixed game steps, repeatable draft boosters and AI picks (not checked yet), no random or animated parts in the client. Before each photo the script checks that the expected cards are on the table and otherwise fails, because a Forge update or changed deck list can change the game; then pick another seed. Card images from the local cache, so it runs on the owner's machine, not in CI. Seed rather than recorded gateway messages: recordings lack new protocol fields. Afterwards shorten the screenshot rule in `CLAUDE.md` section 9 to: run it, look at the changed images, commit.
 
 ## Done and discarded
+- **German card names** (Forge survey, 2026-12-23) → Phase 081: names only, rules texts stay English.
 - **Momir Basic** (from *More game modes from Forge*) → Phase 073, together with MoJhoSto.
 - **Huge boards can exhaust the gateway's memory** (sample deck *Bant Tokens*, 2026-12-20) → Phase 072: draw at `FT_MAX_PERMANENTS`.
 - **Exile until it leaves** (more scenarios to play by hand, phase 059) → Phase 068: cards a permanent exiled lie behind it, `try-exiled-with`.

@@ -13,6 +13,7 @@ import type { CardState, KeywordState } from "@forge-table/protocol";
 import { abilityWords, type AbilityWord } from "../game/abilityWords.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { TextCardFace } from "./Card.tsx";
+import { CardNameBand, useCardNames } from "./CardNames.tsx";
 import { ManaCost, ManaText } from "./ManaCost.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { cardImageUrl, type CardImageStyle } from "../game/cardImages.ts";
@@ -220,6 +221,7 @@ function PreviewFace({
   url: string | null;
   card: CardState | null;
 }) {
+  const names = useCardNames();
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const url = failedUrl !== wantedUrl ? wantedUrl : null;
@@ -235,11 +237,12 @@ function PreviewFace({
         <img
           className={`card-preview__image ${imageReady ? "card-preview__image--ready" : ""}`}
           src={url}
-          alt={card?.name ?? ""}
+          alt={names.of(card?.name ?? "")}
           onLoad={() => setLoadedUrl(url)}
           onError={() => setFailedUrl(url)}
         />
       )}
+      {imageReady && card && <CardNameBand card={card} />}
     </div>
   );
 }
@@ -322,6 +325,7 @@ function CardOverlay({
   onClose: () => void;
 }) {
   const t = useT();
+  const names = useCardNames();
   const closeButton = useRef<HTMLButtonElement>(null);
   const card = target.card;
   const other = card ? otherFaceCard(card) : null;
@@ -348,7 +352,7 @@ function CardOverlay({
         className={`card-overlay ${other ? "card-overlay--two-faces" : ""}`}
         role="dialog"
         aria-modal="true"
-        aria-label={card?.name ?? t("preview.label")}
+        aria-label={card?.name ? names.of(card.name) : t("preview.label")}
       >
         <OverlayFace url={enabled ? target.url : null} card={card} currentText={card?.currentText ?? null} />
         {other && (
@@ -384,6 +388,7 @@ function OverlayFace({
   const t = useT();
   const id = useId();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const names = useCardNames();
   const [printed, setPrinted] = useState(false);
   const url = failedUrl !== wantedUrl ? wantedUrl : null;
   const keywords = card?.keywords ?? [];
@@ -396,7 +401,12 @@ function OverlayFace({
     <div className="card-overlay__face">
       <div className="card-overlay__card">
         {url !== null ? (
-          <img className="card-overlay__image" src={url} alt={card?.name ?? ""} onError={() => setFailedUrl(url)} />
+          <img
+            className="card-overlay__image"
+            src={url}
+            alt={names.of(card?.name ?? "")}
+            onError={() => setFailedUrl(url)}
+          />
         ) : (
           card && (
             <div className="card card-overlay__text-face">
@@ -409,7 +419,7 @@ function OverlayFace({
         {card && (
           <>
             <h2 className="card-overlay__name">
-              <span>{card.name}</span>
+              <span>{names.of(card.name ?? "")}</span>
               {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
             </h2>
             {card.typeLine && <p className="card-overlay__type">{card.typeLine}</p>}

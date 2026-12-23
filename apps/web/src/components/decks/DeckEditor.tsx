@@ -1,3 +1,4 @@
+import { useCardNames } from "../CardNames.tsx";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import type { ClientMessage, DraftCard } from "@forge-table/protocol";
 import type { DeckEditorState, DeckFacts } from "../../game/reducer.ts";
@@ -85,6 +86,7 @@ export function DeckEditor({
 }) {
   const t = useT();
   const id = useId();
+  const names = useCardNames();
   const [view, setView] = useState<View>("cards");
   const [facts, setFacts] = useState<DeckFacts>();
   const [grouping, setGrouping] = useState(loadDeckGrouping);
@@ -152,10 +154,11 @@ export function DeckEditor({
         format: searchFormat,
         offset: 0,
         limit: nextPart(0, perPageNow.current),
+        germanNames: names.german,
       });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [connected, searching, query, searchFormat]);
+  }, [connected, searching, query, searchFormat, names.german]);
 
   useEffect(() => {
     if (!connected) return;
@@ -187,8 +190,9 @@ export function DeckEditor({
       format: searchFormat,
       offset: shownCount,
       limit: nextPart(shownCount, loadPerPage),
+      germanNames: names.german,
     });
-  }, [connected, searchId, shownCount, query, searchFormat, loadPerPage]);
+  }, [connected, searchId, shownCount, query, searchFormat, loadPerPage, names.german]);
   const dragSplit = (e: PointerEvent<HTMLDivElement>) => {
     const box = body.current?.getBoundingClientRect();
     if (!box || box.height <= 0) return;
@@ -277,7 +281,7 @@ export function DeckEditor({
               id={`${id}-query`}
               className="input deck-editor__query"
               type="search"
-              placeholder={t("decks.searchPlaceholder")}
+              placeholder={t(names.german ? "decks.searchPlaceholderGerman" : "decks.searchPlaceholder")}
               aria-label={t("decks.search")}
               value={query}
               maxLength={QUERY_MAX_LENGTH}
@@ -370,7 +374,7 @@ export function DeckEditor({
                   <button
                     type="button"
                     className="button button--small"
-                    aria-label={t("decks.addMain", { name: card.name })}
+                    aria-label={t("decks.addMain", { name: names.of(card.name) })}
                     onClick={() => add(card.name, "main")}
                   >
                     {t("decks.plusMain")}
@@ -378,7 +382,7 @@ export function DeckEditor({
                   <button
                     type="button"
                     className="button button--small"
-                    aria-label={t("decks.addSideboard", { name: card.name })}
+                    aria-label={t("decks.addSideboard", { name: names.of(card.name) })}
                     onClick={() => add(card.name, "sideboard")}
                   >
                     {t("decks.plusSideboard")}
@@ -655,6 +659,7 @@ function DeckRows({
   onMove: (name: string, to: DeckSection) => void;
 }) {
   const t = useT();
+  const names = useCardNames();
   return (
     <div className="deck-rows">
       <h3 className="deck-rows__title">{title}</h3>
@@ -665,13 +670,13 @@ function DeckRows({
           return (
             <li key={e.name} className="deck-row">
               <span className="deck-row__count">{e.count}</span>
-              <span className="deck-row__name">{e.name}</span>
+              <span className="deck-row__name">{names.of(e.name)}</span>
               {card && <ManaCost cost={card.manaCost} />}
               <span className="deck-row__actions">
                 <button
                   type="button"
                   className="button button--small"
-                  aria-label={t("decks.removeOne", { name: e.name })}
+                  aria-label={t("decks.removeOne", { name: names.of(e.name) })}
                   onClick={() => onChange(e.name, -1)}
                 >
                   −
@@ -679,7 +684,7 @@ function DeckRows({
                 <button
                   type="button"
                   className="button button--small"
-                  aria-label={t("decks.addOne", { name: e.name })}
+                  aria-label={t("decks.addOne", { name: names.of(e.name) })}
                   onClick={() => onChange(e.name, 1)}
                 >
                   +
@@ -689,7 +694,7 @@ function DeckRows({
                     key={to}
                     type="button"
                     className="button button--small"
-                    aria-label={t(MOVE_LABELS[to].label, { name: e.name })}
+                    aria-label={t(MOVE_LABELS[to].label, { name: names.of(e.name) })}
                     title={t(MOVE_LABELS[to].short)}
                     onClick={() => onMove(e.name, to)}
                   >

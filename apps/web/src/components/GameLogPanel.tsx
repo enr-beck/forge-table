@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameState, LogEntry } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { useCardImages } from "./CardImages.tsx";
+import { useCardNames } from "./CardNames.tsx";
 import { cardImageUrl } from "../game/cardImages.ts";
-import { findCard, logText } from "../game/gameLog.ts";
+import { findCard, logText, visibleNames } from "../game/gameLog.ts";
 import { copyText } from "../game/clipboard.ts";
 import { useDraggablePanel } from "./useDraggablePanel.ts";
 
@@ -31,6 +32,13 @@ export function GameLogPanel({
 }) {
   const t = useT();
   const images = useCardImages();
+  const names = useCardNames();
+  // Names of the cards on the table as one string: it stays equal while they do, so the lines are not redone.
+  const visible = names.german ? visibleNames(game).join("\n") : "";
+  const lines = useMemo(() => {
+    const known = new Set(visible.split("\n"));
+    return entries.map((entry) => logText(names.inLog(entry.text, known)));
+  }, [entries, names, visible]);
   const list = useRef<HTMLOListElement>(null);
   /** Whether the reader is at the newest lines; scrolled up, the list stays where it is. */
   const atEnd = useRef(true);
@@ -52,9 +60,7 @@ export function GameLogPanel({
   if (newestFirst) ordered.reverse();
   // The lines as shown, in the order shown: for pasting into a bug report or a chat.
   const copy = () => {
-    void copyText(ordered.map(({ entry }) => logText(entry.text)).join("\n")).then((ok) =>
-      setCopied(ok ? "copied" : "failed"),
-    );
+    void copyText(ordered.map(({ i }) => lines[i]).join("\n")).then((ok) => setCopied(ok ? "copied" : "failed"));
   };
 
   return (
@@ -93,7 +99,7 @@ export function GameLogPanel({
                 onMouseEnter={card ? (e) => images.preview({ url, card }, e.clientX) : undefined}
                 onMouseLeave={card ? () => images.preview(null) : undefined}
               >
-                {logText(entry.text)}
+                {lines[i]}
               </li>
             );
           })}

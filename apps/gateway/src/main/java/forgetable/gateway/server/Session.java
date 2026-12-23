@@ -264,7 +264,8 @@ public final class Session {
             int limit = m.limit() <= 0 ? cap : Math.min(m.limit(), cap);
             int offset = Math.max(0, m.offset());
             try {
-                result = CardSearch.search(m.query(), m.colors(), m.format(), offset, limit, registry.images());
+                result = CardSearch.search(
+                        m.query(), m.colors(), m.format(), offset, limit, registry.images(), m.germanNames());
             } catch (IllegalArgumentException e) {
                 throw new RoomException("unknown_format", e.getMessage());
             }

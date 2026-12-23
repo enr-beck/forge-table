@@ -98,6 +98,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 075 | [phase-075-deck-analysis.md](phase-075-deck-analysis.md) | Decks from links, deck analysis and Commander bracket, three more formats to check against | in progress |
 | 076 | [phase-076-fewer-clicks.md](phase-076-fewer-clicks.md) | Fewer clicks at the table: "Always yes / no" for "you may" abilities, pass until a phase of a certain player, a whole pile attacks | in progress |
 | 077 | [phase-077-deck-search-filters.md](phase-077-deck-search-filters.md) | Deck editor: filter bar with buttons for colours, mana value, type, rarity and keywords that write Forge's search shortcuts | in progress |
+| 081 | [phase-081-german-card-names.md](phase-081-german-card-names.md) | German card names from Forge on cards, in lists and texts, and in the card search | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

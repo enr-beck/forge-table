@@ -87,17 +87,17 @@ class DeckAnalyserTest {
 
         assertEquals(
                 1,
-                CardSearch.search("Krenko, Mob Boss", "", "Commander", 0, 5, null)
+                CardSearch.search("Krenko, Mob Boss", "", "Commander", 0, 5, null, false)
                         .cards()
                         .size());
         assertEquals(
                 0,
-                CardSearch.search("Krenko, Mob Boss", "", "PreDH", 0, 5, null)
+                CardSearch.search("Krenko, Mob Boss", "", "PreDH", 0, 5, null, false)
                         .cards()
                         .size());
         assertEquals(
                 0,
-                CardSearch.search("Ragavan", "", "Premodern", 0, 5, null)
+                CardSearch.search("Ragavan", "", "Premodern", 0, 5, null, false)
                         .cards()
                         .size());
     }

@@ -614,7 +614,8 @@
     "colors": "",
     "format": null,
     "offset": 0,
-    "limit": 32
+    "limit": 32,
+    "germanNames": false
   },
   {
     "type": "searchCards",
@@ -623,7 +624,8 @@
     "colors": "RC",
     "format": "Modern",
     "offset": 32,
-    "limit": 32
+    "limit": 32,
+    "germanNames": true
   },
   {
     "type": "getDeckFormats"

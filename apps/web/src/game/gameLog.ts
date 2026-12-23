@@ -36,3 +36,14 @@ export function findCard(game: GameState, cardId: number | null): CardState | nu
   }
   return null;
 }
+
+/** The names of all cards the table shows, each once, sorted. */
+export function visibleNames(game: GameState): string[] {
+  const names = new Set<string>();
+  for (const p of game.players) {
+    for (const zone of [p.battlefield, p.hand, p.graveyard, p.exile, p.command]) {
+      for (const card of zone) if (card.name !== null) names.add(card.name);
+    }
+  }
+  return [...names].sort();
+}
