@@ -1,0 +1,18 @@
+# Mono Red Chandra Ramp - Standard BO1, 1.16% of the meta, 38 wins / 24 losses (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/mono-red-1441589
+3 Burst Lightning
+3 Sear
+2 Improvisation Capstone
+3 Tablet of Discovery
+3 The Misty Mountains Cold
+3 Avengers Disassembled
+3 Way of the Pyromancer
+4 Chandra, Torch of Defiance
+3 Ugin, Eye of the Storms
+2 Ajani Unrelenting
+2 Grabby Giant
+3 Smaug the Magnificent
+2 Emrakul, the Exigent Doom
+20 Mountain
+2 Fountainport
+2 Hall of Echoes

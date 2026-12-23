@@ -1,0 +1,37 @@
+# Jeskai Mentor Planeswalkers - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/jeskai-1442835
+4 Authority of the Consuls
+2 Ill-Timed Explosion
+1 Caretaker's Talent
+2 Roaring Furnace // Steaming Sauna
+2 Seam Rip
+1 Improvisation Capstone
+1 The Mind Stone
+3 Gideon's Memorial
+1 Way of the Mentor
+1 Way of the Pyromancer
+1 Restoration Seminar
+2 Deep Space 9
+2 Chandra, Torch of Defiance
+1 Quintorius Kand
+1 Ral, Crackling Wit
+2 Elspeth, Storm Slayer
+2 Ajani, Outland Chaperone
+3 The Theorist, Jace Beleren
+2 Chandra, Chill of Compliance
+2 Ajani Unrelenting
+1 Bard, King of Dale
+2 Plains
+1 Mountain
+3 Hallowed Fountain
+3 Steam Vents
+3 Sacred Foundry
+1 Elegant Parlor
+1 Meticulous Archive
+1 Thundering Falls
+2 Floodfarm Verge
+2 Riverpyre Verge
+2 Sunbillow Verge
+1 Mistrise Village
+2 Multiversal Passage
+1 Theorist's Sanctum

@@ -16,7 +16,7 @@ description: Look at the web client in a real browser - play a short scene again
    import { deck, playUntil, shot, startVsAi, turn } from "./table";
 
    test("scene", async ({ page }) => {
-     await startVsAi(page, { own: deck("izzet-spells-control"), ai: deck("mono-green-landfall") });
+     await startVsAi(page, { own: deck("izzet-ral-spells"), ai: deck("mono-green-hydra-landfall") });
      await playUntil([page], async () => (await turn(page)) >= 4);
      await shot(page, "turn-4");
    });

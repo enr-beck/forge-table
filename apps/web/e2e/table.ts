@@ -3,7 +3,7 @@ import { expect, type Browser, type Page } from "@playwright/test";
 
 /** Helpers for temporary browser scenes (.claude/skills/browser-check). English client only. */
 
-/** A sample deck as text, e.g. "izzet-spells-control" or "backup/red-aggro". */
+/** A sample deck as text, e.g. "izzet-ral-spells" or "backup/red-aggro". */
 export function deck(name: string): string {
   return readFileSync(new URL(`../../../decks/${name}.txt`, import.meta.url), "utf8");
 }

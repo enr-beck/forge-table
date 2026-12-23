@@ -8,8 +8,8 @@ import type {
   PuzzleInfo,
   ScenarioInfo,
 } from "@forge-table/protocol";
-import defaultDeck from "../../../../decks/mono-red-ramp.txt?raw";
-import { randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
+import defaultDeck from "../../../../decks/mono-red-chandra-ramp.txt?raw";
+import { currentSampleText, randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PuzzleBrowser } from "./PuzzleBrowser.tsx";
 import { TileIcon } from "./TileIcon.tsx";
@@ -88,9 +88,10 @@ function storedAiLevel(): AiLevel {
   return AI_LEVELS.find((level) => level === stored) ?? "normal";
 }
 
-/** The deck used last time in this browser, or the mono red sample deck. */
+/** The deck used last time in this browser (a renamed sample deck under its current text), or the mono red sample deck. */
 export function storedDeck(): string {
-  return readStored("local", DECK_KEY) ?? defaultDeck;
+  const stored = readStored("local", DECK_KEY);
+  return stored === null ? defaultDeck : currentSampleText(stored);
 }
 
 /**

@@ -51,6 +51,25 @@ export const sampleDecks: readonly SampleDeck[] = toSampleDecks(
   import.meta.glob<string>("../../../../decks/*.txt", { query: "?raw", import: "default", eager: true }),
 );
 
+/** The deck list without its `#` lines (name, source), to recognise a sample deck whose name changed. */
+function cardLines(text: string): string {
+  return text
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("#"))
+    .join("\n")
+    .trim();
+}
+
+/**
+ * A stored deck text that is a sample deck under an older name (the name is in its first line) becomes the sample
+ * deck's current text, so the start page still knows it as that sample deck; any other text stays as it is.
+ */
+export function currentSampleText(text: string, decks: readonly SampleDeck[] = sampleDecks): string {
+  if (decks.some((d) => d.text === text)) return text;
+  const cards = cardLines(text);
+  return decks.find((d) => cardLines(d.text) === cards)?.text ?? text;
+}
+
 /** One of the sample decks at random; undefined without any. Tests pass their own `random` (0 ≤ n < 1). */
 export function randomSampleDeck(
   decks: readonly SampleDeck[] = sampleDecks,

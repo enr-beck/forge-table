@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { readStored, writeStored } from "../net/storage.ts";
+import { currentDeckKey } from "./sampleDeckRenames.ts";
 
 /**
  * Decks marked with a star (phase 045), kept apart from the decks themselves so that marking changes no `updatedAt`
@@ -14,13 +15,13 @@ export const savedKey = (id: string): FavouriteKey => `saved:${id}`;
 export const sampleKey = (id: string): FavouriteKey => `sample:${id}`;
 export const preconKey = (id: string): FavouriteKey => `precon:${id}`;
 
-/** The stored keys; broken storage gives none. */
+/** The stored keys, a renamed sample deck under its new id; broken storage gives none. */
 export function loadFavourites(): ReadonlySet<string> {
   const raw = readStored("local", FAVOURITES_KEY);
   if (!raw) return new Set();
   try {
     const parsed: unknown = JSON.parse(raw);
-    return new Set(Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === "string") : []);
+    return new Set(Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === "string").map(currentDeckKey) : []);
   } catch {
     return new Set();
   }

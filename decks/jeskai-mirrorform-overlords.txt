@@ -1,0 +1,23 @@
+# Jeskai Mirrorform Overlords - Standard
+# Source: https://moxfield.com/decks/WUrnply9ZEWL8dMc22wUfw
+1 Island
+1 Rest in Peace
+2 Mountain
+2 Plains
+2 Hallowed Fountain
+2 White Auracite
+2 Multiversal Passage
+4 Mazemind Tome
+4 Authority of the Consuls
+4 Seam Rip
+4 Mirrorform
+4 Troubling Tribbles
+4 Anthropological Mission
+3 Sacred Foundry
+3 Steam Vents
+3 Overlord of the Mistmoors
+3 Floodfarm Verge
+3 Roaring Furnace // Steaming Sauna
+3 Sunbillow Verge
+3 Riverpyre Verge
+3 The Misty Mountains Cold

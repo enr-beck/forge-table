@@ -4,6 +4,7 @@ import { preconKey, sampleKey, savedKey, type FavouriteKey } from "./favourites.
 import { fingerprint } from "./deckLegality.ts";
 import type { SavedDeck } from "./deckStore.ts";
 import { sampleDecks } from "./sampleDecks.ts";
+import { currentDeckKey } from "./sampleDeckRenames.ts";
 
 /**
  * Wins and losses per deck (phase 071), kept as the list of games played rather than as counters: two devices with
@@ -60,11 +61,11 @@ function isPlayedGame(value: unknown): value is PlayedGame {
   );
 }
 
-/** All games kept; a broken entry is skipped, broken storage gives an empty list. */
+/** All games kept, a renamed sample deck under its new id; a broken entry is skipped, broken storage gives an empty list. */
 export function loadGames(): readonly PlayedGame[] {
   try {
     const parsed: unknown = JSON.parse(readStored("local", DECK_STATS_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter(isPlayedGame) : [];
+    return Array.isArray(parsed) ? parsed.filter(isPlayedGame).map((g) => ({ ...g, deck: currentDeckKey(g.deck) })) : [];
   } catch {
     return [];
   }
