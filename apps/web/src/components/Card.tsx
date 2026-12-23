@@ -3,6 +3,7 @@ import type { CardFace, CardState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { cardImageUrl } from "../game/cardImages.ts";
 import { useCardImages } from "./CardImages.tsx";
+import { CardNameBand, useCardNames } from "./CardNames.tsx";
 import { loyaltyText, manaSymbols, powerToughness } from "../game/display.ts";
 import { ManaCost, ManaText } from "./ManaCost.tsx";
 import type { CardMark, CombatRole } from "../game/marks.ts";
@@ -62,6 +63,7 @@ export function Card({
   arriving = false,
 }: CardProps) {
   const t = useT();
+  const names = useCardNames();
   const drop = useDropZone(onDropHere);
   const images = useCardImages();
   const url = images.enabled ? cardImageUrl(card, images.standardArt) : null;
@@ -93,7 +95,7 @@ export function Card({
   ]
     .filter(Boolean)
     .join(" ");
-  const label = card.hidden ? t("card.hidden") : (card.name ?? "");
+  const label = card.hidden ? t("card.hidden") : names.of(card.name ?? "");
   const counters = Object.entries(card.counters).filter(([, n]) => n !== 0);
   const faceDownBack = showBack && !card.hidden;
   const hasBadges =
@@ -151,6 +153,7 @@ export function Card({
           )}
         </>
       )}
+      {imageReady && <CardNameBand card={card} />}
       {!showBack && !printed && <KeywordIcons keywords={card.keywords} />}
       {hasFlipSymbol(card) && (
         <span className="card__flip" title={t("card.otherFace")} aria-label={t("card.otherFace")} role="img">
@@ -313,6 +316,7 @@ function frameStyle(frameColors: string | null, direction = "90deg"): CSSPropert
 /** The card's data from Forge as text; with artUrl the artwork between name and type, left out if it fails to load. */
 export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?: string | null }) {
   const t = useT();
+  const names = useCardNames();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const showArt = artUrl !== null && failedUrl !== artUrl;
   const pt = powerToughness(card);
@@ -333,7 +337,7 @@ export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?
           {[main, second].map((part, i) => (
             <div key={i} className="card__half" style={showArt ? frameStyle(part.frameColors) : undefined}>
               <div className="card__half-title">
-                <span className="card__half-name">{part.name}</span>
+                <span className="card__half-name">{names.of(part.name ?? "")}</span>
                 <ManaCost cost={part.manaCost} />
               </div>
               {showArt && (
@@ -368,7 +372,7 @@ export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?
       style={showArt ? frameStyle(card.frameColors) : undefined}
     >
       <div className="card__title">
-        <span className="card__name">{card.name}</span>
+        <span className="card__name">{names.of(card.name ?? "")}</span>
         {manaSymbols(card.manaCost).length > 0 && <ManaCost cost={card.manaCost} />}
       </div>
       {showArt && (
@@ -414,10 +418,11 @@ export function TextCardFace({ card, artUrl = null }: { card: CardState; artUrl?
 
 /** One half of a split or adventure card: its name and cost, for an adventure its type, and its text. */
 function CardHalf({ part, withType = false }: { part: CardFace; withType?: boolean }) {
+  const names = useCardNames();
   return (
     <div className="card__half" style={frameStyle(part.frameColors)}>
       <div className="card__half-title">
-        <span className="card__half-name">{part.name}</span>
+        <span className="card__half-name">{names.of(part.name ?? "")}</span>
         <ManaCost cost={part.manaCost} />
       </div>
       {withType && part.typeLine && <div className="card__half-type">{part.typeLine}</div>}

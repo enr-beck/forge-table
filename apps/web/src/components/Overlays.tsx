@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { MatchInfo } from "@forge-table/protocol";
 import type { BoardSize, Notice, SessionLost } from "../game/reducer.ts";
+import { useCardNames } from "./CardNames.tsx";
 import { useT } from "../i18n/I18nContext.tsx";
 import { logText } from "../game/gameLog.ts";
 import { ManaText } from "./ManaCost.tsx";
@@ -207,6 +208,7 @@ export function Notices({ notices, onDismiss }: { notices: readonly Notice[]; on
 }
 
 function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: number) => void }) {
+  const names = useCardNames();
   const t = useT();
   useEffect(() => {
     // The board warning stays too: missing it, a draw a turn later would come out of nowhere.
@@ -236,12 +238,12 @@ function NoticeItem({ notice, onDismiss }: { notice: Notice; onDismiss: (id: num
   }
   // Forge's own messages ("Culling Ritual (122)" / "AI picked {B}{B}"): without its card ids, mana as symbols.
   const fromForge = notice.source === "forge" && notice.code === null && text === notice.text;
-  if (fromForge && title) title = logText(title);
+  if (fromForge && title) title = logText(names.inText(title));
   return (
     <div className={`notice notice--${notice.level}`} role={notice.level === "error" ? "alert" : "status"}>
       <div className="notice__body">
         {title && <strong className="notice__title">{title}</strong>}
-        <span className="notice__text">{fromForge ? <ManaText text={logText(text)} /> : text}</span>
+        <span className="notice__text">{fromForge ? <ManaText text={logText(names.inText(text))} /> : text}</span>
       </div>
       <button
         type="button"

@@ -1,3 +1,4 @@
+import type { CardNameLanguage } from "../game/cardNames.ts";
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { AutoYieldState } from "@forge-table/protocol";
 import type { AutoSettings } from "../game/autoSettings.ts";
@@ -31,6 +32,8 @@ export function SettingsDialog({
   onCardImages,
   standardArt,
   onStandardArt,
+  cardNames,
+  onCardNames,
   imageStyle,
   onImageStyle,
   keywordIcons,
@@ -63,6 +66,8 @@ export function SettingsDialog({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
+  cardNames: CardNameLanguage;
+  onCardNames: (language: CardNameLanguage) => void;
   imageStyle: CardImageStyle;
   onImageStyle: (style: CardImageStyle) => void;
   keywordIcons: KeywordIconStyle;
@@ -228,6 +233,16 @@ export function SettingsDialog({
                 hint={t("settings.standardArtHint")}
                 on={standardArt}
                 onChange={onStandardArt}
+              />
+              <Select
+                label={t("settings.cardNames")}
+                hint={t("settings.cardNamesHint")}
+                value={cardNames}
+                options={[
+                  { value: "en", label: t("lang.en") },
+                  { value: "de", label: t("lang.de") },
+                ]}
+                onChange={onCardNames}
               />
               <Select
                 label={t("settings.keywordIcons")}

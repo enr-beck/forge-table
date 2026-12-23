@@ -54,3 +54,8 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Problem:** "pass until" (`YieldUpdate.SetMarker`) reaches its phase, but Forge asks nothing and the game runs on.
 - **Cause:** by design: the marker only stops Forge from passing; a phase set to be skipped (`SkipPhase`) is passed anyway. Forge's own client removes the skip when the marker is set (`AbstractGuiGame.handleYieldMarkerToggle`).
 - **Workaround:** `PassUntil` sets a stop there for as long as it is needed. It changes `YieldController` directly, because `sendYieldUpdate` may pass priority at once.
+
+## 2026-12-23 · Forge's German card names: no switch per player, no *Forest* (phase 081)
+- **Problem:** German names are wanted per player, but `CardTranslation.preloadTranslation` switches the language of the whole program, rules texts included. In `cardnames-de-DE.txt` the basic land *Forest* is still called "Forest", and about 800 other faces have no German name (many front faces, e.g. *Delver of Secrets*).
+- **Cause:** Forge is made for one player per program; the names are gaps in Forge's file.
+- **Workaround:** `GermanNames` reads the file itself and adds "Wald". `GermanNamesTest.forgeStillHasNoGermanNameForForest` fails once Forge has it: then remove `GermanNames.withForest`.

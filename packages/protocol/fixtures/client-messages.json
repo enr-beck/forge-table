@@ -618,7 +618,8 @@
     "format": null,
     "offset": 0,
     "limit": 32,
-    "suggestFor": null
+    "suggestFor": null,
+    "germanNames": false
   },
   {
     "type": "searchCards",
@@ -628,7 +629,8 @@
     "format": "Modern",
     "offset": 32,
     "limit": 32,
-    "suggestFor": null
+    "suggestFor": null,
+    "germanNames": true
   },
   {
     "type": "searchCards",
@@ -646,7 +648,8 @@
         "Sol Ring",
         "Mountain"
       ]
-    }
+    },
+    "germanNames": false
   },
   {
     "type": "getDeckFormats"

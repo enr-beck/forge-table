@@ -1,0 +1,20 @@
+# Goal: German card names at the table, and which names stay English because Forge has no German one.
+# Try: 1. Settings -> Cards -> Card names -> German (already on with the German interface).
+#      2. Look at the table and the hand, hover Serra Angel, right-click Lightning Bolt.
+#      3. Open the game log, cast Lightning Bolt and look at the stack (switch auto-pass off to have time).
+#      4. Cast Pithing Needle and search for "Gegen" and for "Counter": both find Gegenzauber (Counterspell).
+#      5. Switch the names back to English.
+# Expect: Card images carry the German name over the printed one, the mana cost stays visible; stack, game log and
+#         dialogs use the same names. Delver of Secrets and Megatog keep their English names: Forge has none for the
+#         first, the second is called that in German too. Rules texts stay English.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Lightning Bolt;Pithing Needle;Serra Angel;Counterspell;Fire // Ice
+humanbattlefield=Mountain;Mountain;Island;Plains;Swamp;Forest;Serra Angel;Grizzly Bears;Birds of Paradise
+humangraveyard=Lightning Bolt
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest;Forest;Forest;Delver of Secrets;Megatog;Llanowar Elves;Sol Ring
+ailibrary=Forest;Forest;Forest;Forest;Forest

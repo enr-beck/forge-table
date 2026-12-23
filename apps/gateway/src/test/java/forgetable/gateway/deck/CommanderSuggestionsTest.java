@@ -21,7 +21,7 @@ class CommanderSuggestionsTest {
 
     private static List<String> search(String query, String format, List<String> commanders, List<String> inDeck) {
         CommanderSuggestions.Suggestions s = CommanderSuggestions.forDeck(commanders, inDeck, format);
-        return CardSearch.search(query, "", format, s, 0, 1000, null).cards().stream()
+        return CardSearch.search(query, "", format, s, 0, 1000, null, false).cards().stream()
                 .map(DraftCard::name)
                 .toList();
     }

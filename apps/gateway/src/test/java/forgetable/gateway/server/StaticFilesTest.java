@@ -3,6 +3,8 @@ package forgetable.gateway.server;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import forgetable.gateway.Config;
+import forgetable.gateway.forge.ForgeBootstrap;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -56,6 +58,19 @@ class StaticFilesTest {
 
         assertEquals(200, get(port, "/console/").statusCode());
         assertEquals(404, get(port, "/").statusCode());
+    }
+
+    /** The German card names (phase 081) are one JSON object from English to German. */
+    @Test
+    void servesGermanCardNames(@TempDir Path parent) throws Exception {
+        ForgeBootstrap.init(Config.forgeAssetsDir());
+        int port = start(parent.resolve("missing"));
+
+        HttpResponse<String> names = get(port, "/card-names/de");
+        assertEquals(200, names.statusCode());
+        assertTrue(names.headers().firstValue("Content-Type").orElse("").startsWith("application/json"));
+        assertTrue(names.body().contains("\"Lightning Bolt\":\"Blitzschlag\""));
+        assertEquals(404, get(port, "/card-names/fr").statusCode());
     }
 
     private int start(Path webDir) {

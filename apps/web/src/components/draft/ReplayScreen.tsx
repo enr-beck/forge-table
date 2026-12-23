@@ -1,3 +1,4 @@
+import { useCardNames } from "../CardNames.tsx";
 import { useEffect, useState } from "react";
 import type { DraftLog, DraftReplay } from "@forge-table/protocol";
 import { draftCardState, packOrder } from "../../game/draft.ts";
@@ -41,6 +42,7 @@ export function ReplayScreen({
 
 function ReplayView({ log, replay, onClose }: { log: DraftLog; replay: DraftReplay; onClose: () => void }) {
   const t = useT();
+  const names = useCardNames();
   const { sortByRating } = useDraftRatings();
   const [stepIndex, setStepIndex] = useState(0);
   const [seat, setSeat] = useState(() => firstHumanSeat(replay));
@@ -126,7 +128,7 @@ function ReplayView({ log, replay, onClose }: { log: DraftLog; replay: DraftRepl
                       {s.kind === "ai" && <span className="muted"> · {t("replay.ai")}</span>}
                     </span>
                     <span className="muted">
-                      {took.length > 0 ? took.map((c) => c.name).join(", ") : t("replay.noPick")}
+                      {took.length > 0 ? took.map((c) => names.of(c.name)).join(", ") : t("replay.noPick")}
                     </span>
                   </button>
                 </li>
@@ -149,7 +151,7 @@ function ReplayView({ log, replay, onClose }: { log: DraftLog; replay: DraftRepl
                     <div
                       key={`${step.step}-${i}`}
                       className={`replay__card ${isPick ? "replay__card--picked" : ""}`}
-                      {...(isPick && { "aria-label": t("replay.picked", { name: card.name }) })}
+                      {...(isPick && { "aria-label": t("replay.picked", { name: names.of(card.name) }) })}
                     >
                       <Card card={draftCardState(card, i)} printed />
                       <RatingBadge card={card} />

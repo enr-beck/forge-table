@@ -4,6 +4,7 @@ import { cardImageUrl } from "../game/cardImages.ts";
 import { TextCardFace } from "./Card.tsx";
 import { CardBack } from "./CardBack.tsx";
 import { useCardImages } from "./CardImages.tsx";
+import { CardNameBand } from "./CardNames.tsx";
 
 /**
  * A card only to look at while it moves (DragGhost, DrawnCards): image, own face with the artwork, text or card back
@@ -30,6 +31,7 @@ export function CardPicture({ card, whole = false }: { card: CardState; whole?: 
           onLoad={() => setLoaded(true)}
         />
       )}
+      {loaded && <CardNameBand card={card} />}
     </div>
   );
 }

@@ -12,10 +12,19 @@ import type { MessageKey } from "../i18n/index.ts";
 /** The practice game's puzzle id on the gateway (Puzzles.TUTORIAL_ID). */
 export const TUTORIAL_ID = "HowToPlay";
 
-/** Cards of the practice game, by Forge's English names; shown are the names of the cards on the table. */
+/**
+ * Cards of the practice game, by Forge's English names, which cards keep in every language. The texts name them by the
+ * placeholders {goblin}, {giant}, …; TutorialCoach fills in the names shown at the table (setting "Card names").
+ */
 const GOBLIN = "Raging Goblin";
 const GIANT = "Hill Giant";
 const BRIGAND = "Goblin Brigand";
+const CARDS = { goblin: GOBLIN, giant: GIANT, brigand: BRIGAND, mountain: "Mountain" };
+
+/** The placeholders for the cards' names, each through `shown` (the name shown for an English one). */
+export function cardParams(shown: (name: string) => string): Record<string, string> {
+  return Object.fromEntries(Object.entries(CARDS).map(([key, name]) => [key, shown(name)]));
+}
 
 /** What the opponent starts with in the practice game. */
 const OPPONENT_LIFE = 5;

@@ -10,6 +10,7 @@ import {
   OPPONENT_HALF_KEY,
 } from "./backgrounds.ts";
 import { CARD_BACK_KEY } from "./cardBacks.ts";
+import { CARD_NAMES_KEY } from "./cardNames.ts";
 import { CARD_IMAGE_STYLE_KEY, CARD_IMAGES_KEY, STANDARD_ART_KEY } from "./cardImages.ts";
 import { DRAWN_PLACE_KEY } from "./drawnCards.ts";
 import { HAND_ZOOM_KEY } from "./handZoom.ts";
@@ -32,6 +33,7 @@ export const SETTING_KEYS: readonly string[] = [
   CARD_IMAGES_KEY,
   CARD_IMAGE_STYLE_KEY,
   STANDARD_ART_KEY,
+  CARD_NAMES_KEY,
   KEYWORD_ICONS_KEY,
   KEYWORD_ICON_LAYOUTS_KEY,
   HAND_ZOOM_KEY,

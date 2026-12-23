@@ -1489,6 +1489,7 @@ export type ClientMessage =
    * the gateway sends at most FT_CARD_SEARCH_LIMIT cards per answer, whatever limit asks for.
    * suggestFor (phase 079): only cards often played with this deck's commander, the most played ones first;
    * null = all cards.
+   * germanNames (protocol 79): also find cards by the German names Forge comes with, and sort by them.
    */
   | {
       readonly type: "searchCards";
@@ -1499,6 +1500,7 @@ export type ClientMessage =
       readonly offset: number;
       readonly limit: number;
       readonly suggestFor: SuggestFor | null;
+      readonly germanNames: boolean;
     }
   /** Asks for the formats a deck can be checked against. Answer: deckFormats. */
   | { readonly type: "getDeckFormats" }

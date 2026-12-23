@@ -6196,6 +6196,34 @@ button.mana-symbol {
 .scenario-guide__steps li + li {
   margin-top: 0.2rem;
 }
+/* The German name over the printed title on a card image (setting "Card names", phase 081). The box is the container,
+   so sizes in cqi follow the width of the card like the print; the mana cost at the right stays free. */
+.card-name-band {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.card-name-band__name {
+  position: absolute;
+  top: 5.9cqi;
+  left: 5.4cqi;
+  min-width: min(66cqi, calc(var(--printed-letters) * 3.6cqi + 4cqi));
+  max-width: 66cqi;
+  height: 9.2cqi;
+  box-sizing: border-box;
+  /* Space above instead of a line height: Chromium rounds that, and on small cards the text would sit too high. */
+  padding: 1.5cqi 2cqi 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 1.6cqi;
+  background: var(--color-card);
+  color: var(--color-card-text);
+  font-size: 6.6cqi;
+  font-weight: 700;
+  line-height: 1;
+}
 
 /* The tutorial's notes (TutorialCoach.tsx, phase 080): the table a little darker, what a note is about outlined, the
    note beside it. Above the table and its prompt, below dialogs; the dark layer lets every click through. */

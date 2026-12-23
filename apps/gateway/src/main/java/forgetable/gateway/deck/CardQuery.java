@@ -37,11 +37,16 @@ final class CardQuery {
     private boolean shortcuts = false;
     private boolean aboutPrinting = false;
 
+    private final boolean germanNames;
     private final Predicate<PaperCard> filter;
     private final String nameStart;
 
-    /** text = lower case, without spaces at its ends (CardSearch.normalise). */
-    CardQuery(String text) {
+    /**
+     * text = lower case, without spaces at its ends (CardSearch.normalise); germanNames = plain words are looked for in
+     * the German card names too (phase 081).
+     */
+    CardQuery(String text, boolean germanNames) {
+        this.germanNames = germanNames;
         Matcher m = PART.matcher(text);
         while (m.find()) {
             String part = m.group();
@@ -175,8 +180,9 @@ final class CardQuery {
         return m.group(1).equals("!=") ? has.negate() : has;
     }
 
-    private static boolean containsPhrase(CardRules rules, String phrase) {
+    private boolean containsPhrase(CardRules rules, String phrase) {
         return phrase.isEmpty()
+                || (germanNames && GermanNames.anyFace(rules, name -> name.contains(phrase)))
                 || rules.getName().toLowerCase(Locale.ROOT).contains(phrase)
                 || rules.getType().toString().toLowerCase(Locale.ROOT).contains(phrase)
                 || (rules.getOracleText() != null

@@ -1,3 +1,4 @@
+import { useCardNames, type CardNames } from "./CardNames.tsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CardState, ClientAction, GameState } from "@forge-table/protocol";
 import type { ButtonsState, PromptState, TipState } from "../game/reducer.ts";
@@ -72,6 +73,7 @@ export function PromptBar({
   onAction: (action: ClientAction) => void;
 }) {
   const t = useT();
+  const names = useCardNames();
   const okRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const lastOk = useRef(-Infinity);
@@ -109,7 +111,7 @@ export function PromptBar({
   ) : priority ? (
     t(hasPriority ? "prompt.priority" : "prompt.waiting")
   ) : prompt && prompt.text !== "" ? (
-    <ManaText text={prompt.text} />
+    <ManaText text={names.inText(prompt.text)} />
   ) : (
     t("prompt.waiting")
   );
@@ -165,7 +167,7 @@ export function PromptBar({
         </p>
         {tip && (
           <p className="prompt-bar__tip" role="status">
-            <ManaText text={tipText(t, tip, phase)} />
+            <ManaText text={tipText(t, tip, phase, names)} />
           </p>
         )}
         {!waiting && priority && (skipOffers.length > 0 || skipped.length > 0) && (
@@ -178,7 +180,7 @@ export function PromptBar({
                 title={t("prompt.skipCardHint")}
                 onClick={() => onSkip(card.id)}
               >
-                {t("prompt.skipCard", { name: card.name ?? "" })}
+                {t("prompt.skipCard", { name: names.of(card.name ?? "") })}
               </button>
             ))}
             {skipped.map((card) => (
@@ -186,11 +188,11 @@ export function PromptBar({
                 key={card.id}
                 type="button"
                 className="button prompt-bar__skip prompt-bar__skip--on"
-                aria-label={t("prompt.unskip", { name: card.name ?? "" })}
-                title={t("prompt.unskip", { name: card.name ?? "" })}
+                aria-label={t("prompt.unskip", { name: names.of(card.name ?? "") })}
+                title={t("prompt.unskip", { name: names.of(card.name ?? "") })}
                 onClick={() => onUnskip(card.id)}
               >
-                {t("prompt.skipped", { name: card.name ?? "" })} ×
+                {t("prompt.skipped", { name: names.of(card.name ?? "") })} ×
               </button>
             ))}
           </div>
@@ -283,10 +285,10 @@ function canAnswerAnything(buttons: ButtonsState | null): boolean {
 }
 
 /** The tip as a sentence. Forge's AI often keeps creatures for the second main phase, so a pass in the first says so. */
-function tipText(t: Translator, tip: TipState, phase: string | null): string {
+function tipText(t: Translator, tip: TipState, phase: string | null, names: CardNames): string {
   if (tip.kind === "none") return t("tip.none");
   if (tip.kind === "pass") return t(phase === "MAIN1" ? "tip.passMain1" : "tip.pass");
-  const name = tip.cardName ?? "";
+  const name = names.of(tip.cardName ?? "");
   if (tip.kind === "land") return t("tip.land", { name });
   if (tip.kind === "spell") return t("tip.spell", { name });
   return t("tip.ability", { name, text: (tip.ability ?? "").trim() });

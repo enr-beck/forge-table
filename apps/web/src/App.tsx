@@ -1,3 +1,5 @@
+import { CardNamesProvider } from "./components/CardNames.tsx";
+import { loadCardNameLanguage, saveCardNameLanguage, type CardNameLanguage } from "./game/cardNames.ts";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
   PROTOCOL_VERSION,
@@ -168,6 +170,12 @@ export function App({
     saveStandardArtSetting(on);
     setStandardArt(on);
   };
+  const [chosenCardNames, setCardNames] = useState(loadCardNameLanguage);
+  const cardNames = chosenCardNames ?? locale;
+  const changeCardNames = (language: CardNameLanguage) => {
+    saveCardNameLanguage(language);
+    setCardNames(language);
+  };
   const [imageStyle, setImageStyle] = useState(loadCardImageStyle);
   const changeImageStyle = (style: CardImageStyle) => {
     saveCardImageStyle(style);
@@ -190,44 +198,49 @@ export function App({
     setMotion(loadMotion());
     setCardImages(loadCardImagesSetting());
     setStandardArt(loadStandardArtSetting());
+    setCardNames(loadCardNameLanguage());
     setImageStyle(loadCardImageStyle());
     setKeywordIcons(loadKeywordIcons());
     setKeywordIconLayouts(loadKeywordIconLayouts());
   };
   return (
     <LocaleProvider value={locale}>
-      <CardImagesProvider
-        enabled={cardImages}
-        standardArt={standardArt}
-        style={imageStyle}
-        previewDelay={timings.preview}
-      >
-        <KeywordIconsSetting.Provider value={keywordIcons}>
-          <KeywordIconLayoutsSetting.Provider value={keywordIconLayouts}>
-            <Shell
-              locale={locale}
-              onLocale={changeLocale}
-              timings={timings}
-              onTiming={changeTiming}
-              motion={motion}
-              onMotion={changeMotion}
-              onReloadSettings={reloadSettings}
-              profiles={profiles}
-              cardImages={cardImages}
-              onCardImages={changeCardImages}
-              standardArt={standardArt}
-              onStandardArt={changeStandardArt}
-              imageStyle={imageStyle}
-              onImageStyle={changeImageStyle}
-              keywordIcons={keywordIcons}
-              onKeywordIcons={changeKeywordIcons}
-              keywordIconLayouts={keywordIconLayouts}
-              onKeywordIconLayouts={changeKeywordIconLayouts}
-              {...(createSocket ? { createSocket } : {})}
-            />
-          </KeywordIconLayoutsSetting.Provider>
-        </KeywordIconsSetting.Provider>
-      </CardImagesProvider>
+      <CardNamesProvider language={cardNames}>
+        <CardImagesProvider
+          enabled={cardImages}
+          standardArt={standardArt}
+          style={imageStyle}
+          previewDelay={timings.preview}
+        >
+          <KeywordIconsSetting.Provider value={keywordIcons}>
+            <KeywordIconLayoutsSetting.Provider value={keywordIconLayouts}>
+              <Shell
+                locale={locale}
+                onLocale={changeLocale}
+                timings={timings}
+                onTiming={changeTiming}
+                motion={motion}
+                onMotion={changeMotion}
+                onReloadSettings={reloadSettings}
+                profiles={profiles}
+                cardImages={cardImages}
+                onCardImages={changeCardImages}
+                standardArt={standardArt}
+                onStandardArt={changeStandardArt}
+                cardNames={cardNames}
+                onCardNames={changeCardNames}
+                imageStyle={imageStyle}
+                onImageStyle={changeImageStyle}
+                keywordIcons={keywordIcons}
+                onKeywordIcons={changeKeywordIcons}
+                keywordIconLayouts={keywordIconLayouts}
+                onKeywordIconLayouts={changeKeywordIconLayouts}
+                {...(createSocket ? { createSocket } : {})}
+              />
+            </KeywordIconLayoutsSetting.Provider>
+          </KeywordIconsSetting.Provider>
+        </CardImagesProvider>
+      </CardNamesProvider>
     </LocaleProvider>
   );
 }
@@ -239,6 +252,8 @@ function Shell({
   onCardImages,
   standardArt,
   onStandardArt,
+  cardNames,
+  onCardNames,
   imageStyle,
   onImageStyle,
   keywordIcons,
@@ -259,6 +274,8 @@ function Shell({
   onCardImages: (on: boolean) => void;
   standardArt: boolean;
   onStandardArt: (on: boolean) => void;
+  cardNames: CardNameLanguage;
+  onCardNames: (language: CardNameLanguage) => void;
   imageStyle: CardImageStyle;
   onImageStyle: (style: CardImageStyle) => void;
   keywordIcons: KeywordIconStyle;
@@ -1000,6 +1017,8 @@ function Shell({
             onCardImages={onCardImages}
             standardArt={standardArt}
             onStandardArt={onStandardArt}
+            cardNames={cardNames}
+            onCardNames={onCardNames}
             imageStyle={imageStyle}
             onImageStyle={onImageStyle}
             keywordIcons={keywordIcons}
