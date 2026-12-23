@@ -37,7 +37,7 @@ public final class SpectatorFeed {
     public SpectatorFeed(AbstractGuiGame watched, ImageRegistry images) {
         this.watched = watched;
         this.projector = ViewProjector.forSpectators(gui, images);
-        this.logFeed = new GameLogFeed(projector::visibleCardId);
+        this.logFeed = new GameLogFeed(projector::visibleCardId, projector::text);
     }
 
     /** The messages since the last call: state, new log lines, and gameOver once per game. Empty before a game. */

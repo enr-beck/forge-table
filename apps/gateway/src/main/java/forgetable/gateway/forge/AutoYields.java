@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 /**
  * Auto-yield (phase 018): abilities of one card for which Forge passes priority by itself. Forge keeps them,
@@ -31,8 +32,12 @@ public final class AutoYields {
 
     private int nextId = 1;
 
-    AutoYields(AbstractGuiGame gui) {
+    /** Forge's text as this player may read it (ViewProjector.text). */
+    private final UnaryOperator<String> textForPlayer;
+
+    AutoYields(AbstractGuiGame gui, UnaryOperator<String> textForPlayer) {
         this.gui = gui;
+        this.textForPlayer = textForPlayer;
     }
 
     /** Whether Forge passes for this stack item; null = not possible (Forge offers it for abilities only). */
@@ -84,7 +89,7 @@ public final class AutoYields {
     private synchronized void remember(Choice choice, String text, String answer) {
         AutoYieldState old = known.get(choice);
         if (old == null || !old.answer().equals(answer)) {
-            known.put(choice, new AutoYieldState(nextId++, text, answer));
+            known.put(choice, new AutoYieldState(nextId++, textForPlayer.apply(text), answer));
         }
     }
 

@@ -3,6 +3,7 @@ package forgetable.gateway;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -820,6 +821,7 @@ class HiddenInfoTest {
 
     private static void assertHiddenCardsHaveNoDetails(JsonNode node) {
         if (node.isObject()) {
+            assertNull(MessageChecks.wrongCardId(node), node.toString());
             if (node.path("faceDown").asBoolean(false)) {
                 assertTrue(node.path("imageKey").isNull(), "face-down card exposes its image: " + node);
                 assertTrue(node.path("setCode").isNull(), "face-down card exposes its set: " + node);

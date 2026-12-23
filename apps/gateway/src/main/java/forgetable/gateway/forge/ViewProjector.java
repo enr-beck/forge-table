@@ -55,7 +55,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * ({@code gui.mayView(card)}). The state never contains library cards; the ones Forge lets this player
  * choose from go into the selection, and only while it asks. We never send a card's alternate
  * (e.g. real face of a face-down) state, and for hidden cards only public facts. The same goes for
- * image ids (phase 009): only for cards this player may see, never for face-down cards.
+ * image ids (phase 009): only for cards this player may see, never for face-down cards. And for the card's own id
+ * (phase 087): every id that leaves or enters here goes through {@link CardIds}, which hides Forge's id of a card this
+ * player may not identify.
  */
 public final class ViewProjector {
 
@@ -78,6 +80,8 @@ public final class ViewProjector {
     /** For spectators (phase 051): no player of their own, so the gui's mayView alone decides (SpectatorFeed). */
     private final boolean forSpectators;
 
+    private final CardIds ids;
+
     public ViewProjector(AbstractGuiGame gui, ImageRegistry images, String deckColors) {
         this(gui, images, deckColors, false);
     }
@@ -86,9 +90,10 @@ public final class ViewProjector {
         this.gui = gui;
         this.images = images;
         this.deckColors = deckColors;
-        this.autoYields = new AutoYields(gui);
+        this.autoYields = new AutoYields(gui, this::text);
         this.passUntil = new PassUntil(gui);
         this.forSpectators = forSpectators;
+        this.ids = new CardIds(() -> gui == null ? null : gui.getGameView(), this::mayIdentify);
     }
 
     /** A projector for spectators: youId null, no deck colours of their own, images of the cards they may see. */
@@ -114,7 +119,48 @@ public final class ViewProjector {
         return gui.getCurrentPlayer();
     }
 
+    /**
+     * Whether this viewer may know which card this is. Forge's mayView alone does not say so: it also lets everybody see
+     * a face-down creature, as the nameless 2/2 it is. Spectators never look below a face-down card, as in
+     * SpectatorFeed.
+     */
+    private boolean mayIdentify(CardView c) {
+        return gui.mayView(c) && (!c.isFaceDown() || maySeeFace(c));
+    }
+
+    /** Whether this player may look at the real face of a face-down card (Forge's canFaceDownBeShownTo). */
+    private boolean maySeeFace(CardView faceDown) {
+        PlayerView you = you();
+        return !forSpectators && you != null && faceDown.canFaceDownBeShownTo(you);
+    }
+
+    /** The id under which this player knows the card: Forge's, or a substitute if they may not identify it. */
+    public int cardId(CardView c) {
+        return ids.idOf(c);
+    }
+
+    /** Whether an id this player sent means this card. */
+    public boolean isCardId(int id, CardView c) {
+        return ids.means(id, c);
+    }
+
+    /** One of Forge's texts for this player, without the ids of cards they may not identify. */
+    public String text(String forgeText) {
+        return ids.text(forgeText);
+    }
+
+    private EntityRef cardRef(CardView c) {
+        return EntityRef.card(cardId(c));
+    }
+
     public GameState snapshot() {
+        long start = ids.now();
+        GameState state = currentState();
+        ids.dropUnusedSince(start);
+        return state;
+    }
+
+    private GameState currentState() {
         GameView game = gui.getGameView();
         PlayerView you = you();
         if (game == null) {
@@ -311,7 +357,7 @@ public final class ViewProjector {
         Integer controller = id(c.getController());
         if (!gui.mayView(c)) {
             return new CardState(
-                    c.getId(),
+                    cardId(c),
                     true,
                     zone,
                     owner,
@@ -348,7 +394,7 @@ public final class ViewProjector {
         // Forge fills Loyalty with "0" for every permanent on the battlefield; only planeswalkers have one.
         boolean planeswalker = s.getType() != null && s.getType().isPlaneswalker();
         return new CardState(
-                c.getId(),
+                cardId(c),
                 false,
                 zone,
                 owner,
@@ -369,7 +415,7 @@ public final class ViewProjector {
                 c.isSick(),
                 c.isToken(),
                 c.getDamage(),
-                c.getAttachedTo() == null ? null : c.getAttachedTo().getId(),
+                c.getAttachedTo() == null ? null : cardId(c.getAttachedTo()),
                 counters(c.getCounters()),
                 keywords(s.getKeywords()),
                 c.isEmblem(),
@@ -399,8 +445,7 @@ public final class ViewProjector {
         }
         if (c.isFaceDown()) {
             // Checked here directly: AbstractGuiGame.mayFlip allows any face-down card while no current player is set.
-            PlayerView you = you();
-            if (you == null || !c.canFaceDownBeShownTo(you)) {
+            if (!maySeeFace(c)) {
                 return null;
             }
         } else if (!(c.isDoubleFacedCard() || c.isModalCard()) || !gui.mayFlip(c)) {
@@ -447,16 +492,16 @@ public final class ViewProjector {
     /**
      * The cards this card has exiled that are still in exile (phase 068), as Forge's own card detail lists them
      * (CardView.getExiledCards). Only ids: the cards themselves come with their exile zone, filtered there like
-     * every zone (a face-down card stays hidden), so an id here tells nothing new.
+     * every zone, under the same id (a substitute for a card this player may not identify, phase 087).
      */
-    private static List<Integer> exiledCardIds(CardView c) {
-        List<Integer> ids = new ArrayList<>();
+    private List<Integer> exiledCardIds(CardView c) {
+        List<Integer> out = new ArrayList<>();
         for (CardView exiled : c.getExiledCards()) {
             if (exiled != null && exiled.getZone() == ZoneType.Exile) {
-                ids.add(exiled.getId());
+                out.add(cardId(exiled));
             }
         }
-        return ids;
+        return out;
     }
 
     /** The halves for layout(c), in printed order; the card itself was already checked with mayView. */
@@ -496,7 +541,7 @@ public final class ViewProjector {
      * face-down cards are masked there). Null when Forge has no text. Forge adds HTML for disabled triggers only when
      * the game rule useGrayText is on; the gateway never switches it on.
      */
-    private static String currentText(CardStateView s) {
+    private String currentText(CardStateView s) {
         String rules = s.getRulesText();
         String abilities = s.getAbilityText();
         StringBuilder text = new StringBuilder();
@@ -507,18 +552,18 @@ public final class ViewProjector {
             text.append(abilities.strip());
         }
         String result = text.toString().strip();
-        return result.isEmpty() ? null : result;
+        return result.isEmpty() ? null : text(result);
     }
 
     /**
      * The card's rules text: Forge's Oracle text. Emblems and other effects in the command zone have none; for
      * them it is the text Forge's own card view composes from their abilities (phase 046).
      */
-    private static String text(CardView c, CardStateView s) {
+    private String text(CardView c, CardStateView s) {
         String oracle = s.getOracleText();
         if ((oracle == null || oracle.isBlank()) && c.getZone() == ZoneType.Command) {
             String composed = c.getText();
-            return composed == null ? oracle : composed.strip();
+            return composed == null ? oracle : text(composed).strip();
         }
         return oracle;
     }
@@ -588,8 +633,8 @@ public final class ViewProjector {
         noteColors(item.getSourceCard());
         return new StackItemState(
                 item.getId(),
-                item.getText(),
-                item.getSourceCard() == null ? null : item.getSourceCard().getId(),
+                text(item.getText()),
+                item.getSourceCard() == null ? null : cardId(item.getSourceCard()),
                 imageKey(item.getSourceCard()),
                 id(item.getActivatingPlayer()),
                 stackTargets(item),
@@ -626,11 +671,11 @@ public final class ViewProjector {
                 for (CardView b : planned) {
                     boolean visible = (confirmed != null && confirmed.contains(b)) || isYours(b);
                     if (visible && listed(b)) {
-                        blockers.add(b.getId());
+                        blockers.add(cardId(b));
                     }
                 }
             }
-            attackers.add(new AttackerState(attacker.getId(), ref(combat.getDefender(attacker)), blockers));
+            attackers.add(new AttackerState(cardId(attacker), ref(combat.getDefender(attacker)), blockers));
         }
         return new CombatState(attackers);
     }
@@ -660,23 +705,22 @@ public final class ViewProjector {
         Map<Integer, CardState> shown = new LinkedHashMap<>();
         for (CardView c : s.cards()) {
             if (listed(c)) {
-                cards.add(c.getId());
+                cards.add(cardId(c));
             } else if (gui.mayView(c)) {
-                cards.add(c.getId());
-                shown.put(c.getId(), card(c));
+                cards.add(cardId(c));
+                shown.put(cardId(c), card(c));
             }
         }
         for (CardView c : revealed) {
-            if (gui.mayView(c) && !shown.containsKey(c.getId())) {
-                shown.put(c.getId(), card(c));
+            if (gui.mayView(c) && !shown.containsKey(cardId(c))) {
+                shown.put(cardId(c), card(c));
             }
         }
         List<EntityRef> targets = new ArrayList<>();
         addRefs(targets, s.targets());
         List<EntityRef> chosen = new ArrayList<>();
         for (TrackableObject o : s.chosen()) {
-            boolean isShown = o instanceof CardView c && shown.containsKey(c.getId());
-            EntityRef r = isShown ? EntityRef.card(o.getId()) : ref(o);
+            EntityRef r = o instanceof CardView c && shown.containsKey(cardId(c)) ? cardRef(c) : ref(o);
             if (r != null && !chosen.contains(r)) {
                 chosen.add(r);
             }
@@ -707,7 +751,7 @@ public final class ViewProjector {
         if (cards != null) {
             for (CardView c : cards) {
                 if (c != null && listed(c)) {
-                    out.add(c.getId());
+                    out.add(cardId(c));
                 }
             }
         }
@@ -729,7 +773,7 @@ public final class ViewProjector {
     /** Card, player or stack item as a reference; null for anything else and for cards not in this player's state. */
     private EntityRef ref(Object o) {
         if (o instanceof CardView c) {
-            return listed(c) ? EntityRef.card(c.getId()) : null;
+            return listed(c) ? cardRef(c) : null;
         }
         if (o instanceof PlayerView p) {
             return EntityRef.player(p.getId());
@@ -787,7 +831,7 @@ public final class ViewProjector {
             String label = displayOverride != null
                     ? displayOverride
                     : gui.mayView(c) ? c.getCurrentState().getName() : null;
-            return new ChoiceOption(gui.mayView(c) ? label : null, EntityRef.card(c.getId()));
+            return new ChoiceOption(gui.mayView(c) ? text(label) : null, cardRef(c));
         }
         if (o instanceof PlayerView p) {
             return new ChoiceOption(
@@ -795,10 +839,8 @@ public final class ViewProjector {
         }
         if (o instanceof SpellAbilityView sa) {
             return new ChoiceOption(
-                    displayOverride != null ? displayOverride : sa.toString(),
-                    sa.getHostCard() == null
-                            ? null
-                            : EntityRef.card(sa.getHostCard().getId()));
+                    text(displayOverride != null ? displayOverride : sa.toString()),
+                    sa.getHostCard() == null ? null : cardRef(sa.getHostCard()));
         }
         if (o instanceof GameEntityView e) {
             return new ChoiceOption(displayOverride != null ? displayOverride : e.getName(), null);
@@ -809,7 +851,7 @@ public final class ViewProjector {
             return new ChoiceOption(
                     displayOverride != null ? displayOverride : color.getTranslatedName(), null, color.getShortName());
         }
-        String label = displayOverride != null ? displayOverride : String.valueOf(o);
+        String label = text(displayOverride != null ? displayOverride : String.valueOf(o));
         return new ChoiceOption(label, null, o instanceof String type ? basicLandMana(type) : null);
     }
 
@@ -836,7 +878,7 @@ public final class ViewProjector {
         Map<Integer, CardState> shown = new LinkedHashMap<>();
         for (Object o : options) {
             if (o instanceof CardView c && !listed(c) && gui.mayView(c)) {
-                shown.putIfAbsent(c.getId(), card(c));
+                shown.putIfAbsent(cardId(c), card(c));
             }
         }
         return List.copyOf(shown.values());
@@ -855,7 +897,7 @@ public final class ViewProjector {
         for (Object o : options) {
             CardView host = o instanceof SpellAbilityView sa ? sa.getHostCard() : null;
             if (host != null && !detailsInState(host) && gui.mayView(host)) {
-                shown.putIfAbsent(host.getId(), card(host));
+                shown.putIfAbsent(cardId(host), card(host));
             }
         }
         return List.copyOf(shown.values());
@@ -886,15 +928,16 @@ public final class ViewProjector {
         return AbilityChoice.withManaCost(gui.getGameController(), ability);
     }
 
-    /** The card's id if this player may see it (Forge's mayView), else null. */
+    /** The card's id for this player (see cardId) if they may see it (Forge's mayView), else null. */
     public Integer visibleCardId(CardView c) {
-        return c != null && gui.mayView(c) ? c.getId() : null;
+        return c != null && gui.mayView(c) ? Integer.valueOf(cardId(c)) : null;
     }
 
     // ------------------------------------------------------------------ id -> view (only objects the player knows)
 
     /**
-     * Finds the card a click is meant for, or null if this player cannot know the id. A card that lies
+     * Finds the card a click is meant for, or null if this player cannot know the id (also Forge's own id of a card
+     * they may not identify). A card that lies
      * face down in front of everybody (e.g. foretold, in exile) counts although its face is hidden:
      * whether a click on it means anything is Forge's decision.
      */
@@ -919,7 +962,7 @@ public final class ViewProjector {
                     continue;
                 }
                 for (CardView c : cards) {
-                    if (c.getId() == cardId) {
+                    if (isCardId(cardId, c)) {
                         return listed(c) || gui.mayView(c) ? c : null;
                     }
                 }
@@ -927,14 +970,14 @@ public final class ViewProjector {
         }
         // Cards offered for the current choice from a zone not searched above, e.g. the sideboard.
         for (CardView c : gui.getSelection().cards()) {
-            if (c.getId() == cardId && gui.mayView(c)) {
+            if (isCardId(cardId, c) && gui.mayView(c)) {
                 return c;
             }
         }
         if (game.getStack() != null) {
             for (StackItemView item : game.getStack()) {
                 CardView c = item.getSourceCard();
-                if (c != null && c.getId() == cardId && gui.mayView(c)) {
+                if (c != null && isCardId(cardId, c) && gui.mayView(c)) {
                     return c;
                 }
             }

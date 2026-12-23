@@ -6,6 +6,9 @@ import java.util.Map;
 /**
  * One card as a player may see it. If hidden is true, only id, zone, ownerId, controllerId,
  * tapped and faceDown are filled; everything else is null/empty. Mirrors CardState in messages.ts.
+ * id: Forge's id, or a substitute (a negative number) for a card this player may not identify, also a face-down one
+ * they see lying there (phase 087, CardIds). It holds until the card moves or is turned; every other card id sent to
+ * or by this player is the same number.
  * imageKey: opaque id for GET /img/{imageKey} (phase 009); null when hidden, face down, unknown
  * to Scryfall or images are switched off.
  * keywords: the current keywords of the shown face (phase 025); empty when hidden.

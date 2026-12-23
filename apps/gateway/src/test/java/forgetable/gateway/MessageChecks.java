@@ -94,6 +94,10 @@ final class MessageChecks {
     /** Hidden cards with details, library cards with a name ("TO CHECK": may be right); also used by FuzzBot. */
     static void hiddenCards(JsonNode node, BiConsumer<String, String> found) {
         if (node.isObject() && node.has("zone") && node.has("hidden")) {
+            String wrongId = wrongCardId(node);
+            if (wrongId != null) {
+                found.accept(wrongId, node.toString());
+            }
             if (node.path("hidden").asBoolean()) {
                 for (String field : new String[] {"name", "manaCost", "typeLine", "text", "imageKey", "otherFace"}) {
                     if (!node.path(field).isNull() && !node.path(field).isMissingNode()) {
@@ -107,11 +111,69 @@ final class MessageChecks {
         node.forEach(n -> hiddenCards(n, found));
     }
 
+    /**
+     * What is wrong with a card's id, or null (phase 087): a card the viewer may not identify never has Forge's id, any
+     * other card always has it. May not identify = hidden, or face down without its face in "otherFace".
+     */
+    static String wrongCardId(JsonNode card) {
+        if (!card.has("zone") || !card.has("hidden")) {
+            return null;
+        }
+        boolean unknown = card.path("hidden").asBoolean()
+                || card.path("faceDown").asBoolean() && !card.path("otherFace").isObject();
+        boolean substitute = card.path("id").asInt() < -1_000_000;
+        if (unknown == substitute) {
+            return null;
+        }
+        return unknown ? "hidden card with its real id" : "known card without its real id";
+    }
+
     /** Names of all cards this state shows. */
     static void cardNames(JsonNode node, Set<String> out) {
         if (node.has("zone") && node.path("name").isTextual()) {
             out.add(node.path("name").asText());
         }
         node.forEach(n -> cardNames(n, out));
+    }
+
+    /** Every field of the protocol that holds a card's id, besides "id" of a card and of a reference to one. */
+    private static final Set<String> CARD_ID_FIELDS = Set.of(
+            "cardId",
+            "sourceCardId",
+            "sourceId",
+            "attackerId",
+            "attachedToId",
+            "cardIds",
+            "actionableIds",
+            "autoTapIds",
+            "blockerIds",
+            "exiledCardIds");
+
+    /** Whether this message has the card's id anywhere: in a field, or in a text as Forge writes it ("(57)", "(H57)"). */
+    static boolean mentionsCard(JsonNode node, int cardId) {
+        if (node.isTextual()) {
+            return node.asText().matches("(?s).*\\(H?" + cardId + "\\).*");
+        }
+        boolean isCard = node.has("zone") || "card".equals(node.path("kind").asText());
+        if (isCard && node.path("id").isInt() && node.path("id").asInt() == cardId) {
+            return true;
+        }
+        for (String field : CARD_ID_FIELDS) {
+            JsonNode value = node.path(field);
+            if (value.isInt() && value.asInt() == cardId) {
+                return true;
+            }
+            for (JsonNode id : value) {
+                if (id.isInt() && id.asInt() == cardId) {
+                    return true;
+                }
+            }
+        }
+        for (JsonNode child : node) {
+            if (mentionsCard(child, cardId)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

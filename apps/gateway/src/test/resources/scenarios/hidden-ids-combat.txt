@@ -1,0 +1,12 @@
+# Phase 087 (HiddenCardIdsTest): face-down creatures attack, block, are targeted and turned face up. Two people play it
+# (human = first seat, ai = second seat).
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Mountain;Mountain;Mountain;Grizzly Bears;Battering Craghorn|FaceDown
+humanlibrary=Island;Island;Island;Island;Island
+aihand=Shock
+aibattlefield=Mountain;Skirk Commando|FaceDown
+ailibrary=Forest;Forest;Forest;Forest;Forest

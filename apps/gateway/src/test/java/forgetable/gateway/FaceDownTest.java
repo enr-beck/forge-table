@@ -69,7 +69,7 @@ class FaceDownTest {
 
         click(handCard("Shock"));
         waitFor(
-                () -> last("selection").path("cardIds").toString().matches(".*\\b" + creature + "\\b.*"),
+                () -> Scenario.offers(last("selection"), creature),
                 "Forge does not offer the face-down creature as a target");
         click(creature);
         waitFor(() -> last("buttons").path("okLabel").asText().equals("Auto"), "no payment after the target");

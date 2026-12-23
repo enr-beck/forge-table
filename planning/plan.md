@@ -107,6 +107,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 084 | [phase-084-more-precons.md](phase-084-more-precons.md) | 205 preconstructed decks Forge does not ship, all deck lists in groups, set symbols | in progress |
 | 085 | [phase-085-precon-guides.md](phase-085-precon-guides.md) | How to play the preconstructed decks: guides for the 205 Forge does not ship and Forge's own | in progress |
 | 086 | [phase-086-commander-in-deck-choice.md](phase-086-commander-in-deck-choice.md) | Deck choice names the commander; every deck list shows an artwork per deck, own decks choose theirs | in progress |
+| 087 | [phase-087-hidden-card-ids.md](phase-087-hidden-card-ids.md) | Face-down cards carry a substitute number instead of their real id for everybody who may not identify them | in progress |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 
