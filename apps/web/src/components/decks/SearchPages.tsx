@@ -54,6 +54,10 @@ export function SearchPages({
   const shown = Math.min(page, Math.max(0, count - 1));
   // Pages turn one at a time (the next is loaded on the way), but the pager names how many there will be.
   const pageTotal = Math.max(count, Math.ceil(total / Math.max(1, perPage)));
+  // The cards of the page in view, counted from 1 (owner: "1–20 of 5432").
+  const matches = Math.max(total, cards.length);
+  const first = Math.min(shown * perPage + 1, matches);
+  const last = Math.min((shown + 1) * perPage, matches);
 
   useEffect(() => {
     const el = scroller.current;
@@ -139,7 +143,7 @@ export function SearchPages({
           <span className="muted small">
             {count > 1 && t("decks.pageOf", { n: shown + 1, total: pageTotal })}
             {count > 1 && " · "}
-            {t("decks.matches", { count: Math.max(total, cards.length) })}
+            {t("decks.matches", { first, last, count: matches })}
           </span>
           {count > 1 && (
           <button

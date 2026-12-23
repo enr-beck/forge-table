@@ -22,18 +22,21 @@ import { SearchPages } from "./SearchPages.tsx";
 import {
   CARD_GAP_REM,
   CARD_HEIGHT_REM,
+  CARD_SCALE_MAX,
+  CARD_SCALE_MIN,
+  CARD_SCALE_STEP,
   CARD_WIDTH_REM,
+  clampCardScale,
   clampSplit,
   columnsFor,
   FITTED_LAYOUT,
-  loadDeckCardSize,
+  loadDeckCardScale,
   loadDeckEditorSplit,
   nextPart,
   pageSize,
   rowsFor,
-  saveDeckCardSize,
+  saveDeckCardScale,
   saveDeckEditorSplit,
-  type DeckCardSize,
 } from "../../decks/deckEditorView.ts";
 import { MOVES, MOVE_LABELS } from "./deckMoves.ts";
 import { SearchHelp } from "./SearchHelp.tsx";
@@ -43,6 +46,8 @@ import { ManaCost } from "../ManaCost.tsx";
 /** Wait this long after the last key press before asking Forge (search) or checking the deck. */
 export const SEARCH_DELAY_MS = 300;
 export const CHECK_DELAY_MS = 500;
+/** The card size is kept this long after the slider last moved. */
+export const CARD_SCALE_SAVE_MS = 400;
 /** The gateway cuts longer searches (CardSearch.MAX_QUERY_LENGTH). */
 const QUERY_MAX_LENGTH = 100;
 /** Notes share the browser's storage with all decks, so they have a limit. */
@@ -55,7 +60,7 @@ type View = "cards" | "list" | "text";
  * text fallback, large preview on hover), and every change is checked by Forge for the chosen
  * format. Changes are saved at once through onChange. Search results fill the upper half, the deck the lower half
  * (phase 070): as cards in columns by mana value, as a list or as text. The line between the halves can be dragged,
- * the cards shown small or large; search results come as pages side by side, each what fits into the search half,
+ * the cards in any size between small and twice as large (a slider); search results come as pages side by side, each what fits into the search half,
  * and a page's cards are asked for when it is scrolled to.
  */
 export function DeckEditor({
@@ -83,15 +88,16 @@ export function DeckEditor({
     setGrouping(next);
     saveDeckGrouping(next);
   };
-  const [cardSize, setCardSize] = useState(loadDeckCardSize);
-  const chooseCardSize = (size: DeckCardSize) => {
-    setCardSize(size);
-    saveDeckCardSize(size);
-  };
+  const [cardScale, setCardScale] = useState(loadDeckCardScale);
+  // Kept once the slider rests: every step would also go to the personal profile.
+  useEffect(() => {
+    const timer = setTimeout(() => saveDeckCardScale(cardScale), CARD_SCALE_SAVE_MS);
+    return () => clearTimeout(timer);
+  }, [cardScale]);
   const [split, setSplit] = useState(loadDeckEditorSplit);
   const body = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
-  const grid = useResultGrid(results, cardSize);
+  const grid = useResultGrid(results, cardScale);
   const perPage = pageSize(grid.columns, grid.rows, grid.fitted);
   // Read when a search starts; a later change of the size does not start it again.
   const perPageNow = useRef(perPage);
@@ -245,9 +251,15 @@ export function DeckEditor({
       </div>
 
       <div
-        className={`deck-editor__body deck-editor__body--${cardSize}`}
+        className="deck-editor__body"
         ref={body}
-        style={{ "--search-share": `${split}fr`, "--deck-share": `${1 - split}fr` } as CSSProperties}
+        style={
+          {
+            "--search-share": `${split}fr`,
+            "--deck-share": `${1 - split}fr`,
+            "--deck-card-scale": cardScale,
+          } as CSSProperties
+        }
       >
         <section className="deck-editor__search" aria-label={t("decks.search")}>
           <div className="deck-editor__filters">
@@ -295,19 +307,18 @@ export function DeckEditor({
               />
               <span>{t("decks.legalOnly")}</span>
             </label>
-            <div className="deck-editor__size" role="group" aria-label={t("decks.cardSize")}>
-              {(["small", "large"] as const).map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  className="button button--small"
-                  aria-pressed={cardSize === size}
-                  onClick={() => chooseCardSize(size)}
-                >
-                  {t(`decks.cardSize.${size}`)}
-                </button>
-              ))}
-            </div>
+            <label className="deck-editor__size" title={t("decks.cardSize")}>
+              <span className="muted small">{t("decks.cardSize")}</span>
+              <input
+                type="range"
+                min={CARD_SCALE_MIN}
+                max={CARD_SCALE_MAX}
+                step={CARD_SCALE_STEP}
+                value={cardScale}
+                aria-valuetext={`${Math.round(cardScale * 100)} %`}
+                onChange={(e) => setCardScale(clampCardScale(Number(e.target.value)))}
+              />
+            </label>
           </div>
           {helpOpen && (
             <SearchHelp
@@ -504,7 +515,7 @@ export function DeckEditor({
  */
 function useResultGrid(
   box: RefObject<HTMLDivElement | null>,
-  size: DeckCardSize,
+  scale: number,
 ): { columns: number; rows: number; fitted: boolean } {
   const [grid, setGrid] = useState({ columns: 1, rows: 1, fitted: false });
   useEffect(() => {
@@ -518,8 +529,8 @@ function useResultGrid(
       const height = el.clientHeight - px(style.paddingTop) - px(style.paddingBottom);
       const gap = CARD_GAP_REM * rem;
       const next = {
-        columns: columnsFor(width, CARD_WIDTH_REM[size] * rem, gap),
-        rows: rowsFor(height, CARD_HEIGHT_REM[size] * rem, gap),
+        columns: columnsFor(width, CARD_WIDTH_REM * scale * rem, gap),
+        rows: rowsFor(height, CARD_HEIGHT_REM * scale * rem, gap),
         // The tests' DOM has no matchMedia.
         fitted: typeof window.matchMedia === "function" && window.matchMedia(FITTED_LAYOUT).matches,
       };
@@ -529,7 +540,7 @@ function useResultGrid(
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [box, size]);
+  }, [box, scale]);
   return grid;
 }
 

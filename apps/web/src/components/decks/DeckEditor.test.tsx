@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ClientMessage } from "@forge-table/protocol";
-import { DeckEditor, CHECK_DELAY_MS, SEARCH_DELAY_MS } from "./DeckEditor.tsx";
+import { DeckEditor, CARD_SCALE_SAVE_MS, CHECK_DELAY_MS, SEARCH_DELAY_MS } from "./DeckEditor.tsx";
 import { initialState, reducer, type DeckEditorState } from "../../game/reducer.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { legalityKey } from "../../decks/deckLegality.ts";
@@ -120,8 +120,8 @@ describe("DeckEditor", () => {
     expect(search).toMatchObject({ offset: 0, limit: 20 });
     const searches = () => sent.filter((m) => m.type === "searchCards").length;
     const before = searches();
-    // Forge counts all 45 matches: three pages of 20, named before they are loaded.
-    expect(screen.getByText("Page 1 of 3 · Found: 45")).toBeTruthy();
+    // Forge counts all 45 matches: three pages of 20, named before they are loaded; the first page holds two so far.
+    expect(screen.getByText("Page 1 of 3 · 1–20 of 45")).toBeTruthy();
     expect(searches()).toBe(before);
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(sent.at(-1)).toMatchObject({
@@ -135,11 +135,22 @@ describe("DeckEditor", () => {
     expect(screen.getByText("Loading the next cards …")).toBeTruthy();
   });
 
-  it("cards small or large, kept for the next time", () => {
+  it("the card size follows the slider and is kept once it rests", () => {
+    vi.useFakeTimers();
     renderEditor(initialState.deckEditor);
-    fireEvent.click(screen.getByRole("button", { name: "Large" }));
-    expect(document.querySelector(".deck-editor__body--large")).not.toBeNull();
-    expect(localStorage.getItem(DECK_CARD_SIZE_KEY)).toBe("large");
+    const body = () => document.querySelector<HTMLElement>(".deck-editor__body")!;
+    expect(body().style.getPropertyValue("--deck-card-scale")).toBe("1");
+    const slider = screen.getByRole("slider", { name: "Card size" });
+    fireEvent.change(slider, { target: { value: "1.6" } });
+    expect(body().style.getPropertyValue("--deck-card-scale")).toBe("1.6");
+    act(() => void vi.advanceTimersByTime(CARD_SCALE_SAVE_MS));
+    expect(localStorage.getItem(DECK_CARD_SIZE_KEY)).toBe("1.6");
+  });
+
+  it("the former size Large opens half again as large", () => {
+    localStorage.setItem(DECK_CARD_SIZE_KEY, "large");
+    renderEditor(initialState.deckEditor);
+    expect(screen.getByRole<HTMLInputElement>("slider", { name: "Card size" }).value).toBe("1.5");
   });
 
   it("the line between search and deck moves with the arrow keys and is kept", () => {
