@@ -970,7 +970,7 @@ export const serverMessages: readonly ServerMessage[] = [
     ],
     cube: null,
     theme: null,
-    seed: "3F2A09C1D4E5B677",
+    seed: null,
     seats: [
       {
         seat: 0,
@@ -1570,6 +1570,7 @@ export const clientMessages: readonly ClientMessage[] = [
     setCodes: null,
     cube: null,
     theme: "CORE_SET",
+    keepSeed: false,
   },
   {
     type: "configureDraft",
@@ -1582,18 +1583,20 @@ export const clientMessages: readonly ClientMessage[] = [
     setCodes: null,
     cube: { id: null, name: "Pauper night", text: "1 Lightning Bolt\n1 Counterspell" },
     theme: null,
+    keepSeed: false,
   },
   {
     type: "configureDraft",
     format: "sealed",
     bestOf: 3,
     setCode: "M21",
-    seed: "BEEF",
+    seed: null,
     seats: 6,
     setMode: "cube",
     setCodes: null,
     cube: { id: "LSVCube", name: null, text: null },
     theme: null,
+    keepSeed: true,
   },
   { type: "joinDraft", code: "d3kq7p", playerName: "Sam" },
   { type: "resumeDraft", token: "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE" },

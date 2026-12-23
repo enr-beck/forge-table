@@ -127,7 +127,7 @@ public final class RoomRegistry {
         return draftSettings;
     }
 
-    /** True if a pod in its lobby or drafting uses this seed: a replay would show its packs (phase 015). */
+    /** True if a pod whose packs or pools are still secret uses this seed: a replay would show them (phase 015). */
     boolean seedIsSecret(long seed) {
         for (DraftPod pod : drafts.values()) {
             if (pod.keepsSeedSecret(seed)) {
@@ -368,6 +368,7 @@ public final class RoomRegistry {
                     mode,
                     sets,
                     seed,
+                    DraftPod.isTyped(seedText),
                     seatCount,
                     settings,
                     draftSettings,

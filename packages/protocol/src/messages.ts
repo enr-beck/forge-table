@@ -712,6 +712,8 @@ export type ServerMessage =
   /**
    * Draft overview; sent to everyone in the draft on every change. host = seat that chooses the settings.
    * round/pick = current pack (1-based) and pick within it; timerSeconds = pick timer, 0 = off.
+   * seed = 16 hex digits, or null: random, or not for your eyes now, because anybody could look up the packs with it.
+   * Lobby: only the host gets it, and only one they typed. Draft: after the last pick. Sealed: never.
    */
   | {
       readonly type: "draft";
@@ -723,7 +725,7 @@ export type ServerMessage =
       readonly bestOf: number;
       readonly setCode: string;
       readonly setName: string;
-      readonly seed: string;
+      readonly seed: string | null;
       readonly seats: readonly DraftSeatState[];
       readonly round: number;
       readonly pick: number;
@@ -1440,7 +1442,8 @@ export type ClientMessage =
     }
   /**
    * Host only, in the lobby: change format, match length, sets, seed (null = new random seed, in "random" mode
-   * also new sets) and number of seats. setCodes = one set per round for "perRound", otherwise null. cube = the cube
+   * also new sets) and number of seats. keepSeed = the pod keeps its seed, whatever seed says (a random one is not
+   * shown). setCodes = one set per round for "perRound", otherwise null. cube = the cube
    * for "cube" (null = keep the one already chosen), otherwise null. theme = for "random", the id of a theme from
    * draftSets (null = all sets), otherwise null. Errors: bad_cube, e.g. unknown card names; bad_set.
    */
@@ -1455,6 +1458,7 @@ export type ClientMessage =
       readonly setCodes: readonly string[] | null;
       readonly cube: CubeChoice | null;
       readonly theme: string | null;
+      readonly keepSeed: boolean;
     }
   /** Takes a free seat of a draft lobby. The code is case-insensitive. */
   | { readonly type: "joinDraft"; readonly code: string; readonly playerName: string }

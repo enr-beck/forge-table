@@ -29,6 +29,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterEach;
@@ -162,7 +163,9 @@ class DraftPodTest {
         assertEquals(1, sam.browser.last(ServerMessage.DraftJoined.class).seat());
         ServerMessage.Draft d = sam.browser.last(ServerMessage.Draft.class);
         assertEquals("lobby", d.phase());
-        assertEquals("000000000000002A", d.seed());
+        assertNull(d.seed(), "only for the host");
+        assertEquals(
+                "000000000000002A", alex.browser.last(ServerMessage.Draft.class).seed());
         assertEquals(0, d.host());
         assertEquals(4, d.seats().size());
 
@@ -175,7 +178,8 @@ class DraftPodTest {
         alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", "BEEF", 3));
         d = sam.browser.last(ServerMessage.Draft.class);
         assertEquals("M21", d.setCode());
-        assertEquals("000000000000BEEF", d.seed());
+        assertEquals(
+                "000000000000BEEF", alex.browser.last(ServerMessage.Draft.class).seed());
         assertEquals(3, d.seats().size());
 
         alex.send(new ClientMessage.StartDraft());
@@ -454,7 +458,7 @@ class DraftPodTest {
         Player alex = p[0];
         Player sam = p[1];
         Player outsider = connect();
-        // Knowing the seed (shown in the lobby) must not show the packs of a draft that has not ended.
+        // Knowing the seed (e.g. from the host) must not show the packs of a draft that has not ended.
         DraftLog guess = new DraftLog(
                 DraftLog.FORMAT,
                 Config.draftDefaultSet(),
@@ -693,6 +697,124 @@ class DraftPodTest {
         }
         alex.send(new ClientMessage.SubmitDraftDeck(main, List.of(4, 4, 3, 3, 3)));
         assertTrue(alex.browser.last(ServerMessage.DeckResult.class).ok());
+    }
+
+    private static final String SECRET = "3F2A09C1D4E5B677";
+
+    /** Nothing this browser ever received contains the seed, in whatever message and spelling. */
+    private static void assertNeverGot(FakeBrowser browser, String seed) {
+        for (ServerMessage m : browser.got) {
+            String json = ProtocolJson.write(m);
+            assertFalse(json.toUpperCase(Locale.ROOT).contains(seed), "the seed is in " + json);
+        }
+    }
+
+    private static void pickToTheEnd(DraftEngine engine, Player a, Player b) {
+        while (!engine.isFinished()) {
+            int step = engine.step();
+            a.send(new ClientMessage.DraftPickMessage(step, 0));
+            b.send(new ClientMessage.DraftPickMessage(step, 0));
+        }
+    }
+
+    /** Whoever knows the seed can look up every pack, so a guest never gets it before the last pick. */
+    @Test
+    void aGuestGetsTheSeedOfADraftOnlyAfterTheLastPick() {
+        registry(0);
+        Player alex = connect();
+        Player sam = connect();
+        alex.send(new ClientMessage.CreateDraft("Alex", null, null, null, SECRET, 2));
+        assertEquals(SECRET, alex.browser.last(ServerMessage.Draft.class).seed(), "the host typed it");
+        sam.send(new ClientMessage.JoinDraft(
+                alex.browser.last(ServerMessage.DraftJoined.class).code(), "Sam"));
+        alex.send(new ClientMessage.StartDraft());
+        assertNull(alex.browser.last(ServerMessage.Draft.class).seed(), "hidden from everybody while drafting");
+        DraftEngine engine = pod(alex).engine();
+        int step = engine.step();
+        sam.send(new ClientMessage.DraftPickMessage(step, 0));
+        sam.send(new ClientMessage.DraftPickMessage(step, 99)); // an error message must not name it either
+        assertNotNull(sam.browser.lastErrorCode());
+        Player again = connect(); // Sam reloads the page in the middle of the draft
+        again.send(new ClientMessage.ResumeDraft(
+                sam.browser.last(ServerMessage.DraftJoined.class).token()));
+        assertNotNull(again.browser.last(ServerMessage.DraftPack.class));
+        assertNeverGot(sam.browser, SECRET);
+        assertNeverGot(again.browser, SECRET);
+
+        pickToTheEnd(engine, alex, again);
+        assertEquals(SECRET, again.browser.last(ServerMessage.Draft.class).seed());
+        assertEquals(
+                SECRET,
+                again.browser.last(ServerMessage.DraftLogMessage.class).log().seed());
+    }
+
+    /** Players choose freely whom they play and how often, so nobody can tell when the last sealed match is over. */
+    @Test
+    void theSeedOfASealedPodStaysSecret() {
+        registry(0);
+        Player alex = connect();
+        Player sam = connect();
+        alex.send(new ClientMessage.CreateDraft("Alex", "sealed", 1, null, SECRET, 2));
+        sam.send(new ClientMessage.JoinDraft(
+                alex.browser.last(ServerMessage.DraftJoined.class).code(), "Sam"));
+        alex.send(new ClientMessage.StartDraft());
+        assertNull(alex.browser.last(ServerMessage.Draft.class).seed());
+        checkDeckSuggestion(sam);
+        pod(alex).recordResult(new MatchResult(0, 1, 1, 0, 0));
+        DraftLog guess = new DraftLog(
+                DraftLog.FORMAT,
+                Config.draftDefaultSet(),
+                SECRET,
+                List.of(new DraftLogSeat(0, "human", "Alex"), new DraftLogSeat(1, "human", "Sam")),
+                List.of());
+        sam.send(new ClientMessage.ReplayDraft(guess));
+        assertEquals("replay_running", sam.browser.lastErrorCode());
+        Player again = connect();
+        again.send(new ClientMessage.ResumeDraft(
+                sam.browser.last(ServerMessage.DraftJoined.class).token()));
+        assertEquals("building", again.browser.last(ServerMessage.Draft.class).phase());
+        assertNeverGot(sam.browser, SECRET);
+        assertNeverGot(again.browser, SECRET);
+    }
+
+    /** A random seed is told nobody, not even the host; their other changes keep it, so the drawn sets stay. */
+    @Test
+    void aRandomSeedIsOnlyCalledRandom() {
+        registry(0);
+        Player alex = connect();
+        alex.send(new ClientMessage.CreateDraft("Alex", null, null, null, null, 2, "random", null));
+        ServerMessage.Draft d = alex.browser.last(ServerMessage.Draft.class);
+        assertNull(d.seed());
+        for (int seats = 3; seats <= 8; seats++) {
+            alex.send(new ClientMessage.ConfigureDraft(
+                    "draft", 3, d.setCode(), null, seats, "random", null, null, null, true));
+            assertEquals(
+                    seats, alex.browser.last(ServerMessage.Draft.class).seats().size());
+            assertEquals(d.sets(), alex.browser.last(ServerMessage.Draft.class).sets());
+        }
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", SECRET, 2));
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", null, 3, "one", null, null, null, true));
+        assertEquals(SECRET, alex.browser.last(ServerMessage.Draft.class).seed(), "a typed one is kept as typed");
+        alex.send(new ClientMessage.ConfigureDraft("draft", 3, "M21", null, 3));
+        assertNull(alex.browser.last(ServerMessage.Draft.class).seed());
+    }
+
+    /** The next host does not learn the seed the last one typed, and the last one cannot use it any more. */
+    @Test
+    void aNewHostDoesNotGetTheSeedOfTheOldOne() {
+        registry(0);
+        Player alex = connect();
+        Player sam = connect();
+        alex.send(new ClientMessage.CreateDraft("Alex", null, null, null, SECRET, 2));
+        sam.send(new ClientMessage.JoinDraft(
+                alex.browser.last(ServerMessage.DraftJoined.class).code(), "Sam"));
+        DraftPod pod = pod(sam);
+        alex.send(new ClientMessage.LeaveDraft());
+        assertEquals(1, sam.browser.last(ServerMessage.Draft.class).host());
+        assertNull(sam.browser.last(ServerMessage.Draft.class).seed());
+        assertFalse(pod.keepsSeedSecret(Long.parseUnsignedLong(SECRET, 16)), "the pod has a new seed");
+        sam.send(new ClientMessage.StartDraft());
+        assertNeverGot(sam.browser, SECRET);
     }
 
     /** Phase 012: standings count matches and games; best first. */

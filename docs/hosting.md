@@ -104,7 +104,7 @@ Each image is downloaded once and then served from the cache to every player. Th
 | Draft: "No free seat in a draft with this code" | The code is wrong, or the draft has already started (nobody can join a running draft). |
 | Best of three: *Next game* does nothing | The next game starts when both players pressed *Next game* ("Waiting for the other player …"). If the opponent has left, the match is over. |
 | Sideboard dialog comes back with an error | Forge did not accept the deck (e.g. fewer than 40 cards); move cards back into the deck. |
-| **Replay a draft** shows `replay_running` | A draft with the same seed is still in its lobby or picking on this gateway. Replay it after the last pick. |
+| **Replay a draft** shows `replay_running` | A draft with the same seed is still in its lobby or picking on this gateway, or a sealed event with this seed is still open. Replay it after the last pick, or once everybody has left the sealed event. |
 | Draft replay says "DIFFERENT", or the browser replay warns that it comes out differently | The log was made with another Forge version (packs and AI picks come from Forge's data and code). Replay with the Forge version of the draft. |
 | Card images missing (text cards only) | Is **Card images** in the settings switched on, and `FT_IMAGES_ENABLED` not `false`? Can the gateway's machine reach `api.scryfall.com` (proxy, firewall)? Is `FT_IMAGE_CACHE_DIR` writable? The gateway log says "Card image … not available" with the reason; a failed image is retried after `FT_IMAGE_RETRY_SECONDS`. |
 

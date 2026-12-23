@@ -117,7 +117,7 @@ export function DeckBuilder({
       <div className="draft__header">
         <h2>{t("draft.buildHeading")}</h2>
         <span className="muted">{info.setName}</span>
-        <CopyValue label={t("draft.seed")} value={info.seed} />
+        {info.seed !== null && <CopyValue label={t("draft.seed")} value={info.seed} />}
         {info.format === "draft" && (
           <button type="button" className="button" disabled={!draft.log} onClick={download}>
             {t("draft.downloadLog")}
