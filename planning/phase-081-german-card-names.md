@@ -14,7 +14,7 @@ Out of scope: German rules texts (outdated for older cards in Forge's file), Ger
 - **Own reader instead of `CardTranslation`:** that one is one language per program (`planning/learnings/forge.md`).
 - **`GET /card-names/de`:** the whole list once per browser (about 0.5 MB compressed), only for players who show German names. A name per card in the protocol would mean two names in every message.
 - **Names in Forge's sentences** are replaced only in front of a card id ("Shock (82)"): without one, "Shock" or "Forest" may be an ordinary word or a land type. The game log mostly has no ids: there names of several words count anywhere, single words only if such a card is on the table (`germanNamesInLog`).
-- **On card images** (open, asked the owner): a band over the printed name (built), only in the preview, or not at all. Mana cost and artist line stay free.
+- **On card images** (owner, 2026-12-23): a band over the printed name on every card image, not only in the preview. Mana cost and artist line stay free.
 - **Default** (open, asked the owner): follow the interface language (built), or off.
 - **Protocol:** version 76: `germanNames` in `searchCards` (74 is main, 75 the commander suggestions).
 
@@ -32,5 +32,5 @@ Out of scope: German rules texts (outdated for older cards in Forge's file), Ger
 - 2026-12-23: main merged in (tutorial); the tutorial's notes name its cards through placeholders, as the table shows them.
 
 ## Open items
-- Owner's choice on the two open decisions above.
+- Owner's choice on the default (decision above).
 - Look at the name band on real card images on the owner's machine (old frames, full-art lands).
