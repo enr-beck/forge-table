@@ -4579,6 +4579,12 @@ button.mana-symbol {
   gap: 0.4rem;
   flex-wrap: wrap;
 }
+/* A fixed basis instead of the buttons' full width: when the delete confirmation adds a
+   button, the buttons wrap inside their column instead of the whole row dropping below the info. */
+.decks__item > .decks__item-actions {
+  flex: 1 1 16rem;
+  justify-content: flex-end;
+}
 .deck-status {
   margin: 0;
   padding: 0.5rem 0.7rem;
