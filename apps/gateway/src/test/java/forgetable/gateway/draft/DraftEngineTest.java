@@ -15,6 +15,8 @@ import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.protocol.DraftLog;
 import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftPick;
+import forgetable.gateway.protocol.DraftSet;
+import forgetable.gateway.protocol.DraftTheme;
 import forgetable.gateway.protocol.ProtocolJson;
 import java.util.ArrayList;
 import java.util.List;
@@ -213,14 +215,47 @@ class DraftEngineTest {
 
     @Test
     void randomSetsFollowTheSeed() {
-        DraftSetList a = DraftSetList.random(42L);
-        assertEquals(a.codes(), DraftSetList.random(42L).codes());
+        DraftSetList a = DraftSetList.random(42L, null);
+        assertEquals(a.codes(), DraftSetList.random(42L, null).codes());
         assertEquals(3, a.codes().stream().distinct().count());
         boolean differs = false;
         for (long seed = 43; seed < 53 && !differs; seed++) {
-            differs = !DraftSetList.random(seed).codes().equals(a.codes());
+            differs = !DraftSetList.random(seed, null).codes().equals(a.codes());
         }
         assertTrue(differs, "ten other seeds drew the same sets");
+    }
+
+    @Test
+    void randomSetsFromATheme() {
+        List<String> ids = DraftThemes.list().stream().map(DraftTheme::id).toList();
+        assertTrue(ids.containsAll(List.of("CORE_SET", "MASTERS_SET", "RAVNICA", "STANDARD")), ids.toString());
+        assertFalse(ids.contains("DEFAULT"), "all sets = no theme");
+        for (DraftTheme theme : DraftThemes.list()) {
+            List<String> inTheme =
+                    DraftThemes.sets(theme.id()).stream().map(DraftSet::code).toList();
+            assertEquals(theme.sets(), inTheme.size());
+            for (long seed = 1; seed <= 5; seed++) {
+                List<String> drawn = DraftSetList.random(seed, theme.id()).codes();
+                assertTrue(inTheme.containsAll(drawn), theme.id() + ": " + drawn);
+                assertEquals(3, drawn.stream().distinct().count(), theme.id() + ": " + drawn);
+            }
+        }
+    }
+
+    /** Reprint sets (Modern Masters, …) deal full packs, without Chronicles and its small boosters. */
+    @Test
+    void reprintSetsCanBeDrafted() {
+        assertNull(DraftSets.find("CHR"));
+        int found = 0;
+        for (DraftSet s : DraftSets.cached()) {
+            CardEdition edition = DraftSets.find(s.code());
+            if (edition.getType() == CardEdition.Type.REPRINT) {
+                found++;
+                int size = new DraftEngine(edition, 7L, seats(0, 1)).pack(0).size();
+                assertTrue(size >= 14, s.code() + " deals packs of " + size);
+            }
+        }
+        assertTrue(found >= 14, "reprint sets: " + found);
     }
 
     @Test

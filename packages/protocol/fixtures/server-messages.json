@@ -2122,6 +2122,18 @@
           "Cogwork Librarian"
         ]
       }
+    ],
+    "themes": [
+      {
+        "id": "CORE_SET",
+        "name": "Core Sets",
+        "sets": 20
+      },
+      {
+        "id": "RAVNICA",
+        "name": "Ravnica (Plane)",
+        "sets": 9
+      }
     ]
   },
   {
@@ -2155,6 +2167,7 @@
       }
     ],
     "cube": null,
+    "theme": null,
     "seed": "3F2A09C1D4E5B677",
     "seats": [
       {
@@ -2245,6 +2258,7 @@
       }
     ],
     "cube": null,
+    "theme": null,
     "seed": "3F2A09C1D4E5B677",
     "seats": [
       {
@@ -2350,6 +2364,7 @@
       }
     ],
     "cube": null,
+    "theme": null,
     "seed": "00000000005EA1ED",
     "seats": [
       {
@@ -2416,6 +2431,7 @@
       "sealedSeats": 4,
       "leftOut": []
     },
+    "theme": null,
     "seed": "00000000005EA1ED",
     "seats": [
       {
