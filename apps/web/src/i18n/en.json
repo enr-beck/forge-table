@@ -863,7 +863,7 @@
   "decks.previousPage": "Previous page",
   "decks.nextPage": "Next page",
   "decks.pageOf": "Page {n} of {total}",
-  "decks.pageOfMore": "Page {n} of {total}+",
+  "decks.matches": "Found: {count}",
   "decks.loadingPage": "Loading the next cards …",
   "decks.cardSize": "Card size",
   "decks.cardSize.small": "Small",

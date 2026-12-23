@@ -82,6 +82,15 @@ class DeckEditorTest {
         CardSearch.Result end = CardSearch.search("goblin", "R", null, 100_000, 5, null);
         assertTrue(end.cards().isEmpty());
         assertFalse(end.more());
+        // total (protocol 68): all matches, the same for every part, as many as one part with room for all.
+        int total = next.total();
+        assertEquals(total, end.total());
+        assertEquals(
+                total,
+                CardSearch.search("goblin", "R", null, 0, total + 1, null)
+                        .cards()
+                        .size());
+        assertTrue(total > 10, "goblins: " + total);
     }
 
     @Test

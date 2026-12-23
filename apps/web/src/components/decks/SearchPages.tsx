@@ -9,12 +9,14 @@ export const WHEEL_LOCK_MS = 450;
  * The deck editor's search results as pages side by side (owner): each page holds what fits into the search half,
  * scrolling sideways (wheel, touchpad, swipe, the arrows below) moves from page to page. While Forge has more
  * matches an empty page follows the last one; reaching it asks for its cards (`onNeedMore`), so only what is looked
- * at is sent.
+ * at is sent. Forge counts all matches (`total`), so the pager names the number of pages and of cards before they are
+ * all loaded.
  */
 export function SearchPages({
   box,
   cards,
   more,
+  total,
   searchId,
   perPage,
   columns,
@@ -27,6 +29,8 @@ export function SearchPages({
   box: RefObject<HTMLDivElement | null>;
   cards: readonly DraftCard[];
   more: boolean;
+  /** How many cards match in all, also those not loaded yet. */
+  total: number;
   /** A new search starts again at the first page. */
   searchId: number;
   perPage: number;
@@ -48,6 +52,8 @@ export function SearchPages({
   // The empty page after the last one while Forge has more: reaching it loads its cards.
   const count = pages.length + (more ? 1 : 0);
   const shown = Math.min(page, Math.max(0, count - 1));
+  // Pages turn one at a time (the next is loaded on the way), but the pager names how many there will be.
+  const pageTotal = Math.max(count, Math.ceil(total / Math.max(1, perPage)));
 
   useEffect(() => {
     const el = scroller.current;
@@ -117,8 +123,9 @@ export function SearchPages({
         </div>
         )}
       </div>
-      {count > 1 && (
+      {hasCards && (
         <div className="deck-editor__pager" role="group" aria-label={t("decks.pages")}>
+          {count > 1 && (
           <button
             type="button"
             className="button button--small"
@@ -128,9 +135,13 @@ export function SearchPages({
           >
             ‹
           </button>
+          )}
           <span className="muted small">
-            {t(more ? "decks.pageOfMore" : "decks.pageOf", { n: shown + 1, total: pages.length })}
+            {count > 1 && t("decks.pageOf", { n: shown + 1, total: pageTotal })}
+            {count > 1 && " · "}
+            {t("decks.matches", { count: Math.max(total, cards.length) })}
           </span>
+          {count > 1 && (
           <button
             type="button"
             className="button button--small"
@@ -140,6 +151,7 @@ export function SearchPages({
           >
             ›
           </button>
+          )}
         </div>
       )}
     </>

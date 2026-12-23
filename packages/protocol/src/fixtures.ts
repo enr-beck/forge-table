@@ -1201,9 +1201,9 @@ export const serverMessages: readonly ServerMessage[] = [
       firstDifference: 0,
     },
   },
-  { type: "cardSearch", searchId: 7, offset: 0, cards: [draftBear, draftWalker], more: true },
-  { type: "cardSearch", searchId: 7, offset: 2, cards: [draftBear], more: false },
-  { type: "cardSearch", searchId: 8, offset: 0, cards: [], more: false },
+  { type: "cardSearch", searchId: 7, offset: 0, cards: [draftBear, draftWalker], more: true, total: 3 },
+  { type: "cardSearch", searchId: 7, offset: 2, cards: [draftBear], more: false, total: 3 },
+  { type: "cardSearch", searchId: 8, offset: 0, cards: [], more: false, total: 0 },
   { type: "deckFormats", formats: ["Standard", "Pioneer", "Modern", "Legacy", "Vintage", "Pauper"] },
   {
     type: "deckCheck",

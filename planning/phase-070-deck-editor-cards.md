@@ -30,6 +30,7 @@ Out of scope: limiting the search to the commander's colour identity.
 - 2026-12-22: Phase created after two drafts; built. The two switches added on the owner's request. Checked in the browser (1440×900 with all four groupings, 1280×720 with a Commander deck); `scripts/check.sh` green (622 web tests). README screenshots current: none shows the deck editor.
 - 2026-12-22: Merged main, renumbered from 069 (taken by the drawn cards); protocol 63 stays.
 - 2026-12-22: Pull request 120 merged. Search shortcuts with help on branch `claude/deck-search-shortcuts`; `scripts/check.sh` and `DeckEditorTest` green, looked at in the browser.
+- 2026-12-23: Search answers carry `total` (protocol 68, branch `claude/search-result-count`): the pager shows the exact number of pages and the matches ("Found: 7") instead of "Page 1 of 1+".
 
 ## Open items
 - Look at it with real card images on the owner's machine (Scryfall is blocked in the cloud).

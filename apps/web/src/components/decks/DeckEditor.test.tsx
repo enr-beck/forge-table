@@ -95,7 +95,7 @@ describe("DeckEditor", () => {
     act(() => void vi.advanceTimersByTime(SEARCH_DELAY_MS));
     const search = sent.filter((m) => m.type === "searchCards").at(-1);
     if (search?.type !== "searchCards") throw new Error("no search sent");
-    const answer = { ...fixture("cardSearch"), searchId: search.searchId };
+    const answer = { ...fixture("cardSearch"), searchId: search.searchId, total: 45 };
     editor = reducer({ ...initialState, deckEditor: editor }, { type: "server", message: answer }).deckEditor;
     view.rerender(
       <LocaleProvider value="en">
@@ -120,7 +120,8 @@ describe("DeckEditor", () => {
     expect(search).toMatchObject({ offset: 0, limit: 20 });
     const searches = () => sent.filter((m) => m.type === "searchCards").length;
     const before = searches();
-    expect(screen.getByText("Page 1 of 1+")).toBeTruthy();
+    // Forge counts all 45 matches: three pages of 20, named before they are loaded.
+    expect(screen.getByText("Page 1 of 3 · Found: 45")).toBeTruthy();
     expect(searches()).toBe(before);
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(sent.at(-1)).toMatchObject({

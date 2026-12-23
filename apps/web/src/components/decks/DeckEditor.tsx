@@ -321,6 +321,7 @@ export function DeckEditor({
             box={results}
             cards={search?.cards ?? []}
             more={search?.more ?? false}
+            total={search?.total ?? 0}
             searchId={searchId}
             perPage={perPage}
             columns={grid.columns}

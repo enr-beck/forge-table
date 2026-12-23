@@ -277,8 +277,9 @@ public sealed interface ServerMessage {
 
     // ------------------------------------------------------------------ deck editor (phase 016)
 
-    /** Answer to SearchCards: one printing per card name; more = Forge found more than were sent. */
-    record CardSearch(int searchId, int offset, List<DraftCard> cards, boolean more) implements ServerMessage {}
+    /** Answer to SearchCards: one printing per card name; more = Forge found more than were sent; total = all matches. */
+    record CardSearch(int searchId, int offset, List<DraftCard> cards, boolean more, int total)
+            implements ServerMessage {}
 
     /** Forge's names of the formats a deck can be checked against. */
     record DeckFormats(List<String> formats) implements ServerMessage {}
