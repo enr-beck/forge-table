@@ -432,6 +432,11 @@ export interface SeatState {
    * the AI). Ids as the client's settings name them; the client draws an id it does not know as its default.
    */
   readonly background: SeatBackground | null;
+  /**
+   * The lowest Commander bracket (1 to 4) Forge finds fitting for this player's deck (phase 075), shown to everyone in
+   * the room; null outside Commander and without a deck.
+   */
+  readonly bracket: number | null;
 }
 
 /** A table background: drawing style and motif (phase 047). */
@@ -770,6 +775,17 @@ export type ServerMessage =
   // ---- cards of a deck (phase 041)
   /** Answer to lookupCards: one entry per distinct name, in the order asked. */
   | { readonly type: "cardLookup"; readonly cards: readonly FoundCard[] }
+  /**
+   * Answer to loadDeckLink (phase 075): link as asked; name and deck (a text list as in setDeck), or both null and
+   * problem = why it did not work (English).
+   */
+  | {
+      readonly type: "deckFromLink";
+      readonly link: string;
+      readonly name: string | null;
+      readonly deck: string | null;
+      readonly problem: string | null;
+    }
   // ---- puzzles (phase 053)
   /** Answer to getPuzzles: Forge's puzzles, sorted by name. */
   | { readonly type: "puzzles"; readonly puzzles: readonly PuzzleInfo[] }
@@ -849,6 +865,45 @@ export interface LegalFormats {
   readonly unknownCards: readonly string[];
   readonly problems: readonly string[];
   readonly formatProblems: readonly FormatProblem[];
+  /** Forge's statistics of the cards it knows (phase 075); null when the list cannot be read. */
+  readonly analysis: DeckAnalysis | null;
+  /** Forge's Commander bracket (phase 075); null for a deck without a commander. */
+  readonly bracket: DeckBracket | null;
+}
+
+/** Colours in Forge's order, C = colourless. */
+export type ManaLetter = "W" | "U" | "B" | "R" | "G" | "C";
+
+/**
+ * Forge's statistics of a deck (phase 075), main deck and commander together. averageManaValue is without lands; curve =
+ * cards by mana value 0 to 7 and "8 or more" (9 steps); manaSymbols = coloured symbols in the costs; landSources = lands
+ * that make a colour; uncastable = cards the deck cannot pay for with its colours; points = Forge's lines for formats
+ * with a points list, or null.
+ */
+export interface DeckAnalysis {
+  readonly cards: number;
+  readonly lands: number;
+  readonly averageManaValue: number;
+  readonly curve: readonly CurveStep[];
+  readonly manaSymbols: Readonly<Record<ManaLetter, number>>;
+  readonly landSources: Readonly<Record<ManaLetter, number>>;
+  readonly uncastable: readonly string[];
+  readonly points: string | null;
+}
+
+/** Cards of one mana value: permanents, and instants and sorceries. */
+export interface CurveStep {
+  readonly permanents: number;
+  readonly spells: number;
+}
+
+/**
+ * The lowest Commander bracket (1 to 4) Forge finds fitting for a deck, and why: Forge's own text, sections separated by
+ * empty lines, the cards of a section indented.
+ */
+export interface DeckBracket {
+  readonly bracket: number;
+  readonly explanation: string;
 }
 
 /** Forge's reason why a deck is not legal in one format, e.g. the banned cards it contains (phase 038). */
@@ -1143,6 +1198,7 @@ export const SERVER_MESSAGE_TYPES = [
   "precons",
   "preconDeck",
   "cardLookup",
+  "deckFromLink",
   "puzzles",
   "scenarios",
   "state",
@@ -1379,6 +1435,8 @@ export type ClientMessage =
   | { readonly type: "getPreconDeck"; readonly id: string }
   /** Asks for the cards of these names, e.g. a deck list's, to show them (phase 041). Answer: cardLookup. */
   | { readonly type: "lookupCards"; readonly names: readonly string[] }
+  /** Loads the deck behind a link to Moxfield, Archidekt, TappedOut or MTGGoldfish (phase 075). Answer: deckFromLink. */
+  | { readonly type: "loadDeckLink"; readonly link: string }
   // ---- puzzles (phase 053)
   /** Answered with puzzles. */
   | { readonly type: "getPuzzles" }
@@ -1428,6 +1486,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "getPrecons",
   "getPreconDeck",
   "lookupCards",
+  "loadDeckLink",
   "getPuzzles",
   "startPuzzle",
   "getScenarios",

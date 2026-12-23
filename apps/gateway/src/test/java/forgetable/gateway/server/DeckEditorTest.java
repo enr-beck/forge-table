@@ -310,10 +310,10 @@ class DeckEditorTest {
                     format);
         }
         assertEquals(
-                List.of("Commander", "Brawl", "Oathbreaker", "Tiny Leaders"),
+                List.of("Commander", "Brawl", "Oathbreaker", "Tiny Leaders", "PreDH"),
                 DeckFormats.names()
                         .subList(
-                                DeckFormats.names().size() - 4,
+                                DeckFormats.names().size() - 5,
                                 DeckFormats.names().size()));
         assertFalse(DeckCheck.check(1, "60 Mountain", "Commander").legal());
         assertFalse(DeckCheck.check(1, "60 Mountain", "Brawl").legal());
@@ -323,7 +323,7 @@ class DeckEditorTest {
         DeckCheck.Legality wrongColour =
                 DeckCheck.legality("98 Mountain\n1 Llanowar Elves\nCommander\n1 Krenko, Tin Street Kingpin");
         assertEquals(List.of(), wrongColour.formats());
-        assertEquals(4, wrongColour.formatProblems().size(), wrongColour.toString());
+        assertEquals(5, wrongColour.formatProblems().size(), wrongColour.toString());
         assertEquals("Commander", wrongColour.formatProblems().get(0).format());
         assertTrue(wrongColour.formatProblems().get(0).problem().contains("Llanowar Elves"), wrongColour.toString());
         assertEquals("R", DeckCheck.colors(krenko));
@@ -483,6 +483,10 @@ class DeckEditorTest {
         assertEquals(
                 Config.cardSearchLimit(),
                 browser.last(ServerMessage.CardSearch.class).cards().size());
+
+        // Phase 075: a link is always answered, here without asking any site.
+        session.onMessage(new ClientMessage.LoadDeckLink("x".repeat(501)));
+        assertNotNull(browser.last(ServerMessage.DeckFromLink.class).problem());
 
         session.onMessage(new ClientMessage.CheckDeck(4, "1 Lightnig Bolt", null));
         assertEquals(

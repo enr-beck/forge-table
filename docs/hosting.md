@@ -75,6 +75,8 @@ Booster draft (phase 010):
 | `FT_MAX_CUBE_CARDS` | `2000` | Most cards in a player's own cube list. |
 | `FT_MAX_DRAFT_REPLAYS` | `2` | Most draft replays (**Replay a draft**) running at the same time; more get `replay_busy`. |
 | `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one answer of the deck editor's card search returns; the editor asks for one page of what fits on the screen, the next page when it is turned to. |
+| `FT_DECK_LINKS_ENABLED` | `true` | `false` = nobody can load a deck from a link. When on, the gateway asks Moxfield, Archidekt, TappedOut or MTGGoldfish for the deck. |
+| `FT_MAX_DECK_LINKS` | `4` | Most decks being loaded from links at the same time. |
 
 For tests and visual checks only:
 

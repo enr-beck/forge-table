@@ -224,6 +224,15 @@ class RoomRegistryTest {
         ServerMessage.DeckResult krenko = room.setDeck(m.seat(), "99 Mountain\nCommander\n1 Krenko, Mob Boss");
         assertTrue(krenko.ok(), krenko.toString());
         assertEquals(100, krenko.cardCount());
+        // Phase 075: the room sees the bracket of the deck, and only in Commander.
+        assertEquals(1, room.view().seats().get(0).bracket());
+        assertNull(room.view().seats().get(1).bracket());
+        assertNull(r.create("Pat", "ai", null, null, null, null)
+                .room()
+                .view()
+                .seats()
+                .get(1)
+                .bracket());
 
         assertEquals(
                 "constructed",

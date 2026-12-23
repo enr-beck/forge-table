@@ -29,6 +29,7 @@ import { usePrecons } from "./decks/usePrecons.ts";
 import { DeckRecordLine } from "./decks/DeckRecordLine.tsx";
 import { deckKeyOf, useDeckRecords } from "../decks/deckStats.ts";
 import { DeckNotes } from "./decks/DeckNotes.tsx";
+import { DeckLinkField } from "./decks/DeckLinkField.tsx";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
 import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
@@ -385,6 +386,12 @@ export function StartScreen({
               />
               <details className="start__deck-list">
                 <summary>{t("start.deckEdit")}</summary>
+                <DeckLinkField
+                  editor={editor}
+                  connected={connected}
+                  onSend={onSend}
+                  onDeck={(_name, text) => setDeck(text)}
+                />
                 <label className="field__label" htmlFor={`${id}-deck`}>
                   {t("start.deck")}
                 </label>

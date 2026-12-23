@@ -46,14 +46,14 @@ const answered: DeckEditorState = {
       formatProblems: [
         { format: "Standard", problem: "The following cards are not legal:\n\nLightning Bolt" },
         { format: "Pioneer", problem: "The following cards are not legal:\n\nLightning Bolt\nMountain" },
-      ],
+      ], analysis: null, bracket: null,
     },
     [legalityKey(lotus)]: {
       formats: ["Vintage"],
       colors: "",
       unknownCards: [],
       problems: [],
-      formatProblems: [{ format: "Legacy", problem: "Banned:\nBlack Lotus" }],
+      formatProblems: [{ format: "Legacy", problem: "Banned:\nBlack Lotus" }], analysis: null, bracket: null,
     },
   },
 };
@@ -200,7 +200,7 @@ describe("reducer: deckLegality", () => {
     const second = reducer(first, {
       type: "server",
       message: { type: "deckLegality", decks: [
-          { id: "deck-3", formats: ["Pauper"], colors: "W", unknownCards: [], problems: [], formatProblems: [] },
+          { id: "deck-3", formats: ["Pauper"], colors: "W", unknownCards: [], problems: [], formatProblems: [], analysis: null, bracket: null },
         ],
       },
     });

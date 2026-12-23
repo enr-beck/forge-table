@@ -47,6 +47,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ServerMessage.Precons.class, name = "precons"),
     @JsonSubTypes.Type(value = ServerMessage.PreconDeck.class, name = "preconDeck"),
     @JsonSubTypes.Type(value = ServerMessage.CardLookup.class, name = "cardLookup"),
+    @JsonSubTypes.Type(value = ServerMessage.DeckFromLink.class, name = "deckFromLink"),
     @JsonSubTypes.Type(value = ServerMessage.Puzzles.class, name = "puzzles"),
     @JsonSubTypes.Type(value = ServerMessage.Scenarios.class, name = "scenarios"),
 })
@@ -301,6 +302,8 @@ public sealed interface ServerMessage {
      * letters of WUBRG of the deck as Forge's deck lists show them, "" = colourless (phase 035). Why the deck is not
      * legal elsewhere (phase 038): unknownCards = names Forge does not know; problems = what fails in every format
      * (unreadable list, deck size, copies, sideboard); formatProblems = Forge's text per format whose own rules fail.
+     * analysis = Forge's statistics of the cards it knows, null for an unreadable list; bracket = null without a
+     * commander (phase 075).
      */
     record LegalFormats(
             String id,
@@ -308,7 +311,9 @@ public sealed interface ServerMessage {
             String colors,
             List<String> unknownCards,
             List<String> problems,
-            List<FormatProblem> formatProblems) {}
+            List<FormatProblem> formatProblems,
+            DeckAnalysis analysis,
+            DeckBracket bracket) {}
 
     /** Forge's reason why a deck is not legal in one format, e.g. the banned cards it contains (phase 038). */
     record FormatProblem(String format, String problem) {}
@@ -350,6 +355,12 @@ public sealed interface ServerMessage {
 
     /** Answer to LookupCards: one entry per distinct name, in the order asked. */
     record CardLookup(List<FoundCard> cards) implements ServerMessage {}
+
+    /**
+     * Answer to LoadDeckLink (phase 075): link as asked; name and deck (a text list as in SetDeck), or both null and
+     * problem = why it did not work.
+     */
+    record DeckFromLink(String link, String name, String deck, String problem) implements ServerMessage {}
 
     // ------------------------------------------------------------------ puzzles (phase 053)
 
