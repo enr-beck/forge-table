@@ -12,6 +12,7 @@ import defaultDeck from "../../../../decks/mono-red-chandra-ramp.txt?raw";
 import { currentSampleText, randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PuzzleBrowser } from "./PuzzleBrowser.tsx";
+import { StartSeason } from "./Season.tsx";
 import { TileIcon } from "./TileIcon.tsx";
 import { SingleLandscape } from "./SingleLandscape.tsx";
 import { DeckLandscape } from "./TableBackground.tsx";
@@ -319,6 +320,7 @@ export function StartScreen({
         <div className="start__hero-art" aria-hidden="true">
           {deckColors === null ? <SingleLandscape color="W" /> : <DeckLandscape colors={deckColors} />}
           <Embers />
+          <StartSeason />
         </div>
         <div className="start__intro">
           <h2 className="start__title">{t("start.heading")}</h2>

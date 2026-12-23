@@ -370,7 +370,8 @@
     "seats": 4,
     "setMode": "random",
     "setCodes": null,
-    "cube": null
+    "cube": null,
+    "theme": "CORE_SET"
   },
   {
     "type": "configureDraft",
@@ -385,7 +386,8 @@
       "id": null,
       "name": "Pauper night",
       "text": "1 Lightning Bolt\n1 Counterspell"
-    }
+    },
+    "theme": null
   },
   {
     "type": "configureDraft",
@@ -400,7 +402,8 @@
       "id": "LSVCube",
       "name": null,
       "text": null
-    }
+    },
+    "theme": null
   },
   {
     "type": "joinDraft",

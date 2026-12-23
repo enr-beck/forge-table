@@ -59,15 +59,15 @@ public final class DraftSetList {
     }
 
     /**
-     * Three different sets drawn from {@link DraftSets#cached()} with seeds derived from the draft seed, so
+     * Three different sets drawn from a theme of {@link DraftThemes} (null = from all sets) with seeds derived from the draft seed, so
      * the same seed draws the same sets (as long as Forge offers the same sets).
      */
-    public static DraftSetList random(long seed) {
-        List<DraftSet> pool = new ArrayList<>(DraftSets.cached());
+    public static DraftSetList random(long seed, String theme) {
+        List<DraftSet> pool = new ArrayList<>(DraftThemes.sets(theme));
         List<CardEdition> picked = new ArrayList<>();
         for (int round = 0; round < ROUNDS; round++) {
             if (pool.isEmpty()) {
-                pool = new ArrayList<>(DraftSets.cached()); // fewer sets than rounds: repeats allowed
+                pool = new ArrayList<>(DraftThemes.sets(theme)); // fewer sets than rounds: repeats allowed
             }
             int index = Math.floorMod(DraftSeeds.derive(seed, "set", round), pool.size());
             picked.add(DraftSets.find(pool.remove(index).code()));

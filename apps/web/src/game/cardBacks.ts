@@ -32,7 +32,22 @@ export const CARD_BACK_TINTS = [
 export type CardBackTint = (typeof CARD_BACK_TINTS)[number];
 
 /** "own" = what the design has in the middle, then the mana signs, ornaments ("rose" = compass) and the initial. */
-export const CARD_BACK_SYMBOLS = ["own", "w", "u", "b", "r", "g", "star", "leaf", "rose", "knot", "name"] as const;
+export const CARD_BACK_SYMBOLS = [
+  "own",
+  "w",
+  "u",
+  "b",
+  "r",
+  "g",
+  "star",
+  "leaf",
+  "rose",
+  "knot",
+  "snow",
+  "tree",
+  "gift",
+  "name",
+] as const;
 export type CardBackSymbol = (typeof CARD_BACK_SYMBOLS)[number];
 
 export const CARD_BACK_FRAMES = ["own", "gold", "rich"] as const;

@@ -17,6 +17,7 @@ import { HAND_ZOOM_KEY } from "./handZoom.ts";
 import { KEYWORD_ICON_LAYOUTS_KEY, KEYWORD_ICONS_KEY } from "./keywordIcons.ts";
 import { LIFT_PLAYABLE_KEY } from "./liftPlayable.ts";
 import { MOTION_KEY } from "./motion.ts";
+import { SEASON_KEY } from "./season.ts";
 import { SOUND_KEYS } from "./sounds.ts";
 import { STACK_SIDE_KEY } from "./stackSide.ts";
 import { TABLE_OPTION_KEYS } from "./tableOptions.ts";
@@ -49,6 +50,7 @@ export const SETTING_KEYS: readonly string[] = [
   ...Object.values(TABLE_OPTION_KEYS),
   ...Object.values(SOUND_KEYS),
   MOTION_KEY,
+  SEASON_KEY,
   LOCALE_KEY,
 ];
 

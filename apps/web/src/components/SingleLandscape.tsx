@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ManaColor } from "@forge-table/protocol";
-import { fir, firs } from "./firs.ts";
+import { FirSnow } from "./FirSnow.tsx";
+import { fir, firSnow, firs } from "./firs.ts";
 
 /** The landscape of a deck with one colour, or of a colourless one. */
 export function SingleLandscape({ color }: { color: ManaColor }) {
@@ -76,10 +77,16 @@ const SCENES: Record<ManaColor, ReactNode> = {
       <circle className="scene__glow" cx="300" cy="100" r="90" />
       <circle className="scene__light" cx="300" cy="100" r="26" />
       <path className="scene__far" d={`M0 200Q150 180 300 196T600 188V300H0z${firs(202, 70, 21)}`} />
+      <FirSnow ground="M0 200Q150 180 300 196T600 188V300H0z" firs={firs(202, 70, 21, firSnow)} />
       <path className="scene__mid" d={`M0 236Q150 222 300 234T600 228V300H0z${firs(238, 100, 37)}`} />
+      <FirSnow ground="M0 236Q150 222 300 234T600 228V300H0z" firs={firs(238, 100, 37, firSnow)} />
       <path
         className="scene__near"
         d={`M0 276Q150 264 300 274T600 268V300H0z${fir(40, 282, 190)}${fir(104, 286, 130)}${fir(486, 284, 140)}${fir(556, 282, 205)}`}
+      />
+      <FirSnow
+        ground="M0 276Q150 264 300 274T600 268V300H0z"
+        firs={firSnow(40, 282, 190) + firSnow(104, 286, 130) + firSnow(486, 284, 140) + firSnow(556, 282, 205)}
       />
     </>
   ),

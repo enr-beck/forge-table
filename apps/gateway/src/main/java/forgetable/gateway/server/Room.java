@@ -438,6 +438,9 @@ final class Room {
             rules = new GameRules(type);
             rules.setAppliedVariants(EnumSet.of(type));
             rules.setGamesPerMatch(bestOf);
+            // Between the games of a match Forge's AI swaps cards against the deck its opponent played, as in Forge's
+            // own matches (HostedMatch.getDefaultRules). It names the swaps in the game log.
+            rules.setAISideboardingEnabled(true);
             hostedMatch = match;
         }
         // A player who quits the match (Forge's NextGameDecision.QUIT) ends it without another game over.

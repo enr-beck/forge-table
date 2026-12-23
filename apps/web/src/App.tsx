@@ -15,6 +15,8 @@ import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.t
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, WATCH_KEY, writeStored } from "./net/storage.ts";
 import { loadLocale, saveLocale, type Locale } from "./i18n/index.ts";
 import { loadMotion, saveMotion, useMotion, type MotionSetting } from "./game/motion.ts";
+import { currentSeason, loadSeasonal, saveSeasonal, SeasonContext } from "./game/season.ts";
+import { SnowFilters } from "./components/Season.tsx";
 import { loadTimings, saveTiming, type Timings } from "./game/timings.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
 import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
@@ -338,6 +340,12 @@ function Shell({
     saveLiftPlayable(on);
     setLiftPlayable(on);
   };
+  const [seasonal, setSeasonal] = useState(loadSeasonal);
+  const changeSeasonal = (on: boolean) => {
+    saveSeasonal(on);
+    setSeasonal(on);
+  };
+  const season = seasonal ? currentSeason() : null;
   const [drawnPlace, setDrawnPlace] = useState(loadDrawnPlace);
   const changeDrawnPlace = (place: DrawnPlace) => {
     saveDrawnPlace(place);
@@ -374,6 +382,7 @@ function Shell({
     setHandZoom(loadHandZoom());
     setLiftPlayable(loadLiftPlayable());
     setDrawnPlace(loadDrawnPlace());
+    setSeasonal(loadSeasonal());
     setTableOptions(loadTableOptions());
     setCardBack(loadCardBack());
     setSound(loadSoundSettings());
@@ -795,220 +804,232 @@ function Shell({
   }
 
   return (
-    <div className={`app ${state.game ? "app--game" : ""}`}>
-      <header className="app-header">
-        <h1 className="app-header__title">{t("app.title")}</h1>
-        {state.game && (
-          <div className="turn-info" role="group" aria-label={t("table.turnInfo")}>
-            {phase !== null && <span className="turn-info__phase">{t.optional(`phase.${phase}`, phase)}</span>}
-            {activeName !== null && (
-              <span className="turn-info__active">
-                {t("table.activePlayer", {
-                  name: activeId === state.game.youId ? `${activeName} (${t("table.you")})` : activeName,
-                })}
-              </span>
-            )}
-          </div>
-        )}
-        {state.room?.puzzle && (
-          <span className="app-header__puzzle" title={state.room.puzzle.description ?? state.room.puzzle.name}>
-            {t("puzzle.header", { goal: puzzleGoal(t, state.room.puzzle) })}
+    <SeasonContext value={season}>
+      <div className={`app ${state.game ? "app--game" : ""}`} data-season={season ?? undefined}>
+        {season !== null && <SnowFilters />}
+        <header className="app-header">
+          <h1 className="app-header__title">{t("app.title")}</h1>
+          {state.game && (
+            <div className="turn-info" role="group" aria-label={t("table.turnInfo")}>
+              {phase !== null && <span className="turn-info__phase">{t.optional(`phase.${phase}`, phase)}</span>}
+              {activeName !== null && (
+                <span className="turn-info__active">
+                  {t("table.activePlayer", {
+                    name: activeId === state.game.youId ? `${activeName} (${t("table.you")})` : activeName,
+                  })}
+                </span>
+              )}
+            </div>
+          )}
+          {state.room?.puzzle && (
+            <span className="app-header__puzzle" title={state.room.puzzle.description ?? state.room.puzzle.name}>
+              {t("puzzle.header", { goal: puzzleGoal(t, state.room.puzzle) })}
+            </span>
+          )}
+          {state.room && <span className="app-header__room">{t("lobby.codeShort", { code: state.room.code })}</span>}
+          {state.watching && state.game && <span className="app-header__room">{t("watch.youAreWatching")}</span>}
+          {!state.room && state.draft?.info && (
+            <span className="app-header__room">{t("draft.codeShort", { code: state.draft.info.code })}</span>
+          )}
+          <span className={`conn conn--${state.connection}`} role="status">
+            {t(`conn.${state.connection}`)}
           </span>
-        )}
-        {state.room && <span className="app-header__room">{t("lobby.codeShort", { code: state.room.code })}</span>}
-        {state.watching && state.game && <span className="app-header__room">{t("watch.youAreWatching")}</span>}
-        {!state.room && state.draft?.info && (
-          <span className="app-header__room">{t("draft.codeShort", { code: state.draft.info.code })}</span>
-        )}
-        <span className={`conn conn--${state.connection}`} role="status">
-          {t(`conn.${state.connection}`)}
-        </span>
-        {state.game && state.room?.scenario && (
-          <button
-            type="button"
-            className="button app-header__button"
-            aria-pressed={scenarioOpen}
-            onClick={() => setScenarioOpen(!scenarioOpen)}
-          >
-            {t("scenario.toggle")}
+          {state.game && state.room?.scenario && (
+            <button
+              type="button"
+              className="button app-header__button"
+              aria-pressed={scenarioOpen}
+              onClick={() => setScenarioOpen(!scenarioOpen)}
+            >
+              {t("scenario.toggle")}
+            </button>
+          )}
+          {state.game && (
+            <button
+              type="button"
+              className="button app-header__button"
+              aria-pressed={logOpen}
+              onClick={() => changeLogOpen(!logOpen)}
+            >
+              {t("log.toggle")}
+            </button>
+          )}
+          {state.game && !state.gameOver && state.watching === null && !youOut && (
+            // Draw offer (phase 049): greyed while your own offer waits for an answer.
+            <button
+              type="button"
+              className="button app-header__button"
+              disabled={ownDrawOfferOpen}
+              onClick={() => act({ kind: "offerDraw" })}
+            >
+              {ownDrawOfferOpen ? t("draw.offered") : t("draw.offer")}
+            </button>
+          )}
+          {state.game && !state.gameOver && state.watching === null && !youOut && (
+            <button
+              type="button"
+              className="button button--danger app-header__button"
+              onClick={() => setConfirmConcede(true)}
+            >
+              {t("actions.concede")}
+            </button>
+          )}
+          {state.game && state.watching !== null && (
+            <button type="button" className="button app-header__button" onClick={backToStart}>
+              {t("watch.leave")}
+            </button>
+          )}
+          {state.game && !state.gameOver && state.watching === null && youOut && (
+            <button type="button" className="button app-header__button" onClick={backToStart}>
+              {t("actions.leaveTable")}
+            </button>
+          )}
+          <button type="button" className="button app-header__button" onClick={() => setSettingsOpen(true)}>
+            {t("settings.title")}
           </button>
-        )}
-        {state.game && (
-          <button
-            type="button"
-            className="button app-header__button"
-            aria-pressed={logOpen}
-            onClick={() => changeLogOpen(!logOpen)}
-          >
-            {t("log.toggle")}
-          </button>
-        )}
-        {state.game && !state.gameOver && state.watching === null && !youOut && (
-          // Draw offer (phase 049): greyed while your own offer waits for an answer.
-          <button
-            type="button"
-            className="button app-header__button"
-            disabled={ownDrawOfferOpen}
-            onClick={() => act({ kind: "offerDraw" })}
-          >
-            {ownDrawOfferOpen ? t("draw.offered") : t("draw.offer")}
-          </button>
-        )}
-        {state.game && !state.gameOver && state.watching === null && !youOut && (
-          <button
-            type="button"
-            className="button button--danger app-header__button"
-            onClick={() => setConfirmConcede(true)}
-          >
-            {t("actions.concede")}
-          </button>
-        )}
-        {state.game && state.watching !== null && (
-          <button type="button" className="button app-header__button" onClick={backToStart}>
-            {t("watch.leave")}
-          </button>
-        )}
-        {state.game && !state.gameOver && state.watching === null && youOut && (
-          <button type="button" className="button app-header__button" onClick={backToStart}>
-            {t("actions.leaveTable")}
-          </button>
-        )}
-        <button type="button" className="button app-header__button" onClick={() => setSettingsOpen(true)}>
-          {t("settings.title")}
-        </button>
-      </header>
+        </header>
 
-      <Notices notices={state.notices} onDismiss={(id) => dispatch({ type: "dismissNotice", id })} />
+        <Notices notices={state.notices} onDismiss={(id) => dispatch({ type: "dismissNotice", id })} />
 
-      <main className="app-main" data-panel-bounds="">
-        <CardBacksProvider value={cardBackOf}>
-          <DeckLookupProvider editor={state.deckEditor} connected={state.connection === "open"} send={send}>
-            {main}
-          </DeckLookupProvider>
-        </CardBacksProvider>
-      </main>
+        <main className="app-main" data-panel-bounds="">
+          <CardBacksProvider value={cardBackOf}>
+            <DeckLookupProvider editor={state.deckEditor} connected={state.connection === "open"} send={send}>
+              {main}
+            </DeckLookupProvider>
+          </CardBacksProvider>
+        </main>
 
-      {state.request &&
-        !state.request.submitted &&
-        !answersOrderItself(auto.orderTriggers, state.request) &&
-        (!state.gameOver || state.request.request.kind === "sideboard") && (
-          <RequestDialog open={state.request} cards={cards} onSend={send} />
+        {state.request &&
+          !state.request.submitted &&
+          !answersOrderItself(auto.orderTriggers, state.request) &&
+          (!state.gameOver || state.request.request.kind === "sideboard") && (
+            <RequestDialog open={state.request} cards={cards} onSend={send} />
+          )}
+        {confirmConcede && !state.gameOver && (
+          <ConcedeDialog
+            onConfirm={() => {
+              setConfirmConcede(false);
+              act({ kind: "concede" });
+            }}
+            onBack={() => setConfirmConcede(false)}
+          />
         )}
-      {confirmConcede && !state.gameOver && (
-        <ConcedeDialog
-          onConfirm={() => {
-            setConfirmConcede(false);
-            act({ kind: "concede" });
-          }}
-          onBack={() => setConfirmConcede(false)}
-        />
-      )}
-      {state.game && !state.gameOver && drawOfferToAnswer(state.drawOffer, state.game.youId) && (
-        <DrawOfferDialog
-          offerer={state.game.players.find((p) => p.id === state.drawOffer?.offererId)?.name ?? ""}
-          onAnswer={(accept) => act({ kind: "answerDraw", accept })}
-        />
-      )}
-      {state.gameOver && (
-        <GameOverDialog
-          winner={state.gameOver.winner}
-          boardLimit={state.boardLimit}
-          youName={youName}
-          onNewGame={backToStart}
-          {...(puzzle !== null &&
-            youName !== null && {
-              onRetry: () => {
-                backToStart();
-                enterPuzzle({ type: "startPuzzle", playerName: youName, puzzleId: puzzle.id });
+        {state.game && !state.gameOver && drawOfferToAnswer(state.drawOffer, state.game.youId) && (
+          <DrawOfferDialog
+            offerer={state.game.players.find((p) => p.id === state.drawOffer?.offererId)?.name ?? ""}
+            onAnswer={(accept) => act({ kind: "answerDraw", accept })}
+          />
+        )}
+        {state.gameOver && (
+          <GameOverDialog
+            winner={state.gameOver.winner}
+            boardLimit={state.boardLimit}
+            youName={youName}
+            onNewGame={backToStart}
+            {...(puzzle !== null &&
+              youName !== null && {
+                onRetry: () => {
+                  backToStart();
+                  enterPuzzle({ type: "startPuzzle", playerName: youName, puzzleId: puzzle.id });
+                },
+              })}
+            {...(scenario !== null &&
+              youName !== null && {
+                onRetry: () => {
+                  backToStart();
+                  startScenario(youName, state.scenariosOffered ? scenario.name : null);
+                },
+              })}
+            watching={state.watching !== null}
+            backToDraft={state.draft !== null}
+            match={state.gameOver.match}
+            roomFinished={state.room?.phase === "finished"}
+            nextGameSent={state.gameOver.nextGameSent}
+            onNextGame={() => {
+              act({ kind: "nextGame" });
+              dispatch({ type: "nextGameSent" });
+            }}
+          />
+        )}
+        {scenarioChooser !== null && (
+          <ScenarioBrowser
+            scenarios={state.scenarios}
+            current={scenario?.name ?? null}
+            connected={state.connection === "open"}
+            onStart={(name) => {
+              setScenarioChooser(null);
+              if (state.seat !== null) backToStart(); // leaves the scenario being played
+              startScenario(scenarioChooser, name);
+            }}
+            onClose={() => setScenarioChooser(null)}
+          />
+        )}
+        {state.sessionLost && <SessionLostDialog reason={state.sessionLost} onBack={backToStart} />}
+        {settingsOpen && (
+          <SettingsDialog
+            auto={auto}
+            onAuto={changeAuto}
+            cardImages={cardImages}
+            onCardImages={onCardImages}
+            standardArt={standardArt}
+            onStandardArt={onStandardArt}
+            cardNames={cardNames}
+            onCardNames={onCardNames}
+            imageStyle={imageStyle}
+            onImageStyle={onImageStyle}
+            keywordIcons={keywordIcons}
+            onKeywordIcons={onKeywordIcons}
+            keywordIconLayouts={keywordIconLayouts}
+            onKeywordIconLayouts={onKeywordIconLayouts}
+            backgroundPage={{
+              backgrounds,
+              look,
+              deckColors: owner.colors,
+              onBackgrounds: changeBackgrounds,
+              brightness,
+              onBrightness: changeBrightness,
+              blur,
+              onBlur: changeBlur,
+              opponentHalf,
+              onOpponentHalf: changeOpponentHalf,
+              cardBack: drawnCardBack(cardBack, owner),
+            }}
+            timings={timings}
+            onTiming={onTiming}
+            generalPage={{
+              locale,
+              onLocale,
+              motion,
+              onMotion,
+              seasonal,
+              onSeasonal: changeSeasonal,
+              onReload: reloadSettings,
+              profile,
+            }}
+            stackSide={stackSide}
+            onStackSide={changeStackSide}
+            autoYields={state.gameOver ? [] : (state.game?.autoYields ?? [])}
+            onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
+            handZoom={handZoom}
+            onHandZoom={changeHandZoom}
+            liftPlayable={liftPlayable}
+            onLiftPlayable={changeLiftPlayable}
+            drawnPlace={drawnPlace}
+            onDrawnPlace={changeDrawnPlace}
+            cardBackPage={{ cardBack, onCardBack: changeCardBack, owner }}
+            tableOptions={tableOptions}
+            onTableOption={changeTableOption}
+            soundPage={{
+              sound,
+              onSound: (next, sample) => {
+                changeSound(next);
+                player.play(sample); // to hear the new setting
               },
-            })}
-          {...(scenario !== null &&
-            youName !== null && {
-              onRetry: () => {
-                backToStart();
-                startScenario(youName, state.scenariosOffered ? scenario.name : null);
-              },
-            })}
-          watching={state.watching !== null}
-          backToDraft={state.draft !== null}
-          match={state.gameOver.match}
-          roomFinished={state.room?.phase === "finished"}
-          nextGameSent={state.gameOver.nextGameSent}
-          onNextGame={() => {
-            act({ kind: "nextGame" });
-            dispatch({ type: "nextGameSent" });
-          }}
-        />
-      )}
-      {scenarioChooser !== null && (
-        <ScenarioBrowser
-          scenarios={state.scenarios}
-          current={scenario?.name ?? null}
-          connected={state.connection === "open"}
-          onStart={(name) => {
-            setScenarioChooser(null);
-            if (state.seat !== null) backToStart(); // leaves the scenario being played
-            startScenario(scenarioChooser, name);
-          }}
-          onClose={() => setScenarioChooser(null)}
-        />
-      )}
-      {state.sessionLost && <SessionLostDialog reason={state.sessionLost} onBack={backToStart} />}
-      {settingsOpen && (
-        <SettingsDialog
-          auto={auto}
-          onAuto={changeAuto}
-          cardImages={cardImages}
-          onCardImages={onCardImages}
-          standardArt={standardArt}
-          onStandardArt={onStandardArt}
-          cardNames={cardNames}
-          onCardNames={onCardNames}
-          imageStyle={imageStyle}
-          onImageStyle={onImageStyle}
-          keywordIcons={keywordIcons}
-          onKeywordIcons={onKeywordIcons}
-          keywordIconLayouts={keywordIconLayouts}
-          onKeywordIconLayouts={onKeywordIconLayouts}
-          backgroundPage={{
-            backgrounds,
-            look,
-            deckColors: owner.colors,
-            onBackgrounds: changeBackgrounds,
-            brightness,
-            onBrightness: changeBrightness,
-            blur,
-            onBlur: changeBlur,
-            opponentHalf,
-            onOpponentHalf: changeOpponentHalf,
-            cardBack: drawnCardBack(cardBack, owner),
-          }}
-          timings={timings}
-          onTiming={onTiming}
-          generalPage={{ locale, onLocale, motion, onMotion, onReload: reloadSettings, profile }}
-          stackSide={stackSide}
-          onStackSide={changeStackSide}
-          autoYields={state.gameOver ? [] : (state.game?.autoYields ?? [])}
-          onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
-          handZoom={handZoom}
-          onHandZoom={changeHandZoom}
-          liftPlayable={liftPlayable}
-          onLiftPlayable={changeLiftPlayable}
-          drawnPlace={drawnPlace}
-          onDrawnPlace={changeDrawnPlace}
-          cardBackPage={{ cardBack, onCardBack: changeCardBack, owner }}
-          tableOptions={tableOptions}
-          onTableOption={changeTableOption}
-          soundPage={{
-            sound,
-            onSound: (next, sample) => {
-              changeSound(next);
-              player.play(sample); // to hear the new setting
-            },
-          }}
-          onClose={() => setSettingsOpen(false)}
-        />
-      )}
-    </div>
+            }}
+            onClose={() => setSettingsOpen(false)}
+          />
+        )}
+      </div>
+    </SeasonContext>
   );
 }

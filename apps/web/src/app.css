@@ -6136,3 +6136,153 @@ button.mana-symbol {
   font-weight: 700;
   line-height: 1;
 }
+
+/* Seasonal look (phase 082, Season.tsx): over the start page's landscape and between background and cards of the
+   table. The app carries data-season while there is one. */
+.season {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.season--table {
+  position: relative;
+  inset: auto;
+  z-index: -1;
+  min-height: 0;
+}
+.season--opponent {
+  grid-area: opponent;
+}
+.season--you {
+  grid-area: you;
+}
+.snow-filters {
+  position: absolute;
+}
+/* Each sheet hangs one repetition over the top and the left edge and moves by just that */
+.snowfall__sheet {
+  position: absolute;
+  inset: calc(-1 * var(--snow-h)) 0 0 calc(-1 * var(--snow-w));
+  background-size: var(--snow-w) var(--snow-h);
+  opacity: 0.8;
+  will-change: transform;
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  to {
+    transform: translate(var(--snow-w), var(--snow-h));
+  }
+}
+.snow-drift {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.garland,
+.garland__lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.garland__lights {
+  animation: garland-glow 3s ease-in-out infinite alternate;
+}
+.garland__lights + .garland__lights {
+  animation-delay: -3s;
+}
+@keyframes garland-glow {
+  from {
+    opacity: 0.45;
+  }
+}
+.fireworks__burst {
+  position: absolute;
+  translate: -50% -50%;
+  animation: firework 6.5s ease-out infinite backwards;
+}
+.season--table .fireworks {
+  opacity: 0.6;
+}
+@keyframes firework {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  22% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45%,
+  100% {
+    transform: translateY(0.8rem) scale(1.04);
+    opacity: 0;
+  }
+}
+.season-hat {
+  position: absolute;
+  z-index: 3;
+  top: -1.3rem;
+  left: 0.05rem;
+  width: 2.5rem;
+  rotate: -14deg;
+  pointer-events: none;
+}
+/* Room for the garland above the title */
+[data-season="christmas"] .start__hero {
+  padding-top: 4.2rem;
+}
+[data-season="winter"] .start__hero-art::before {
+  background: radial-gradient(ellipse 70% 60% at 50% 120%, var(--color-snow-glow), transparent 70%);
+}
+[data-season="winter"] .embers {
+  display: none;
+}
+/* Snow on the plain landscapes; water stays free, firs have their own (FirSnow.tsx) */
+[data-season] {
+  .scene__far {
+    fill: color-mix(in srgb, var(--scene-far) 65%, var(--color-snow-haze));
+    filter: url(#snowcap-thin);
+  }
+  .scene__mid {
+    fill: color-mix(in srgb, var(--scene-mid) 72%, var(--color-snow-haze));
+    filter: url(#snowcap);
+  }
+  .scene__near {
+    fill: color-mix(in srgb, var(--scene-near) 78%, var(--color-snow-haze));
+    filter: url(#snowcap);
+  }
+  .scene--u :is(.scene__mid, .scene__near),
+  .scene--g :is(.scene__far, .scene__mid, .scene__near) {
+    filter: none;
+  }
+  .scene--g .scene__mid {
+    fill: color-mix(in srgb, var(--scene-mid) 88%, var(--color-snow-haze));
+  }
+  .scene--g .scene__near {
+    fill: var(--scene-near);
+  }
+}
+.scene__snow {
+  fill: var(--color-snow);
+  opacity: 0.85;
+}
+.scene__snow--ground {
+  fill: var(--color-snow-shade);
+  opacity: 0.7;
+}
+/* No falling snow; the garland glows and the fireworks stand still */
+[data-motion="reduced"] {
+  .snowfall {
+    display: none;
+  }
+  .garland__lights,
+  .fireworks__burst {
+    animation: none;
+  }
+}

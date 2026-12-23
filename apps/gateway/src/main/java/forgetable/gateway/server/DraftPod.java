@@ -16,6 +16,7 @@ import forgetable.gateway.draft.DraftEngine;
 import forgetable.gateway.draft.DraftSeeds;
 import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.draft.DraftSets;
+import forgetable.gateway.draft.DraftThemes;
 import forgetable.gateway.draft.DraftTips;
 import forgetable.gateway.draft.ForgeCubes;
 import forgetable.gateway.draft.SealedPools;
@@ -120,6 +121,8 @@ final class DraftPod {
     private DraftSetList sets;
     /** How the sets were chosen: DraftSetList.ONE, PER_ROUND or RANDOM (phase 052). */
     private String setMode;
+    /** The theme random sets are drawn from (DraftThemes), null = all sets or another set mode. */
+    private String theme;
 
     private long seed;
     private Phase phase = Phase.LOBBY;
@@ -184,15 +187,18 @@ final class DraftPod {
             int seatCount,
             String mode,
             List<String> setCodes,
-            CubeChoice cube) {
+            CubeChoice cube,
+            String themeId) {
         requirePhase(Phase.LOBBY, "The draft has already started.");
         requireHost(by);
         Format f = Format.parse(formatJson);
         int b = checkBestOf(games);
         String m = parseSetMode(mode);
         long s = parseSeed(seedText);
-        DraftSetList chosen =
-                DraftSetList.CUBE.equals(m) ? DraftSetList.of(chooseCube(cube)) : chooseSets(m, setCode, setCodes, s);
+        String th = DraftSetList.RANDOM.equals(m) ? checkTheme(themeId) : null;
+        DraftSetList chosen = DraftSetList.CUBE.equals(m)
+                ? DraftSetList.of(chooseCube(cube))
+                : chooseSets(m, setCode, setCodes, s, th);
         if (seatCount < 2 || seatCount > 8) {
             throw new RoomException("bad_seats", "A draft has 2 to 8 seats.");
         }
@@ -204,6 +210,7 @@ final class DraftPod {
         format = f;
         bestOf = b;
         setMode = m;
+        theme = th;
         sets = chosen;
         seed = s;
         resize(seatCount);
@@ -691,7 +698,8 @@ final class DraftPod {
                 standings(),
                 setMode,
                 sets.asProtocol(),
-                sets.cube() == null ? null : sets.cube().asProtocol());
+                sets.cube() == null ? null : sets.cube().asProtocol(),
+                theme);
     }
 
     synchronized Phase phase() {
@@ -786,6 +794,14 @@ final class DraftPod {
         throw new RoomException("bad_set", "Unknown set choice " + mode + ".");
     }
 
+    /** null = all sets. */
+    private static String checkTheme(String id) {
+        if (id != null && !DraftThemes.exists(id)) {
+            throw new RoomException("bad_set", "Forge has no draft theme " + id + ".");
+        }
+        return id;
+    }
+
     /** The cube the host chose; null = the one already chosen (e.g. only the number of seats changes). */
     private Cube chooseCube(CubeChoice choice) {
         if (choice == null) {
@@ -822,13 +838,13 @@ final class DraftPod {
         }
     }
 
-    /** The sets for a set mode (from parseSetMode): setCode for "one", setCodes for "perRound", drawn from seed for "random". */
-    static DraftSetList chooseSets(String mode, String setCode, List<String> setCodes, long seed) {
+    /** The sets for a set mode (from parseSetMode): setCode for "one", setCodes for "perRound", drawn from seed and theme for "random". */
+    static DraftSetList chooseSets(String mode, String setCode, List<String> setCodes, long seed, String theme) {
         if (DraftSetList.CUBE.equals(mode)) { // a new draft starts with a set, the host chooses the cube in the lobby
             throw new RoomException("bad_set", "Choose the cube in the lobby.");
         }
         if (DraftSetList.RANDOM.equals(mode)) {
-            return DraftSetList.random(seed);
+            return DraftSetList.random(seed, theme);
         }
         if (DraftSetList.PER_ROUND.equals(mode)) {
             if (setCodes == null || setCodes.size() != DraftSetList.ROUNDS) {

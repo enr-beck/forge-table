@@ -5,6 +5,7 @@ import { useT } from "../i18n/I18nContext.tsx";
 import type { MessageKey } from "../i18n/index.ts";
 import { attackPiles, battlefieldRows, PILE_STRIP } from "../game/battlefield.ts";
 import { cardImageUrl } from "../game/cardImages.ts";
+import { SeasonHat } from "./Season.tsx";
 import { Battlefield } from "./BattlefieldRow.tsx";
 import { Card } from "./Card.tsx";
 import { CardBack } from "./CardBack.tsx";
@@ -187,6 +188,7 @@ export function PlayerArea(props: PlayerAreaProps) {
       onClick={() => onSelectPlayer(player.id)}
       {...avatarDrop.props}
     >
+      {isYou && <SeasonHat />}
       <span className="avatar__life" title={t("player.life")}>
         {player.life}
       </span>

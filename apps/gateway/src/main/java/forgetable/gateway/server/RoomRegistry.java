@@ -338,7 +338,7 @@ public final class RoomRegistry {
             throw new RoomException("bad_seats", "A draft has 2 to 8 seats.");
         }
         long seed = DraftPod.parseSeed(seedText);
-        DraftSetList sets = DraftPod.chooseSets(mode, set, setCodes, seed);
+        DraftSetList sets = DraftPod.chooseSets(mode, set, setCodes, seed, null);
         DraftPod.Format podFormat = DraftPod.Format.parse(format);
         int games = DraftPod.checkBestOf(bestOf == null ? DraftPod.DEFAULT_BEST_OF : bestOf);
         DraftPod pod;
