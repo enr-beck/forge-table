@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- **Seasonal look:** the start page and the table change with the date of your computer: snow and snowy landscapes from December to February, a fir garland and a red hat until 26 December, fireworks on 31 December and 1 January. It lies behind the cards; *Settings → General → Seasonal look* switches it off, and with reduced animations no snow falls (phase 082).
+- **Card back symbols snowflake, Christmas tree and present**, all year round (phase 082).
 - **"Always yes" and "Always no":** when Forge asks whether you want to use a "you may" ability (e.g. *Soul's Attendant*), two small buttons below *Yes* and *No* give this answer for the rest of the game, for every card with the same ability. *Settings → Game* lists the remembered answers and takes them back (phase 076).
 - **Pass until a phase:** *Pass until …* in the box at the bottom right opens a grid with a row for each player and a column for each phase. One click, and Forge passes until it gets there, e.g. to the end step of a certain opponent. It stops early if an opponent casts a spell or attacks you, or with *Stop passing* (phase 076).
 - **A whole pile attacks with one click:** while you declare attackers, a pile of equal creatures has a button *All 6*. A click on a card still moves only that card (phase 076).

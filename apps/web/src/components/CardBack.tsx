@@ -33,6 +33,30 @@ export function CardBack({ ownerId, back }: { ownerId?: number | null; back?: Dr
 const MANA = { w: SHAPES.W, u: SHAPES.U, b: SHAPES.B, r: SHAPES.R, g: SHAPES.G };
 
 const ORNAMENTS = {
+  snow: (
+    <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
+      {[0, 60, 120, 180, 240, 300].map((turn) => (
+        <path
+          key={turn}
+          transform={`rotate(${turn} 50 50)`}
+          d="M50 50V8M50 22L38 12M50 22L62 12M50 35L40 27M50 35L60 27"
+        />
+      ))}
+    </g>
+  ),
+  // A Christmas tree: a star on top, holes for the baubles (the fir of the green mana sign has neither)
+  tree: (
+    <path
+      fillRule="evenodd"
+      d="M50 0l4 9 10 1-7.500 6.500 2 9.500-8.500-5-8.500 5 2-9.500L36 10l10-1zM50 27l17 21h-8l17 21h-9l15 17H56v10H44V86H18l15-17h-9l17-21h-8zM47 44a4 4 0 1 0 .01 0zM57 58a4 4 0 1 0 .01 0zM40 64a4 4 0 1 0 .01 0zM62 74a4 4 0 1 0 .01 0zM49 74a4 4 0 1 0 .01 0z"
+    />
+  ),
+  gift: (
+    <path
+      fillRule="evenodd"
+      d="M12 34h33v14H12zM55 34h33v14H55zM16 54h29v36H16zM55 54h29v36H55zM50 30C40 4 14 8 20 22c3 8 18 8 30 8zM50 30C60 4 86 8 80 22c-3 8-18 8-30 8z"
+    />
+  ),
   star: <path d="M50 14l9 25 27-1-21 17 8 26-23-15-23 15 8-26-21-17 27 1z" />,
   leaf: (
     <path
