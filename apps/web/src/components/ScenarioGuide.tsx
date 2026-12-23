@@ -1,6 +1,7 @@
 import type { ScenarioInfo } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { useDraggablePanel } from "./useDraggablePanel.ts";
+import { scenarioLabel } from "./ScenarioBrowser.tsx";
 
 /**
  * What a test scenario is for (phase 059, dev.sh --scenario): goal, steps and expectation from the comment lines of
@@ -20,9 +21,13 @@ export function ScenarioGuide({
   const t = useT();
   const panel = useDraggablePanel("guide");
   return (
-    <aside className="scenario-guide" aria-label={t("scenario.title", { name: scenario.name })} {...panel.panelProps}>
+    <aside
+      className="scenario-guide"
+      aria-label={t("scenario.title", { name: scenarioLabel(t, scenario.name) })}
+      {...panel.panelProps}
+    >
       <header className="scenario-guide__head panel-handle" title={t("panel.moveHint")} {...panel.handleProps}>
-        <h2 className="scenario-guide__title">{t("scenario.title", { name: scenario.name })}</h2>
+        <h2 className="scenario-guide__title">{t("scenario.title", { name: scenarioLabel(t, scenario.name) })}</h2>
         <button
           type="button"
           className="button button--ghost button--icon"

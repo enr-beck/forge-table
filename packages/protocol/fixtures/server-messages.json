@@ -9,7 +9,7 @@
     "type": "welcome",
     "protocolVersion": 55,
     "scenario": {
-      "name": "try-combat",
+      "name": "try-combat-trample",
       "goal": "Trample damage with several blockers.",
       "steps": [
         "Attack with Colossal Dreadmaw.",
@@ -3205,7 +3205,7 @@
     "type": "scenarios",
     "scenarios": [
       {
-        "name": "try-saga",
+        "name": "try-permanent-saga",
         "goal": "A Saga's chapters.",
         "steps": [
           "Cast it.",
