@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - **205 more preconstructed decks:** World Championship and Pro Tour decks, Duel Decks, Challenger and Event Decks, theme decks, Game Night and starter decks from 1996 to 2026, and the two Commander decks from Secret Lair that Forge does not ship. *Forge's decks…* is now called *Precon decks…* (phase 084).
+- **How to play the new preconstructed decks:** each of these 205 decks has a short guide in English and German: plan, key cards and tips (phase 085).
 - **Decks in groups:** the preconstructed decks are grouped by kind of product (in Commander by year), the newest first, and the sample decks by play style: aggro, synergy and combo, planeswalkers, control, ramp. A click opens a group, a search opens all of them (phase 084).
 - **Commander decks listed once:** 59 of Forge's Commander decks stood in the list twice; the second entry is gone, also as a favourite. All of them now show set and year (phase 084).
 - **Set symbols** beside the set's name in the list of preconstructed decks, from the font Keyrune (phase 084).

@@ -30,7 +30,7 @@ Only Forge knows the game rules; everything else would drift from it.
 ## 4. Code
 - TypeScript `strict`; `any` only with a comment giving the reason. ESLint, Prettier and Spotless (Java) are enforced by `scripts/check.sh` and CI; switch a rule off only in `eslint.config.mjs`, with the reason.
 - Colours only via CSS variables in `apps/web/src/theme.css` (`:root`), so themes keep working.
-- Visible UI texts only via `apps/web/src/i18n/de.json` and `en.json` (guides for Forge's Commander decks: `i18n/preconGuides/`, loaded on demand). Card texts come from Forge.
+- Visible UI texts only via `apps/web/src/i18n/de.json` and `en.json` (guides for the precon decks: `i18n/preconGuides/`, loaded on demand). Card texts come from Forge.
 - Images we create are WebP.
 
 ## 5. Java for beginners

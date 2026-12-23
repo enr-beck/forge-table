@@ -1,3 +1,4 @@
+import type { Precon } from "@forge-table/protocol";
 import type { Locale } from "../i18n/index.ts";
 
 /** How to play a deck: the plan in one sentence, its key cards, tips for the opening hand and the game. */
@@ -9,20 +10,27 @@ export interface DeckGuideTexts {
 
 type Guides = Readonly<Record<string, DeckGuideTexts>>;
 
-/** The texts are large and needed only in the dialog of Forge's decks, so they are loaded on demand. */
+/** The texts are large and needed only in the dialog of the precon decks, so they are loaded on demand. */
 const loaders: Record<Locale, () => Promise<{ default: Guides }>> = {
   de: () => import("../i18n/preconGuides/de.json"),
   en: () => import("../i18n/preconGuides/en.json"),
 };
 
-/** `Breed Lethality [CM2] [2018]` → `Breed Lethality`: a reprint has the same cards, so it shares the guide. */
-export function guideKey(preconName: string): string {
-  return preconName.replace(/\s*\[.*$/, "");
+/**
+ * Under which name a deck's guide stands in the language files, null for a kind of deck without guides.
+ *
+ * - Forge's Commander decks: the name without set and year, `Breed Lethality [CM2] [2018]` → `Breed Lethality`. A
+ *   reprint has the same cards, so it shares the guide. Not by `source`: Forge lists some among its quest decks.
+ * - Decks Forge does not ship (`extra`): the name with the set, `Draconic Fury [GN2]`, as two sets may use one name
+ *   for different decks.
+ */
+export function guideKey(precon: Pick<Precon, "name" | "source" | "set" | "commander">): string | null {
+  if (precon.source === "extra") return `${precon.name} [${precon.set}]`;
+  return precon.commander ? precon.name.replace(/\s*\[.*$/, "") : null;
 }
 
-/** The guide of one of Forge's decks, or null if there is none yet. */
-export async function loadPreconGuide(locale: Locale, preconName: string): Promise<DeckGuideTexts | null> {
+/** The guide under a `guideKey`, or null if there is none. */
+export async function loadPreconGuide(locale: Locale, key: string): Promise<DeckGuideTexts | null> {
   const guides = (await loaders[locale]()).default;
-  const key = guideKey(preconName);
   return Object.hasOwn(guides, key) ? (guides[key] ?? null) : null;
 }
