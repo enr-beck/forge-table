@@ -8,6 +8,8 @@ import forge.deck.DeckSection;
 import forge.game.GameFormat;
 import forge.game.GameType;
 import forgetable.gateway.forge.CardColors;
+import forgetable.gateway.protocol.DeckAnalysis;
+import forgetable.gateway.protocol.DeckBracket;
 import forgetable.gateway.protocol.ServerMessage;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +41,7 @@ public final class DeckCheck {
         Deck deck = knownCards(parsed, unknown);
         GameType commanderType = DeckFormats.commanderType(format);
         if (commanderType != null) {
-            String problem = commanderProblem(parsed, deck, commanderType);
+            String problem = commanderProblem(parsed, deck, format);
             if (problem != null) {
                 problems.add(problem);
             }
@@ -93,7 +95,7 @@ public final class DeckCheck {
         try {
             parsed = DeckText.parse(text == null ? "" : text);
         } catch (IllegalArgumentException e) {
-            return new Legality(List.of(), List.of(), List.of(e.getMessage()), List.of());
+            return new Legality(List.of(), List.of(), List.of(e.getMessage()), List.of(), null, null);
         }
         List<String> unknown = new ArrayList<>();
         Deck deck = knownCards(parsed, unknown);
@@ -102,14 +104,15 @@ public final class DeckCheck {
             List<String> legal = new ArrayList<>();
             List<ServerMessage.FormatProblem> formatProblems = new ArrayList<>();
             for (String name : DeckFormats.WITH_COMMANDER) {
-                String problem = commanderProblem(parsed, deck, DeckFormats.commanderType(name));
+                String problem = commanderProblem(parsed, deck, name);
                 if (problem != null) {
                     formatProblems.add(new ServerMessage.FormatProblem(name, problem));
                 } else if (unknown.isEmpty()) {
                     legal.add(name);
                 }
             }
-            return new Legality(legal, unknown, List.of(), formatProblems);
+            return new Legality(
+                    legal, unknown, List.of(), formatProblems, DeckAnalyser.analyse(deck), DeckAnalyser.bracket(deck));
         }
         // Deck size, copies and sideboard size are the same for every format: check them once.
         List<String> problems = new ArrayList<>();
@@ -132,7 +135,7 @@ public final class DeckCheck {
                 legal.add(name);
             }
         }
-        return new Legality(legal, unknown, problems, formatProblems);
+        return new Legality(legal, unknown, problems, formatProblems, DeckAnalyser.analyse(deck), null);
     }
 
     /** Result of {@link #legality}; the fields as in ServerMessage.LegalFormats. */
@@ -140,7 +143,9 @@ public final class DeckCheck {
             List<String> formats,
             List<String> unknownCards,
             List<String> problems,
-            List<ServerMessage.FormatProblem> formatProblems) {}
+            List<ServerMessage.FormatProblem> formatProblems,
+            DeckAnalysis analysis,
+            DeckBracket bracket) {}
 
     /**
      * The deck's colours as letters of WUBRG (phase 035), from Forge's DeckProxy as in Forge's deck lists and in
@@ -165,12 +170,16 @@ public final class DeckCheck {
      * Forge's check for a format with a commander (see GameModes.commanderFormatProblem: deck size, singleton, colour
      * identity, banned cards, commanders and signature spell, card pool), or null when the deck passes.
      */
-    private static String commanderProblem(DeckText.Parsed parsed, Deck deck, GameType type) {
+    private static String commanderProblem(DeckText.Parsed parsed, Deck deck, String format) {
         if (!parsed.isCommanderDeck()) {
             return "The deck has no Commander section.";
         }
-        String problem = GameModes.commanderFormatProblem(deck, type);
-        return problem == null ? null : "The deck " + problem;
+        String problem = GameModes.commanderFormatProblem(deck, DeckFormats.commanderType(format));
+        if (problem != null) {
+            return "The deck " + problem;
+        }
+        GameFormat pool = DeckFormats.extraPool(format);
+        return pool == null ? null : pool.getDeckConformanceProblem(deck);
     }
 
     /** The parsed list as a Forge deck of the cards Forge knows; the names it does not know go to unknown. */

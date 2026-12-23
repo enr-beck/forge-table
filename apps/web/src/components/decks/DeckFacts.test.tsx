@@ -20,7 +20,7 @@ const facts = (formats: string[], colors: string) => ({
   colors,
   unknownCards: [],
   problems: [],
-  formatProblems: [],
+  formatProblems: [], analysis: null, bracket: null,
 });
 
 describe("splitProblem", () => {

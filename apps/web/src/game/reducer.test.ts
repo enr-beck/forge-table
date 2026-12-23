@@ -431,6 +431,7 @@ describe("reducer: rooms", () => {
             deckOk: true,
             cardBack: null,
             background: null,
+            bracket: null,
           },
           {
             seat: 1,
@@ -441,6 +442,7 @@ describe("reducer: rooms", () => {
             deckOk: true,
             cardBack: null,
             background: null,
+            bracket: null,
           },
         ],
       });

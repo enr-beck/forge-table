@@ -5294,6 +5294,149 @@ button.mana-symbol {
 .deck-why__list strong {
   color: var(--color-text);
 }
+/* Deck analysis (phase 075): Forge's numbers as blocks side by side. */
+.deck-analysis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 2.5rem;
+  overflow: auto;
+}
+.deck-analysis > section {
+  flex: 0 1 22rem;
+  min-width: 0;
+}
+.deck-analysis__title {
+  margin: 0.3rem 0 0.5rem;
+  font-size: 0.95rem;
+}
+.deck-analysis__colors {
+  border-collapse: collapse;
+}
+.deck-analysis__colors th,
+.deck-analysis__colors td {
+  padding: 0.25rem 1.2rem 0.25rem 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.deck-analysis__colors thead th {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+.deck-analysis__warning {
+  color: var(--color-warning);
+}
+.deck-analysis__points {
+  white-space: pre-line;
+}
+.mana-curve {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mana-curve__step {
+  flex: 1;
+  text-align: center;
+}
+.mana-curve__column {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 7rem;
+  padding-top: 1.2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.mana-curve__step:hover .mana-curve__column {
+  background: var(--color-surface-raised);
+}
+.mana-curve__count {
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+}
+.mana-curve__bar {
+  flex: 0 1 auto;
+  width: 70%;
+  max-width: 1.5rem;
+  margin: 0 auto;
+  background: var(--color-accent-dark);
+}
+.mana-curve__count + .mana-curve__bar {
+  border-radius: 4px 4px 0 0;
+}
+.mana-curve__bar--spells,
+.mana-curve__key--spells {
+  background: var(--color-mana-u);
+}
+.mana-curve__value {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.mana-curve__legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+.mana-curve__key {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  background: var(--color-accent-dark);
+}
+.mana-curve__key--spells {
+  margin-left: 0.8rem;
+  background: var(--color-mana-u);
+}
+.deck-bracket {
+  margin: 0 0 0.5rem;
+}
+.deck-bracket__number {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+.deck-bracket__reasons {
+  margin: 0;
+}
+.deck-bracket__reasons dt {
+  margin-top: 0.4rem;
+  font-weight: bold;
+}
+.deck-bracket__reasons dd {
+  margin: 0 0 0 0.8rem;
+  color: var(--color-text-muted);
+}
+.deck-link {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0.3rem;
+  margin: 0.4rem 0;
+}
+.deck-link__row {
+  display: flex;
+  gap: 0.5rem;
+}
+.deck-link__row .input {
+  flex: 1;
+  min-width: 0;
+}
+.deck-link .modal__error {
+  margin: 0;
+}
+.lobby__bracket {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--color-dialog-border);
+  border-radius: 1rem;
+  font-size: 0.85rem;
+}
+
 .deck-text-facts {
   display: flex;
   flex-wrap: wrap;

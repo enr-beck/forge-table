@@ -84,6 +84,7 @@ function seat(seat: number, name: string | null, extra: Partial<SeatState> = {})
     deckOk: false,
     cardBack: "classic",
     background: { style: "plain", motif: "landscape" },
+    bracket: null,
     ...extra,
   };
 }

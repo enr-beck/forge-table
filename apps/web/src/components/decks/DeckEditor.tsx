@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import type { ClientMessage, DraftCard } from "@forge-table/protocol";
-import type { DeckEditorState } from "../../game/reducer.ts";
+import type { DeckEditorState, DeckFacts } from "../../game/reducer.ts";
 import { draftCardState } from "../../game/draft.ts";
 import { NO_FILTERS, countFilters, parseSearch, setFilters, type ColorMode } from "../../decks/searchFilters.ts";
 import {
@@ -40,6 +40,7 @@ import {
 import { MOVES, MOVE_LABELS } from "./deckMoves.ts";
 import { SearchFilters } from "./SearchFilters.tsx";
 import { SearchHelp } from "./SearchHelp.tsx";
+import { DeckAnalysisView } from "./DeckAnalysisView.tsx";
 import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
 
@@ -51,7 +52,7 @@ const QUERY_MAX_LENGTH = 500;
 /** Notes share the browser's storage with all decks, so they have a limit. */
 export const NOTES_MAX_LENGTH = 4000;
 
-type View = "cards" | "list" | "text";
+type View = "cards" | "list" | "text" | "analysis";
 
 /**
  * Edits one saved deck: name, format, notes (phase 044), cards. Cards come from Forge's card search (images with the
@@ -80,6 +81,7 @@ export function DeckEditor({
   const t = useT();
   const id = useId();
   const [view, setView] = useState<View>("cards");
+  const [facts, setFacts] = useState<DeckFacts>();
   const [grouping, setGrouping] = useState(loadDeckGrouping);
   const toggleGrouping = (by: keyof DeckGrouping) => {
     const next = { ...grouping, [by]: !grouping[by] };
@@ -233,6 +235,7 @@ export function DeckEditor({
         editor={editor}
         connected={connected}
         onSend={onSend}
+        onFacts={setFacts}
       />
 
       <details className="deck-editor__notes">
@@ -430,6 +433,15 @@ export function DeckEditor({
             >
               {t("decks.viewText")}
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === "analysis"}
+              className="button button--small"
+              onClick={() => setView("analysis")}
+            >
+              {t("decks.viewAnalysis")}
+            </button>
             </div>
             {view === "cards" && (
               <div className="deck-editor__grouping" role="group" aria-label={t("decks.groupBy")}>
@@ -456,6 +468,8 @@ export function DeckEditor({
               onChange={(section, name, delta) => setList(changeCount(list, section, name, delta))}
               onMove={(section, name, to) => setList(moveOne(list, section, name, to))}
             />
+          ) : view === "analysis" ? (
+            <DeckAnalysisView facts={facts} />
           ) : view === "text" ? (
             <textarea
               className="input deck-input deck-editor__text"

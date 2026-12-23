@@ -263,6 +263,10 @@ final class Room {
         throw new RoomException("room_not_found", "No free seat in a room with this code.");
     }
 
+    boolean isCommander() {
+        return mode == GameType.Commander;
+    }
+
     synchronized ServerMessage.DeckResult setDeck(Seat seat, String deckText) {
         requireLobby();
         touch();

@@ -668,6 +668,10 @@
     ]
   },
   {
+    "type": "loadDeckLink",
+    "link": "https://moxfield.com/decks/abc123"
+  },
+  {
     "type": "getPuzzles"
   },
   {

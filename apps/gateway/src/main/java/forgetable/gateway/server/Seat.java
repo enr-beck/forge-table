@@ -24,6 +24,7 @@ import forge.gui.FThreads;
 import forge.gui.control.GameEventForwarder;
 import forge.interfaces.IGameController;
 import forge.player.PlayerControllerHuman;
+import forgetable.gateway.deck.DeckAnalyser;
 import forgetable.gateway.forge.AiTips;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.forge.ChoiceFormat;
@@ -72,6 +73,10 @@ final class Seat {
 
     String name;
     Deck deck;
+    /** Forge's Commander bracket of bracketDeck, worked out once per deck (see bracket()). */
+    private Integer bracket;
+
+    private Deck bracketDeck;
     boolean ready;
     /** The card back the player chose (phase 045), shown to everyone; null = none chosen (the AI never chooses). */
     String cardBack;
@@ -122,7 +127,19 @@ final class Seat {
 
     SeatState view() {
         boolean connected = !isHuman() || connection != null;
-        return new SeatState(index, kind, name, ready, connected, deck != null, cardBack, background);
+        return new SeatState(index, kind, name, ready, connected, deck != null, cardBack, background, bracket());
+    }
+
+    /** Only the number is shown to the others: Forge's reasons name cards of the deck. */
+    private Integer bracket() {
+        if (deck == null || !room.isCommander()) {
+            return null;
+        }
+        if (bracketDeck != deck) {
+            bracketDeck = deck;
+            bracket = DeckAnalyser.bracket(deck).bracket();
+        }
+        return bracket;
     }
 
     // ------------------------------------------------------------------ Forge wiring

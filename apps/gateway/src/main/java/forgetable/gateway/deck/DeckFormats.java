@@ -32,8 +32,14 @@ public final class DeckFormats {
     /** Forge's Tiny Leaders rules (DeckFormat.TinyLeaders: 50 cards, mana value 3 or less, its banned list). */
     public static final String TINY_LEADERS = "Tiny Leaders";
 
-    /** The formats with a commander, in the order of GameModes.COMMANDER_TYPES. */
-    public static final List<String> WITH_COMMANDER = List.of(COMMANDER, BRAWL, OATHBREAKER, TINY_LEADERS);
+    /** Commander with only the sets up to 2011 and its own banned list (phase 075): Commander's rules plus a card pool. */
+    public static final String PREDH = "PreDH";
+
+    /** The formats with a commander: first those of GameModes.COMMANDER_TYPES in the same order, then PreDH. */
+    public static final List<String> WITH_COMMANDER = List.of(COMMANDER, BRAWL, OATHBREAKER, TINY_LEADERS, PREDH);
+
+    /** Forge's casual constructed formats a deck can be checked against as well (phase 075). */
+    private static final List<String> CASUAL = List.of("Premodern", "Canadian Highlander");
 
     private DeckFormats() {}
 
@@ -42,14 +48,23 @@ public final class DeckFormats {
         for (GameFormat f : FModel.getFormats().getSanctionedList()) {
             names.add(f.getName());
         }
+        names.addAll(CASUAL);
         names.addAll(WITH_COMMANDER);
         return names;
     }
 
     /** Forge's game type for a name in {@link #WITH_COMMANDER}, or null for every other name. */
     public static GameType commanderType(String name) {
+        if (PREDH.equals(name)) {
+            return GameType.Commander;
+        }
         int i = name == null ? -1 : WITH_COMMANDER.indexOf(name);
         return i < 0 ? null : GameModes.COMMANDER_TYPES.get(i);
+    }
+
+    /** The card pool a format with a commander adds to the rules of its game type (PreDH's sets and banned cards), or null. */
+    static GameFormat extraPool(String name) {
+        return PREDH.equals(name) ? FModel.getFormats().get(PREDH) : null;
     }
 
     /** The format name of a game type from GameModes.COMMANDER_TYPES ("Tiny Leaders"), else the type's name. */
@@ -65,6 +80,6 @@ public final class DeckFormats {
                 return f;
             }
         }
-        return null;
+        return CASUAL.contains(name) ? FModel.getFormats().get(name) : null;
     }
 }

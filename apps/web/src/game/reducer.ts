@@ -322,7 +322,7 @@ export function drawOfferToAnswer(offer: DrawOfferState | null, youId: number | 
   );
 }
 
-/** What Forge says about one saved deck (answer to checkDeckFormats): legal formats and colours. */
+/** What Forge says about one saved deck (answer to checkDeckFormats): legal formats, colours, analysis and bracket. */
 export type DeckFacts = Omit<LegalFormats, "id">;
 
 /** Last answers to getDeckFormats, searchCards, checkDeck, checkDeckFormats and lookupCards. */
@@ -340,6 +340,8 @@ export interface DeckEditorState {
   readonly precons: readonly Precon[] | null;
   /** Text lists of precons fetched so far (getPreconDeck), by precon id; null = the gateway does not know it. */
   readonly preconTexts: Readonly<Record<string, string | null>>;
+  /** Last answer to loadDeckLink (phase 075). */
+  readonly link: Omit<Extract<ServerMessage, { type: "deckFromLink" }>, "type"> | null;
 }
 
 export type ClientEvent =
@@ -411,6 +413,7 @@ export const initialState: ClientState = {
     legality: {},
     precons: null,
     preconTexts: {},
+    link: null,
   },
 };
 
@@ -822,6 +825,10 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       const legality = { ...state.deckEditor.legality };
       for (const { id, ...facts } of message.decks) legality[id] = facts;
       return { ...state, deckEditor: { ...state.deckEditor, legality } };
+    }
+    case "deckFromLink": {
+      const { type: _type, ...link } = message;
+      return { ...state, deckEditor: { ...state.deckEditor, link } };
     }
     case "precons":
       return { ...state, deckEditor: { ...state.deckEditor, precons: message.decks } };

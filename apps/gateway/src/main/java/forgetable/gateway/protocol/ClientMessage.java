@@ -41,6 +41,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = ClientMessage.GetPrecons.class, name = "getPrecons"),
     @JsonSubTypes.Type(value = ClientMessage.GetPreconDeck.class, name = "getPreconDeck"),
     @JsonSubTypes.Type(value = ClientMessage.LookupCards.class, name = "lookupCards"),
+    @JsonSubTypes.Type(value = ClientMessage.LoadDeckLink.class, name = "loadDeckLink"),
     @JsonSubTypes.Type(value = ClientMessage.GetPuzzles.class, name = "getPuzzles"),
     @JsonSubTypes.Type(value = ClientMessage.StartPuzzle.class, name = "startPuzzle"),
     @JsonSubTypes.Type(value = ClientMessage.GetScenarios.class, name = "getScenarios"),
@@ -202,6 +203,9 @@ public sealed interface ClientMessage {
 
     /** names = card names, e.g. a deck list's. Answered with CardLookup. */
     record LookupCards(List<String> names) implements ClientMessage {}
+
+    /** Loads the deck behind a link to a deck site (phase 075). Answered with DeckFromLink. */
+    record LoadDeckLink(String link) implements ClientMessage {}
 
     // ------------------------------------------------------------------ puzzles (phase 053)
 
