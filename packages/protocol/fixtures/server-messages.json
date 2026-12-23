@@ -2923,7 +2923,10 @@
       "commanders": [
         "Krenko, Mob Boss"
       ],
-      "withoutData": []
+      "withoutData": [],
+      "sources": [
+        "https://edhrec.com/commanders/krenko-mob-boss"
+      ]
     }
   },
   {

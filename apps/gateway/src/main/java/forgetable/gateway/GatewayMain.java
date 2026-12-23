@@ -1,5 +1,7 @@
 package forgetable.gateway;
 
+import forgetable.gateway.deck.CommanderSuggestions;
+import forgetable.gateway.deck.Edhrec;
 import forgetable.gateway.deck.PreconDecks;
 import forgetable.gateway.forge.ForgeBootstrap;
 import forgetable.gateway.images.CardImages;
@@ -17,6 +19,10 @@ public final class GatewayMain {
         ForgeBootstrap.init(Config.forgeAssetsDir());
         System.out.printf("Forge initialised in %d ms%n", System.currentTimeMillis() - t0);
         PreconDecks.warmUp();
+        if (Config.edhrecEnabled()) {
+            CommanderSuggestions.useWebsite(
+                    Edhrec.website(Config.edhrecCacheDir(), Config.edhrecCacheDays(), GatewayVersion.value()));
+        }
 
         CardImages images = CardImages.fromConfig();
         if (images != null) {

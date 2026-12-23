@@ -4905,6 +4905,9 @@ button.mana-symbol {
   align-items: center;
   justify-content: center;
 }
+.deck-editor__pager a {
+  color: var(--color-accent-light);
+}
 /* Card size (owner): a slider sets --deck-card-scale on .deck-editor__body, for the search results and the deck. */
 .deck-editor__size {
   display: flex;

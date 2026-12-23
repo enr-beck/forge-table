@@ -21,6 +21,7 @@ import forgetable.gateway.protocol.ServerMessage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -455,7 +456,7 @@ class DeckEditorTest {
     }
 
     @Test
-    void sessionAnswersWithoutARoom() {
+    void sessionAnswersWithoutARoom() throws Exception {
         GatewaySettings settings = new GatewaySettings(
                 List.of(),
                 65536,
@@ -497,6 +498,8 @@ class DeckEditorTest {
         assertNull(search.suggested());
         ClientMessage.SuggestFor krenko = new ClientMessage.SuggestFor(List.of("Krenko, Mob Boss"), null);
         session.onMessage(new ClientMessage.SearchCards(13, "", "", "Commander", 0, 20, krenko));
+        // They are answered on another thread; an empty task behind it waits for it.
+        registry.suggestionThread().submit(() -> {}).get(30, TimeUnit.SECONDS);
         ServerMessage.CardSearch suggestions = browser.last(ServerMessage.CardSearch.class);
         assertEquals(List.of("Krenko, Mob Boss"), suggestions.suggested().commanders());
         assertTrue(names(suggestions.cards()).contains("Goblin Warchief"));

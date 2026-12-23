@@ -37,7 +37,7 @@ import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
 import { DeckCardsDialog } from "./decks/DeckCardsDialog.tsx";
 import { useDeckViewer } from "./decks/useDeckViewer.ts";
-import { AI_LEVEL_KEY, DECK_KEY, MODE_KEY, NAME_KEY, PLAYERS_KEY } from "../game/startChoices.ts";
+import { AI_LEVEL_KEY, DECK_KEY, NAME_KEY, PLAYERS_KEY } from "../game/startChoices.ts";
 import { preconKey, randomItem, useFavourites } from "../decks/favourites.ts";
 
 /** Modes with up to four players (phase 050); the gateway refuses more than two in the others. */
@@ -69,12 +69,6 @@ const AI_DEFAULT_TEXT: Record<CommanderMode, MessageKey> = {
   oathbreaker: "start.aiDeckDefaultOathbreaker",
   tinyLeaders: "start.aiDeckDefaultTinyLeaders",
 };
-
-/** The game mode used last time in this browser (phase 039). */
-function storedMode(): GameMode {
-  const stored = readStored("local", MODE_KEY);
-  return MODES.find((mode) => mode === stored) ?? "constructed";
-}
 
 const AI_LEVELS: readonly AiLevel[] = ["normal", "hard", "hardest"];
 
@@ -117,6 +111,8 @@ export interface StartRequest {
  */
 export function StartScreen({
   connected,
+  mode,
+  onMode,
   savedDecks,
   editor,
   onSend,
@@ -133,6 +129,9 @@ export function StartScreen({
   onLoadProfile,
 }: {
   connected: boolean;
+  /** The chosen game mode (phase 039). The app keeps it while the page is open; a reload starts with Constructed. */
+  mode: GameMode;
+  onMode: (mode: GameMode) => void;
   /** The player's decks saved in this browser (phase 016). */
   savedDecks: readonly SavedDeck[];
   /** Forge's precons and formats as far as the gateway has sent them (phase 033). */
@@ -172,7 +171,6 @@ export function StartScreen({
   const [deck, setDeck] = useState(storedDeck);
   /** Forge's colours of the chosen deck, for the landscape behind the title; null until Forge has answered. */
   const [deckColors, setDeckColors] = useState<string | null>(null);
-  const [mode, setMode] = useState(storedMode);
   /** A mode with a commander: decks with a commander, the format Forge checks them against. */
   const modeFormat = mode === "constructed" || hasFixedDeck(mode) ? null : MODE_FORMAT[mode];
   /** Forge builds everybody's deck (Momir Basic, MoJhoSto): nothing to choose, for you or the AI. */
@@ -203,7 +201,6 @@ export function StartScreen({
 
   const start = (message: StartRequest["message"], autoReady: boolean) => {
     writeStored("local", NAME_KEY, name);
-    writeStored("local", MODE_KEY, mode);
     writeStored("local", PLAYERS_KEY, String(players));
     writeStored("local", DECK_KEY, deck);
     onStart({ message, deck, autoReady });
@@ -431,7 +428,7 @@ export function StartScreen({
                   value={m}
                   checked={mode === m}
                   onChange={() => {
-                    setMode(m);
+                    onMode(m);
                     // No sample deck has a commander: the gateway picks a deck for the mode instead.
                     if (m !== "constructed" && aiDeckSource === "random") setAiDeckSource("default");
                   }}

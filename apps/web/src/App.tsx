@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { PROTOCOL_VERSION, type ClientAction, type ClientMessage, type ServerMessage } from "@forge-table/protocol";
+import {
+  PROTOCOL_VERSION,
+  type ClientAction,
+  type ClientMessage,
+  type GameMode,
+  type ServerMessage,
+} from "@forge-table/protocol";
 import { config } from "./config.ts";
 import {
   disconnectedOpponents,
@@ -288,6 +294,8 @@ function Shell({
   };
   // Style "Random" (phase 063): the next one of a shuffled row for each game, also within a match.
   const [randomStyles] = useState(shuffledStyles);
+  /** The start page's game mode; not stored, so a reload opens the page with Constructed. */
+  const [startMode, setStartMode] = useState<GameMode>("constructed");
   const [games, setGames] = useState(0);
   const playing = state.game !== null && state.gameOver === null;
   const [wasPlaying, setWasPlaying] = useState(playing);
@@ -771,6 +779,8 @@ function Shell({
         <StartScreen
           key={startPage}
           connected={state.connection === "open"}
+          mode={startMode}
+          onMode={setStartMode}
           savedDecks={decks}
           editor={state.deckEditor}
           onSend={send}

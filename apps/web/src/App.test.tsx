@@ -262,6 +262,20 @@ describe("App", () => {
     expect(current().last("createRoom")).toMatchObject({ opponent: "ai", aiDeck: null, mode: "commander" });
   });
 
+  it("keeps the game mode while the page is open and starts with Constructed after a reload", () => {
+    const first = setup();
+    first.current().open();
+    const mode = (name: string) => screen.getByRole<HTMLInputElement>("radio", { name });
+    fireEvent.click(mode("Commander"));
+    fireEvent.click(screen.getByRole("button", { name: "Decks verwalten" }));
+    expect(screen.queryByRole("radio", { name: "Commander" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Zurück zum Start" }));
+    expect(mode("Commander").checked).toBe(true);
+    cleanup();
+    setup().current().open();
+    expect(mode("Constructed").checked).toBe(true);
+  });
+
   it("Brawl (phase 040): only decks Forge finds legal in Brawl, the room asks for Brawl, the gateway builds the AI deck", () => {
     const { current } = setup();
     current().open();
