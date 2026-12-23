@@ -55,7 +55,7 @@ public final class Config {
      * connects again. Room for several states of a huge board and the list of precon decks (about 300 KB).
      */
     public static int maxSendQueueBytes() {
-        return positiveIntEnv("FT_MAX_SEND_QUEUE_BYTES", 4_000_000);
+        return positiveIntEnv("FT_MAX_SEND_QUEUE_BYTES", 4000000);
     }
 
     /** How long the game waits for an answer to a question before using the fallback answer. */
