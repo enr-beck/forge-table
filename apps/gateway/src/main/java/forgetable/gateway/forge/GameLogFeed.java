@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Forge's game log for one player (phase 036). Each call to {@link #update} looks at the entries Forge added since
@@ -19,7 +20,7 @@ import java.util.function.Function;
  * Forge writes its log to be read by every player (face-down cards appear as "Morph" or "Face-down card (H3)").
  * We still check each entry with Forge's visibility: the card link only for a card this player may see, and an
  * entry is left out if its card is hidden from this player and the text names that card. Each entry is judged once,
- * when it is new; a reconnect gets the same lines again ({@link #all}).
+ * when it is new; a reconnect gets the same lines again ({@link #all}), without the ids of cards hidden since.
  */
 final class GameLogFeed {
 
@@ -28,6 +29,8 @@ final class GameLogFeed {
 
     /** The card's id if this player may see it, else null (ViewProjector.visibleCardId). */
     private final Function<CardView, Integer> visibleCardId;
+    /** Forge's text without the ids of hidden cards (ViewProjector.text). */
+    private final UnaryOperator<String> textForPlayer;
 
     /** The log looked at last; another one means another game. */
     private GameLog log;
@@ -36,8 +39,9 @@ final class GameLogFeed {
     /** What this player got for each of them; null = left out. Same length as seen. */
     private final List<LogEntry> sent = new ArrayList<>();
 
-    GameLogFeed(Function<CardView, Integer> visibleCardId) {
+    GameLogFeed(Function<CardView, Integer> visibleCardId, UnaryOperator<String> textForPlayer) {
         this.visibleCardId = visibleCardId;
+        this.textForPlayer = textForPlayer;
     }
 
     /**
@@ -85,12 +89,19 @@ final class GameLogFeed {
 
     private List<LogEntry> kept() {
         List<LogEntry> out = new ArrayList<>();
-        for (LogEntry e : sent) {
+        for (int i = 0; i < sent.size(); i++) {
+            LogEntry e = sent.get(i);
             if (e != null) {
-                out.add(e);
+                out.add(asOfNow(e, seen.get(i).sourceCard()));
             }
         }
         return out;
+    }
+
+    /** An earlier line sent again: a card hidden meanwhile has another id now, which the line must not tell. */
+    private LogEntry asOfNow(LogEntry e, CardView card) {
+        boolean sameId = e.cardId() != null && e.cardId().equals(visibleCardId.apply(card));
+        return new LogEntry(e.kind(), textForPlayer.apply(e.text()), sameId ? e.cardId() : null);
     }
 
     /** How many of the entries looked at so far are still the first ones of Forge's log (same objects). */
@@ -116,7 +127,11 @@ final class GameLogFeed {
         if (card != null && cardId == null && namesHiddenCard(e.message(), card)) {
             return null;
         }
-        return new LogEntry(kind(e.type()), e.message(), cardId);
+        if (cardId != null && CardIds.isSubstitute(cardId) && namesHiddenCard(e.message(), card)) {
+            // Turned face down since Forge wrote the line, which still names it: the link would say which one it is.
+            cardId = null;
+        }
+        return new LogEntry(kind(e.type()), textForPlayer.apply(e.message()), cardId);
     }
 
     /** Whether the text contains a name of this (hidden) card: its current face or its other face (face down). */

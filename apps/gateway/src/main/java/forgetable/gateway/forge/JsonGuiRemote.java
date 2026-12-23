@@ -154,7 +154,7 @@ public final class JsonGuiRemote implements IRemote {
         this.gui = gui;
         this.projector = new ViewProjector(gui, images, deckColors);
         this.mapper = new RequestMapper(projector, nameFormat);
-        this.logFeed = new GameLogFeed(projector::visibleCardId);
+        this.logFeed = new GameLogFeed(projector::visibleCardId, projector::text);
     }
 
     /** The room's input gate: a question the game thread waits for lets a concede in (see InputGate). */
@@ -190,8 +190,8 @@ public final class JsonGuiRemote implements IRemote {
                 boolean visible = card != null && gui.mayView(card);
                 List<CardState> shown = visible ? projector.shownCards(List.of(card)) : List.of();
                 out.send(new ServerMessage.Prompt(
-                        text,
-                        visible ? card.getId() : null,
+                        projector.text(text),
+                        visible ? projector.cardId(card) : null,
                         isPriorityPrompt(text),
                         shown.isEmpty() ? null : shown.get(0),
                         trigger != null));
@@ -233,8 +233,9 @@ public final class JsonGuiRemote implements IRemote {
             }
             // Forge has ended a "pass until": at the target, or because an opponent did something.
             case applyYieldUpdate -> sendState();
-            case message -> out.send(new ServerMessage.Notice("info", (String) a[1], text(a[0])));
-            case showErrorDialog -> out.send(new ServerMessage.Notice("error", (String) a[1], text(a[0])));
+            case message -> out.send(new ServerMessage.Notice("info", (String) a[1], projector.text(text(a[0]))));
+            case showErrorDialog ->
+                out.send(new ServerMessage.Notice("error", (String) a[1], projector.text(text(a[0]))));
             case flashIncorrectAction -> out.send(new ServerMessage.Notice("warning", null, ""));
             case updateDrawOffer -> out.send(drawOffer((DrawOfferMessage.Status) a[0]));
             case finishGame, afterGameEnd -> {
@@ -297,7 +298,7 @@ public final class JsonGuiRemote implements IRemote {
                     hit.add(c.isFaceDown() ? null : c.getName());
                 }
                 out.send(new ServerMessage.FlipOntoBattlefield(
-                        flip.flipped().getId(), flip.flipped().getName(), flip.timesFlipped(), hit));
+                        projector.cardId(flip.flipped()), flip.flipped().getName(), flip.timesFlipped(), hit));
             }
         }
         if (!dice.isEmpty()) {
@@ -328,7 +329,7 @@ public final class JsonGuiRemote implements IRemote {
                 cardId == null
                         ? new ServerMessage.Tip(kind, null, null, null)
                         : new ServerMessage.Tip(
-                                kind, cardId, tip.card().getCurrentState().getName(), tip.ability()));
+                                kind, cardId, tip.card().getCurrentState().getName(), projector.text(tip.ability())));
         return answered;
     }
 

@@ -59,3 +59,8 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Problem:** German names are wanted per player, but `CardTranslation.preloadTranslation` switches the language of the whole program, rules texts included. In `cardnames-de-DE.txt` the basic land *Forest* is still called "Forest", and about 800 other faces have no German name (many front faces, e.g. *Delver of Secrets*).
 - **Cause:** Forge is made for one player per program; the names are gaps in Forge's file.
 - **Workaround:** `GermanNames` reads the file itself and adds "Wald". `GermanNamesTest.forgeStillHasNoGermanNameForForest` fails once Forge has it: then remove `GermanNames.withForest`.
+
+## 2026-12-23 · Card ids identify a card, and `CardView.getHiddenId` does not replace them (phase 087)
+- **Problem:** `CardView.getId` stays the same in every zone and follows the deck list, so it tells which card lies face down.
+- **Cause:** `getHiddenId` is made for Forge's own texts ("Face-down card (H57)"). Without a hidden number it answers with the real id; a card cast face down (`turnFaceDownNoUpdate`) gets no new one; it is the same for all viewers. `ControlGainEffect` writes the real id of a face-down creature into the log.
+- **Workaround:** `CardIds` gives each viewer own numbers and removes such ids from texts; send card ids only through `ViewProjector.cardId`. Not tied to a bug in Forge (it needs one number per viewer), so no `forgeStill…` test.

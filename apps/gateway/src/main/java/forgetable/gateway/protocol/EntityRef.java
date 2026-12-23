@@ -1,6 +1,9 @@
 package forgetable.gateway.protocol;
 
-/** Reference to a card, player or stack item by Forge's trackable id. kind is "card", "player" or "stack". */
+/**
+ * Reference to a card, player or stack item by its id: Forge's trackable id, for a card as in CardState.id. kind is
+ * "card", "player" or "stack".
+ */
 public record EntityRef(String kind, int id) {
 
     public static EntityRef card(int id) {

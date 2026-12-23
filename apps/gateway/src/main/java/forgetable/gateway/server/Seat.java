@@ -438,7 +438,7 @@ final class Seat {
             you.getCards(ZoneType.Hand).forEach(hand::add);
         }
         CardView card = hand.stream()
-                .filter(c -> c.getId() == move.cardId())
+                .filter(c -> remote.projector().isCardId(move.cardId(), c))
                 .findFirst()
                 .orElse(null);
         if (card == null) {

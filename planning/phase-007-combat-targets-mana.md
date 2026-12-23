@@ -15,7 +15,7 @@ Out of scope: card images, timers, more than two players, own rules hints (e.g. 
 - **Source of truth is Forge's `IGuiGame.setSelection(Selection)`.** Forge's inputs (`InputPassPriority`, `InputAttack`, `InputBlock`, `InputSelectTargets`, `InputPayMana`, …) report what they accept: `cards` (selectable, with `min`/`max`), `targets` (selectable players / stack items), `chosen` (marked so far, also targets kept while paying), `actionable` (cards with something to do now; in payment mode the usable mana sources; cards the *Auto* button would tap appear twice). The gateway passes this through; the client only displays it.
 - **Forge preferences switched on by the gateway:** `UI_SHOW_ACTIONABLE_HIGHLIGHTS` and `UI_SHOW_AUTOTAP_PREVIEW` (both `false` by default in Forge; without them `actionable` stays empty). Set once at Forge start-up; configuration, not rules logic.
 - **Combat and stack targets come from Forge's views:** `GameView.getCombat()` (`CombatView`: attackers, defender per attacker, blockers per attacker) and `StackItemView.getTargetCards/getTargetPlayers/getTargetStackItems`.
-- **Hidden information:** only ids are added (cards, players, stack items). Ids of hidden cards are already public in the state; no names or texts. `HiddenInfoTest` checks the new fields refer only to ids present in the receiver's state.
+- **Hidden information:** only ids are added (cards, players, stack items). Ids of hidden cards are already public in the state; no names or texts. (Corrected in phase 087: the real id did tell which card it is; hidden cards now have a substitute.) `HiddenInfoTest` checks the new fields refer only to ids present in the receiver's state.
 - **Protocol version 4** (additive, but clients should know): see below.
 
 ## Protocol (version 4)

@@ -1,0 +1,19 @@
+# Goal: A face-down card tells nobody which card it is, not even by its number in the browser.
+# Try: 1. Open a second browser (private window), enter this room's code (header) and press Watch. There, open the
+#         developer tools (F12), point the element picker at your Battering Craghorn and note its data-card-id.
+#      2. Here, cast Unsummon on your Craghorn, then cast it again face down for {3}.
+#      3. Look at the number of the face-down card in the second browser again, then reload that page.
+#      4. Attack with the face-down card, then turn it face up (morph {1}{R}{R}).
+# Expect: In the second browser the face-down card has a negative number, not the one from step 1, and still a negative
+#         one after reloading. Here it keeps its real number. The arrows and the attack look as always, and turned face
+#         up it has the number from step 1 again in both browsers.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Unsummon
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Island;Battering Craghorn
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest

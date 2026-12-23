@@ -15,7 +15,8 @@ Out of scope: arrows between the exile pile and the permanent; telling "until it
   exile by a permanent's effect, not only "until it leaves" (a *Bojuka Bog* would show the graveyard it exiled);
   the view has no duration to tell them apart, and showing what Forge links is in line with its own client.
 - **Only ids:** the exiled cards come with their exile zone, filtered there (a face-down card stays hidden); the
-  gateway sends only ids of cards in exile, so an id tells nothing new. `HiddenInfoTest`: empty for hidden cards.
+  gateway sends only ids of cards in exile, so an id tells nothing new. (Corrected in phase 087: the real id
+  did identify a face-down card; it is now a substitute, the same as in the exile zone.) `HiddenInfoTest`: empty for hidden cards.
 - **Layout:** the copy gets `attachedToId` of its permanent and goes through `battlefieldRows` like an aura (behind,
   30 % strip), untapped; the slot keeps the card's id (it is not on the battlefield, so no clash in the row).
 - **Protocol:** version 60 (still not on main), additive.

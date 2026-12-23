@@ -1,0 +1,12 @@
+# Phase 087 (HiddenCardIdsTest): a card everybody has seen goes back to the hand and is cast face down. The opponent
+# and a spectator must not recognise it by its id. Two people play it (human = first seat, ai = second seat).
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Unsummon
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Island;Battering Craghorn
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest
