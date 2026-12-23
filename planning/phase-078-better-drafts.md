@@ -27,7 +27,7 @@ Out of scope: choosing the AI's cards for it (Forge's mode "human for AI"), a th
 
 ## Status log
 - 2026-12-23: Phase created and built on branch `claude/better-drafts`.
-- 2026-12-23: Lobby and first pack of a masters draft checked in the browser.
+- 2026-12-23: Lobby and first pack of a masters draft checked in the browser. `check.sh --full` green (373 gateway tests, 743 web tests).
 
 ## Open items
 - none
