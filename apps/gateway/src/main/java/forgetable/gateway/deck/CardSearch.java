@@ -42,6 +42,22 @@ public final class CardSearch {
      */
     public static Result search(
             String query, String colors, String format, int offset, int limit, ImageRegistry images) {
+        return search(query, colors, format, null, offset, limit, images);
+    }
+
+    /**
+     * As above, but only the cards suggested for a deck's commander (phase 079), the most played ones first.
+     *
+     * @param suggestions from {@link CommanderSuggestions#forDeck}, or null for every card
+     */
+    public static Result search(
+            String query,
+            String colors,
+            String format,
+            CommanderSuggestions.Suggestions suggestions,
+            int offset,
+            int limit,
+            ImageRegistry images) {
         CardQuery wantedText = new CardQuery(normalise(query));
         String wanted = colors == null ? "" : colors.toUpperCase(Locale.ROOT);
         Predicate<PaperCard> allowed = allowedIn(format);
@@ -51,6 +67,9 @@ public final class CardSearch {
             if (!matchesColors(card.getRules(), wanted) || !allowed.test(card)) {
                 continue;
             }
+            if (suggestions != null && suggestions.decksWith(card) == 0) {
+                continue;
+            }
             PaperCard match = matchingPrinting(db, card, wantedText);
             if (match != null) {
                 matches.add(match);
@@ -58,9 +77,13 @@ public final class CardSearch {
         }
         // Names that start with the query first ("bolt" finds "Bolt Bend" before "Lightning Bolt"), then A-Z.
         String nameStart = wantedText.nameStart();
-        matches.sort(Comparator.comparing(
+        Comparator<PaperCard> order = Comparator.comparing(
                         (PaperCard c) -> !c.getName().toLowerCase(Locale.ROOT).startsWith(nameStart))
-                .thenComparing(PaperCard::getName));
+                .thenComparing(PaperCard::getName);
+        if (suggestions != null) {
+            order = Comparator.comparingInt(suggestions::decksWith).reversed().thenComparing(order);
+        }
+        matches.sort(order);
         List<DraftCard> out = new ArrayList<>();
         int from = Math.min(Math.max(0, offset), matches.size());
         int to = (int) Math.min((long) from + limit, matches.size());

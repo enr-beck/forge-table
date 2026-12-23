@@ -478,20 +478,28 @@ class DeckEditorTest {
         session.onMessage(new ClientMessage.GetDeckFormats());
         assertNotNull(browser.last(ServerMessage.DeckFormats.class));
 
-        session.onMessage(new ClientMessage.SearchCards(9, "grizzly", "", "Modern", 0, 0));
+        session.onMessage(new ClientMessage.SearchCards(9, "grizzly", "", "Modern", 0, 0, null));
         ServerMessage.CardSearch search = browser.last(ServerMessage.CardSearch.class);
         assertEquals(9, search.searchId());
         assertTrue(names(search.cards()).contains("Grizzly Bears"));
 
         // A part of the matches: the limit asked for, the offset echoed; more than FT_CARD_SEARCH_LIMIT never.
-        session.onMessage(new ClientMessage.SearchCards(11, "", "", null, 3, 4));
+        session.onMessage(new ClientMessage.SearchCards(11, "", "", null, 3, 4, null));
         ServerMessage.CardSearch part = browser.last(ServerMessage.CardSearch.class);
         assertEquals(3, part.offset());
         assertEquals(4, part.cards().size());
-        session.onMessage(new ClientMessage.SearchCards(12, "", "", null, 0, 100_000));
+        session.onMessage(new ClientMessage.SearchCards(12, "", "", null, 0, 100_000, null));
         assertEquals(
                 Config.cardSearchLimit(),
                 browser.last(ServerMessage.CardSearch.class).cards().size());
+
+        // Phase 079: suggestions for a commander, with the names they are about.
+        assertNull(search.suggested());
+        ClientMessage.SuggestFor krenko = new ClientMessage.SuggestFor(List.of("Krenko, Mob Boss"), null);
+        session.onMessage(new ClientMessage.SearchCards(13, "", "", "Commander", 0, 20, krenko));
+        ServerMessage.CardSearch suggestions = browser.last(ServerMessage.CardSearch.class);
+        assertEquals(List.of("Krenko, Mob Boss"), suggestions.suggested().commanders());
+        assertTrue(names(suggestions.cards()).contains("Goblin Warchief"));
 
         // Phase 075: a link is always answered, here without asking any site.
         session.onMessage(new ClientMessage.LoadDeckLink("x".repeat(501)));
@@ -524,7 +532,7 @@ class DeckEditorTest {
         assertEquals("Mountain", found.get(0).card().name());
         assertNull(found.get(1).card());
 
-        session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format", 0, 0));
+        session.onMessage(new ClientMessage.SearchCards(10, "bolt", "", "No Such Format", 0, 0, null));
         assertEquals("unknown_format", browser.lastErrorCode());
     }
 }

@@ -3,6 +3,7 @@ package forgetable.gateway.server;
 import forgetable.gateway.Config;
 import forgetable.gateway.deck.CardLookup;
 import forgetable.gateway.deck.CardSearch;
+import forgetable.gateway.deck.CommanderSuggestions;
 import forgetable.gateway.deck.DeckCheck;
 import forgetable.gateway.deck.DeckFormats;
 import forgetable.gateway.deck.PreconDecks;
@@ -260,15 +261,27 @@ public final class Session {
     private boolean dispatchDeckEditor(ClientMessage message) {
         if (message instanceof ClientMessage.SearchCards m) {
             CardSearch.Result result;
+            ClientMessage.SuggestFor deck = m.suggestFor();
+            CommanderSuggestions.Suggestions suggestions = deck == null
+                    ? null
+                    : CommanderSuggestions.forDeck(
+                            deck.commanders() == null ? List.of() : deck.commanders(),
+                            deck.inDeck() == null ? List.of() : deck.inDeck(),
+                            m.format());
             int cap = Config.cardSearchLimit();
             int limit = m.limit() <= 0 ? cap : Math.min(m.limit(), cap);
             int offset = Math.max(0, m.offset());
             try {
-                result = CardSearch.search(m.query(), m.colors(), m.format(), offset, limit, registry.images());
+                result = CardSearch.search(
+                        m.query(), m.colors(), m.format(), suggestions, offset, limit, registry.images());
             } catch (IllegalArgumentException e) {
                 throw new RoomException("unknown_format", e.getMessage());
             }
-            send(new ServerMessage.CardSearch(m.searchId(), offset, result.cards(), result.more(), result.total()));
+            ServerMessage.Suggested suggested = suggestions == null
+                    ? null
+                    : new ServerMessage.Suggested(suggestions.commanders(), suggestions.withoutData());
+            send(new ServerMessage.CardSearch(
+                    m.searchId(), offset, result.cards(), result.more(), result.total(), suggested));
         } else if (message instanceof ClientMessage.GetDeckFormats) {
             send(new ServerMessage.DeckFormats(DeckFormats.names()));
         } else if (message instanceof ClientMessage.CheckDeck m) {

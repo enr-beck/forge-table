@@ -472,6 +472,21 @@ export interface DrawVote {
   readonly vote: "pending" | "accepted" | "declined";
 }
 
+/** The deck suggestions are asked for: names of its commanders, and of its other cards, which are not suggested again. */
+export interface SuggestFor {
+  readonly commanders: readonly string[];
+  readonly inDeck: readonly string[];
+}
+
+/**
+ * commanders = the deck's commanders Forge has data for; withoutData = those it has none for. With no name in
+ * commanders the cards are the ones often played in the colours of withoutData.
+ */
+export interface SuggestedFor {
+  readonly commanders: readonly string[];
+  readonly withoutData: readonly string[];
+}
+
 export type ServerMessage =
   /**
    * First message on every connection. scenario (phase 059): the test scenario every game of this gateway starts from
@@ -750,6 +765,7 @@ export type ServerMessage =
    * Answer to searchCards. searchId = the request's, so the client can drop answers to older searches.
    * cards = one printing per card name (the one Forge prefers), the matches from offset on (the request's);
    * more = Forge found more after them; total = how many cards match in all (protocol 70).
+   * suggested = whom the suggestions are about if searchCards.suggestFor was set, else null (phase 079).
    */
   | {
       readonly type: "cardSearch";
@@ -758,6 +774,7 @@ export type ServerMessage =
       readonly cards: readonly DraftCard[];
       readonly more: boolean;
       readonly total: number;
+      readonly suggested: SuggestedFor | null;
     }
   /** Answer to getDeckFormats: Forge's names of the constructed formats a deck can be checked against. */
   | { readonly type: "deckFormats"; readonly formats: readonly string[] }
@@ -1441,6 +1458,8 @@ export type ClientMessage =
    * format = only cards Forge allows in that format (a name from deckFormats), null = all. Answer: cardSearch.
    * offset, limit: which part of the matches to send (protocol 64), e.g. 0 and 32, then 32 and 32 for the next ones;
    * the gateway sends at most FT_CARD_SEARCH_LIMIT cards per answer, whatever limit asks for.
+   * suggestFor (phase 079): only cards often played with this deck's commander, the most played ones first;
+   * null = all cards.
    */
   | {
       readonly type: "searchCards";
@@ -1450,6 +1469,7 @@ export type ClientMessage =
       readonly format: string | null;
       readonly offset: number;
       readonly limit: number;
+      readonly suggestFor: SuggestFor | null;
     }
   /** Asks for the formats a deck can be checked against. Answer: deckFormats. */
   | { readonly type: "getDeckFormats" }

@@ -23,6 +23,7 @@ export function SearchPages({
   columns,
   fitted,
   loading,
+  note,
   onNeedMore,
   renderCard,
 }: {
@@ -41,6 +42,8 @@ export function SearchPages({
   /** The search half has a height of its own: the wheel turns pages instead of scrolling the window. */
   fitted: boolean;
   loading: boolean;
+  /** Says what the cards are, beside the page numbers: a line of its own would cut off the cards on low windows. */
+  note?: ReactNode;
   onNeedMore: () => void;
   renderCard: (card: DraftCard, index: number) => ReactNode;
 }) {
@@ -135,6 +138,7 @@ export function SearchPages({
       </div>
       {hasCards && (
         <div className="deck-editor__pager" role="group" aria-label={t("decks.pages")}>
+          {note}
           {count > 1 && (
           <button
             type="button"
