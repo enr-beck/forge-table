@@ -3,7 +3,9 @@ import type { Precon } from "@forge-table/protocol";
 import { colorSymbols, searchPrecons, SHOWN_PRECONS } from "../../decks/precons.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
+import { useCardNames } from "../CardNames.tsx";
 import { ManaCost } from "../ManaCost.tsx";
+import { CommanderCards, CommanderLine } from "./Commanders.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { PreconGuide } from "./PreconGuide.tsx";
 import { LegalFormats } from "./DeckFacts.tsx";
@@ -17,11 +19,11 @@ import { preconKey, useFavourites } from "../../decks/favourites.ts";
 import { ModalHead } from "../dialogs/ModalHead.tsx";
 
 /**
- * The preconstructed decks (phase 033) in a dialog: search in name, set and description, filter by a format
+ * The preconstructed decks (phase 033) in a dialog: search in name, commander, set and description, filter by a format
  * Forge finds the deck legal in and by colours (phase 035), pick one. Favourites come first, the others in groups by
  * kind of product that open with a click, or all at once while searching (phase 084). Long groups grow with "Show
- * more". Each row shows name, set and year, colours and formats; the picked row
- * also Forge's description, our guide for a Commander deck (phase 044) and the action button. Everything else shown
+ * more". Each row shows name, set and year, commander, colours and formats; the picked row
+ * also the commander's card (phase 086), Forge's description, our guide for a Commander deck (phase 044) and the action button. Everything else shown
  * comes from the gateway's list.
  */
 export function PreconBrowser({
@@ -51,13 +53,14 @@ export function PreconBrowser({
   const [picked, setPicked] = useState<string | null>(null);
   /** Rows drawn at most per group (without an entry: SHOWN_PRECONS); empty again with every change of the filters. */
   const [limits, setLimits] = useState<Readonly<Record<string, number>>>({});
+  const cardNames = useCardNames();
   const symbols = useSetSymbols();
   const favourites = useFavourites();
   const { keys } = favourites;
   const matches = useMemo(
     () =>
-      searchPrecons(precons ?? [], query, format).filter((p) => matchesColors(p.colors, colors)),
-    [precons, query, format, colors],
+      searchPrecons(precons ?? [], query, format, cardNames.of).filter((p) => matchesColors(p.colors, colors)),
+    [precons, query, format, colors, cardNames],
   );
   const marked = matches.filter((p) => keys.has(preconKey(p.id)));
   const groups = useMemo(
@@ -232,18 +235,22 @@ function PreconRow({
           </span>
         </button>
       </div>
+      <CommanderLine names={precon.commanders} />
       <LegalFormats legal={precon.formats} target={null} />
       {picked && (
-        <div className="precons__details">
-          <PreconGuide precon={precon} />
-          <button type="button" className="button button--primary button--small" onClick={onPick}>
-            {action}
-          </button>
-          {onShowCards && (
-            <button type="button" className="button button--small" onClick={onShowCards}>
-              {t("deckCards.show")}
+        <div className="precons__picked">
+          <div className="precons__details">
+            <PreconGuide precon={precon} />
+            <button type="button" className="button button--primary button--small" onClick={onPick}>
+              {action}
             </button>
-          )}
+            {onShowCards && (
+              <button type="button" className="button button--small" onClick={onShowCards}>
+                {t("deckCards.show")}
+              </button>
+            )}
+          </div>
+          <CommanderCards names={precon.commanders} />
         </div>
       )}
     </li>

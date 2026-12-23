@@ -3,11 +3,12 @@ import type { ClientMessage, GameMode } from "@forge-table/protocol";
 import { sampleDecks } from "../../decks/sampleDecks.ts";
 import { groupByStyle } from "../../decks/sampleStyles.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
-import { isCommanderDeck } from "../../decks/deckText.ts";
+import { isCommanderDeck, parseDeckText } from "../../decks/deckText.ts";
 import { MAX_CHECK_CHARS } from "../../decks/deckLegality.ts";
 import { matchesColors, NO_COLOR_FILTER, type ColorFilterValue } from "../../decks/colorFilter.ts";
 import { useFavourites } from "../../decks/favourites.ts";
 import type { DeckEditorState } from "../../game/reducer.ts";
+import { useCardNames } from "../CardNames.tsx";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckColors } from "./DeckFacts.tsx";
@@ -24,6 +25,8 @@ interface DeckOption {
   readonly value: string;
   readonly name: string;
   readonly text: string;
+  /** The commanders' names, shown below the deck's; empty for a deck without one. */
+  readonly commanders: readonly string[];
 }
 
 /** What Forge is asked about an option; the ids are those of My decks and the sample deck list, to share the answers. */
@@ -76,6 +79,7 @@ export function DeckSelect({
 }) {
   const t = useT();
   const id = useId();
+  const cardNames = useCardNames();
   const favourites = useFavourites();
   const fieldRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
@@ -92,10 +96,13 @@ export function DeckSelect({
     const withCommander = mode !== "constructed";
     const mine: DeckOption[] = saved
       .filter((d) => isCommanderDeck(d.text) === withCommander)
-      .map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"), text: d.text }));
+      .map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"),
+        text: d.text,
+        commanders: withCommander ? parseDeckText(d.text).commander.map((c) => c.name) : [],
+      }));
     const styles = groupByStyle(withCommander ? [] : sampleDecks).map((g) => ({
       label: t("start.sampleDecksOf", { style: t(`samples.style.${g.style ?? "other"}`) }),
-      options: g.items.map((d): DeckOption => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
+      options: g.items.map((d): DeckOption => ({ value: `sample:${d.id}`, name: d.name, text: d.text, commanders: [] })),
     }));
     const samples = styles.flatMap((g) => g.options);
     const isFavourite = (o: DeckOption) => favourites.has(o.value);
@@ -277,7 +284,14 @@ export function DeckSelect({
                     onMouseMove={() => setActive(index)}
                     onClick={() => pick(option)}
                   >
-                    <span className="deck-select__name">{option.name}</span>
+                    <span className="deck-select__name">
+                      {option.name}
+                      {option.commanders.length > 0 && (
+                        <span className="muted small deck-select__commander">
+                          {option.commanders.map(cardNames.of).join(" + ")}
+                        </span>
+                      )}
+                    </span>
                     {colorsOf(option)}
                   </div>
                 );

@@ -75,6 +75,7 @@ class PreconDecksTest {
     void aCommanderPreconKeepsItsCommanderInTheCommanderSection() {
         ServerMessage.Precon elves = find("commander:Elven Empire [KHC] [2021]");
         assertEquals(100, elves.cards());
+        assertEquals(List.of("Lathril, Blade of the Elves"), elves.commanders());
         assertEquals("KHC", elves.set());
         assertNull(elves.description());
         // Phase 039: played only as a Commander deck.
@@ -93,6 +94,7 @@ class PreconDecksTest {
         for (ServerMessage.Precon p : PreconDecks.infos()) {
             // A few quest precons are Commander decks too (Forge keeps some commander products there).
             assertTrue(!p.source().equals("commander") || p.commander(), p.id());
+            assertEquals(p.commander(), !p.commanders().isEmpty(), p.id());
             if (p.commander()) {
                 assertTrue(
                         p.formats().isEmpty() || p.formats().equals(List.of("Commander")), p.id() + " " + p.formats());

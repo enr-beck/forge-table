@@ -343,7 +343,8 @@ public sealed interface ServerMessage {
      * One of Forge's preconstructed decks. id = "quest:" or "commander:" plus Forge's deck name; source = "quest" or
      * "commander"; set, setName and year from Forge's edition of the deck (null when Forge knows none); colors =
      * letters of WUBRG as Forge's deck lists show them; formats = as in LegalFormats; description = Forge's text or
-     * null; cards = cards in the deck as played (a commander counts as a main deck card).
+     * null; cards = cards in the deck as played (a commander counts as a main deck card); commanders = names of the cards in
+     * the Commander section, empty without one (phase 086).
      */
     record Precon(
             String id,
@@ -357,7 +358,8 @@ public sealed interface ServerMessage {
             List<String> formats,
             String description,
             int cards,
-            boolean commander) {}
+            boolean commander,
+            List<String> commanders) {}
 
     /** Answer to GetPrecons: all of Forge's preconstructed decks, sorted by name. */
     record Precons(List<Precon> decks) implements ServerMessage {}

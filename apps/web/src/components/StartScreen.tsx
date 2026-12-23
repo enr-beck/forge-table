@@ -33,6 +33,7 @@ import { DeckRecordLine } from "./decks/DeckRecordLine.tsx";
 import { deckKeyOf, useDeckRecords } from "../decks/deckStats.ts";
 import { DeckNotes } from "./decks/DeckNotes.tsx";
 import { DeckLinkField } from "./decks/DeckLinkField.tsx";
+import { CommanderLine, DeckCommanderLine } from "./decks/Commanders.tsx";
 import { DeckSelect } from "./decks/DeckSelect.tsx";
 import { SampleDeckGuide } from "./decks/SampleDeckGuide.tsx";
 import { DeckTextFacts } from "./decks/DeckTextFacts.tsx";
@@ -379,6 +380,7 @@ export function StartScreen({
                   {t("start.manageDecks")}
                 </button>
               </div>
+              <DeckCommanderLine text={deck} />
               {deckKey !== null && <DeckRecordLine record={records.get(deckKey)} />}
               {sample && <SampleDeckGuide id={sample.id} />}
               {ownDeck && <DeckNotes deck={ownDeck} />}
@@ -580,6 +582,7 @@ export function StartScreen({
                   >
                     {t("start.aiPreconChoose")}
                   </button>
+                  {aiPrecon !== null && <CommanderLine names={aiPrecon.commanders} />}
                 </div>
               ) : aiDeckSource === "randomPrecon" ? (
                 <>
@@ -629,6 +632,7 @@ export function StartScreen({
                     onSend={onSend}
                     onPick={setAiDeck}
                   />
+                  <DeckCommanderLine text={aiDeck} />
                   <textarea
                     id={`${id}-ai-deck`}
                     className="input deck-input"

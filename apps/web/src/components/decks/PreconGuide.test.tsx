@@ -32,6 +32,7 @@ const precon = (name: string, commander: boolean): Precon => ({
   description: null,
   cards: 100,
   commander,
+  commanders: [],
 });
 
 const extra = (name: string, set: string): Precon => ({ ...precon(name, false), source: "extra", set });

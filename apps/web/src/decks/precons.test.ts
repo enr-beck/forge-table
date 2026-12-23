@@ -15,17 +15,25 @@ const precon = (name: string, extra: Partial<Precon> = {}): Precon => ({
   description: null,
   cards: 60,
   commander: false,
+  commanders: [],
   ...extra,
 });
 
 const list: readonly Precon[] = [
-  precon("Elven Empire", { source: "commander", set: "KHC", setName: "Kaldheim Commander", formats: ["Vintage"] }),
+  precon("Elven Empire", { source: "commander", commanders: ["Lathril, Blade of the Elves"], set: "KHC", setName: "Kaldheim Commander", formats: ["Vintage"] }),
   precon("Grave Power", { set: "DKA", setName: "Dark Ascension", formats: ["Modern", "Vintage"] }),
   precon("Rallying Cry", { description: "Allies from all over Zendikar", formats: ["Modern"] }),
   precon("Woodland Elves", { formats: [] }),
 ];
 
 describe("searchPrecons", () => {
+  it("finds a deck by its commander, in English and in the player's language", () => {
+    const names = (query: string) =>
+      searchPrecons(list, query, "", (c) => c.replace("Blade of the Elves", "Klinge der Elfen")).map((p) => p.name);
+    expect(names("lathril")).toEqual(["Elven Empire"]);
+    expect(names("klinge der")).toEqual(["Elven Empire"]);
+  });
+
   it("returns everything in Forge's order without a search or format", () => {
     expect(searchPrecons(list, "  ", "").map((p) => p.name)).toEqual(list.map((p) => p.name));
   });

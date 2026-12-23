@@ -165,7 +165,8 @@ public final class PreconDecks {
                 DeckCheck.legalFormats(text),
                 description == null || description.isBlank() ? null : description.strip(),
                 countMain(deck),
-                GameModes.hasCommander(deck));
+                GameModes.hasCommander(deck),
+                commanders(deck));
         entries.add(new Entry(info, text));
     }
 
@@ -193,7 +194,8 @@ public final class PreconDecks {
                 DeckCheck.legalFormats(text),
                 null,
                 countMain(deck),
-                GameModes.hasCommander(deck));
+                GameModes.hasCommander(deck),
+                commanders(deck));
         entries.add(new Entry(info, text));
     }
 
@@ -234,6 +236,13 @@ public final class PreconDecks {
             commander.forEach((name, n) -> sb.append(n).append(' ').append(name).append('\n'));
         }
         return sb.toString();
+    }
+
+    /** Names of the cards in the deck's Commander section, as in its text list; empty without one. */
+    private static List<String> commanders(Deck deck) {
+        Map<String, Integer> names = new LinkedHashMap<>();
+        addCounts(names, deck.get(DeckSection.Commander));
+        return List.copyOf(names.keySet());
     }
 
     /** Forge keeps one entry per printing: add up the copies of each name. */

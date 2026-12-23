@@ -5220,6 +5220,31 @@ button.mana-symbol {
   align-items: flex-start;
   gap: 0.4rem;
 }
+/* The picked deck: guide on the left, the commander's card on the right (phase 086), on a narrow screen below it */
+.precons__picked {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+.precons__picked .precons__details {
+  flex: 1 1 18rem;
+}
+.commander-cards {
+  display: flex;
+  gap: 0.5rem;
+}
+.commander-cards .card {
+  width: 12rem;
+  height: 16.8rem;
+  font-size: 0.9rem;
+}
+.deck-select__commander {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .precons__description {
   margin: 0;
 }
@@ -6037,7 +6062,7 @@ button.mana-symbol {
   flex-wrap: wrap;
 }
 .card__keywords--horizontal.card__keywords--bottom {
-  flex-wrap: wrap-reverse;
+  flex-wrap: wrap;
 }
 .card__keywords--vertical.card__keywords--top {
   flex-direction: column;
@@ -6049,7 +6074,7 @@ button.mana-symbol {
   flex-wrap: wrap;
 }
 .card__keywords--vertical.card__keywords--right {
-  flex-wrap: wrap-reverse;
+  flex-wrap: wrap;
 }
 
 /* Medallions and chips: in a corner of the card. Below the name and type line at the top; at the bottom on the right

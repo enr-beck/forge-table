@@ -21,6 +21,7 @@ const precons: Precon[] = Array.from({ length: 2 * SHOWN_PRECONS + 5 }, (_, i) =
   description: null,
   cards: 60,
   commander: false,
+  commanders: [],
 }));
 
 const rows = () => screen.getAllByRole("listitem").length;
@@ -73,5 +74,26 @@ describe("PreconBrowser", () => {
     expect(rows()).toBe(2);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
     expect(rows()).toBe(2);
+  });
+
+  it("names the commanders in each row and shows their cards in the picked one", () => {
+    const partners = ["Tymna the Weaver", "Thrasios, Triton Hero"];
+    const { container } = renderIn(
+      <PreconBrowser
+        precons={precons.slice(0, 2).map((p, i): Precon => (i === 0 ? { ...p, commander: true, commanders: partners } : p))}
+        formats={[]}
+        title="Decks"
+        action="Play"
+        onPick={() => undefined}
+        onClose={() => undefined}
+      />,
+    );
+    const lines = container.querySelectorAll(".commander-line");
+    expect([...lines].map((l) => l.textContent)).toEqual(["Commander: Tymna the Weaver + Thrasios, Triton Hero"]);
+    expect(container.querySelector(".commander-cards")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Deck 0/ }));
+    expect([...container.querySelectorAll(".commander-cards .card")].map((c) => c.textContent)).toEqual(partners);
+    fireEvent.click(screen.getByRole("button", { name: /^Deck 1/ }));
+    expect(container.querySelector(".commander-cards")).toBeNull();
   });
 });

@@ -14,6 +14,7 @@ import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
 import { SampleDeckBrowser } from "./SampleDeckBrowser.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
 import { DeckLinkField } from "./DeckLinkField.tsx";
+import { DeckCommanderLine } from "./Commanders.tsx";
 import { DeckNotes } from "./DeckNotes.tsx";
 import { DeckCardsDialog } from "./DeckCardsDialog.tsx";
 import { DeckRecordLine } from "./DeckRecordLine.tsx";
@@ -275,6 +276,7 @@ export function DeckManager({
                     {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
                     {legal === undefined && d.format ? ` · ${d.format}` : ""}
                   </span>
+                  <DeckCommanderLine text={d.text} />
                   {facts !== undefined && (
                     <>
                       <LegalFormats legal={facts.formats} target={d.format} />

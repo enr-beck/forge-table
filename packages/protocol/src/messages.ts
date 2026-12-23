@@ -896,6 +896,8 @@ export interface Precon {
   readonly cards: number;
   /** A Commander deck (phase 039): its commander is in the Commander section; offered only in Commander rooms. */
   readonly commander: boolean;
+  /** Names of the cards in the Commander section (phase 086): one, or two partners; empty without a commander. */
+  readonly commanders: readonly string[];
 }
 
 /**
