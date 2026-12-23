@@ -72,7 +72,7 @@ final class FuzzGame {
      * time limit. Fixed in Forge after 2.0.16; remove this once
      * ForgeBugsTest.forgeStillAsksItselfWithoutEndAboutFlashback fails (phase 042).
      */
-    private static final String NOT_FOR_THE_AI = "izzet-spells-control.txt";
+    private static final String NOT_FOR_THE_AI = "izzet-ral-spells.txt";
 
     private FuzzGame() {}
 

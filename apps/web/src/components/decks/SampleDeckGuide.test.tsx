@@ -41,7 +41,7 @@ describe("SampleDeckGuide", () => {
   it("shows plan, key cards and tips in the player's language", () => {
     render(
       <LocaleProvider value="de">
-        <SampleDeckGuide id="rakdos-lizards" />
+        <SampleDeckGuide id="rakdos-gev-lizards" />
       </LocaleProvider>,
     );
     expect(screen.getByText(/^Ein schnelles Echsendeck/)).toBeDefined();

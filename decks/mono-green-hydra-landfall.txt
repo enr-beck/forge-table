@@ -1,0 +1,21 @@
+# Mono Green Hydra Landfall - Standard BO1, 1.93% of the meta, 19 wins / 12 losses (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/mono-green-1441401
+4 Llanowar Elves
+3 Bristly Bill, Spine Sower
+4 Mossborn Hydra
+4 Sazh's Chocobo
+3 Tifa Lockhart
+4 Traveling Chocobo
+2 Icetill Explorer
+1 Ordeal of Nylea
+2 Defend the Rider
+1 Herd Heirloom
+3 Chocobo Kick
+1 Ride the Shoopuf
+1 Earthbender Ascension
+1 Sapling Nursery
+15 Forest
+2 Terramorphic Expanse
+4 Evolving Wilds
+1 Fabled Passage
+4 Escape Tunnel

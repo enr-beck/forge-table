@@ -166,7 +166,7 @@ test("start", async ({ browser }) => {
   const p = await newPage(browser, {});
   await openStart(p, "Alex");
   await p.getByRole("combobox", { name: "Saved or sample deck" }).first().click();
-  await p.getByRole("option", { name: "Boros Flyers" }).click();
+  await p.getByRole("option", { name: "Boros Hellkite Flyers" }).click();
   await p.waitForTimeout(3000); // card images
   await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await p.mouse.move(2, 890);
@@ -192,7 +192,7 @@ test("combat", async ({ browser }) => {
     aigraveyard: "Burst Lightning;Stingerquill Charm;Hired Claw",
     ailibrary: many(43, "Swamp", "Mountain"),
   });
-  const { alex, sam } = await duel(browser, deck("selesnya-counters"), deck("rakdos-lizards"));
+  const { alex, sam } = await duel(browser, deck("selesnya-gearhulk-counters"), deck("rakdos-gev-lizards"));
   await nextTurn(alex, sam, 12);
   await attack(alex, sam, ["Fireglass Mentor", "Gastal Thrillseeker", "Flamecache Gecko"]);
   await block(alex, [
@@ -220,7 +220,9 @@ test("colours", async ({ browser }) => {
     aigraveyard: "Get Lost",
     ailibrary: many(44, "Plains", "Mountain"),
   });
-  const { alex, sam } = await duel(browser, deck("simic-counters"), deck("boros-flyers"), { backgrounds: "papercut" });
+  const { alex, sam } = await duel(browser, deck("simic-cuboid-counters"), deck("boros-hellkite-flyers"), {
+    backgrounds: "papercut",
+  });
   await nextTurn(alex, sam, 10);
   await attack(alex, sam, ["Cosmogrand Zenith", "Sage of the Skies"]);
   await block(alex, [["Cosmogrand Zenith", "Warden of the Grove"]]);
@@ -249,7 +251,7 @@ test("text-cards", async ({ browser }) => {
     aigraveyard: "Samut, Hazoret's Champion",
     ailibrary: many(43, "Forest", "Mountain"),
   });
-  const { alex, sam } = await duel(browser, deck("dimir-graveyard-midrange"), deck("gruul-stompy"), {
+  const { alex, sam } = await duel(browser, deck("dimir-uldaros-graveyard"), deck("gruul-ouroboroid-stompy"), {
     backgrounds: "stars",
     cardImages: "off",
     gameLog: "on",
@@ -321,8 +323,8 @@ test("table-overview and stops", async ({ browser }) => {
   });
   const { alex, sam } = await duel(
     browser,
-    deck("azorius-control"),
-    deck("golgari-demon-midrange"),
+    deck("azorius-theorist-control"),
+    deck("golgari-feaster-demons"),
     {
       phaseStops: JSON.stringify({
         ownTurn: ["MAIN1", "MAIN2"],
@@ -418,7 +420,7 @@ test("backgrounds", async ({ browser }) => {
     aibattlefield: "Plains;Forest;Reliquary Tower;Llanowar Elves;Serra Angel",
     ailibrary: many(50, "Plains", "Forest"),
   });
-  const { alex, sam } = await duel(browser, deck("izzet-spells-control"), deck("selesnya-counters"));
+  const { alex, sam } = await duel(browser, deck("izzet-ral-spells"), deck("selesnya-gearhulk-counters"));
   await nextTurn(sam, alex, 5);
   const shots: string[] = [];
   for (const [style, motif] of [
@@ -484,7 +486,7 @@ test("stack-and-preview", async ({ browser }) => {
     aibattlefield:
       "Plains;Plains;Plains;Plains;Plains;Hinterland Sanctifier;Hinterland Sanctifier;Ajani's Pridemate;Authority of the Consuls;Arcane Encyclopedia",
   });
-  const { alex, sam } = await duel(browser, deck("izzet-spells-control"), deck("orzhov-lifegain"), {
+  const { alex, sam } = await duel(browser, deck("izzet-ral-spells"), deck("orzhov-amalia-lifegain"), {
     backgrounds: "woodblock",
   });
   await nextTurn(alex, sam, 8);

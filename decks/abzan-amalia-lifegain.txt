@@ -1,0 +1,19 @@
+# Abzan Amalia Lifegain - Standard BO1, 0.77% of the meta, 99 wins / 87 losses (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/abzan-1443282
+4 Amalia Benavides Aguirre
+4 Essence Channeler
+4 Starscape Cleric
+4 Hinterland Sanctifier
+4 Haliya, Guided by Light
+4 Virulent Emissary
+3 Moseo, Vein's New Dean
+3 Liliana the Faultless
+4 Case of the Uneaten Feast
+4 Lunar Convocation
+2 Professor Dellian Fel
+5 Plains
+1 Swamp
+4 Godless Shrine
+2 Overgrown Tomb
+4 Temple Garden
+4 Starting Town

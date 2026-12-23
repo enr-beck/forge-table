@@ -72,7 +72,7 @@ class AiTipsTest {
         List<Long> millis = new ArrayList<>();
         int[] seen = new int[2]; // last turn, prompts at which an undo was possible
 
-        playWithTips("jund-planeswalkers.txt", random, 18, (bot, human) -> {
+        playWithTips("jund-garruk-planeswalkers.txt", random, 18, (bot, human) -> {
             Player me = human.getPlayer();
             Game game = me.getGame();
             assertTrue(AiTips.mayAsk(human));
@@ -125,7 +125,7 @@ class AiTipsTest {
     void aTipDoesNotDependOnHiddenCards() throws Exception {
         Random random = new Random(TestSeed.VALUE);
         int[] otherHand = new int[1];
-        playWithTips("golgari-demon-midrange.txt", new Random(TestSeed.VALUE), 10, (bot, human) -> {
+        playWithTips("golgari-feaster-demons.txt", new Random(TestSeed.VALUE), 10, (bot, human) -> {
             Player me = human.getPlayer();
             Player opponent = me.getSingleOpponent();
             long seed = random.nextLong();
@@ -206,7 +206,7 @@ class AiTipsTest {
                     "opponent",
                     "ai",
                     "aiDeck",
-                    GameHarness.deck("jeskai-planeswalkers.txt"),
+                    GameHarness.deck("jeskai-mentor-planeswalkers.txt"),
                     "aiLevel",
                     null,
                     "mode",

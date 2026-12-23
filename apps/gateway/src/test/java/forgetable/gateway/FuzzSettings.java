@@ -52,11 +52,11 @@ record FuzzSettings(
                     Long.parseLong(System.getProperty("fuzz.gameSeed").trim()),
                     Long.parseLong(System.getProperty("fuzz.botSeed", "1").trim()),
                     constructed
-                            ? System.getProperty("fuzz.deck", "mono-red-ramp.txt")
+                            ? System.getProperty("fuzz.deck", "mono-red-chandra-ramp.txt")
                                     .trim()
                             : null,
                     constructed
-                            ? System.getProperty("fuzz.aiDeck", "mono-green-landfall.txt")
+                            ? System.getProperty("fuzz.aiDeck", "mono-green-hydra-landfall.txt")
                                     .trim()
                             : null,
                     blankToNull(System.getProperty("fuzz.aiLevel", "")),

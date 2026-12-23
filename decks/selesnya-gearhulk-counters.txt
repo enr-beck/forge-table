@@ -1,0 +1,32 @@
+# Selesnya Gearhulk Counters - Standard BO1, 1.54% of the meta, 21 wins / 10 losses (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/selesnya-1440286
+4 Bejeweled Warg
+4 Gene Pollinator
+4 Llanowar Elves
+4 Michelangelo, Weirdness to 11
+4 Ouroboroid
+4 Pawpatch Recruit
+2 Brightglass Gearhulk
+2 Surrak, Elusive Hunter
+1 Guiding Hydra
+4 Practiced Offense
+2 Meltstrider's Resolve
+2 Seam Rip
+6 Forest
+4 Hushwood Verge
+4 Temple Garden
+3 Starting Town
+2 Abandoned Air Temple
+2 Multiversal Passage
+2 Plains
+
+Sideboard
+2 Doorkeeper Thrull
+2 Clarion Conqueror
+2 Leatherhead, Swamp Stalker
+1 Arachne, Psionic Weaver
+1 Brightglass Gearhulk
+1 Surrak, Elusive Hunter
+2 Sheltered by Ghosts
+1 Erode
+1 Skateboard

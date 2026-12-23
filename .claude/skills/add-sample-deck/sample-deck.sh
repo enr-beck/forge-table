@@ -71,7 +71,7 @@ case "$mode" in
         prepare_java
         # A JVM out of memory would hang (Forge's threads keep it alive): end it, the run then reports FAILED.
         export JAVA_TOOL_OPTIONS=-XX:+ExitOnOutOfMemoryError
-        # 6 GB: the bot keeps every message, which outgrows 2 GB with a big board in a long game (bant-tokens: ~9500
+        # 6 GB: the bot keeps every message, which outgrows 2 GB with a big board in a long game (bant-felidar-tokens: ~9500
         # cards, 4000 actions in 20 turns).
         # Seed 1: against another sample deck; seed 2: against a harmless deck, so the expensive cards come up too.
         (cd "$gateway" && mvn -q -B test-compile exec:exec@bot-run "-Dbot.decks=$1" -Dbot.seed=1 -Dbot.games=2 -Dsim.xmx=6g) >"$work/bot.log" 2>&1

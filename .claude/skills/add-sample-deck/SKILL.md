@@ -32,14 +32,18 @@ Ask the owner (single choice, `AskUserQuestion`) when:
 
 ## 2. Name and file
 - **Format:** the owner's, else the first in `LEGAL` (Forge's order: Standard, Pioneer, Modern, …).
-- **Id** (kebab-case file name; by default also the display name: `mono-white-hero-auras` → *Mono White Hero Auras*): the play style (`auras`,
-  `lifegain`, `planeswalkers`, `ramp`, `control`, …, from the card texts), by default with `COLOR NAME` in front,
-  e.g. `grixis-planeswalkers`. Combine a theme with the style when card effects depend on it: a creature type
-  (`mono-black-demon-control`: many Demons, and cards check for a Demon), legendary creatures
-  (`naya-legendary-lifegain`), a keyword (`gruul-trample-pump`) or a second mechanic
-  (`abzan-lifegain-planeswalkers`). The colour prefix is optional: leave it out when the owner says so ("ohne
+- **Id** (kebab-case file name; by default also the display name: `mono-white-ethereal-auras` → *Mono White Ethereal
+  Auras*): `COLOR NAME`, then (part of) the name of a key card, then the play style (`auras`, `lifegain`,
+  `planeswalkers`, `ramp`, `control`, …, from the card texts), e.g. `grixis-pyromancer-planeswalkers` (Way of the
+  Pyromancer). The key card is always there (owner's wish, 2026-12-23); a short, recognisable part of its name is
+  enough: `jeskai-mirrorform-overlords` (Overlord of the Mistmoors), `bant-homunculus-tokens` (Homunculus Horde),
+  `mono-red-chandra-ramp`. The style word may name a theme when card effects depend on it: a creature type
+  (`golgari-feaster-demons`: Demons, and cards check for a Demon), a keyword (`boros-hellkite-flyers`) or a
+  mechanic (`abzan-galactus-sagas`). The colour prefix is optional: leave it out when the owner says so ("ohne
   Farbpräfix", "no colour prefix") or gives a name without one. A name the owner gives wins. If `decks/<id>.txt`
-  exists, ask. Use Forge's colours, except a colour only the sideboard or one card needs.
+  exists, ask. Use Forge's colours, except a colour only the sideboard or one card needs. A sample deck renamed
+  later gets an entry in `apps/web/src/decks/sampleDeckRenames.ts` (old id → new id), so favourites and the
+  wins and losses per deck stay with it.
 - **Name:** the client shows the name from line 1 (`# <Name> - <format>`), not the file name. A different name,
   even one another deck already has (two lists of one archetype), goes in with `--name "<Name>"`; the id stays
   unique, as guide keys and favourites (`sample:<id>`) use it.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deckDisplayName, deckId, randomSampleDeck, sampleDecks, toSampleDecks } from "./sampleDecks";
+import { currentSampleText, deckDisplayName, deckId, randomSampleDeck, sampleDecks, toSampleDecks } from "./sampleDecks";
 
 describe("deckId", () => {
   it("strips folder and .txt", () => {
@@ -65,8 +65,8 @@ describe("randomSampleDeck", () => {
 
 describe("sampleDecks", () => {
   it("bundles the decks folder, including the mono red default", () => {
-    const red = sampleDecks.find((d) => d.id === "mono-red-ramp");
-    expect(red?.name).toBe("Mono Red Ramp");
+    const red = sampleDecks.find((d) => d.id === "mono-red-chandra-ramp");
+    expect(red?.name).toBe("Mono Red Chandra Ramp");
     expect(red?.text.length).toBeGreaterThan(0);
   });
 
@@ -74,5 +74,18 @@ describe("sampleDecks", () => {
     const ids = sampleDecks.map((d) => d.id);
     expect(ids).not.toContain("red-aggro");
     expect(ids).not.toContain("green-stompy");
+  });
+});
+
+describe("currentSampleText", () => {
+  const decks = [{ id: "red-chandra", name: "Red Chandra", text: "# Red Chandra - Standard\n# Source: x\n4 Shock\n" }];
+
+  it("gives a sample deck stored under its old name the current text", () => {
+    expect(currentSampleText("# Red Aggro - Standard\n# Source: x\n4 Shock\n", decks)).toBe(decks[0]?.text);
+  });
+
+  it("keeps the current text and any other deck as they are", () => {
+    expect(currentSampleText(decks[0]?.text ?? "", decks)).toBe(decks[0]?.text);
+    expect(currentSampleText("# Red Aggro - Standard\n3 Shock\n", decks)).toBe("# Red Aggro - Standard\n3 Shock\n");
   });
 });

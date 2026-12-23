@@ -24,8 +24,8 @@ class FuzzRepeatTest {
      * A game of 12 turns with spells, combat, choices, cancelled prompts and ignored clicks (game 4 of run seed 1,
      * about 15 s; phase 057 chose it instead of a 16-turn game to keep CI short).
      */
-    private static final FuzzGame.Setup SETUP =
-            FuzzGame.Setup.constructed(194110086, 424411514, "esper-bounce.txt", "rakdos-lizards.txt", "hard");
+    private static final FuzzGame.Setup SETUP = FuzzGame.Setup.constructed(
+            194110086, 424411514, "esper-pixie-bounce.txt", "rakdos-gev-lizards.txt", "hard");
 
     @Test
     void sameSeedsPlayTheSameGame() throws Exception {

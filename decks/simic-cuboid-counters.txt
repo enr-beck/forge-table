@@ -1,0 +1,43 @@
+# Simic Cuboid Counters - Standard BO1, 0.39% of the meta (30 days up to 2026-12-18)
+# Source: https://mtgaassistant.net/Meta/Standard-BO1/Deck/simic-1441123
+1 Leatherhead, Swamp Stalker
+2 Warden of the Grove
+1 Railway Brawler
+1 Elrond, Moon-Reader
+1 Mister Fantastic, Reed Richards
+1 Mikey & Leo, Chaos & Order
+4 Ouroboroid
+4 Cuboid Colony
+1 Michelangelo, Weirdness to 11
+1 Poison Dart Frog
+4 Llanowar Elves
+1 Great Divide Guide
+2 Frog Butler
+1 She-Hulk, Jade Defender
+1 Dr. Joseph M'Benga
+1 Fractal Tender
+1 Zimone, All-Questioning
+1 Zimone, Paradox Sculptor
+1 Garruk, Curse Breaker
+1 The Theorist, Jace Beleren
+2 Frozen in Ice
+2 Archdruid's Charm
+1 Innkeeper's Talent
+1 Sylvan Scavenging
+1 Germination Practicum
+1 The Arkenstone
+1 Bite Down
+1 Echocasting Symposium
+1 Kitnap
+2 Training Regimen
+4 Island
+6 Forest
+1 Soulstone Sanctuary
+1 Baxter Building
+1 Ba Sing Se
+1 Ni'Var Science Academy
+1 Romulus
+1 Pym Technologies
+2 Earth, Sector 001
+1 Thornwood Falls
+1 Theorist's Sanctum
