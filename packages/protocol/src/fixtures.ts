@@ -391,7 +391,7 @@ export const serverMessages: readonly ServerMessage[] = [
     type: "welcome",
     protocolVersion: 55,
     scenario: {
-      name: "try-combat",
+      name: "try-combat-trample",
       goal: "Trample damage with several blockers.",
       steps: ["Attack with Colossal Dreadmaw.", "Split the damage among the blockers."],
       expect: "The rest of the damage goes to the AI.",
@@ -1418,7 +1418,12 @@ export const serverMessages: readonly ServerMessage[] = [
   {
     type: "scenarios",
     scenarios: [
-      { name: "try-saga", goal: "A Saga's chapters.", steps: ["Cast it.", "Pass the turn."], expect: "Chapter II." },
+      {
+        name: "try-permanent-saga",
+        goal: "A Saga's chapters.",
+        steps: ["Cast it.", "Pass the turn."],
+        expect: "Chapter II.",
+      },
       { name: "block", goal: "Declaring blockers.", steps: [], expect: null },
     ],
   },
@@ -1670,5 +1675,5 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "startPuzzle", playerName: "Alex", puzzleId: "INQ01" },
   { type: "getScenarios" },
   { type: "startScenario", playerName: "Alex", scenario: null },
-  { type: "startScenario", playerName: "Alex", scenario: "try-saga" },
+  { type: "startScenario", playerName: "Alex", scenario: "try-permanent-saga" },
 ];

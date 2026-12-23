@@ -33,40 +33,56 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - [ ] **Access password on top of invite codes** (phase 006 out of scope).
 
 **D. Tests & quality**
-- [ ] **Play the `try-*` scenarios** (owner, phase 059, 2026-12-22): start each with `./scripts/dev.sh --scenario <name>`, follow the guide at the table, tick it here and note what does not fit. Or choose them in the browser: `./scripts/dev.sh --scenarios`. The first eight are the newest (phase 066).
-  - [ ] `try-cast-options`: kicker, buyback, X, modes, divided damage, colour
-  - [ ] `try-paying`: mana pool, undo, Auto, convoke, echo
-  - [ ] `try-triggers`: trigger order, "you may", explore, emblem, sacrifice
-  - [ ] `try-chance`: coin flip, die, Chaos Orb
-  - [ ] `try-card-states`: two faces, day, changed text, extra turn
-  - [ ] `try-attack-targets`: player, planeswalker or battle
-  - [ ] `try-auto-pass`: when the game goes on by itself
+- [ ] **Play the `try-*` scenarios** (owner, phase 059, 2026-12-22): start each with `./scripts/dev.sh --scenario <name>`, follow the guide at the table, tick it here and note what does not fit. Or choose them in the browser: `./scripts/dev.sh --scenarios`. The first 17 are the newest (2026-12-23).
+  - [ ] `try-zone-graveyard`: scry, surveil, mill, dredge, madness, cycling
+  - [ ] `try-zone-exile`: cascade, discover, foretell, suspend, plot
+  - [ ] `try-zone-outside`: wish from the sideboard, Cultivate, tutor
+  - [ ] `try-combat-keywords`: first and double strike, deathtouch with trample, menace, extra combat
+  - [ ] `try-combat-ninjutsu-fight`: ninjutsu, fight
+  - [ ] `try-permanent-protection`: ward, hexproof, protection, indestructible, regeneration, split second, phasing
+  - [ ] `try-permanent-creature-changes`: mutate, bestow, adapt, meld, monstrosity
+  - [ ] `try-permanent-tokens`: Treasure, Clue, Food, Blood, landfall, proliferate, populate, amass
+  - [ ] `try-cast-paying-more`: entwine, splice, replicate, escalate, sacrifice as a cost
+  - [ ] `try-cast-other-versions`: overload, prototype, escape, cleave
+  - [ ] `try-cast-mana-symbols`: Phyrexian, hybrid, snow, {C}
+  - [ ] `try-rules-designations`: monarch, initiative and dungeon, the Ring
+  - [ ] `try-rules-player-counters`: energy, poison, proliferate on players
+  - [ ] `try-rules-state-based`: legend rule, toughness 0, counters cancelling, aura falling off, token leaving
+  - [ ] `try-rules-turn-structure`: land per turn, triggers of both players, hand size, cumulative upkeep, echo
+  - [ ] `try-rules-ways-to-win`: Thassa's Oracle, poison, empty library
+  - [ ] `try-rules-commander`: command zone, commander tax
+  - [ ] `try-cast-choices`: kicker, buyback, X, modes, divided damage, colour
+  - [ ] `try-cast-paying`: mana pool, undo, Auto, convoke, echo
+  - [ ] `try-rules-triggers`: trigger order, "you may", explore, emblem, sacrifice
+  - [ ] `try-rules-chance`: coin flip, die, Chaos Orb
+  - [ ] `try-permanent-card-states`: two faces, day, changed text, extra turn
+  - [ ] `try-combat-attack-targets`: player, planeswalker or battle
+  - [ ] `try-table-auto-pass`: when the game goes on by itself
   - [ ] `try-table-actions`: dragging, sorting the hand, draw offer
-  - [ ] `try-piles`: two piles
-  - [ ] `try-class`: class levels
-  - [ ] `try-vehicle`: crewing vehicles
-  - [ ] `try-named-card`: chosen name and creature type
-  - [ ] `try-adventure-split`: adventure and split cards
-  - [ ] `try-storm`: storm copies with targets
-  - [ ] `try-voting`: voting
-  - [ ] `try-delve`: delve
-  - [ ] `try-alternative-cost`: emerge, Force of Will
-  - [ ] `try-saga`: saga chapters
-  - [ ] `try-big-board`: crowded table
+  - [ ] `try-rules-piles`: two piles
+  - [ ] `try-permanent-class`: class levels
+  - [ ] `try-combat-vehicle`: crewing vehicles
+  - [ ] `try-rules-named-card`: chosen name and creature type
+  - [ ] `try-cast-adventure-split`: adventure and split cards
+  - [ ] `try-cast-storm`: storm copies with targets
+  - [ ] `try-rules-voting`: voting
+  - [ ] `try-cast-delve`: delve
+  - [ ] `try-cast-alternative-cost`: emerge, Force of Will
+  - [ ] `try-permanent-saga`: saga chapters
+  - [ ] `try-table-big-board`: crowded table
   - [ ] `try-combat-trample`: trample, several blockers
   - [ ] `try-combat-trick`: trick after blocks
-  - [ ] `try-stack`: counterspell chain
-  - [ ] `try-control`: equip, gain control, copy
-  - [ ] `try-planeswalker`: loyalty abilities
-  - [ ] `try-face-down`: face-down cards
-  - [ ] `try-replacement-order`: order of replacement effects
-  - [ ] `try-game-end`: end of a game
-  - [ ] `try-artwork-only`: setting "Cards show"
-  - [ ] `try-keyword-icons`: keyword icon styles
-- [ ] **More scenarios to play by hand** (owner, phase 059, 2026-12-22): the 18 mechanics left of the 29 ranked for `try-*.txt` boards, most likely to reveal a display or input problem first. Each needs a board only, except the first:
+  - [ ] `try-rules-stack`: counterspell chain
+  - [ ] `try-permanent-control`: equip, gain control, copy
+  - [ ] `try-permanent-planeswalker`: loyalty abilities
+  - [ ] `try-permanent-face-down`: face-down cards
+  - [ ] `try-rules-replacement-order`: order of replacement effects
+  - [ ] `try-rules-game-end`: end of a game
+  - [ ] `try-table-artwork-only`: setting "Cards show"
+  - [ ] `try-table-keyword-icons`: keyword icon styles
+- [ ] **More scenarios to play by hand** (owner, phase 059, 2026-12-22): what is left of the 29 mechanics ranked for `try-*.txt` boards after the 17 boards of 2026-12-23:
   - Three players with goad and monarch: whom each creature attacks, who is goaded; the scenario quick start seats only two players (`RoomRegistry.startScenario`), so gateway work first.
-  - Menace (an illegal single block is refused only on confirming); escalate (*Collective Brutality*: several modes, each with a target and a discard); cascade or discover; triggers of both players at once; prototype (*Steel Seraph*); extra combat phase (*Aurelia, the Warleader*); token swarm with copies (*Scute Swarm*); split second (*Krosan Grip*); first strike, deathtouch and trample together.
-  - Surveil and scry in a row; escape from the graveyard; library search for two cards with different destinations; sacrifice as an additional cost (*Village Rites*); day and night with a werewolf; lifelink and drain together; poison with proliferate; winning without damage (*Thassa's Oracle*, milling the AI out).
+  - A token swarm with copies (*Scute Swarm* at six lands); day and night with a werewolf; lifelink and drain together.
 - [ ] **FuzzBot stops reading once it is out** (2026-12-21): in a Commander fuzz game a bot that lost returns at once (`outOfAGameThatGoesOn`), so a later question to it (a reveal, see B) is never answered and the other bot reports a stall. Let an out bot keep answering requests while another bot is still in (a counter shared by the bots of a game), once B is decided.
 - [ ] **Play a whole game through the tunnel with friends** (phases 007, 008): manual check of drag & drop, stops and auto-pass over a real connection.
 - [ ] **Renew the README screenshot `draft.webp`** (code review 2026-12-23, H3): it still shows the seed while picking, which is hidden now. Needs card images from Scryfall, so on the owner's machine: `.claude/skills/browser-check/doc-images.sh <scratchpad>/images`, then copy only `draft`.
@@ -81,6 +97,7 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 - **Choose the themes of random draft sets** (Forge survey, 2026-12-23) → Phase 078, together with the reprint sets.
 - **Momir Basic** (from *More game modes from Forge*) → Phase 073, together with MoJhoSto.
 - **Huge boards can exhaust the gateway's memory** (sample deck *Bant Tokens*, 2026-12-20) → Phase 072: draw at `FT_MAX_PERMANENTS`.
+- **More scenarios to play by hand**, most of the list (phase 059) → 2026-12-23, branch `claude/mechanic-scenarios`: menace, escalate, cascade and discover, triggers of both players, prototype, extra combat, split second, first strike with deathtouch and trample, surveil and scry, escape, a search with two destinations, sacrifice as a cost, poison with proliferate, winning without damage.
 - **Exile until it leaves** (more scenarios to play by hand, phase 059) → Phase 068: cards a permanent exiled lie behind it, `try-exiled-with`.
 - **`forgeStill…` tests for two older workarounds** (owner's rule, 2026-12-22) → `ForgeBugsTest` (puzzles Forge cannot set up, Flashback recursion).
 - **State the minimum per target in `Distribute`** (phase 037) → Phase 066: field `least`.

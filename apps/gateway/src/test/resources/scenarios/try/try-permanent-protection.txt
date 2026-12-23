@@ -1,0 +1,19 @@
+# Goal: Protection of all kinds: ward, hexproof, protection, indestructible, regeneration, split second, phasing.
+# Try: 1. Cast Shock at Cackling Prowler: ward asks you to pay {2}, or Shock is countered.
+#      2. Try Doom Blade on Gladecover Scout (hexproof) and White Knight (protection from black): neither can be
+#         chosen. Cast it at Darksteel Myr instead: it stays, indestructible.
+#      3. Cast Lightning Bolt at Drudge Skeletons: the AI may regenerate it for {B}; it then survives tapped.
+#      4. Cast Sudden Shock at Drudge Skeletons: split second, nobody can respond, so it dies.
+#      5. Cast Slip Out the Back on your Grizzly Bears: it phases out until your next turn.
+# Expect: Targets the rules forbid are not offered; the ward trigger is a payment you can decline; a regeneration
+#         shield is visible on the card; a phased-out permanent is shown as such and comes back next turn.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Shock;Doom Blade;Lightning Bolt;Sudden Shock;Slip Out the Back
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Swamp;Swamp;Swamp;Island;Island;Grizzly Bears
+humanlibrary=Mountain;Swamp;Island;Mountain;Swamp;Island
+aibattlefield=Swamp;Swamp;Swamp;Forest;Cackling Prowler;Gladecover Scout;White Knight;Darksteel Myr;Drudge Skeletons
+ailibrary=Swamp;Swamp;Swamp;Swamp;Swamp;Swamp

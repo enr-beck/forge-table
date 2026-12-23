@@ -1,0 +1,18 @@
+# Goal: Designations a player holds: the monarch, the initiative with its dungeon, and the Ring.
+# Try: 1. Cast Palace Jailer: you become the monarch, and Hill Giant is exiled until an opponent becomes the monarch.
+#      2. Cast Aarakocra Sneak: you take the initiative and venture into the Undercity; choose the room.
+#      3. Cast Claim the Precious at Grizzly Bears: the Ring tempts you, choose your Ring-bearer.
+#      4. End the turn: as the monarch you draw a card. If the AI deals you combat damage, it takes the monarch and
+#         the initiative, and Hill Giant comes back.
+# Expect: Monarch, initiative, dungeon room and Ring-bearer are visible at the players and cards, and move to the AI
+#         when it takes them.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Palace Jailer;Aarakocra Sneak;Claim the Precious
+humanbattlefield=Plains;Plains;Plains;Plains;Island;Island;Island;Island;Swamp;Swamp;Swamp
+humanlibrary=Plains;Island;Swamp;Plains;Island;Swamp;Plains;Island
+aibattlefield=Mountain;Mountain;Mountain;Mountain;Hill Giant;Grizzly Bears;Raging Goblin
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain

@@ -1,0 +1,23 @@
+# Goal: Tokens and counters: Treasure, Clue, Food, Blood, a landfall token, proliferate, populate and amass.
+# Try: 1. Cast Strike It Rich (Treasure), Thraben Inspector (Clue), Gilded Goose (Food) and Voldaren Epicure
+#         (Blood, 1 damage to the AI).
+#      2. Play the Forest: Scute Swarm's landfall makes a 1/1 Insect.
+#      3. Cast Volt Charge at the AI: proliferate lets you choose Walking Ballista (+1/+1 counter) and yourself
+#         (energy), not the AI's Hill Giant.
+#      4. Sacrifice the Treasure for mana and cast Coursers' Accord: a 3/3 Centaur, then populate copies a token of
+#         your choice.
+#      5. Crack the Clue ({2}) and use the Blood ({1}, discard a card) to draw. Next turn: Widespread Brutality
+#         amasses an Army with two +1/+1 counters that deals 2 damage to every other creature, yours too.
+# Expect: Each token shows as its own card with its ability; equal tokens stack; proliferate is a choice of
+#         permanents and players; the Army is a token with its counters.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humancounters=ENERGY=2
+humanhand=Strike It Rich;Thraben Inspector;Gilded Goose;Voldaren Epicure;Volt Charge;Coursers' Accord;Widespread Brutality;Forest
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Plains;Plains;Plains;Plains;Forest;Forest;Forest;Swamp;Swamp;Scute Swarm;Walking Ballista|Counters:P1P1=2
+humanlibrary=Mountain;Plains;Forest;Swamp;Mountain;Plains;Forest;Swamp
+aibattlefield=Forest;Forest;Forest;Hill Giant|Counters:P1P1=1
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

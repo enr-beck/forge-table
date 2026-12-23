@@ -1,0 +1,20 @@
+# Goal: The turn's own rules: one land per turn, triggers of both players at once, hand size, payments in the upkeep.
+# Try: 1. You have played a land this turn already: the Forest in your hand cannot be played.
+#      2. Cast Avalanche Riders (haste) and destroy a land of the AI. Your Soul Warden and the AI's Essence Warden
+#         trigger together: yours goes on the stack first, the AI's above it, so the AI's resolves first.
+#      3. End your turn with nine cards in hand: in the cleanup step you discard down to seven.
+#      4. In your next upkeep: Mystic Remora's cumulative upkeep (now {2}) and Avalanche Riders' echo ({3}{R}): pay
+#         or sacrifice each.
+# Expect: The land is not playable, with no error; the stack shows both players' triggers in Forge's order; the
+#         discard asks for exactly two cards; each upkeep payment can be paid or declined.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanlandsplayed=1
+humanhand=Forest;Avalanche Riders;Island;Island;Hill Giant;Grizzly Bears;Shock;Giant Growth;Craw Wurm;Opt
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Island;Island;Island;Soul Warden;Mystic Remora|Counters:AGE=1
+humanlibrary=Mountain;Island;Mountain;Island;Mountain;Island
+aibattlefield=Forest;Forest;Forest;Forest;Essence Warden
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest
