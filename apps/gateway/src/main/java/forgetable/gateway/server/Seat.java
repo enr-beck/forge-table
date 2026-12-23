@@ -205,10 +205,6 @@ final class Seat {
         return gui;
     }
 
-    boolean hasGame() {
-        return gui != null;
-    }
-
     /** Everything Forge sends for this player passes here (game thread or action thread). */
     private void deliver(ServerMessage message) {
         if (message instanceof ServerMessage.Prompt p) {

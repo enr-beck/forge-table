@@ -118,6 +118,12 @@ final class Room {
      */
     private static final Object GUI_PLAYER_LOCK = new Object();
 
+    /** For tests: runs on the start thread before Forge sets the game up, when everybody is ready but nothing exists yet. */
+    volatile Runnable beforeStart = () -> {};
+
+    /** Forge has the game, so a player can concede. Until then leave() and detach() only note who is gone. */
+    private boolean gameStarted;
+
     private HostedMatch hostedMatch;
     /** Seat that left the match early (it loses the match); null = nobody. */
     private Integer quitter;
@@ -365,7 +371,9 @@ final class Room {
         Thread t = new Thread(
                 () -> {
                     try {
+                        beforeStart.run();
                         startGame();
+                        catchUpWithSeats();
                     } catch (Throwable e) {
                         // Throwable, not Exception: it also covers Java's "Error" (e.g. OutOfMemoryError), a separate
                         // family of failures that "catch (RuntimeException e)" lets through.
@@ -403,6 +411,27 @@ final class Room {
             sp.connection.send(message);
         }
         endRunningGame(); // in case Forge had begun already
+    }
+
+    /**
+     * Forge has the game now. Somebody may have left or lost the connection while it was being set up, when there was
+     * nothing to concede yet: done now.
+     */
+    private synchronized void catchUpWithSeats() {
+        gameStarted = true;
+        for (Seat s : seats) {
+            if (phase != Phase.PLAYING) {
+                return; // over already
+            }
+            if (!s.isHuman()) {
+                continue;
+            }
+            if (s.tokenHash == null) {
+                quitMatch(s); // left: only leave() takes a player's token away
+            } else if (s.connection() == null) {
+                startGrace(s);
+            }
+        }
     }
 
     /** Builds the Forge match: one ProtocolGuiGame per human, the AI as Forge AI player. */
@@ -700,11 +729,14 @@ final class Room {
             return; // already replaced by a newer connection
         }
         seat.setConnection(null);
-        if (phase == Phase.PLAYING && seat.hasGame()) {
-            seat.graceTimer =
-                    timers.schedule(() -> graceExpired(seat), settings.reconnectGraceSeconds(), TimeUnit.SECONDS);
+        if (phase == Phase.PLAYING && gameStarted) {
+            startGrace(seat);
         }
         broadcastRoom();
+    }
+
+    private void startGrace(Seat seat) {
+        seat.graceTimer = timers.schedule(() -> graceExpired(seat), settings.reconnectGraceSeconds(), TimeUnit.SECONDS);
     }
 
     private synchronized void graceExpired(Seat seat) {
@@ -728,7 +760,7 @@ final class Room {
             seat.cardBack = null;
             seat.background = null;
             seat.ready = false;
-        } else if (phase == Phase.PLAYING) {
+        } else if (phase == Phase.PLAYING && gameStarted) {
             quitMatch(seat);
         }
         touch();
@@ -750,6 +782,7 @@ final class Room {
 
     /** Room removed: tells connected players, releases Forge threads. Returns the token hashes to forget. */
     synchronized List<String> close() {
+        phase = Phase.FINISHED; // a game still being started must not wait for its players any more
         List<String> hashes = new ArrayList<>();
         for (Seat s : seats) {
             if (s.tokenHash != null) {
