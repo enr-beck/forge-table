@@ -12,7 +12,7 @@ import defaultDeck from "../../../../decks/mono-red-chandra-ramp.txt?raw";
 import { currentSampleText, randomSampleDeck, sampleDecks } from "../decks/sampleDecks.ts";
 import { useT } from "../i18n/I18nContext.tsx";
 import { PuzzleBrowser } from "./PuzzleBrowser.tsx";
-import { ScenarioList } from "./ScenarioBrowser.tsx";
+import { ScenarioList, scenarioLabel } from "./ScenarioBrowser.tsx";
 import { StartSeason } from "./Season.tsx";
 import { TileIcon } from "./TileIcon.tsx";
 import { SingleLandscape } from "./SingleLandscape.tsx";
@@ -755,7 +755,7 @@ export function StartScreen({
           <section className="start__tile start__tile--small start__tile--scenario">
             <h3 className="start__tile-title">
               <TileIcon kind="puzzle" />
-              {t("start.scenario", { name: scenario.name })}
+              {t("start.scenario", { name: scenarioLabel(t, scenario.name) })}
             </h3>
             {scenario.goal !== "" && <p className="muted">{scenario.goal}</p>}
             <div className="start__actions">

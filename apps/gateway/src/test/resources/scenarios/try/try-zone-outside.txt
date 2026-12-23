@@ -1,0 +1,19 @@
+# Goal: Cards from outside the game and from the library: a wish, a search with two destinations, a tutor.
+# Try: 1. Cast Burning Wish: choose a sorcery from your sideboard (Lava Spike, Rift Bolt, Blaze) and put it into
+#         your hand; Burning Wish goes to exile.
+#      2. Cast Cultivate: find two basic lands, one goes onto the battlefield tapped, the other into your hand; the
+#         library is shuffled.
+#      3. Cast Demonic Tutor: choose any card of your library and put it into your hand.
+# Expect: The sideboard shows only sorceries to choose; the searches show your library only to you (the AI sees
+#         only the land you reveal), and the cards land in the right zones.
+activeplayer=human
+activephase=MAIN1
+turn=4
+humanlife=20
+ailife=20
+humanhand=Burning Wish;Cultivate;Demonic Tutor
+humanbattlefield=Mountain;Mountain;Forest;Forest;Forest;Swamp;Swamp
+humansideboard=Lava Spike;Rift Bolt;Blaze;Divination;Counterspell
+humanlibrary=Forest;Plains;Island;Swamp;Mountain;Shivan Dragon;Serra Angel;Lightning Bolt;Giant Growth;Forest;Island;Plains
+aibattlefield=Forest;Forest;Forest;Grizzly Bears
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

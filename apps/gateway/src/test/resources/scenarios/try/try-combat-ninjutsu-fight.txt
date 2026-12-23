@@ -1,0 +1,18 @@
+# Goal: Ninjutsu during combat and a fight before it.
+# Try: 1. Cast Prey Upon: your Craw Wurm fights the AI's Hill Giant; both deal damage to each other.
+#      2. Attack with Ornithopter (the AI has nothing that blocks fliers).
+#      3. After blockers are declared, activate ninjutsu of Ninja of the Deep Hours from your hand ({1}{U}): Ornithopter
+#         returns to your hand, the Ninja enters tapped and attacking.
+#      4. The Ninja deals combat damage: draw a card.
+# Expect: Ninjutsu is offered from the hand only after blocks, for an unblocked attacker; the Ninja is shown as an
+#         attacker without having been declared; the fight shows damage on both creatures.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Prey Upon;Ninja of the Deep Hours
+humanbattlefield=Forest;Island;Island;Island;Craw Wurm;Ornithopter
+humanlibrary=Island;Forest;Island;Forest;Island;Forest
+aibattlefield=Mountain;Mountain;Mountain;Mountain;Hill Giant;Grizzly Bears
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain

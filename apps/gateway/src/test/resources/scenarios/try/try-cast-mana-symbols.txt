@@ -1,0 +1,20 @@
+# Goal: Mana symbols beyond the colours: Phyrexian, hybrid, snow and colourless {C}.
+# Try: 1. Cast Gitaxian Probe: pay {U} or 2 life for the Phyrexian symbol; look at the AI's hand.
+#      2. Cast Mutagenic Growth on Grizzly Bears for 2 life.
+#      3. Cast Manamorphose with red or green for the hybrid symbol; it gives two mana of your choice and draws.
+#      4. Cast Blizzard Brawl ({G} from a snow land): with three snow lands your Bears get +1/+0 and indestructible,
+#         then fight Hill Giant.
+#      5. Cast Thought-Knot Seer: its {C} needs colourless mana from Wastes, not any mana.
+# Expect: Symbols show as in Forge; the payment offers life for Phyrexian mana, either colour for hybrid, only snow
+#         sources count for snow; {C} cannot be paid with coloured mana.
+activeplayer=human
+activephase=MAIN1
+turn=4
+humanlife=20
+ailife=20
+humanhand=Gitaxian Probe;Mutagenic Growth;Manamorphose;Blizzard Brawl;Thought-Knot Seer
+humanbattlefield=Snow-Covered Forest;Snow-Covered Forest;Snow-Covered Forest;Wastes;Wastes;Island;Mountain;Mountain;Grizzly Bears
+humanlibrary=Island;Mountain;Wastes;Forest;Island;Mountain
+aibattlefield=Mountain;Mountain;Mountain;Mountain;Hill Giant
+aihand=Lightning Bolt;Shock;Mountain
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain

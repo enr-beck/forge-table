@@ -1,0 +1,22 @@
+# Goal: Cards that go through exile: cascade, discover, foretell, suspend and plot.
+# Try: 1. Cast Bloodbraid Elf: cascade exiles from the top until Grizzly Bears, which you may cast for free.
+#      2. Cast Geological Appraiser: discover 3 passes Hill Giant (too expensive) and stops at Divination: cast it
+#         for free or put it into your hand.
+#      3. Foretell Demon Bolt for {2}: it goes face down into exile. Suspend Rift Bolt for {R}: it goes into exile
+#         with one time counter. Plot Slickshot Show-Off for {1}{R}.
+#      4. End the turn. In your next upkeep Rift Bolt loses its last counter and is cast for free: deal 3 damage.
+#      5. In your next main phase cast Demon Bolt from exile for {R} at Craw Wurm, and Slickshot Show-Off from exile
+#         for free.
+# Expect: The exiled cards can be read in your exile, foretold Demon Bolt face down (the AI does not see which
+#         card it is), Rift Bolt with its time counter; the cards cascade and discover pass go to the bottom of the
+#         library.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Bloodbraid Elf;Geological Appraiser;Demon Bolt;Rift Bolt;Slickshot Show-Off
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Forest;Forest;Forest;Forest;Forest
+humanlibrary=Mountain;Grizzly Bears;Forest;Hill Giant;Divination;Mountain;Forest;Mountain;Forest;Mountain;Forest;Mountain
+aibattlefield=Forest;Forest;Forest;Forest;Forest;Forest;Craw Wurm
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest

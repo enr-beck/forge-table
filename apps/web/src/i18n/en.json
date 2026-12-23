@@ -1360,6 +1360,14 @@
   "scenario.start": "Start",
   "scenario.startNamed": "Start {name}",
   "scenario.chooseOther": "Another scenario …",
+  "scenario.group.cast": "Cast",
+  "scenario.group.combat": "Combat",
+  "scenario.group.permanent": "Permanents",
+  "scenario.group.zone": "Zones",
+  "scenario.group.rules": "Rules",
+  "scenario.group.table": "Table",
+  "scenario.group.mode": "Game modes",
+  "scenario.group.other": "Other",
   "start.scenarios": "Test scenarios",
   "start.scenariosHint": "Play a prepared board against the AI and follow its guide. Only on a development gateway."
 }

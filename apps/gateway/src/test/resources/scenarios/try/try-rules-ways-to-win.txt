@@ -1,0 +1,19 @@
+# Goal: Winning without damage: an empty library, poison, and Thassa's Oracle. Pick one way per run.
+# Try: 1. Thassa's Oracle: cast it; your library has two cards and your devotion to blue is two, so you win.
+#      2. Or attack with Glistener Elf: the AI has nine poison counters, one more and it loses.
+#      3. Or cast Thought Scour at the AI: its last card goes to the graveyard; end your turn and it loses when it
+#         cannot draw.
+#      4. After the win, press Try again for the next way.
+# Expect: Each way ends the game with you as the winner and names the reason; the AI's empty library is visible
+#         before its draw.
+activeplayer=human
+activephase=MAIN1
+turn=4
+humanlife=20
+ailife=20
+aicounters=POISON=9
+humanhand=Thassa's Oracle;Thought Scour
+humanbattlefield=Island;Island;Island;Forest;Glistener Elf
+humanlibrary=Island;Island
+aibattlefield=Mountain;Mountain;Mountain
+ailibrary=Mountain

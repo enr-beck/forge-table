@@ -1,0 +1,21 @@
+# Goal: Paying more for more: entwine, splice, replicate, escalate, and a sacrifice as an additional cost.
+# Try: 1. Cast Barbed Lightning and pay entwine ({2}): both modes, 3 damage to Hill Giant and 3 to the AI.
+#      2. Cast Lava Spike (an Arcane spell) and splice Glacial Ray onto it ({1}{R}): Forge asks which card to
+#         splice; the spell then has both texts and a second target.
+#      3. Cast Pyromatics and replicate it once ({1}{R} more): two copies, each with its own target.
+#      4. Cast Collective Brutality with two modes, discarding the Island for escalate: see the AI's hand and take
+#         an instant or sorcery, and give Grizzly Bears -2/-2.
+#      5. Cast Village Rites: sacrifice Memnite as you cast it, then draw two cards.
+# Expect: Each optional or additional cost is asked while casting, with what it adds; the stack shows the spliced
+#         text, the replicate copies and the chosen modes.
+activeplayer=human
+activephase=MAIN1
+turn=4
+humanlife=20
+ailife=20
+humanhand=Barbed Lightning;Lava Spike;Glacial Ray;Pyromatics;Collective Brutality;Village Rites;Island
+humanbattlefield=Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Mountain;Swamp;Swamp;Swamp;Swamp;Swamp;Memnite
+humanlibrary=Mountain;Swamp;Mountain;Swamp;Mountain;Swamp
+aibattlefield=Island;Island;Island;Hill Giant;Grizzly Bears;Gray Ogre
+aihand=Lightning Bolt;Divination;Forest
+ailibrary=Island;Island;Island;Island;Island;Island

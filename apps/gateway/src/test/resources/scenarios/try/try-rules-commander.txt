@@ -1,0 +1,17 @@
+# Goal: A commander outside of a Commander game: the command zone, commander tax, the choice where it goes.
+# Try: 1. Cast Isamaru, Hound of Konda from your command zone for {W}.
+#      2. Cast Shock at it: Forge asks whether it goes to the command zone instead of the graveyard; choose the
+#         command zone.
+#      3. Cast it again: it now costs {2}{W} (commander tax).
+# Expect: The command zone shows the commander and can be cast from; the cost rises by {2} each time.
+activeplayer=human
+activephase=MAIN1
+turn=4
+humanlife=20
+ailife=20
+humanhand=Shock
+humancommand=Isamaru, Hound of Konda|IsCommander
+humanbattlefield=Plains;Plains;Plains;Mountain;Mountain
+humanlibrary=Plains;Mountain;Plains;Mountain;Plains;Mountain
+aibattlefield=Forest;Forest;Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest;Forest
