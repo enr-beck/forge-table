@@ -25,11 +25,13 @@ Out of scope: loading all commanders at once, renewing Forge's own data, Oathbre
 - [x] Web: link to the source + `DeckEditor.test.tsx`
 - [x] `CHANGELOG.md`, `docs/playing.md`, `docs/hosting.md`, `.env.example`
 - [x] Tried with the real site
-- [ ] CI green
+- [x] CI green
 
 ## Status log
 - 2026-12-23: Phase created and built. README screenshots current: none shows the deck editor.
 - 2026-12-23: Tried with the real site (the owner opened the cloud workspace's network for it, closed again since). An answer takes under a second. By EDHREC's list of its commander pages 2720 more commanders have data, so 3743 of 3973 (94 %) with Forge's; the rest are mostly digital-only cards, backgrounds and cards not used as commanders. EDHREC leaves dots out of its addresses ("M.O.D.O.K." is `modok`).
 
+- 2026-12-23: CI green. The owner tried it locally (`./scripts/dev.sh`) and keeps it.
+
 ## Open items
-- The owner decides after trying it whether it stays.
+- None.
