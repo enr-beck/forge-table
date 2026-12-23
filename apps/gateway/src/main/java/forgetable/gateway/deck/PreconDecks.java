@@ -103,14 +103,19 @@ public final class PreconDecks {
         IStorage<PreconDeck> commander = new StorageBase<>(
                 "Commander precons", new PreconDeck.Reader(new File(ForgeConstants.COMMANDER_PRECON_DIR)));
         Set<String> commanderNames = new HashSet<>();
+        Set<String> commanderLists = new HashSet<>();
         for (PreconDeck p : commander) {
             add(entries, "commander", p);
+            commanderLists.add(toText(p.getDeck()));
             commanderNames.add(
                     SET_AND_YEAR.matcher(p.getDeck().getName()).replaceFirst("").strip());
         }
         for (PreconDeck p : QuestController.getPrecons()) {
-            // Forge has 59 Commander decks in both folders: once in the list is enough.
-            if (!commanderNames.contains(p.getDeck().getName()) || !GameModes.hasCommander(p.getDeck())) {
+            // Forge has 60 Commander decks in both folders: once in the list is enough. Compared by the cards too, as
+            // the name may differ ("Reap the Tide" and "Reap the Tides").
+            Deck deck = p.getDeck();
+            boolean known = commanderNames.contains(deck.getName()) || commanderLists.contains(toText(deck));
+            if (!known || !GameModes.hasCommander(deck)) {
                 add(entries, "quest", p);
             }
         }

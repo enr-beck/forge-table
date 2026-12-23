@@ -8,19 +8,17 @@ import { useDeckLookup } from "./DeckLookup.tsx";
 import { usePrecons } from "./usePrecons.ts";
 
 /**
- * Forge's description of a precon and, for one of Forge's Commander decks, our guide on how to play it (phase 044);
- * nothing is shown for a deck without either. Card names in both show the card on hover: marked in the guide, found
+ * Forge's description of a precon and our guide on how to play it (phases 044 and 085). Nothing is shown for a deck
+ * without either, e.g. one a new Forge brings. Card names in both show the card on hover: marked in the guide, found
  * with the deck's list in Forge's description.
  */
 export function PreconGuide({ precon }: { precon: Precon }) {
   const { locale } = useT();
   const [guide, setGuide] = useState<DeckGuideTexts | null>(null);
-  // Only Commander decks have guides. Not by `source`: Forge lists some of them among its quest decks as well.
-  const name = precon.commander ? precon.name : null;
+  const { name, set } = precon;
   useEffect(() => {
-    if (name === null) return;
     let current = true;
-    loadPreconGuide(locale, name).then(
+    loadPreconGuide(locale, { name, set }).then(
       (g) => current && setGuide(g),
       // The texts could not be loaded (connection lost): the deck can still be picked without them.
       () => current && setGuide(null),
@@ -28,7 +26,7 @@ export function PreconGuide({ precon }: { precon: Precon }) {
     return () => {
       current = false;
     };
-  }, [locale, name]);
+  }, [locale, name, set]);
 
   const { editor, connected, send } = useDeckLookup();
   const { fetchText } = usePrecons(editor, connected, send);

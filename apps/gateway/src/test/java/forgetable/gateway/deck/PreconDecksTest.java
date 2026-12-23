@@ -37,7 +37,7 @@ class PreconDecksTest {
         long quest = all.stream().filter(p -> p.source().equals("quest")).count();
         long commander =
                 all.stream().filter(p -> p.source().equals("commander")).count();
-        // Forge 2.0.16 ships 505 (59 of them among the Commander decks too) and 184; a later Forge may add some, and
+        // Forge 2.0.16 ships 505 (60 of them among the Commander decks too) and 184; a later Forge may add some, and
         // leaves out none we know of.
         assertTrue(quest >= 440, "quest precons: " + quest);
         assertTrue(commander >= 180, "commander precons: " + commander);
@@ -153,6 +153,13 @@ class PreconDecksTest {
                 .toList();
         assertEquals(1, elves.size());
         assertEquals(2021, elves.get(0).year());
+        // Forge names this one differently in its two folders.
+        assertEquals(
+                List.of("Reap the Tides [CMR] [2020]"),
+                PreconDecks.infos().stream()
+                        .map(ServerMessage.Precon::name)
+                        .filter(name -> name.startsWith("Reap the Tide"))
+                        .toList());
         for (ServerMessage.Precon p : PreconDecks.infos()) {
             assertNotNull(p.year(), p.id());
         }
