@@ -283,9 +283,18 @@ public sealed interface ServerMessage {
 
     // ------------------------------------------------------------------ deck editor (phase 016)
 
-    /** Answer to SearchCards: one printing per card name; more = Forge found more than were sent; total = all matches. */
-    record CardSearch(int searchId, int offset, List<DraftCard> cards, boolean more, int total)
+    /**
+     * Answer to SearchCards: one printing per card name; more = Forge found more than were sent; total = all matches.
+     * suggested = whom the suggestions are about if SearchCards.suggestFor was set, else null.
+     */
+    record CardSearch(int searchId, int offset, List<DraftCard> cards, boolean more, int total, Suggested suggested)
             implements ServerMessage {}
+
+    /**
+     * Phase 079. commanders = the deck's commanders Forge has data for; withoutData = those it has none for. With no
+     * name in commanders the cards are the ones often played in the colours of withoutData.
+     */
+    record Suggested(List<String> commanders, List<String> withoutData) {}
 
     /** Forge's names of the formats a deck can be checked against. */
     record DeckFormats(List<String> formats) implements ServerMessage {}
