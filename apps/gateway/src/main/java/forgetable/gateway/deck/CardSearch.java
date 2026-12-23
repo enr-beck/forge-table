@@ -23,8 +23,8 @@ import java.util.function.Predicate;
  */
 public final class CardSearch {
 
-    /** Longer queries are cut to this length (nobody types more; keeps the scan cheap). */
-    static final int MAX_QUERY_LENGTH = 100;
+    /** Longer queries are cut to this length (all filter buttons at once stay below it; keeps the scan cheap). */
+    static final int MAX_QUERY_LENGTH = 500;
 
     /** cards = at most limit results from offset on; more = there are more matches after them. */
     public record Result(List<DraftCard> cards, boolean more) {}
