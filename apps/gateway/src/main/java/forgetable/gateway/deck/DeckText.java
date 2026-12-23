@@ -31,6 +31,17 @@ public final class DeckText {
         public boolean isCommanderDeck() {
             return !commander.isEmpty() || !signatureSpell.isEmpty();
         }
+
+        /** All cards of the list, sideboard and commander included. A long: the sum of a few lines can exceed an int. */
+        public long cardCount() {
+            long total = 0;
+            for (List<Entry> section : List.of(main, sideboard, commander, signatureSpell)) {
+                for (Entry e : section) {
+                    total += e.count();
+                }
+            }
+            return total;
+        }
     }
 
     private static final Pattern LINE =
@@ -40,6 +51,20 @@ public final class DeckText {
     private static final Pattern SINGLE_SLASH = Pattern.compile("\\s+/\\s+");
 
     private DeckText() {}
+
+    /**
+     * For a deck text from a client: like {@link #parse(String)}, but a deck with more than maxCards cards
+     * (FT_MAX_DECK_CARDS) is refused. No game rule: Forge makes an object of every card, and the memory belongs to all
+     * rooms.
+     */
+    public static Parsed parse(String text, int maxCards) {
+        Parsed parsed = parse(text);
+        if (parsed.cardCount() > maxCards) {
+            throw new IllegalArgumentException("A deck can have at most " + maxCards
+                    + " cards on this server, main deck, sideboard and commander together.");
+        }
+        return parsed;
+    }
 
     public static Parsed parse(String text) {
         List<Entry> main = new ArrayList<>();
@@ -78,7 +103,12 @@ public final class DeckText {
             if (!m.matches()) {
                 throw new IllegalArgumentException("Line " + lineNo + " is not a deck entry: " + raw);
             }
-            int count = m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
+            int count;
+            try {
+                count = m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
+            } catch (NumberFormatException e) { // more than an int can hold
+                throw new IllegalArgumentException("Line " + lineNo + " has too many cards: " + raw, e);
+            }
             if (count <= 0) {
                 throw new IllegalArgumentException("Line " + lineNo + " has count 0: " + raw);
             }

@@ -236,6 +236,7 @@ public sealed interface ServerMessage {
      * setMode "one", "perRound" or "random" and sets = the set of each pack round (phase 052); setCode/setName =
      * the first round's set. setMode "cube": cube = the cube, setCode "", setName its name, sets empty; else cube null.
      * theme = id of the theme random sets were drawn from, null = from all sets (and for the other modes).
+     * seed = 16 hex digits, null = random or not for this seat's eyes now (DraftPod.visibleSeed).
      */
     record Draft(
             String code,

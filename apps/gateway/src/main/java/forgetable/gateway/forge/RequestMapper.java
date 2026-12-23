@@ -498,10 +498,13 @@ final class RequestMapper {
                         throw new IllegalArgumentException(
                                 "Expected " + targets.size() + " amounts, got " + amounts.size());
                     }
-                    int sum = 0;
+                    // long, because an int starts again from below after about 2.1 billion: huge amounts could then
+                    // add up to the total. Forge does not check the amounts again.
+                    long sum = 0;
                     for (Integer n : amounts) {
-                        if (n == null || n < least) {
-                            throw new IllegalArgumentException("Each amount must be at least " + least);
+                        if (n == null || n < least || n > total) {
+                            throw new IllegalArgumentException(
+                                    "Each amount must be between " + least + " and " + total);
                         }
                         sum += n;
                     }

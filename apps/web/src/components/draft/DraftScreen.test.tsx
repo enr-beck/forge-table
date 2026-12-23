@@ -77,6 +77,7 @@ describe("DraftScreen", () => {
       setCodes: null,
       cube: null,
       theme: null,
+      keepSeed: false,
     });
     fireEvent.click(screen.getByRole("button", { name: "New random seed" }));
     expect(sent.at(-1)).toEqual({
@@ -90,6 +91,7 @@ describe("DraftScreen", () => {
       setCodes: null,
       cube: null,
       theme: null,
+      keepSeed: false,
     });
     // Phase 012: format and match length.
     fireEvent.change(screen.getByRole("combobox", { name: /^Format/ }), { target: { value: "sealed" } });
@@ -101,22 +103,46 @@ describe("DraftScreen", () => {
       format: "sealed",
       bestOf: 1,
       setCode: "M21",
-      seed: "BEEF",
+      seed: null,
       seats: 3,
       setMode: "one",
       setCodes: null,
       cube: null,
       theme: null,
+      keepSeed: true,
     });
     fireEvent.click(screen.getByRole("button", { name: "Start draft" }));
     expect(sent.at(-1)).toEqual({ type: "startDraft" });
+  });
+
+  const lobby = (seat: number, seed: string | null) => draftState(seat, "lobby", { info: { ...info("lobby"), seed } });
+
+  it("shows the host the seed they typed, or that it is random; a guest sees neither", () => {
+    renderDraft(lobby(0, "000000000000BEEF"));
+    expect(screen.getAllByText("000000000000BEEF")).toHaveLength(1);
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: /Seed/ }).value).toBe("000000000000BEEF");
+    cleanup();
+    renderDraft(lobby(0, null));
+    expect(screen.getByText("random")).toBeTruthy();
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: /Seed/ }).placeholder).toBe("random");
+    cleanup();
+    renderDraft(lobby(1, null));
+    expect(screen.queryByText("Seed")).toBeNull();
+    expect(screen.queryByText("random")).toBeNull();
+  });
+
+  it("draws a random seed once the host has emptied the field", () => {
+    const sent = renderDraft(lobby(0, "000000000000BEEF"));
+    fireEvent.change(screen.getByRole("textbox", { name: /Seed/ }), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply settings" }));
+    expect(sent.at(-1)).toMatchObject({ seed: null, keepSeed: false });
   });
 
   it("changes the number of seats at once, without the edits not applied yet", () => {
     const sent = renderDraft(draftState(0, "lobby"));
     fireEvent.change(screen.getByRole("combobox", { name: "Matches" }), { target: { value: "1" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Seats" }), { target: { value: "4" } });
-    expect(sent.at(-1)).toMatchObject({ type: "configureDraft", seats: 4, bestOf: 3 });
+    expect(sent.at(-1)).toMatchObject({ type: "configureDraft", seats: 4, bestOf: 3, keepSeed: true });
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Matches" }).value).toBe("1");
   });
 
@@ -145,7 +171,7 @@ describe("DraftScreen", () => {
       "Forge's new theme (5 sets)",
     ]);
     fireEvent.change(theme, { target: { value: "RAVNICA" } });
-    expect(sent.at(-1)).toMatchObject({ setMode: "random", theme: "RAVNICA", seed: "3F2A09C1D4E5B677" });
+    expect(sent.at(-1)).toMatchObject({ setMode: "random", theme: "RAVNICA", seed: null, keepSeed: true });
     fireEvent.change(theme, { target: { value: "" } });
     expect(sent.at(-1)).toMatchObject({ setMode: "random", theme: null });
   });

@@ -529,6 +529,29 @@ class DeckEditorTest {
                 .noneMatch(p -> p.format().equals("Modern")));
         assertEquals("", legality.get(1).colors());
 
+        // FT_MAX_DECK_CARDS (1000) holds for both checks: they build Forge's deck from the text too.
+        session.onMessage(new ClientMessage.CheckDeck(5, "1000 Mountain", null));
+        assertTrue(browser.last(ServerMessage.DeckCheck.class).legal());
+        for (String tooLarge : List.of("1001 Mountain", "2000000000 Mountain")) {
+            session.onMessage(new ClientMessage.CheckDeck(6, tooLarge, null));
+            ServerMessage.DeckCheck refused = browser.last(ServerMessage.DeckCheck.class);
+            assertFalse(refused.legal(), tooLarge);
+            assertTrue(refused.problems().toString().contains("at most 1000 cards"), refused.toString());
+        }
+        session.onMessage(new ClientMessage.CheckDeckFormats(List.of(
+                new ClientMessage.DeckToCheck("full", "4 Lightning Bolt\n996 Mountain"),
+                new ClientMessage.DeckToCheck("over", "4 Lightning Bolt\n997 Mountain"),
+                new ClientMessage.DeckToCheck("huge", "4 Lightning Bolt\n2000000000 Mountain"))));
+        List<ServerMessage.LegalFormats> sizes =
+                browser.last(ServerMessage.DeckLegality.class).decks();
+        assertTrue(sizes.get(0).formats().contains("Modern"), sizes.toString());
+        for (ServerMessage.LegalFormats refused : sizes.subList(1, 3)) {
+            assertEquals(List.of(), refused.formats());
+            assertTrue(refused.problems().toString().contains("at most 1000 cards"), refused.toString());
+            assertNull(refused.analysis());
+            assertEquals("", refused.colors());
+        }
+
         session.onMessage(new ClientMessage.LookupCards(List.of("Mountain", "Lightnig Bolt")));
         List<ServerMessage.FoundCard> found =
                 browser.last(ServerMessage.CardLookup.class).cards();

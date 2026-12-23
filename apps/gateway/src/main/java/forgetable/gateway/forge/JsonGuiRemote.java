@@ -33,6 +33,7 @@ import forge.util.ThreadUtil;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.CardState;
 import forgetable.gateway.protocol.ReplyValue;
+import forgetable.gateway.protocol.RequestPayload;
 import forgetable.gateway.protocol.ServerMessage;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -63,7 +64,8 @@ public final class JsonGuiRemote implements IRemote {
         void send(ServerMessage message);
     }
 
-    private record Pending(RequestMapper.Prepared prepared, CompletableFuture<Object> answer) {}
+    /** ofClick: asked while a click is handled (ability menu), so it holds up the seat's action thread. */
+    private record Pending(RequestMapper.Prepared prepared, CompletableFuture<Object> answer, boolean ofClick) {}
 
     private final Outbox out;
     private final Duration replyTimeout;
@@ -79,6 +81,12 @@ public final class JsonGuiRemote implements IRemote {
      * was never sent (BestOfThreeTest, rarely). AtomicReference = a reference several threads may change safely.
      */
     private final AtomicReference<GameView> gameOverSentFor = new AtomicReference<>();
+
+    /**
+     * How many concedes (or leaves) of this player wait for the action thread. Above 0 no click may ask anything. An
+     * AtomicInteger is a number that several threads may count up and down safely.
+     */
+    private final AtomicInteger givingUp = new AtomicInteger();
 
     private volatile boolean closed;
     /** The room's gate (Seat sets it); the game thread counts as waiting while it waits for an answer here. */
@@ -447,12 +455,20 @@ public final class JsonGuiRemote implements IRemote {
             return prepared.fallback();
         }
         int id = nextRequestId.getAndIncrement();
-        Pending p = new Pending(prepared, new CompletableFuture<>());
+        // A question asked inside a click comes on the seat's action thread; only the game thread parks here.
+        boolean ofClick = !ThreadUtil.isGameThread();
+        Pending p = new Pending(prepared, new CompletableFuture<>(), ofClick);
         pending.put(id, p);
+        // Looked at after pending.put, and startGivingUp counts up before it looks at pending: whichever comes
+        // first, one of the two notices the other.
+        if (ofClick && givingUp.get() > 0) {
+            pending.remove(id);
+            finishedRequests.incrementAndGet();
+            return declined(prepared);
+        }
         sendState(); // the question may refer to cards that just changed
         out.send(new ServerMessage.Request(id, prepared.payload()));
-        // A question asked inside a click comes on the seat's action thread; only the game thread parks here.
-        InputGate parkedIn = ThreadUtil.isGameThread() ? gate : null;
+        InputGate parkedIn = ofClick ? null : gate;
         if (parkedIn != null) {
             parkedIn.questionAsked();
         }
@@ -505,6 +521,40 @@ public final class JsonGuiRemote implements IRemote {
                 out.send(new ServerMessage.RequestCancelled(e.getKey()));
             }
         }
+    }
+
+    /**
+     * The player concedes or leaves: a question a click has opened is closed at once, and until
+     * {@link #givingUpRuns} no click opens another, because the concede waits in line behind the click. Questions
+     * of the game thread stay open here: they do not hold up the concede (InputGate), and answering one now would let
+     * the game go on, for example resolve a spell, before the player is out. The seat closes them after the concede.
+     */
+    public void startGivingUp() {
+        givingUp.incrementAndGet();
+        for (Map.Entry<Integer, Pending> e : pending.entrySet()) {
+            Pending p = e.getValue();
+            if (p.ofClick() && p.answer().complete(declined(p.prepared()))) {
+                out.send(new ServerMessage.RequestCancelled(e.getKey()));
+            }
+        }
+    }
+
+    /** Action thread: the concede has its turn, every click before it is over. */
+    public void givingUpRuns() {
+        givingUp.decrementAndGet();
+    }
+
+    /** Whether a concede of this player waits for the clicks before it. */
+    public boolean isGivingUp() {
+        return givingUp.get() > 0;
+    }
+
+    /**
+     * The answer to a click's question that does nothing: no to a yes/no question ("Use Serum Powder's ability?", whose
+     * fallback is yes), otherwise the fallback, which is "nothing chosen" for the menus a click opens.
+     */
+    private static Object declined(RequestMapper.Prepared prepared) {
+        return prepared.payload() instanceof RequestPayload.Confirm ? Boolean.FALSE : prepared.fallback();
     }
 
     /**

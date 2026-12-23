@@ -35,6 +35,8 @@ final class Scenario implements AutoCloseable {
     final String name;
     /** The bot's connection; a new one after reconnect(). */
     TestClient bot;
+    /** The bot's connection is gone for good (drop()). */
+    private boolean dropped;
 
     private final GatewayServer server;
     private final int port;
@@ -353,6 +355,12 @@ final class Scenario implements AutoCloseable {
         mark = 0;
     }
 
+    /** The connection drops without a goodbye and nobody comes back (reconnect() for a player who does). */
+    void drop() {
+        bot.abort();
+        dropped = true;
+    }
+
     /**
      * A spectator comes in while the game runs (phase 051). Its problems(...) compare what it saw with the bot's view;
      * its connection is closed and its messages written with the scenario.
@@ -454,7 +462,9 @@ final class Scenario implements AutoCloseable {
     @Override
     public void close() throws Exception {
         try {
-            bot.close();
+            if (!dropped) {
+                bot.close();
+            }
             List<JsonNode> all = new ArrayList<>();
             for (TestClient c : earlier) {
                 synchronized (c.received) {
