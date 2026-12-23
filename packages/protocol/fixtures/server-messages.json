@@ -2840,7 +2840,8 @@
         "manaValue": 6
       }
     ],
-    "more": true
+    "more": true,
+    "total": 3
   },
   {
     "type": "cardSearch",
@@ -2864,14 +2865,16 @@
         "manaValue": 2
       }
     ],
-    "more": false
+    "more": false,
+    "total": 3
   },
   {
     "type": "cardSearch",
     "searchId": 8,
     "offset": 0,
     "cards": [],
-    "more": false
+    "more": false,
+    "total": 0
   },
   {
     "type": "deckFormats",

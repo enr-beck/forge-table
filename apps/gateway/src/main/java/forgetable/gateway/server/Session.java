@@ -268,7 +268,7 @@ public final class Session {
             } catch (IllegalArgumentException e) {
                 throw new RoomException("unknown_format", e.getMessage());
             }
-            send(new ServerMessage.CardSearch(m.searchId(), offset, result.cards(), result.more()));
+            send(new ServerMessage.CardSearch(m.searchId(), offset, result.cards(), result.more(), result.total()));
         } else if (message instanceof ClientMessage.GetDeckFormats) {
             send(new ServerMessage.DeckFormats(DeckFormats.names()));
         } else if (message instanceof ClientMessage.CheckDeck m) {

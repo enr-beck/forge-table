@@ -9,14 +9,17 @@ export const WHEEL_LOCK_MS = 450;
  * The deck editor's search results as pages side by side (owner): each page holds what fits into the search half,
  * scrolling sideways (wheel, touchpad, swipe, the arrows below) moves from page to page. While Forge has more
  * matches an empty page follows the last one; reaching it asks for its cards (`onNeedMore`), so only what is looked
- * at is sent.
+ * at is sent. So does a page in view that got room for more cards (smaller cards, larger window). Forge counts all matches (`total`), so the pager names the number of pages and of cards before they are
+ * all loaded.
  */
 export function SearchPages({
   box,
   cards,
   more,
+  total,
   searchId,
   perPage,
+  loadPerPage,
   columns,
   fitted,
   loading,
@@ -27,9 +30,13 @@ export function SearchPages({
   box: RefObject<HTMLDivElement | null>;
   cards: readonly DraftCard[];
   more: boolean;
+  /** How many cards match in all, also those not loaded yet. */
+  total: number;
   /** A new search starts again at the first page. */
   searchId: number;
   perPage: number;
+  /** The page size missing cards are loaded for: perPage once it rests (DeckEditor), so a dragged slider asks once. */
+  loadPerPage: number;
   columns: number;
   /** The search half has a height of its own: the wheel turns pages instead of scrolling the window. */
   fitted: boolean;
@@ -48,15 +55,24 @@ export function SearchPages({
   // The empty page after the last one while Forge has more: reaching it loads its cards.
   const count = pages.length + (more ? 1 : 0);
   const shown = Math.min(page, Math.max(0, count - 1));
+  // Pages turn one at a time (the next is loaded on the way), but the pager names how many there will be.
+  const pageTotal = Math.max(count, Math.ceil(total / Math.max(1, perPage)));
+  // The cards of the page in view, counted from 1 (owner: "1–20 of 5432").
+  const matches = Math.max(total, cards.length);
+  const first = Math.min(shown * perPage + 1, matches);
+  const last = Math.min((shown + 1) * perPage, matches);
 
   useEffect(() => {
     const el = scroller.current;
     if (el && typeof el.scrollTo === "function") el.scrollTo({ left: 0 });
   }, [searchId]);
 
+  // The page in view is not full while Forge has more: an empty page reached, or the pages got larger (smaller cards,
+  // larger window) after its cards came.
+  const pageUnfilled = cards.length < (shown + 1) * Math.min(perPage, loadPerPage);
   useEffect(() => {
-    if (more && !loading && shown >= pages.length) onNeedMore();
-  }, [more, loading, shown, pages.length, onNeedMore]);
+    if (more && !loading && pageUnfilled) onNeedMore();
+  }, [more, loading, pageUnfilled, onNeedMore]);
 
   const go = (to: number) => {
     const next = Math.max(0, Math.min(count - 1, to));
@@ -117,8 +133,9 @@ export function SearchPages({
         </div>
         )}
       </div>
-      {count > 1 && (
+      {hasCards && (
         <div className="deck-editor__pager" role="group" aria-label={t("decks.pages")}>
+          {count > 1 && (
           <button
             type="button"
             className="button button--small"
@@ -128,9 +145,13 @@ export function SearchPages({
           >
             ‹
           </button>
+          )}
           <span className="muted small">
-            {t(more ? "decks.pageOfMore" : "decks.pageOf", { n: shown + 1, total: pages.length })}
+            {count > 1 && t("decks.pageOf", { n: shown + 1, total: pageTotal })}
+            {count > 1 && " · "}
+            {t("decks.matches", { first, last, count: matches })}
           </span>
+          {count > 1 && (
           <button
             type="button"
             className="button button--small"
@@ -140,6 +161,7 @@ export function SearchPages({
           >
             ›
           </button>
+          )}
         </div>
       )}
     </>

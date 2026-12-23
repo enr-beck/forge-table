@@ -26,8 +26,8 @@ public final class CardSearch {
     /** Longer queries are cut to this length (all filter buttons at once stay below it; keeps the scan cheap). */
     static final int MAX_QUERY_LENGTH = 500;
 
-    /** cards = at most limit results from offset on; more = there are more matches after them. */
-    public record Result(List<DraftCard> cards, boolean more) {}
+    /** cards = at most limit results from offset on; more = there are more matches after them; total = all matches. */
+    public record Result(List<DraftCard> cards, boolean more, int total) {}
 
     private CardSearch() {}
 
@@ -67,7 +67,7 @@ public final class CardSearch {
         for (PaperCard card : matches.subList(from, to)) {
             out.add(DraftCards.of(card, images));
         }
-        return new Result(out, matches.size() > to);
+        return new Result(out, matches.size() > to, matches.size());
     }
 
     /** The preferred printing if it matches, for a set or rarity ("s:fdn") else any other that does; null = none. */

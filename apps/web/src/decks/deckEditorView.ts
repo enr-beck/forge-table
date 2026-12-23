@@ -1,7 +1,13 @@
 import { readStored, writeStored } from "../net/storage.ts";
 
-/** Card size in the deck editor (search results and the deck's cards view). */
-export type DeckCardSize = "small" | "large";
+/**
+ * Card size in the deck editor (search results and the deck's cards view) as a factor of the small card, set with a
+ * slider (owner). Before, two sizes were stored by name: "small" = 1, "large" = 1.5.
+ */
+export const CARD_SCALE_MIN = 0.7;
+export const CARD_SCALE_MAX = 2;
+export const CARD_SCALE_STEP = 0.05;
+export const CARD_SCALE_DEFAULT = 1;
 
 /** localStorage key of the card size; part of the personal profile (a preference, like the grouping). */
 export const DECK_CARD_SIZE_KEY = "forge-table.deckCardSize";
@@ -18,9 +24,9 @@ export const SPLIT_MIN = 0.2;
 export const SPLIT_MAX = 0.8;
 export const SPLIT_DEFAULT = 1 / 2.15;
 
-/** Width of a card in rem for each size, as in app.css (.deck-editor__result .card); the gap between cards. */
-export const CARD_WIDTH_REM: Readonly<Record<DeckCardSize, number>> = { small: 6.6, large: 9.9 };
-export const CARD_HEIGHT_REM: Readonly<Record<DeckCardSize, number>> = { small: 9.24, large: 13.86 };
+/** Width and height of a card in rem at factor 1, as in app.css (.deck-editor__result .card); the gap between cards. */
+export const CARD_WIDTH_REM = 6.6;
+export const CARD_HEIGHT_REM = 9.24;
 export const CARD_GAP_REM = 0.4;
 
 /** Cards per page where the editor is not as high as the window (narrow or low windows): whole rows of at least this. */
@@ -28,12 +34,19 @@ export const SEARCH_PART_MIN = 20;
 /** The layout in which the editor fills the window and the search half has a height of its own (app.css). */
 export const FITTED_LAYOUT = "(min-width: 50rem) and (min-height: 38rem)";
 
-export function loadDeckCardSize(): DeckCardSize {
-  return readStored("local", DECK_CARD_SIZE_KEY) === "large" ? "large" : "small";
+export function clampCardScale(scale: number): number {
+  return Math.min(CARD_SCALE_MAX, Math.max(CARD_SCALE_MIN, scale));
 }
 
-export function saveDeckCardSize(size: DeckCardSize): void {
-  writeStored("local", DECK_CARD_SIZE_KEY, size);
+export function loadDeckCardScale(): number {
+  const stored = readStored("local", DECK_CARD_SIZE_KEY);
+  if (stored === "large") return 1.5;
+  const scale = Number(stored);
+  return stored !== null && stored !== "" && Number.isFinite(scale) ? clampCardScale(scale) : CARD_SCALE_DEFAULT;
+}
+
+export function saveDeckCardScale(scale: number): void {
+  writeStored("local", DECK_CARD_SIZE_KEY, String(scale));
 }
 
 export function loadDeckFiltersOpen(): boolean {

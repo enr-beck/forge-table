@@ -749,7 +749,7 @@ export type ServerMessage =
   /**
    * Answer to searchCards. searchId = the request's, so the client can drop answers to older searches.
    * cards = one printing per card name (the one Forge prefers), the matches from offset on (the request's);
-   * more = Forge found more after them.
+   * more = Forge found more after them; total = how many cards match in all (protocol 70).
    */
   | {
       readonly type: "cardSearch";
@@ -757,6 +757,7 @@ export type ServerMessage =
       readonly offset: number;
       readonly cards: readonly DraftCard[];
       readonly more: boolean;
+      readonly total: number;
     }
   /** Answer to getDeckFormats: Forge's names of the constructed formats a deck can be checked against. */
   | { readonly type: "deckFormats"; readonly formats: readonly string[] }

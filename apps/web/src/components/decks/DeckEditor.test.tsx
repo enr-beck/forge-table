@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ClientMessage } from "@forge-table/protocol";
-import { DeckEditor, CHECK_DELAY_MS, SEARCH_DELAY_MS } from "./DeckEditor.tsx";
+import { DeckEditor, CARD_SCALE_SAVE_MS, CHECK_DELAY_MS, SEARCH_DELAY_MS } from "./DeckEditor.tsx";
 import { initialState, reducer, type DeckEditorState } from "../../game/reducer.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { legalityKey } from "../../decks/deckLegality.ts";
@@ -95,7 +95,7 @@ describe("DeckEditor", () => {
     act(() => void vi.advanceTimersByTime(SEARCH_DELAY_MS));
     const search = sent.filter((m) => m.type === "searchCards").at(-1);
     if (search?.type !== "searchCards") throw new Error("no search sent");
-    const answer = { ...fixture("cardSearch"), searchId: search.searchId };
+    const answer = { ...fixture("cardSearch"), searchId: search.searchId, total: 45 };
     editor = reducer({ ...initialState, deckEditor: editor }, { type: "server", message: answer }).deckEditor;
     view.rerender(
       <LocaleProvider value="en">
@@ -115,14 +115,12 @@ describe("DeckEditor", () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ text: "4 Lightning Bolt\n\nSideboard\n1 Grizzly Bears\n" }),
     );
-    // A page of whole rows of at least 20 cards (one column without a layout here). Forge has more: an empty page
-    // follows, and only going there asks for its cards, up to the end of that page.
+    // A page of whole rows of at least 20 cards (one column without a layout here). Forge counts all 45 matches: three
+    // pages of 20, named before they are loaded.
     expect(search).toMatchObject({ offset: 0, limit: 20 });
-    const searches = () => sent.filter((m) => m.type === "searchCards").length;
-    const before = searches();
-    expect(screen.getByText("Page 1 of 1+")).toBeTruthy();
-    expect(searches()).toBe(before);
-    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Page 1 of 3 · 1–20 of 45")).toBeTruthy();
+    // The page in view holds two of its 20 (as after making the cards smaller, owner): the rest of it is asked for
+    // at once, without turning a page.
     expect(sent.at(-1)).toMatchObject({
       type: "searchCards",
       searchId: search.searchId,
@@ -130,15 +128,30 @@ describe("DeckEditor", () => {
       offset: answer.cards.length,
       limit: 20 - answer.cards.length,
     });
-    expect(searches()).toBe(before + 1);
+    const searches = () => sent.filter((m) => m.type === "searchCards").length;
+    const before = searches();
+    // Asked once, until the cards are there.
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(searches()).toBe(before);
     expect(screen.getByText("Loading the next cards …")).toBeTruthy();
   });
 
-  it("cards small or large, kept for the next time", () => {
+  it("the card size follows the slider and is kept once it rests", () => {
+    vi.useFakeTimers();
     renderEditor(initialState.deckEditor);
-    fireEvent.click(screen.getByRole("button", { name: "Large" }));
-    expect(document.querySelector(".deck-editor__body--large")).not.toBeNull();
-    expect(localStorage.getItem(DECK_CARD_SIZE_KEY)).toBe("large");
+    const body = () => document.querySelector<HTMLElement>(".deck-editor__body")!;
+    expect(body().style.getPropertyValue("--deck-card-scale")).toBe("1");
+    const slider = screen.getByRole("slider", { name: "Card size" });
+    fireEvent.change(slider, { target: { value: "1.6" } });
+    expect(body().style.getPropertyValue("--deck-card-scale")).toBe("1.6");
+    act(() => void vi.advanceTimersByTime(CARD_SCALE_SAVE_MS));
+    expect(localStorage.getItem(DECK_CARD_SIZE_KEY)).toBe("1.6");
+  });
+
+  it("the former size Large opens half again as large", () => {
+    localStorage.setItem(DECK_CARD_SIZE_KEY, "large");
+    renderEditor(initialState.deckEditor);
+    expect(screen.getByRole<HTMLInputElement>("slider", { name: "Card size" }).value).toBe("1.5");
   });
 
   it("the line between search and deck moves with the arrow keys and is kept", () => {
