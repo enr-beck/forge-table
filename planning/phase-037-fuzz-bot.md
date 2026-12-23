@@ -108,7 +108,8 @@ bots against each other; draft/sealed and best-of-three.
   bot that is out while the others play on is done (`out`); own turn limit `fuzz.commanderTurns` (16); **puzzle**: one
   bot, a puzzle drawn from Forge's list with the game seed. A **spectator** (`FuzzSpectator`) watches every game: no
   prompt/buttons/selection/request/tip/error, no hidden card with details, the same gameOver, and every name it sees
-  for a hand, library or face-down card (or another face) must have been seen by every bot for that card id (public
+  for a hand, library or face-down card (or another face) must have been seen by every bot for that card id (since phase 087 only for
+  real ids: a hidden card has another number for each viewer, and the bots and the spectator check that) (public
   zones are not compared: the spectator's snapshot can be a moment newer than a bot's last state; CI once saw an effect
   card created just before the game ended) (with two bots this catches a spectator who sees what
   only seat 0 may see, the seat `SpectatorFeed` reads from); with one bot, a named card in the bot's hand is reported.

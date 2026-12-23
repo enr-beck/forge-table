@@ -69,7 +69,11 @@ final class RequestMapper {
                 List<String> labels = (List<String>) a[3];
                 boolean defaultYes = (Boolean) a[2];
                 return confirm(
-                        null, (String) a[1], card == null ? List.of() : List.of(card.getId()), labels, defaultYes);
+                        null,
+                        (String) a[1],
+                        card == null ? List.of() : List.of(projector.cardId(card)),
+                        labels,
+                        defaultYes);
             }
             case showConfirmDialog: {
                 // (String message, String title, String yes, String no, boolean defaultYes)
@@ -83,12 +87,20 @@ final class RequestMapper {
                 List<String> options = (List<String>) a[3];
                 List<ChoiceOption> opts = new ArrayList<>();
                 for (String s : options) {
-                    opts.add(new ChoiceOption(s, null));
+                    opts.add(new ChoiceOption(projector.text(s), null));
                 }
                 int def = (Integer) a[4];
                 return new Prepared(
                         new RequestPayload.Choose(
-                                (String) a[1], text(a[0]), 1, 1, opts, null, List.of(), null, List.of()),
+                                projector.text((String) a[1]),
+                                text(a[0]),
+                                1,
+                                1,
+                                opts,
+                                null,
+                                List.of(),
+                                null,
+                                List.of()),
                         reply -> indices(reply, options.size(), 1, 1).get(0),
                         def);
             }
@@ -96,7 +108,8 @@ final class RequestMapper {
                 // (String message, String title, FSkinProp icon, String initial, List<String> options, boolean numeric)
                 List<String> suggestions = a[4] == null ? List.of() : List.copyOf((List<String>) a[4]);
                 return new Prepared(
-                        new RequestPayload.Input((String) a[1], text(a[0]), (String) a[3], (Boolean) a[5], suggestions),
+                        new RequestPayload.Input(
+                                projector.text((String) a[1]), text(a[0]), (String) a[3], (Boolean) a[5], suggestions),
                         reply -> as(reply, ReplyValue.Text.class).text(),
                         null);
             }
@@ -173,7 +186,7 @@ final class RequestMapper {
                         && !items.isEmpty()
                         && items.stream().allMatch(i -> i instanceof SpellAbilityView);
                 return order(
-                        (String) a[0],
+                        projector.text((String) a[0]),
                         text(a[1]),
                         min,
                         max,
@@ -300,7 +313,13 @@ final class RequestMapper {
         String yes = labels != null && labels.size() > 0 ? labels.get(0) : null;
         String no = labels != null && labels.size() > 1 ? labels.get(1) : null;
         return new Prepared(
-                new RequestPayload.Confirm(title, text == null ? "" : text, cardIds, yes, no, defaultYes),
+                new RequestPayload.Confirm(
+                        projector.text(title),
+                        text(text),
+                        cardIds,
+                        projector.text(yes),
+                        projector.text(no),
+                        defaultYes),
                 reply -> as(reply, ReplyValue.Confirm.class).yes(),
                 defaultYes);
     }
@@ -479,7 +498,7 @@ final class RequestMapper {
                 new RequestPayload.Distribute(
                         null,
                         text,
-                        source == null ? null : source.getId(),
+                        source == null ? null : projector.cardId(source),
                         total,
                         least,
                         maySkip,
@@ -551,7 +570,7 @@ final class RequestMapper {
      * Forge's own dialog sentence for dividing an amount, e.g. "Assign damage by Death to Our Enemies" (the label is
      * only "damage", "counters", "shield" or "mana"); the bare label if there is no named source.
      */
-    private static String amountText(CardView source, Object label) {
+    private String amountText(CardView source, Object label) {
         String name = source == null ? null : source.getName();
         if (name == null || name.isBlank()) {
             return text(label);
@@ -559,7 +578,8 @@ final class RequestMapper {
         return Localizer.getInstance().getMessage("lbLAssignAmountForEffect", text(label), name);
     }
 
-    private static String text(Object o) {
-        return o == null ? "" : o.toString();
+    /** Forge's text for this player (ViewProjector.text), never null. */
+    private String text(Object o) {
+        return o == null ? "" : projector.text(o.toString());
     }
 }

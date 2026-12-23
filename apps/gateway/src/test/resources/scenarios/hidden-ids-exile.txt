@@ -1,0 +1,13 @@
+# Phase 087 (HiddenCardIdsTest): a card lies face down in exile, returns to the hand (first Bane Alley Broker) and is
+# exiled face down again (second one). Its owner may look at it, the opponent and spectators may not. Two people play
+# it (human = first seat, ai = second seat).
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanbattlefield=Island;Swamp;Bane Alley Broker|Id:50;Bane Alley Broker
+humanexile=Shivan Dragon|FaceDown|ExiledWith:50
+humanlibrary=Island;Island;Island;Island;Island
+aibattlefield=Forest
+ailibrary=Forest;Forest;Forest;Forest;Forest

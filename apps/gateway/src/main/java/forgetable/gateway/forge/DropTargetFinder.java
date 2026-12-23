@@ -40,13 +40,14 @@ final class DropTargetFinder {
         Player player = human.getPlayer();
         List<DropTargets> out = new ArrayList<>();
         for (Card card : player.getCardsIn(ZoneType.Hand)) {
-            if (!actionableIds.contains(card.getId())) {
+            EntityRef self = toRef.apply(card.getView());
+            if (self == null || !actionableIds.contains(self.id())) {
                 continue;
             }
             try {
                 List<EntityRef> targets = targetsOf(card, player, toRef);
                 if (targets != null) {
-                    out.add(new DropTargets(card.getId(), targets));
+                    out.add(new DropTargets(self.id(), targets));
                 }
             } catch (RuntimeException e) {
                 // Read while the game thread changes things: leave the card out, any drop is then accepted.

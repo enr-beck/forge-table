@@ -45,6 +45,10 @@ export type ManaColor = (typeof MANA_COLORS)[number];
  * controller, tapped and faceDown are filled; all other fields are null.
  */
 export interface CardState {
+  /**
+   * Names this card in every message to and from this player. It may change when the card moves or is turned over: a
+   * card you may not identify has a number that says nothing about it (phase 087).
+   */
   readonly id: number;
   readonly hidden: boolean;
   readonly zone: Zone;
@@ -1189,8 +1193,8 @@ export interface DraftReplay {
 }
 
 /**
- * One line of Forge's game log (phase 036). text = Forge's English line as it is, card names may carry their id
- * in parentheses ("Grizzly Bears (57)"); cardId = the card the line is about, null if none or hidden from you.
+ * One line of Forge's game log (phase 036). text = Forge's English line; card names may carry their id
+ * in parentheses ("Grizzly Bears (57)"), never that of a card hidden from you; cardId = the card the line is about, null if none or hidden from you.
  */
 export interface LogEntry {
   readonly kind: LogKind;

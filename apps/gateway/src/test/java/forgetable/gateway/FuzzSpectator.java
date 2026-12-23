@@ -157,13 +157,14 @@ final class FuzzSpectator {
      * Every card id in this state with the names shown for it: the card's name and "other face: " + its other face.
      * secretOnly: only where a name can be a secret (a hand or library card, a face-down card, an other face). A card
      * in a public zone is public anyway, and the spectator's snapshot may be a moment newer than a bot's last state
-     * (e.g. an effect card Forge creates just before the game ends), so it is not compared.
+     * (e.g. an effect card Forge creates just before the game ends), so it is not compared. Neither is a card without
+     * its real id: every viewer has other numbers for those (phase 087), and hiddenCards checks that they tell nothing.
      */
     private static void names(JsonNode node, Map<Integer, Set<String>> out, boolean secretOnly) {
         if (node.isObject()
                 && node.has("zone")
                 && node.has("hidden")
-                && node.path("id").isInt()) {
+                && node.path("id").asInt() > 0) {
             int id = node.path("id").asInt();
             String zone = node.path("zone").asText();
             boolean secretPlace = zone.equals("hand")
