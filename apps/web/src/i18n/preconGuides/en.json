@@ -399,6 +399,11 @@
     "cards": "[[Bloodbond Vampire]] gets a counter each time you gain life. [[Defiant Bloodlord]] flies and takes the same amount from the opponent. [[Kalastria Nightwatch]] then flies as a 4/5. [[Drana's Emissary]] drains 1 life every turn. [[Serene Steward]] turns each gain into a counter. [[Felidar Sovereign]] is a 4/6 with lifelink and wins at 40 life. [[Demon's Grasp]] and [[Gideon's Reproach]] remove creatures.",
     "tips": "Keep three or four lands with both colours and a creature for two mana. [[Stone Haven Medic]] gains 1 life for one mana, in either player's turn, so play it early and protect it. Use it in combat too: [[Nirkana Assassin]] then has deathtouch and [[Malakir Familiar]] grows. Drain with [[Drana's Emissary]] while it attacks in the air. [[Dutiful Return]] brings back your two best creatures."
   },
+  "Call of the Kor": {
+    "plan": "Pass damage on from one creature to another so that your team never loses a fight.",
+    "cards": "[[Nomads en-Kor]], [[Warrior en-Kor]] and [[Spirit en-Kor]] pass on damage for free. [[Lancers en-Kor]] are a 3/3 with trample that do the same. [[Soltari Champion]] can hardly be blocked and gives all others +1/+1 when it attacks. [[Darkling Stalker]] survives any damage for one mana. [[Endless Scream]] turns a creature into a giant. [[Evincar's Justice]] hits everyone, again and again. [[Gravedigger]] brings a creature back.",
+    "tips": "Keep three or four lands with both colours and a creature for one or two mana. Pass the damage to [[Darkling Stalker]] or [[Screeching Harpy]] and save that one with its own ability, so nothing dies. Or spread it so that each creature takes only 1. Put [[Endless Scream]] on [[Spirit en-Kor]], since it flies. Leave mana open before you block."
+  },
   "Call the Spirits": {
     "plan": "Cast many enchantments. Each one makes the Spirits that [[Daxos|Daxos the Returned]] creates bigger for the rest of the game.",
     "cards": "[[Daxos|Daxos the Returned]] gives you an experience counter for each enchantment you cast and makes a Spirit for three mana whose size is the number of those counters. [[Sigil of the Empty Throne]] adds a 4/4 Angel for each enchantment, [[Mesa Enchantress]] a card. [[Doomwake Giant]] weakens all your opponents' creatures whenever an enchantment enters.",
@@ -463,6 +468,16 @@
     "plan": "Make your opponents fight each other, punish everything they do and finish whoever is left with damage.",
     "cards": "When [[Kardur|Kardur, Doomscourge]] enters, all your opponents' creatures must attack until your next turn, and someone other than you if they can; each attacker that dies costs every opponent 1 life. [[Kaervek|Kaervek the Merciless]] punishes each of their spells with damage, [[Spiteful Visions]] each card drawn. [[Brash Taunter]] passes the damage it takes on to an opponent.",
     "tips": "Keep lands and early removal. Save [[Kardur|Kardur, Doomscourge]] for a turn when your opponents have many creatures, best just before they would attack you. [[Blasphemous Act]] with [[Brash Taunter]] on the battlefield deals 13 damage to an opponent. [[Spiteful Visions]] and [[Dictate of the Twin Gods]] hurt you as well. With only two players [[Kardur|Kardur, Doomscourge]] sends every creature at you, so have blockers ready."
+  },
+  "Chargoyf": {
+    "plan": "Attack early with small creatures and let the dead of both players feed one giant.",
+    "cards": "[[Lhurgoyf]] is as large as the number of dead creatures in all graveyards. [[Spike Weaver]] stops all combat damage for a turn, several times. [[Plated Rootwalla]] attacks as a 6/6. [[River Boa]] survives for one mana. [[Wildfire Emissary]] is safe from white and grows. [[Trumpeting Armodon]] forces a creature to block. [[Arc Lightning]] and [[Steam Blast]] clear small creatures. [[Maniacal Rage]] gives +2/+2.",
+    "tips": "Keep three lands with green mana and a creature for one or two mana. This deck has only 40 cards, so you often draw your best ones. Trade creatures freely, since each trade makes [[Lhurgoyf]] larger, and play it only when it is at least a 4/5. Leave one green mana open for [[River Boa]]. Attack with everything and use [[Spike Weaver]] in the opponent's turn to stop the counterattack."
+  },
+  "Cinder Heart": {
+    "plan": "Destroy every creature you see and win with strong ones from both graveyards.",
+    "cards": "[[Sengir Vampire]] flies as a 4/4 and grows. [[Nekrataal]] destroys a creature when it enters. [[Abyssal Specter]] flies and takes a card with each hit. [[Reanimate]] brings back any creature for one mana, also one of the opponent's. [[Living Death]] swaps all living creatures for all dead ones. [[Pestilence]] burns everything as often as you pay. [[Terror]], [[Heat Ray]] and [[Rolling Thunder]] remove creatures.",
+    "tips": "Keep three lands with both colours and something for three mana or less. This deck has only 40 cards, so your best ones come often. Destroy a strong creature first and then take it with [[Reanimate]]. Play [[Pestilence]] when the opponent has many small creatures, and keep [[Wall of Heat]] in play so that it stays. Cast [[Living Death]] when your graveyard is better than your table."
   },
   "Claws of Vengeance [PS11]": {
     "plan": "Use three colours to play creatures that are larger than their cost, and burn what stands in their way.",
@@ -614,6 +629,11 @@
     "cards": "[[Mirari's Wake]] gives an extra mana for every land you tap. [[Decree of Justice]] then makes a crowd of 4/4 Angels or Soldiers. [[Wrath of God]] destroys all creatures, and [[Moment's Peace]] prevents all combat damage for a turn, twice. [[Mirari]] copies your spells for three mana. [[Deep Analysis]] and [[Compulsion]] keep cards coming. [[Mana Leak]] stops early threats.",
     "tips": "Keep three or more lands and an early answer; [[Krosan Verge]] finds a Forest and a Plains. You have next to no creatures, so take some damage and wait until [[Wrath of God]] pays off. Play [[Mirari's Wake]] when the opponent cannot do much. You can cycle [[Decree of Justice]] at the end of the opponent's turn: the Soldiers then attack at once. [[Cunning Wish]] fetches an instant such as [[Ray of Revelation]] from the sideboard."
   },
+  "Dark Alliance": {
+    "plan": "Attack at once with Goblins and dark knights and finish with burn before the opponent recovers.",
+    "cards": "[[Goblin King]] gives other Goblins +1/+1. [[Hypnotic Specter]] flies and takes a random card with each hit. [[Volcanic Dragon]] flies as a 4/4 and attacks at once. [[Ihsan's Shade]] is a 5/5. [[Hymn to Tourach]] takes two cards for two mana. [[Lightning Bolt]], [[Terror]] and [[Pyrokinesis]] remove creatures. [[Goblin Grenade]] deals 5 damage for one mana. [[Goblin Offensive]] brings a whole horde.",
+    "tips": "Keep three lands with both colours and a creature for one or two mana. Fetch [[Goblin King]] with [[Goblin Matron]], or stack your next draws with [[Goblin Recruiter]], but only three or four cards. Use [[Hymn to Tourach]] as early as possible. Trade tired Goblins for the last damage with [[Goblin Grenade]]. [[Nevinyrral's Disk]] is your emergency brake if the opponent has more on the table."
+  },
   "Dark Sacrifice": {
     "plan": "Raise a village of Humans and give them to your dark allies, one by one and always for a profit.",
     "cards": "[[Fiend of the Shadows]] flies and steals a card from the opponent's hand with each hit. [[Falkenrath Torturer]] sacrifices creatures to fly and grows with Humans. [[Skirsdag Flayer]] destroys a creature for each Human. [[Lingering Souls]] makes four flying Spirits in two casts. [[Galvanic Juggernaut]] is a 5/5 for four mana. [[Champion of the Parish]] grows with each Human. [[Unburial Rites]] brings back a dead creature twice.",
@@ -694,6 +714,16 @@
     "cards": "[[Morska|Morska, Undersea Sleuth]] brings a Clue each turn and gets two +1/+1 counters with your second card in a turn. [[Tireless Tracker]] and [[Lonis|Lonis, Cryptozoologist]] bring more Clues, [[Academy Manufactor]] adds a Food and a Treasure to each one. [[Psychosis Crawler]] takes 1 life from every opponent for each card you draw. [[Mechanized Production]] on a Clue wins with eight of them.",
     "tips": "Keep lands and an early Clue maker. Sacrificing a Clue costs two mana: do it on your opponents' turns with mana you have left over, because the second card counts on every turn. You have no hand limit with [[Morska|Morska, Undersea Sleuth]]. Do not sacrifice every Clue: [[Shimmer Dragon]], [[Kappa Cannoneer]] and [[Inspiring Statuary]] use artifacts on the battlefield."
   },
+  "Deep Freeze": {
+    "plan": "Stop everything the opponent does and win with a few flying creatures.",
+    "cards": "[[Counterspell]], [[Dismiss]] and [[Power Sink]] counter spells. [[Pacifism]], [[Gaseous Form]] and [[Repentance]] stop creatures that got through. [[Avenging Angel]] flies as a 3/3 and can return after its death. [[Sky Spirit]] flies with first strike. [[Soltari Lancer]] can hardly be blocked. [[Master Decoy]] taps the best creature every turn. [[Legacy's Allure]] steals a creature.",
+    "tips": "Keep three or four lands with both colours and a cheap answer. Pass your turn with open mana as often as you can, since your answers work in the opponent's turn. Counter only what really hurts and let small things pass. [[Horned Turtle]] and [[Master Decoy]] keep you safe early. Play a flying creature when you have two mana left to protect it. [[Emmessi Tome]] uses spare mana late in the game."
+  },
+  "Defenders of the Cause": {
+    "plan": "Hold the ground with spiders and knights and win in the air.",
+    "cards": "[[Serra Angel]] flies as a 4/4 and still blocks. [[Erhnam Djinn]] is a 4/5 for four mana. [[Sacred Mesa]] makes a flying Pegasus for two mana, as often as you like. [[Pegasus Charger]] flies with first strike. [[Mirri, Cat Warrior]] attacks and blocks alike. [[Swords to Plowshares]] exiles any creature for one mana. [[Serrated Arrows]] shrink creatures. [[Overrun]] ends the game in one attack.",
+    "tips": "Keep three lands with both colours and a creature for two mana. [[Carnivorous Plant]], [[Giant Spider]] and [[Woolly Spider]] stop nearly every attack, so you may wait for your flying creatures. Cast [[Armageddon]] only when you have more on the table than the opponent: then they cannot catch up. Use [[Hurricane]] as a last blow or when your own creatures do not fly. Save [[Swords to Plowshares]] for the greatest danger."
+  },
   "Demonic Deals": {
     "plan": "Steal the opponent's creatures for a turn, attack with them and then sacrifice them for good.",
     "cards": "[[Kothophed, Soul Hoarder]] flies as a 6/6 and draws a card for each lost permanent of the opponent. [[Nantuko Husk]] gets +2/+2 for each creature it eats. [[Blazing Hellhound]] turns creatures into damage. [[Act of Treason]] and [[Enthralling Victor]] steal attackers. [[Revenant]] flies and grows with your dead. [[Reave Soul]], [[Unholy Hunger]] and [[Cruel Revival]] destroy creatures. [[Chandra's Ignition]] sweeps the table.",
@@ -768,6 +798,11 @@
     "plan": "Survive the early turns with small creatures and life gain, then win with flying Angels.",
     "cards": "[[Serra Angel]] attacks and still blocks. [[Akroma|Akroma, Angel of Wrath]] is a 6/6 with haste that is hard to block and hard to destroy. [[Reya Dawnbringer]] brings back a creature from the graveyard every turn, [[Luminous Angel]] makes a Spirit every turn. [[Serra Advocate]] and [[Angelic Page]] strengthen another attacker or blocker. [[Faith's Fetters]] shuts down a permanent and gains 4 life, [[Pacifism]] stops a creature.",
     "tips": "Keep at least three Plains and a creature or a Diamond for the early turns. [[Marble Diamond]] brings your Angels out a turn earlier. Do not hurry: every turn you survive helps the deck with the more expensive cards, and that is yours. Attack only in the air and keep the rest at home. [[Otherworldly Journey]] saves an Angel from removal and makes it larger."
+  },
+  "Dominator": {
+    "plan": "Counter the important spells, return the rest to the hand and win slowly with creatures nobody can block.",
+    "cards": "[[Counterspell]], [[Mana Leak]] and [[Forbid]] stop spells. [[Capsize]] returns any permanent and comes back to your hand for six mana. [[Thalakos Scout]] can hardly be blocked and saves itself. [[Mirozel]] and [[Wayward Soul]] fly and escape removal. [[Killer Whale]] is a 3/5 that flies for one mana. [[Dominating Licid]] steals a creature. [[Propaganda]] makes attacks expensive. [[Treasure Trove]] draws cards.",
+    "tips": "Keep four lands and a counterspell. Play lands every turn and act mainly in the opponent's turn. Hold two mana open from turn two and cast your creatures only when you still have mana for an answer. From six lands on, cast [[Capsize]] every turn, best on a land or on what the opponent has just played."
   },
   "Domri, City Smasher": {
     "plan": "Play one strong creature after the other and attack at once, because many of them have haste.",
@@ -1214,6 +1249,11 @@
     "cards": "[[Zamriel, Seraph of Steel]] flies and makes your equipped creatures indestructible in your turn. [[Heavenly Blademaster]] takes all Equipment at once, flies and hits twice. [[Danitha Capashen, Paragon]] makes Equipment cheaper and gains life. [[Kor Duelist]] gets double strike with Equipment, [[Kitesail Apprentice]] flies. [[Swords to Plowshares]] and [[Path to Exile]] remove any creature for one mana.",
     "tips": "Keep three Plains, a cheap creature and Equipment such as [[Trusty Machete]] or [[Ancestral Blade]]. [[Kor Outfitter]] attaches Equipment for free when it enters, even [[Colossus Hammer]] or [[Argentum Armor]], which are otherwise hard to pay for. Spread Equipment over two creatures when the opponent has removal open. Keep [[Valorous Stance]] to save your best creature."
   },
+  "Goblin Fire": {
+    "plan": "Play a Goblin every turn, attack without pause and end the game with fire.",
+    "cards": "[[Goblin General]] gives all your Goblins +1/+1 with each attack. [[Goblin War Strike]] deals damage by the number of your Goblins for one mana. [[Relentless Assault]] gives you a second attack. [[Raging Goblin]] hits at once and [[Goblin Glider]] flies. [[Volcanic Hammer]] deals 3 damage and [[Blaze]] as much as you can pay for. [[Wildfire]] destroys small creatures and four lands of each player.",
+    "tips": "Keep two or three lands and creatures for one and two mana. This deck has only 40 cards, so you see your best ones often. [[Goblin Raider]] and [[Goblin Glider]] cannot block, so always attack with them. Search for [[Goblin General]] with [[Goblin Matron]]. Use [[Volcanic Hammer]] on the first good blocker and save [[Blaze]] for the player. Count before each attack whether [[Goblin War Strike]] is enough."
+  },
   "Goblin Storm": {
     "plan": "Collect many Goblins, then cast cheap spells on [[Zada|Zada, Hedron Grinder]] that are copied for the whole team.",
     "cards": "If an instant or sorcery targets only [[Zada|Zada, Hedron Grinder]], every other creature you control gets a copy. [[Expedite]], [[Crimson Wisps]] and [[Renegade Tactics]] then draw a card for each creature for one mana. [[Krenko|Krenko, Mob Boss]], [[Dragon Fodder]] and [[Siege-Gang Commander]] bring the Goblins, [[Brightstone Ritual]] and [[Battle Hymn]] a lot of mana. [[Storm-Kiln Artist]] makes a Treasure for every copy, [[Impact Tremors]] deals 1 damage for each new creature.",
@@ -1298,6 +1338,11 @@
     "plan": "Kill every creature that matters, empty the opponent's hand and let your dead attack a second time.",
     "cards": "[[Terror]], [[Agony Warp]] and [[Bone Splinters]] destroy creatures. [[Blightning]] deals 3 damage and takes two cards. [[Fire-Field Ogre]] and [[Dregscape Zombie]] can be unearthed for one more attack from the graveyard. [[Vein Drinker]] flies as a 4/4 and shoots creatures. [[Vithian Stinger]] and [[Blood Cultist]] deal 1 damage every turn. [[Cruel Ultimatum]] usually decides the game.",
     "tips": "Keep three lands with at least two colours and a spell for two or three mana. Trade creatures freely, as [[Gravedigger]] and unearth bring them back. Discard [[Dregscape Zombie]] or [[Fire-Field Ogre]] to [[Hidden Horror]]: you lose almost nothing. Sacrifice an unearthed creature to [[Bone Splinters]] or [[Fleshbag Marauder]], because it leaves at the end of the turn anyway. [[Kederekt Creeper]] is your best blocker."
+  },
+  "Groundbreaker": {
+    "plan": "Destroy the opponent's lands turn after turn and win while they cannot play anything.",
+    "cards": "[[Stone Rain]], [[Rain of Tears]] and [[Aftershock]] each destroy a land. [[Flowstone Flood]] does it again every turn if you pay life and a card. [[Anarchist]] brings one of these spells back. [[Dauthi Slayer]] and [[Dauthi Jackal]] can hardly be blocked. [[Monstrous Hound]] is a 4/4 for the player with more lands. [[Diabolic Edict]] and [[Shock]] remove creatures. [[Thopter Squadron]] flies.",
+    "tips": "Keep three or four lands and at least one spell that destroys a land. Start on turn three and do not stop, above all with colours the opponent has only once. Do not waste [[Shock]] and [[Diabolic Edict]]: they are for the few creatures that still arrive. Play an attacker as soon as the opponent has two lands or fewer, since they will recover some day. [[Thrull Surgeon]] takes the last good card from the hand."
   },
   "Growing Threat": {
     "plan": "Cast Phyrexians and artifact creatures: each one leaves an egg behind that hatches into another creature.",
@@ -1819,6 +1864,11 @@
     "cards": "[[Stone Rain]], [[Pillage]] and [[Avalanche Riders]] each destroy a land, [[Wasteland]] does it for free. [[Jackal Pup]] and [[Mogg Fanatic]] deal damage in the meantime. [[Cursed Scroll]] deals 2 damage every turn once your hand is almost empty. [[Hammer of Bogardan]] returns to your hand for five mana. [[Arc Lightning]] kills up to three small creatures.",
     "tips": "Keep two or three lands, a creature and a land destroyer. It hurts most on turns two to four, so begin at once, especially if you play first. [[Ancient Tomb]] brings [[Stone Rain]] a turn earlier but costs 2 life each time. Usually do not pay echo for [[Avalanche Riders]]: play the next spell instead. Aim burn at creatures first; without lands the opponent plays only the cheap ones."
   },
+  "Martial Law": {
+    "plan": "Hold a tight line on the ground and let your Griffins and Angel win in the air.",
+    "cards": "[[Angel of Fury]] flies as a 3/5 and can return to your library when it dies. [[Armored Griffin]] flies as a 2/3 and still blocks, [[Wild Griffin]] attacks from turn three. [[Alaborn Cavalier]] taps a blocker with each attack. [[Alaborn Veteran]] gives +2/+2 every turn. [[Vengeance]] and [[Path of Peace]] destroy creatures. [[Righteous Charge]] gives everyone +2/+2. [[Armageddon]] destroys all lands.",
+    "tips": "Keep three lands and a creature for two or three mana. This deck has only 40 cards, so the best ones come often. Block with [[Alaborn Trooper]] and [[Temple Acolyte]] while the others fly. Cast [[Vengeance]] right after a large creature has attacked you. Use [[Armageddon]] when you have more creatures in play and the opponent few answers, best with a land kept in your hand. Save [[Righteous Charge]] for the last attack."
+  },
   "Massed Ranks": {
     "plan": "Put counters on your weakest creatures again and again until all of them are strong.",
     "cards": "[[Enduring Scalelord]] flies as a 4/4 and grows whenever another creature gets a counter. [[Arashin Sovereign]] flies as a 6/6 and can return after it dies. [[Lightwalker]] flies as soon as it has a counter. [[Dromoka's Gift]] brings four counters at once. [[Scale Blessing]] gives one to all creatures that have some. [[Inspiring Call]] draws many cards. [[Pacifism]] and [[Enduring Victory]] stop creatures.",
@@ -1868,6 +1918,11 @@
     "plan": "Attack every turn with strong red and green creatures, nearly all of them Warriors, and leave no time to recover.",
     "cards": "[[Lovisa|Lovisa Coldeyes]] gives Warriors, Barbarians and Berserkers +2/+2 and haste. [[Talara's Battalion]] is a 4/3 with trample for two mana if you have already cast a green spell this turn. [[Rubblebelt Raiders]] grow with each attacker. [[Call of the Herd]] makes a 3/3 Elephant and another from the graveyard. [[Increasing Savagery]] puts five counters on a creature, later ten. [[Coat of Arms]] makes a group of Warriors enormous.",
     "tips": "Keep two or three lands of both colours and creatures for the first turns. [[Burning-Tree Emissary]] pays for [[Talara's Battalion]] at once: cast it, then the Battalion with its mana. Put [[Increasing Savagery]] on a creature with trample or one that is hard to block. [[Roar of the Wurm]] costs only four mana from the graveyard."
+  },
+  "Migraine": {
+    "plan": "Empty the opponent's hand and make every discarded card hurt.",
+    "cards": "[[Megrim]] deals 2 damage for each card the opponent discards. [[Bottomless Pit]] takes a card from both players every turn. [[Mind Peel]], [[Coercion]] and [[Mindwarper]] take more. [[Dauthi Mindripper]] takes three at once. [[Dauthi Horror]] and [[Dauthi Slayer]] can hardly be blocked. [[Foul Imp]] flies for two mana. [[Diabolic Edict]], [[Dark Banishing]] and [[Death Stroke]] destroy creatures.",
+    "tips": "Keep three lands and an attacker for two mana. Play [[Megrim]] first if you can and then your discard spells, since two copies double the pain. Empty your own hand quickly, since [[Bottomless Pit]] hits you as well. With few cards in your hand [[Ensnaring Bridge]] stops nearly all large attackers. [[Mind Peel]] returns to your hand with enough mana, so it takes a card every turn. Destroy tapped attackers with [[Death Stroke]]."
   },
   "Mind Flayarrrs": {
     "plan": "Put your opponents' libraries into their graveyards and take their best creatures for yourself.",
@@ -2004,6 +2059,11 @@
     "cards": "[[Marath|Marath, Will of the Wild]] enters with as many +1/+1 counters as you paid mana. For X mana and X counters he deals X damage, makes an X/X creature or puts the counters on another creature. [[Avenger of Zendikar]] and [[Rampaging Baloths]] do the rest. With [[Where Ancients Tread]] each creature with power 5 or more deals 5 damage when it enters, [[Warstorm Surge]] works with every creature.",
     "tips": "Keep at least three lands or cards that find more. If someone wants to destroy [[Marath|Marath, Will of the Wild]], use up his counters first. Each time you recast him he costs two mana more, but has two more counters. [[Krosan Tusker]] and [[Eternal Dragon]] find early lands. [[Mayael|Mayael the Anima]] puts a large creature from your top five cards onto the battlefield. [[Gahiji|Gahiji, Honored One]] strengthens all who attack your opponents."
   },
+  "Nature's Assault": {
+    "plan": "Play a larger creature each turn than the turn before and attack with all of them.",
+    "cards": "[[Ironhoof Ox]] is a 4/4 that only one creature may block, and [[Norwood Riders]] are a 3/3 of the same kind. [[Golden Bear]] hits for 4. [[Norwood Archers]] also stop flying creatures. [[Sylvan Basilisk]] destroys every blocker. [[Monstrous Growth]] gives +4/+4 for two mana. [[Alluring Scent]] draws all blockers to one creature. [[Hurricane]] hits flying creatures and both players. [[Natural Spring]] gains 8 life.",
+    "tips": "Keep three lands and a creature for one or two mana. This deck has only 40 cards and no tricks to fear, so play on curve and attack whenever your creatures are larger. Hold [[Monstrous Growth]] until a creature is blocked badly or not at all. The strongest play is [[Alluring Scent]] on [[Sylvan Basilisk]]: all blockers die and everything else gets through."
+  },
   "Nature's Vengeance": {
     "plan": "Discard lands, bring them back with [[Windgrace|Lord Windgrace]] and win with creatures that profit from many lands.",
     "cards": "[[Lord Windgrace]] is a planeswalker: with +2 you discard a card and draw one, or two if it was a land. With -3 he puts two lands from your graveyard onto the battlefield. [[Rampaging Baloths]] make a 4/4 for each new land, [[Nesting Dragon]] an egg with a Dragon in it. [[Avenger of Zendikar]] makes a whole army of plants, [[Worm Harvest]] a Worm for each land in the graveyard.",
@@ -2038,6 +2098,11 @@
     "plan": "Sacrifice your own creatures for mana and cards, search out the right enchantments and win in one big turn.",
     "cards": "[[Academy Rector]] fetches any enchantment straight onto the battlefield when it dies, best of all [[Yawgmoth's Bargain]]. [[Ashnod's Altar]] turns each creature into two mana, and [[Fecundity]] draws a card for it. [[Saproling Cluster]] then turns each card into a new Saproling. Together the three run through your library, and [[Whetstone]] empties the opponent's.",
     "tips": "Keep a mana creature and [[Academy Rector]] or [[Enlightened Tutor]], which finds the missing piece. You need a way to sacrifice the Rector: [[Ashnod's Altar]], [[High Market]] or [[Phyrexian Tower]]. Begin the big turn only when [[Fecundity]], the Altar and the Cluster are all in play: each Saproling costs one mana and a card and gives back two mana and a card."
+  },
+  "Nightstalkers": {
+    "plan": "Take creatures and cards from the opponent and slip past the few blockers they have left.",
+    "cards": "[[Predatory Nightstalker]] makes the opponent sacrifice a creature and [[Brutal Nightstalker]] discard a card. [[Prowling Nightstalker]] can only be blocked by black creatures. [[Abyssal Nightstalker]] takes a card with each free attack. [[Nightstalker Engine]] grows with your dead. [[Cruel Edict]] and [[Hand of Death]] remove creatures. [[Mind Rot]] takes two cards. [[Return of the Nightstalkers]] revives all of them.",
+    "tips": "Keep three lands and a creature for two mana. This deck has only 40 cards, so you draw your removal often. Use [[Cruel Edict]] while the opponent has just one creature. Attack with [[Lurking Nightstalker]], which hits for 3 and trades up. Trade without fear, because every dead creature strengthens [[Nightstalker Engine]]."
   },
   "Ninjas [PSAL]": {
     "plan": "Attack with creatures that nobody blocks and swap them for Ninjas in the middle of combat.",
@@ -2584,6 +2649,11 @@
     "cards": "[[Demonlord of Ashmouth]] flies as a 5/4 for four mana and returns once after its death. [[Harvester of Souls]] draws a card for each dead creature. [[Demonic Taskmaster]] flies as a 4/3 for three mana but eats a creature every turn. [[Butcher Ghoul]] and [[Reassembling Skeleton]] are the ideal food. [[Barter in Blood]] costs each player two creatures. [[Blood Artist]] drains 1 life per death.",
     "tips": "Keep three lands with both colours and a [[Butcher Ghoul]] or another cheap creature. Sacrifice creatures that return: [[Butcher Ghoul]] can be used twice. Cast [[Barter in Blood]] when you have only such creatures. [[Soulcage Fiend]] costs both players 3 life, so use it when you are ahead. Attack with [[Demonic Taskmaster]] at once and count how many turns your food lasts. Finish with [[Fling]]."
   },
+  "Sleeper": {
+    "plan": "Play enchantments that wake up as creatures as soon as the opponent plays a creature.",
+    "cards": "[[Opal Titan]] becomes a 4/4 for four mana, [[Opal Gargoyle]] flies as a 2/2 and [[Opal Caryatid]] is a 2/2 for one mana. [[Pegasus Charger]] flies with first strike. [[Serra's Embrace]] gives +2/+2 and flying. [[Brilliant Halo]] returns to your hand each time. [[Dragon Blood]] puts a counter on a creature every turn. [[Pacifism]] and [[Humble]] stop creatures. [[Waylay]] brings three Knights for a surprise.",
+    "tips": "Keep three lands and something for one or two mana. Play the sleeping enchantments early, before the opponent plays their creatures, since each one wakes up only at the next creature spell. Until then they are safe from removal. Attack in the air and strengthen the attacker with [[Angelic Page]]. Exchange [[Disciple of Grace]] and [[Disciple of Law]] for a new card if their protection does not help."
+  },
   "Sliver Swarm": {
     "plan": "Play Slivers: each one gives its ability to all the others.",
     "cards": "[[Cloudshredder Sliver]] lets all of them fly and attack at once, [[Bonescythe Sliver]] gives double strike, [[Might Sliver]] +2/+2, [[Sliver Hivelord]] makes them indestructible. With [[Manaweft Sliver]] each one gives mana. [[Hatchery Sliver]] lets you copy every Sliver you cast for its mana cost. [[Sliver Gravemother]] brings dead ones back for one attack, with a copy for each opponent.",
@@ -2629,6 +2699,11 @@
     "cards": "[[Bloodthirsty Aerialist]] flies and grows whenever you gain life. [[Savage Gorger]] flies and grows in each turn in which the opponent loses life. [[Thirsting Bloodlord]] makes all other Vampires larger. [[Blood Burglar]] and [[Vampire of the Dire Moon]] gain life with every hit. [[Murder]] and [[Sorin's Thirst]] remove creatures. [[Sorin, Vampire Lord]] deals 4 damage and gives you 4 life.",
     "tips": "Keep three Swamps and early Vampires. [[Vampire of the Dire Moon]] is an excellent blocker, as it kills any creature and gains life. Attack every turn, because [[Savage Gorger]] needs lost life. Hold a Swamp back when [[Dread Presence]] is about to come: each new Swamp then draws a card or deals 2 damage. Use [[Sorin's Thirst]] early and keep [[Murder]] for a large creature. [[Gravewaker]] returns creatures late."
   },
+  "Special Delivery": {
+    "plan": "Play creatures that are far too large for their price and attack before the opponent is ready.",
+    "cards": "[[Argothian Wurm]] is a 6/6 for four mana. [[Cradle Guard]] is a 4/4 with trample for three. [[Acridian]], [[Pouncing Jaguar]] and [[Goblin War Buggy]] are cheap but must be paid again in the next turn. [[Thundering Giant]] and [[Shivan Raptor]] attack at once. [[Shiv's Embrace]] lets a creature fly and grow. [[Arc Lightning]], [[Heat Ray]] and [[Jagged Lightning]] remove creatures. [[Torch Song]] ends games.",
+    "tips": "Keep three lands with both colours and a creature for one or two mana. Plan two turns ahead: if you play [[Cradle Guard]] now, its second payment takes your next turn. If you have something better to do, just let the creature die, for example after an attack with [[Goblin Patrol]]. Play [[Argothian Wurm]] when the opponent needs every land, best early."
+  },
   "Spectral Legions": {
     "plan": "Fill the air with Spirits that the opponent cannot block, and strengthen them all together.",
     "cards": "[[Angel of Flight Alabaster]] flies as a 4/4 and returns a dead Spirit every turn. [[Battleground Geist]] gives other Spirits +1/+0, [[Gallows Warden]] +0/+1. [[Midnight Haunting]] makes two Spirits in the opponent's turn. [[Geist-Honored Monk]] brings two as well and grows with your team. [[Mausoleum Guard]] and [[Doomed Traveler]] leave Spirits when they die. [[Rebuke]] and [[Pacifism]] stop attackers.",
@@ -2638,6 +2713,11 @@
     "plan": "Overrun the opponent with Goblins and other creatures that attack in the turn they are played.",
     "cards": "[[Krenko|Krenko, Mob Boss]] doubles your Goblins every turn and wins alone if nobody stops him. [[Ogre Battledriver]] gives each new creature +2/+0 and haste, [[Goblin Warchief]] gives Goblins haste. [[Zurgo|Zurgo Helmsmasher]] attacks for 7 every turn and cannot be destroyed in your own. [[Beetleback Chief]] and [[Krenko's Command]] fill the battlefield. [[Goblin Bombardment]] turns every creature into 1 damage.",
     "tips": "Keep two or three lands, one of them red, and creatures for the first turns. Play [[Flame-Kin Zealot]] as the last card of a big attack. Take a creature with [[Act of Treason]], attack with it and then sacrifice it to [[Goblin Bombardment]] or [[Bone Splinters]]. [[Dregscape Zombie]] and [[Hell's Thunder]] attack once more from the graveyard. Protect [[Krenko|Krenko, Mob Boss]] by giving him haste first."
+  },
+  "Spellweaver": {
+    "plan": "Attack in the air with cheap pirates and stop the few creatures that could hurt you.",
+    "cards": "[[Air Elemental]] flies as a 4/4. [[Talas Air Ship]] flies for 3 and [[Talas Warrior]] cannot be blocked at all. [[Talas Scout]] and [[Talas Explorer]] fly from turn two. [[Apprentice Sorcerer]] deals 1 damage every turn. [[Talas Researcher]] draws a card every turn. [[False Summoning]] and [[Mystic Denial]] counter creatures. [[Time Ebb]] sends one back to the library. [[Exhaustion]] costs the opponent a whole turn.",
+    "tips": "Keep three lands and a creature for two mana. This deck has only 40 cards, so you meet your best ones often. Block on the ground with [[Talas Merchant]] and let everything else attack in the air. Leave two mana open from turn four and counter large creatures at once. [[Time Ebb]] also costs the opponent the next draw."
   },
   "Spiraling Doom": {
     "plan": "Play creatures that do something when they enter or die, and turn them into better ones step by step.",
@@ -2804,15 +2884,45 @@
     "cards": "Many of your creatures check at the start of combat whether you cast a noncreature spell this turn. [[Mister Fantastic]] then draws a card, [[Human Torch]] gets flying and double strike, [[The Thing]] four +1/+1 counters, [[Invisible Woman]] makes a Wall, [[Franklin Richards|Franklin Richards, Ascendant]] brings a free card. For four mana [[Mister Fantastic]] copies such an ability twice. [[Annie Joins Up]] doubles those of legendary creatures.",
     "tips": "Keep lands of two colours and cheap spells. Cards with rebound are ideal: cast [[Terramorph]] or [[Fantastic Elasticity]] from your hand, and at the start of your next turn it is cast again for free, which counts for that combat. Copy the big abilities: [[The Thing]] gets twelve counters, Franklin brings three cards. [[Whirlwind of Thought]] draws too."
   },
+  "The Flames of Rath": {
+    "plan": "Throw fire at everything and double all of it with one enchantment at the end.",
+    "cards": "[[Furnace of Rath]] doubles all damage, also that of the opponent. [[Kindle]] gets stronger with each copy in the graveyard. [[Lightning Blast]] deals 4 damage and [[Rolling Thunder]] divides as much as you can pay for. [[Fireslinger]] shoots every turn. [[Mogg Fanatic]] and [[Goblin Bombardment]] turn creatures into damage. [[Soltari Guerrillas]] can hardly be blocked. [[Magmasaur]] is a 5/5 that finally explodes.",
+    "tips": "Keep three or four lands with red mana and something for one or two mana. Use the first burn on creatures and the later ones on the player. Play [[Furnace of Rath]] only in the turn in which you win with it, or when the opponent has almost no creatures. Then [[Lightning Blast]] deals 8 damage. Attack with [[Lightning Elemental]] when no good blocker is ready."
+  },
   "The Host of Mordor": {
     "plan": "Build an Orc Army, fill your graveyard and bring back monsters, best with [[Sauron|Sauron, Lord of the Rings]].",
     "cards": "When you cast [[Sauron|Sauron, Lord of the Rings]], you get an Orc Army with five +1/+1 counters, five cards go into your graveyard and a creature returns from it, even if [[Sauron|Sauron, Lord of the Rings]] is countered. [[Saruman|Saruman, the White Hand]] makes the Army larger with every noncreature spell. [[Lord of the Nazgûl]] brings a 3/3 Wraith for each instant or sorcery. [[Reanimate]] and [[Too Greedily, Too Deep]] bring back [[The Balrog of Moria]] or [[Inferno Titan]].",
     "tips": "Keep lands of two colours and mana artifacts, as [[Sauron|Sauron, Lord of the Rings]] costs eight. Cycle large creatures early: [[Troll of Khazad-dûm]] finds a land for one mana, the Balrog makes two Treasures, and both then wait in the graveyard. With [[Living Death]] everything returns at once. [[Corsairs of Umbar]] make your Army unblockable. [[Anger]] in the graveyard gives your creatures haste."
   },
+  "The Plague": {
+    "plan": "Burn all creatures and both players with one enchantment and survive it better than the opponent.",
+    "cards": "[[Pestilence]] deals 1 damage to everything for each black mana. [[Voice of Grace]] and [[Disciple of Grace]] are safe from it and keep it in play. [[Unworthy Dead]] survive for one mana. [[Urza's Armor]] and [[Rune of Protection: Black]] protect you. [[Worship]] keeps you alive as long as you have a creature. [[Pariah]] sends all your damage to a creature. [[Corrupt]] deals damage and gains life. [[Wall of Junk]] blocks nearly all.",
+    "tips": "Keep three or four lands with both colours and a blocker. Play [[Pestilence]] on turn four with a creature of yours in play, best [[Disciple of Grace]], since the enchantment dies when the table is empty at the end of a turn. Use it only for what is needed and save your life points for the end. Put [[Pariah]] on [[Voice of Grace]] and [[Pestilence]] can no longer hurt you."
+  },
   "The Ruinous Powers": {
     "plan": "Hurt your opponents in combat first, then cast spells that each bring another one for free.",
     "cards": "In your turn the spells you cast from your hand have cascade if their mana value is at most the life your opponents have lost this turn. Cascade means: you exile cards from the top until a cheaper one appears, and cast it for free. If [[Abaddon|Abaddon the Despoiler]] hits for 5, all spells up to five work. [[Keeper of Secrets]] deals damage for each free spell, [[Be'lakor|Be'lakor, the Dark Master]] for each Demon that enters.",
     "tips": "Keep lands of two colours and a mana artifact or creature for turn three. Attack first, cast in the second main phase. All opponents' losses add up, so hit several of them. [[Bloodthirster]] can attack one after the other. [[The Ruinous Powers]] can cost life even before combat. Expensive spells are the best, as they find better ones."
+  },
+  "The Slivers": {
+    "plan": "Give your Slivers wings and use everything that one of them can do with all of them.",
+    "cards": "[[Winged Sliver]] lets all Slivers fly. [[Clot Sliver]] lets each one survive its death for two mana. [[Mnemonic Sliver]] turns every Sliver into a card and [[Mindwhip Sliver]] takes cards from the opponent. [[Counterspell]], [[Dismiss]] and [[Power Sink]] counter spells. [[Dark Banishing]] and [[Diabolic Edict]] destroy creatures. [[Lobotomy]] removes the opponent's best card from the whole game.",
+    "tips": "Keep three or four lands with both colours and a Sliver for one or two mana. Play [[Winged Sliver]] early, then even [[Metallic Sliver]] attacks in the air. Always leave two mana open with [[Clot Sliver]] in play. If a Sliver would be lost anyway, sacrifice it to [[Mnemonic Sliver]] for a card. Protect your small swarm with counterspells, since you have few ways to rebuild it. Do not play all creatures into a sweeper."
+  },
+  "The Sparkler": {
+    "plan": "Hide behind counterspells and walls until your lands turn into one huge fire.",
+    "cards": "[[Fanning the Flames]] deals as much damage as you can pay for and returns to your hand. [[Capsize]] returns any permanent every turn late in the game. [[Counterspell]], [[Mana Leak]] and [[Power Sink]] stop spells. [[Lightning Blast]] and [[Shock]] kill creatures. [[Propaganda]] makes attacks expensive. [[Wall of Tears]] returns each creature it blocks. [[Evacuation]] clears the table. [[Reins of Power]] swaps all creatures for a turn.",
+    "tips": "Keep four lands with both colours and a cheap answer. You have hardly any creatures, so every early attacker needs an answer: burn it, block it with [[Wall of Tears]] or make it pay with [[Propaganda]]. Play a land every turn. From nine lands on, [[Fanning the Flames]] with buyback deals 3 damage each turn, and more with each further land."
+  },
+  "The Spikes": {
+    "plan": "Move +1/+1 counters between your creatures so that the right one is always the largest.",
+    "cards": "[[Spike Colony]], [[Spike Worker]] and [[Spike Drone]] pass their counters on for two mana. [[Spike Soldier]] turns a counter into +2/+2 for a turn. [[Spike Feeder]] turns counters into life and [[Spike Breeder]] into new creatures. [[Heartstone]] makes all this cheaper. [[Lowland Basilisk]] destroys everything it damages. [[Kindle]] and [[Shock]] remove creatures. [[Fanning the Flames]] ends the game.",
+    "tips": "Keep three lands with green mana and a creature for one or two mana. Leave mana open in combat: move a counter to the creature that needs it after blockers are chosen. If one of your Spikes is about to die, move all its counters first, so nothing is lost. Put counters on [[Bayou Dragonfly]], which flies. Use [[Tempting Licid]] on a small creature to pull all blockers away and win with the others."
+  },
+  "The Swarm": {
+    "plan": "Play a creature every turn and run the opponent over with one single spell.",
+    "cards": "[[Overrun]] gives all creatures +3/+3 and trample and usually ends the game. [[Muscle Sliver]] is stronger with each copy. [[Trained Armodon]] is a 3/3 for three mana. [[Soltari Trooper]] and [[Soltari Crusader]] can hardly be blocked. [[Rootwalla]] attacks as a 4/4. [[Pincher Beetles]] cannot be targeted. [[Krakilin]] is as large as your mana and survives death. [[Pacifism]] stops a creature.",
+    "tips": "Keep three lands with green mana, best with [[Skyshroud Elf]], which also gives white. Attack from turn three and trade gladly, but hold back enough creatures for [[Overrun]]: four attackers with it deal 12 more damage. [[Aluren]] lets you play small creatures for free, though the opponent may do so as well. Tap the best blocker with [[Master Decoy]]. Leave two mana open for [[Rootwalla]] and [[Ranger en-Vec]]."
   },
   "The Wilds and the Deep": {
     "plan": "Gather much mana and turn your creatures into monsters that hit from land, sea and air.",
@@ -2863,6 +2973,11 @@
     "plan": "Put enchantments into your graveyard, return them all at once and attack with them as creatures.",
     "cards": "[[Replenish]] brings back every enchantment from your graveyard for four mana. [[Opalescence]] turns them into creatures as large as their mana value. [[Parallax Wave]] exiles blockers and attackers, [[Parallax Tide]] exiles lands. [[Attunement]] and [[Frantic Search]] draw cards and discard the enchantments you want in the graveyard.",
     "tips": "Keep three lands and [[Attunement]] or [[Frantic Search]]; the best turn four is [[Replenish]] right after them. Discard [[Opalescence]] and as many Parallax enchantments as you can. Exile the opponent's lands with [[Parallax Tide]] and they can hardly answer. When [[Opalescence]] is in play, [[Parallax Wave]] can exile itself or another enchantment, which returns with fresh counters. [[Enlightened Tutor]] and [[Mystical Tutor]] find the missing half."
+  },
+  "Tombstone": {
+    "plan": "Throw expensive creatures away for a new card and bring them back from the graveyard for little mana.",
+    "cards": "[[Exhume]] brings a creature back for two mana and [[Victimize]] two at once. [[Diabolic Servitude]] does so again and again. [[Sandbar Serpent]] and [[Pendrell Drake]] can be exchanged for a card and wait in the graveyard. [[Abyssal Horror]] flies and takes two cards each time it enters. [[Somnophore]] flies and locks a creature with each hit. [[Confiscate]] steals any permanent. [[Expunge]] destroys a creature.",
+    "tips": "Keep three or four lands with blue and black mana and a card that you can exchange. Discard [[Sandbar Serpent]] on turn two and bring it back with [[Exhume]] on turn three. Before that, check whether the opponent has a better creature in the graveyard, since they get one as well. [[Wizard Mentor]] takes [[Abyssal Horror]] back to your hand for another round."
   },
   "Totem Power": {
     "plan": "Put Auras on a good creature: they make it large and save it once when it would be destroyed.",
@@ -3059,10 +3174,20 @@
     "cards": "[[Faith Unbroken]] exiles a creature and gives yours +2/+2. [[Slayer's Cleaver]] gives +3/+1 and [[Cultist's Staff]] +2/+2. [[Hope Against Hope]] grows with the number of your creatures. [[Subjugator Angel]] flies and taps all opposing creatures for one attack. [[Hamlet Captain]] strengthens attacking Humans. [[Fiend Binder]] taps a blocker each time. [[Ulvenwald Observer]] is a 6/6 that draws cards.",
     "tips": "Keep three lands with both colours and a Human for one or two mana. Weapons stay in play when their bearer dies, but Auras do not, so put Auras on creatures that are safe. [[Ironclad Slayer]] brings one of either back. [[Gryff's Boon]] lets a creature fly and returns later for four mana. With a weapon in play, [[Strength of Arms]] also brings a Soldier."
   },
+  "White Heat": {
+    "plan": "Attack with creatures that nobody can block and burn away whatever stands in their way.",
+    "cards": "[[Soltari Foot Soldier]] and [[Soltari Visionary]] can only be blocked by creatures of their own kind. [[Paladin en-Vec]] is safe from black and red. [[Welkin Hawk]] flies and fetches its next copy when it dies. [[Kindle]] grows with each copy in the graveyard. [[Lightning Blast]], [[Sonic Burst]] and [[Shock]] hit creature or player. [[Wall of Nets]] exiles what it blocks. [[Pegasus Stampede]] brings flying tokens.",
+    "tips": "Keep three lands with both colours and a creature for one or two mana. A [[Soltari Foot Soldier]] on turn one alone deals about ten damage in the course of a game. Use burn on creatures only if they race you, otherwise on the player. [[Welkin Hawk]] may block and die without regret. Play [[Limited Resources]] when you already have a few cheap creatures."
+  },
   "White [GNT]": {
     "plan": "Build a wide front of Knights, make them all larger and win with Angels in the air.",
     "cards": "[[Benalish Marshal]] gives your other creatures +1/+1. [[Valiant Knight]] makes Knights larger and gives them double strike late in the game. [[Gallant Cavalry]] and [[Call the Cavalry]] each bring two Knights. [[Militant Angel]] flies, gains life and brings a Knight if you have attacked. [[Pegasus Courser]] lets another attacker fly.",
     "tips": "Keep three Plains and an early creature. [[Militia Bugler]] finds a further small creature, and [[Mentor of the Meek]] draws a card for each one if you pay one mana. Attack with [[Pegasus Courser]] together with your largest creature. [[Always Watching]] lets your creatures attack and still block. Cast [[Subjugator Angel]] when all your creatures can attack: she taps every blocker. [[Cleansing Nova]] saves you if you are far behind."
+  },
+  "Widowmaker": {
+    "plan": "Exchange card for card, draw more than the opponent and win with whatever is left.",
+    "cards": "[[Merfolk Looter]] exchanges a bad card for a new one every turn. [[Counterspell]], [[Mana Leak]] and [[Forbid]] stop spells. [[Diabolic Edict]] and [[Dark Banishing]] destroy creatures. [[Skyshroud Vampire]] flies as a 3/3 and grows. [[Mind Maggots]] become very large when you discard creatures. [[Oath of Scholars]] and [[Treasure Trove]] draw many cards. [[Capsize]] returns any permanent. [[Rootwater Hunter]] shoots every turn.",
+    "tips": "Keep three or four lands with blue mana and [[Merfolk Looter]] or a cheap answer. Play the Looter on turn two and use it at the end of the opponent's turn. Discard lands first, creatures only for [[Vampire Hounds]] and [[Mind Maggots]]. Counter what you could not destroy later. Cast [[Necrologia]] at the end of your turn when your hand is empty and your life is safe."
   },
   "Wild Rush": {
     "plan": "Make extra mana, surprise the opponent with creatures in their own turn and win with large ones.",
