@@ -14,7 +14,7 @@ Out of scope: Forge's demo mode (it plays the game itself while you watch), more
 - **The notes follow the game, no script:** `tutorial/steps.ts` picks the note from what Forge asks now (attack, block, payment, priority, playable cards), not from a list of steps to work through. Whatever the player does, the note fits, also after a reload or a missed land. No rules in the client: playable is what Forge marks as `actionable`.
 - **Nothing is locked:** the dark layer lets every click through.
 - **Settings during the tutorial:** paying by hand and the default stops, because both are taught; auto-pass only after the first creature. The player's own settings and stops are neither used nor changed.
-- **Look:** note beside the card, the rest of the table darker (recommended; the owner was shown three drafts, answer open).
+- **Look:** note beside the card, the rest of the table darker (owner, 2026-12-23, from three drafts; the others: without darkening, a fixed box at the left edge).
 - **Protocol:** unchanged. `startPuzzle` takes the id `HowToPlay`, which is not in the `puzzles` list.
 - A won tutorial is remembered like a solved puzzle, so it also goes with the personal code.
 
@@ -24,10 +24,10 @@ Out of scope: Forge's demo mode (it plays the game itself while you watch), more
 - [x] To try it by hand: the tutorial itself, `./scripts/dev.sh`, then *Learn to play* (no scenario file needed, it is a fixed board)
 - [x] `CHANGELOG.md`, `docs/playing.md`
 - [x] README screenshots checked: current (`start.webp` ends above the new tile; the table looks the same outside the tutorial)
-- [ ] CI, with the Playwright smoke test
+- [x] CI, with all gateway tests and the Playwright smoke test
 
 ## Status log
 - 2026-12-23: Phase created and built. Played in a browser from the start page to the win by clicking only what the notes outline (German, 1440×900, card images off).
 
 ## Open items
-- Owner picks the look of the notes (three drafts in the project thread).
+- The notes name the cards in English, as the table shows them; adjust them when German card names arrive.
