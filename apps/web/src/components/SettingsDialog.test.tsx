@@ -125,7 +125,10 @@ describe("settings popup", () => {
   it("lists the auto-yields of the running game and takes one back", () => {
     const { receive, sent } = setup();
     const message = fixture("state");
-    receive({ ...message, state: { ...message.state, autoYields: [{ id: 7, text: "You gain 1 life." }] } });
+    receive({
+      ...message,
+      state: { ...message.state, autoYields: [{ id: 7, text: "You gain 1 life.", answer: "pass" }] },
+    });
     open();
     fireEvent.click(screen.getByRole("button", { name: "Ask again: You gain 1 life." }));
     expect(JSON.parse(sent.at(-1)!)).toEqual({ type: "action", action: { kind: "stopAutoYield", id: 7 } });

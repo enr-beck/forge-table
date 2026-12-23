@@ -8,6 +8,7 @@ import forge.game.event.GameEvent;
 import forge.game.event.GameEventDayTimeChanged;
 import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
+import forge.game.spellability.SpellAbility;
 import forge.game.spellability.StackItemView;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.match.DrawOfferMessage;
@@ -16,6 +17,7 @@ import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.match.input.Input;
 import forge.gamemodes.match.input.InputAttack;
 import forge.gamemodes.match.input.InputBlock;
+import forge.gamemodes.match.input.InputConfirm;
 import forge.gamemodes.match.input.PaymentInfo;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gui.FThreads;
@@ -36,6 +38,7 @@ import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -568,8 +571,11 @@ final class Seat {
     /** Clicks that answer Forge's current input; they go through the input gate. */
     private static boolean answersPrompt(ClientAction action, Input prompt) {
         // Passing the turn also ends the attack or block declaration (see dispatch).
-        return action instanceof ClientAction.PassUntilEndOfTurn && isCombatDeclaration(prompt)
+        return (action instanceof ClientAction.PassUntilEndOfTurn || action instanceof ClientAction.PassUntil)
+                        && isCombatDeclaration(prompt)
                 || action instanceof ClientAction.SelectCard
+                || action instanceof ClientAction.SelectCards
+                || action instanceof ClientAction.AlwaysAnswer
                 || action instanceof ClientAction.SelectPlayer
                 || action instanceof ClientAction.SelectStackItem
                 || action instanceof ClientAction.Ok
@@ -597,6 +603,8 @@ final class Seat {
                     return;
                 }
                 controller.selectCard(card, null, null);
+            } else if (action instanceof ClientAction.SelectCards a) {
+                selectCards(controller, a.cardIds());
             } else if (action instanceof ClientAction.SelectPlayer a) {
                 PlayerView player = remote.projector().findPlayer(a.playerId());
                 if (player == null) {
@@ -637,13 +645,15 @@ final class Seat {
                 PlayerView you = remote.projector().you();
                 if (you != null) {
                     controller.sendYieldUpdate(new YieldUpdate.SetAutoPassUntilEndOfTurn(you, true));
-                    // Forge answers only an open priority prompt by itself. An open attack or block declaration
-                    // would keep waiting, so confirm it as it stands; Forge asks again if a creature must attack
-                    // or block.
-                    if (isCombatDeclaration(openPrompt())) {
-                        controller.selectButtonOk();
-                    }
+                    endCombatDeclaration(controller);
                 }
+            } else if (action instanceof ClientAction.PassUntil a) {
+                passUntil(controller, a);
+            } else if (action instanceof ClientAction.StopPassUntil) {
+                remote.projector().passUntil().stop();
+                remote.sendState();
+            } else if (action instanceof ClientAction.AlwaysAnswer a) {
+                alwaysAnswer(controller, a.yes());
             } else if (action instanceof ClientAction.PassUntilStackEmpty) {
                 PlayerView you = remote.projector().you();
                 // The last item may have resolved since the click: then there is nothing to pass for.
@@ -670,6 +680,65 @@ final class Seat {
             System.err.println("action " + action + " failed:");
             e.printStackTrace();
             send(new ServerMessage.ProtocolError("action_failed", e.toString()));
+        }
+    }
+
+    /**
+     * Forge answers only an open priority prompt by itself when it starts to pass. An open attack or block declaration
+     * would keep waiting, so confirm it as it stands; Forge asks again if a creature must attack or block.
+     */
+    private void endCombatDeclaration(IGameController controller) {
+        if (isCombatDeclaration(openPrompt())) {
+            controller.selectButtonOk();
+        }
+    }
+
+    /** The first card is the click, the others go along (Forge's desktop client does this for a pile of cards). */
+    private void selectCards(IGameController controller, List<Integer> cardIds) {
+        List<CardView> cards = new ArrayList<>();
+        for (Integer id : cardIds == null ? List.<Integer>of() : cardIds) {
+            CardView card = id == null ? null : remote.projector().findClickableCard(id);
+            if (card == null) {
+                send(new ServerMessage.ProtocolError("unknown_card", "No card with id " + id));
+                return;
+            }
+            cards.add(card);
+        }
+        if (cards.isEmpty()) {
+            send(new ServerMessage.ProtocolError("unknown_card", "No cards"));
+            return;
+        }
+        controller.selectCard(cards.get(0), cards.subList(1, cards.size()), null);
+    }
+
+    private void passUntil(IGameController controller, ClientAction.PassUntil a) {
+        PlayerView player = remote.projector().findPlayer(a.playerId());
+        // singletonList, not List.of: the phase may be missing (null), and phases() then answers null
+        Set<PhaseType> phase = phases(Collections.singletonList(a.phase()));
+        if (player == null || phase == null) {
+            send(new ServerMessage.ProtocolError("invalid_phase", "Unknown player or phase: " + a));
+            return;
+        }
+        if (!remote.projector().passUntil().start(player, phase.iterator().next())) {
+            send(new ServerMessage.ProtocolError("invalid_phase", "Forge does not stop there: " + a));
+            return;
+        }
+        endCombatDeclaration(controller);
+        remote.sendState();
+    }
+
+    /** The open "you may" question: remember the answer first, then give it. Ignored for any other prompt. */
+    private void alwaysAnswer(IGameController controller, boolean yes) {
+        SpellAbility trigger = remote.askingTrigger();
+        if (trigger == null || !(openPrompt() instanceof InputConfirm)) {
+            return;
+        }
+        remote.projector().autoYields().answerAlways(trigger, yes);
+        remote.sendState();
+        if (yes) {
+            controller.selectButtonOk();
+        } else {
+            controller.selectButtonCancel();
         }
     }
 
@@ -708,7 +777,9 @@ final class Seat {
             Set<PhaseType> stopsInTurn = player.equals(you) ? own : opponent;
             for (PhaseType phase : PhaseType.values()) {
                 boolean skip = !stopsInTurn.contains(phase) && phase != PhaseType.COMBAT_DECLARE_BLOCKERS;
-                controller.sendYieldUpdate(new YieldUpdate.SkipPhase(player, phase, skip));
+                if (!remote.projector().passUntil().keepsStop(player, phase, skip)) {
+                    controller.sendYieldUpdate(new YieldUpdate.SkipPhase(player, phase, skip));
+                }
             }
         }
     }

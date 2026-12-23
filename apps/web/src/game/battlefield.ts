@@ -9,7 +9,7 @@ import type { CombatRole } from "./marks.ts";
 /** Card height / width (63 × 88 mm). */
 export const CARD_RATIO = 88 / 63;
 /** Visible strip of a covered card, in card widths. */
-const PILE_STRIP = 0.22;
+export const PILE_STRIP = 0.22;
 const ATTACHED_STRIP = 0.3;
 /** How far a tapped card is turned, in degrees. Must match `.card--tapped` in app.css. */
 export const TAP_ANGLE = 15;
@@ -337,4 +337,19 @@ function splitPiles(pileList: readonly Slot[][], n: number): Slot[][] {
   lines.push(line);
   while (lines.length < n) lines.push([]);
   return lines;
+}
+
+/**
+ * Piles with two or more creatures that can attack (phase 076): the id of the card on top of each, with the ids of
+ * these creatures, the top one first. candidates: the creatures Forge offers as attackers.
+ */
+export function attackPiles(rows: BattlefieldRows, candidates: ReadonlySet<number>): Map<number, readonly number[]> {
+  const result = new Map<number, readonly number[]>();
+  if (candidates.size === 0) return result;
+  for (const pile of [rows.creatures, rows.lands, rows.others].flatMap(piles)) {
+    const ids = pile.map((s) => s.card.id).filter((id) => candidates.has(id));
+    const top = ids[ids.length - 1];
+    if (top !== undefined && ids.length > 1) result.set(top, ids.reverse());
+  }
+  return result;
 }

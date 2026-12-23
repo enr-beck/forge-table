@@ -393,6 +393,7 @@ export function GameTable({
           onSelectPlayer={selectPlayer}
           marks={marks}
           combatRoles={roles}
+          onAttackPile={(cardIds) => act({ kind: "selectCards", cardIds })}
           onUseMana={(color) => act({ kind: "useMana", color })}
           handZoom={handZoom}
           liftPlayable={liftPlayable}
@@ -429,6 +430,7 @@ export function GameTable({
           canTip={canTip}
           phase={game.phase}
           hasPriority={hasPriority}
+          game={game}
           skipOffers={offers.filter((c) => !skippedIds.has(c.id))}
           skipped={offers.filter((c) => skippedIds.has(c.id))}
           onSkip={(cardId) => setSkipped((s) => addSkipped(s, game.turn, cardId))}

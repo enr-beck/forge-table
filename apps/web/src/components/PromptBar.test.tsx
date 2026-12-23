@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
-import type { ClientAction } from "@forge-table/protocol";
+import type { ClientAction, PassUntilState } from "@forge-table/protocol";
 import { OK_LOCK_MS, PromptBar } from "./PromptBar.tsx";
 import { renderIn } from "../test/render.tsx";
 import { LocaleProvider } from "../i18n/I18nContext.tsx";
@@ -31,7 +31,7 @@ function setup(b: ButtonsState | null = buttons) {
   const onAction = vi.fn<(a: ClientAction) => void>();
   renderIn(
     <PromptBar
-      prompt={{ text: "Declare attackers.", cardId: null, priority: false, shownCard: null }}
+      prompt={{ text: "Declare attackers.", cardId: null, priority: false, shownCard: null, canRemember: false }}
       buttons={b}
       onAction={onAction}
     />,
@@ -136,7 +136,7 @@ describe("PromptBar", () => {
     const text = "Priority: Alex\nTurn: 3 (Alex)  [Night]\nPhase: Main phase\nStack: Empty";
     const bar = (hasPriority: boolean) => (
       <PromptBar
-        prompt={{ text, cardId: null, priority: true, shownCard: null }}
+        prompt={{ text, cardId: null, priority: true, shownCard: null, canRemember: false }}
         buttons={buttons}
         hasPriority={hasPriority}
         onAction={() => {}}
@@ -165,7 +165,7 @@ describe("declaring attackers (buttons.attack)", () => {
     const onAction = vi.fn<(a: ClientAction) => void>();
     renderIn(
       <PromptBar
-        prompt={{ text: "Select creatures to attack.", cardId: null, priority, shownCard: null }}
+        prompt={{ text: "Select creatures to attack.", cardId: null, priority, shownCard: null, canRemember: false }}
         buttons={b}
         attackers={attackers}
         onAction={onAction}
@@ -256,7 +256,7 @@ describe("PromptBar mana symbols", () => {
   it("draws {…} in Forge's prompt as mana symbols", () => {
     renderIn(
       <PromptBar
-        prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7, priority: false, shownCard: null }}
+        prompt={{ text: "Pay Mana Cost: {1}{R}", cardId: 7, priority: false, shownCard: null, canRemember: false }}
         buttons={null}
         onAction={() => {}}
       />,
@@ -279,7 +279,13 @@ describe("PromptBar question about a card that is not on the table", () => {
     };
     renderIn(
       <PromptBar
-        prompt={{ text: "[Explore] Put Opt in your graveyard?", cardId: 130, priority: false, shownCard: opt }}
+        prompt={{
+          text: "[Explore] Put Opt in your graveyard?",
+          cardId: 130,
+          priority: false,
+          shownCard: opt,
+          canRemember: false,
+        }}
         buttons={{ ...buttons, okLabel: "Yes", cancelLabel: "No", cancelEnabled: true, question: true }}
         onAction={() => {}}
       />,
@@ -291,7 +297,7 @@ describe("PromptBar question about a card that is not on the table", () => {
 });
 
 describe("PromptBar phase 047", () => {
-  const priorityPrompt = { text: "Priority: you", cardId: null, priority: true, shownCard: null };
+  const priorityPrompt = { text: "Priority: you", cardId: null, priority: true, shownCard: null, canRemember: false };
   const passButtons: ButtonsState = { ...buttons, okLabel: "OK", cancelLabel: "End turn", cancelEnabled: true };
 
   it("shows only Pass until end of turn while somebody else has priority", () => {
@@ -332,7 +338,7 @@ describe("PromptBar phase 047", () => {
       cancelEnabled: true,
       question: true,
     };
-    const prompt = { text: "Pay 2 life?", cardId: null, priority: false, shownCard: null };
+    const prompt = { text: "Pay 2 life?", cardId: null, priority: false, shownCard: null, canRemember: false };
     const { rerender } = renderIn(<PromptBar prompt={prompt} buttons={question} onAction={() => {}} />);
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Yes" }));
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -342,5 +348,72 @@ describe("PromptBar phase 047", () => {
       </LocaleProvider>,
     );
     expect(screen.getByRole("dialog")).toBeDefined();
+  });
+});
+
+describe("PromptBar: always yes / no (phase 076)", () => {
+  const ask = (canRemember: boolean) => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(
+      <PromptBar
+        prompt={{ text: "Gain 1 life?", cardId: null, priority: false, shownCard: null, canRemember }}
+        buttons={{ ...buttons, okLabel: "Yes", cancelLabel: "No", cancelEnabled: true, question: true }}
+        onAction={onAction}
+      />,
+    );
+    return onAction;
+  };
+
+  it("answers and closes the question with one click", () => {
+    const onAction = ask(true);
+    fireEvent.click(screen.getByRole("button", { name: "Always no" }));
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "alwaysAnswer", yes: false });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("is not offered for other questions", () => {
+    ask(false);
+    expect(screen.queryByRole("button", { name: "Always yes" })).toBeNull();
+  });
+});
+
+describe("PromptBar: pass until a phase (phase 076)", () => {
+  const you = fixtureState.players.find((p) => p.id === fixtureState.youId)!;
+  const sam = { ...you, id: 8, name: "Sam", out: false };
+  const kim = { ...you, id: 9, name: "Kim", out: true };
+  const priority = { text: "Priority: you", cardId: null, priority: true, shownCard: null, canRemember: false };
+  const show = (passUntil: PassUntilState | null, b: ButtonsState) => {
+    const onAction = vi.fn<(a: ClientAction) => void>();
+    renderIn(
+      <PromptBar
+        prompt={passUntil ? { ...priority, text: "Yielding", priority: false } : priority}
+        buttons={b}
+        hasPriority
+        game={{ players: [you, sam, kim], youId: you.id, passUntil }}
+        onAction={onAction}
+      />,
+    );
+    return onAction;
+  };
+
+  it("offers each phase of every player who is still in the game", () => {
+    const onAction = show(null, buttons);
+    fireEvent.click(screen.getByRole("button", { name: "Pass until …" }));
+    expect(screen.queryByRole("button", { name: "End step (Kim)" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Upkeep (you)" })).toBeDefined();
+    const target = screen.getByRole("button", { name: "End step (Sam)" });
+    fireEvent.mouseEnter(target);
+    expect(screen.getByText("Pass until: End step (Sam)")).toBeDefined();
+    fireEvent.click(target);
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "passUntil", playerId: 8, phase: "END_OF_TURN" });
+    expect(screen.queryByRole("button", { name: "End step (Sam)" })).toBeNull();
+  });
+
+  it("says what Forge passes for and can end it", () => {
+    const passing = { ...buttons, okEnabled: false, cancelEnabled: false };
+    const onAction = show({ playerId: 8, phase: "END_OF_TURN" }, passing);
+    expect(screen.getByText("Passing until: End step (Sam)")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Stop passing" }));
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ kind: "stopPassUntil" });
   });
 });

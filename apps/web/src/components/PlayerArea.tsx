@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { MANA_COLORS, type CardState, type ManaColor, type PlayerState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import type { MessageKey } from "../i18n/index.ts";
-import { battlefieldRows } from "../game/battlefield.ts";
+import { attackPiles, battlefieldRows, PILE_STRIP } from "../game/battlefield.ts";
 import { cardImageUrl } from "../game/cardImages.ts";
 import { Battlefield } from "./BattlefieldRow.tsx";
 import { Card } from "./Card.tsx";
@@ -25,6 +25,8 @@ interface PlayerAreaProps {
   readonly highlightCardId: number | null;
   readonly onSelectCard: (card: CardState) => void;
   readonly onSelectPlayer: (playerId: number) => void;
+  /** The whole pile attacks (phase 076): its cards, the clicked one first. */
+  readonly onAttackPile?: (cardIds: readonly number[]) => void;
   readonly onUseMana?: (color: ManaColor) => void;
   /** Highlights from Forge's selection; default none. */
   readonly marks?: Marks;
@@ -52,6 +54,8 @@ interface PlayerAreaProps {
 
 /** Hand cards with these marks can be dragged: playable ones, also while a tip points at them. */
 const DRAGGABLE: ReadonlySet<CardMark | null> = new Set<CardMark | null>(["actionable", "tip"]);
+
+const NO_IDS: ReadonlySet<number> = new Set();
 
 const NO_ROLES: ReadonlyMap<number, CombatRole> = new Map();
 
@@ -121,6 +125,8 @@ export function PlayerArea(props: PlayerAreaProps) {
   const exiledUnder = exiledCopies(player.battlefield, props.cardsById);
   const exiledHost = new Map(exiledUnder.map((c) => [c.id, c.attachedToId]));
   const rows = battlefieldRows([...player.battlefield, ...exiledUnder, ...emblems], roles);
+  const { onAttackPile } = props;
+  const pilesToAttack = attackPiles(rows, isYou && onAttackPile && drag ? drag.attackers : NO_IDS);
   // Your hand cards without a mark are dimmed while Forge marks others, so the usable ones stand out. Not the
   // battlefield: Forge does not mark lands and mana creatures at priority, dimmed they would look unusable,
   // and the board must stay easy to read. Never the opponent's cards.
@@ -135,7 +141,25 @@ export function PlayerArea(props: PlayerAreaProps) {
         </div>
       );
     }
-    return permanent(card);
+    const pile = pilesToAttack.get(card.id);
+    if (pile === undefined || !onAttackPile) return permanent(card);
+    return (
+      <>
+        {permanent(card)}
+        <button
+          type="button"
+          className="button button--primary pile-attack"
+          // Middle of the pile: half of the visible strips left of the top card. Custom properties are not part of
+          // React's CSSProperties type.
+          style={{ "--pile-back": ((pile.length - 1) * PILE_STRIP) / 2 } as CSSProperties}
+          aria-label={t("attack.pileLabel", { n: pile.length, name: card.name ?? "" })}
+          title={t("attack.pileLabel", { n: pile.length, name: card.name ?? "" })}
+          onClick={() => onAttackPile(pile)}
+        >
+          ⚔ {t("attack.pile", { n: pile.length })}
+        </button>
+      </>
+    );
   };
   const permanent = (card: CardState) => (
     <Card

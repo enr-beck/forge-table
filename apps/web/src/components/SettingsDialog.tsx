@@ -186,7 +186,9 @@ export function SettingsDialog({
                   <ul className="auto-yields" aria-label={t("stack.autoYields")}>
                     {autoYields.map((y) => (
                       <li key={y.id} className="auto-yields__row">
-                        <span className="auto-yields__text">{y.text}</span>
+                        <span className="auto-yields__text">
+                          <strong>{t(`stack.answer.${y.answer}`)}:</strong> {y.text}
+                        </span>
                         <button
                           type="button"
                           className="button"

@@ -65,9 +65,11 @@ public sealed interface ServerMessage {
     /**
      * priority: Forge's plain priority prompt, its text only repeats what the state says. shownCard: the card of
      * cardId when it is not in the state but Forge shows it to this player with the prompt (phase 046), e.g. the
-     * card an explore revealed; otherwise null.
+     * card an explore revealed; otherwise null. canRemember: a "you may" question Forge can answer by itself from now
+     * on (ClientAction.AlwaysAnswer, phase 076).
      */
-    record Prompt(String text, Integer cardId, boolean priority, CardState shownCard) implements ServerMessage {}
+    record Prompt(String text, Integer cardId, boolean priority, CardState shownCard, boolean canRemember)
+            implements ServerMessage {}
 
     /**
      * autoPay: OK is Forge's Auto button for the mana of a spell or ability the player is casting (see PaymentInfo).

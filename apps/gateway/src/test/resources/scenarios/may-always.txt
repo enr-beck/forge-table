@@ -1,0 +1,10 @@
+# "Always yes" (alwaysAnswer): two Soul's Attendants ask for each creature that enters.
+activeplayer=human
+activephase=MAIN1
+turn=3
+humanlife=20
+ailife=20
+humanhand=Grizzly Bears;Hill Giant;Llanowar Elves
+humanbattlefield=Forest;Forest;Forest;Forest;Forest;Forest;Mountain;Mountain;Mountain;Mountain;Soul's Attendant;Soul's Attendant
+humanlibrary=Island;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest
