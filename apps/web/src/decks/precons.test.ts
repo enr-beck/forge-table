@@ -6,6 +6,7 @@ const precon = (name: string, extra: Partial<Precon> = {}): Precon => ({
   id: `quest:${name}`,
   name,
   source: "quest",
+  kind: "theme",
   set: null,
   setName: null,
   year: null,

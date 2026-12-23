@@ -11,7 +11,7 @@ Set up first: [Quick start in the README](../README.md#quick-start).
 | `packages/protocol` | TypeScript message types; the Java counterpart is `forgetable.gateway.protocol`. |
 | `vendor/forge` | Forge as an unmodified git submodule, pinned to a release tag (currently 2.0.16, see `forge.version` in `apps/gateway/pom.xml`). |
 | `decks/` | Sample decks as plain-text lists; the name shown is the first line `# <Name> - <format>` (without one: the file name), so names may repeat, file names not. Each needs its guide in both language files (`samples.guide.<file name>.plan`, `.cards`, `.tips`); a test checks that. Those in `decks/backup/` are not offered on the start page. |
-| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`; skipped if this submodule commit is installed already, `FT_FORGE_REBUILD=1` builds anyway), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel), `slowest-tests.mjs` (slowest gateway test classes and tests from the surefire reports; CI prints it after the gateway tests), `check-forge-release.sh` (is there a newer Forge release tag? GitHub runs it every day and opens an issue, see `.github/workflows/forge-release.yml`). |
+| `scripts/` | `build-forge.sh` (install Forge into `~/.m2`; skipped if this submodule commit is installed already, `FT_FORGE_REBUILD=1` builds anyway), `dev.sh` (start gateway and web client on this machine), `host.sh` (host a game through a tunnel), `slowest-tests.mjs` (slowest gateway test classes and tests from the surefire reports; CI prints it after the gateway tests), `import-precons.mjs` (writes the preconstructed decks Forge does not ship, and the kind of each of Forge's, into the gateway's `precons.json`; commands in its head), `check-forge-release.sh` (is there a newer Forge release tag? GitHub runs it every day and opens an issue, see `.github/workflows/forge-release.yml`). |
 | `planning/` | Plan, one file per phase, backlog, learnings (environment problems and workarounds). |
 
 ## Principles
@@ -178,7 +178,7 @@ mvn -q test-compile exec:exec@bot-run -Dbot.decks=izzet-ral-spells,golgari-feast
 
 ## Add a sample deck
 
-The sample decks are the `decks/*.txt` files (not `decks/backup/`); each needs a guide in `apps/web/src/i18n/en.json` and `de.json` (`samples.guide.<id>.plan|cards|tips`). Card names in guides (also those of Forge's Commander decks in `i18n/preconGuides/`) are marked as `[[Name]]` or `[[shown text|Name]]` (`apps/web/src/decks/cardMentions.ts`); the client shows the card on hover. Claude does this with the skill `add-sample-deck` from a deck list; its helper also works by hand:
+The sample decks are the `decks/*.txt` files (not `decks/backup/`); each needs a play style in `apps/web/src/decks/sampleStyles.ts` and a guide in `apps/web/src/i18n/en.json` and `de.json` (`samples.guide.<id>.plan|cards|tips`). Card names in guides (also those of Forge's Commander decks in `i18n/preconGuides/`) are marked as `[[Name]]` or `[[shown text|Name]]` (`apps/web/src/decks/cardMentions.ts`); the client shows the card on hover. Claude does this with the skill `add-sample-deck` from a deck list; its helper also works by hand:
 
 ```bash
 cd forge-table

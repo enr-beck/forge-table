@@ -16,17 +16,22 @@ import forge.util.storage.StorageBase;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.protocol.ServerMessage;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Forge's preconstructed decks (phase 033): the quest precons (res/quest/precons) and the commander precons
  * (res/quest/commanderprecons), read through Forge's own storage classes. Everything shown about a deck comes from
- * Forge: name, description, edition, colours (DeckProxy) and legal formats (the same checks as DeckCheck).
+ * Forge: name, description, edition, colours (DeckProxy) and legal formats (the same checks as DeckCheck). The decks Forge does not ship come from ExtraPrecons (phase 084).
  *
  * <p>Read once and kept in memory: {@link #warmUp()} starts that in the background when the gateway starts, so the
  * first client does not wait for the format checks (about 2 s). Requires ForgeBootstrap.init().
@@ -35,6 +40,9 @@ public final class PreconDecks {
 
     /** One deck: what the list shows, and the text list a player or the AI gets when it is picked. */
     public record Entry(ServerMessage.Precon info, String text) {}
+
+    /** The end of a Commander deck's name: set code and year. */
+    private static final Pattern SET_AND_YEAR = Pattern.compile("\\[(\\w+)] \\[(\\d{4})]$");
 
     private static List<Entry> cached;
 
@@ -54,7 +62,7 @@ public final class PreconDecks {
             long t0 = System.currentTimeMillis();
             cached = List.copyOf(load());
             System.out.printf(
-                    "Forge's preconstructed decks: %d read in %d ms%n", cached.size(), System.currentTimeMillis() - t0);
+                    "Preconstructed decks: %d read in %d ms%n", cached.size(), System.currentTimeMillis() - t0);
         }
         return cached;
     }
@@ -90,15 +98,24 @@ public final class PreconDecks {
 
     private static List<Entry> load() {
         List<Entry> entries = new ArrayList<>();
-        for (PreconDeck p : QuestController.getPrecons()) {
-            add(entries, "quest", p);
-        }
         // Forge's deck manager reads these as plain decks (FModel.getDecks().getCommanderPrecons()), which drops the
         // set from the file's metadata; Forge's precon reader keeps it, and reads the cards the same way.
         IStorage<PreconDeck> commander = new StorageBase<>(
                 "Commander precons", new PreconDeck.Reader(new File(ForgeConstants.COMMANDER_PRECON_DIR)));
+        Set<String> commanderNames = new HashSet<>();
         for (PreconDeck p : commander) {
             add(entries, "commander", p);
+            commanderNames.add(
+                    SET_AND_YEAR.matcher(p.getDeck().getName()).replaceFirst("").strip());
+        }
+        for (PreconDeck p : QuestController.getPrecons()) {
+            // Forge has 59 Commander decks in both folders: once in the list is enough.
+            if (!commanderNames.contains(p.getDeck().getName()) || !GameModes.hasCommander(p.getDeck())) {
+                add(entries, "quest", p);
+            }
+        }
+        for (ExtraPrecons.Extra extra : ExtraPrecons.decks()) {
+            addExtra(entries, extra);
         }
         entries.sort(Comparator.comparing((Entry e) -> e.info().name(), String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(e -> e.info().id()));
@@ -109,6 +126,13 @@ public final class PreconDecks {
         Deck deck = precon.getDeck();
         // getEdition() is "n/a" when the file names no set Forge knows.
         CardEdition edition = StaticData.instance().getEditions().get(precon.getEdition());
+        ExtraPrecons.Info about = ExtraPrecons.aboutForgeDeck(deck.getName());
+        // Forge names its Commander decks "Elven Empire [KHC] [2021]"; for many of them that is all it says.
+        Matcher named = SET_AND_YEAR.matcher(deck.getName());
+        boolean hasSuffix = named.find();
+        if (edition == null && hasSuffix) {
+            edition = StaticData.instance().getEditions().get(named.group(1));
+        }
         String description = precon.getDescription();
         List<String> unsupported = unsupportedCards(deck);
         if (!unsupported.isEmpty()) {
@@ -118,8 +142,8 @@ public final class PreconDecks {
             return;
         }
         String text = toText(deck);
-        Integer year = null;
-        if (edition != null && edition.getDate() != null) {
+        Integer year = hasSuffix ? Integer.valueOf(named.group(2)) : about.year();
+        if (year == null && edition != null && edition.getDate() != null) {
             Calendar c = Calendar.getInstance();
             c.setTime(edition.getDate());
             year = c.get(Calendar.YEAR);
@@ -128,12 +152,41 @@ public final class PreconDecks {
                 source + ":" + deck.getName(),
                 deck.getName(),
                 source,
-                edition == null ? null : edition.getCode(),
-                edition == null ? null : edition.getName(),
+                GameModes.hasCommander(deck) ? "commander" : about.kind(),
+                edition == null ? about.set() : edition.getCode(),
+                edition == null ? about.setName() : edition.getName(),
                 year,
                 CardColors.letters(new DeckProxy(deck, "Precon", GameType.Constructed, null).getColor()),
                 DeckCheck.legalFormats(text),
                 description == null || description.isBlank() ? null : description.strip(),
+                countMain(deck),
+                GameModes.hasCommander(deck));
+        entries.add(new Entry(info, text));
+    }
+
+    /** A deck Forge does not ship (phase 084): colours and formats still come from Forge. */
+    private static void addExtra(List<Entry> entries, ExtraPrecons.Extra extra) {
+        String text;
+        Deck deck;
+        try {
+            // The same way as a deck from a link: Forge's own card names, then a deck that knows them all.
+            text = DeckLink.toList(String.join("\n", extra.deck()));
+            deck = ForgeDecks.fromText(extra.name(), text);
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.printf("Preconstructed deck '%s' left out: %s%n", extra.name(), e.getMessage());
+            return;
+        }
+        ServerMessage.Precon info = new ServerMessage.Precon(
+                "extra:" + extra.set() + " " + extra.name(),
+                extra.name(),
+                "extra",
+                extra.kind(),
+                extra.set(),
+                extra.setName(),
+                extra.year(),
+                CardColors.letters(new DeckProxy(deck, "Precon", GameType.Constructed, null).getColor()),
+                DeckCheck.legalFormats(text),
+                null,
                 countMain(deck),
                 GameModes.hasCommander(deck));
         entries.add(new Entry(info, text));

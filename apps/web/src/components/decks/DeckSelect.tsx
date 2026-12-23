@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { ClientMessage, GameMode } from "@forge-table/protocol";
 import { sampleDecks } from "../../decks/sampleDecks.ts";
+import { groupByStyle } from "../../decks/sampleStyles.ts";
 import type { SavedDeck } from "../../decks/deckStore.ts";
 import { isCommanderDeck } from "../../decks/deckText.ts";
 import { MAX_CHECK_CHARS } from "../../decks/deckLegality.ts";
@@ -46,7 +47,8 @@ function listPosition(field: DOMRect): CSSProperties {
  * replaces the deck text, which stays editable. Shows the matching deck while the text is unchanged,
  * otherwise "Choose a deck…". Only decks of the game mode (phase 039): decks with a Commander section for
  * the modes with a commander (Brawl from phase 040, Oathbreaker and Tiny Leaders from phase 043), the others and the
- * sample decks for Constructed. Favourites (phase 045) come first, in a group of their own. On the start page and, from
+ * sample decks for Constructed. Favourites (phase 045) come first, in a group of their own; the sample decks are
+ * grouped by play style (phase 084). On the start page and, from
  * phase 047, in the room.
  *
  * Each deck carries Forge's colours as mana symbols. A native select shows only text, so this is a button with a list
@@ -91,16 +93,16 @@ export function DeckSelect({
     const mine: DeckOption[] = saved
       .filter((d) => isCommanderDeck(d.text) === withCommander)
       .map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"), text: d.text }));
-    const samples: DeckOption[] = (withCommander ? [] : sampleDecks).map((d) => ({
-      value: `sample:${d.id}`,
-      name: d.name,
-      text: d.text,
+    const styles = groupByStyle(withCommander ? [] : sampleDecks).map((g) => ({
+      label: t("start.sampleDecksOf", { style: t(`samples.style.${g.style ?? "other"}`) }),
+      options: g.items.map((d): DeckOption => ({ value: `sample:${d.id}`, name: d.name, text: d.text })),
     }));
+    const samples = styles.flatMap((g) => g.options);
     const isFavourite = (o: DeckOption) => favourites.has(o.value);
     return [
       { label: t("start.favourites"), options: [...mine, ...samples].filter(isFavourite) },
       { label: t("start.myDecks"), options: mine.filter((o) => !isFavourite(o)) },
-      { label: t("start.sampleDecks"), options: samples.filter((o) => !isFavourite(o)) },
+      ...styles.map((g) => ({ ...g, options: g.options.filter((o) => !isFavourite(o)) })),
     ].filter((g) => g.options.length > 0);
   }, [saved, mode, favourites, t]);
   const allOptions = useMemo(() => allGroups.flatMap((g) => g.options), [allGroups]);

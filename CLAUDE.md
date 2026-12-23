@@ -70,7 +70,7 @@ Only Forge knows the game rules; everything else would drift from it.
 
 ## 10. Licence and name
 - GPL-3.0 (embeds Forge).
-- No "Magic: The Gathering" branding, no Wizards of the Coast logos in name, texts or assets. The README carries the Fan Content Policy notice.
+- No "Magic: The Gathering" branding, no Wizards of the Coast logos in name, texts or assets. One exception (owner, 2026-12-23): set symbols from the font Keyrune, only small beside the set's name, never in the app icon or the project's name; the README names Wizards as the owner of these trademarks. The README carries the Fan Content Policy notice.
 
 ## 11. Pull Requests
 - Create a pull request only after the owner has confirmed it, in every session (local and cloud). Committing and pushing to a phase or `claude/*` branch stays fine; then report the branch and ask "Create the pull request?" instead of opening it.

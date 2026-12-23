@@ -866,8 +866,15 @@ export interface FoundCard {
   readonly card: DraftCard | null;
 }
 
-/** Where one of Forge's preconstructed decks comes from: the quest decks or the commander decks. */
-export type PreconSource = "quest" | "commander";
+/** Where a preconstructed deck comes from: Forge's quest decks, its commander decks, or our own list (phase 084). */
+export type PreconSource = "quest" | "commander" | "extra";
+
+/**
+ * Which kind of product a preconstructed deck was (phase 084), to group the list: duel = Duel Decks and Premium Decks,
+ * tournament = World Championship and Pro Tour decks, challenger = Challenger and Event Decks, theme = theme decks,
+ * intro = Intro and Clash Packs, starter = Planeswalker, welcome, starter kit and Game Night decks; other = unknown.
+ */
+export type PreconKind = "commander" | "duel" | "tournament" | "challenger" | "theme" | "intro" | "starter" | "other";
 
 /**
  * One of Forge's preconstructed decks (phase 033). Every field comes from Forge: set, setName and year from the
@@ -878,6 +885,7 @@ export interface Precon {
   readonly id: string;
   readonly name: string;
   readonly source: PreconSource;
+  readonly kind: PreconKind;
   readonly set: string | null;
   readonly setName: string | null;
   readonly year: number | null;

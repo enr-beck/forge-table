@@ -349,6 +349,7 @@ public sealed interface ServerMessage {
             String id,
             String name,
             String source,
+            String kind,
             String set,
             String setName,
             Integer year,
