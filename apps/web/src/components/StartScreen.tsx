@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type {
   AiLevel,
   ClientMessage,
@@ -448,69 +448,71 @@ export function StartScreen({
       </div>
 
       <div className="start__tiles">
-        <section className="start__tile">
+        <section className="start__tile start__tile--friends">
           <h3 className="start__tile-title">
             <TileIcon kind="friends" />
             {t("start.friends")}
           </h3>
           <p className="muted">{t("start.friendsHint")}</p>
-          <button
-            type="button"
-            className="button button--primary"
-            disabled={!connected}
-            onClick={() =>
-              start(
-                {
-                  type: "createRoom",
-                  playerName: name,
-                  opponent: "human",
-                  aiDeck: null,
-                  aiLevel: null,
-                  mode,
-                  seats,
-                },
-                false,
-              )
-            }
-          >
-            {t("start.createRoom")}
-          </button>
-          <div className="start__join">
-            <label className="field field--inline">
-              <span className="field__label">{t("start.code")}</span>
-              <input
-                className="input start__code"
-                value={code}
-                maxLength={6}
-                autoCapitalize="characters"
-                spellCheck={false}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-              />
-            </label>
+          <div className="start__actions">
             <button
               type="button"
-              className="button"
-              disabled={!connected || code.trim().length !== 6}
-              onClick={() => start({ type: "joinRoom", code: code.trim(), playerName: name }, false)}
+              className="button button--primary"
+              disabled={!connected}
+              onClick={() =>
+                start(
+                  {
+                    type: "createRoom",
+                    playerName: name,
+                    opponent: "human",
+                    aiDeck: null,
+                    aiLevel: null,
+                    mode,
+                    seats,
+                  },
+                  false,
+                )
+              }
             >
-              {t("start.join")}
+              {t("start.createRoom")}
             </button>
-            <button
-              type="button"
-              className="button button--ghost"
-              disabled={!connected || code.trim().length !== 6}
-              title={t("start.watchHint")}
-              onClick={() => {
-                writeStored("local", NAME_KEY, name);
-                onWatch(code.trim(), name);
-              }}
-            >
-              {t("start.watch")}
-            </button>
+            <div className="start__join">
+              <label className="field field--inline">
+                <span className="field__label">{t("start.code")}</span>
+                <input
+                  className="input start__code"
+                  value={code}
+                  maxLength={6}
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                />
+              </label>
+              <button
+                type="button"
+                className="button"
+                disabled={!connected || code.trim().length !== 6}
+                onClick={() => start({ type: "joinRoom", code: code.trim(), playerName: name }, false)}
+              >
+                {t("start.join")}
+              </button>
+              <button
+                type="button"
+                className="button button--ghost"
+                disabled={!connected || code.trim().length !== 6}
+                title={t("start.watchHint")}
+                onClick={() => {
+                  writeStored("local", NAME_KEY, name);
+                  onWatch(code.trim(), name);
+                }}
+              >
+                {t("start.watch")}
+              </button>
+            </div>
           </div>
         </section>
 
-        <section className="start__tile start__tile--main">
+        <section className="start__tile start__tile--main start__tile--ai">
           <h3 className="start__tile-title">
             <TileIcon kind="ai" />
             {t("start.ai")}
@@ -636,136 +638,144 @@ export function StartScreen({
               )}
             </>
           )}
-          <button
-            type="button"
-            className="button button--primary button--large"
-            disabled={!connected || aiDeckMissing}
-            onClick={() =>
-              fixedDeck
-                ? playAi(null)
-                : aiDeckSource === "randomPrecon"
-                  ? playAiWithRandomPrecon()
-                  : aiDeckSource === "favourite"
-                    ? playAiWithRandomFavourite()
-                    : playAi(chosenAiDeck())
-            }
-          >
-            {t("start.play")}
-          </button>
-          {preconMissing && <p className="modal__error">{t("precons.missing")}</p>}
+          <div className="start__actions">
+            <button
+              type="button"
+              className="button button--primary button--large"
+              disabled={!connected || aiDeckMissing}
+              onClick={() =>
+                fixedDeck
+                  ? playAi(null)
+                  : aiDeckSource === "randomPrecon"
+                    ? playAiWithRandomPrecon()
+                    : aiDeckSource === "favourite"
+                      ? playAiWithRandomFavourite()
+                      : playAi(chosenAiDeck())
+              }
+            >
+              {t("start.play")}
+            </button>
+            {preconMissing && <p className="modal__error">{t("precons.missing")}</p>}
+          </div>
         </section>
 
-        <section className="start__tile">
+        <section className="start__tile start__tile--draft">
           <h3 className="start__tile-title">
             <TileIcon kind="draft" />
             {t("start.draft")}
           </h3>
           <p className="muted">{t("start.draftHint")}</p>
-          <div className="start__join">
-            <button
-              type="button"
-              className="button button--primary"
-              disabled={!connected}
-              onClick={() =>
-                draft({
-                  type: "createDraft",
-                  playerName: name,
-                  format: null,
-                  bestOf: null,
-                  setCode: null,
-                  seed: null,
-                  seats: null,
-                  setMode: null,
-                  setCodes: null,
-                })
-              }
-            >
-              {t("start.createDraft")}
-            </button>
-            <button
-              type="button"
-              className="button"
-              disabled={!connected}
-              onClick={() =>
-                draft({
-                  type: "createDraft",
-                  playerName: name,
-                  format: "sealed",
-                  bestOf: null,
-                  setCode: null,
-                  seed: null,
-                  seats: null,
-                  setMode: null,
-                  setCodes: null,
-                })
-              }
-            >
-              {t("start.createSealed")}
-            </button>
-          </div>
-          <div className="start__join">
-            <label className="field field--inline">
-              <span className="field__label">{t("start.draftCode")}</span>
-              <input
-                className="input start__code"
-                value={draftCode}
-                maxLength={6}
-                autoCapitalize="characters"
-                spellCheck={false}
-                onChange={(e) => setDraftCode(e.target.value.toUpperCase())}
-              />
-            </label>
-            <button
-              type="button"
-              className="button"
-              disabled={!connected || draftCode.trim().length !== 6}
-              onClick={() => draft({ type: "joinDraft", code: draftCode.trim(), playerName: name })}
-            >
-              {t("start.joinDraft")}
-            </button>
+          <div className="start__actions">
+            <div className="start__join">
+              <button
+                type="button"
+                className="button button--primary"
+                disabled={!connected}
+                onClick={() =>
+                  draft({
+                    type: "createDraft",
+                    playerName: name,
+                    format: null,
+                    bestOf: null,
+                    setCode: null,
+                    seed: null,
+                    seats: null,
+                    setMode: null,
+                    setCodes: null,
+                  })
+                }
+              >
+                {t("start.createDraft")}
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={!connected}
+                onClick={() =>
+                  draft({
+                    type: "createDraft",
+                    playerName: name,
+                    format: "sealed",
+                    bestOf: null,
+                    setCode: null,
+                    seed: null,
+                    seats: null,
+                    setMode: null,
+                    setCodes: null,
+                  })
+                }
+              >
+                {t("start.createSealed")}
+              </button>
+            </div>
+            <div className="start__join">
+              <label className="field field--inline">
+                <span className="field__label">{t("start.draftCode")}</span>
+                <input
+                  className="input start__code"
+                  value={draftCode}
+                  maxLength={6}
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  onChange={(e) => setDraftCode(e.target.value.toUpperCase())}
+                />
+              </label>
+              <button
+                type="button"
+                className="button"
+                disabled={!connected || draftCode.trim().length !== 6}
+                onClick={() => draft({ type: "joinDraft", code: draftCode.trim(), playerName: name })}
+              >
+                {t("start.joinDraft")}
+              </button>
+            </div>
           </div>
         </section>
       </div>
 
       <div className="start__more">
         {scenario && onScenario && (
-          <section className="start__tile start__tile--small">
+          <section className="start__tile start__tile--small start__tile--scenario">
             <h3 className="start__tile-title">
               <TileIcon kind="puzzle" />
               {t("start.scenario", { name: scenario.name })}
             </h3>
             {scenario.goal !== "" && <p className="muted">{scenario.goal}</p>}
-            <button
-              type="button"
-              className="button button--primary"
-              disabled={!connected}
-              onClick={() => {
-                writeStored("local", NAME_KEY, name);
-                onScenario(name.trim() === "" ? t("scenario.defaultName") : name);
-              }}
-            >
-              {t("start.startScenario")}
-            </button>
+            <div className="start__actions">
+              <button
+                type="button"
+                className="button button--primary"
+                disabled={!connected}
+                onClick={() => {
+                  writeStored("local", NAME_KEY, name);
+                  onScenario(name.trim() === "" ? t("scenario.defaultName") : name);
+                }}
+              >
+                {t("start.startScenario")}
+              </button>
+            </div>
           </section>
         )}
         {onChooseScenario && (
-          <section className="start__tile start__tile--small">
+          <section className="start__tile start__tile--small start__tile--scenario">
             <h3 className="start__tile-title">
               <TileIcon kind="puzzle" />
               {t("start.scenarios")}
             </h3>
             <p className="muted">{t("start.scenariosHint")}</p>
-            <button
-              type="button"
-              className="button"
-              disabled={!connected}
-              onClick={() => {
-                writeStored("local", NAME_KEY, name);
-                onChooseScenario(name.trim() === "" ? t("scenario.defaultName") : name);
-              }}
-            >
-              {t("start.chooseScenario")}
-            </button>
+            <div className="start__actions">
+              <button
+                type="button"
+                className="button"
+                disabled={!connected}
+                onClick={() => {
+                  writeStored("local", NAME_KEY, name);
+                  onChooseScenario(name.trim() === "" ? t("scenario.defaultName") : name);
+                }}
+              >
+                {t("start.chooseScenario")}
+              </button>
+            </div>
           </section>
         )}
         <ReplayOption connected={connected} onReplay={onReplay} />
@@ -801,24 +811,29 @@ function PuzzleOption({
   const t = useT();
   const [open, setOpen] = useState(false);
   const [solved] = useState(readSolved);
+  // The list is a dialog of its own, outside the tile: the tile is a layer of its own for its pattern.
   return (
-    <section className="start__tile start__tile--small">
-      <h3 className="start__tile-title">
-        <TileIcon kind="puzzle" />
-        {t("start.puzzles")}
-      </h3>
-      <p className="muted">{t("start.puzzlesHint")}</p>
-      <button
-        type="button"
-        className="button"
-        disabled={!connected}
-        onClick={() => {
-          if (puzzles === null) onSend({ type: "getPuzzles" });
-          setOpen(true);
-        }}
-      >
-        {t("start.choosePuzzle")}
-      </button>
+    <>
+      <section className="start__tile start__tile--small start__tile--puzzle">
+        <h3 className="start__tile-title">
+          <TileIcon kind="puzzle" />
+          {t("start.puzzles")}
+        </h3>
+        <p className="muted">{t("start.puzzlesHint")}</p>
+        <div className="start__actions">
+          <button
+            type="button"
+            className="button"
+            disabled={!connected}
+            onClick={() => {
+              if (puzzles === null) onSend({ type: "getPuzzles" });
+              setOpen(true);
+            }}
+          >
+            {t("start.choosePuzzle")}
+          </button>
+        </div>
+      </section>
       {open && (
         <PuzzleBrowser
           puzzles={puzzles}
@@ -828,7 +843,7 @@ function PuzzleOption({
           onClose={() => setOpen(false)}
         />
       )}
-    </section>
+    </>
   );
 }
 
@@ -837,6 +852,7 @@ function ReplayOption({ connected, onReplay }: { connected: boolean; onReplay: (
   const t = useT();
   const id = useId();
   const [wrongFile, setWrongFile] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
   const open = async (file: File | undefined) => {
     if (!file) return;
     const log = parsePickLog(await file.text());
@@ -844,7 +860,7 @@ function ReplayOption({ connected, onReplay }: { connected: boolean; onReplay: (
     if (log) onReplay(log);
   };
   return (
-    <section className="start__tile start__tile--small">
+    <section className="start__tile start__tile--small start__tile--replay">
       <h3 className="start__tile-title">
         <TileIcon kind="replay" />
         {t("start.replay")}
@@ -852,23 +868,29 @@ function ReplayOption({ connected, onReplay }: { connected: boolean; onReplay: (
       <p className="muted" id={`${id}-hint`}>
         {t("start.replayHint")}
       </p>
-      <input
-        type="file"
-        className="start__file"
-        accept=".json,application/json"
-        disabled={!connected}
-        aria-label={t("start.replayFile")}
-        aria-describedby={`${id}-hint`}
-        onChange={(e) => {
-          void open(e.target.files?.[0]);
-          e.target.value = ""; // the same file can be opened again
-        }}
-      />
-      {wrongFile && (
-        <p className="muted" role="alert">
-          {t("start.replayWrongFile")}
-        </p>
-      )}
+      <div className="start__actions">
+        <button type="button" className="button" disabled={!connected} onClick={() => file.current?.click()}>
+          {t("start.replayOpen")}
+        </button>
+        <input
+          ref={file}
+          type="file"
+          hidden
+          accept=".json,application/json"
+          disabled={!connected}
+          aria-label={t("start.replayFile")}
+          aria-describedby={`${id}-hint`}
+          onChange={(e) => {
+            void open(e.target.files?.[0]);
+            e.target.value = ""; // the same file can be opened again
+          }}
+        />
+        {wrongFile && (
+          <p className="muted" role="alert">
+            {t("start.replayWrongFile")}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
