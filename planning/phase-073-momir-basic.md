@@ -24,7 +24,7 @@ Out of scope: Vanguard with avatars of one's own choice, Two-Headed Giant, Plane
 - **Scenarios:** Forge's `GameState` empties the command zone and finds no Vanguard cards by name, so after applying
   the file the gateway lets Forge put the deck's avatars there again (`Player.initVariantsZones`). `# Mode:` in the
   file's head chooses the mode.
-- **Protocol:** version 66 (64 and 65 are on open branches): `GameMode` gets `momirBasic` and `moJhoSto`. No new fields.
+- **Protocol:** version 66: `GameMode` gets `momirBasic` and `moJhoSto`. No new fields.
 
 - **Not in the deck statistics (phase 071):** no deck of the player's is played, so such a game counts for none.
 

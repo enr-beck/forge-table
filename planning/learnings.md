@@ -32,6 +32,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Auto does nothing for emerge and offering: Forge forgets the sacrifice when testing the payment; `PaymentInfo.payWithAuto`
 - Search shortcut `kw:` finds nothing in Forge: `CardQuery.keyword`
 - `PlayerView.getHasPriority` lags: false for everybody before the first pass; use `PhaseHandler.getPriorityPlayer`
+- An endless effect (huge board) cannot be stopped from outside: throw an `Error` from an event listener (`BoardGuard`, `GuardedAi`)
 
 ## Gateway tests → [gateway-tests.md](learnings/gateway-tests.md)
 - **Hanging gateway tests:** `STALL`, transcripts in `target/*.jsonl`, clicks racing Forge's threads (`InputGate`)

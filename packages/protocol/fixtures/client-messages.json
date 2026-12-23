@@ -496,14 +496,18 @@
     "searchId": 7,
     "query": "bolt",
     "colors": "",
-    "format": null
+    "format": null,
+    "offset": 0,
+    "limit": 32
   },
   {
     "type": "searchCards",
     "searchId": 8,
     "query": "goblin",
     "colors": "RC",
-    "format": "Modern"
+    "format": "Modern",
+    "offset": 32,
+    "limit": 32
   },
   {
     "type": "getDeckFormats"

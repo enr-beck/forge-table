@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { MANA_COLORS, type CardState, type ManaColor, type PlayerState } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import type { MessageKey } from "../i18n/index.ts";
@@ -13,6 +13,7 @@ import { Hand, OpponentHand } from "./Hand.tsx";
 import { NO_MARKS, type CardMark, type CombatRole, type Marks } from "../game/marks.ts";
 import type { DragPlay } from "../game/dragPlay.ts";
 import { useDropZone } from "./useDropZone.ts";
+import { useDismiss } from "./useDismiss.ts";
 
 interface PlayerAreaProps {
   readonly player: PlayerState;
@@ -312,7 +313,10 @@ function Stat({ label, value, title }: { label: string; value: number; title?: s
   );
 }
 
-/** Zone shown as a small pile with its top card and size; click expands the card list. Cards inside stay clickable. */
+/**
+ * Zone shown as a small pile with its top card and size; click expands the card list. Cards inside stay clickable;
+ * a click anywhere else (or Escape) closes it.
+ */
 export function ZoneCounter({
   labelKey,
   cards,
@@ -326,10 +330,13 @@ export function ZoneCounter({
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLSpanElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(root, open, close);
   // A closed zone still shows that Forge offers one of its cards (e.g. a target in a graveyard).
   const marked = cards.some((c) => marks.card(c.id) !== null);
   return (
-    <span className="zone-counter">
+    <span className="zone-counter" ref={root}>
       <button
         type="button"
         className={`zone-counter__toggle ${marked ? "zone-counter__toggle--marked" : ""}`}

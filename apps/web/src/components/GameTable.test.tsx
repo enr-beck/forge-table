@@ -206,6 +206,14 @@ describe("GameTable from the state fixture", () => {
     expect(toggles).toHaveLength(2);
     fireEvent.click(toggles[0]!);
     expect(screen.getByText("empty")).toBeDefined();
+    // A press inside keeps it open, one anywhere else closes it; so does Escape.
+    fireEvent.pointerDown(screen.getByText("empty"));
+    expect(screen.queryByText("empty")).not.toBeNull();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByText("empty")).toBeNull();
+    fireEvent.click(toggles[0]!);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByText("empty")).toBeNull();
   });
 });
 

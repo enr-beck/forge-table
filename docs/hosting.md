@@ -56,6 +56,7 @@ End of a game:
 | Setting | Default | Meaning |
 |---|---|---|
 | `FT_GAME_THREAD_WAIT_SECONDS` | `10` | A concede waits until Forge waits for a player, and "next game" until Forge has finished the last game; after this many seconds it goes ahead anyway. Normally well under a second. |
+| `FT_MAX_PERMANENTS` | `500` | Most permanents one player may have. With more the game ends in a draw; at more than half everybody at the table is warned. Protects the other games: tokens that double each other (*Doubling Season*) can otherwise fill the memory. Measured in one test game: up to about 270 turns stay fast, around 525 a full round takes several seconds. |
 
 Spectators (phase 051):
 
@@ -72,7 +73,7 @@ Booster draft (phase 010):
 | `FT_DRAFT_PICK_TIMER_SECONDS` | `0` | Seconds per pick before Forge's AI picks for a player; `0` = no timer. |
 | `FT_MAX_DRAFTS` | `4` | Most drafts at the same time. |
 | `FT_MAX_DRAFT_REPLAYS` | `2` | Most draft replays (**Replay a draft**) running at the same time; more get `replay_busy`. |
-| `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one card search in the deck editor returns. |
+| `FT_CARD_SEARCH_LIMIT` | `60` | Most cards one answer of the deck editor's card search returns; the editor asks for one page of what fits on the screen, the next page when it is turned to. |
 
 For tests and visual checks only:
 

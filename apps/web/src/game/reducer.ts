@@ -105,6 +105,15 @@ export interface Notice {
   readonly text: string;
   /** Gateway error code (type "error"), or a client-side code such as "protocol_mismatch". */
   readonly code: string | null;
+  /** The board limit's warning (code "board_large"): the values for its text. */
+  readonly board?: BoardSize;
+}
+
+/** A player with very many permanents and the gateway's limit (server message boardLimit). */
+export interface BoardSize {
+  readonly playerName: string;
+  readonly permanents: number;
+  readonly limit: number;
 }
 
 export interface RoomInfo {
@@ -269,6 +278,8 @@ export interface ClientState {
    * when a new game starts; a declined one stays until then, so the offerer's button stays as it is.
    */
   readonly drawOffer: DrawOfferState | null;
+  /** The game ended in a draw because this board got too large for the gateway; null = it did not. */
+  readonly boardLimit: BoardSize | null;
   /** The seat could not be kept (see SessionLost); shown as a dialog until reset. */
   readonly sessionLost: SessionLost | null;
   /** Sets a draft can use (answer to getDraftSets); null until asked. */
@@ -369,6 +380,7 @@ export const initialState: ClientState = {
   nextNoticeId: 1,
   gameOver: null,
   drawOffer: null,
+  boardLimit: null,
   sessionLost: null,
   draftSets: null,
   puzzles: null,
@@ -410,6 +422,7 @@ const NO_ROOM = {
   request: null,
   gameOver: null,
   drawOffer: null,
+  boardLimit: null,
 } as const;
 
 export function reducer(state: ClientState, event: ClientEvent): ClientState {
@@ -506,6 +519,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         gameOver: message.state.gameOver ? state.gameOver : null,
         // A new game of the match has started: an offer from the last one is over.
         drawOffer: state.gameOver !== null && !message.state.gameOver ? null : state.drawOffer,
+        boardLimit: state.gameOver !== null && !message.state.gameOver ? null : state.boardLimit,
       };
     case "prompt":
       return {
@@ -614,6 +628,18 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
         return addNotice(next, { level: "info", source: "client", title: null, text: "", code: "draw_declined" });
       }
       return next;
+    }
+    case "boardLimit": {
+      const board = { playerName: message.playerName, permanents: message.permanents, limit: message.limit };
+      if (message.reached) return { ...state, boardLimit: board };
+      return addNotice(state, {
+        level: "warning",
+        source: "client",
+        title: null,
+        text: "",
+        code: "board_large",
+        board,
+      });
     }
     case "gameLog":
       return { ...state, gameLog: message.reset ? message.entries : [...state.gameLog, ...message.entries] };
@@ -746,9 +772,16 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       // Only the answer to our own request; a late one after closing is dropped.
       return state.replay ? { ...state, replay: { ...state.replay, replay: message.replay } } : state;
     case "cardSearch": {
-      const { type: _type, ...search } = message;
+      const { type: _type, ...answer } = message;
       const known = { ...state.deckEditor.known };
       for (const card of message.cards) known[card.name.toLowerCase()] = card;
+      // The next cards of the same search (protocol 64) go after those already shown; a first part replaces them.
+      // Next cards that do not fit (another search by now, or sent twice) are dropped.
+      const before = state.deckEditor.search;
+      let search = answer.offset === 0 ? answer : before;
+      if (answer.offset > 0 && before?.searchId === answer.searchId && before.cards.length === answer.offset) {
+        search = { ...answer, offset: 0, cards: [...before.cards, ...answer.cards] };
+      }
       return { ...state, deckEditor: { ...state.deckEditor, search, known } };
     }
     case "cardLookup": {

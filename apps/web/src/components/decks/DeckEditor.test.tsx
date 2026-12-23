@@ -8,6 +8,7 @@ import { legalityKey } from "../../decks/deckLegality.ts";
 import { renderIn } from "../../test/render.tsx";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 import { fixture } from "../../test/fixtures.ts";
+import { DECK_CARD_SIZE_KEY, DECK_EDITOR_SPLIT_KEY, SPLIT_DEFAULT } from "../../decks/deckEditorView.ts";
 
 afterEach(() => {
   cleanup();
@@ -98,7 +99,14 @@ describe("DeckEditor", () => {
     editor = reducer({ ...initialState, deckEditor: editor }, { type: "server", message: answer }).deckEditor;
     view.rerender(
       <LocaleProvider value="en">
-        <DeckEditor deck={deck} editor={editor} connected onChange={onChange} onSend={() => {}} onBack={() => {}} />
+        <DeckEditor
+          deck={deck}
+          editor={editor}
+          connected
+          onChange={onChange}
+          onSend={(m) => sent.push(m)}
+          onBack={() => {}}
+        />
       </LocaleProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Add Grizzly Bears to the main deck" }));
@@ -107,7 +115,39 @@ describe("DeckEditor", () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ text: "4 Lightning Bolt\n\nSideboard\n1 Grizzly Bears\n" }),
     );
-    expect(screen.getByText(/^The first \d+ matching cards – type more to narrow the search\.$/)).toBeTruthy();
+    // A page of whole rows of at least 20 cards (one column without a layout here). Forge has more: an empty page
+    // follows, and only going there asks for its cards, up to the end of that page.
+    expect(search).toMatchObject({ offset: 0, limit: 20 });
+    const searches = () => sent.filter((m) => m.type === "searchCards").length;
+    const before = searches();
+    expect(screen.getByText("Page 1 of 1+")).toBeTruthy();
+    expect(searches()).toBe(before);
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(sent.at(-1)).toMatchObject({
+      type: "searchCards",
+      searchId: search.searchId,
+      query: "bear",
+      offset: answer.cards.length,
+      limit: 20 - answer.cards.length,
+    });
+    expect(searches()).toBe(before + 1);
+    expect(screen.getByText("Loading the next cards …")).toBeTruthy();
+  });
+
+  it("cards small or large, kept for the next time", () => {
+    renderEditor(initialState.deckEditor);
+    fireEvent.click(screen.getByRole("button", { name: "Large" }));
+    expect(document.querySelector(".deck-editor__body--large")).not.toBeNull();
+    expect(localStorage.getItem(DECK_CARD_SIZE_KEY)).toBe("large");
+  });
+
+  it("the line between search and deck moves with the arrow keys and is kept", () => {
+    renderEditor(initialState.deckEditor);
+    const line = screen.getByRole("separator");
+    const before = Number(line.getAttribute("aria-valuenow"));
+    fireEvent.keyDown(line, { key: "ArrowDown" });
+    expect(Number(line.getAttribute("aria-valuenow"))).toBe(before + 5);
+    expect(Number(localStorage.getItem(DECK_EDITOR_SPLIT_KEY))).toBeCloseTo(SPLIT_DEFAULT + 0.05, 3);
   });
 
   it("ignores answers to older searches", () => {
