@@ -29,7 +29,7 @@ Out of scope: game modes for the three formats (a Premodern deck plays in Constr
 - [x] README screenshots: none affected
 
 ## Status log
-- 2026-12-23: Built on branch `claude/deck-analysis`.
+- 2026-12-23: Built on branch `claude/deck-analysis`; editor, start page and a Commander room with two players checked in the browser. `check.sh --full` green (364 gateway, 682 web and protocol tests). README screenshots current: none shows the changed places.
 
 ## Open items
 - The deck sites are blocked in the cloud workspace: `DeckLinkTest` uses invented answers in the shape Forge's readers expect. Load one real deck per site on the owner's machine; a site that refuses the gateway shows its HTTP status in the message.
