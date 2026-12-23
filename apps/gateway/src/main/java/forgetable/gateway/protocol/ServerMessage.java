@@ -292,9 +292,10 @@ public sealed interface ServerMessage {
 
     /**
      * Phase 079. commanders = the deck's commanders Forge has data for; withoutData = those it has none for. With no
-     * name in commanders the cards are the ones often played in the colours of withoutData.
+     * name in commanders the cards are the ones often played in the colours of withoutData. sources (phase 083) =
+     * addresses of the edhrec.com pages the data comes from; empty = all of it is Forge's.
      */
-    record Suggested(List<String> commanders, List<String> withoutData) {}
+    record Suggested(List<String> commanders, List<String> withoutData, List<String> sources) {}
 
     /** Forge's names of the formats a deck can be checked against. */
     record DeckFormats(List<String> formats) implements ServerMessage {}
