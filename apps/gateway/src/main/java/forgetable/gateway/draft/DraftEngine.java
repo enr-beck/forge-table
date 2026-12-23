@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 
 /**
  * Drives one Forge booster draft in lockstep: in every step each seat picks one card from the pack in
@@ -169,7 +170,7 @@ public final class DraftEngine {
                 done[seat] = true;
                 return;
             }
-            PaperCard card = SeededRandom.with(
+            PaperCard card = seeded(
                     DraftSeeds.derive(
                             seed, "auto-pick", seat, step, pools.get(seat).size()),
                     () -> standIns[seat].choose(pools.get(seat), pack));
@@ -186,6 +187,11 @@ public final class DraftEngine {
         if (on) {
             autoPick(seat);
         }
+    }
+
+    /** Forge's AI with a seed of its own and the rankings that fit the packs. */
+    private <T> T seeded(long callSeed, Supplier<T> work) {
+        return PickRankings.with(sets.cube() != null, () -> SeededRandom.with(callSeed, work));
     }
 
     private void apply(int seat, int step, int index, boolean byAi) {
@@ -247,8 +253,7 @@ public final class DraftEngine {
                 done[seat] = true;
                 break;
             }
-            PaperCard card =
-                    SeededRandom.with(DraftSeeds.derive(seed, "ai-pick", seat, step, extra++), player::chooseCard);
+            PaperCard card = seeded(DraftSeeds.derive(seed, "ai-pick", seat, step, extra++), player::chooseCard);
             if (card == null) {
                 done[seat] = true;
                 break;
@@ -356,11 +361,12 @@ public final class DraftEngine {
     public DraftLog log() {
         return new DraftLog(
                 DraftLog.FORMAT,
-                sets.first().getCode(),
+                sets.firstCode(),
                 DraftSeeds.format(seed),
                 seats,
                 List.copyOf(log),
-                sets.single() ? null : sets.codes());
+                sets.single() ? null : sets.codes(),
+                sets.cube() == null ? null : sets.cube().forLog(seed, DraftSetList.ROUNDS * seats.size()));
     }
 
     /** Forge's AI deck for an AI seat (after the draft), built with a seed of its own so it is the same every time. */
@@ -370,7 +376,7 @@ public final class DraftEngine {
         }
         return aiDecks.computeIfAbsent(
                 seat,
-                s -> SeededRandom.with(
+                s -> seeded(
                         DraftSeeds.derive(seed, "ai-deck", s),
                         () -> ((LimitedPlayerAI) players.get(s)).buildDeck(landSetCode())));
     }

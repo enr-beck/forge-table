@@ -74,7 +74,11 @@ function ReplayView({ log, replay, onClose }: { log: DraftLog; replay: DraftRepl
   return (
     <div className="draft replay">
       <div className="draft__header">
-        <h2>{t("replay.title", { set: replay.setName, code: replay.setCode })}</h2>
+        <h2>
+          {replay.setCode === ""
+            ? t("replay.titleCube", { cube: replay.setName })
+            : t("replay.title", { set: replay.setName, code: replay.setCode })}
+        </h2>
         <span className="muted">{t("replay.seed", { seed: replay.seed })}</span>
       </div>
       {differs !== null && (

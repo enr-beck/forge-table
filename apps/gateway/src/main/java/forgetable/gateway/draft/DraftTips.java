@@ -20,14 +20,14 @@ public final class DraftTips {
 
     /**
      * Pack indices of Forge's favourites, best first (at most TOP). pool = the seat's picks in pick order.
-     * The colours are found the way LimitedPlayerAI.chooseCard finds its own: after each pick, while it may
+     * cube = Forge's ranking for cubes instead of the sets' own. The colours are found the way LimitedPlayerAI.chooseCard finds its own: after each pick, while it may
      * still choose colours, Forge's DeckColors adds the colours of that card.
      */
-    public static List<Integer> topPicks(List<PaperCard> pack, List<PaperCard> pool) {
+    public static List<Integer> topPicks(List<PaperCard> pack, List<PaperCard> pool, boolean cube) {
         if (pack.isEmpty()) {
             return List.of();
         }
-        List<PaperCard> ranked = new Tipper().rank(pack, pool);
+        List<PaperCard> ranked = PickRankings.with(cube, () -> new Tipper().rank(pack, pool));
         // Back to positions in the pack; two copies of a card are two positions.
         boolean[] used = new boolean[pack.size()];
         List<Integer> out = new ArrayList<>(TOP);

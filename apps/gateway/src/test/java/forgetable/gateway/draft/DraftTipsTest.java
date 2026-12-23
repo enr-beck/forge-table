@@ -39,7 +39,7 @@ class DraftTipsTest {
     @Test
     void firstPickIsForgesOwnFavourite() {
         List<PaperCard> pack = firstPack();
-        List<Integer> top = DraftTips.topPicks(pack, List.of());
+        List<Integer> top = DraftTips.topPicks(pack, List.of(), false);
         assertEquals(3, top.size());
         assertEquals(3, top.stream().distinct().count());
         List<PaperCard> forge = CardRanker.rankCardsInPack(pack, List.of(), ColorSet.fromMask(0), true);
@@ -53,7 +53,7 @@ class DraftTipsTest {
         // Two green picks: Forge's AI would now be green plus one more colour; ranking with those colours.
         List<PaperCard> pool = List.of(card("Elder Gargaroth", "M21"), card("Llanowar Visionary", "M21"));
         List<PaperCard> pack = firstPack();
-        List<Integer> top = DraftTips.topPicks(pack, pool);
+        List<Integer> top = DraftTips.topPicks(pack, pool, false);
         List<PaperCard> forge = CardRanker.rankCardsInPack(pack, pool, ColorSet.fromMask(MagicColor.GREEN), true);
         assertEquals(forge.get(0), pack.get(top.get(0)));
         assertTrue(top.stream().allMatch(i -> i >= 0 && i < pack.size()));
@@ -61,6 +61,6 @@ class DraftTipsTest {
 
     @Test
     void emptyPackHasNoTip() {
-        assertTrue(DraftTips.topPicks(List.of(), List.of()).isEmpty());
+        assertTrue(DraftTips.topPicks(List.of(), List.of(), false).isEmpty());
     }
 }

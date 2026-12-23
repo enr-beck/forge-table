@@ -661,8 +661,13 @@ export type ServerMessage =
     }
   /** Answer to setDeck. `text` = the reason when not ok (e.g. unknown card names). */
   | { readonly type: "deckResult"; readonly ok: boolean; readonly cardCount: number; readonly text: string | null }
-  /** Answer to getDraftSets: the sets a draft can use, newest first, and the gateway's default. */
-  | { readonly type: "draftSets"; readonly sets: readonly DraftSet[]; readonly defaultSet: string }
+  /** Answer to getDraftSets: the sets a draft can use, newest first, the gateway's default, and Forge's cubes by name. */
+  | {
+      readonly type: "draftSets";
+      readonly sets: readonly DraftSet[];
+      readonly defaultSet: string;
+      readonly cubes: readonly DraftCube[];
+    }
   /** Sent once after createDraft/joinDraft (and after resumeDraft). Keep `token` for resumeDraft. */
   | { readonly type: "draftJoined"; readonly code: string; readonly seat: number; readonly token: string }
   /**
@@ -691,8 +696,10 @@ export type ServerMessage =
       readonly standings: readonly Standing[];
       /** How the sets were chosen (phase 052); setCode/setName = the first round's set. */
       readonly setMode: DraftSetMode;
-      /** The set of each pack round, in round order. */
+      /** The set of each pack round, in round order; empty for a cube. */
       readonly sets: readonly DraftSet[];
+      /** The cube when setMode is "cube" (setCode is "" then, setName the cube's name), otherwise null. */
+      readonly cube: DraftCube | null;
     }
   /**
    * Your current pack (only ever sent to its seat). `cards` is empty while you wait for the others.
@@ -866,10 +873,38 @@ export interface DraftSet {
 
 /**
  * How a draft's sets are chosen (phase 052): one set for every round, one set per round chosen by the host, or
- * three different sets drawn at random from the seed (a new seed draws new sets).
+ * three different sets drawn at random from the seed (a new seed draws new sets). Or no set but a cube: packs of 15
+ * cards dealt from one card list, each card at most as often as it is listed.
  */
-export type DraftSetMode = "one" | "perRound" | "random";
-export const DRAFT_SET_MODES = ["one", "perRound", "random"] as const;
+export type DraftSetMode = "one" | "perRound" | "random" | "cube";
+export const DRAFT_SET_MODES = ["one", "perRound", "random", "cube"] as const;
+
+/** The cube the host chose: one of Forge's (id from draftSets, name and text null) or an own text list (id null). */
+export interface CubeChoice {
+  readonly id: string | null;
+  readonly name: string | null;
+  readonly text: string | null;
+}
+
+/** A cube as everyone in the draft sees it. */
+export interface DraftCube {
+  /** Forge's cube, null for an own list. */
+  readonly id: string | null;
+  readonly name: string;
+  /** Cards that can be dealt. */
+  readonly cards: number;
+  /** How many seats (at most 8) the cards are enough for: in a draft, in a sealed event. */
+  readonly draftSeats: number;
+  readonly sealedSeats: number;
+  /** Listed cards that are not dealt because Forge would ask questions about them during the draft (Conspiracy). */
+  readonly leftOut: readonly string[];
+}
+
+/** The cube of a pick log: the dealt cards in dealing order, as Forge's "Name|SET|art number". */
+export interface DraftLogCube {
+  readonly name: string;
+  readonly cards: readonly string[];
+}
 
 /** draft = booster draft, sealed = every player opens six boosters (phase 012). */
 export type PodFormat = "draft" | "sealed";
@@ -996,6 +1031,8 @@ export interface DraftLog {
   readonly picks: readonly DraftPick[];
   /** The set of each pack round when they differ (phase 052); null = setCode in every round (also older logs). */
   readonly setCodes: readonly string[] | null;
+  /** The cube drafted instead of a set (setCode is "" then); null = none (also older logs). */
+  readonly cube: DraftLogCube | null;
 }
 
 /**
@@ -1031,7 +1068,7 @@ export interface DraftReplay {
   readonly steps: readonly DraftReplayStep[];
   readonly picks: readonly DraftPick[];
   readonly firstDifference: number | null;
-  /** The set of each pack round (phase 052); setCode/setName = the first one. */
+  /** The set of each pack round (phase 052); setCode/setName = the first one. A cube: empty, "" and its name. */
   readonly sets: readonly DraftSet[];
 }
 
@@ -1270,7 +1307,8 @@ export type ClientMessage =
     }
   /**
    * Host only, in the lobby: change format, match length, sets, seed (null = new random seed, in "random" mode
-   * also new sets) and number of seats. setCodes = one set per round for "perRound", otherwise null.
+   * also new sets) and number of seats. setCodes = one set per round for "perRound", otherwise null. cube = the cube
+   * for "cube" (null = keep the one already chosen), otherwise null. Errors: bad_cube, e.g. unknown card names.
    */
   | {
       readonly type: "configureDraft";
@@ -1281,6 +1319,7 @@ export type ClientMessage =
       readonly seats: number;
       readonly setMode: DraftSetMode;
       readonly setCodes: readonly string[] | null;
+      readonly cube: CubeChoice | null;
     }
   /** Takes a free seat of a draft lobby. The code is case-insensitive. */
   | { readonly type: "joinDraft"; readonly code: string; readonly playerName: string }
@@ -1288,7 +1327,7 @@ export type ClientMessage =
   | { readonly type: "resumeDraft"; readonly token: string }
   /** Gives up the draft seat (during the draft it is handed to the AI). */
   | { readonly type: "leaveDraft" }
-  /** Host only: starts the draft; free seats become AI drafters. */
+  /** Host only: starts the draft; free seats become AI drafters. Error cube_too_small: the cube lacks cards for the seats. */
   | { readonly type: "startDraft" }
   /** Picks card `index` of the pack sent with `step`. */
   | { readonly type: "draftPick"; readonly step: number; readonly index: number }

@@ -17,11 +17,14 @@ export function parsePickLog(text: string): DraftLog | null {
     return null;
   }
   if (!isObject(value)) return null;
-  const { format, setCode, seed, seats, picks, setCodes } = value;
+  const { format, setCode, seed, seats, picks, setCodes, cube } = value;
   if (typeof format !== "number" || typeof setCode !== "string" || typeof seed !== "string") return null;
   if (!Array.isArray(seats) || !Array.isArray(picks)) return null;
   // Logs written before phase 052 have no setCodes (= setCode in every round).
   if (setCodes !== undefined && setCodes !== null && !Array.isArray(setCodes)) return null;
+  // Logs of drafts from sets, and all older ones, have no cube.
+  const hasCube = cube !== undefined && cube !== null;
+  if (hasCube && !(isObject(cube) && typeof cube.name === "string" && Array.isArray(cube.cards))) return null;
   if (!seats.every((s) => isObject(s) && typeof s.seat === "number" && typeof s.kind === "string")) return null;
   if (!picks.every((p) => isObject(p) && typeof p.step === "number" && typeof p.seat === "number")) return null;
   // Send only the fields of the protocol: the gateway refuses unknown ones.
@@ -42,6 +45,8 @@ export function parsePickLog(text: string): DraftLog | null {
       auto: p.auto === true,
     })),
     setCodes: Array.isArray(setCodes) ? setCodes.map(String) : null,
+    cube:
+      isObject(cube) && Array.isArray(cube.cards) ? { name: String(cube.name), cards: cube.cards.map(String) } : null,
   };
 }
 

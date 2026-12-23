@@ -71,14 +71,17 @@ public final class DraftReplayMain {
     }
 
     /**
-     * Reads a pick log file. Logs written before phase 052 have no "setCodes"; the protocol mapper refuses
-     * missing fields, so it is added as null (= the same set in every round) before reading.
+     * Reads a pick log file. Logs written before phase 052 have no "setCodes", older ones no "cube"; the
+     * protocol mapper refuses missing fields, so they are added as null (= the same set in every round) before reading.
      */
     static DraftLog readLog(String json) throws java.io.IOException {
         com.fasterxml.jackson.databind.node.ObjectNode tree = (com.fasterxml.jackson.databind.node.ObjectNode)
                 ProtocolJson.mapper().readTree(json);
         if (!tree.has("setCodes")) {
             tree.putNull("setCodes");
+        }
+        if (!tree.has("cube")) {
+            tree.putNull("cube");
         }
         return ProtocolJson.mapper().treeToValue(tree, DraftLog.class);
     }

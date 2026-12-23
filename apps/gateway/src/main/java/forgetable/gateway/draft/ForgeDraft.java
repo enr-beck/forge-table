@@ -8,6 +8,8 @@ import forge.item.SealedTemplate;
 import forge.item.generation.IUnOpenedProduct;
 import forge.item.generation.UnOpenedProduct;
 import forge.model.FModel;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -22,10 +24,21 @@ final class ForgeDraft extends BoosterDraft {
 
     ForgeDraft(DraftSetList sets, int seats, Set<Integer> humanSeats, long seed) {
         super(LimitedPoolType.Block, seats);
-        for (int round = 0; round < ROUNDS; round++) {
-            product.add(new SeededPack(booster(sets.round(round)), seed, round));
+        if (sets.cube() != null) {
+            Iterator<List<PaperCard>> packs =
+                    sets.cube().deal(seed, ROUNDS * seats).iterator();
+            for (int round = 0; round < ROUNDS; round++) {
+                product.add(() -> new ArrayList<>(
+                        packs.next())); // Forge takes cards out of a pack; the rounds share the cube's packs: Forge
+                // opens
+                // them round by round
+            }
+        } else {
+            for (int round = 0; round < ROUNDS; round++) {
+                product.add(new SeededPack(booster(sets.round(round)), seed, round));
+            }
+            setDoublePick(sets.round(0).getDraftOptions().getDoublePick());
         }
-        setDoublePick(sets.first().getDraftOptions().getDoublePick());
         setHumanSeats(humanSeats);
         // Opens round 1: every seat gets its first pack. Forge calls our SeededPack once per seat and round.
         initializeBoosters();

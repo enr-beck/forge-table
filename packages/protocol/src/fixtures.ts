@@ -100,6 +100,7 @@ const draftLog: DraftLog = {
     { step: 2, seat: 0, index: 7, card: "Llanowar Elves", auto: true },
   ],
   setCodes: null,
+  cube: null,
 };
 
 const hiddenCard: CardState = {
@@ -899,6 +900,17 @@ export const serverMessages: readonly ServerMessage[] = [
       { code: "M21", name: "Core Set 2021" },
     ],
     defaultSet: "FDN",
+    cubes: [
+      { id: "LSVCube", name: "LSVCube", cards: 540, draftSeats: 8, sealedSeats: 6, leftOut: [] },
+      {
+        id: "Legendary Cube",
+        name: "Legendary Cube",
+        cards: 597,
+        draftSeats: 8,
+        sealedSeats: 6,
+        leftOut: ["Cogwork Librarian"],
+      },
+    ],
   },
   { type: "draftJoined", code: "D3KQ7P", seat: 2, token: "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE" },
   {
@@ -916,6 +928,7 @@ export const serverMessages: readonly ServerMessage[] = [
       { code: "FDN", name: "Foundations" },
       { code: "FDN", name: "Foundations" },
     ],
+    cube: null,
     seed: "3F2A09C1D4E5B677",
     seats: [
       {
@@ -978,6 +991,7 @@ export const serverMessages: readonly ServerMessage[] = [
       { code: "DSK", name: "Duskmourn: House of Horror" },
       { code: "M21", name: "Core Set 2021" },
     ],
+    cube: null,
     seed: "3F2A09C1D4E5B677",
     seats: [
       {
@@ -1043,6 +1057,54 @@ export const serverMessages: readonly ServerMessage[] = [
       { code: "FDN", name: "Foundations" },
       { code: "FDN", name: "Foundations" },
     ],
+    cube: null,
+    seed: "00000000005EA1ED",
+    seats: [
+      {
+        seat: 0,
+        kind: "human",
+        name: "Alex",
+        connected: true,
+        auto: false,
+        picks: 0,
+        picking: false,
+        deckOk: false,
+        opponent: null,
+      },
+      {
+        seat: 1,
+        kind: "human",
+        name: null,
+        connected: false,
+        auto: false,
+        picks: 0,
+        picking: false,
+        deckOk: false,
+        opponent: null,
+      },
+    ],
+    round: 1,
+    pick: 1,
+    rounds: 3,
+    timerSeconds: 0,
+    results: [],
+    standings: [
+      { seat: 0, matchWins: 0, matchLosses: 0, gameWins: 0, gameLosses: 0 },
+      { seat: 1, matchWins: 0, matchLosses: 0, gameWins: 0, gameLosses: 0 },
+    ],
+  },
+  {
+    type: "draft",
+    code: "C7BE2Q",
+    phase: "lobby",
+    host: 0,
+    format: "draft",
+    bestOf: 3,
+    setCode: "",
+    setName: "Pauper night",
+    setMode: "cube",
+    sets: [],
+    cube: { id: null, name: "Pauper night", cards: 405, draftSeats: 8, sealedSeats: 4, leftOut: [] },
     seed: "00000000005EA1ED",
     seats: [
       {
@@ -1387,6 +1449,29 @@ export const clientMessages: readonly ClientMessage[] = [
     seats: 4,
     setMode: "random",
     setCodes: null,
+    cube: null,
+  },
+  {
+    type: "configureDraft",
+    format: "draft",
+    bestOf: 3,
+    setCode: "M21",
+    seed: "BEEF",
+    seats: 2,
+    setMode: "cube",
+    setCodes: null,
+    cube: { id: null, name: "Pauper night", text: "1 Lightning Bolt\n1 Counterspell" },
+  },
+  {
+    type: "configureDraft",
+    format: "sealed",
+    bestOf: 3,
+    setCode: "M21",
+    seed: "BEEF",
+    seats: 6,
+    setMode: "cube",
+    setCodes: null,
+    cube: { id: "LSVCube", name: null, text: null },
   },
   { type: "joinDraft", code: "d3kq7p", playerName: "Sam" },
   { type: "resumeDraft", token: "Zm9yZ2UtdGFibGUtZHJhZnQtdG9rZW4tZXhhbXBsZS0wMDE" },
@@ -1401,6 +1486,14 @@ export const clientMessages: readonly ClientMessage[] = [
   { type: "chooseOpponent", seat: null },
   { type: "replayDraft", log: draftLog },
   { type: "replayDraft", log: { ...draftLog, setCodes: ["FDN", "DSK", "M21"] } },
+  {
+    type: "replayDraft",
+    log: {
+      ...draftLog,
+      setCode: "",
+      cube: { name: "Pauper night", cards: ["Lightning Bolt|M10|1", "Counterspell|7ED|1"] },
+    },
+  },
   { type: "searchCards", searchId: 7, query: "bolt", colors: "", format: null, offset: 0, limit: 32 },
   { type: "searchCards", searchId: 8, query: "goblin", colors: "RC", format: "Modern", offset: 32, limit: 32 },
   { type: "getDeckFormats" },

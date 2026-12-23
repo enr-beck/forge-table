@@ -129,7 +129,7 @@ export function secondsLeft(pack: DraftPackState, nowMs: number): number | null 
 
 /** File name for the downloaded pick log. */
 export function pickLogFileName(log: DraftLog): string {
-  return `draft-${log.setCode}-${log.seed}.json`;
+  return `draft-${log.setCode || "cube"}-${log.seed}.json`;
 }
 
 /** The pick log as a JSON text file (pretty-printed, so it can be read and diffed). */

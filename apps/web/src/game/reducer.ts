@@ -1,6 +1,7 @@
 import type {
   CardState,
   DraftCard,
+  DraftCube,
   DraftLog,
   DraftPhase,
   DraftReplay,
@@ -158,6 +159,15 @@ export interface DraftInfo {
   /** How the sets were chosen and the set of each pack round (phase 052). */
   readonly setMode: DraftSetMode;
   readonly sets: readonly DraftSet[];
+  /** The cube instead of sets, null for sets. */
+  readonly cube: DraftCube | null;
+}
+
+/** What a draft can use (gateway's `draftSets`): sets, the gateway's default set, Forge's cubes. */
+export interface DraftSources {
+  readonly sets: readonly DraftSet[];
+  readonly defaultSet: string;
+  readonly cubes: readonly DraftCube[];
 }
 
 /** Your current pack. `receivedAt` (ms) lets the pick timer count down locally. */
@@ -283,7 +293,7 @@ export interface ClientState {
   /** The seat could not be kept (see SessionLost); shown as a dialog until reset. */
   readonly sessionLost: SessionLost | null;
   /** Sets a draft can use (answer to getDraftSets); null until asked. */
-  readonly draftSets: { readonly sets: readonly DraftSet[]; readonly defaultSet: string } | null;
+  readonly draftSets: DraftSources | null;
   /** Forge's puzzles (answer to getPuzzles, phase 053); null until asked. */
   readonly puzzles: readonly PuzzleInfo[] | null;
   /** The draft this tab sits in; null = none. */
@@ -733,7 +743,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
     case "deckResult":
       return { ...state, deckResult: { ok: message.ok, cardCount: message.cardCount, text: message.text } };
     case "draftSets":
-      return { ...state, draftSets: { sets: message.sets, defaultSet: message.defaultSet } };
+      return { ...state, draftSets: { sets: message.sets, defaultSet: message.defaultSet, cubes: message.cubes } };
     case "draftJoined":
       return {
         ...state,
@@ -754,7 +764,9 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       };
     case "draft": {
       const { type: _type, ...info } = message;
-      return updateDraft(state, (d) => ({ ...d, info }));
+      // The gateway accepted a cube: what was wrong with the list before no longer matters.
+      const notices = info.cube ? state.notices.filter((n) => n.code !== "bad_cube") : state.notices;
+      return updateDraft({ ...state, notices }, (d) => ({ ...d, info }));
     }
     case "draftPack": {
       const { type: _type, ...pack } = message;

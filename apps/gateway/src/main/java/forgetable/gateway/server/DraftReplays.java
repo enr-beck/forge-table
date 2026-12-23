@@ -42,7 +42,11 @@ final class DraftReplays {
         }
         DraftSetList sets = DraftSetList.fromLog(log);
         if (sets == null) {
-            throw new RoomException("bad_set", "Forge has no draftable set " + setNames(log) + ".");
+            throw new RoomException(
+                    "bad_set",
+                    log.cube() != null
+                            ? "Forge does not know every card of this cube."
+                            : "Forge has no draftable set " + setNames(log) + ".");
         }
         if (registry.seedIsSecret(DraftSeeds.parse(log.seed()))) {
             throw new RoomException(

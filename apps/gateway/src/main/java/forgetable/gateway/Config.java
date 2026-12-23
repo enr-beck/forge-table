@@ -232,6 +232,11 @@ public final class Config {
         return positiveIntEnv("FT_MAX_DRAFTS", 4);
     }
 
+    /** Most cards in a player's own cube list; 360 are enough for a draft with 8 seats, 720 for sealed. */
+    public static int maxCubeCards() {
+        return positiveIntEnv("FT_MAX_CUBE_CARDS", 2000);
+    }
+
     /** Most draft replays (phase 015) running at the same time; each replays a whole draft with Forge. */
     public static int maxDraftReplays() {
         return positiveIntEnv("FT_MAX_DRAFT_REPLAYS", 2);
