@@ -7,7 +7,7 @@
 # Ctrl+C stops tunnel and gateway (including the gateway's Java process).
 #
 # Needs npm, cloudflared, Maven and JDK 17+ (the last two are found in the usual places, see lib.sh).
-# Run from Git Bash:
+# Run from a terminal, on Windows from Git Bash:
 #   cd <repo> && ./scripts/host.sh
 # Any other FT_* setting (see .env.example) can be exported before; FT_ALLOWED_ORIGINS is set here.
 set -euo pipefail

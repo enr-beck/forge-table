@@ -44,6 +44,7 @@ You need:
 - JDK 17 or newer, Maven 3.9+ and Node.js 22+
 - about 3 GB of free RAM while playing (Forge loads all its card data)
 - on Windows: **Git Bash** for all commands here, with JDK 17 first on `PATH`
+- on macOS: [Homebrew](https://brew.sh) installs it all, see [Development on a Mac](docs/development.md#development-on-a-mac)
 
 ```bash
 git clone --recurse-submodules https://github.com/enr-beck/forge-table.git

@@ -2,6 +2,24 @@
 
 Set up first: [Quick start in the README](../README.md#quick-start).
 
+## Development on a Mac
+
+Apple and Intel processors both work. Once, with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask temurin@17
+brew install maven node gh cloudflared   # gh: only for ci-watch; cloudflared: only for host.sh
+echo 'export JAVA_HOME="$(/usr/libexec/java_home -v 17)"' >> ~/.zshrc && source ~/.zshrc
+
+git clone --recurse-submodules --shallow-submodules https://github.com/enr-beck/forge-table.git
+cd forge-table
+./scripts/build-forge.sh
+npm install
+(cd apps/web && npx playwright install chromium)   # only for the smoke test and browser-check
+```
+
+`JAVA_HOME` matters for Maven commands typed by hand: Homebrew's Maven otherwise uses Homebrew's newest Java. The scripts find JDK 17 themselves. Not in Git, so not on the second computer: `.env` and the profiles the gateway stores (`FT_PROFILE_DIR`).
+
 ## Layout
 
 | Path | What |

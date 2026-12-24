@@ -41,8 +41,9 @@ gh run view "$run" -R "$repo" --json jobs -q '
 conclusion="$(gh run view "$run" -R "$repo" --json conclusion -q .conclusion)"
 if [ "$conclusion" != "success" ]; then
     echo "--- relevant lines from failed steps ---"
+    tab="$(printf '\t')" # the sed of macOS does not know \t
     gh run view "$run" -R "$repo" --log-failed 2>/dev/null \
-        | sed 's/^[^\t]*\t[^\t]*\t[^ ]* //' \
+        | sed "s/^[^$tab]*$tab[^$tab]*$tab[^ ]* //" \
         | grep -E "ERROR|FAIL|Tests run:|AssertionFailed|Exception|error TS|✗|×|cannot find symbol|location:" \
         | grep -vE "Re-run Maven|Help 1|full stack trace|following articles|^\[ERROR\] *$" \
         | cut -c1-800 | head -40

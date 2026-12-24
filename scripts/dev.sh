@@ -4,7 +4,7 @@
 #   2. starts the Vite dev server (port 5173; changes in apps/web show at once).
 # Then open http://localhost:5173. Ctrl+C stops both. After changing Java code, start it again.
 #
-# Needs npm, Maven and JDK 17+ (found by itself in the usual places, see lib.sh). Run from Git Bash:
+# Needs npm, Maven and JDK 17+ (found by itself in the usual places, see lib.sh). Run from a terminal, on Windows from Git Bash:
 #   cd <repo> && ./scripts/dev.sh
 # Any FT_* setting (see .env.example) can be exported before, except FT_PORT: the dev server expects 8080.
 #

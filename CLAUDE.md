@@ -120,5 +120,11 @@ Details in `planning/learnings/windows.md`:
 - Stopping `mvn exec:exec@gateway` leaves `java.exe` on port 8080: PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen | % { Stop-Process -Id $_.OwningProcess }`.
 - After `npm install`, revert `package-lock.json` if only `"peer": true` lines were dropped.
 
+## Environment note (owner's Mac)
+Set-up: `docs/development.md`, "Development on a Mac"; details in `planning/learnings/macos.md`. The Windows note above does not apply there.
+- Before any direct Maven command (the scripts and skills do this themselves): `export JAVA_HOME="$(/usr/libexec/java_home -v 17)"`.
+- Scripts must run with the old bash 3.2 and the BSD tools of macOS: no `mapfile`, no `\|`, `\t` or `\x1b` in `sed`, no `grep -P`.
+- Port still taken: `lsof -ti tcp:8080 -sTCP:LISTEN | xargs kill`.
+
 ## Environment note (Claude cloud workspace)
 `repo.maven.apache.org` is blocked there; `scripts/check.sh` sets up a mirror to `repo1.maven.org` in `~/.m2/settings.xml` if none exists (`planning/learnings/cloud-workspace.md`). Still verify Java via CI (push to the phase or `claude/*` branch, then `.claude/skills/ci-watch/ci-watch.sh`). Deny rules and the Stop hook in `.claude/settings.json` only load in sessions with this single repo.

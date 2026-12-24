@@ -80,7 +80,8 @@ cp "$scene" "$spec"
     npx playwright test -c e2e/scene.config.ts "$(basename "$spec")"
 ) >"$out/playwright.log" 2>&1
 code=$?
-sed 's/\x1b\[[0-9;]*m//g' "$out/playwright.log" | cut -c1-400 | tail -40
+esc="$(printf '\033')" # the sed of macOS does not know \x1b
+sed "s/$esc\[[0-9;]*m//g" "$out/playwright.log" | cut -c1-400 | tail -40
 echo "output: $(native_path "$out")"
 ls "$out" | grep -E '\.(webp|png|jpg)$'
 exit "$code"

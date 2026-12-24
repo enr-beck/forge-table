@@ -8,11 +8,13 @@ java_major() {
 }
 
 # Puts a JDK 17+ and Maven first on PATH (for this script only). Looks at JAVA_HOME, then the usual
-# Windows install folders, then PATH; Maven on PATH, then ~/tools/apache-maven-*.
+# install folders on Windows and macOS, then PATH; Maven on PATH, then ~/tools/apache-maven-*.
 use_java_and_maven() {
     local home dir found=""
     for home in "${JAVA_HOME:-}" "/c/Program Files/BellSoft"/LibericaJDK-* \
-            "/c/Program Files/Eclipse Adoptium"/jdk-* "/c/Program Files/Java"/jdk-*; do
+            "/c/Program Files/Eclipse Adoptium"/jdk-* "/c/Program Files/Java"/jdk-* \
+            "$(/usr/libexec/java_home -v 17 2>/dev/null)" \
+            {/opt/homebrew,/usr/local}/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home; do
         [ -n "$home" ] || continue
         # Windows form (C:\...\) to Git Bash form (/c/...)
         if command -v cygpath >/dev/null; then home="$(cygpath -u "$home")"; fi
@@ -54,13 +56,31 @@ require_free_port() {
     fi
 }
 
-# Stops a background process of the calling script, on Windows with everything it started.
+# Number of CPU cores for the skill check; macOS has no nproc.
+if ! command -v nproc >/dev/null && command -v sysctl >/dev/null; then
+    nproc() { sysctl -n hw.ncpu; }
+fi
+
+# The process ids of everything the given process started, directly or not (macOS, Linux; Git Bash has no pgrep).
+descendants() {
+    local child
+    for child in $(pgrep -P "$1" 2>/dev/null); do
+        echo "$child"
+        descendants "$child"
+    done
+}
+
+# Stops a background process of the calling script with everything it started.
 stop_tree() {
+    local child
     [ -n "$1" ] || return 0
     if [ -r "/proc/$1/winpid" ] && command -v taskkill >/dev/null; then
         taskkill //F //T //PID "$(cat "/proc/$1/winpid")" >/dev/null 2>&1 || true
     fi
-    kill "$1" 2>/dev/null || true
+    # List them before the first kill: afterwards they no longer belong to this process.
+    for child in $(descendants "$1") "$1"; do
+        kill "$child" 2>/dev/null || true
+    done
 }
 
 # On Windows, stopping Maven leaves the gateway's own java.exe running (planning/learnings.md), so
