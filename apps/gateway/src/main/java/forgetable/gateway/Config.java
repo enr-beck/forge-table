@@ -178,7 +178,7 @@ public final class Config {
      * counter added, so 27 Doubling Seasons doubling one +1/+1 counter (134 million) keep it busy for hours.
      */
     public static int maxCounters() {
-        return positiveIntEnv("FT_MAX_COUNTERS", 1_000_000);
+        return positiveIntEnv("FT_MAX_COUNTERS", 1000000);
     }
 
     // ------------------------------------------------------------------ card images (phase 009)
