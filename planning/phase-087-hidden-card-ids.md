@@ -24,7 +24,7 @@ Out of scope: the other findings of the review.
 - [x] Gateway: `CardIds`; all fields with a card id and Forge's texts
 - [x] Tests: `HiddenCardIdsTest` (morph after a bounce, reconnect, combat, target, turning face up, exile twice, spectator); `HiddenInfoTest` and the fuzz bots check the id of every card (`MessageChecks.wrongCardId`)
 - [x] Web client checked: arrows, animations, dragging, piles, skipped cards
-- [x] Scenario to try it by hand: `./scripts/dev.sh --scenario try-hidden-ids`
+- [x] Scenario to try it by hand: `./scripts/dev.sh --scenario try-permanent-hidden-ids`
 - [x] `CHANGELOG.md`; statements in phases 007, 037 and 068 corrected
 - [x] README screenshots checked
 
