@@ -269,6 +269,7 @@
   "gameOver.otherWon": "{name} won.",
   "gameOver.draw": "Draw.",
   "gameOver.boardLimit": "{name} had more than {limit} permanents. That is more than the server can handle, so the game ends in a draw.",
+  "gameOver.counterLimit": "A card of {name} had more than {limit} counters of one kind. That is more than the server can handle, so the game ends in a draw.",
   "gameOver.newGame": "New game",
   "notice.close": "Close",
   "notice.incorrectAction": "That is not possible right now.",

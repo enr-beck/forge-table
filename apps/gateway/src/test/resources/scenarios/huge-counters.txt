@@ -1,0 +1,13 @@
+# Goal: one card with more counters than the server allows (FT_MAX_COUNTERS) ends the game in a draw.
+# Try: cast Battlegrowth on your Grizzly Bears; 20 Doubling Seasons double the counter 20 times (1,048,576).
+# Expect: the game ends in a draw at once, and the end says that a card of yours had more than 1000000 counters.
+activeplayer=human
+activephase=MAIN1
+turn=5
+humanlife=20
+ailife=20
+humanhand=Battlegrowth
+humanbattlefield=Forest;Grizzly Bears;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season;Doubling Season
+aibattlefield=Mountain;Mountain
+humanlibrary=Forest;Forest;Forest;Forest;Forest
+ailibrary=Mountain;Mountain;Mountain;Mountain;Mountain

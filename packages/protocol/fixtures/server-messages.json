@@ -1887,16 +1887,26 @@
   {
     "type": "boardLimit",
     "reached": false,
+    "kind": "permanents",
     "playerName": "Sam",
-    "permanents": 269,
+    "count": 269,
     "limit": 500
   },
   {
     "type": "boardLimit",
     "reached": true,
+    "kind": "permanents",
     "playerName": "Sam",
-    "permanents": 501,
+    "count": 501,
     "limit": 500
+  },
+  {
+    "type": "boardLimit",
+    "reached": true,
+    "kind": "counters",
+    "playerName": "Sam",
+    "count": 1048576,
+    "limit": 1000000
   },
   {
     "type": "gameOver",

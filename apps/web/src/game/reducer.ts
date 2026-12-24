@@ -1,4 +1,5 @@
 import type {
+  BoardLimitKind,
   CardState,
   DraftCard,
   DraftCube,
@@ -113,10 +114,11 @@ export interface Notice {
   readonly board?: BoardSize;
 }
 
-/** A player with very many permanents and the gateway's limit (server message boardLimit). */
+/** A board too large for the gateway: what it counts, whose it is, and the limit (server message boardLimit). */
 export interface BoardSize {
+  readonly kind: BoardLimitKind;
   readonly playerName: string;
-  readonly permanents: number;
+  readonly count: number;
   readonly limit: number;
 }
 
@@ -651,7 +653,7 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
       return next;
     }
     case "boardLimit": {
-      const board = { playerName: message.playerName, permanents: message.permanents, limit: message.limit };
+      const board = { kind: message.kind, playerName: message.playerName, count: message.count, limit: message.limit };
       if (message.reached) return { ...state, boardLimit: board };
       return addNotice(state, {
         level: "warning",

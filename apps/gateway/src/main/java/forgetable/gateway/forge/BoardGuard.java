@@ -5,15 +5,18 @@ import forge.game.Game;
 import forge.game.GameEndReason;
 import forge.game.event.GameEvent;
 import forge.game.event.GameEventCardChangeZone;
+import forge.game.event.GameEventCardCounters;
 import forge.game.player.Player;
 import forge.game.zone.ZoneType;
 import forgetable.gateway.protocol.ServerMessage;
 import java.util.function.Consumer;
 
 /**
- * Ends a game as a draw when one player has too many permanents. Token copies can grow without bound (27 Doubling
- * Seasons turn one copy into 2^27); Forge then never finishes the effect and fills the memory all games share.
- * No game rule: an operational limit of the server (FT_MAX_PERMANENTS), checked with Forge's own events.
+ * Ends a game as a draw when one player has too many permanents, or one card too many counters of one kind. Token
+ * copies can grow without bound (27 Doubling Seasons turn one copy into 2^27); Forge then never finishes the effect
+ * and fills the memory all games share. Counters grow the same way, and Forge runs the triggers once for every
+ * counter added (Card.addCounterInternal): 2^27 counters keep it busy for hours. No game rule: operational limits of
+ * the server (FT_MAX_PERMANENTS, FT_MAX_COUNTERS), checked with Forge's own events.
  *
  * <p>The limit has to work in the middle of an effect, because one effect alone can be the endless one. So the guard
  * listens to Forge's "card changed zone" event and throws an {@link Error}: Forge's event bus (Guava) swallows
@@ -31,15 +34,17 @@ public final class BoardGuard {
 
     private final Game game;
     private final int limit;
+    private final int counterLimit;
     private final Consumer<ServerMessage.BoardLimit> out;
     private final Thread gameThread = Thread.currentThread();
     private boolean warned;
     /** Ending the game fires events too, the first ones before Forge calls it over. */
     private boolean reached;
 
-    private BoardGuard(Game game, int limit, Consumer<ServerMessage.BoardLimit> out) {
+    private BoardGuard(Game game, int limit, int counterLimit, Consumer<ServerMessage.BoardLimit> out) {
         this.game = game;
         this.limit = limit;
+        this.counterLimit = counterLimit;
         this.out = out;
     }
 
@@ -49,10 +54,11 @@ public final class BoardGuard {
      * only place around the loop where the gateway can catch the guard's Error. Afterwards Forge finds the game over
      * and ends it as usual.
      *
-     * @param limit most permanents of one player; out gets the messages for everyone at the table
+     * @param limit most permanents of one player; counterLimit most counters of one kind on one card; out gets the
+     *     messages for everyone at the table
      */
-    public static void play(Game game, int limit, Consumer<ServerMessage.BoardLimit> out) {
-        BoardGuard guard = new BoardGuard(game, limit, out);
+    public static void play(Game game, int limit, int counterLimit, Consumer<ServerMessage.BoardLimit> out) {
+        BoardGuard guard = new BoardGuard(game, limit, counterLimit, out);
         game.subscribeToEvents(guard);
         try {
             guard.check(); // a start state may be over the limit already
@@ -61,7 +67,7 @@ public final class BoardGuard {
             guard.end();
         } catch (GuardedAi.CopyTooLarge e) {
             // The AI ran into the limit while thinking, in a place where Forge does not give up the try-out itself.
-            guard.tell(true, e.player);
+            guard.out.accept(e.limit);
             guard.end();
         }
     }
@@ -83,6 +89,16 @@ public final class BoardGuard {
     public void onEvent(GameEvent event) {
         // A click handled on another thread must not be torn off; the game thread's next event does it.
         if (reached || Thread.currentThread() != gameThread || game.isGameOver()) {
+            return;
+        }
+        if (event instanceof GameEventCardCounters e) {
+            // Forge sends it before it runs the triggers for the new counters, so the guard stops it before that loop.
+            ServerMessage.BoardLimit over = tooManyCounters(e, counterLimit);
+            if (over != null) {
+                reached = true;
+                out.accept(over);
+                throw new LimitReached();
+            }
             return;
         }
         if (event instanceof GameEventCardChangeZone e
@@ -107,7 +123,23 @@ public final class BoardGuard {
     }
 
     private void tell(boolean end, Player player) {
-        out.accept(new ServerMessage.BoardLimit(end, player.getName(), permanents(player), limit));
+        out.accept(permanentsMessage(end, player, limit));
+    }
+
+    static ServerMessage.BoardLimit permanentsMessage(boolean end, Player player, int limit) {
+        return new ServerMessage.BoardLimit(end, "permanents", player.getName(), permanents(player), limit);
+    }
+
+    /**
+     * The end message if this event gives one card more counters of one kind than the limit, otherwise null. It names
+     * the card's controller, not the card, which may be face down.
+     */
+    static ServerMessage.BoardLimit tooManyCounters(GameEventCardCounters event, int limit) {
+        if (event.newValue() <= limit) {
+            return null;
+        }
+        return new ServerMessage.BoardLimit(
+                true, "counters", event.card().getController().getName(), event.newValue(), limit);
     }
 
     /** The first player with more permanents than this, or null. */

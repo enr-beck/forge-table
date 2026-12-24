@@ -227,21 +227,23 @@ describe("reducer: server messages", () => {
     const warned = server(withRequest(), {
       type: "boardLimit",
       reached: false,
+      kind: "permanents",
       playerName: "Sam",
-      permanents: 269,
+      count: 269,
       limit: 500,
     });
     expect(warned.boardLimit).toBeNull();
-    expect(warned.notices.at(-1)).toMatchObject({ code: "board_large", board: { playerName: "Sam", permanents: 269 } });
+    expect(warned.notices.at(-1)).toMatchObject({ code: "board_large", board: { playerName: "Sam", count: 269 } });
     const reached = server(warned, {
       type: "boardLimit",
       reached: true,
+      kind: "permanents",
       playerName: "Sam",
-      permanents: 501,
+      count: 501,
       limit: 500,
     });
     const over = server(reached, { type: "gameOver", winner: null, match: null });
-    expect(over.boardLimit).toEqual({ playerName: "Sam", permanents: 501, limit: 500 });
+    expect(over.boardLimit).toEqual({ kind: "permanents", playerName: "Sam", count: 501, limit: 500 });
     const next = server(over, { type: "state", state: { ...fixtureState, gameOver: false } });
     expect(next.boardLimit).toBeNull();
   });
