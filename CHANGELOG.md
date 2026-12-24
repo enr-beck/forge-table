@@ -45,6 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **New sample deck Jeskai Mirrorform Overlords** (Standard): fills the board with Troubling Tribbles that double every turn and cheap enchantments and turns them all into copies of Overlord of the Mistmoors with Mirrorform.
 
 ### Changed
+- **Help for the deck link field:** a *?* button beside *Load deck* shows the link forms that work for Moxfield, Archidekt, TappedOut and MTGGoldfish, and what a link brings in: main deck, sideboard and commander, in *Manage decks* also the deck's name; unknown cards stay in the list, private decks cannot be loaded.
 - **Test scenarios on the start page** (`dev.sh --scenarios`): the list of scenarios now stands in the last tile, after the puzzles and across the whole width, with search and steps; the button *Choose a scenario …* is gone. At the table, *Another scenario …* still opens it as a dialog.
 - **Choosing a mode shows what it does:** when a card asks for a mode that is only a name (*Windcrag Siege*: Mardu or Jeskai), its text stands below each name, with the card beside the options. For choices like *land or nonland* the card's whole text stands above them.
 - **The start page opens with Constructed:** after a reload or when the app starts, *Constructed* is chosen, no longer the mode used last time.

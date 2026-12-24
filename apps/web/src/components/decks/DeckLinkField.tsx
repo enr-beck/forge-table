@@ -6,6 +6,14 @@ import { useT } from "../../i18n/I18nContext.tsx";
 /** The gateway refuses longer links (DeckLinks.MAX_LINK_LENGTH). */
 const LINK_MAX_LENGTH = 500;
 
+/** The link forms Forge's readers take (RemoteDecks.readerFor, each reader's DECK_URL); addresses, not UI text. */
+const LINK_FORMS = [
+  "moxfield.com/decks/…",
+  "archidekt.com/decks/123…",
+  "tappedout.net/mtg-decks/…",
+  "mtggoldfish.com/deck/123…",
+];
+
 /**
  * Loads a deck from a link to Moxfield, Archidekt, TappedOut or MTGGoldfish (phase 075); the gateway fetches it with
  * Forge's readers. onDeck gets the deck's name on its page and its text list.
@@ -24,6 +32,7 @@ export function DeckLinkField({
   const t = useT();
   const id = useId();
   const [link, setLink] = useState("");
+  const [helpOpen, setHelpOpen] = useState(false);
   type Answer = DeckEditorState["link"];
   // The link asked for, and the answer that was there before (the same link may be asked for again).
   const [asked, setAsked] = useState<{ link: string; before: Answer } | null>(null);
@@ -83,8 +92,31 @@ export function DeckLinkField({
         >
           {t(asked === null ? "deckLink.load" : "deckLink.loading")}
         </button>
+        <button
+          type="button"
+          className="button search-help__toggle"
+          aria-label={t("deckLink.help")}
+          title={t("deckLink.help")}
+          aria-expanded={helpOpen}
+          aria-controls={`${id}-help`}
+          onClick={() => setHelpOpen((open) => !open)}
+        >
+          ?
+        </button>
       </div>
-      <span className="muted small">{t("deckLink.hint")}</span>
+      {helpOpen && (
+        <div id={`${id}-help`} className="search-help deck-link__help">
+          <p className="search-help__intro">{t("deckLink.hint")}</p>
+          <ul>
+            {LINK_FORMS.map((form) => (
+              <li key={form}>
+                <code>{form}</code>
+              </li>
+            ))}
+          </ul>
+          <p className="search-help__intro">{t("deckLink.hintDetails")}</p>
+        </div>
+      )}
       {answer !== null && answer.deck === null && (
         <p className="modal__error" role="alert">
           {t("deckLink.failed", { text: answer.problem ?? "" })}
