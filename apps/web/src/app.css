@@ -5628,6 +5628,13 @@ button.mana-symbol {
   flex: 1;
   min-width: 0;
 }
+.deck-link__help ul {
+  margin: 0 0 0.4rem;
+  padding-left: 1.2rem;
+}
+.deck-link__help p:last-child {
+  margin: 0;
+}
 .deck-link .modal__error {
   margin: 0;
 }

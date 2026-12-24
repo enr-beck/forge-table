@@ -56,4 +56,20 @@ describe("DeckLinkField (phase 075)", () => {
     answer(null);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Load deck" }).disabled).toBe(false);
   });
+
+  it("names the link forms each site's reader takes and what a link brings in behind its ? button", () => {
+    setup();
+    expect(screen.queryAllByRole("listitem")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Which links work?" }));
+    const forms = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(forms).toEqual([
+      "moxfield.com/decks/…",
+      "archidekt.com/decks/123…",
+      "tappedout.net/mtg-decks/…",
+      "mtggoldfish.com/deck/123…",
+    ]);
+    expect(screen.getByText(/Private decks cannot be loaded/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Which links work?" }));
+    expect(screen.queryAllByRole("listitem")).toEqual([]);
+  });
 });
