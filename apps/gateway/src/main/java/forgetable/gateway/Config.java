@@ -50,6 +50,14 @@ public final class Config {
         return intEnv("FT_MAX_MESSAGE_BYTES", 65536);
     }
 
+    /**
+     * Most bytes that may wait to be sent to one browser. With more, its connection is closed and the browser
+     * connects again. Room for several states of a huge board and the list of precon decks (about 300 KB).
+     */
+    public static int maxSendQueueBytes() {
+        return positiveIntEnv("FT_MAX_SEND_QUEUE_BYTES", 4000000);
+    }
+
     /** How long the game waits for an answer to a question before using the fallback answer. */
     public static int replyTimeoutSeconds() {
         return intEnv("FT_REPLY_TIMEOUT_SECONDS", 900);

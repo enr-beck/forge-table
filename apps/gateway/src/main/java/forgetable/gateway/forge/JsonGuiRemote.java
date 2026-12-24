@@ -62,12 +62,27 @@ public final class JsonGuiRemote implements IRemote {
     /** Where outgoing messages go (the player's seat, which forwards to its current connection). Must be thread-safe. */
     public interface Outbox {
         void send(ServerMessage message);
+
+        /**
+         * A gameOver has been sent. Called without holding {@link #order}: the seat then needs the room's lock, and
+         * whoever has that lock may be waiting for the order (a reconnecting browser). ("default" = a method that an
+         * implementation may leave out.)
+         */
+        default void gameOverSent() {}
     }
 
     /** ofClick: asked while a click is handled (ability menu), so it holds up the seat's action thread. */
     private record Pending(RequestMapper.Prepared prepared, CompletableFuture<Object> answer, boolean ofClick) {}
 
     private final Outbox out;
+    /**
+     * Held while a message is made and sent, so that messages leave in the order in which they were made. Without it, a
+     * reconnecting browser's thread could look at the game, be overtaken by Forge's newer state, and send its older one
+     * last. Only for the short work of making a message: never while waiting for a player, for Forge or for another
+     * lock of the room.
+     */
+    private final Object order = new Object();
+
     private final Duration replyTimeout;
     private final AtomicInteger nextRequestId = new AtomicInteger(1);
     private final Map<Integer, Pending> pending = new ConcurrentHashMap<>();
@@ -89,6 +104,8 @@ public final class JsonGuiRemote implements IRemote {
     private final AtomicInteger givingUp = new AtomicInteger();
 
     private volatile boolean closed;
+    /** For tests: runs just before a question is noted as open, the moment a closing seat used to miss. */
+    volatile Runnable beforePending = () -> {};
     /** The room's gate (Seat sets it); the game thread counts as waiting while it waits for an answer here. */
     private volatile InputGate gate;
     /** The player's own stops after blockers are declared, in their own turns and in the others' (setPhaseStops). */
@@ -147,6 +164,11 @@ public final class JsonGuiRemote implements IRemote {
 
     public ViewProjector projector() {
         return projector;
+    }
+
+    /** See the field: the seat holds this while it sends. */
+    public Object order() {
+        return order;
     }
 
     // ------------------------------------------------------------------ Forge -> browser
@@ -452,23 +474,31 @@ public final class JsonGuiRemote implements IRemote {
         if (prepared == null) {
             return RequestMapper.immediateAnswer(e.getMethod(), e.getObjects());
         }
-        if (closed) {
-            return prepared.fallback();
-        }
         int id = nextRequestId.getAndIncrement();
         // A question asked inside a click comes on the seat's action thread; only the game thread parks here.
         boolean ofClick = !ThreadUtil.isGameThread();
         Pending p = new Pending(prepared, new CompletableFuture<>(), ofClick);
+        beforePending.run();
         pending.put(id, p);
-        // Looked at after pending.put, and startGivingUp counts up before it looks at pending: whichever comes
-        // first, one of the two notices the other.
+        // Looked at after pending.put, while close() and startGivingUp do it the other way round (first their mark,
+        // then the open questions): whichever comes first, one of the two notices the other.
+        if (closed) {
+            pending.remove(id);
+            finishedRequests.incrementAndGet();
+            return prepared.fallback();
+        }
         if (ofClick && givingUp.get() > 0) {
             pending.remove(id);
             finishedRequests.incrementAndGet();
             return declined(prepared);
         }
         sendState(); // the question may refer to cards that just changed
-        out.send(new ServerMessage.Request(id, prepared.payload()));
+        synchronized (order) {
+            // A browser that reconnected in the meantime has got the question already and may even have answered it.
+            if (!p.answer().isDone()) {
+                out.send(new ServerMessage.Request(id, prepared.payload()));
+            }
+        }
         InputGate parkedIn = ofClick ? null : gate;
         if (parkedIn != null) {
             parkedIn.questionAsked();
@@ -476,6 +506,9 @@ public final class JsonGuiRemote implements IRemote {
         try {
             return p.answer().get(replyTimeout.toSeconds(), TimeUnit.SECONDS);
         } catch (TimeoutException ex) {
+            if (!p.answer().complete(prepared.fallback())) {
+                return p.answer().join(); // answered at the last moment
+            }
             out.send(new ServerMessage.RequestCancelled(id));
             return prepared.fallback();
         } catch (InterruptedException ex) {
@@ -560,7 +593,8 @@ public final class JsonGuiRemote implements IRemote {
 
     /**
      * After a reconnect: sends the current state, gameOver if the game has ended, and every
-     * question that is still open (same requestId, so a late answer still fits).
+     * question that is still open (same requestId, so a late answer still fits). The caller holds {@link #order} and,
+     * before it, the room's lock.
      */
     public void resync() {
         GameView game = gui == null ? null : gui.getGameView();
@@ -570,20 +604,23 @@ public final class JsonGuiRemote implements IRemote {
             return;
         }
         out.send(new ServerMessage.State(projector.snapshot()));
-        synchronized (logFeed) {
-            ServerMessage.GameLogMessage log = logFeed.all();
-            if (log != null) {
-                out.send(log);
-            }
+        ServerMessage.GameLogMessage log = logFeed.all();
+        if (log != null) {
+            out.send(log);
         }
         sendLog(game);
         if (game.isGameOver()) {
             gameOverSentFor.set(game);
             out.send(gameOver(game));
+            out.gameOverSent();
         }
         for (Map.Entry<Integer, Pending> e : new TreeMap<>(pending).entrySet()) {
-            out.send(new ServerMessage.Request(
-                    e.getKey(), e.getValue().prepared().payload()));
+            // Answered or cancelled a moment ago: its requestCancelled is out or on its way, and must stay the last
+            // word.
+            if (!e.getValue().answer().isDone()) {
+                out.send(new ServerMessage.Request(
+                        e.getKey(), e.getValue().prepared().payload()));
+            }
         }
     }
 
@@ -605,23 +642,29 @@ public final class JsonGuiRemote implements IRemote {
         if (closed || game == null || projector.you() == null) {
             return;
         }
-        out.send(new ServerMessage.State(projector.snapshot()));
-        sendLog(game);
-        // getAndSet: of two threads only the first one sees another game here and sends.
-        if (game.isGameOver() && gameOverSentFor.getAndSet(game) != game) {
-            out.send(gameOver(game));
+        boolean over;
+        synchronized (order) {
+            out.send(new ServerMessage.State(projector.snapshot()));
+            sendLog(game);
+            // getAndSet: of two threads only the first one sees another game here and sends.
+            over = game.isGameOver() && gameOverSentFor.getAndSet(game) != game;
+            if (over) {
+                out.send(gameOver(game));
+            }
+        }
+        if (over) {
+            out.gameOverSent();
         }
     }
 
     /**
-     * Sends the entries Forge added to the game log since the last time, filtered for this player. The lock keeps
-     * two threads from sending their parts of the log in the wrong order.
+     * Sends the entries Forge added to the game log since the last time, filtered for this player.
      */
     private void sendLog(GameView game) {
         if (closed || game == null || logFeed == null || projector.you() == null) {
             return;
         }
-        synchronized (logFeed) {
+        synchronized (order) {
             ServerMessage.GameLogMessage log = logFeed.update(game.getGameLog());
             if (log != null) {
                 out.send(log);

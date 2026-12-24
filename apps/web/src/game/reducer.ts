@@ -711,6 +711,10 @@ function onServerMessage(before: ClientState, message: ServerMessage): ClientSta
           draft: state.draft,
         };
       }
+      if (message.code === "start_failed" && state.room !== null) {
+        // The room is over without a game; the page says so (StartFailed), so no notice. Whatever Forge had sent goes.
+        return { ...state, ...NO_ROOM, seat: state.seat, room: state.room, watching: state.watching };
+      }
       return addNotice(
         // A refused replay (e.g. replay_running) goes back to the start page.
         { ...state, entering: false, draftEntering: false, replay: state.replay?.replay ? state.replay : null },

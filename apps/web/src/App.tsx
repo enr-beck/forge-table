@@ -32,6 +32,7 @@ import { ScenarioGuide } from "./components/ScenarioGuide.tsx";
 import { markSolved } from "./puzzles/puzzles.ts";
 import { TutorialCoach } from "./tutorial/TutorialCoach.tsx";
 import { TUTORIAL_ID, tutorialAuto } from "./tutorial/steps.ts";
+import { StartFailed } from "./components/StartFailed.tsx";
 import { WatchingRoom } from "./components/WatchingRoom.tsx";
 import { Lobby } from "./components/Lobby.tsx";
 import { GameTable } from "./components/GameTable.tsx";
@@ -753,6 +754,8 @@ function Shell({
         onLeave={backToStart}
       />
     );
+  } else if (state.room?.phase === "finished" && state.seat !== null) {
+    main = <StartFailed toDraft={state.draft !== null} onLeave={backToStart} />;
   } else if (state.entering || state.seat !== null) {
     main = <p className="muted">{t("table.waiting")}</p>;
   } else if (state.draft !== null) {
