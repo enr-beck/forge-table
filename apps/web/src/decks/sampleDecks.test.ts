@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { currentSampleText, deckDisplayName, deckId, randomSampleDeck, sampleDecks, toSampleDecks } from "./sampleDecks";
+import {
+  currentSampleText,
+  deckDisplayName,
+  deckId,
+  randomSampleDeck,
+  sampleDecks,
+  toSampleDecks,
+} from "./sampleDecks";
 
 describe("deckId", () => {
   it("strips folder and .txt", () => {

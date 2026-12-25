@@ -44,7 +44,13 @@ export function DeckColumns(props: DeckColumnsProps) {
 
   const cards = (section: DeckSection, entries: readonly DeckEntry[]) =>
     entries.map((e) => (
-      <DeckCard key={e.name} {...props} section={section} entry={e} id={FIRST_CARD_ID[section] + list[section].findIndex((x) => x.name === e.name)} />
+      <DeckCard
+        key={e.name}
+        {...props}
+        section={section}
+        entry={e}
+        id={FIRST_CARD_ID[section] + list[section].findIndex((x) => x.name === e.name)}
+      />
     ));
   const column = (section: DeckSection, title: string, entries: readonly DeckEntry[]) =>
     entries.length > 0 && (

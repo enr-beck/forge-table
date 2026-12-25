@@ -1,5 +1,6 @@
 package forgetable.gateway.deck;
 
+import forgetable.gateway.Config;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -64,6 +65,11 @@ public final class DeckText {
                     + " cards on this server, main deck, sideboard and commander together.");
         }
         return parsed;
+    }
+
+    /** A deck text from a client (null = empty), with the server's limit FT_MAX_DECK_CARDS. */
+    public static Parsed parseClientText(String text) {
+        return parse(text == null ? "" : text, Config.maxDeckCards());
     }
 
     public static Parsed parse(String text) {

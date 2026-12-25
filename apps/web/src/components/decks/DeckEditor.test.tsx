@@ -8,7 +8,12 @@ import { legalityKey } from "../../decks/deckLegality.ts";
 import { renderIn } from "../../test/render.tsx";
 import { LocaleProvider } from "../../i18n/I18nContext.tsx";
 import { fixture } from "../../test/fixtures.ts";
-import { DECK_CARD_SIZE_KEY, DECK_EDITOR_SPLIT_KEY, DECK_FILTERS_KEY, SPLIT_DEFAULT } from "../../decks/deckEditorView.ts";
+import {
+  DECK_CARD_SIZE_KEY,
+  DECK_EDITOR_SPLIT_KEY,
+  DECK_FILTERS_KEY,
+  SPLIT_DEFAULT,
+} from "../../decks/deckEditorView.ts";
 
 afterEach(() => {
   cleanup();
@@ -342,7 +347,9 @@ describe("DeckEditor", () => {
   it("moves a card into the Commander section (phase 039)", () => {
     const { onChange } = renderEditor(initialState.deckEditor, { ...deck, text: "99 Mountain\n1 Krenko, Mob Boss\n" });
     fireEvent.click(screen.getByRole("tab", { name: "List" }));
-    expect(screen.getByText("No commander, so this deck is for Constructed only. →C moves a card from the main deck here.")).toBeDefined();
+    expect(
+      screen.getByText("No commander, so this deck is for Constructed only. →C moves a card from the main deck here."),
+    ).toBeDefined();
     // No Signature Spell section and no →S before the deck has a commander (phase 043).
     expect(screen.queryByRole("button", { name: "Make Krenko, Mob Boss the signature spell" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Make Krenko, Mob Boss the commander" }));

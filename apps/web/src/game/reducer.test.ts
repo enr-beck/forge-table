@@ -22,14 +22,13 @@ describe("reducer: server messages", () => {
     expect(new Set(serverMessages.map((m) => m.type))).toEqual(new Set(SERVER_MESSAGE_TYPES));
   });
 
-  it("welcome stores the version; a mismatch adds an error notice", () => {
+  it("a welcome of our version is silent; a mismatch adds an error notice", () => {
     const ok = server(initialState, {
       type: "welcome",
       protocolVersion: PROTOCOL_VERSION,
       scenario: null,
       scenarios: false,
     });
-    expect(ok.serverProtocolVersion).toBe(PROTOCOL_VERSION);
     expect(ok.notices).toEqual([]);
     const bad = server(initialState, {
       type: "welcome",
@@ -410,6 +409,17 @@ describe("reducer: rooms", () => {
     }
     // Stale token after a page reload: silently back to the start page.
     expect(server(initialState, { type: "error", code: "invalid_token", text: "" }).sessionLost).toBeNull();
+  });
+
+  it("a lost seat and going back to the start page keep the same lists, and nothing of the game", () => {
+    const loaded = server(server(initialState, fixture("puzzles")), fixture("draftSets"));
+    const inGame = server(server(loaded, joinedFixture()), fixture("state"));
+    const reset = reducer(inGame, { type: "reset" });
+    expect(reset).toEqual(loaded);
+    expect(server(inGame, { type: "error", code: "invalid_token", text: "" })).toEqual({
+      ...reset,
+      sessionLost: "invalid",
+    });
   });
 
   it("disconnectedOpponents lists other humans who dropped during a game", () => {

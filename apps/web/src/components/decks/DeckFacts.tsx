@@ -61,9 +61,7 @@ export function splitProblem(problem: string): { head: string; cards: string[] }
  */
 export function WhyNotLegal({ facts, target }: { facts: DeckFacts; target: string | null }) {
   const t = useT();
-  const perFormat = [...facts.formatProblems].sort(
-    (a, b) => Number(b.format === target) - Number(a.format === target),
-  );
+  const perFormat = [...facts.formatProblems].sort((a, b) => Number(b.format === target) - Number(a.format === target));
   if (facts.unknownCards.length === 0 && facts.problems.length === 0 && perFormat.length === 0) return null;
   return (
     <details className="deck-why">

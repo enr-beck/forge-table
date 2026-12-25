@@ -3,12 +3,9 @@ package forgetable.gateway.deck;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import forgetable.gateway.HttpDownload;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -59,8 +56,11 @@ public final class Edhrec {
 
     /** The real site. version = ours, for the User-Agent. */
     public static Edhrec website(Path cacheDir, int keepDays, String version) {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
-        return new Edhrec(cacheDir, Duration.ofDays(keepDays), url -> get(client, url, version));
+        HttpDownload http = new HttpDownload(HttpClient.Redirect.NEVER, TIMEOUT, MAX_BYTES, "our limit", version);
+        return new Edhrec(
+                cacheDir,
+                Duration.ofDays(keepDays),
+                url -> new String(http.get(url, "application/json"), StandardCharsets.UTF_8));
     }
 
     /** What is played with this commander, or null. commander = Forge's name of a commander. */
@@ -154,25 +154,6 @@ public final class Edhrec {
             JSON.writeValue(file.toFile(), cards);
         } catch (IOException e) {
             System.out.println("Cannot keep EDHREC's data in " + file + ": " + e.getMessage());
-        }
-    }
-
-    private static String get(HttpClient client, String url, String version) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(TIMEOUT)
-                .header("User-Agent", "forge-table/" + version)
-                .header("Accept", "application/json")
-                .build();
-        HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        try (InputStream body = response.body()) {
-            if (response.statusCode() != 200) {
-                throw new IOException("HTTP " + response.statusCode());
-            }
-            byte[] bytes = body.readNBytes(MAX_BYTES + 1);
-            if (bytes.length > MAX_BYTES) {
-                throw new IOException("the answer is too large");
-            }
-            return new String(bytes, StandardCharsets.UTF_8);
         }
     }
 }

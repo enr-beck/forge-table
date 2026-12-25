@@ -27,23 +27,17 @@ final class FakeTable implements AutoCloseable {
 
     FakeTable(int graceSeconds, Path startState) {
         ForgeBootstrap.init(Config.forgeAssetsDir());
-        settings = new GatewaySettings(
-                        List.of(),
-                        65536,
-                        1000,
-                        1000,
-                        45,
-                        900,
-                        graceSeconds,
-                        20,
-                        1800,
-                        300,
-                        2000,
-                        10,
-                        Path.of("../../decks/backup/green-stompy.txt")
-                                .toAbsolutePath()
-                                .normalize(),
-                        Path.of("no-web-dir"))
+        settings = GatewaySettings.fromConfig()
+                .with(v -> {
+                    v.allowedOrigins = List.of();
+                    v.rateLimitPerSecond = 1000;
+                    v.rateLimitBurst = 1000;
+                    v.reconnectGraceSeconds = graceSeconds;
+                    v.aiDeckPath = Path.of("../../decks/backup/green-stompy.txt")
+                            .toAbsolutePath()
+                            .normalize();
+                    v.webDir = Path.of("no-web-dir");
+                })
                 .withStartState(startState);
         registry = new RoomRegistry(settings, null, new DraftSettings(Config.draftDefaultSet(), 8, 0, 4, 2, 2000));
     }

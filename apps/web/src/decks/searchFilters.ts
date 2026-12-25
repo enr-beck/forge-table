@@ -298,7 +298,15 @@ function readMana(words: readonly string[]): Partial<SearchFilters> | null {
     const op = m[1] ?? "";
     const value = Number(m[2]);
     const matches = (n: number) =>
-      op === "<=" ? n <= value : op === "<" ? n < value : op === ">=" ? n >= value : op === ">" ? n > value : n === value;
+      op === "<="
+        ? n <= value
+        : op === "<"
+          ? n < value
+          : op === ">="
+            ? n >= value
+            : op === ">"
+              ? n > value
+              : n === value;
     // The last button is 7, 8, 9 … at once: only words that treat all of these alike have buttons.
     const alike = op.startsWith(">") ? matches(MANA_MAX) : (op === "<" ? value - 1 : value) < MANA_MAX;
     if (!alike) return null;

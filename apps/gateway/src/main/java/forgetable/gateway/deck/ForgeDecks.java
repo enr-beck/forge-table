@@ -4,7 +4,6 @@ import forge.StaticData;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
-import forgetable.gateway.Config;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -43,9 +42,9 @@ public final class ForgeDecks {
         return fromText(name, Files.readString(file, StandardCharsets.UTF_8));
     }
 
-    /** A deck text from a client, with the limit of {@link DeckText#parse(String, int)}. */
+    /** A deck text from a client, see {@link DeckText#parseClientText}. */
     public static Deck fromClientText(String deckName, String text) {
-        return fromParsed(deckName, DeckText.parse(text == null ? "" : text, Config.maxDeckCards()));
+        return fromParsed(deckName, DeckText.parseClientText(text));
     }
 
     public static Deck fromText(String deckName, String text) {

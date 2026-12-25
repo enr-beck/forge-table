@@ -3,11 +3,9 @@ package forgetable.gateway.deck;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
-import forge.deck.DeckProxy;
 import forge.deck.DeckSection;
 import forge.game.GameFormat;
 import forge.game.GameType;
-import forgetable.gateway.Config;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.protocol.DeckAnalysis;
 import forgetable.gateway.protocol.DeckBracket;
@@ -34,7 +32,7 @@ public final class DeckCheck {
         List<String> problems = new ArrayList<>();
         DeckText.Parsed parsed;
         try {
-            parsed = DeckText.parse(text == null ? "" : text, Config.maxDeckCards());
+            parsed = DeckText.parseClientText(text);
         } catch (IllegalArgumentException e) {
             problems.add(e.getMessage());
             return new ServerMessage.DeckCheck(checkId, format, false, 0, 0, List.of(), problems);
@@ -52,7 +50,7 @@ public final class DeckCheck {
             if (gameFormat == null) {
                 problems.add("Unknown format: " + format);
             } else if (parsed.isCommanderDeck()) {
-                problems.add(COMMANDER_ONLY);
+                problems.add(GameModes.COMMANDER_ONLY);
             } else {
                 // DeckFormat answers with the end of a sentence ("should have at least 60 cards").
                 String size = DeckFormat.Constructed.getDeckConformanceProblem(deck);
@@ -95,12 +93,13 @@ public final class DeckCheck {
     public static Legality legality(String text) {
         DeckText.Parsed parsed;
         try {
-            parsed = DeckText.parse(text == null ? "" : text, Config.maxDeckCards());
+            parsed = DeckText.parseClientText(text);
         } catch (IllegalArgumentException e) {
-            return new Legality(List.of(), List.of(), List.of(e.getMessage()), List.of(), null, null);
+            return new Legality(List.of(), List.of(), List.of(e.getMessage()), List.of(), "", null, null);
         }
         List<String> unknown = new ArrayList<>();
         Deck deck = knownCards(parsed, unknown);
+        String colors = CardColors.ofDeck(deck);
         if (parsed.isCommanderDeck()) {
             // Only the formats with a commander apply (see the class comment); deck size is part of Forge's check.
             List<String> legal = new ArrayList<>();
@@ -114,7 +113,13 @@ public final class DeckCheck {
                 }
             }
             return new Legality(
-                    legal, unknown, List.of(), formatProblems, DeckAnalyser.analyse(deck), DeckAnalyser.bracket(deck));
+                    legal,
+                    unknown,
+                    List.of(),
+                    formatProblems,
+                    colors,
+                    DeckAnalyser.analyse(deck),
+                    DeckAnalyser.bracket(deck));
         }
         // Deck size, copies and sideboard size are the same for every format: check them once.
         List<String> problems = new ArrayList<>();
@@ -137,36 +142,22 @@ public final class DeckCheck {
                 legal.add(name);
             }
         }
-        return new Legality(legal, unknown, problems, formatProblems, DeckAnalyser.analyse(deck), null);
+        return new Legality(legal, unknown, problems, formatProblems, colors, DeckAnalyser.analyse(deck), null);
     }
 
-    /** Result of {@link #legality}; the fields as in ServerMessage.LegalFormats. */
+    /**
+     * Result of {@link #legality}; the fields as in ServerMessage.LegalFormats. colors = the deck's colours as letters
+     * of WUBRG (phase 035), from Forge as in its deck lists: those of the main deck's cards Forge knows. "" = colourless
+     * or the list cannot be read.
+     */
     public record Legality(
             List<String> formats,
             List<String> unknownCards,
             List<String> problems,
             List<ServerMessage.FormatProblem> formatProblems,
+            String colors,
             DeckAnalysis analysis,
             DeckBracket bracket) {}
-
-    /**
-     * The deck's colours as letters of WUBRG (phase 035), from Forge's DeckProxy as in Forge's deck lists and in
-     * PreconDecks: the colours of the main deck's cards Forge knows. "" = colourless or the list cannot be read.
-     */
-    public static String colors(String text) {
-        DeckText.Parsed parsed;
-        try {
-            parsed = DeckText.parse(text == null ? "" : text, Config.maxDeckCards());
-        } catch (IllegalArgumentException e) {
-            return "";
-        }
-        Deck deck = knownCards(parsed, new ArrayList<>());
-        return CardColors.letters(new DeckProxy(deck, "Deck", GameType.Constructed, null).getColor());
-    }
-
-    /** Forge's answer for a constructed format when the deck has a commander (phase 039). */
-    static final String COMMANDER_ONLY =
-            "A deck with a commander is played only in Commander, Brawl, Oathbreaker or Tiny Leaders.";
 
     /**
      * Forge's check for a format with a commander (see GameModes.commanderFormatProblem: deck size, singleton, colour

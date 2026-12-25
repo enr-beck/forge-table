@@ -54,21 +54,17 @@ final class GameHarness {
 
     /** Like settings(graceSeconds), with the given time for an answer before Forge gets the fallback. */
     static GatewaySettings settings(int graceSeconds, int replyTimeoutSeconds) {
-        return new GatewaySettings(
-                List.of(TestClient.ORIGIN),
-                65536,
-                200,
-                400,
-                45,
-                replyTimeoutSeconds,
-                graceSeconds,
-                20,
-                1800,
-                300,
-                2000,
-                10,
-                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
-                Path.of("no-web-dir"));
+        return GatewaySettings.fromConfig().with(v -> {
+            v.allowedOrigins = List.of(TestClient.ORIGIN);
+            v.rateLimitPerSecond = 200;
+            v.rateLimitBurst = 400;
+            v.replyTimeoutSeconds = replyTimeoutSeconds;
+            v.reconnectGraceSeconds = graceSeconds;
+            v.aiDeckPath = Path.of("../../decks/backup/green-stompy.txt")
+                    .toAbsolutePath()
+                    .normalize();
+            v.webDir = Path.of("no-web-dir");
+        });
     }
 
     /**

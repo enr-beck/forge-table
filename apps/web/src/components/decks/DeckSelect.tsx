@@ -103,14 +103,22 @@ export function DeckSelect({
     const withCommander = mode !== "constructed";
     const mine: DeckOption[] = saved
       .filter((d) => isCommanderDeck(d.text) === withCommander)
-      .map((d) => ({ value: `saved:${d.id}`, name: d.name || t("decks.unnamed"),
+      .map((d) => ({
+        value: `saved:${d.id}`,
+        name: d.name || t("decks.unnamed"),
         text: d.text,
         commanders: withCommander ? parseDeckText(d.text).commander.map((c) => c.name) : [],
         saved: d,
       }));
     const styles = groupByStyle(withCommander ? [] : sampleDecks).map((g) => ({
       label: t("start.sampleDecksOf", { style: t(`samples.style.${g.style ?? "other"}`) }),
-      options: g.items.map((d): DeckOption => ({ value: `sample:${d.id}`, name: d.name, text: d.text, commanders: [], saved: null })),
+      options: g.items.map((d): DeckOption => ({
+        value: `sample:${d.id}`,
+        name: d.name,
+        text: d.text,
+        commanders: [],
+        saved: null,
+      })),
     }));
     const samples = styles.flatMap((g) => g.options);
     const isFavourite = (o: DeckOption) => favourites.has(o.value);
@@ -292,40 +300,40 @@ export function DeckSelect({
             aria-label={t("start.sampleDeck")}
             className="deck-select__list"
           >
-          {groups.map((group, g) => (
-            <div key={group.label} role="group" aria-labelledby={`${id}-group-${g}`}>
-              <div id={`${id}-group-${g}`} className="deck-select__group">
-                {group.label}
+            {groups.map((group, g) => (
+              <div key={group.label} role="group" aria-labelledby={`${id}-group-${g}`}>
+                <div id={`${id}-group-${g}`} className="deck-select__group">
+                  {group.label}
+                </div>
+                {group.options.map((option) => {
+                  const index = options.indexOf(option);
+                  return (
+                    <div
+                      key={option.value}
+                      id={`${id}-${index}`}
+                      role="option"
+                      aria-selected={option === current}
+                      className={
+                        index === active ? "deck-select__option deck-select__option--active" : "deck-select__option"
+                      }
+                      onMouseMove={() => setActive(index)}
+                      onClick={() => pick(option)}
+                    >
+                      <span className="deck-select__name">
+                        {option.name}
+                        {option.commanders.length > 0 && (
+                          <span className="muted small deck-select__commander">
+                            {option.commanders.map(cardNames.of).join(" + ")}
+                          </span>
+                        )}
+                      </span>
+                      {colorsOf(option)}
+                      <DeckArts names={artOf(option)} cards={cards} />
+                    </div>
+                  );
+                })}
               </div>
-              {group.options.map((option) => {
-                const index = options.indexOf(option);
-                return (
-                  <div
-                    key={option.value}
-                    id={`${id}-${index}`}
-                    role="option"
-                    aria-selected={option === current}
-                    className={
-                      index === active ? "deck-select__option deck-select__option--active" : "deck-select__option"
-                    }
-                    onMouseMove={() => setActive(index)}
-                    onClick={() => pick(option)}
-                  >
-                    <span className="deck-select__name">
-                      {option.name}
-                      {option.commanders.length > 0 && (
-                        <span className="muted small deck-select__commander">
-                          {option.commanders.map(cardNames.of).join(" + ")}
-                        </span>
-                      )}
-                    </span>
-                    {colorsOf(option)}
-                    <DeckArts names={artOf(option)} cards={cards} />
-                  </div>
-                );
-              })}
-            </div>
-          ))}
+            ))}
           </div>
           {allOptions.length === 0 && (
             <p className="muted small deck-select__none" role="status">

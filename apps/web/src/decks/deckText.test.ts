@@ -76,7 +76,10 @@ describe("deck changes", () => {
     expect(deckToText(krenko)).toBe(
       "4 Lightning Bolt\n20 Mountain\n\nSideboard\n2 Pyroblast\n\nCommander\n1 Krenko, Mob Boss\n",
     );
-    expect(moveOne(krenko, "commander", "Krenko, Mob Boss").main.at(-1)).toEqual({ name: "Krenko, Mob Boss", count: 1 });
+    expect(moveOne(krenko, "commander", "Krenko, Mob Boss").main.at(-1)).toEqual({
+      name: "Krenko, Mob Boss",
+      count: 1,
+    });
   });
 
   it("reads and writes an Oathbreaker deck's Signature Spell section (phase 043)", () => {
@@ -88,6 +91,9 @@ describe("deck changes", () => {
     expect(deckToText(oathbreaker)).toBe(text);
     expect(isCommanderDeck(text)).toBe(true);
     expect(isCommanderDeck("Signature Spell\n1 Lightning Bolt")).toBe(true);
-    expect(moveOne(oathbreaker, "signature", "Lightning Bolt").main).toContainEqual({ name: "Lightning Bolt", count: 1 });
+    expect(moveOne(oathbreaker, "signature", "Lightning Bolt").main).toContainEqual({
+      name: "Lightning Bolt",
+      count: 1,
+    });
   });
 });

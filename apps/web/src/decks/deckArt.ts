@@ -102,12 +102,9 @@ export function savedArt(
     const card = cards[c.name.toLowerCase()];
     return card !== undefined && card.imageKey !== null && !/\bLand\b/.test(card.typeLine);
   });
-  const card = best(
-    candidates,
-    (c) => {
-      const card = cards[c.name.toLowerCase()];
-      return sharedWords(deck.name, c.name) * 10000 + RARITY.indexOf(card?.rarity ?? "") * 1000 + (card?.rating ?? 0);
-    },
-  );
+  const card = best(candidates, (c) => {
+    const card = cards[c.name.toLowerCase()];
+    return sharedWords(deck.name, c.name) * 10000 + RARITY.indexOf(card?.rarity ?? "") * 1000 + (card?.rating ?? 0);
+  });
   return card === undefined ? [] : [card.name];
 }

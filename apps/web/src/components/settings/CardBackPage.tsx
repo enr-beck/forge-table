@@ -9,17 +9,19 @@ import {
 } from "../../game/cardBacks.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { CardBack } from "../CardBack.tsx";
+import { useSettings } from "./useSettings.tsx";
 
-export interface CardBackPageProps {
-  cardBack: CardBackLook;
-  onCardBack: (look: CardBackLook) => void;
-  /** Deck colours and name of the player, for "matching the deck" and the initial. */
-  owner: { colors: string; name: string | null };
+/** Deck colours and name of the player, for "matching the deck" and the initial. */
+interface Owner {
+  colors: string;
+  name: string | null;
 }
 
 /** Settings page "Card back" (phase 063): the back large and in table size, below it the parts to choose. */
-export function CardBackPage({ cardBack, onCardBack, owner }: CardBackPageProps) {
+export function CardBackPage({ owner }: { owner: Owner }) {
   const t = useT();
+  const { settings, change } = useSettings();
+  const { cardBack } = settings;
   const picker = <T extends string>(
     title: string,
     options: readonly T[],
@@ -30,7 +32,7 @@ export function CardBackPage({ cardBack, onCardBack, owner }: CardBackPageProps)
       title={title}
       items={options.map((option) => ({ id: option, checked: option === value, ...pick(option) }))}
       owner={owner}
-      onChange={onCardBack}
+      onChange={(look) => change("cardBack", look)}
     />
   );
   return (
@@ -83,7 +85,7 @@ function CardBackPicker({
 }: {
   title: string;
   items: readonly (PickerItem & { readonly id: string; readonly checked: boolean })[];
-  owner: CardBackPageProps["owner"];
+  owner: Owner;
   onChange: (look: CardBackLook) => void;
 }) {
   const name = useId();

@@ -11,6 +11,7 @@ import forge.sound.IAudioClip;
 import forge.sound.IAudioMusic;
 import forge.util.FSerializableFunction;
 import forge.util.ImageFetcher;
+import forgetable.gateway.Threads;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -39,10 +40,8 @@ public final class HeadlessGuiBase implements IGuiBase {
     private final String assetsDir;
     private volatile Thread guiThread;
     private final ExecutorService gui = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "forge-headless-gui");
-        t.setDaemon(true);
-        guiThread = t;
-        return t;
+        guiThread = Threads.daemon("forge-headless-gui", r);
+        return guiThread;
     });
 
     public HeadlessGuiBase(File forgeGuiDir) {

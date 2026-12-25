@@ -15,6 +15,7 @@ import forge.gamemodes.match.HostedMatch;
 import forge.gui.interfaces.IGuiGame;
 import forge.player.GamePlayerUtil;
 import forgetable.gateway.Config;
+import forgetable.gateway.Threads;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
 import forgetable.gateway.forge.BoardGuard;
@@ -371,8 +372,7 @@ final class Room {
 
     /** Starts the match on its own short-lived thread, so the WebSocket thread is not held up by Forge. */
     void startGameInBackground() {
-        Thread t = new Thread(
-                () -> {
+        Threads.daemon("room-start-" + code, () -> {
                     try {
                         beforeStart.run();
                         startGame();
@@ -382,10 +382,8 @@ final class Room {
                         // family of failures that "catch (RuntimeException e)" lets through.
                         startFailed(e);
                     }
-                },
-                "room-start-" + code);
-        t.setDaemon(true);
-        t.start();
+                })
+                .start();
     }
 
     /**
@@ -953,13 +951,7 @@ final class Room {
     }
 
     private String uniqueName(String requested) {
-        String base = cleanName(requested);
-        String name = base;
-        int n = 2;
-        while (nameTaken(name)) {
-            name = base + " " + n++;
-        }
-        return name;
+        return PlayerNames.unique(requested, this::nameTaken);
     }
 
     private boolean nameTaken(String name) {
@@ -978,13 +970,5 @@ final class Room {
 
     private void touch() {
         lastActivityMillis = System.currentTimeMillis();
-    }
-
-    static String cleanName(String name) {
-        String n = name == null ? "" : name.strip();
-        if (n.isEmpty()) {
-            return "Player";
-        }
-        return n.length() > 30 ? n.substring(0, 30) : n;
     }
 }

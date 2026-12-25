@@ -1,5 +1,16 @@
 import { useCardNames } from "../CardNames.tsx";
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 import type { ClientMessage, DraftCard, SuggestFor, SuggestedFor } from "@forge-table/protocol";
 import type { DeckEditorState, DeckFacts } from "../../game/reducer.ts";
 import { draftCardState } from "../../game/draft.ts";
@@ -47,6 +58,9 @@ import { SearchHelp } from "./SearchHelp.tsx";
 import { DeckAnalysisView } from "./DeckAnalysisView.tsx";
 import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
+import { useLatest } from "../useLatest.ts";
+import { useDeckFormats } from "./useDeckFormats.ts";
+import { FormatSelect } from "./FormatSelect.tsx";
 
 /** Wait this long after the last key press before asking Forge (search) or checking the deck. */
 export const SEARCH_DELAY_MS = 300;
@@ -128,18 +142,13 @@ export function DeckEditor({
   const [suggestFor, setSuggestFor] = useState<SuggestFor | null>(null);
 
   const list = useMemo(() => parseDeckText(deck.text), [deck.text]);
-  const update = (change: Partial<Pick<SavedDeck, "name" | "text" | "format" | "notes">>) => onChange({ ...deck, ...change });
+  const update = (change: Partial<Pick<SavedDeck, "name" | "text" | "format" | "notes">>) =>
+    onChange({ ...deck, ...change });
   const setList = (next: typeof list) => update({ text: deckToText(next) });
 
-  // The caller's onSend may be a new function on every render; searching and checking must not restart then.
-  const send = useRef(onSend);
-  useEffect(() => {
-    send.current = onSend;
-  }, [onSend]);
+  const send = useLatest(onSend);
 
-  useEffect(() => {
-    if (connected && editor.formats === null) send.current({ type: "getDeckFormats" });
-  }, [connected, editor.formats]);
+  useDeckFormats(editor, connected, onSend);
 
   const searchFormat = legalOnly ? deck.format : null;
   // With a format the first cards legal in it show at once; without one, every card would match.
@@ -172,7 +181,7 @@ export function DeckEditor({
       });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [connected, searching, query, searchFormat, suggesting, commanders, names.german]);
+  }, [connected, searching, query, searchFormat, suggesting, commanders, names.german, send]);
 
   useEffect(() => {
     if (!connected) return;
@@ -182,7 +191,7 @@ export function DeckEditor({
       send.current({ type: "checkDeck", checkId: nextId.current, deck: deck.text, format: deck.format });
     }, CHECK_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [connected, deck.text, deck.format]);
+  }, [connected, deck.text, deck.format, send]);
 
   const search = searching && editor.search?.searchId === searchId ? editor.search : null;
   // New results replace the card under a resting mouse without a mouseleave: its preview must not stay open.
@@ -207,7 +216,7 @@ export function DeckEditor({
       suggestFor,
       germanNames: names.german,
     });
-  }, [connected, searchId, shownCount, query, searchFormat, loadPerPage, suggestFor, names.german]);
+  }, [connected, searchId, shownCount, query, searchFormat, loadPerPage, suggestFor, names.german, send]);
   const dragSplit = (e: PointerEvent<HTMLDivElement>) => {
     const box = body.current?.getBoundingClientRect();
     if (!box || box.height <= 0) return;
@@ -223,62 +232,58 @@ export function DeckEditor({
   return (
     <div className="deck-editor">
       <div className="deck-editor__top">
-      <div className="deck-editor__head">
-        <button type="button" className="button" onClick={onBack}>
-          {t("decks.back")}
-        </button>
-        <label className="field field--inline">
-          <span className="field__label">{t("decks.name")}</span>
-          <input
-            className="input"
-            value={deck.name}
-            maxLength={60}
-            onChange={(e) => update({ name: e.target.value })}
-          />
-        </label>
-        <label className="field field--inline">
-          <span className="field__label">{t("decks.format")}</span>
-          <select
-            className="input"
-            value={deck.format ?? ""}
-            onChange={(e) => update({ format: e.target.value === "" ? null : e.target.value })}
-          >
-            <option value="">{t("decks.formatNone")}</option>
-            {(editor.formats ?? []).map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-            {deck.format !== null && editor.formats !== null && !editor.formats.includes(deck.format) && (
-              <option value={deck.format}>{deck.format}</option>
-            )}
-          </select>
-        </label>
-      </div>
+        <div className="deck-editor__head">
+          <button type="button" className="button" onClick={onBack}>
+            {t("decks.back")}
+          </button>
+          <label className="field field--inline">
+            <span className="field__label">{t("decks.name")}</span>
+            <input
+              className="input"
+              value={deck.name}
+              maxLength={60}
+              onChange={(e) => update({ name: e.target.value })}
+            />
+          </label>
+          <label className="field field--inline">
+            <span className="field__label">{t("decks.format")}</span>
+            <FormatSelect
+              formats={editor.formats}
+              value={deck.format ?? ""}
+              none={t("decks.formatNone")}
+              onChange={(format) => update({ format: format === "" ? null : format })}
+            />
+          </label>
+        </div>
 
-      <DeckStatus deck={deck} check={check} mainCount={countCards(list.main)} sideCount={countCards(list.sideboard)} />
-      <DeckTextFacts
-        scope={`editor:${deck.id}`}
-        text={deck.text}
-        target={deck.format}
-        editor={editor}
-        connected={connected}
-        onSend={onSend}
-        onFacts={setFacts}
-      />
-
-      <details className="deck-editor__notes">
-        <summary>{t("decks.notes")}</summary>
-        <textarea
-          className="input"
-          rows={3}
-          aria-label={t("decks.notes")}
-          maxLength={NOTES_MAX_LENGTH}
-          placeholder={t("decks.notesPlaceholder")}
-          value={deck.notes ?? ""}
-          onChange={(e) => update({ notes: e.target.value })}
+        <DeckStatus
+          deck={deck}
+          check={check}
+          mainCount={countCards(list.main)}
+          sideCount={countCards(list.sideboard)}
         />
-      </details>
+        <DeckTextFacts
+          scope={`editor:${deck.id}`}
+          text={deck.text}
+          target={deck.format}
+          editor={editor}
+          connected={connected}
+          onSend={onSend}
+          onFacts={setFacts}
+        />
+
+        <details className="deck-editor__notes">
+          <summary>{t("decks.notes")}</summary>
+          <textarea
+            className="input"
+            rows={3}
+            aria-label={t("decks.notes")}
+            maxLength={NOTES_MAX_LENGTH}
+            placeholder={t("decks.notesPlaceholder")}
+            value={deck.notes ?? ""}
+            onChange={(e) => update({ notes: e.target.value })}
+          />
+        </details>
       </div>
 
       <div
@@ -374,7 +379,15 @@ export function DeckEditor({
               />
             </label>
           </div>
-          {filtersOpen && <SearchFilters id={`${id}-filters`} query={query} colorMode={colorMode} onQuery={setQuery} onColorMode={setColorMode} />}
+          {filtersOpen && (
+            <SearchFilters
+              id={`${id}-filters`}
+              query={query}
+              colorMode={colorMode}
+              onQuery={setQuery}
+              onColorMode={setColorMode}
+            />
+          )}
           {helpOpen && (
             <SearchHelp
               id={`${id}-help`}
@@ -457,43 +470,44 @@ export function DeckEditor({
         />
 
         <section className="deck-editor__deck" aria-label={t("decks.cards")}>
-          <div className="deck-editor__view"><div className="deck-editor__tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === "cards"}
-              className="button button--small"
-              onClick={() => setView("cards")}
-            >
-              {t("decks.viewCards")}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === "list"}
-              className="button button--small"
-              onClick={() => setView("list")}
-            >
-              {t("decks.viewList")}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === "text"}
-              className="button button--small"
-              onClick={() => setView("text")}
-            >
-              {t("decks.viewText")}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === "analysis"}
-              className="button button--small"
-              onClick={() => setView("analysis")}
-            >
-              {t("decks.viewAnalysis")}
-            </button>
+          <div className="deck-editor__view">
+            <div className="deck-editor__tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === "cards"}
+                className="button button--small"
+                onClick={() => setView("cards")}
+              >
+                {t("decks.viewCards")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === "list"}
+                className="button button--small"
+                onClick={() => setView("list")}
+              >
+                {t("decks.viewList")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === "text"}
+                className="button button--small"
+                onClick={() => setView("text")}
+              >
+                {t("decks.viewText")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={view === "analysis"}
+                className="button button--small"
+                onClick={() => setView("analysis")}
+              >
+                {t("decks.viewAnalysis")}
+              </button>
             </div>
             {view === "cards" && (
               <div className="deck-editor__grouping" role="group" aria-label={t("decks.groupBy")}>

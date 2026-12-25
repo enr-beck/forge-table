@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState, DeckFacts } from "../../game/reducer.ts";
 import { legalityBatches, legalityKey, type CheckableDeck } from "../../decks/deckLegality.ts";
+import { useLatest } from "../useLatest.ts";
 
 /**
  * Asks Forge once per version of each deck for its legal formats, colours and the reasons it is not legal elsewhere
@@ -15,11 +16,7 @@ export function useDeckFacts(
   onSend: (message: ClientMessage) => void,
   paused = false,
 ): (deck: CheckableDeck) => DeckFacts | undefined {
-  // The caller's onSend may be a new function on every render; asking must not restart then.
-  const send = useRef(onSend);
-  useEffect(() => {
-    send.current = onSend;
-  }, [onSend]);
+  const send = useLatest(onSend);
 
   const asked = useRef(new Set<string>());
   useEffect(() => {
@@ -32,7 +29,7 @@ export function useDeckFacts(
       for (const d of batch) asked.current.add(d.id);
       send.current({ type: "checkDeckFormats", decks: batch });
     }
-  }, [connected, paused, decks, editor.legality]);
+  }, [connected, paused, decks, editor.legality, send]);
 
   return (deck) => (connected ? editor.legality[legalityKey(deck)] : undefined);
 }

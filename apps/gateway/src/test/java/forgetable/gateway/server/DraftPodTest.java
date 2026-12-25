@@ -98,21 +98,15 @@ class DraftPodTest {
     }
 
     private RoomRegistry registry(int pickTimerSeconds) {
-        settings = new GatewaySettings(
-                List.of(),
-                65536,
-                1000,
-                1000,
-                45,
-                900,
-                120,
-                20,
-                1800,
-                300,
-                2000,
-                10,
-                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
-                Path.of("no-web-dir"));
+        settings = GatewaySettings.fromConfig().with(v -> {
+            v.allowedOrigins = List.of();
+            v.rateLimitPerSecond = 1000;
+            v.rateLimitBurst = 1000;
+            v.aiDeckPath = Path.of("../../decks/backup/green-stompy.txt")
+                    .toAbsolutePath()
+                    .normalize();
+            v.webDir = Path.of("no-web-dir");
+        });
         registry = new RoomRegistry(
                 settings, null, new DraftSettings(Config.draftDefaultSet(), 8, pickTimerSeconds, 4, 2, 2000));
         return registry;

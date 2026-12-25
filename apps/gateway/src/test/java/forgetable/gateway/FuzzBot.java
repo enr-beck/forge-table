@@ -117,6 +117,14 @@ final class FuzzBot {
      */
     private boolean refused;
 
+    /** What the last click on a prompt was, e.g. "card 12"; not repeated if Forge ignored it. */
+    private String lastClick = "";
+
+    /** How often Forge refused OK in the open block prompt, see {@link #nextBlockClick}. */
+    private int refusedBlocks;
+    /** Creatures already sent against the attacker of this round of {@link #nextBlockClick}. */
+    private final java.util.Set<Integer> sentToBlock = new java.util.HashSet<>();
+
     private int ignoredInRow;
     /** Why the bot conceded ("turnLimit", "boardLimit"), null = it did not. */
     private String conceded;
@@ -215,10 +223,19 @@ final class FuzzBot {
                         }
                     });
                 }
-                case "notice" -> refused = clickPending;
+                case "notice" -> {
+                    refused = clickPending;
+                    if (refused && isBlockPrompt() && lastClick.equals("ok")) {
+                        refusedBlocks++;
+                        sentToBlock.clear();
+                    }
+                }
                 case "buttons" -> {
                     refused = false;
                     buttons = m;
+                    if (!isBlockPrompt()) {
+                        refusedBlocks = 0;
+                    }
                     displayDue = true;
                     clickSinceDisplay = false;
                 }
@@ -384,7 +401,7 @@ final class FuzzBot {
         // attacker only, and a board on which several must be blocked (puzzle PC_072115) would never go on. Without
         // the blockers a lone blocker on an attacker with menace stayed there for good, every OK refused (nightly
         // fuzz run 2026-12-24); a person at the table just clicks it again.
-        if (buttons != null && buttons.path("block").asBoolean() && state != null) {
+        if (isBlockPrompt() && state != null) {
             for (JsonNode a : state.path("combat").path("attackers")) {
                 int id = a.path("attackerId").asInt();
                 out.putIfAbsent("card " + id, action("selectCard", "cardId", id));
@@ -413,6 +430,10 @@ final class FuzzBot {
     private void clickOnPrompt(boolean again) {
         Map<String, String> choices = promptChoices(true);
         List<String> others = new ArrayList<>(choices.keySet());
+        if (again && !refused) {
+            // Forge ignored it, e.g. white mana for a cost of {U}{U}: the same click would be ignored again.
+            others.remove(lastClick);
+        }
         boolean ok = buttons != null && buttons.path("okEnabled").asBoolean();
         boolean cancel = buttons != null && buttons.path("cancelEnabled").asBoolean();
         choices.put("ok", action("ok"));
@@ -420,10 +441,16 @@ final class FuzzBot {
         int okWeight = ok && !(again && refused && !others.isEmpty()) ? OK_WEIGHT : 0;
         boolean priority = prompt != null && prompt.path("priority").asBoolean();
         int cancelWeight = cancel && !priority ? CANCEL_WEIGHT : 0;
+        if (okWeight + cancelWeight == 0 && others.isEmpty()) {
+            others.addAll(promptChoices(true).keySet()); // the ignored click is all there is
+        }
         int otherWeight = others.isEmpty() ? 0 : OTHER_WEIGHT;
         int roll = random.nextInt(okWeight + cancelWeight + otherWeight); // isPrompt(): at least one is > 0
+        String planned = nextBlockClick();
         String label;
-        if (roll < okWeight) {
+        if (planned != null && choices.containsKey(planned)) {
+            label = planned;
+        } else if (roll < okWeight) {
             label = "ok";
         } else if (roll < okWeight + cancelWeight) {
             label = "cancel";
@@ -432,9 +459,51 @@ final class FuzzBot {
         }
         String what = (again ? "again: " : "") + prompt().replace('\n', ' ') + " " + buttonText();
         record(what, label);
+        lastClick = label;
         clickPending = true;
         clickSinceDisplay = true;
         send(choices.get(label));
+    }
+
+    private boolean isBlockPrompt() {
+        return buttons != null && buttons.path("block").asBoolean();
+    }
+
+    /**
+     * After every ten refused OKs in one block prompt the next ten follow a plan instead of chance: everybody blocks one
+     * attacker, the next attacker after each refusal. "All creatures able to block it do so" (Shinen of Life's Roar,
+     * puzzle PP13) needs just that, and random clicks hardly ever get there. Forge still decides what is a legal
+     * block. Null = click at random.
+     */
+    private String nextBlockClick() {
+        JsonNode attackers = state == null ? null : state.path("combat").path("attackers");
+        if (!isBlockPrompt() || refusedBlocks / 10 % 2 == 0 || attackers.isEmpty()) {
+            return null;
+        }
+        int target = attackers
+                .get(refusedBlocks % attackers.size())
+                .path("attackerId")
+                .asInt();
+        int chosen = selection.path("chosen").path(0).path("id").asInt(-1);
+        java.util.Set<Integer> blocking = new java.util.HashSet<>();
+        for (JsonNode a : attackers) {
+            int id = a.path("attackerId").asInt();
+            for (JsonNode b : a.path("blockerIds")) {
+                if (id != target) { // take this block back: choose its attacker, then click the blocker
+                    return "card " + (chosen == id ? b.asInt() : id);
+                }
+                blocking.add(b.asInt());
+            }
+        }
+        if (chosen != target) {
+            return "card " + target;
+        }
+        for (JsonNode c : selection.path("actionableIds")) {
+            if (!blocking.contains(c.asInt()) && sentToBlock.add(c.asInt())) {
+                return "card " + c.asInt();
+            }
+        }
+        return "ok";
     }
 
     private String prompt() {

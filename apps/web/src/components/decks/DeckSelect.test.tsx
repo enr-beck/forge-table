@@ -143,7 +143,12 @@ describe("DeckSelect", () => {
   });
 
   it("names the commander below a deck with one", () => {
-    const elves: SavedDeck = { ...burn, id: "d3", name: "Elves", text: "99 Forest\nCommander\n1 Lathril, Blade of the Elves" };
+    const elves: SavedDeck = {
+      ...burn,
+      id: "d3",
+      name: "Elves",
+      text: "99 Forest\nCommander\n1 Lathril, Blade of the Elves",
+    };
     renderIn(
       <DeckSelect
         deck=""

@@ -16,7 +16,13 @@ afterEach(() => {
   resetFavouritesForTests();
 });
 
-const burn: SavedDeck = { id: "d1", name: "Burn", text: "4 Lightning Bolt\n56 Mountain", format: "Pioneer", updatedAt: 2 };
+const burn: SavedDeck = {
+  id: "d1",
+  name: "Burn",
+  text: "4 Lightning Bolt\n56 Mountain",
+  format: "Pioneer",
+  updatedAt: 2,
+};
 const lotus: SavedDeck = { id: "d2", name: "Lotus", text: "1 Black Lotus\n59 Island", format: null, updatedAt: 1 };
 
 function renderManager(editor: DeckEditorState, connected = true) {
@@ -46,14 +52,18 @@ const answered: DeckEditorState = {
       formatProblems: [
         { format: "Standard", problem: "The following cards are not legal:\n\nLightning Bolt" },
         { format: "Pioneer", problem: "The following cards are not legal:\n\nLightning Bolt\nMountain" },
-      ], analysis: null, bracket: null,
+      ],
+      analysis: null,
+      bracket: null,
     },
     [legalityKey(lotus)]: {
       formats: ["Vintage"],
       colors: "",
       unknownCards: [],
       problems: [],
-      formatProblems: [{ format: "Legacy", problem: "Banned:\nBlack Lotus" }], analysis: null, bracket: null,
+      formatProblems: [{ format: "Legacy", problem: "Banned:\nBlack Lotus" }],
+      analysis: null,
+      bracket: null,
     },
   },
 };
@@ -61,13 +71,16 @@ const answered: DeckEditorState = {
 describe("DeckManager", () => {
   it("puts a deck marked with the star first, and the star stays after a new render", () => {
     renderManager(answered);
-    const names = () => [...document.querySelectorAll(".decks__item-info > .precons__name > strong")].map((s) => s.textContent);
+    const names = () =>
+      [...document.querySelectorAll(".decks__item-info > .precons__name > strong")].map((s) => s.textContent);
     expect(names()).toEqual(["Burn", "Lotus"]);
     fireEvent.click(screen.getByRole("button", { name: "Mark Lotus as a favourite" }));
     expect(names()).toEqual(["Lotus", "Burn"]);
     cleanup();
     renderManager(answered);
-    expect(screen.getByRole("button", { name: "Unmark Lotus as a favourite" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Unmark Lotus as a favourite" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
   });
 
   it("asks Forge for the formats of all decks in one message", () => {
@@ -117,7 +130,9 @@ describe("DeckManager", () => {
     renderManager(answered);
     const burnRow = screen.getByText("Burn").closest("li")!;
     const why = within(burnRow).getByText("Why not in the other formats?").closest("details")!;
-    const items = within(why).getAllByRole("listitem").map((li) => li.textContent);
+    const items = within(why)
+      .getAllByRole("listitem")
+      .map((li) => li.textContent);
     expect(items).toEqual([
       "Pioneer: The following cards are not legal: Lightning Bolt, Mountain",
       "Standard: The following cards are not legal: Lightning Bolt",
@@ -197,12 +212,26 @@ describe("reducer: deckLegality", () => {
   it("remembers the formats per deck key and keeps earlier answers", () => {
     const first = reducer(initialState, { type: "server", message: fixture("deckLegality") });
     expect(Object.keys(first.deckEditor.legality)).toEqual(["deck-1", "deck-2"]);
-    expect(first.deckEditor.legality["deck-1"]).toMatchObject({ formats: ["Modern", "Legacy", "Vintage"], colors: "R" });
+    expect(first.deckEditor.legality["deck-1"]).toMatchObject({
+      formats: ["Modern", "Legacy", "Vintage"],
+      colors: "R",
+    });
     expect(first.deckEditor.legality["deck-2"]).toMatchObject({ formats: [], unknownCards: ["Lightnig Bolt"] });
     const second = reducer(first, {
       type: "server",
-      message: { type: "deckLegality", decks: [
-          { id: "deck-3", formats: ["Pauper"], colors: "W", unknownCards: [], problems: [], formatProblems: [], analysis: null, bracket: null },
+      message: {
+        type: "deckLegality",
+        decks: [
+          {
+            id: "deck-3",
+            formats: ["Pauper"],
+            colors: "W",
+            unknownCards: [],
+            problems: [],
+            formatProblems: [],
+            analysis: null,
+            bracket: null,
+          },
         ],
       },
     });

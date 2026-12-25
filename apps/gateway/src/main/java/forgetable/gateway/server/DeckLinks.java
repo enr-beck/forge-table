@@ -4,18 +4,17 @@ import forgetable.gateway.Config;
 import forgetable.gateway.deck.DeckLink;
 import forgetable.gateway.protocol.ServerMessage;
 import java.io.IOException;
-import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
 
 /**
  * Loads decks from links (phase 075). A site may take many seconds, so each link gets a thread of its own and the
- * connection keeps answering; only a few at once (a Semaphore, see DraftReplays).
+ * connection keeps answering; only a few at once.
  */
 final class DeckLinks {
 
     private static final int MAX_LINK_LENGTH = 500;
 
-    private final Semaphore slots = new Semaphore(Config.maxDeckLinks());
+    private final BackgroundJobs jobs = new BackgroundJobs("deck-link", Config.maxDeckLinks());
 
     /** send gets a DeckFromLink message, in every case. */
     void start(String link, Consumer<ServerMessage> send) {
@@ -27,21 +26,9 @@ final class DeckLinks {
             send.accept(problem(link, "This is not a link to a deck."));
             return;
         }
-        if (!slots.tryAcquire()) {
+        if (!jobs.tryStart(() -> send.accept(load(link)))) {
             send.accept(problem(link, "Other decks are being loaded. Try again in a moment."));
-            return;
         }
-        Thread t = new Thread(
-                () -> {
-                    try {
-                        send.accept(load(link));
-                    } finally {
-                        slots.release();
-                    }
-                },
-                "deck-link");
-        t.setDaemon(true);
-        t.start();
     }
 
     private static ServerMessage load(String link) {

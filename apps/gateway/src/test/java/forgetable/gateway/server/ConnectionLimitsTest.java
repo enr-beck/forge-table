@@ -80,21 +80,14 @@ class ConnectionLimitsTest {
     }
 
     private int start(int ratePerSecond, int burst, int heartbeatTimeoutSeconds) {
-        GatewaySettings settings = new GatewaySettings(
-                List.of(ORIGIN),
-                65536,
-                ratePerSecond,
-                burst,
-                heartbeatTimeoutSeconds,
-                900,
-                120,
-                20,
-                1800,
-                300,
-                2000,
-                10,
-                Path.of("no-deck.txt"),
-                Path.of("no-web-dir"));
+        GatewaySettings settings = GatewaySettings.fromConfig().with(v -> {
+            v.allowedOrigins = List.of(ORIGIN);
+            v.rateLimitPerSecond = ratePerSecond;
+            v.rateLimitBurst = burst;
+            v.heartbeatTimeoutSeconds = heartbeatTimeoutSeconds;
+            v.aiDeckPath = Path.of("no-deck.txt");
+            v.webDir = Path.of("no-web-dir");
+        });
         server = new GatewayServer(settings);
         return server.start("127.0.0.1", 0);
     }

@@ -1,4 +1,4 @@
-import { readStored, writeStored } from "../net/storage.ts";
+import { storedFlag, storeFlag } from "../net/storage.ts";
 
 /** Display settings of the table added in phase 047; changed in the settings popup, remembered by the browser. */
 export interface TableOptions {
@@ -28,8 +28,7 @@ export const TABLE_OPTION_KEYS: Readonly<Record<keyof TableOptions, string>> = {
 };
 
 function load(name: keyof TableOptions): boolean {
-  const stored = readStored("local", TABLE_OPTION_KEYS[name]);
-  return stored === null ? TABLE_OPTION_DEFAULTS[name] : stored === "on";
+  return storedFlag(TABLE_OPTION_KEYS[name], TABLE_OPTION_DEFAULTS[name]);
 }
 
 export function loadTableOptions(): TableOptions {
@@ -41,6 +40,9 @@ export function loadTableOptions(): TableOptions {
   };
 }
 
-export function saveTableOption(name: keyof TableOptions, on: boolean): void {
-  writeStored("local", TABLE_OPTION_KEYS[name], on ? "on" : "off");
+/** Writes down only what was changed since `before`, so that the others keep following the defaults. */
+export function saveTableOptions(next: TableOptions, before: TableOptions): void {
+  for (const name of ["logNewestFirst", "graveyardFirst", "showRatings", "sortByRating"] as const) {
+    if (next[name] !== before[name]) storeFlag(TABLE_OPTION_KEYS[name], next[name]);
+  }
 }
