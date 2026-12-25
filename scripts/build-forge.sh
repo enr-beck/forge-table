@@ -4,8 +4,18 @@
 # updating the vendor/forge submodule. Skips the build if the modules of the same submodule
 # commit are installed already (marker file in ~/.m2, e.g. from CI's Maven cache) and
 # vendor/forge has no local changes; FT_FORGE_REBUILD=1 builds anyway.
+# Needs Maven and JDK 17+ (found by itself in the usual places, see lib.sh).
 set -euo pipefail
-cd "$(dirname "$0")/../vendor/forge"
+cd "$(dirname "$0")/.."
+. scripts/lib.sh
+
+# Cloned without --recurse-submodules: Git leaves the submodule's folder empty.
+if [ ! -f vendor/forge/pom.xml ]; then
+    echo "error: vendor/forge is empty, the Forge submodule is not loaded yet. Run this, then start again:" >&2
+    echo "  cd \"$PWD\" && git submodule update --init --depth 1 vendor/forge" >&2
+    exit 1
+fi
+cd vendor/forge
 
 # The submodule is pinned to a release tag, whose POMs carry the literal version (e.g. 2.0.16).
 # On a development commit the version is the placeholder ${revision} = <versionCode>-SNAPSHOT.
@@ -27,6 +37,8 @@ if [ "${FT_FORGE_REBUILD:-}" != 1 ] && [ "$installed" = yes ] && [ -z "$(git sta
     exit 0
 fi
 
+use_java_and_maven
+require_tools mvn
 mvn -q -B -pl forge-gui -am install -DskipTests -Dcheckstyle.skip
 
 # Forge uses Maven's "CI-friendly" version placeholder ${revision}. The installed POMs keep

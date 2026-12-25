@@ -23,6 +23,14 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Testing while the owner's servers run: never build in `apps/gateway/target`, no second Vite dev server
 - Git worktree in the scratchpad: no Forge assets (CI runs `HiddenInfoTest`), plain `npm ci`, never junction `node_modules`
 
+## Owner's Mac → [macos.md](learnings/macos.md)
+- What has been tried on the Mac (`build-forge.sh`, `dev.sh`, `host.sh`, `check.sh`) and what has not (the other skills)
+- `build-forge.sh`: `grep: pom.xml: No such file or directory`: the submodule is not loaded
+- `node -v` shows an old version although Homebrew's is new: a version manager comes first on `PATH`
+- Maven uses a newer Java than 17: set `JAVA_HOME`
+- BSD `sed` and bash 3.2: which spellings do not work
+- Port 8080 still taken after `dev.sh` was ended without Ctrl+C
+
 ## Forge: build, version, threads → [forge.md](learnings/forge.md)
 - Clone the submodule shallow
 - JDK 17 or newer

@@ -2,6 +2,28 @@
 
 Set up first: [Quick start in the README](../README.md#quick-start).
 
+## Development on a Mac
+
+Apple and Intel processors both work. Once, with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask temurin@17
+brew install maven node gh cloudflared   # gh: only for ci-watch; cloudflared: only for host.sh
+echo 'export JAVA_HOME="$(/usr/libexec/java_home -v 17)"' >> ~/.zshrc && source ~/.zshrc
+
+git clone --recurse-submodules --shallow-submodules https://github.com/enr-beck/forge-table.git
+cd forge-table
+./scripts/build-forge.sh
+npm install
+(cd apps/web && npx playwright install chromium)   # only for the smoke test and browser-check
+```
+
+- **Cloned already?** Skip `git clone`. If `vendor/forge` is empty (cloned without `--recurse-submodules`), run `git submodule update --init --depth 1 vendor/forge` in the repository.
+- **JDK 17 already installed?** `/usr/libexec/java_home -V` lists all JDKs; with a 17 among them, skip `temurin@17`.
+- **`node -v` must show 22 or newer.** If it shows an older one after `brew install node`, another Node comes first on `PATH` (`which -a node` lists them), usually from a version manager: switch the version there. `.nvmrc` names the version for managers that read it (with nvm: `nvm install`, then `nvm use`).
+
+`JAVA_HOME` matters for Maven commands typed by hand: Homebrew's Maven otherwise uses Homebrew's newest Java. The scripts find JDK 17 themselves. Not in Git, so not on the second computer: `.env` and the profiles the gateway stores (`FT_PROFILE_DIR`).
+
 ## Layout
 
 | Path | What |

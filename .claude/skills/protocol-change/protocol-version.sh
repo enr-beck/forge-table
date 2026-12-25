@@ -5,7 +5,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 1
 file=packages/protocol/src/version.ts
 java=apps/gateway/src/main/java/forgetable/gateway/protocol/ProtocolVersion.java
-number() { sed -n 's/.*\(PROTOCOL_VERSION\|VALUE\) = \([0-9]*\);.*/\2/p'; }
+number() { sed -nE 's/.*(PROTOCOL_VERSION|VALUE) = ([0-9]*);.*/\2/p'; }
 
 git fetch -q origin || echo "warning: git fetch failed, remote branches may be outdated"
 here="$(number <"$file")"
