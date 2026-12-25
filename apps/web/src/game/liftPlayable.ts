@@ -1,4 +1,4 @@
-import { readStored, writeStored } from "../net/storage.ts";
+import { storedFlag, storeFlag } from "../net/storage.ts";
 
 /**
  * localStorage key of the setting "Lift playable hand cards" ("on" / "off"; missing = on). On: the hand cards
@@ -7,9 +7,9 @@ import { readStored, writeStored } from "../net/storage.ts";
 export const LIFT_PLAYABLE_KEY = "forge-table.liftPlayable";
 
 export function loadLiftPlayable(): boolean {
-  return readStored("local", LIFT_PLAYABLE_KEY) !== "off";
+  return storedFlag(LIFT_PLAYABLE_KEY, true);
 }
 
 export function saveLiftPlayable(on: boolean): void {
-  writeStored("local", LIFT_PLAYABLE_KEY, on ? "on" : "off");
+  storeFlag(LIFT_PLAYABLE_KEY, on);
 }

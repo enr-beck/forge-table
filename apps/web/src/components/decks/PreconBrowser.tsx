@@ -21,7 +21,8 @@ import { firstKnown, guideCards } from "../../decks/deckArt.ts";
 import { findGuide, loadPreconGuides, type Guides } from "../../decks/preconGuides.ts";
 import { groupPrecons, type PreconGroup } from "../../decks/deckGroups.ts";
 import { preconKey, useFavourites } from "../../decks/favourites.ts";
-import { ModalHead } from "../dialogs/ModalHead.tsx";
+import { Modal } from "../dialogs/Modal.tsx";
+import { FormatSelect } from "./FormatSelect.tsx";
 
 /**
  * The preconstructed decks (phase 033) in a dialog: search in name, commander, set and description, filter by a format
@@ -152,77 +153,68 @@ export function PreconBrowser({
   };
 
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="precons-title">
-        <ModalHead id="precons-title" title={title} closeLabel={t("precons.close")} onClose={onClose} />
-        <div className="precons__filters">
-          <input
-            className="input"
-            type="search"
-            autoFocus
-            aria-label={t("precons.search")}
-            placeholder={t("precons.searchPlaceholder")}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setLimits({});
-            }}
-          />
-          <select
-            className="input"
-            aria-label={t("decks.filter")}
-            value={format}
-            disabled={formats === null}
-            onChange={(e) => {
-              setFormat(e.target.value);
-              setLimits({});
-            }}
-          >
-            <option value="">{t("precons.allFormats")}</option>
-            {(formats ?? []).map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-          <ColorFilter
-            value={colors}
-            onChange={(value) => {
-              setColors(value);
-              setLimits({});
-            }}
-          />
-        </div>
-        {precons === null ? (
-          <p className="muted">{t("precons.loading")}</p>
-        ) : (
-          <>
-            <p className="muted small" aria-live="polite">
-              {t("precons.count", { count: matches.length })}
-            </p>
-            <div className="choose-scroll">
-              {marked.length > 0 && (
-                <section className="deck-group">
-                  <h3 className="deck-group__head">{t("start.favourites")}</h3>
-                  {list("favourites", marked)}
-                </section>
-              )}
-              {groups.map((group) => (
-                <DeckGroup
-                  key={group.key}
-                  title={titleOf(group)}
-                  count={group.decks.length}
-                  open={isOpen(group.key)}
-                  onToggle={() => toggle(group.key)}
-                >
-                  {list(group.key, group.decks)}
-                </DeckGroup>
-              ))}
-            </div>
-          </>
-        )}
+    <Modal className="precons" title={title} closeLabel={t("precons.close")} onClose={onClose}>
+      <div className="precons__filters">
+        <input
+          className="input"
+          type="search"
+          autoFocus
+          aria-label={t("precons.search")}
+          placeholder={t("precons.searchPlaceholder")}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setLimits({});
+          }}
+        />
+        <FormatSelect
+          formats={formats}
+          label={t("decks.filter")}
+          value={format}
+          none={t("precons.allFormats")}
+          disabled={formats === null}
+          onChange={(value) => {
+            setFormat(value);
+            setLimits({});
+          }}
+        />
+        <ColorFilter
+          value={colors}
+          onChange={(value) => {
+            setColors(value);
+            setLimits({});
+          }}
+        />
       </div>
-    </div>
+      {precons === null ? (
+        <p className="muted">{t("precons.loading")}</p>
+      ) : (
+        <>
+          <p className="muted small" aria-live="polite">
+            {t("precons.count", { count: matches.length })}
+          </p>
+          <div className="choose-scroll">
+            {marked.length > 0 && (
+              <section className="deck-group">
+                <h3 className="deck-group__head">{t("start.favourites")}</h3>
+                {list("favourites", marked)}
+              </section>
+            )}
+            {groups.map((group) => (
+              <DeckGroup
+                key={group.key}
+                title={titleOf(group)}
+                count={group.decks.length}
+                open={isOpen(group.key)}
+                onToggle={() => toggle(group.key)}
+              >
+                {list(group.key, group.decks)}
+              </DeckGroup>
+            ))}
+          </div>
+        </>
+      )}
+    </Modal>
   );
 }
 

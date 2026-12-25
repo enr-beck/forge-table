@@ -1,6 +1,6 @@
 import type { CardState } from "@forge-table/protocol";
 import { config } from "../config.ts";
-import { readStored, writeStored } from "../net/storage.ts";
+import { readStored, storedFlag, storeFlag, writeStored } from "../net/storage.ts";
 
 /**
  * Card images (phase 009). The gateway decides which image a card has (CardState.imageKey, from Forge);
@@ -11,11 +11,11 @@ import { readStored, writeStored } from "../net/storage.ts";
 export const CARD_IMAGES_KEY = "forge-table.cardImages";
 
 export function loadCardImagesSetting(): boolean {
-  return readStored("local", CARD_IMAGES_KEY) !== "off";
+  return storedFlag(CARD_IMAGES_KEY, true);
 }
 
 export function saveCardImagesSetting(on: boolean): void {
-  writeStored("local", CARD_IMAGES_KEY, on ? "on" : "off");
+  storeFlag(CARD_IMAGES_KEY, on);
 }
 
 /**
@@ -26,11 +26,11 @@ export function saveCardImagesSetting(on: boolean): void {
 export const STANDARD_ART_KEY = "forge-table.standardArt";
 
 export function loadStandardArtSetting(): boolean {
-  return readStored("local", STANDARD_ART_KEY) === "on";
+  return storedFlag(STANDARD_ART_KEY, false);
 }
 
 export function saveStandardArtSetting(on: boolean): void {
-  writeStored("local", STANDARD_ART_KEY, on ? "on" : "off");
+  storeFlag(STANDARD_ART_KEY, on);
 }
 
 /**

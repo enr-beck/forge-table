@@ -12,6 +12,7 @@ import {
 import type { CardState, KeywordState } from "@forge-table/protocol";
 import { abilityWords, type AbilityWord } from "../game/abilityWords.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import { useEscape } from "./useEscape.ts";
 import { TextCardFace } from "./Card.tsx";
 import { CardNameBand, useCardNames } from "./CardNames.tsx";
 import { ManaCost, ManaText } from "./ManaCost.tsx";
@@ -329,14 +330,8 @@ function CardOverlay({
   const closeButton = useRef<HTMLButtonElement>(null);
   const card = target.card;
   const other = card ? otherFaceCard(card) : null;
-  useEffect(() => {
-    closeButton.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(onClose);
+  useEffect(() => closeButton.current?.focus(), []);
   return (
     <div
       className="modal-backdrop card-overlay-backdrop"

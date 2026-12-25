@@ -7,51 +7,37 @@ import {
   toggleColor,
   type BackgroundLook,
   type BackgroundSetting,
-  type OpponentHalf,
 } from "../../game/backgrounds.ts";
-import type { DrawnCardBack } from "../../game/cardBacks.ts";
+import { drawnCardBack } from "../../game/cardBacks.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { BackgroundPicker } from "../BackgroundPicker.tsx";
 import { CardBack } from "../CardBack.tsx";
 import { TableBackground } from "../TableBackground.tsx";
 import { Select, Slider } from "./controls.tsx";
-
-export interface BackgroundPageProps {
-  backgrounds: BackgroundSetting;
-  /** What the setting draws now: the same, or the style drawn at random for this game. */
-  look: BackgroundLook;
-  /** The colours of the own deck at the table, or sample colours. */
-  deckColors: string;
-  onBackgrounds: (setting: BackgroundSetting) => void;
-  brightness: number;
-  onBrightness: (percent: number) => void;
-  blur: number;
-  onBlur: (percent: number) => void;
-  opponentHalf: OpponentHalf;
-  onOpponentHalf: (half: OpponentHalf) => void;
-  /** For the cards in the preview. */
-  cardBack: DrawnCardBack;
-}
+import { useSettings } from "./useSettings.tsx";
 
 const COLORS = ["W", "U", "B", "R", "G"] as const;
 
 /** Settings page "Background" (phase 063), with a large preview of the own half on top. */
 export function BackgroundPage({
-  backgrounds,
   look,
-  deckColors,
-  onBackgrounds,
-  brightness,
-  onBrightness,
-  blur,
-  onBlur,
-  opponentHalf,
-  onOpponentHalf,
-  cardBack,
-}: BackgroundPageProps) {
+  owner,
+}: {
+  /** What the setting draws now: the same, or the style drawn at random for this game. */
+  look: BackgroundLook;
+  /** Colours of the own deck at the table, or sample colours, and the player's name. */
+  owner: { colors: string; name: string | null };
+}) {
   const t = useT();
+  const { settings, change } = useSettings();
+  const { backgrounds, opponentHalf, brightness, blur } = settings;
+  const changeBackgrounds = (setting: BackgroundSetting) => {
+    change("backgrounds", setting);
+    // Written down too: without a stored choice, loadOpponentHalf goes by the style.
+    change("opponentHalf", opponentHalf);
+  };
   const off = backgrounds.style === "off";
-  const colors = look.colors ?? deckColors;
+  const colors = look.colors ?? owner.colors;
   const { style, motif } = backgrounds;
   return (
     <>
@@ -66,12 +52,12 @@ export function BackgroundPage({
         />
         {[0, 1, 2].map((i) => (
           <span key={i} className="card card--back look-preview__card">
-            <CardBack back={cardBack} />
+            <CardBack back={drawnCardBack(settings.cardBack, owner)} />
           </span>
         ))}
       </div>
       <div className="settings__wide">
-        <BackgroundPicker value={backgrounds} colors={colors} onChange={onBackgrounds} />
+        <BackgroundPicker value={backgrounds} colors={colors} onChange={changeBackgrounds} />
         <p className="settings__hint">{t("settings.backgroundsHint")}</p>
       </div>
       <div className="settings__item">
@@ -81,7 +67,7 @@ export function BackgroundPage({
             <input
               type="checkbox"
               checked={backgrounds.colors === undefined}
-              onChange={(e) => onBackgrounds(e.target.checked ? { style, motif } : { style, motif, colors })}
+              onChange={(e) => changeBackgrounds(e.target.checked ? { style, motif } : { style, motif, colors })}
             />
             <span>{t("settings.backgroundColors.deck")}</span>
           </label>
@@ -91,7 +77,7 @@ export function BackgroundPage({
                 type="checkbox"
                 aria-label={t(`settings.color.${color}`)}
                 checked={colors.includes(color)}
-                onChange={() => onBackgrounds({ style, motif, colors: toggleColor(colors, color) })}
+                onChange={() => changeBackgrounds({ style, motif, colors: toggleColor(colors, color) })}
               />
               <span className={`mana-symbol mana-symbol--${color.toLowerCase()}`} aria-hidden="true">
                 {color}
@@ -106,7 +92,7 @@ export function BackgroundPage({
         hint={t("settings.opponentHalfHint")}
         value={opponentHalf}
         options={OPPONENT_HALVES.map((value) => ({ value, label: t(`settings.opponentHalf.${value}`) }))}
-        onChange={onOpponentHalf}
+        onChange={(half) => change("opponentHalf", half)}
       />
       <Slider
         label={t("settings.brightness")}
@@ -116,7 +102,7 @@ export function BackgroundPage({
         max={BRIGHTNESS_MAX}
         step={BRIGHTNESS_STEP}
         disabled={off && opponentHalf === "off"}
-        onChange={onBrightness}
+        onChange={(percent) => change("brightness", percent)}
       />
       <Slider
         label={t("settings.blur")}
@@ -126,7 +112,7 @@ export function BackgroundPage({
         max={BLUR_MAX}
         step={BLUR_STEP}
         disabled={off && opponentHalf === "off"}
-        onChange={onBlur}
+        onChange={(percent) => change("blur", percent)}
       />
     </>
   );

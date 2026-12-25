@@ -1,5 +1,5 @@
 import { createContext, use } from "react";
-import { readStored, writeStored } from "../net/storage.ts";
+import { storedFlag, storeFlag } from "../net/storage.ts";
 
 /**
  * Seasonal look (phase 082), by the date of the player's computer: snow from December to February, over Christmas a
@@ -25,10 +25,10 @@ export function currentSeason(date = new Date(), search = window.location.search
 /** localStorage key of the setting "Seasonal look" ("on" / "off"; missing = on). */
 export const SEASON_KEY = "forge-table.season";
 
-export const loadSeasonal = (): boolean => readStored("local", SEASON_KEY) !== "off";
+export const loadSeasonal = (): boolean => storedFlag(SEASON_KEY, true);
 
 export function saveSeasonal(on: boolean): void {
-  writeStored("local", SEASON_KEY, on ? "on" : "off");
+  storeFlag(SEASON_KEY, on);
 }
 
 /** What the start page and the table show; null = nothing seasonal. */

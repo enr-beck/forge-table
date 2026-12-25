@@ -1,4 +1,4 @@
-import { readStored, writeStored } from "../net/storage.ts";
+import { storedFlag, storeFlag } from "../net/storage.ts";
 
 /** What the client clicks for you; changed in the settings popup, remembered by the browser. */
 export interface AutoSettings {
@@ -23,8 +23,7 @@ export const AUTO_KEYS: Readonly<Record<keyof AutoSettings, string>> = {
 };
 
 function load(name: keyof AutoSettings): boolean {
-  const stored = readStored("local", AUTO_KEYS[name]);
-  return stored === null ? AUTO_DEFAULTS[name] : stored === "on";
+  return storedFlag(AUTO_KEYS[name], AUTO_DEFAULTS[name]);
 }
 
 export function loadAutoSettings(): AutoSettings {
@@ -36,6 +35,9 @@ export function loadAutoSettings(): AutoSettings {
   };
 }
 
-export function saveAutoSetting(name: keyof AutoSettings, on: boolean): void {
-  writeStored("local", AUTO_KEYS[name], on ? "on" : "off");
+/** Writes down only what was changed since `before`, so that the others keep following the defaults. */
+export function saveAutoSettings(next: AutoSettings, before: AutoSettings): void {
+  for (const name of ["autoPay", "autoPass", "autoEndMain", "orderTriggers"] as const) {
+    if (next[name] !== before[name]) storeFlag(AUTO_KEYS[name], next[name]);
+  }
 }

@@ -1,5 +1,5 @@
 import type { GameState } from "@forge-table/protocol";
-import { readStored, writeStored } from "../net/storage.ts";
+import { storedChoice, writeStored } from "../net/storage.ts";
 import { cardIndex } from "./display.ts";
 
 /**
@@ -65,8 +65,7 @@ export type DrawnPlace = (typeof DRAWN_PLACES)[number];
 export const DRAWN_PLACE_KEY = "forge-table.drawnCards";
 
 export function loadDrawnPlace(): DrawnPlace {
-  const stored = readStored("local", DRAWN_PLACE_KEY);
-  return DRAWN_PLACES.find((p) => p === stored) ?? "center";
+  return storedChoice(DRAWN_PLACE_KEY, DRAWN_PLACES, "center");
 }
 
 export function saveDrawnPlace(place: DrawnPlace): void {

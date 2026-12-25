@@ -3,7 +3,7 @@ import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { sampleDecks, type SampleDeck } from "../../decks/sampleDecks.ts";
 import { countCards, parseDeckText } from "../../decks/deckText.ts";
-import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
+import { matchesDeckFilter, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
 import { DeckColors, LegalFormats, WhyNotLegal } from "./DeckFacts.tsx";
@@ -18,7 +18,8 @@ import { useOpenGroups } from "./useOpenGroups.ts";
 import { sampleKey, useFavourites } from "../../decks/favourites.ts";
 import { firstKnown } from "../../decks/deckArt.ts";
 import { useCardImages } from "../CardImages.tsx";
-import { ModalHead } from "../dialogs/ModalHead.tsx";
+import { Modal } from "../dialogs/Modal.tsx";
+import { FormatSelect } from "./FormatSelect.tsx";
 
 /** Sample decks are checked under their own ids, so they never meet a saved deck's answer. */
 export function sampleCheckable(deck: SampleDeck): { id: string; text: string } {
@@ -57,14 +58,7 @@ export function SampleDeckBrowser({
   const favourites = useFavourites();
   const filtering = connected && (format !== "" || colors.colors !== "");
   const filtered = filtering
-    ? decks.filter((d) => {
-        const facts = factsOf(sampleCheckable(d));
-        return (
-          facts !== undefined &&
-          (format === "" || facts.formats.includes(format)) &&
-          matchesColors(facts.colors, colors)
-        );
-      })
+    ? decks.filter((d) => matchesDeckFilter(factsOf(sampleCheckable(d)), format, colors))
     : decks;
   const marked = filtered.filter((d) => favourites.has(sampleKey(d.id)));
   const groups = groupByStyle(filtered.filter((d) => !favourites.has(sampleKey(d.id))));
@@ -121,56 +115,47 @@ export function SampleDeckBrowser({
   );
 
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="samples-title">
-        <ModalHead id="samples-title" title={t("samples.title")} closeLabel={t("precons.close")} onClose={onClose} />
-        <div className="precons__filters">
-          <select
-            className="input"
-            aria-label={t("decks.filter")}
-            value={format}
-            disabled={!connected || editor.formats === null}
-            onChange={(e) => setFormat(e.target.value)}
-          >
-            <option value="">{t("precons.allFormats")}</option>
-            {(editor.formats ?? []).map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-          <ColorFilter value={colors} disabled={!connected} onChange={setColors} />
-        </div>
-        {!connected && <p className="muted small">{t("decks.filterOffline")}</p>}
-        <div className="choose-scroll">
-          {filtered.length === 0 ? (
-            <p className="muted">{t("samples.noneMatch")}</p>
-          ) : (
-            <>
-              {marked.length > 0 && (
-                <section className="deck-group">
-                  <h3 className="deck-group__head">{t("start.favourites")}</h3>
-                  {list(marked)}
-                </section>
-              )}
-              {groups.map((group) => {
-                const key = group.style ?? "other";
-                return (
-                  <DeckGroup
-                    key={key}
-                    title={t(`samples.style.${key}`)}
-                    count={group.items.length}
-                    open={isOpen(key)}
-                    onToggle={() => toggle(key)}
-                  >
-                    {list(group.items)}
-                  </DeckGroup>
-                );
-              })}
-            </>
-          )}
-        </div>
+    <Modal className="precons" title={t("samples.title")} closeLabel={t("precons.close")} onClose={onClose}>
+      <div className="precons__filters">
+        <FormatSelect
+          formats={editor.formats}
+          label={t("decks.filter")}
+          value={format}
+          none={t("precons.allFormats")}
+          disabled={!connected || editor.formats === null}
+          onChange={setFormat}
+        />
+        <ColorFilter value={colors} disabled={!connected} onChange={setColors} />
       </div>
-    </div>
+      {!connected && <p className="muted small">{t("decks.filterOffline")}</p>}
+      <div className="choose-scroll">
+        {filtered.length === 0 ? (
+          <p className="muted">{t("samples.noneMatch")}</p>
+        ) : (
+          <>
+            {marked.length > 0 && (
+              <section className="deck-group">
+                <h3 className="deck-group__head">{t("start.favourites")}</h3>
+                {list(marked)}
+              </section>
+            )}
+            {groups.map((group) => {
+              const key = group.style ?? "other";
+              return (
+                <DeckGroup
+                  key={key}
+                  title={t(`samples.style.${key}`)}
+                  count={group.items.length}
+                  open={isOpen(key)}
+                  onToggle={() => toggle(key)}
+                >
+                  {list(group.items)}
+                </DeckGroup>
+              );
+            })}
+          </>
+        )}
+      </div>
+    </Modal>
   );
 }

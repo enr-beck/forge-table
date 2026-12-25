@@ -7,16 +7,17 @@ import {
 } from "../../game/sounds.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { Slider, Switch } from "./controls.tsx";
+import { useSettings } from "./useSettings.tsx";
 
 export interface SoundPageProps {
-  sound: SoundSettings;
   /** `sample` is played with the new settings, to hear the change. */
   onSound: (sound: SoundSettings, sample: SoundKind) => void;
 }
 
 /** Settings page "Sound" (phase 049; one switch per sound since phase 063). */
-export function SoundPage({ sound, onSound }: SoundPageProps) {
+export function SoundPage({ onSound }: SoundPageProps) {
   const t = useT();
+  const { sound } = useSettings().settings;
   return (
     <>
       <Switch

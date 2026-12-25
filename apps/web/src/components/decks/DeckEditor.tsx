@@ -58,6 +58,9 @@ import { SearchHelp } from "./SearchHelp.tsx";
 import { DeckAnalysisView } from "./DeckAnalysisView.tsx";
 import { DeckTextFacts } from "./DeckTextFacts.tsx";
 import { ManaCost } from "../ManaCost.tsx";
+import { useLatest } from "../useLatest.ts";
+import { useDeckFormats } from "./useDeckFormats.ts";
+import { FormatSelect } from "./FormatSelect.tsx";
 
 /** Wait this long after the last key press before asking Forge (search) or checking the deck. */
 export const SEARCH_DELAY_MS = 300;
@@ -143,15 +146,9 @@ export function DeckEditor({
     onChange({ ...deck, ...change });
   const setList = (next: typeof list) => update({ text: deckToText(next) });
 
-  // The caller's onSend may be a new function on every render; searching and checking must not restart then.
-  const send = useRef(onSend);
-  useEffect(() => {
-    send.current = onSend;
-  }, [onSend]);
+  const send = useLatest(onSend);
 
-  useEffect(() => {
-    if (connected && editor.formats === null) send.current({ type: "getDeckFormats" });
-  }, [connected, editor.formats]);
+  useDeckFormats(editor, connected, onSend);
 
   const searchFormat = legalOnly ? deck.format : null;
   // With a format the first cards legal in it show at once; without one, every card would match.
@@ -184,7 +181,7 @@ export function DeckEditor({
       });
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [connected, searching, query, searchFormat, suggesting, commanders, names.german]);
+  }, [connected, searching, query, searchFormat, suggesting, commanders, names.german, send]);
 
   useEffect(() => {
     if (!connected) return;
@@ -194,7 +191,7 @@ export function DeckEditor({
       send.current({ type: "checkDeck", checkId: nextId.current, deck: deck.text, format: deck.format });
     }, CHECK_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [connected, deck.text, deck.format]);
+  }, [connected, deck.text, deck.format, send]);
 
   const search = searching && editor.search?.searchId === searchId ? editor.search : null;
   // New results replace the card under a resting mouse without a mouseleave: its preview must not stay open.
@@ -219,7 +216,7 @@ export function DeckEditor({
       suggestFor,
       germanNames: names.german,
     });
-  }, [connected, searchId, shownCount, query, searchFormat, loadPerPage, suggestFor, names.german]);
+  }, [connected, searchId, shownCount, query, searchFormat, loadPerPage, suggestFor, names.german, send]);
   const dragSplit = (e: PointerEvent<HTMLDivElement>) => {
     const box = body.current?.getBoundingClientRect();
     if (!box || box.height <= 0) return;
@@ -250,21 +247,12 @@ export function DeckEditor({
           </label>
           <label className="field field--inline">
             <span className="field__label">{t("decks.format")}</span>
-            <select
-              className="input"
+            <FormatSelect
+              formats={editor.formats}
               value={deck.format ?? ""}
-              onChange={(e) => update({ format: e.target.value === "" ? null : e.target.value })}
-            >
-              <option value="">{t("decks.formatNone")}</option>
-              {(editor.formats ?? []).map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-              {deck.format !== null && editor.formats !== null && !editor.formats.includes(deck.format) && (
-                <option value={deck.format}>{deck.format}</option>
-              )}
-            </select>
+              none={t("decks.formatNone")}
+              onChange={(format) => update({ format: format === "" ? null : format })}
+            />
           </label>
         </div>
 

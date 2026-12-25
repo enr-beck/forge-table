@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode }
 import type { ClientMessage, DraftCard } from "@forge-table/protocol";
 import { initialState, type DeckEditorState } from "../../game/reducer.ts";
 import { namesToLookUp } from "../../decks/deckCards.ts";
+import { useLatest } from "../useLatest.ts";
 
 /**
  * The gateway's deck answers and the way to ask for more, for components deep in the deck dialogs that would
@@ -38,10 +39,7 @@ const MAX_NAMES = 1000;
  */
 export function useCardsByName(names: readonly string[]): Readonly<Record<string, DraftCard>> {
   const { editor, connected, send } = useDeckLookup();
-  const sendRef = useRef(send);
-  useEffect(() => {
-    sendRef.current = send;
-  }, [send]);
+  const latestSend = useLatest(send);
   const asked = useRef(new Set<string>());
   useEffect(() => {
     if (!connected) {
@@ -56,8 +54,8 @@ export function useCardsByName(names: readonly string[]): Readonly<Record<string
     if (missing.length === 0) return;
     for (const n of missing) asked.current.add(n.toLowerCase());
     for (let i = 0; i < missing.length; i += MAX_NAMES) {
-      sendRef.current({ type: "lookupCards", names: missing.slice(i, i + MAX_NAMES) });
+      latestSend.current({ type: "lookupCards", names: missing.slice(i, i + MAX_NAMES) });
     }
-  }, [names, connected, editor.known, editor.unknown]);
+  }, [names, connected, editor.known, editor.unknown, latestSend]);
   return editor.known;
 }

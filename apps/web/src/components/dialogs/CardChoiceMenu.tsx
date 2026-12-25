@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CardState, ChooseRequest, ReplyValue } from "@forge-table/protocol";
+import { useEscape } from "../useEscape.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { OptionLabel } from "./RequestDialog.tsx";
 
@@ -49,14 +50,7 @@ export function CardChoiceMenu({
     menu.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
   }, []);
 
-  useEffect(() => {
-    if (!canCancel) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onReply({ kind: "indices", indices: [] });
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [canCancel, onReply]);
+  useEscape(() => onReply({ kind: "indices", indices: [] }), canCancel);
 
   return (
     <div

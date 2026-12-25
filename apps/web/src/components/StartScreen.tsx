@@ -41,6 +41,8 @@ import { DeckCardsDialog } from "./decks/DeckCardsDialog.tsx";
 import { useDeckViewer } from "./decks/useDeckViewer.ts";
 import { AI_LEVEL_KEY, DECK_KEY, NAME_KEY, PLAYERS_KEY } from "../game/startChoices.ts";
 import { preconKey, randomItem, useFavourites } from "../decks/favourites.ts";
+import { useLatest } from "./useLatest.ts";
+import { FormatSelect } from "./decks/FormatSelect.tsx";
 
 /** Modes with up to four players (phase 050); the gateway refuses more than two in the others. */
 const MULTIPLAYER_MODES: ReadonlySet<GameMode> = new Set<GameMode>([
@@ -589,19 +591,13 @@ export function StartScreen({
                   {modeFormat === null && (
                     <label className="field field--inline">
                       <span className="field__label">{t("start.aiPreconFormat")}</span>
-                      <select
-                        className="input"
+                      <FormatSelect
+                        formats={editor.formats}
                         value={aiPreconFormat}
+                        none={t("precons.allFormats")}
                         disabled={editor.formats === null}
-                        onChange={(e) => setAiPreconFormat(e.target.value)}
-                      >
-                        <option value="">{t("precons.allFormats")}</option>
-                        {(editor.formats ?? []).map((f) => (
-                          <option key={f} value={f}>
-                            {f}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={setAiPreconFormat}
+                      />
                     </label>
                   )}
                   <p className="muted">
@@ -843,14 +839,10 @@ function ScenarioOption({
   onStart: (scenario: string) => void;
 }) {
   const t = useT();
-  // The caller's onSend may be a new function on every render; asking must not repeat then.
-  const send = useRef(onSend);
-  useEffect(() => {
-    send.current = onSend;
-  }, [onSend]);
+  const send = useLatest(onSend);
   useEffect(() => {
     if (connected) send.current({ type: "getScenarios" });
-  }, [connected]);
+  }, [connected, send]);
   return (
     <section className="start__tile start__tile--small start__tile--scenario start__tile--wide">
       <h3 className="start__tile-title">

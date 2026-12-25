@@ -1,5 +1,5 @@
 import type { CardState, GameState } from "@forge-table/protocol";
-import { readStored, writeStored } from "../net/storage.ts";
+import { storedFlag, storeFlag } from "../net/storage.ts";
 
 /**
  * Forge's game log at the table (phase 036). The lines come from Forge as they are, already filtered for this
@@ -10,11 +10,11 @@ import { readStored, writeStored } from "../net/storage.ts";
 export const GAME_LOG_KEY = "forge-table.gameLog";
 
 export function loadGameLogOpen(): boolean {
-  return readStored("local", GAME_LOG_KEY) === "on";
+  return storedFlag(GAME_LOG_KEY, false);
 }
 
 export function saveGameLogOpen(open: boolean): void {
-  writeStored("local", GAME_LOG_KEY, open ? "on" : "off");
+  storeFlag(GAME_LOG_KEY, open);
 }
 
 /**

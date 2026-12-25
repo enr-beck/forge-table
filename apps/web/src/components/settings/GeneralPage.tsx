@@ -1,62 +1,47 @@
 import { useRef, useState } from "react";
-import { MOTION_SETTINGS, type MotionSetting } from "../../game/motion.ts";
+import { MOTION_SETTINGS } from "../../game/motion.ts";
 import { exportSettings, importSettings, resetSettings } from "../../game/settingsTransfer.ts";
-import { LOCALES, type Locale, type MessageKey } from "../../i18n/index.ts";
+import { LOCALES, type MessageKey } from "../../i18n/index.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import type { Profile } from "../../profile/useProfile.ts";
 import { AppSection } from "./AppSection.tsx";
 import { Select, Switch } from "./controls.tsx";
 import { ProfileSection } from "./ProfileSection.tsx";
-
-export interface GeneralPageProps {
-  locale: Locale;
-  onLocale: (locale: Locale) => void;
-  motion: MotionSetting;
-  onMotion: (motion: MotionSetting) => void;
-  /** Seasonal look (phase 082): snow, garland and fireworks by the date. */
-  seasonal: boolean;
-  onSeasonal: (on: boolean) => void;
-  /** The stored settings were replaced (import, reset): read them again. */
-  onReload: () => void;
-  profile: Profile;
-}
+import { useSettings } from "./useSettings.tsx";
 
 /** Settings page "General" (phase 063): language, animations, and all settings as a file or back to the defaults. */
-export function GeneralPage({
-  locale,
-  onLocale,
-  motion,
-  onMotion,
-  seasonal,
-  onSeasonal,
-  onReload,
-  profile,
-}: GeneralPageProps) {
+export function GeneralPage({ profile }: { profile: Profile }) {
   const t = useT();
+  const { settings, change, reload } = useSettings();
   const file = useRef<HTMLInputElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<MessageKey | null>(null);
   const read = async (chosen: File) => {
     const ok = importSettings(await chosen.text());
-    if (ok) onReload();
+    if (ok) reload();
     setResult(ok ? "settings.importDone" : "settings.importFailed");
   };
   return (
     <>
       <Select
         label={t("lang.label")}
-        value={locale}
+        value={settings.locale}
         options={LOCALES.map((value) => ({ value, label: t(`lang.${value}`) }))}
-        onChange={onLocale}
+        onChange={(locale) => change("locale", locale)}
       />
       <Select
         label={t("settings.motion")}
         hint={t("settings.motionHint")}
-        value={motion}
+        value={settings.motion}
         options={MOTION_SETTINGS.map((value) => ({ value, label: t(`settings.motion.${value}`) }))}
-        onChange={onMotion}
+        onChange={(motion) => change("motion", motion)}
       />
-      <Switch label={t("settings.season")} hint={t("settings.seasonHint")} on={seasonal} onChange={onSeasonal} />
+      <Switch
+        label={t("settings.season")}
+        hint={t("settings.seasonHint")}
+        on={settings.seasonal}
+        onChange={(on) => change("seasonal", on)}
+      />
       <ProfileSection profile={profile} />
       <AppSection />
       <section className="settings__item">
@@ -93,7 +78,7 @@ export function GeneralPage({
                 className="button button--danger"
                 onClick={() => {
                   resetSettings();
-                  onReload();
+                  reload();
                   setConfirming(false);
                   setResult("settings.resetDone");
                 }}

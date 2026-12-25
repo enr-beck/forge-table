@@ -1,4 +1,4 @@
-import { readStored, writeStored } from "../net/storage.ts";
+import { storedNumber, writeStored } from "../net/storage.ts";
 
 /** Wait before passing, so you see what is on the stack (above all the opponent's spells) before it resolves. */
 export const AUTO_PASS_DELAY_MS = 1000;
@@ -45,16 +45,17 @@ export const TIMING_KEYS: Readonly<Record<keyof Timings, string>> = {
 };
 
 function load(name: keyof Timings): number {
-  const raw = readStored("local", TIMING_KEYS[name]);
-  const ms = raw === null || raw.trim() === "" ? NaN : Number(raw);
   const { min, max } = TIMING_RANGES[name];
-  return ms >= min && ms <= max ? ms : TIMING_DEFAULTS[name];
+  return storedNumber(TIMING_KEYS[name], min, max, TIMING_DEFAULTS[name]);
 }
 
 export function loadTimings(): Timings {
   return { autoPass: load("autoPass"), preview: load("preview"), notice: load("notice"), drawn: load("drawn") };
 }
 
-export function saveTiming(name: keyof Timings, ms: number): void {
-  writeStored("local", TIMING_KEYS[name], String(ms));
+/** Writes down only what was changed since `before`, so that the others keep following the defaults. */
+export function saveTimings(next: Timings, before: Timings): void {
+  for (const name of ["autoPass", "preview", "notice", "drawn"] as const) {
+    if (next[name] !== before[name]) writeStored("local", TIMING_KEYS[name], String(next[name]));
+  }
 }

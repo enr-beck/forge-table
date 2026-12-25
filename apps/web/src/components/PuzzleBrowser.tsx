@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import type { PuzzleInfo } from "@forge-table/protocol";
 import { useT } from "../i18n/I18nContext.tsx";
 import { DIFFICULTIES, searchPuzzles } from "../puzzles/puzzles.ts";
-import { ModalHead } from "./dialogs/ModalHead.tsx";
+import { Modal } from "./dialogs/Modal.tsx";
 
 /**
  * Forge's puzzles (phase 053) in a dialog: search in name and description, filter by Forge's difficulty, hide the
@@ -33,64 +33,61 @@ export function PuzzleBrowser({
   );
 
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="puzzles-title">
-        <ModalHead id="puzzles-title" title={t("puzzle.title")} closeLabel={t("puzzle.close")} onClose={onClose} />
-        <p className="muted small">{t("puzzle.intro")}</p>
-        <div className="precons__filters">
-          <input
-            className="input"
-            type="search"
-            autoFocus
-            aria-label={t("puzzle.search")}
-            placeholder={t("puzzle.searchPlaceholder")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <select
-            className="input"
-            aria-label={t("puzzle.difficulty")}
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value)}
-          >
-            <option value="">{t("puzzle.allDifficulties")}</option>
-            {DIFFICULTIES.map((d) => (
-              <option key={d} value={d}>
-                {difficultyLabel(t, d)}
-              </option>
-            ))}
-          </select>
-          <label className="puzzle__hide-solved">
-            <input type="checkbox" checked={hideSolved} onChange={(e) => setHideSolved(e.target.checked)} />
-            {t("puzzle.hideSolved")}
-          </label>
-        </div>
-        {puzzles === null ? (
-          <p className="muted">{t("puzzle.loading")}</p>
-        ) : (
-          <>
-            <p className="muted small" aria-live="polite">
-              {t("puzzle.count", { count: matches.length, solved: puzzles.filter((p) => solved.has(p.id)).length })}
-            </p>
-            <div className="choose-scroll">
-              <ul className="decks__list">
-                {matches.map((p) => (
-                  <PuzzleRow
-                    key={p.id}
-                    puzzle={p}
-                    solved={solved.has(p.id)}
-                    picked={picked === p.id}
-                    connected={connected}
-                    onSelect={() => setPicked(picked === p.id ? null : p.id)}
-                    onStart={() => onStart(p)}
-                  />
-                ))}
-              </ul>
-            </div>
-          </>
-        )}
+    <Modal className="precons" title={t("puzzle.title")} closeLabel={t("puzzle.close")} onClose={onClose}>
+      <p className="muted small">{t("puzzle.intro")}</p>
+      <div className="precons__filters">
+        <input
+          className="input"
+          type="search"
+          autoFocus
+          aria-label={t("puzzle.search")}
+          placeholder={t("puzzle.searchPlaceholder")}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <select
+          className="input"
+          aria-label={t("puzzle.difficulty")}
+          value={difficulty}
+          onChange={(e) => setDifficulty(e.target.value)}
+        >
+          <option value="">{t("puzzle.allDifficulties")}</option>
+          {DIFFICULTIES.map((d) => (
+            <option key={d} value={d}>
+              {difficultyLabel(t, d)}
+            </option>
+          ))}
+        </select>
+        <label className="puzzle__hide-solved">
+          <input type="checkbox" checked={hideSolved} onChange={(e) => setHideSolved(e.target.checked)} />
+          {t("puzzle.hideSolved")}
+        </label>
       </div>
-    </div>
+      {puzzles === null ? (
+        <p className="muted">{t("puzzle.loading")}</p>
+      ) : (
+        <>
+          <p className="muted small" aria-live="polite">
+            {t("puzzle.count", { count: matches.length, solved: puzzles.filter((p) => solved.has(p.id)).length })}
+          </p>
+          <div className="choose-scroll">
+            <ul className="decks__list">
+              {matches.map((p) => (
+                <PuzzleRow
+                  key={p.id}
+                  puzzle={p}
+                  solved={solved.has(p.id)}
+                  picked={picked === p.id}
+                  connected={connected}
+                  onSelect={() => setPicked(picked === p.id ? null : p.id)}
+                  onStart={() => onStart(p)}
+                />
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
+    </Modal>
   );
 }
 

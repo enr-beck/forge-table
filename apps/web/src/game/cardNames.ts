@@ -1,5 +1,5 @@
 import { config } from "../config.ts";
-import { readStored, writeStored } from "../net/storage.ts";
+import { storedChoice, writeStored } from "../net/storage.ts";
 import { imageBaseUrl } from "./cardImages.ts";
 
 /**
@@ -17,11 +17,10 @@ export const CARD_NAMES_KEY = "forge-table.cardNames";
 
 /** The chosen language, or null as long as none was chosen: the names then follow the setting "Language". */
 export function loadCardNameLanguage(): CardNameLanguage | null {
-  const stored = readStored("local", CARD_NAMES_KEY);
-  return stored === "de" || stored === "en" ? stored : null;
+  return storedChoice(CARD_NAMES_KEY, ["en", "de"], null);
 }
 
-export function saveCardNameLanguage(language: CardNameLanguage): void {
+export function saveCardNameLanguage(language: CardNameLanguage | null): void {
   writeStored("local", CARD_NAMES_KEY, language);
 }
 
