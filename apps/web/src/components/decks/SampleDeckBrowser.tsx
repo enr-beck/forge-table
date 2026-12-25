@@ -60,7 +60,9 @@ export function SampleDeckBrowser({
     ? decks.filter((d) => {
         const facts = factsOf(sampleCheckable(d));
         return (
-          facts !== undefined && (format === "" || facts.formats.includes(format)) && matchesColors(facts.colors, colors)
+          facts !== undefined &&
+          (format === "" || facts.formats.includes(format)) &&
+          matchesColors(facts.colors, colors)
         );
       })
     : decks;
@@ -73,56 +75,55 @@ export function SampleDeckBrowser({
   const { unknown } = useDeckLookup().editor;
 
   const list = (items: readonly SampleDeck[]) => (
-            <ul className="decks__list">
-              {items.map((d) => {
-                const facts = factsOf(sampleCheckable(d));
-                const list = parseDeckText(d.text);
-                const art = firstKnown(sampleArtNames(t, d), cards, unknown);
-                return (
-                  <li key={d.id} className="decks__item">
-                    <DeckArts names={art === null ? [] : [art]} cards={cards} />
-                    <div className="decks__item-info">
-                      <span className="precons__name">
-                        <FavouriteStar favourite={sampleKey(d.id)} name={d.name} />
-                        <strong>{d.name}</strong>
-                        {facts !== undefined && <DeckColors colors={facts.colors} />}
-                      </span>
-                      <span className="muted small">
-                        {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
-                      </span>
-                      <SampleDeckGuide id={d.id} />
-                      {facts !== undefined && (
-                        <>
-                          <LegalFormats legal={facts.formats} target={null} />
-                          <WhyNotLegal facts={facts} target={null} />
-                        </>
-                      )}
-                    </div>
-                    <div className="decks__item-actions">
-                      <button type="button" className="button button--small button--primary" onClick={() => onPick(d, art ?? undefined)}>
-                        {t("samples.copy")}
-                      </button>
-                      {onShowCards && (
-                        <button type="button" className="button button--small" onClick={() => onShowCards(d)}>
-                          {t("deckCards.show")}
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+    <ul className="decks__list">
+      {items.map((d) => {
+        const facts = factsOf(sampleCheckable(d));
+        const list = parseDeckText(d.text);
+        const art = firstKnown(sampleArtNames(t, d), cards, unknown);
+        return (
+          <li key={d.id} className="decks__item">
+            <DeckArts names={art === null ? [] : [art]} cards={cards} />
+            <div className="decks__item-info">
+              <span className="precons__name">
+                <FavouriteStar favourite={sampleKey(d.id)} name={d.name} />
+                <strong>{d.name}</strong>
+                {facts !== undefined && <DeckColors colors={facts.colors} />}
+              </span>
+              <span className="muted small">
+                {t("decks.counts", { main: countCards(list.main), side: countCards(list.sideboard) })}
+              </span>
+              <SampleDeckGuide id={d.id} />
+              {facts !== undefined && (
+                <>
+                  <LegalFormats legal={facts.formats} target={null} />
+                  <WhyNotLegal facts={facts} target={null} />
+                </>
+              )}
+            </div>
+            <div className="decks__item-actions">
+              <button
+                type="button"
+                className="button button--small button--primary"
+                onClick={() => onPick(d, art ?? undefined)}
+              >
+                {t("samples.copy")}
+              </button>
+              {onShowCards && (
+                <button type="button" className="button button--small" onClick={() => onShowCards(d)}>
+                  {t("deckCards.show")}
+                </button>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="samples-title">
-        <ModalHead
-          id="samples-title"
-          title={t("samples.title")}
-          closeLabel={t("precons.close")}
-          onClose={onClose}
-        />
+        <ModalHead id="samples-title" title={t("samples.title")} closeLabel={t("precons.close")} onClose={onClose} />
         <div className="precons__filters">
           <select
             className="input"

@@ -54,7 +54,9 @@ export function DeckAnalysisView({ facts }: { facts: DeckFacts | undefined }) {
           </p>
         )}
         {/* Points are for Canadian Highlander, a format without a commander. */}
-        {analysis.points !== null && facts.bracket === null && <p className="deck-analysis__points small">{analysis.points}</p>}
+        {analysis.points !== null && facts.bracket === null && (
+          <p className="deck-analysis__points small">{analysis.points}</p>
+        )}
       </section>
     </div>
   );
@@ -75,7 +77,9 @@ function Curve({ curve }: { curve: readonly CurveStep[] }) {
             <li key={i} className="mana-curve__step" title={label} aria-label={label}>
               <span className="mana-curve__column" aria-hidden="true">
                 <span className="mana-curve__count">{step.permanents + step.spells || ""}</span>
-                {step.spells > 0 && <span className="mana-curve__bar mana-curve__bar--spells" style={height(step.spells)} />}
+                {step.spells > 0 && (
+                  <span className="mana-curve__bar mana-curve__bar--spells" style={height(step.spells)} />
+                )}
                 {step.permanents > 0 && <span className="mana-curve__bar" style={height(step.permanents)} />}
               </span>
               <span className="mana-curve__value" aria-hidden="true">

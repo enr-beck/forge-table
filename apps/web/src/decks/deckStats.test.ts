@@ -64,7 +64,11 @@ describe("wins and losses per deck (phase 071)", () => {
 
   it("two devices with one personal code add up their games, and a reset reaches the other", () => {
     const list = (...games: PlayedGame[]) => ({ [DECK_STATS_KEY]: JSON.stringify(games) });
-    const merged = mergeProfiles(list(game("1"), game("2")), list(game("2"), game("3")), list(game("1"), game("2"), game("4")));
+    const merged = mergeProfiles(
+      list(game("1"), game("2")),
+      list(game("2"), game("3")),
+      list(game("1"), game("2"), game("4")),
+    );
     expect((JSON.parse(merged[DECK_STATS_KEY] ?? "") as PlayedGame[]).map((g) => g.id)).toEqual(["2", "3", "4"]);
   });
 
@@ -83,7 +87,10 @@ describe("recording a finished game", () => {
   const base = fixture("state").state;
   const [me, other] = [base.players.find((p) => p.id === base.youId)!, base.players.find((p) => p.id !== base.youId)!];
   const room = { ...fixture("room"), code: "ABCDEF", puzzle: null, scenario: null };
-  const [human, ai] = [{ ...room.seats[0]!, seat: 0, kind: "human" as const }, { ...room.seats[0]!, seat: 1, kind: "ai" as const }];
+  const [human, ai] = [
+    { ...room.seats[0]!, seat: 0, kind: "human" as const },
+    { ...room.seats[0]!, seat: 1, kind: "ai" as const },
+  ];
 
   function record(change: Partial<ClientState>, options: { out?: boolean; others?: readonly boolean[] } = {}) {
     sessionStorage.setItem(PLAYED_DECK_KEY, "saved:a");
@@ -112,9 +119,9 @@ describe("recording a finished game", () => {
   });
 
   it("another person at the table makes it a game against friends", () => {
-    expect(record({ ...over(me.name), room: { ...room, seats: [human, { ...human, seat: 1 }, { ...ai, seat: 2 }] } })).toEqual([
-      "friends won",
-    ]);
+    expect(
+      record({ ...over(me.name), room: { ...room, seats: [human, { ...human, seat: 1 }, { ...ai, seat: 2 }] } }),
+    ).toEqual(["friends won"]);
   });
 
   it("out while the others play on is a loss; out with one other left waits for Forge's result", () => {

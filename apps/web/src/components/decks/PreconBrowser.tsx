@@ -65,13 +65,16 @@ export function PreconBrowser({
   const favourites = useFavourites();
   const { keys } = favourites;
   const matches = useMemo(
-    () =>
-      searchPrecons(precons ?? [], query, format, cardNames.of).filter((p) => matchesColors(p.colors, colors)),
+    () => searchPrecons(precons ?? [], query, format, cardNames.of).filter((p) => matchesColors(p.colors, colors)),
     [precons, query, format, colors, cardNames],
   );
   const marked = matches.filter((p) => keys.has(preconKey(p.id)));
   const groups = useMemo(
-    () => groupPrecons(precons ?? [], matches.filter((p) => !keys.has(preconKey(p.id)))),
+    () =>
+      groupPrecons(
+        precons ?? [],
+        matches.filter((p) => !keys.has(preconKey(p.id))),
+      ),
     [precons, matches, keys],
   );
   const { isOpen, toggle } = useOpenGroups(query.trim() !== "" || groups.length === 1);
@@ -151,12 +154,7 @@ export function PreconBrowser({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="precons-title">
-        <ModalHead
-          id="precons-title"
-          title={title}
-          closeLabel={t("precons.close")}
-          onClose={onClose}
-        />
+        <ModalHead id="precons-title" title={title} closeLabel={t("precons.close")} onClose={onClose} />
         <div className="precons__filters">
           <input
             className="input"
@@ -265,15 +263,15 @@ function PreconRow({
       <div className="precons__row">
         <FavouriteStar favourite={preconKey(precon.id)} name={precon.name} />
         <button type="button" className="precons__select" aria-expanded={picked} onClick={onSelect}>
-        <span className="precons__name">
-          <strong>{precon.name}</strong>
-          {precon.colors === "" ? (
-            <span className="muted small">{t("precons.colorless")}</span>
-          ) : (
-            <ManaCost cost={colorSymbols(precon.colors)} />
-          )}
-        </span>
-        <span className="muted small">
+          <span className="precons__name">
+            <strong>{precon.name}</strong>
+            {precon.colors === "" ? (
+              <span className="muted small">{t("precons.colorless")}</span>
+            ) : (
+              <ManaCost cost={colorSymbols(precon.colors)} />
+            )}
+          </span>
+          <span className="muted small">
             {symbol !== null && (
               <span className="set-symbol" aria-hidden="true">
                 {symbol}

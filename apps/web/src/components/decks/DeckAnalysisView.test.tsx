@@ -16,7 +16,10 @@ describe("DeckAnalysisView", () => {
     expect(screen.getByLabelText("Mana value 1: 12 permanents, 12 instants and sorceries").textContent).toContain("24");
     expect(screen.getByLabelText(/^Mana value 8\+/)).toBeTruthy();
     // Only colours the deck has something of: the heading row and red.
-    expect(screen.getAllByRole("row").map((r) => r.textContent)).toEqual(["ColourSymbols in costsLands for it", "R4420"]);
+    expect(screen.getAllByRole("row").map((r) => r.textContent)).toEqual([
+      "ColourSymbols in costsLands for it",
+      "R4420",
+    ]);
     expect(screen.getByText(/colours: Grizzly Bears$/)).toBeTruthy();
     expect(screen.getByText("At least bracket 3")).toBeTruthy();
     expect(screen.getByText("Rhystic Study")).toBeTruthy();

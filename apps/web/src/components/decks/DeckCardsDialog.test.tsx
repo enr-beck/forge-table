@@ -117,7 +117,14 @@ describe("DeckCardsDialog", () => {
     const onClose = vi.fn();
     const editor = initialState.deckEditor;
     const { rerender } = renderIn(
-      <DeckCardsDialog title="Grave Power" text={undefined} editor={editor} connected onSend={onSend} onClose={onClose} />,
+      <DeckCardsDialog
+        title="Grave Power"
+        text={undefined}
+        editor={editor}
+        connected
+        onSend={onSend}
+        onClose={onClose}
+      />,
     );
     expect(screen.getByText("Loading the deck …")).toBeTruthy();
     expect(onSend).not.toHaveBeenCalled();

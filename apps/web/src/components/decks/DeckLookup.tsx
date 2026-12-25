@@ -20,12 +20,7 @@ const DeckLookupContext = createContext<DeckLookupValue>({
   send: () => {},
 });
 
-export function DeckLookupProvider({
-  editor,
-  connected,
-  send,
-  children,
-}: DeckLookupValue & { children: ReactNode }) {
+export function DeckLookupProvider({ editor, connected, send, children }: DeckLookupValue & { children: ReactNode }) {
   const value = useMemo(() => ({ editor, connected, send }), [editor, connected, send]);
   return <DeckLookupContext.Provider value={value}>{children}</DeckLookupContext.Provider>;
 }

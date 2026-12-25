@@ -2,7 +2,7 @@
 vendor/
 apps/gateway/
 planning/
-decks/
+/decks/
 .claude/
 .github/
 *.md

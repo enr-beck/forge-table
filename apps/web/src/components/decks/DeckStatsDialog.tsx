@@ -81,7 +81,12 @@ export function DeckStatsDialog({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="deck-stats-title">
-        <ModalHead id="deck-stats-title" title={t("deckStats.title")} closeLabel={t("deckStats.close")} onClose={onClose} />
+        <ModalHead
+          id="deck-stats-title"
+          title={t("deckStats.title")}
+          closeLabel={t("deckStats.close")}
+          onClose={onClose}
+        />
         <p className="muted small">{t("deckStats.hint")}</p>
         {rows.length === 0 ? (
           <p className="muted">{t("deckStats.none")}</p>

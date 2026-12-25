@@ -20,7 +20,9 @@ const facts = (formats: string[], colors: string) => ({
   colors,
   unknownCards: [],
   problems: [],
-  formatProblems: [], analysis: null, bracket: null,
+  formatProblems: [],
+  analysis: null,
+  bracket: null,
 });
 
 describe("splitProblem", () => {
@@ -40,7 +42,10 @@ describe("DeckTextFacts", () => {
   it("asks once typing pauses and shows colours, formats and Forge's reasons", () => {
     vi.useFakeTimers();
     const sent: ClientMessage[] = [];
-    const editor = (legality: DeckEditorState["legality"]): DeckEditorState => ({ ...initialState.deckEditor, legality });
+    const editor = (legality: DeckEditorState["legality"]): DeckEditorState => ({
+      ...initialState.deckEditor,
+      legality,
+    });
     const field = (text: string, state: DeckEditorState) => (
       <LocaleProvider value="en">
         <DeckTextFacts scope="player" text={text} editor={state} connected onSend={(m) => sent.push(m)} />

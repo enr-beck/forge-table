@@ -264,23 +264,23 @@ export function DeckManager({
       )}
       {decks.length > 0 && (
         <div className="decks__filters">
-        <label className="field field--inline decks__filter">
-          <span className="field__label">{t("decks.filter")}</span>
-          <select
-            className="input"
-            value={filter}
-            disabled={!connected || editor.formats === null}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="">{t("decks.filterAll")}</option>
-            {(editor.formats ?? []).map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-        </label>
-        <ColorFilter value={colorFilter} disabled={!connected} onChange={setColorFilter} />
+          <label className="field field--inline decks__filter">
+            <span className="field__label">{t("decks.filter")}</span>
+            <select
+              className="input"
+              value={filter}
+              disabled={!connected || editor.formats === null}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="">{t("decks.filterAll")}</option>
+              {(editor.formats ?? []).map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ColorFilter value={colorFilter} disabled={!connected} onChange={setColorFilter} />
         </div>
       )}
       {decks.length > 0 && !connected && <p className="muted small">{t("decks.filterOffline")}</p>}

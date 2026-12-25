@@ -65,7 +65,9 @@ function isPlayedGame(value: unknown): value is PlayedGame {
 export function loadGames(): readonly PlayedGame[] {
   try {
     const parsed: unknown = JSON.parse(readStored("local", DECK_STATS_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter(isPlayedGame).map((g) => ({ ...g, deck: currentDeckKey(g.deck) })) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(isPlayedGame).map((g) => ({ ...g, deck: currentDeckKey(g.deck) }))
+      : [];
   } catch {
     return [];
   }

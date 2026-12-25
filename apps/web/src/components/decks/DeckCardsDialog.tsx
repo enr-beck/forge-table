@@ -62,12 +62,7 @@ export function DeckCardsDialog({
   return (
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal deck-cards" role="dialog" aria-modal="true" aria-labelledby="deck-cards-title">
-        <ModalHead
-          id="deck-cards-title"
-          title={title}
-          closeLabel={t("deckCards.close")}
-          onClose={onClose}
-        />
+        <ModalHead id="deck-cards-title" title={title} closeLabel={t("deckCards.close")} onClose={onClose} />
         {text === undefined ? (
           <p className="muted">{t("deckCards.loading")}</p>
         ) : text === null ? (
@@ -81,7 +76,12 @@ export function DeckCardsDialog({
               {!connected && ` · ${t("deckCards.offline")}`}
             </p>
             {deck.commander.length > 0 && (
-              <Section title={t("deckCards.commander", { n: countCards(deck.commander) })} entries={deck.commander} editor={editor} offset={0} />
+              <Section
+                title={t("deckCards.commander", { n: countCards(deck.commander) })}
+                entries={deck.commander}
+                editor={editor}
+                offset={0}
+              />
             )}
             {groupEntries(deck.main, editor.known).map(({ group, entries }, index) => (
               <Section
@@ -93,7 +93,12 @@ export function DeckCardsDialog({
               />
             ))}
             {deck.sideboard.length > 0 && (
-              <Section title={t("deckCards.sideboard", { n: countCards(deck.sideboard) })} entries={deck.sideboard} editor={editor} offset={100000} />
+              <Section
+                title={t("deckCards.sideboard", { n: countCards(deck.sideboard) })}
+                entries={deck.sideboard}
+                editor={editor}
+                offset={100000}
+              />
             )}
             {unknown.length > 0 && (
               <p className="modal__error">{t("deckCards.unknown", { names: unknown.map((e) => e.name).join(", ") })}</p>

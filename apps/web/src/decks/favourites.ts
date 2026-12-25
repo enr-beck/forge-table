@@ -21,7 +21,9 @@ export function loadFavourites(): ReadonlySet<string> {
   if (!raw) return new Set();
   try {
     const parsed: unknown = JSON.parse(raw);
-    return new Set(Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === "string").map(currentDeckKey) : []);
+    return new Set(
+      Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === "string").map(currentDeckKey) : [],
+    );
   } catch {
     return new Set();
   }

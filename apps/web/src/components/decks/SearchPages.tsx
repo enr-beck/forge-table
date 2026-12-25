@@ -114,41 +114,47 @@ export function SearchPages({
       {/* Always the same box, even without results: DeckEditor measures it. */}
       <div className="deck-editor__results" ref={box}>
         {hasCards && (
-        <div
-          className="deck-editor__pages"
-          ref={scroller}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            const at = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-            if (at !== page) setPage(at);
-          }}
-        >
-          {pages.map((cardsOfPage, p) => (
-            <div key={p} className="deck-editor__page" style={grid} role="group" aria-label={t("decks.page", { n: p + 1 })}>
-              {cardsOfPage.map((card, i) => renderCard(card, p * perPage + i))}
-            </div>
-          ))}
-          {more && (
-            <div className="deck-editor__page deck-editor__page--loading" aria-busy="true">
-              <span className="muted">{t("decks.loadingPage")}</span>
-            </div>
-          )}
-        </div>
+          <div
+            className="deck-editor__pages"
+            ref={scroller}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const at = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+              if (at !== page) setPage(at);
+            }}
+          >
+            {pages.map((cardsOfPage, p) => (
+              <div
+                key={p}
+                className="deck-editor__page"
+                style={grid}
+                role="group"
+                aria-label={t("decks.page", { n: p + 1 })}
+              >
+                {cardsOfPage.map((card, i) => renderCard(card, p * perPage + i))}
+              </div>
+            ))}
+            {more && (
+              <div className="deck-editor__page deck-editor__page--loading" aria-busy="true">
+                <span className="muted">{t("decks.loadingPage")}</span>
+              </div>
+            )}
+          </div>
         )}
       </div>
       {hasCards && (
         <div className="deck-editor__pager" role="group" aria-label={t("decks.pages")}>
           {note}
           {count > 1 && (
-          <button
-            type="button"
-            className="button button--small"
-            aria-label={t("decks.previousPage")}
-            disabled={shown === 0}
-            onClick={() => go(shown - 1)}
-          >
-            ‹
-          </button>
+            <button
+              type="button"
+              className="button button--small"
+              aria-label={t("decks.previousPage")}
+              disabled={shown === 0}
+              onClick={() => go(shown - 1)}
+            >
+              ‹
+            </button>
           )}
           <span className="muted small">
             {count > 1 && t("decks.pageOf", { n: shown + 1, total: pageTotal })}
@@ -156,15 +162,15 @@ export function SearchPages({
             {t("decks.matches", { first, last, count: matches })}
           </span>
           {count > 1 && (
-          <button
-            type="button"
-            className="button button--small"
-            aria-label={t("decks.nextPage")}
-            disabled={shown >= count - 1}
-            onClick={() => go(shown + 1)}
-          >
-            ›
-          </button>
+            <button
+              type="button"
+              className="button button--small"
+              aria-label={t("decks.nextPage")}
+              disabled={shown >= count - 1}
+              onClick={() => go(shown + 1)}
+            >
+              ›
+            </button>
           )}
         </div>
       )}

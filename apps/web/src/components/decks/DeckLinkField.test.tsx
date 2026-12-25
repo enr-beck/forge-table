@@ -25,7 +25,11 @@ function setup() {
   const view = render(field(null));
   fireEvent.change(screen.getByLabelText("Load a deck from a link"), { target: { value: ` ${LINK} ` } });
   fireEvent.click(screen.getByRole("button", { name: "Load deck" }));
-  return { sent, decks, answer: (link: DeckEditorState["link"], connected = true) => view.rerender(field(link, connected)) };
+  return {
+    sent,
+    decks,
+    answer: (link: DeckEditorState["link"], connected = true) => view.rerender(field(link, connected)),
+  };
 }
 
 describe("DeckLinkField (phase 075)", () => {

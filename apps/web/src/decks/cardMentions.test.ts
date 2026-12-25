@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { cardPieces, markedNames, mentionNames, parseCardMarkup, plainText, splitCardMentions } from "./cardMentions.ts";
+import {
+  cardPieces,
+  markedNames,
+  mentionNames,
+  parseCardMarkup,
+  plainText,
+  splitCardMentions,
+} from "./cardMentions.ts";
 
 const deck = `# Test - Standard
 4 Lightning Bolt
