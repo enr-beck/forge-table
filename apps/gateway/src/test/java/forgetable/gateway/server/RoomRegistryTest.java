@@ -93,7 +93,7 @@ class RoomRegistryTest {
         RoomRegistry.Membership m = r.create("Alex", "human", null, null, null, null);
         assertEquals(43, m.token().length(), "32 bytes base64url without padding");
         assertFalse(r.knownTokenHashes().contains(m.token()));
-        assertTrue(r.knownTokenHashes().contains(RoomRegistry.hash(m.token())));
+        assertTrue(r.knownTokenHashes().contains(SeatTokens.hash(m.token())));
         assertSame(m.seat(), r.resume(m.token()).seat());
         assertCode("invalid_token", () -> r.resume("wrong"));
         assertCode("invalid_token", () -> r.resume(null));

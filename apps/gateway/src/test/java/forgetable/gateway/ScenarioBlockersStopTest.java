@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * The stop after blockers are declared (Seat.setPhaseStops): with the client's default stops (own main phases
+ * The stop after blockers are declared (PlayerActions.setPhaseStops): with the client's default stops (own main phases
  * only), Forge still stops there, and buttons.autoPass says whether the player can do anything.
  */
 @ExtendWith(TestSeed.class)

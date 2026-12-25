@@ -3,26 +3,17 @@ package forgetable.gateway.server;
 import forge.deck.Deck;
 import forge.game.Game;
 import forge.game.GameEndReason;
-import forge.game.GameRules;
-import forge.game.GameState;
 import forge.game.GameType;
 import forge.game.GameView;
 import forge.game.Match;
-import forge.game.player.Player;
-import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.DrawOfferCoordinator;
 import forge.gamemodes.match.HostedMatch;
-import forge.gui.interfaces.IGuiGame;
-import forge.player.GamePlayerUtil;
 import forgetable.gateway.Config;
 import forgetable.gateway.Threads;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
-import forgetable.gateway.forge.BoardGuard;
-import forgetable.gateway.forge.GuardedAi;
 import forgetable.gateway.forge.InputGate;
 import forgetable.gateway.forge.MatchScores;
-import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.forge.SpectatorFeed;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.PuzzleInfo;
@@ -30,16 +21,10 @@ import forgetable.gateway.protocol.ScenarioInfo;
 import forgetable.gateway.protocol.SeatBackground;
 import forgetable.gateway.protocol.SeatState;
 import forgetable.gateway.protocol.ServerMessage;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -114,13 +99,6 @@ final class Room {
     private Path startState;
     /** Whether the room shows the guide of startState at the table. */
     private boolean scenarioGuide;
-
-    /**
-     * Forge's puzzle goal goes to the player whose lobby player is Forge's single "GUI player" (Puzzle.addGoalEnforcement
-     * looks for it), so a puzzle room seats its human as that player. The lobby player's name is global; this lock
-     * keeps two puzzle rooms from naming it at the same time while Forge creates the players.
-     */
-    private static final Object GUI_PLAYER_LOCK = new Object();
 
     /** For tests: runs on the start thread before Forge sets the game up, when everybody is ready but nothing exists yet. */
     volatile Runnable beforeStart = () -> {};
@@ -289,29 +267,27 @@ final class Room {
         try {
             deck = ForgeDecks.fromClientText(seat.name, deckText);
         } catch (IllegalArgumentException e) {
-            seat.deck = null;
-            seat.ready = false;
-            broadcastRoom();
-            return new ServerMessage.DeckResult(false, 0, e.getMessage());
+            return refuseDeck(seat, e.getMessage());
         }
         int count = GameModes.cardCount(deck);
-        String modeProblem = count == 0 ? null : GameModes.deckProblem(deck, mode);
-        if (modeProblem != null) {
-            seat.deck = null;
-            seat.ready = false;
-            broadcastRoom();
-            return new ServerMessage.DeckResult(false, 0, modeProblem);
-        }
         if (count == 0) {
-            seat.deck = null;
-            seat.ready = false;
-            broadcastRoom();
-            return new ServerMessage.DeckResult(false, 0, "The deck is empty.");
+            return refuseDeck(seat, "The deck is empty.");
+        }
+        String modeProblem = GameModes.deckProblem(deck, mode);
+        if (modeProblem != null) {
+            return refuseDeck(seat, modeProblem);
         }
         seat.deck = deck;
         seat.ready = false; // a changed deck has to be confirmed again
         broadcastRoom();
         return new ServerMessage.DeckResult(true, count, null);
+    }
+
+    private ServerMessage.DeckResult refuseDeck(Seat seat, String problem) {
+        seat.deck = null;
+        seat.ready = false;
+        broadcastRoom();
+        return new ServerMessage.DeckResult(false, 0, problem);
     }
 
     /**
@@ -405,12 +381,7 @@ final class Room {
         broadcastRoom();
         ServerMessage message = new ServerMessage.ProtocolError(
                 "start_failed", "The game could not be started. Leave the room and try again.");
-        for (Seat s : seats) {
-            s.send(message);
-        }
-        for (Spectator sp : spectators) {
-            sp.connection.send(message);
-        }
+        sendToAll(message);
         endRunningGame(); // in case Forge had begun already
     }
 
@@ -435,137 +406,46 @@ final class Room {
         }
     }
 
-    /** Builds the Forge match: one ProtocolGuiGame per human, the AI as Forge AI player. */
+    /** Hands the seats to Forge (MatchStarter). */
     private void startGame() {
-        List<RegisteredPlayer> players = new ArrayList<>();
-        Map<RegisteredPlayer, IGuiGame> guis = new HashMap<>();
-        GameRules rules;
-        HostedMatch match = new HostedMatch();
-        // Tests and visual checks: the game starts from a fixed board (FT_START_STATE) instead of shuffled decks.
-        final GameState start;
-        GameType type;
-        int handSize = 0; // Forge's usual starting hand, noted for a start state
+        MatchStarter starter = new MatchStarter(settings, images, new MatchEvents());
+        HostedMatch match;
         synchronized (this) {
-            if (puzzle != null) {
-                // A Forge Puzzle is a game state that also adds Forge's goal card and turn limit when applied.
-                start = Puzzles.load(puzzle.id());
-            } else {
-                start = startState == null ? null : loadStartState(startState);
-            }
-            // Forge's game type Puzzle skips the mulligan and lets seat 0 begin, like Forge's own puzzle mode.
-            type = start == null ? gameType : GameType.Puzzle;
-            for (Seat s : seats) {
-                // forVariants puts the deck's commanders (and an Oathbreaker deck's signature spell) into the command
-                // zone and sets Forge's starting life: Commander 40, Brawl 25 with two players, Tiny Leaders 25,
-                // Oathbreaker 20; as Forge's own lobby does. In Momir Basic and MoJhoSto it does the same for the
-                // deck's
-                // avatars, whose printed numbers change life and hand size (24 and 7, 19 and 9).
-                RegisteredPlayer rp = GameModes.isCommanderType(type) || GameModes.hasFixedDeck(type)
-                        ? RegisteredPlayer.forVariants(seats.length, EnumSet.of(type), s.deck, null, false, null, null)
-                        : new RegisteredPlayer(s.deck);
-                if (start != null) {
-                    if (GameModes.hasFixedDeck(mode)) {
-                        rp.assignVanguardAvatar(); // the type here is Puzzle, so forVariants was not used
-                    }
-                    handSize = rp.getStartingHand();
-                    rp.setStartingHand(0); // the state file decides every zone
-                }
-                if (s.isHuman() && puzzle != null) {
-                    rp.setPlayer(GamePlayerUtil.getGuiPlayer()); // named below, see GUI_PLAYER_LOCK
-                    guis.put(
-                            rp,
-                            s.createGui(
-                                    Duration.ofSeconds(settings.replyTimeoutSeconds()),
-                                    Duration.ofMillis(settings.tipTimeoutMs()),
-                                    images));
-                } else if (s.isHuman()) {
-                    rp.setPlayer(GamePlayerUtil.getGuiPlayer(s.name, 0, 0, false));
-                    guis.put(
-                            rp,
-                            s.createGui(
-                                    Duration.ofSeconds(settings.replyTimeoutSeconds()),
-                                    Duration.ofMillis(settings.tipTimeoutMs()),
-                                    images));
-                } else {
-                    rp.setPlayer(
-                            GuardedAi.create(s.name, 1, aiProfile, settings.maxPermanents(), settings.maxCounters()));
-                }
-                players.add(rp);
-            }
+            match = starter.prepare(
+                    new MatchStarter.Plan(mode, gameType, bestOf, puzzle, startState, aiProfile), seats);
             // Spectators watch through seat 0, always a human: its GUI holds the game view (SpectatorFeed).
             spectatorFeed = new SpectatorFeed(seats[0].gui(), images);
-            rules = new GameRules(type);
-            rules.setAppliedVariants(EnumSet.of(type));
-            rules.setGamesPerMatch(bestOf);
-            // Between the games of a match Forge's AI swaps cards against the deck its opponent played, as in Forge's
-            // own matches (HostedMatch.getDefaultRules). It names the swaps in the game log.
-            rules.setAISideboardingEnabled(true);
             hostedMatch = match;
         }
-        // A player who quits the match (Forge's NextGameDecision.QUIT) ends it without another game over.
-        match.setOnMatchOver(this::onGameOver);
-        // Runs on Forge's game thread when a game has ended (after its outcome and last events).
-        match.setEndGameHook(() -> gameThreadDone(match));
-        // Runs on Forge's game thread when the first turn is set up, before anyone has priority; at its end the hook
-        // plays the game itself, so that BoardGuard can end one with an endless board. For a start state this is
-        // also the moment to apply it (as in Forge's puzzle mode): called from any other thread, applyToGame would
-        // only queue the change on that thread. Forge also takes the starting hand of 0 as maximum hand size; like
-        // Forge's puzzle mode (Puzzle.setupMaxPlayerHandSize) the hand size goes back to its usual value afterwards.
-        int maxHand = handSize;
-        match.setStartGameHook(() -> {
-            Game game = match.getGame();
+        starter.start();
+    }
+
+    /** What Forge tells about the match, mostly on its game thread (see Listener). */
+    private final class MatchEvents implements MatchStarter.Listener {
+        @Override
+        public void matchOver() {
+            onGameOver();
+        }
+
+        @Override
+        public void gameEnded(HostedMatch match) {
+            gameThreadDone(match);
+        }
+
+        @Override
+        public void gameStarts() {
             boardLimit = null;
-            if (start != null) {
-                try {
-                    applyStartState(start, game, maxHand);
-                } catch (RuntimeException | Error e) {
-                    // On another thread: this one is Forge's game thread and must not wait for the room's lock.
-                    timers.execute(() -> startFailed(e));
-                    throw e;
-                }
-            }
-            BoardGuard.play(game, settings.maxPermanents(), settings.maxCounters(), this::sendBoardLimit);
-        });
-        // HostedMatch wires each GUI to its human's PlayerControllerHuman and runs the game on its own thread.
-        // With several games per match it waits between games for every human's "next game" (Seat.nextGame).
-        if (puzzle == null) {
-            match.startMatch(rules, EnumSet.of(type), players, guis, null);
-            return;
         }
-        synchronized (GUI_PLAYER_LOCK) {
-            // startMatch creates the players (and copies this name) before it hands the game to its own thread.
-            GamePlayerUtil.getGuiPlayer().setName(seats[0].name);
-            match.startMatch(rules, EnumSet.of(type), players, guis, null);
-        }
-    }
 
-    /** Game thread: puts the board of a start-state file or puzzle on the table (see startGame). */
-    private void applyStartState(GameState start, Game game, int maxHand) {
-        start.applyToGame(game);
-        for (Player p : game.getPlayers()) {
-            if (GameModes.hasFixedDeck(mode)) {
-                // applyToGame empties the command zone, and a state file cannot name avatars: Forge looks its
-                // cards up without the Vanguard ones. So Forge puts them there again.
-                p.initVariantsZones(p.getRegisteredPlayer());
-            }
-            p.setStartingHandSize(maxHand);
-            p.setMaxHandSize(maxHand);
+        @Override
+        public void setupFailed(Throwable cause) {
+            // On another thread: this one is Forge's game thread and must not wait for the room's lock.
+            timers.execute(() -> startFailed(cause));
         }
-        // After its hook Forge lets the first player act in this very step; the only public way to say so.
-        game.getPhaseHandler().onStackResolved();
-    }
 
-    /** Reads a Forge game-state file (the format of Forge's puzzles). */
-    private static GameState loadStartState(Path file) {
-        try {
-            GameState state = new GameState();
-            // Forge's parser fails on empty lines; they help to read the file, so they are dropped here.
-            state.parse(Files.readAllLines(file).stream()
-                    .filter(line -> !line.isBlank())
-                    .toList());
-            return state;
-        } catch (IOException e) {
-            throw new UncheckedIOException("cannot read the start state " + file, e);
+        @Override
+        public void boardLimit(ServerMessage.BoardLimit message) {
+            sendBoardLimit(message);
         }
     }
 
@@ -620,12 +500,7 @@ final class Room {
         if (message.reached()) {
             boardLimit = message;
         }
-        for (Seat s : seats) {
-            s.send(message);
-        }
-        for (Spectator sp : spectators) {
-            sp.connection.send(message);
-        }
+        sendToAll(message);
     }
 
     /** Ends the room and tells the pod the result (games from Forge's match; a player who left loses). */
@@ -857,12 +732,16 @@ final class Room {
     }
 
     private void broadcastRoom() {
-        ServerMessage.Room view = view();
+        sendToAll(view());
+    }
+
+    /** To every player and spectator. Needs no lock: the list of spectators is safe for several threads. */
+    private void sendToAll(ServerMessage message) {
         for (Seat s : seats) {
-            s.send(view);
+            s.send(message);
         }
         for (Spectator sp : spectators) {
-            sp.connection.send(view);
+            sp.connection.send(message);
         }
     }
 

@@ -1,38 +1,22 @@
 package forgetable.gateway.server;
 
-import forge.card.CardEdition;
-import forge.card.mana.ManaCostShard;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
-import forge.deck.DeckSection;
-import forge.deck.DeckgenUtil;
-import forge.game.GameType;
 import forge.item.PaperCard;
-import forge.model.FModel;
-import forgetable.gateway.draft.Cube;
-import forgetable.gateway.draft.DeckSuggestion;
 import forgetable.gateway.draft.DraftCards;
 import forgetable.gateway.draft.DraftEngine;
 import forgetable.gateway.draft.DraftSeeds;
 import forgetable.gateway.draft.DraftSetList;
-import forgetable.gateway.draft.DraftSets;
-import forgetable.gateway.draft.DraftThemes;
 import forgetable.gateway.draft.DraftTips;
-import forgetable.gateway.draft.ForgeCubes;
 import forgetable.gateway.draft.SealedPools;
 import forgetable.gateway.images.ImageRegistry;
-import forgetable.gateway.protocol.CubeChoice;
+import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.DraftLogSeat;
 import forgetable.gateway.protocol.DraftSeatState;
 import forgetable.gateway.protocol.MatchResult;
 import forgetable.gateway.protocol.ServerMessage;
-import forgetable.gateway.protocol.Standing;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -65,45 +49,6 @@ final class DraftPod {
         }
     }
 
-    /** draft = booster draft, sealed = six boosters per seat, no picking (phase 012). */
-    enum Format {
-        DRAFT("draft"),
-        SEALED("sealed");
-
-        final String json;
-
-        Format(String json) {
-            this.json = json;
-        }
-
-        /** null = draft. */
-        static Format parse(String json) {
-            if (json == null) {
-                return DRAFT;
-            }
-            for (Format f : values()) {
-                if (f.json.equals(json)) {
-                    return f;
-                }
-            }
-            throw new RoomException("bad_format", "The format is \"draft\" or \"sealed\".");
-        }
-    }
-
-    /** Games per match between the pod's players unless the host chooses otherwise. */
-    static final int DEFAULT_BEST_OF = 3;
-
-    /** Basic lands in the order of SubmitDraftDeck.lands (WUBRG). */
-    static final List<String> BASIC_LANDS = List.of("Plains", "Island", "Swamp", "Mountain", "Forest");
-    /** Most copies of one basic land in a submitted deck; plenty for any limited deck. */
-    static final int MAX_BASIC_LANDS = 40;
-    /**
-     * Copies of each basic land put into the sideboard of a submitted deck (phase 012), so the lands can
-     * change with the cards between the games of a match – as Forge's own sealed mode adds basic lands
-     * to the pool.
-     */
-    static final int SIDEBOARD_BASIC_LANDS = 10;
-
     final String code;
     private final GatewaySettings settings;
     private final DraftSettings draftSettings;
@@ -115,20 +60,10 @@ final class DraftPod {
     private final List<MatchResult> results = new ArrayList<>();
 
     private int host;
-    private Format format;
-    private int bestOf;
+    /** The host's choices; fixed once the draft has started. */
+    private DraftOptions options;
     /** Sealed pools (null in the lobby and for drafts). */
     private SealedPools sealed;
-
-    private DraftSetList sets;
-    /** How the sets were chosen: DraftSetList.ONE, PER_ROUND or RANDOM (phase 052). */
-    private String setMode;
-    /** The theme random sets are drawn from (DraftThemes), null = all sets or another set mode. */
-    private String theme;
-
-    private long seed;
-    /** The host typed the seed; false = random, then nobody is told it before the end of the draft. */
-    private boolean seedTyped;
 
     private Phase phase = Phase.LOBBY;
     private DraftEngine engine;
@@ -139,31 +74,20 @@ final class DraftPod {
 
     DraftPod(
             String code,
-            Format format,
-            int bestOf,
-            String setMode,
-            DraftSetList sets,
-            long seed,
-            boolean seedTyped,
-            int seatCount,
+            DraftOptions options,
             GatewaySettings settings,
             DraftSettings draftSettings,
             ScheduledExecutorService timers,
             ImageRegistry images,
             RoomRegistry registry) {
         this.code = code;
-        this.format = format;
-        this.bestOf = bestOf;
-        this.setMode = setMode;
-        this.sets = sets;
-        this.seed = seed;
-        this.seedTyped = seedTyped;
+        this.options = options;
         this.settings = settings;
         this.draftSettings = draftSettings;
         this.timers = timers;
         this.images = images;
         this.registry = registry;
-        resize(seatCount);
+        resize(options.seatCount());
     }
 
     // ------------------------------------------------------------------ lobby
@@ -185,44 +109,17 @@ final class DraftPod {
         throw new RoomException("draft_not_found", "No free seat in a draft with this code.");
     }
 
-    synchronized void configure(
-            DraftSeat by,
-            String formatJson,
-            int games,
-            String setCode,
-            String seedText,
-            boolean keepSeed,
-            int seatCount,
-            String mode,
-            List<String> setCodes,
-            CubeChoice cube,
-            String themeId) {
+    synchronized void configure(DraftSeat by, ClientMessage.ConfigureDraft message) {
         requirePhase(Phase.LOBBY, "The draft has already started.");
         requireHost(by);
-        Format f = Format.parse(formatJson);
-        int b = checkBestOf(games);
-        String m = parseSetMode(mode);
-        long s = keepSeed ? seed : parseSeed(seedText);
-        String th = DraftSetList.RANDOM.equals(m) ? checkTheme(themeId) : null;
-        DraftSetList chosen = DraftSetList.CUBE.equals(m)
-                ? DraftSetList.of(chooseCube(cube))
-                : chooseSets(m, setCode, setCodes, s, th);
-        if (seatCount < 2 || seatCount > 8) {
-            throw new RoomException("bad_seats", "A draft has 2 to 8 seats.");
-        }
-        for (int i = seatCount; i < seats.size(); i++) {
+        DraftOptions changed = options.changed(message, draftSettings);
+        for (int i = changed.seatCount(); i < seats.size(); i++) {
             if (seats.get(i).isTaken()) {
                 throw new RoomException("bad_seats", "Seat " + (i + 1) + " is taken.");
             }
         }
-        format = f;
-        bestOf = b;
-        setMode = m;
-        theme = th;
-        sets = chosen;
-        seed = s;
-        seedTyped = keepSeed ? seedTyped : isTyped(seedText);
-        resize(seatCount);
+        options = changed;
+        resize(options.seatCount());
         touch();
         broadcast();
     }
@@ -234,7 +131,7 @@ final class DraftPod {
     synchronized void start(DraftSeat by) {
         requirePhase(Phase.LOBBY, "The draft has already started.");
         requireHost(by);
-        requireEnoughCards();
+        options.requireEnoughCards();
         List<DraftLogSeat> logSeats = new ArrayList<>();
         int ai = 0;
         for (DraftSeat s : seats) {
@@ -245,8 +142,8 @@ final class DraftPod {
             logSeats.add(new DraftLogSeat(s.index, s.kind, s.name));
         }
         touch();
-        if (format == Format.SEALED) {
-            sealed = new SealedPools(sets, seed, seats.size());
+        if (options.isSealed()) {
+            sealed = new SealedPools(options.sets(), options.seed(), seats.size());
             phase = Phase.BUILDING;
             for (DraftSeat s : seats) {
                 if (!s.isHuman()) {
@@ -259,7 +156,7 @@ final class DraftPod {
             }
             return;
         }
-        engine = new DraftEngine(sets, seed, logSeats);
+        engine = new DraftEngine(options.sets(), options.seed(), logSeats);
         phase = Phase.DRAFTING;
         afterPicks(0);
     }
@@ -356,27 +253,7 @@ final class DraftPod {
     /** Deck from pool indices plus basic lands; the rest of the pool is the sideboard. Forge checks the limited rules. */
     synchronized ServerMessage.DeckResult submitDeck(DraftSeat seat, List<Integer> main, List<Integer> lands) {
         requirePhase(Phase.BUILDING, "Decks are built after the draft.");
-        List<PaperCard> pool = pool(seat.index);
-        if (main == null || lands == null || lands.size() != BASIC_LANDS.size()) {
-            throw new RoomException("bad_message", "main and five land counts are required.");
-        }
-        Deck deck = new Deck(seat.name);
-        Set<Integer> used = addPoolCards(deck, pool, main);
-        for (int i = 0; i < pool.size(); i++) {
-            if (!used.contains(i)) {
-                deck.getOrCreate(DeckSection.Sideboard).add(pool.get(i));
-            }
-        }
-        for (int c = 0; c < BASIC_LANDS.size(); c++) {
-            Integer n = lands.get(c);
-            if (n == null || n < 0 || n > MAX_BASIC_LANDS) {
-                throw new RoomException("bad_deck", "Between 0 and " + MAX_BASIC_LANDS + " of each basic land.");
-            }
-            if (n > 0) {
-                deck.getMain().add(basicLand(BASIC_LANDS.get(c)), n);
-            }
-            deck.getOrCreate(DeckSection.Sideboard).add(basicLand(BASIC_LANDS.get(c)), SIDEBOARD_BASIC_LANDS);
-        }
+        Deck deck = builderFor(seat).build(seat.name, main, lands);
         String problem = DeckFormat.Limited.getDeckConformanceProblem(deck);
         int count = deck.getMain().countAll();
         touch();
@@ -394,49 +271,19 @@ final class DraftPod {
     /** Forge's suggestion for the basic lands of a deck with these pool cards, as in its desktop deck editor. */
     synchronized ServerMessage.SuggestedLands suggestLands(DraftSeat seat, List<Integer> main) {
         requirePhase(Phase.BUILDING, "Decks are built after the draft.");
-        if (main == null) {
-            throw new RoomException("bad_message", "main is required.");
-        }
-        Deck deck = new Deck(seat.name);
-        addPoolCards(deck, pool(seat.index), main);
-        Map<ManaCostShard, Integer> lands = DeckgenUtil.suggestBasicLandCount(deck);
-        return new ServerMessage.SuggestedLands(List.of( // same order as BASIC_LANDS
-                lands.get(ManaCostShard.WHITE),
-                lands.get(ManaCostShard.BLUE),
-                lands.get(ManaCostShard.BLACK),
-                lands.get(ManaCostShard.RED),
-                lands.get(ManaCostShard.GREEN)));
+        return builderFor(seat).suggestLands(main);
     }
 
     /** The deck Forge's AI would build from the seat's own pool (phase 061); asking again gives the same deck. */
     synchronized ServerMessage.SuggestedDeck suggestDeck(DraftSeat seat) {
         requirePhase(Phase.BUILDING, "Decks are built after the draft.");
         touch();
-        DeckSuggestion s;
-        try {
-            s = DeckSuggestion.of(
-                    pool(seat.index),
-                    landSetCode(),
-                    DraftSeeds.derive(seed, "suggest-deck", seat.index),
-                    BASIC_LANDS,
-                    sets.cube() != null);
-        } catch (RuntimeException e) { // Forge gives up on pools it finds no two colours in
-            System.err.println("Forge could not suggest a deck: " + e);
-            throw new RoomException("no_suggestion", "Forge could not build a deck from this pool.");
-        }
-        return new ServerMessage.SuggestedDeck(s.main(), s.lands());
+        return builderFor(seat).suggestDeck(DraftSeeds.derive(options.seed(), "suggest-deck", seat.index));
     }
 
-    /** Puts the pool cards with these indices into the main deck; returns the indices, each allowed once. */
-    private static Set<Integer> addPoolCards(Deck deck, List<PaperCard> pool, List<Integer> main) {
-        Set<Integer> used = new HashSet<>();
-        for (Integer i : main) {
-            if (i == null || i < 0 || i >= pool.size() || !used.add(i)) {
-                throw new RoomException("bad_deck", "The deck names a card that is not in your pool.");
-            }
-            deck.getMain().add(pool.get(i));
-        }
-        return used;
+    private PoolDeckBuilder builderFor(DraftSeat seat) {
+        String landSetCode = sealed != null ? sealed.landSetCode() : engine.landSetCode();
+        return new PoolDeckBuilder(pool(seat.index), landSetCode, options.isCube());
     }
 
     /**
@@ -468,8 +315,8 @@ final class DraftPod {
                     null,
                     other.name,
                     other.deck,
-                    gameType(),
-                    bestOf,
+                    options.gameType(),
+                    options.bestOf(),
                     resultListener(seat.index, other.index));
             return;
         }
@@ -492,17 +339,12 @@ final class DraftPod {
                     other.connection(),
                     other.name,
                     other.deck,
-                    gameType(),
-                    bestOf,
+                    options.gameType(),
+                    options.bestOf(),
                     resultListener(seat.index, other.index));
             return;
         }
         broadcast();
-    }
-
-    /** Forge's limited game type for the pod's matches: sideboarding between games, 40-card decks. */
-    private GameType gameType() {
-        return format == Format.SEALED ? GameType.Sealed : GameType.Draft;
     }
 
     /** Room seat 0 = draft seat a, room seat 1 = draft seat b (see RoomRegistry.startDraftMatch). */
@@ -518,55 +360,12 @@ final class DraftPod {
         broadcast();
     }
 
-    /**
-     * Standings from the results: matches and games won and lost per seat, best first (match wins,
-     * then fewer match losses, then games won minus games lost, then seat). Counting only.
-     */
-    private List<Standing> standings() {
-        int n = seats.size();
-        int[] matchWins = new int[n];
-        int[] matchLosses = new int[n];
-        int[] gameWins = new int[n];
-        int[] gameLosses = new int[n];
-        for (MatchResult r : results) {
-            gameWins[r.seatA()] += r.winsA();
-            gameLosses[r.seatA()] += r.winsB();
-            gameWins[r.seatB()] += r.winsB();
-            gameLosses[r.seatB()] += r.winsA();
-            if (r.winner() != null) {
-                int loser = r.winner() == r.seatA() ? r.seatB() : r.seatA();
-                matchWins[r.winner()]++;
-                matchLosses[loser]++;
-            }
-        }
-        List<Standing> rows = new ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            rows.add(new Standing(i, matchWins[i], matchLosses[i], gameWins[i], gameLosses[i]));
-        }
-        rows.sort(Comparator.comparingInt((Standing r) -> -r.matchWins())
-                .thenComparingInt(Standing::matchLosses)
-                .thenComparingInt(r -> -(r.gameWins() - r.gameLosses()))
-                .thenComparingInt(Standing::seat));
-        return rows;
-    }
-
     /** The seat's cards: its picks (draft) or its opened boosters (sealed). */
     private List<PaperCard> pool(int seat) {
         if (sealed != null) {
             return sealed.pool(seat);
         }
         return engine == null ? List.of() : engine.pool(seat);
-    }
-
-    private String landSetCode() {
-        return sealed != null ? sealed.landSetCode() : engine.landSetCode();
-    }
-
-    private PaperCard basicLand(String name) {
-        String set = landSetCode();
-        PaperCard card =
-                set == null ? null : FModel.getMagicDb().getCommonCards().getCard(name, set);
-        return card != null ? card : FModel.getMagicDb().getCommonCards().getCard(name);
     }
 
     // ------------------------------------------------------------------ connections
@@ -622,13 +421,9 @@ final class DraftPod {
             }
         }
         if (seat.index == host) {
-            if (phase == Phase.LOBBY && seedTyped) {
+            if (phase == Phase.LOBBY && options.seedTyped()) {
                 // The host who leaves knows this seed and could look up the packs; the next host must not learn it.
-                seed = DraftSeeds.random();
-                seedTyped = false;
-                if (DraftSetList.RANDOM.equals(setMode)) {
-                    sets = DraftSetList.random(seed, theme); // drawn from the seed
-                }
+                options = options.withNewSeed();
             }
             for (DraftSeat s : seats) {
                 if (s.isHuman() && s.isTaken() && !s.left) {
@@ -691,9 +486,10 @@ final class DraftPod {
      * last one.
      */
     private String visibleSeed(DraftSeat to) {
-        boolean visible =
-                phase == Phase.LOBBY ? seedTyped && to.index == host : phase == Phase.BUILDING && sealed == null;
-        return visible ? DraftSeeds.format(seed) : null;
+        boolean visible = phase == Phase.LOBBY
+                ? options.seedTyped() && to.index == host
+                : phase == Phase.BUILDING && sealed == null;
+        return visible ? DraftSeeds.format(options.seed()) : null;
     }
 
     /** The pod as this seat may see it. */
@@ -707,6 +503,7 @@ final class DraftPod {
             list.add(new DraftSeatState(
                     s.index, s.kind, s.name, connected, auto, picks, picking, s.deck != null, s.opponent));
         }
+        DraftSetList sets = options.sets();
         int round = engine == null ? 1 : engine.round();
         int pick = engine == null ? 1 : engine.pickInRound();
         int rounds = engine == null ? 3 : engine.rounds();
@@ -714,8 +511,8 @@ final class DraftPod {
                 code,
                 phase.json,
                 host,
-                format.json,
-                bestOf,
+                options.format().json,
+                options.bestOf(),
                 sets.firstCode(),
                 sets.names(),
                 visibleSeed(to),
@@ -725,11 +522,11 @@ final class DraftPod {
                 rounds,
                 draftSettings.pickTimerSeconds(),
                 List.copyOf(results),
-                standings(),
-                setMode,
+                PodStandings.of(results, seats.size()),
+                options.setMode(),
                 sets.asProtocol(),
                 sets.cube() == null ? null : sets.cube().asProtocol(),
-                theme);
+                options.theme());
     }
 
     synchronized Phase phase() {
@@ -741,7 +538,7 @@ final class DraftPod {
      * long as the pod exists (see visibleSeed): a replay with the same cube deals the same cards.
      */
     synchronized boolean keepsSeedSecret(long s) {
-        return seed == s && (phase != Phase.BUILDING || sealed != null);
+        return options.seed() == s && (phase != Phase.BUILDING || sealed != null);
     }
 
     /** For tests: the engine (null in the lobby). */
@@ -770,12 +567,12 @@ final class DraftPod {
                     engine.step(),
                     engine.round(),
                     engine.pickInRound(),
-                    DraftCards.of(pack, images, sets.cube() != null),
+                    DraftCards.of(pack, images, options.isCube()),
                     secondsLeft,
                     // Only from this seat's own pack and picks: nothing about other seats.
-                    DraftTips.topPicks(pack, pool(s.index), sets.cube() != null)));
+                    DraftTips.topPicks(pack, pool(s.index), options.isCube())));
         }
-        s.send(new ServerMessage.DraftPool(DraftCards.of(pool(s.index), images, sets.cube() != null)));
+        s.send(new ServerMessage.DraftPool(DraftCards.of(pool(s.index), images, options.isCube())));
     }
 
     // ------------------------------------------------------------------ helpers
@@ -805,114 +602,6 @@ final class DraftPod {
     private void requireHost(DraftSeat by) {
         if (by.index != host) {
             throw new RoomException("not_host", "Only the host can do this.");
-        }
-    }
-
-    static int checkBestOf(int games) {
-        if (games != 1 && games != 3) {
-            throw new RoomException("bad_best_of", "A match has 1 or 3 games.");
-        }
-        return games;
-    }
-
-    /** null = DraftSetList.ONE. */
-    static String parseSetMode(String mode) {
-        if (mode == null || DraftSetList.ONE.equals(mode)) {
-            return DraftSetList.ONE;
-        }
-        if (DraftSetList.PER_ROUND.equals(mode) || DraftSetList.RANDOM.equals(mode) || DraftSetList.CUBE.equals(mode)) {
-            return mode;
-        }
-        throw new RoomException("bad_set", "Unknown set choice " + mode + ".");
-    }
-
-    /** null = all sets. */
-    private static String checkTheme(String id) {
-        if (id != null && !DraftThemes.exists(id)) {
-            throw new RoomException("bad_set", "Forge has no draft theme " + id + ".");
-        }
-        return id;
-    }
-
-    /** The cube the host chose; null = the one already chosen (e.g. only the number of seats changes). */
-    private Cube chooseCube(CubeChoice choice) {
-        if (choice == null) {
-            if (sets.cube() == null) {
-                throw new RoomException("bad_cube", "Choose a cube.");
-            }
-            return sets.cube();
-        }
-        if (choice.id() != null) {
-            Cube cube = ForgeCubes.find(choice.id());
-            if (cube == null) {
-                throw new RoomException("bad_cube", "Forge has no cube " + choice.id() + ".");
-            }
-            return cube;
-        }
-        try {
-            return Cube.fromText(choice.name(), choice.text(), draftSettings.maxCubeCards());
-        } catch (Cube.CubeException e) {
-            throw new RoomException("bad_cube", e.getMessage());
-        }
-    }
-
-    /** Every card is dealt only as often as it is in the cube, so a small cube is enough for fewer seats only. */
-    private void requireEnoughCards() {
-        if (sets.cube() == null) {
-            return;
-        }
-        int enoughFor = sets.cube().seatsFor(format == Format.SEALED ? SealedPools.BOOSTERS : DraftSetList.ROUNDS);
-        if (seats.size() > enoughFor) {
-            throw new RoomException(
-                    "cube_too_small",
-                    "The cube has " + sets.cube().size() + " cards, enough for " + enoughFor + " seats, not "
-                            + seats.size() + ".");
-        }
-    }
-
-    /** The sets for a set mode (from parseSetMode): setCode for "one", setCodes for "perRound", drawn from seed and theme for "random". */
-    static DraftSetList chooseSets(String mode, String setCode, List<String> setCodes, long seed, String theme) {
-        if (DraftSetList.CUBE.equals(mode)) { // a new draft starts with a set, the host chooses the cube in the lobby
-            throw new RoomException("bad_set", "Choose the cube in the lobby.");
-        }
-        if (DraftSetList.RANDOM.equals(mode)) {
-            return DraftSetList.random(seed, theme);
-        }
-        if (DraftSetList.PER_ROUND.equals(mode)) {
-            if (setCodes == null || setCodes.size() != DraftSetList.ROUNDS) {
-                throw new RoomException(
-                        "bad_set", "Choose one set for each of the " + DraftSetList.ROUNDS + " pack rounds.");
-            }
-            List<CardEdition> editions = new ArrayList<>();
-            for (String code : setCodes) {
-                editions.add(findSet(code));
-            }
-            return DraftSetList.perRound(editions);
-        }
-        return DraftSetList.of(findSet(setCode));
-    }
-
-    private static CardEdition findSet(String code) {
-        CardEdition e = DraftSets.find(code);
-        if (e == null) {
-            throw new RoomException("bad_set", "Forge has no draftable set " + code + ".");
-        }
-        return e;
-    }
-
-    /** false = the gateway draws a random seed. */
-    static boolean isTyped(String seedText) {
-        return seedText != null && !seedText.isBlank();
-    }
-
-    static long parseSeed(String seedText) {
-        if (!isTyped(seedText)) {
-            return DraftSeeds.random();
-        }
-        try {
-            return DraftSeeds.parse(seedText);
-        } catch (IllegalArgumentException e) {
-            throw new RoomException("bad_seed", e.getMessage());
         }
     }
 

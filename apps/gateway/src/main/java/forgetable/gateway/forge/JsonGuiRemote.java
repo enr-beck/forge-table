@@ -432,7 +432,7 @@ public final class JsonGuiRemote implements IRemote {
 
     /**
      * Whether Forge stops after blockers are declared although the player set no stop there: the gateway always
-     * keeps that stop for combat tricks (Seat.setPhaseStops), so with nothing to do the client passes on.
+     * keeps that stop for combat tricks (PlayerActions.setPhaseStops), so with nothing to do the client passes on.
      */
     private boolean isUnchosenBlockersStop(PlayerControllerHuman controller) {
         PhaseHandler phases = controller.getGame().getPhaseHandler();

@@ -195,7 +195,7 @@ class ScenarioCommonTest {
 
     /**
      * Watches for Forge's fix: presses Forge's own Auto button, past our workaround, and fails once that pays. Then
-     * remove PaymentInfo.payWithAuto and autoForgotTheSacrifice, their use in Seat.dispatch, and this test.
+     * remove PaymentInfo.payWithAuto and autoForgotTheSacrifice, their use in PlayerActions.perform, and this test.
      */
     @ParameterizedTest
     @CsvSource({
