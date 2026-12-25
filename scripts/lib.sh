@@ -40,12 +40,27 @@ use_java_and_maven() {
     fi
 }
 
-# Stops with an error if one of the given programs is missing.
+# How to install a program the scripts need: the Homebrew command on macOS, otherwise the download page.
+install_hint() {
+    local formula url
+    case "$1" in
+        mvn) formula=maven url=https://maven.apache.org/install.html ;;
+        node | npm) formula=node url=https://nodejs.org/en/download ;;
+        cloudflared) formula=cloudflared url=https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/ ;;
+        *) echo "see planning/learnings.md"; return ;;
+    esac
+    if [ "$(uname -s)" = Darwin ]; then echo "install it with: brew install $formula"; else echo "install it from $url"; fi
+}
+
+# Stops with an error if any of the given programs is missing; names all of them, each with how to install it.
 require_tools() {
-    local tool
+    local tool missing=""
     for tool in "$@"; do
-        command -v "$tool" >/dev/null || { echo "error: '$tool' not found on PATH (see planning/learnings.md)" >&2; exit 1; }
+        command -v "$tool" >/dev/null && continue
+        echo "error: '$tool' not found on PATH; $(install_hint "$tool")" >&2
+        missing=yes
     done
+    [ -z "$missing" ] || exit 1
 }
 
 # Stops with an error if something already answers on the port.

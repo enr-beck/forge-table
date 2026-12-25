@@ -38,10 +38,7 @@ if [ "${FT_FORGE_REBUILD:-}" != 1 ] && [ "$installed" = yes ] && [ -z "$(git sta
 fi
 
 use_java_and_maven
-if ! command -v mvn >/dev/null; then
-    echo "error: Maven (mvn) not found on PATH. On macOS: brew install maven. Others: https://maven.apache.org/install.html" >&2
-    exit 1
-fi
+require_tools mvn
 mvn -q -B -pl forge-gui -am install -DskipTests -Dcheckstyle.skip
 
 # Forge uses Maven's "CI-friendly" version placeholder ${revision}. The installed POMs keep
