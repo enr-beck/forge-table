@@ -491,6 +491,14 @@ class HiddenInfoTest {
             game.fireEvent(
                     new GameEventAddLog(GameLogEntryType.STACK_RESOLVE, "Test: AI holds " + elves.getName(), elves));
             game.fireEvent(new GameEventAddLog(GameLogEntryType.STACK_RESOLVE, "Test: AI shuffles a card", elves));
+            // Forge's lines about a cast that was broken off name a hand card without passing the card along.
+            for (String brokenOff : List.of(
+                    elves + " - [AI did not cast, no legal targets] - Test",
+                    elves + " - [Couldn't add to stack, failed to target] - Test",
+                    elves + " - returned to Hand (could not be put on the stack)",
+                    "AI cast of card #" + elves.getId() + " was taken back")) {
+                game.fireEvent(new GameEventAddLog(GameLogEntryType.STACK_ADD, brokenOff));
+            }
             // A line with a card the bot sees: kept with the card.
             game.fireEvent(new GameEventAddLog(GameLogEntryType.STACK_RESOLVE, "Test: about a Mountain", mountain));
             // A phase step is not part of Forge's default detail level.
@@ -527,6 +535,7 @@ class HiddenInfoTest {
             for (JsonNode entry : log) {
                 String text = entry.path("text").asText();
                 assertFalse(text.contains("Llanowar Elves"), "hidden hand card named: " + entry);
+                assertFalse(text.contains("card #" + elves.getId()), "id of a hidden hand card: " + entry);
                 assertFalse(text.contains("a phase step"), "phase steps are not shown: " + entry);
             }
 
