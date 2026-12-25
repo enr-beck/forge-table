@@ -2,10 +2,14 @@ package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import forge.ai.ComputerUtil;
 import forge.ai.PlayerControllerAi;
 import forge.game.Game;
+import forge.game.GameLogEntry;
 import forge.game.GameState;
 import forge.game.card.Card;
 import forge.game.player.Player;
@@ -82,6 +86,36 @@ class ForgeBugsTest {
     }
 
     /** The puzzle's board alone, without the goal card (which needs a puzzle room). */
+    /**
+     * When the AI breaks off a cast, Forge names the card in the log, although it is still in the AI's hand, and does
+     * not pass it along. That is why GameLogFeed leaves out such lines. Here the AI "casts" Shock without a target.
+     */
+    @Test
+    void forgeStillNamesTheHandCardOfABrokenOffCast() throws Exception {
+        try (Scenario s = Scenario.start("hidden-ids-combat")) {
+            Game game = s.game();
+            Player ai = game.getPlayers().stream()
+                    .filter(p -> p.getController().isAI())
+                    .findFirst()
+                    .orElseThrow();
+            Card shock = ai.getCardsIn(ZoneType.Hand).get(0);
+            SpellAbility cast = shock.getFirstSpellAbility();
+            cast.setActivatingPlayer(ai);
+            assertNull(crashOnGameThread(() -> ComputerUtil.handlePlayingSpellAbility(ai, cast, null)));
+
+            GameLogEntry line = game.getGameLog().getAllEntries().stream()
+                    .filter(e -> e.message().contains("AI did not cast"))
+                    .findFirst()
+                    .orElse(null);
+            String fixed = "Forge no longer names the card without passing it along: check its other lines of this kind"
+                    + " (forge.md), then remove GameLogFeed.isBrokenOffCast and this test";
+            assertNotNull(line, fixed);
+            assertTrue(line.message().contains("Shock"), fixed);
+            assertNull(line.sourceCard(), fixed);
+            assertTrue(shock.isInZone(ZoneType.Hand), "the card never left the hand");
+        }
+    }
+
     private static GameState board(String id) {
         File file = new File(ForgeConstants.PUZZLE_DIR, id + ".pzl");
         GameState board = new GameState();
