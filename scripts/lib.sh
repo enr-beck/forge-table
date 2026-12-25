@@ -1,4 +1,4 @@
-# Shared functions for dev.sh, host.sh and the skills check and browser-check. Not a program of its own: used with ". lib.sh".
+# Shared functions for build-forge.sh, dev.sh, host.sh and the skills check and browser-check. Not a program of its own: used with ". lib.sh".
 
 # Major version of a java program, e.g. 17 (Java 8 reports "1.8" and gives 1); 0 if it does not run.
 java_major() {

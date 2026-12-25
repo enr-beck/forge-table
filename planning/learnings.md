@@ -24,7 +24,9 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Git worktree in the scratchpad: no Forge assets (CI runs `HiddenInfoTest`), plain `npm ci`, never junction `node_modules`
 
 ## Owner's Mac → [macos.md](learnings/macos.md)
-- Not tried on a real Mac yet; what was adapted and what is known to differ
+- Not fully tried on a real Mac yet; what was adapted and what is known to differ
+- `build-forge.sh`: `grep: pom.xml: No such file or directory`: the submodule is not loaded
+- `node -v` shows an old version although Homebrew's is new: a version manager comes first on `PATH`
 - Maven uses a newer Java than 17: set `JAVA_HOME`
 - BSD `sed` and bash 3.2: which spellings do not work
 - Port 8080 still taken after `dev.sh` was ended without Ctrl+C

@@ -49,6 +49,8 @@ You need:
 ```bash
 git clone --recurse-submodules https://github.com/enr-beck/forge-table.git
 cd forge-table
+# Cloned without --recurse-submodules? Then load Forge now:
+#   git submodule update --init --depth 1 vendor/forge
 
 # Once (and after every Forge update): build Forge. Takes a few minutes.
 ./scripts/build-forge.sh

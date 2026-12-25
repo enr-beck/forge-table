@@ -3,7 +3,7 @@
 Index: [learnings.md](../learnings.md). Format: problem – cause – workaround.
 Set-up: `docs/development.md`, "Development on a Mac".
 
-**Status 2026-12-24:** written from reading the scripts and testing on Linux, not tried on a real Mac yet. Correct it after the first run there.
+**Status 2026-12-24:** written from reading the scripts and testing on Linux, not fully tried on a real Mac yet (2026-12-25: only the checks at the start of `build-forge.sh`, not the build itself). Correct it after the first full run there.
 
 ## 2026-12-24 · Maven uses a newer Java than 17
 - **Problem:** `mvn -version` shows a Java newer than 17, although JDK 17 is installed.
@@ -20,3 +20,13 @@ Set-up: `docs/development.md`, "Development on a Mac".
 - **Problem:** `dev.sh` ended by `kill` instead of Ctrl+C left Maven and the gateway running (seen on Linux).
 - **Cause:** `stop_tree` stopped only the subshell around Maven, and `stop_port` works only on Windows.
 - **Fix:** `stop_tree` now stops all descendants. If a port is still taken: `lsof -ti tcp:8080 -sTCP:LISTEN | xargs kill`.
+
+## 2026-12-25 · `build-forge.sh`: "grep: pom.xml: No such file or directory"
+- **Problem:** the first run after cloning stops with this message.
+- **Cause:** cloned without `--recurse-submodules`, so `vendor/forge` is an empty folder. Not specific to the Mac.
+- **Workaround:** `git submodule update --init --depth 1 vendor/forge`. The script now says so itself.
+
+## 2026-12-25 · Old Node although Homebrew's is new
+- **Problem:** `node -v` shows 14, while `/opt/homebrew/bin/node -v` shows 26; the project needs 22+.
+- **Cause:** a version manager's folder (`~/.servercontrol/shims`) comes before Homebrew's on `PATH`.
+- **Workaround:** switch the version in the version manager, or put `/opt/homebrew/bin` first on `PATH`.

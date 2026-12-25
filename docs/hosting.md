@@ -103,6 +103,7 @@ Each image is downloaded once and then served from the cache to every player. Th
 | Problem | Fix |
 |---|---|
 | `Could not find artifact forge:forge:pom:${revision}` or other missing `forge:*` artifacts | Run `./scripts/build-forge.sh` (again after every submodule update). |
+| `build-forge.sh`: `vendor/forge is empty` (before: `grep: pom.xml: No such file or directory`) | The repository was cloned without `--recurse-submodules`. Run `git submodule update --init --depth 1 vendor/forge`, then `./scripts/build-forge.sh` again. |
 | Compile errors in the gateway after a Forge update | `mvn -q clean test`: without `clean`, Maven keeps classes built against the old Forge. |
 | The badge never says "Connected" | Open `http://localhost:5173`, not `127.0.0.1`, or add your origin to `FT_ALLOWED_ORIGINS`. Is the gateway running? |
 | Port 8080 still in use after stopping the gateway (Windows) | Stopping Maven leaves the gateway's `java.exe` running. PowerShell: `Get-NetTCPConnection -LocalPort 8080 -State Listen \| % { Stop-Process -Id $_.OwningProcess }` |
