@@ -47,3 +47,26 @@ export const TOKEN_KEY = "forge-table.sessionToken";
 export const DRAFT_TOKEN_KEY = "forge-table.draftToken";
 /** The room this tab watches (phase 051), as JSON {code, name}: watched again after a reload or reconnect. */
 export const WATCH_KEY = "forge-table.watching";
+
+/** A setting that is on or off, as "on" / "off"; `fallback` when it is missing or neither. */
+export function storedFlag(key: string, fallback: boolean): boolean {
+  const stored = readStored("local", key);
+  return stored === "on" || (stored !== "off" && fallback);
+}
+
+export function storeFlag(key: string, on: boolean): void {
+  writeStored("local", key, on ? "on" : "off");
+}
+
+/** A setting with a few possible values; `fallback` when it is missing or none of them. */
+export function storedChoice<const T extends string, F>(key: string, choices: readonly T[], fallback: F): T | F {
+  const stored = readStored("local", key);
+  return choices.find((c) => c === stored) ?? fallback;
+}
+
+/** A setting that is a number from min to max; `fallback` when it is missing or unusable. */
+export function storedNumber(key: string, min: number, max: number, fallback: number): number {
+  const raw = readStored("local", key);
+  const value = raw === null || raw.trim() === "" ? NaN : Number(raw);
+  return value >= min && value <= max ? value : fallback;
+}

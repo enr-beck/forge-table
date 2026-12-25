@@ -307,7 +307,7 @@ public final class Session {
                 results.add(new ServerMessage.LegalFormats(
                         d.id(),
                         legality.formats(),
-                        DeckCheck.colors(d.deck()),
+                        legality.colors(),
                         legality.unknownCards(),
                         legality.problems(),
                         legality.formatProblems(),

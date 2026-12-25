@@ -336,7 +336,7 @@ class DeckEditorTest {
         assertEquals(5, wrongColour.formatProblems().size(), wrongColour.toString());
         assertEquals("Commander", wrongColour.formatProblems().get(0).format());
         assertTrue(wrongColour.formatProblems().get(0).problem().contains("Llanowar Elves"), wrongColour.toString());
-        assertEquals("R", DeckCheck.colors(krenko));
+        assertEquals("R", DeckCheck.legality(krenko).colors());
 
         // Phase 040: Goblin Guide is fine in Commander but outside Forge's Brawl card pool.
         DeckCheck.Legality goblinGuide =
@@ -352,7 +352,7 @@ class DeckEditorTest {
         String chandra = "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\nSignature Spell\n1 Lightning Bolt";
         assertEquals(List.of("Oathbreaker"), DeckCheck.legalFormats(chandra));
         assertTrue(DeckCheck.check(1, chandra, "Oathbreaker").legal());
-        assertEquals("R", DeckCheck.colors(chandra));
+        assertEquals("R", DeckCheck.legality(chandra).colors());
         // Forge tells the two apart by card type: the signature spell under "Commander" is the same deck.
         String oneSection = "58 Mountain\nCommander\n1 Chandra, Torch of Defiance\n1 Lightning Bolt";
         assertEquals(List.of("Oathbreaker"), DeckCheck.legalFormats(oneSection));
@@ -433,13 +433,16 @@ class DeckEditorTest {
 
     @Test
     void deckColorsComeFromTheMainDeck() {
-        assertEquals("R", DeckCheck.colors("4 Lightning Bolt\n56 Mountain"));
+        assertEquals("R", DeckCheck.legality("4 Lightning Bolt\n56 Mountain").colors());
         // WUBRG order, whatever the order in the list; the sideboard does not count.
-        assertEquals("UG", DeckCheck.colors("4 Grizzly Bears\n4 Counterspell\n52 Island\nSideboard\n2 Pyroblast"));
+        assertEquals(
+                "UG",
+                DeckCheck.legality("4 Grizzly Bears\n4 Counterspell\n52 Island\nSideboard\n2 Pyroblast")
+                        .colors());
         // Lands have no colour; unknown cards and unreadable lists give "".
-        assertEquals("", DeckCheck.colors("60 Mountain"));
-        assertEquals("", DeckCheck.colors("4 Lightnig Bolt"));
-        assertEquals("", DeckCheck.colors("4 Lightning Bolt\n0 Mountain"));
+        assertEquals("", DeckCheck.legality("60 Mountain").colors());
+        assertEquals("", DeckCheck.legality("4 Lightnig Bolt").colors());
+        assertEquals("", DeckCheck.legality("4 Lightning Bolt\n0 Mountain").colors());
     }
 
     @Test
@@ -457,21 +460,15 @@ class DeckEditorTest {
 
     @Test
     void sessionAnswersWithoutARoom() throws Exception {
-        GatewaySettings settings = new GatewaySettings(
-                List.of(),
-                65536,
-                1000,
-                1000,
-                45,
-                900,
-                120,
-                20,
-                1800,
-                300,
-                2000,
-                10,
-                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
-                Path.of("no-web-dir"));
+        GatewaySettings settings = GatewaySettings.fromConfig().with(v -> {
+            v.allowedOrigins = List.of();
+            v.rateLimitPerSecond = 1000;
+            v.rateLimitBurst = 1000;
+            v.aiDeckPath = Path.of("../../decks/backup/green-stompy.txt")
+                    .toAbsolutePath()
+                    .normalize();
+            v.webDir = Path.of("no-web-dir");
+        });
         registry = new RoomRegistry(settings);
         DraftPodTest.FakeBrowser browser = new DraftPodTest.FakeBrowser();
         Session session = new Session(browser, registry, settings);

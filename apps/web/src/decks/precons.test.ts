@@ -20,7 +20,13 @@ const precon = (name: string, extra: Partial<Precon> = {}): Precon => ({
 });
 
 const list: readonly Precon[] = [
-  precon("Elven Empire", { source: "commander", commanders: ["Lathril, Blade of the Elves"], set: "KHC", setName: "Kaldheim Commander", formats: ["Vintage"] }),
+  precon("Elven Empire", {
+    source: "commander",
+    commanders: ["Lathril, Blade of the Elves"],
+    set: "KHC",
+    setName: "Kaldheim Commander",
+    formats: ["Vintage"],
+  }),
   precon("Grave Power", { set: "DKA", setName: "Dark Ascension", formats: ["Modern", "Vintage"] }),
   precon("Rallying Cry", { description: "Allies from all over Zendikar", formats: ["Modern"] }),
   precon("Woodland Elves", { formats: [] }),

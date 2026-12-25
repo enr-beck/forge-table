@@ -3,6 +3,7 @@ package forgetable.gateway.server;
 import forge.deck.Deck;
 import forge.deck.DeckgenUtil;
 import forge.game.GameType;
+import forgetable.gateway.Threads;
 import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
 import forgetable.gateway.deck.PreconDecks;
@@ -62,11 +63,8 @@ public final class RoomRegistry {
     private final DraftReplays replays;
     private final DeckLinks deckLinks = new DeckLinks();
     /** One thread for all card suggestions, so a website is asked one question at a time (phase 083). */
-    private final ExecutorService suggestionThread = Executors.newSingleThreadExecutor(task -> {
-        Thread t = new Thread(task, "card-suggestions");
-        t.setDaemon(true);
-        return t;
-    });
+    private final ExecutorService suggestionThread =
+            Executors.newSingleThreadExecutor(Threads.daemons("card-suggestions"));
 
     public RoomRegistry(GatewaySettings settings) {
         this(settings, null);
@@ -82,11 +80,7 @@ public final class RoomRegistry {
         this.images = images;
         this.draftSettings = draftSettings;
         this.replays = new DraftReplays(this, images, draftSettings.maxReplays());
-        this.timers = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "room-timers");
-            t.setDaemon(true);
-            return t;
-        });
+        this.timers = Executors.newSingleThreadScheduledExecutor(Threads.daemons("room-timers"));
         // Remove idle lobbies and old finished rooms every 10 seconds.
         timers.scheduleWithFixedDelay(() -> cleanup(System.currentTimeMillis()), 10, 10, TimeUnit.SECONDS);
     }

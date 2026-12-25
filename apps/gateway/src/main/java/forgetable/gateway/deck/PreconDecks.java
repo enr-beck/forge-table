@@ -4,15 +4,14 @@ import forge.StaticData;
 import forge.card.CardEdition;
 import forge.deck.CardPool;
 import forge.deck.Deck;
-import forge.deck.DeckProxy;
 import forge.deck.DeckSection;
-import forge.game.GameType;
 import forge.gamemodes.quest.QuestController;
 import forge.item.PaperCard;
 import forge.item.PreconDeck;
 import forge.localinstance.properties.ForgeConstants;
 import forge.util.storage.IStorage;
 import forge.util.storage.StorageBase;
+import forgetable.gateway.Threads;
 import forgetable.gateway.forge.CardColors;
 import forgetable.gateway.protocol.ServerMessage;
 import java.io.File;
@@ -50,10 +49,7 @@ public final class PreconDecks {
 
     /** Reads the decks in a background thread, so that a later {@link #all()} answers at once. */
     public static void warmUp() {
-        Thread t = new Thread(PreconDecks::all, "precon-decks");
-        // A daemon thread does not keep the JVM alive when everything else has stopped.
-        t.setDaemon(true);
-        t.start();
+        Threads.daemon("precon-decks", PreconDecks::all).start();
     }
 
     /** All decks, sorted by name. The first call reads them (waits for a running warm-up instead). */
@@ -161,10 +157,10 @@ public final class PreconDecks {
                 edition == null ? about.set() : edition.getCode(),
                 edition == null ? about.setName() : edition.getName(),
                 year,
-                CardColors.letters(new DeckProxy(deck, "Precon", GameType.Constructed, null).getColor()),
+                CardColors.ofDeck(deck),
                 DeckCheck.legalFormats(text),
                 description == null || description.isBlank() ? null : description.strip(),
-                countMain(deck),
+                GameModes.cardCount(deck),
                 GameModes.hasCommander(deck),
                 commanders(deck));
         entries.add(new Entry(info, text));
@@ -190,10 +186,10 @@ public final class PreconDecks {
                 extra.set(),
                 extra.setName(),
                 extra.year(),
-                CardColors.letters(new DeckProxy(deck, "Precon", GameType.Constructed, null).getColor()),
+                CardColors.ofDeck(deck),
                 DeckCheck.legalFormats(text),
                 null,
-                countMain(deck),
+                GameModes.cardCount(deck),
                 GameModes.hasCommander(deck),
                 commanders(deck));
         entries.add(new Entry(info, text));
@@ -219,23 +215,21 @@ public final class PreconDecks {
      * (phase 039; before, it was part of the main deck); other sections (planes, schemes, …) are left out.
      */
     static String toText(Deck deck) {
-        Map<String, Integer> main = new LinkedHashMap<>();
-        addCounts(main, deck.getMain());
-        Map<String, Integer> side = new LinkedHashMap<>();
-        addCounts(side, deck.get(DeckSection.Sideboard));
         StringBuilder sb = new StringBuilder();
-        main.forEach((name, n) -> sb.append(n).append(' ').append(name).append('\n'));
-        if (!side.isEmpty()) {
-            sb.append("Sideboard\n");
-            side.forEach((name, n) -> sb.append(n).append(' ').append(name).append('\n'));
-        }
-        Map<String, Integer> commander = new LinkedHashMap<>();
-        addCounts(commander, deck.get(DeckSection.Commander));
-        if (!commander.isEmpty()) {
-            sb.append("Commander\n");
-            commander.forEach((name, n) -> sb.append(n).append(' ').append(name).append('\n'));
-        }
+        addSection(sb, "", deck.getMain());
+        addSection(sb, "Sideboard\n", deck.get(DeckSection.Sideboard));
+        addSection(sb, "Commander\n", deck.get(DeckSection.Commander));
         return sb.toString();
+    }
+
+    /** One section of the text list; nothing for an empty one. */
+    private static void addSection(StringBuilder sb, String heading, CardPool pool) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        addCounts(counts, pool);
+        if (!counts.isEmpty()) {
+            sb.append(heading);
+            counts.forEach((name, n) -> sb.append(n).append(' ').append(name).append('\n'));
+        }
     }
 
     /** Names of the cards in the deck's Commander section, as in its text list; empty without one. */
@@ -253,10 +247,5 @@ public final class PreconDecks {
         for (Map.Entry<PaperCard, Integer> card : pool) {
             counts.merge(card.getKey().getName(), card.getValue(), Integer::sum);
         }
-    }
-
-    private static int countMain(Deck deck) {
-        CardPool commander = deck.get(DeckSection.Commander);
-        return deck.getMain().countAll() + (commander == null ? 0 : commander.countAll());
     }
 }

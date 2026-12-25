@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
+import { useLatest } from "../useLatest.ts";
 
 /**
  * Asking the gateway for Forge's precons (phase 033): the list (with Forge's formats for the filter) only when a
@@ -8,11 +9,7 @@ import type { DeckEditorState } from "../../game/reducer.ts";
  * once if it was fetched before); null = the gateway does not know the deck.
  */
 export function usePrecons(editor: DeckEditorState, connected: boolean, onSend: (message: ClientMessage) => void) {
-  // The caller's onSend may be a new function on every render; asking must not repeat then.
-  const send = useRef(onSend);
-  useEffect(() => {
-    send.current = onSend;
-  }, [onSend]);
+  const send = useLatest(onSend);
 
   const asked = useRef(false);
   useEffect(() => {
@@ -24,7 +21,7 @@ export function usePrecons(editor: DeckEditorState, connected: boolean, onSend: 
     asked.current = true;
     if (editor.precons === null) send.current({ type: "getPrecons" });
     if (editor.formats === null) send.current({ type: "getDeckFormats" });
-  }, [connected, editor.precons, editor.formats]);
+  }, [connected, editor.precons, editor.formats, send]);
 
   const waiting = useRef(new Map<string, (text: string | null) => void>());
   const texts = useRef(editor.preconTexts);
@@ -38,15 +35,18 @@ export function usePrecons(editor: DeckEditorState, connected: boolean, onSend: 
     }
   }, [editor.preconTexts]);
 
-  const fetchText = useCallback((id: string, done: (text: string | null) => void) => {
-    const known = texts.current[id];
-    if (known !== undefined) {
-      done(known);
-      return;
-    }
-    waiting.current.set(id, done);
-    send.current({ type: "getPreconDeck", id });
-  }, []);
+  const fetchText = useCallback(
+    (id: string, done: (text: string | null) => void) => {
+      const known = texts.current[id];
+      if (known !== undefined) {
+        done(known);
+        return;
+      }
+      waiting.current.set(id, done);
+      send.current({ type: "getPreconDeck", id });
+    },
+    [send],
+  );
 
   return { needList, fetchText };
 }

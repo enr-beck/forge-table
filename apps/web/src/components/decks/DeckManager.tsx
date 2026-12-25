@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ClientMessage } from "@forge-table/protocol";
 import type { DeckEditorState } from "../../game/reducer.ts";
 import { countCards, parseDeckText } from "../../decks/deckText.ts";
 import { newDeck, type SavedDeck } from "../../decks/deckStore.ts";
-import { matchesColors, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
+import { matchesDeckFilter, NO_COLOR_FILTER } from "../../decks/colorFilter.ts";
 import { copyText } from "../../game/clipboard.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
 import { ColorFilter } from "./ColorFilter.tsx";
@@ -28,6 +28,8 @@ import { resetDeckStats, useDeckRecords } from "../../decks/deckStats.ts";
 import { useDeckViewer } from "./useDeckViewer.ts";
 import { FavouriteStar } from "./FavouriteStar.tsx";
 import { favouritesFirst, savedKey, useFavourites } from "../../decks/favourites.ts";
+import { useDeckFormats } from "./useDeckFormats.ts";
+import { FormatSelect } from "./FormatSelect.tsx";
 
 /**
  * The decks saved in this browser: create, import (text list or sample deck), duplicate, delete,
@@ -70,15 +72,7 @@ export function DeckManager({
   const records = useDeckRecords();
   const [statsOpen, setStatsOpen] = useState(false);
 
-  // The caller's onSend may be a new function on every render; asking must not restart then.
-  const send = useRef(onSend);
-  useEffect(() => {
-    send.current = onSend;
-  }, [onSend]);
-
-  useEffect(() => {
-    if (connected && editor.formats === null) send.current({ type: "getDeckFormats" });
-  }, [connected, editor.formats]);
+  useDeckFormats(editor, connected, onSend);
 
   // Ask Forge once per version of each deck; a deck changed in the editor is asked again on the way back.
   const factsOf = useDeckFacts(decks, editor, connected, onSend, editing !== null);
@@ -116,16 +110,7 @@ export function DeckManager({
 
   // Without a connection there is no filter; a deck not answered yet is hidden while filtering.
   const filtering = connected && (filter !== "" || colorFilter.colors !== "");
-  const filtered = filtering
-    ? decks.filter((d) => {
-        const facts = factsOf(d);
-        return (
-          facts !== undefined &&
-          (filter === "" || facts.formats.includes(filter)) &&
-          matchesColors(facts.colors, colorFilter)
-        );
-      })
-    : decks;
+  const filtered = filtering ? decks.filter((d) => matchesDeckFilter(factsOf(d), filter, colorFilter)) : decks;
   const shown = favouritesFirst(filtered, (d) => favourites.has(savedKey(d.id)));
 
   const create = (deck: SavedDeck) => {
@@ -264,23 +249,17 @@ export function DeckManager({
       )}
       {decks.length > 0 && (
         <div className="decks__filters">
-        <label className="field field--inline decks__filter">
-          <span className="field__label">{t("decks.filter")}</span>
-          <select
-            className="input"
-            value={filter}
-            disabled={!connected || editor.formats === null}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="">{t("decks.filterAll")}</option>
-            {(editor.formats ?? []).map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-        </label>
-        <ColorFilter value={colorFilter} disabled={!connected} onChange={setColorFilter} />
+          <label className="field field--inline decks__filter">
+            <span className="field__label">{t("decks.filter")}</span>
+            <FormatSelect
+              formats={editor.formats}
+              value={filter}
+              none={t("decks.filterAll")}
+              disabled={!connected || editor.formats === null}
+              onChange={setFilter}
+            />
+          </label>
+          <ColorFilter value={colorFilter} disabled={!connected} onChange={setColorFilter} />
         </div>
       )}
       {decks.length > 0 && !connected && <p className="muted small">{t("decks.filterOffline")}</p>}

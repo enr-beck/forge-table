@@ -1,5 +1,5 @@
 import type { GameEventEntry, GameState } from "@forge-table/protocol";
-import { readStored, writeStored } from "../net/storage.ts";
+import { readStored, storedFlag, storedNumber, storeFlag, writeStored } from "../net/storage.ts";
 import type { ButtonsState, OpenRequest } from "./reducer.ts";
 
 /**
@@ -153,19 +153,16 @@ export const SOUND_KEYS = {
 } as const;
 
 export function loadSoundSettings(): SoundSettings {
-  const on = readStored("local", SOUND_KEYS.on);
-  const raw = readStored("local", SOUND_KEYS.volume);
   const muted = (readStored("local", SOUND_KEYS.muted) ?? "").split(",");
-  const volume = raw === null || raw.trim() === "" ? NaN : Number(raw);
   return {
-    on: on === null ? SOUND_DEFAULTS.on : on === "on",
-    volume: volume >= 0 && volume <= 100 ? volume : SOUND_DEFAULTS.volume,
+    on: storedFlag(SOUND_KEYS.on, SOUND_DEFAULTS.on),
+    volume: storedNumber(SOUND_KEYS.volume, 0, 100, SOUND_DEFAULTS.volume),
     muted: SOUND_GROUPS.filter((g) => muted.includes(g)),
   };
 }
 
 export function saveSoundSettings(settings: SoundSettings): void {
-  writeStored("local", SOUND_KEYS.on, settings.on ? "on" : "off");
+  storeFlag(SOUND_KEYS.on, settings.on);
   writeStored("local", SOUND_KEYS.volume, String(settings.volume));
   writeStored("local", SOUND_KEYS.muted, settings.muted.join(","));
 }

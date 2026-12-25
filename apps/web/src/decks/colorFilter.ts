@@ -1,3 +1,4 @@
+import type { DeckFacts } from "../game/reducer.ts";
 /** Colour filter buttons, in Forge's letters (C = colourless). */
 export const COLOR_LETTERS = ["W", "U", "B", "R", "G", "C"] as const;
 
@@ -27,4 +28,11 @@ export function matchesColors(deckColors: string, filter: ColorFilterValue): boo
   const wanted = COLOR_LETTERS.filter((c) => filter.colors.includes(c));
   if (!wanted.every((c) => own.includes(c))) return false;
   return !filter.exact || own.length === wanted.length;
+}
+
+/** Whether a deck passes the filters for format ("" = all) and colours. Without Forge's answer yet it does not. */
+export function matchesDeckFilter(facts: DeckFacts | undefined, format: string, colors: ColorFilterValue): boolean {
+  return (
+    facts !== undefined && (format === "" || facts.formats.includes(format)) && matchesColors(facts.colors, colors)
+  );
 }

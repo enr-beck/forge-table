@@ -1,6 +1,5 @@
 import { CardNamesProvider } from "./components/CardNames.tsx";
-import { loadCardNameLanguage, saveCardNameLanguage, type CardNameLanguage } from "./game/cardNames.ts";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import {
   PROTOCOL_VERSION,
   type ClientAction,
@@ -19,11 +18,10 @@ import {
 import { cardIndex, seats } from "./game/display.ts";
 import { useGateway, type Gateway, type SocketFactory } from "./net/useGateway.ts";
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, WATCH_KEY, writeStored } from "./net/storage.ts";
-import { loadLocale, saveLocale, type Locale } from "./i18n/index.ts";
-import { loadMotion, saveMotion, useMotion, type MotionSetting } from "./game/motion.ts";
-import { currentSeason, loadSeasonal, saveSeasonal, SeasonContext } from "./game/season.ts";
+import { type Locale } from "./i18n/index.ts";
+import { useMotion } from "./game/motion.ts";
+import { currentSeason, SeasonContext } from "./game/season.ts";
 import { SnowFilters } from "./components/Season.tsx";
-import { loadTimings, saveTiming, type Timings } from "./game/timings.ts";
 import { LocaleProvider, useT } from "./i18n/I18nContext.tsx";
 import { StartScreen, storedDeck, type StartRequest } from "./components/StartScreen.tsx";
 import { puzzleGoal } from "./components/PuzzleBrowser.tsx";
@@ -41,19 +39,12 @@ import { ConcedeDialog, DrawOfferDialog, GameOverDialog, Notices, SessionLostDia
 import { CardImagesProvider } from "./components/CardImages.tsx";
 import { DeckLookupProvider } from "./components/decks/DeckLookup.tsx";
 import { CardBacksProvider, type CardBackOf } from "./components/CardBacks.tsx";
-import {
-  drawnCardBack,
-  loadCardBack,
-  parseCardBack,
-  saveCardBack,
-  wireCardBack,
-  type CardBackLook,
-} from "./game/cardBacks.ts";
+import { drawnCardBack, parseCardBack, wireCardBack } from "./game/cardBacks.ts";
 import { DraftScreen } from "./components/draft/DraftScreen.tsx";
 import { ReplayScreen } from "./components/draft/ReplayScreen.tsx";
 import { DraftRatingsProvider } from "./components/draft/DraftRatings.tsx";
+import { SettingsProvider, useSettings } from "./components/settings/useSettings.tsx";
 import { SettingsDialog } from "./components/SettingsDialog.tsx";
-import { loadGameLogOpen, saveGameLogOpen } from "./game/gameLog.ts";
 import { START_KEYS, storedPlayerName } from "./game/startChoices.ts";
 import { reloadFavourites } from "./decks/favourites.ts";
 import { gatewayProfiles, type ProfileApi } from "./profile/api.ts";
@@ -63,52 +54,19 @@ import { DeckManager } from "./components/decks/DeckManager.tsx";
 import { deckKeyOf, reloadDeckStats, rememberPreconTexts } from "./decks/deckStats.ts";
 import { PLAYED_DECK_KEY, useRecordGame } from "./decks/useRecordGame.ts";
 import { loadDecks, saveDecks, type SavedDeck } from "./decks/deckStore.ts";
-import { loadHandZoom, saveHandZoom } from "./game/handZoom.ts";
-import { loadDrawnPlace, saveDrawnPlace, type DrawnPlace } from "./game/drawnCards.ts";
-import { loadLiftPlayable, saveLiftPlayable } from "./game/liftPlayable.ts";
-import {
-  loadKeywordIconLayouts,
-  loadKeywordIcons,
-  saveKeywordIconLayouts,
-  saveKeywordIcons,
-  type KeywordIconLayouts,
-  type KeywordIconStyle,
-} from "./game/keywordIcons.ts";
 import { KeywordIconLayoutsSetting, KeywordIconsSetting } from "./components/KeywordIcons.tsx";
-import { loadStackSide, saveStackSide, type StackSide } from "./game/stackSide.ts";
-import { loadTableOptions, saveTableOption, type TableOptions } from "./game/tableOptions.ts";
-import { loadAutoSettings, saveAutoSetting, type AutoSettings } from "./game/autoSettings.ts";
 import { answersOrderItself, useAutoOrder } from "./components/useAutoOrder.ts";
 import { useGameSounds } from "./components/useGameSounds.ts";
 import { SoundPlayer } from "./audio/soundPlayer.ts";
-import { loadSoundSettings, saveSoundSettings, soundsForEvents, type SoundSettings } from "./game/sounds.ts";
+import { soundsForEvents } from "./game/sounds.ts";
 import {
   DEFAULT_LOOK,
   SAMPLE_COLORS,
-  loadBackgroundsSetting,
   seatLook,
-  loadBrightness,
-  saveBackgroundsSetting,
-  saveBrightness,
-  loadBlur,
-  loadOpponentHalf,
   shuffledStyles,
-  saveBlur,
-  saveOpponentHalf,
   wireMotif,
   type BackgroundLook,
-  type BackgroundSetting,
-  type OpponentHalf,
 } from "./game/backgrounds.ts";
-import {
-  loadCardImagesSetting,
-  loadCardImageStyle,
-  loadStandardArtSetting,
-  saveCardImagesSetting,
-  saveCardImageStyle,
-  type CardImageStyle,
-  saveStandardArtSetting,
-} from "./game/cardImages.ts";
 
 /** Gateway errors after which this tab's seat is gone, so its token is useless. */
 const SESSION_ERROR_CODES = new Set(["invalid_token", "replaced", "room_closed"]);
@@ -145,68 +103,23 @@ export function App({
   createSocket?: SocketFactory;
   profiles?: ProfileApi;
 }) {
-  const [locale, setLocale] = useState<Locale>(initialLocale);
-  const changeLocale = (next: Locale) => {
-    saveLocale(next);
-    setLocale(next);
-  };
-  const [timings, setTimings] = useState(loadTimings);
-  const changeTiming = (name: keyof Timings, ms: number) => {
-    saveTiming(name, ms);
-    setTimings((all) => ({ ...all, [name]: ms }));
-  };
-  const [motion, setMotion] = useState(loadMotion);
-  const changeMotion = (next: MotionSetting) => {
-    saveMotion(next);
-    setMotion(next);
-  };
+  return (
+    <SettingsProvider initialLocale={initialLocale}>
+      <SettingsForAll>
+        <Shell profiles={profiles} {...(createSocket ? { createSocket } : {})} />
+      </SettingsForAll>
+    </SettingsProvider>
+  );
+}
+
+/** The settings that components at any depth read through a context of their own. */
+function SettingsForAll({ children }: { children: ReactNode }) {
+  const { locale, cardNames, cardImages, standardArt, imageStyle, keywordIcons, keywordIconLayouts, timings, motion } =
+    useSettings().settings;
   useMotion(motion);
-  const [cardImages, setCardImages] = useState(loadCardImagesSetting);
-  const changeCardImages = (on: boolean) => {
-    saveCardImagesSetting(on);
-    setCardImages(on);
-  };
-  const [standardArt, setStandardArt] = useState(loadStandardArtSetting);
-  const changeStandardArt = (on: boolean) => {
-    saveStandardArtSetting(on);
-    setStandardArt(on);
-  };
-  const [chosenCardNames, setCardNames] = useState(loadCardNameLanguage);
-  const cardNames = chosenCardNames ?? locale;
-  const changeCardNames = (language: CardNameLanguage) => {
-    saveCardNameLanguage(language);
-    setCardNames(language);
-  };
-  const [imageStyle, setImageStyle] = useState(loadCardImageStyle);
-  const changeImageStyle = (style: CardImageStyle) => {
-    saveCardImageStyle(style);
-    setImageStyle(style);
-  };
-  const [keywordIcons, setKeywordIcons] = useState(loadKeywordIcons);
-  const changeKeywordIcons = (style: KeywordIconStyle) => {
-    saveKeywordIcons(style);
-    setKeywordIcons(style);
-  };
-  const [keywordIconLayouts, setKeywordIconLayouts] = useState(loadKeywordIconLayouts);
-  const changeKeywordIconLayouts = (layouts: KeywordIconLayouts) => {
-    saveKeywordIconLayouts(layouts);
-    setKeywordIconLayouts(layouts);
-  };
-  // Settings imported or reset (phase 063): everything is read again; Shell does the same for its own.
-  const reloadSettings = () => {
-    setLocale(loadLocale(navigator.languages));
-    setTimings(loadTimings());
-    setMotion(loadMotion());
-    setCardImages(loadCardImagesSetting());
-    setStandardArt(loadStandardArtSetting());
-    setCardNames(loadCardNameLanguage());
-    setImageStyle(loadCardImageStyle());
-    setKeywordIcons(loadKeywordIcons());
-    setKeywordIconLayouts(loadKeywordIconLayouts());
-  };
   return (
     <LocaleProvider value={locale}>
-      <CardNamesProvider language={cardNames}>
+      <CardNamesProvider language={cardNames ?? locale}>
         <CardImagesProvider
           enabled={cardImages}
           standardArt={standardArt}
@@ -215,29 +128,7 @@ export function App({
         >
           <KeywordIconsSetting.Provider value={keywordIcons}>
             <KeywordIconLayoutsSetting.Provider value={keywordIconLayouts}>
-              <Shell
-                locale={locale}
-                onLocale={changeLocale}
-                timings={timings}
-                onTiming={changeTiming}
-                motion={motion}
-                onMotion={changeMotion}
-                onReloadSettings={reloadSettings}
-                profiles={profiles}
-                cardImages={cardImages}
-                onCardImages={changeCardImages}
-                standardArt={standardArt}
-                onStandardArt={changeStandardArt}
-                cardNames={cardNames}
-                onCardNames={changeCardNames}
-                imageStyle={imageStyle}
-                onImageStyle={changeImageStyle}
-                keywordIcons={keywordIcons}
-                onKeywordIcons={changeKeywordIcons}
-                keywordIconLayouts={keywordIconLayouts}
-                onKeywordIconLayouts={changeKeywordIconLayouts}
-                {...(createSocket ? { createSocket } : {})}
-              />
+              {children}
             </KeywordIconLayoutsSetting.Provider>
           </KeywordIconsSetting.Provider>
         </CardImagesProvider>
@@ -246,70 +137,11 @@ export function App({
   );
 }
 
-function Shell({
-  locale,
-  onLocale,
-  cardImages,
-  onCardImages,
-  standardArt,
-  onStandardArt,
-  cardNames,
-  onCardNames,
-  imageStyle,
-  onImageStyle,
-  keywordIcons,
-  onKeywordIcons,
-  keywordIconLayouts,
-  onKeywordIconLayouts,
-  timings,
-  onTiming,
-  motion,
-  onMotion,
-  onReloadSettings,
-  profiles,
-  createSocket,
-}: {
-  locale: Locale;
-  onLocale: (l: Locale) => void;
-  cardImages: boolean;
-  onCardImages: (on: boolean) => void;
-  standardArt: boolean;
-  onStandardArt: (on: boolean) => void;
-  cardNames: CardNameLanguage;
-  onCardNames: (language: CardNameLanguage) => void;
-  imageStyle: CardImageStyle;
-  onImageStyle: (style: CardImageStyle) => void;
-  keywordIcons: KeywordIconStyle;
-  onKeywordIcons: (style: KeywordIconStyle) => void;
-  keywordIconLayouts: KeywordIconLayouts;
-  onKeywordIconLayouts: (layouts: KeywordIconLayouts) => void;
-  timings: Timings;
-  onTiming: (name: keyof Timings, ms: number) => void;
-  motion: MotionSetting;
-  onMotion: (motion: MotionSetting) => void;
-  onReloadSettings: () => void;
-  profiles: ProfileApi;
-  createSocket?: SocketFactory;
-}) {
+function Shell({ profiles, createSocket }: { profiles: ProfileApi; createSocket?: SocketFactory }) {
   const t = useT();
   const [state, dispatch] = useReducer(reducer, initialState);
-  const [backgrounds, setBackgrounds] = useState(loadBackgroundsSetting);
-  const [opponentHalf, setOpponentHalf] = useState(loadOpponentHalf);
-  const changeOpponentHalf = (half: OpponentHalf) => {
-    saveOpponentHalf(half);
-    setOpponentHalf(half);
-  };
-  const changeBackgrounds = (setting: BackgroundSetting) => {
-    saveBackgroundsSetting(setting);
-    // Written down too: without a stored choice, loadOpponentHalf goes by the style.
-    saveOpponentHalf(opponentHalf);
-    setBackgrounds(setting);
-  };
-  const [blur, setBlur] = useState(loadBlur);
-  const changeBlur = (percent: number) => {
-    saveBlur(percent);
-    setBlur(percent);
-  };
+  const { settings, change, reload } = useSettings();
+  const { auto, backgrounds, opponentHalf, cardBack, logOpen, sound, tableOptions } = settings;
   // Style "Random" (phase 063): the next one of a shuffled row for each game, also within a match.
   const [randomStyles] = useState(shuffledStyles);
   /** The start page's game mode; not stored, so a reload opens the page with Constructed. */
@@ -326,87 +158,13 @@ function Shell({
     () => ({ ...backgrounds, style: backgrounds.style === "random" ? drawnStyle : backgrounds.style }),
     [backgrounds, drawnStyle],
   );
-  const [brightness, setBrightness] = useState(loadBrightness);
-  const changeBrightness = (percent: number) => {
-    saveBrightness(percent);
-    setBrightness(percent);
-  };
-  const [auto, setAuto] = useState(loadAutoSettings);
-  const changeAuto = (name: keyof AutoSettings, on: boolean) => {
-    saveAutoSetting(name, on);
-    setAuto((s) => ({ ...s, [name]: on }));
-  };
-  const [stackSide, setStackSide] = useState(loadStackSide);
-  const changeStackSide = (side: StackSide) => {
-    saveStackSide(side);
-    setStackSide(side);
-  };
-  const [handZoom, setHandZoom] = useState(loadHandZoom);
-  const changeHandZoom = (percent: number) => {
-    saveHandZoom(percent);
-    setHandZoom(percent);
-  };
-  const [liftPlayable, setLiftPlayable] = useState(loadLiftPlayable);
-  const changeLiftPlayable = (on: boolean) => {
-    saveLiftPlayable(on);
-    setLiftPlayable(on);
-  };
-  const [seasonal, setSeasonal] = useState(loadSeasonal);
-  const changeSeasonal = (on: boolean) => {
-    saveSeasonal(on);
-    setSeasonal(on);
-  };
-  const season = seasonal ? currentSeason() : null;
-  const [drawnPlace, setDrawnPlace] = useState(loadDrawnPlace);
-  const changeDrawnPlace = (place: DrawnPlace) => {
-    saveDrawnPlace(place);
-    setDrawnPlace(place);
-  };
-  const [tableOptions, setTableOptions] = useState(loadTableOptions);
-  const changeTableOption = (name: keyof TableOptions, on: boolean) => {
-    saveTableOption(name, on);
-    setTableOptions((s) => ({ ...s, [name]: on }));
-  };
-  // Our card back (phase 045): the gateway shows it to everybody at the table.
-  const [cardBack, setCardBack] = useState(loadCardBack);
-  const changeCardBack = (look: CardBackLook) => {
-    saveCardBack(look);
-    setCardBack(look);
-  };
-  // Sounds at the table (phase 049): one player for the tab, its setting kept in this browser.
+  const season = settings.seasonal ? currentSeason() : null;
+  // Sounds at the table (phase 049): one player for the tab.
   const [player] = useState(() => new SoundPlayer());
-  const [sound, setSound] = useState(loadSoundSettings);
   useEffect(() => player.setSettings(sound), [player, sound]);
-  const changeSound = (next: SoundSettings) => {
-    saveSoundSettings(next);
-    player.setSettings(next);
-    setSound(next);
-  };
-  const reloadSettings = () => {
-    onReloadSettings();
-    setBackgrounds(loadBackgroundsSetting());
-    setOpponentHalf(loadOpponentHalf());
-    setBrightness(loadBrightness());
-    setBlur(loadBlur());
-    setAuto(loadAutoSettings());
-    setStackSide(loadStackSide());
-    setHandZoom(loadHandZoom());
-    setLiftPlayable(loadLiftPlayable());
-    setDrawnPlace(loadDrawnPlace());
-    setSeasonal(loadSeasonal());
-    setTableOptions(loadTableOptions());
-    setCardBack(loadCardBack());
-    setSound(loadSoundSettings());
-  };
   // Forge's game events arrive in onMessage, which must not change with the game: it reads our id from here.
   const youIdRef = useRef<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  // Forge's game log at the table (phase 036): open or closed, kept in this browser.
-  const [logOpen, setLogOpen] = useState(loadGameLogOpen);
-  const changeLogOpen = (open: boolean) => {
-    saveGameLogOpen(open);
-    setLogOpen(open);
-  };
   // Nothing is passed behind the open popup; closing it starts the wait again.
   const activeAuto = useMemo(
     () => (settingsOpen ? { ...auto, autoPass: false, autoEndMain: false } : auto),
@@ -444,8 +202,7 @@ function Shell({
   // browser's storage already; here it is read again. The start page keeps its own fields, so it starts anew.
   const [startPage, setStartPage] = useState(0);
   const profile = useProfile(profiles, state.connection === "open", (keys) => {
-    reloadSettings();
-    setLogOpen(loadGameLogOpen());
+    reload();
     setDecks(loadDecks());
     reloadFavourites();
     reloadDeckStats();
@@ -677,7 +434,7 @@ function Shell({
   const draftRatings = {
     show: tableOptions.showRatings,
     sortByRating: tableOptions.sortByRating,
-    onSortByRating: (on: boolean) => changeTableOption("sortByRating", on),
+    onSortByRating: (on: boolean) => change("tableOptions", { ...tableOptions, sortByRating: on }),
   };
 
   let main;
@@ -692,16 +449,16 @@ function Shell({
         <GameTable
           backgrounds={look}
           backgroundOf={backgroundOf}
-          brightness={brightness}
-          blur={blur}
-          timings={timings}
+          brightness={settings.brightness}
+          blur={settings.blur}
+          timings={settings.timings}
           auto={tutorial && !settingsOpen ? tutorialAuto(state.game) : activeAuto}
           defaultStops={tutorial}
-          stackSide={stackSide}
-          handZoom={handZoom}
-          liftPlayable={liftPlayable}
+          stackSide={settings.stackSide}
+          handZoom={settings.handZoom}
+          liftPlayable={settings.liftPlayable}
           tableOptions={tableOptions}
-          drawnPlace={drawnPlace}
+          drawnPlace={settings.drawnPlace}
           game={state.game}
           prompt={state.prompt}
           buttons={state.buttons}
@@ -713,7 +470,7 @@ function Shell({
           diceRoll={state.diceRoll}
           cardFlip={state.cardFlip}
           logOpen={logOpen}
-          onCloseLog={() => changeLogOpen(false)}
+          onCloseLog={() => change("logOpen", false)}
           // Spectators (phase 051) only look: nothing they click goes to the gateway.
           onAction={state.watching ? ignoreAction : act}
         />
@@ -891,7 +648,7 @@ function Shell({
               type="button"
               className="button app-header__button"
               aria-pressed={logOpen}
-              onClick={() => changeLogOpen(!logOpen)}
+              onClick={() => change("logOpen", !logOpen)}
             >
               {t("log.toggle")}
             </button>
@@ -1014,65 +771,16 @@ function Shell({
         {state.sessionLost && <SessionLostDialog reason={state.sessionLost} onBack={backToStart} />}
         {settingsOpen && (
           <SettingsDialog
-            auto={auto}
-            onAuto={changeAuto}
-            cardImages={cardImages}
-            onCardImages={onCardImages}
-            standardArt={standardArt}
-            onStandardArt={onStandardArt}
-            cardNames={cardNames}
-            onCardNames={onCardNames}
-            imageStyle={imageStyle}
-            onImageStyle={onImageStyle}
-            keywordIcons={keywordIcons}
-            onKeywordIcons={onKeywordIcons}
-            keywordIconLayouts={keywordIconLayouts}
-            onKeywordIconLayouts={onKeywordIconLayouts}
-            backgroundPage={{
-              backgrounds,
-              look,
-              deckColors: owner.colors,
-              onBackgrounds: changeBackgrounds,
-              brightness,
-              onBrightness: changeBrightness,
-              blur,
-              onBlur: changeBlur,
-              opponentHalf,
-              onOpponentHalf: changeOpponentHalf,
-              cardBack: drawnCardBack(cardBack, owner),
-            }}
-            timings={timings}
-            onTiming={onTiming}
-            generalPage={{
-              locale,
-              onLocale,
-              motion,
-              onMotion,
-              seasonal,
-              onSeasonal: changeSeasonal,
-              onReload: reloadSettings,
-              profile,
-            }}
-            stackSide={stackSide}
-            onStackSide={changeStackSide}
+            look={look}
+            owner={owner}
             autoYields={state.gameOver ? [] : (state.game?.autoYields ?? [])}
             onStopAutoYield={(id) => act({ kind: "stopAutoYield", id })}
-            handZoom={handZoom}
-            onHandZoom={changeHandZoom}
-            liftPlayable={liftPlayable}
-            onLiftPlayable={changeLiftPlayable}
-            drawnPlace={drawnPlace}
-            onDrawnPlace={changeDrawnPlace}
-            cardBackPage={{ cardBack, onCardBack: changeCardBack, owner }}
-            tableOptions={tableOptions}
-            onTableOption={changeTableOption}
-            soundPage={{
-              sound,
-              onSound: (next, sample) => {
-                changeSound(next);
-                player.play(sample); // to hear the new setting
-              },
+            onSound={(next, sample) => {
+              player.setSettings(next);
+              change("sound", next);
+              player.play(sample); // to hear the new setting
             }}
+            profile={profile}
             onClose={() => setSettingsOpen(false)}
           />
         )}

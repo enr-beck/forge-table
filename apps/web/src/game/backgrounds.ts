@@ -1,5 +1,5 @@
 import type { ManaColor } from "@forge-table/protocol";
-import { readStored, writeStored } from "../net/storage.ts";
+import { readStored, storedNumber, writeStored } from "../net/storage.ts";
 
 /**
  * Table backgrounds (phase 011). Which colours a player shows comes from the gateway (PlayerState.colors);
@@ -159,8 +159,7 @@ export const BLUR_STEP = 10;
 const BLUR_MAX_PX = 12;
 
 export function loadBlur(): number {
-  const percent = Number(readStored("local", BLUR_KEY) ?? "0");
-  return percent >= 0 && percent <= BLUR_MAX ? percent : 0;
+  return storedNumber(BLUR_KEY, 0, BLUR_MAX, 0);
 }
 
 export function saveBlur(percent: number): void {
@@ -177,9 +176,7 @@ export const BRIGHTNESS_STEP = 5;
 
 /** The saved percentage, or the default if there is none (or it is unusable). */
 export function loadBrightness(): number {
-  const raw = readStored("local", BRIGHTNESS_KEY);
-  const percent = raw === null || raw.trim() === "" ? NaN : Number(raw);
-  return percent >= 0 && percent <= BRIGHTNESS_MAX ? percent : BRIGHTNESS_DEFAULT;
+  return storedNumber(BRIGHTNESS_KEY, 0, BRIGHTNESS_MAX, BRIGHTNESS_DEFAULT);
 }
 
 export function saveBrightness(percent: number): void {

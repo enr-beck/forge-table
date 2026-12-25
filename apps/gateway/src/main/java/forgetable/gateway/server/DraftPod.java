@@ -917,13 +917,7 @@ final class DraftPod {
     }
 
     private String uniqueName(String requested) {
-        String base = Room.cleanName(requested);
-        String name = base;
-        int n = 2;
-        while (nameTaken(name)) {
-            name = base + " " + n++;
-        }
-        return name;
+        return PlayerNames.unique(requested, this::nameTaken);
     }
 
     private boolean nameTaken(String name) {

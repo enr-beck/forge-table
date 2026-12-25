@@ -33,21 +33,14 @@ class RoomRegistryTest {
     }
 
     private RoomRegistry registry(int maxRooms) {
-        registry = new RoomRegistry(new GatewaySettings(
-                List.of(),
-                65536,
-                20,
-                40,
-                45,
-                900,
-                120,
-                maxRooms,
-                1800,
-                300,
-                2000,
-                10,
-                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
-                Path.of("no-web-dir")));
+        registry = new RoomRegistry(GatewaySettings.fromConfig().with(v -> {
+            v.allowedOrigins = List.of();
+            v.maxRooms = maxRooms;
+            v.aiDeckPath = Path.of("../../decks/backup/green-stompy.txt")
+                    .toAbsolutePath()
+                    .normalize();
+            v.webDir = Path.of("no-web-dir");
+        }));
         return registry;
     }
 

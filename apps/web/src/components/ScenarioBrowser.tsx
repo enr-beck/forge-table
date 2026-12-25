@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import type { ScenarioInfo } from "@forge-table/protocol";
 import { useT, type Translator } from "../i18n/I18nContext.tsx";
 import { compareGroups, scenarioName } from "../game/scenarioName.ts";
-import { ModalHead } from "./dialogs/ModalHead.tsx";
+import { Modal } from "./dialogs/Modal.tsx";
 import { DeckGroup } from "./decks/DeckGroup.tsx";
 import { useOpenGroups } from "./decks/useOpenGroups.ts";
 
@@ -39,18 +39,10 @@ export function ScenarioBrowser({
 }) {
   const t = useT();
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal precons" role="dialog" aria-modal="true" aria-labelledby="scenarios-title">
-        <ModalHead
-          id="scenarios-title"
-          title={t("scenario.listTitle")}
-          closeLabel={t("scenario.listClose")}
-          onClose={onClose}
-        />
-        <p className="muted small">{t("scenario.listIntro")}</p>
-        <ScenarioList scenarios={scenarios} current={current} connected={connected} autoFocus onStart={onStart} />
-      </div>
-    </div>
+    <Modal className="precons" title={t("scenario.listTitle")} closeLabel={t("scenario.listClose")} onClose={onClose}>
+      <p className="muted small">{t("scenario.listIntro")}</p>
+      <ScenarioList scenarios={scenarios} current={current} connected={connected} autoFocus onStart={onStart} />
+    </Modal>
   );
 }
 

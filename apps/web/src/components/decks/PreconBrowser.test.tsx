@@ -98,7 +98,9 @@ describe("PreconBrowser", () => {
     const partners = ["Tymna the Weaver", "Thrasios, Triton Hero"];
     const { container } = renderIn(
       <PreconBrowser
-        precons={precons.slice(0, 2).map((p, i): Precon => (i === 0 ? { ...p, commander: true, commanders: partners } : p))}
+        precons={precons
+          .slice(0, 2)
+          .map((p, i): Precon => (i === 0 ? { ...p, commander: true, commanders: partners } : p))}
         formats={[]}
         title="Decks"
         action="Play"

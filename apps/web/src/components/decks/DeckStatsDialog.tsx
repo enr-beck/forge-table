@@ -14,7 +14,7 @@ import type { SavedDeck } from "../../decks/deckStore.ts";
 import { preconKey, sampleKey, savedKey } from "../../decks/favourites.ts";
 import { sampleDecks } from "../../decks/sampleDecks.ts";
 import { useT } from "../../i18n/I18nContext.tsx";
-import { ModalHead } from "../dialogs/ModalHead.tsx";
+import { Modal } from "../dialogs/Modal.tsx";
 import { DeckColors } from "./DeckFacts.tsx";
 import { Score } from "./DeckRecordLine.tsx";
 import { useDeckFacts } from "./useDeckFacts.ts";
@@ -79,78 +79,75 @@ export function DeckStatsDialog({
   const date = new Intl.DateTimeFormat(t.locale, { day: "numeric", month: "numeric", year: "2-digit" });
 
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="deck-stats-title">
-        <ModalHead id="deck-stats-title" title={t("deckStats.title")} closeLabel={t("deckStats.close")} onClose={onClose} />
-        <p className="muted small">{t("deckStats.hint")}</p>
-        {rows.length === 0 ? (
-          <p className="muted">{t("deckStats.none")}</p>
-        ) : (
-          <table className="deck-stats">
-            <thead>
-              <tr className="muted small">
-                <th scope="col">{t("deckStats.deck")}</th>
-                <th scope="col">{t("deckStats.friends")}</th>
-                <th scope="col">{t("deckStats.ai")}</th>
-                <th scope="col">{t("deckStats.last")}</th>
-                <td />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(([key, record]) => {
-                const deck = named(key);
-                return (
-                  <tr key={key}>
-                    <th scope="row">
-                      <span className="precons__name">
-                        <strong>{deck?.name ?? t("deckStats.unknown")}</strong>
-                        {deck?.colors !== undefined && <DeckColors colors={deck.colors} />}
-                      </span>
-                      {deck && <span className="muted small">{t(`deckStats.${deck.kind}`)}</span>}
-                    </th>
-                    <TallyCell tally={record.friends} />
-                    <TallyCell tally={record.ai} />
-                    <td className="muted small">{date.format(record.last)}</td>
-                    <td>
-                      {confirming === key ? (
-                        <span className="decks__item-actions">
-                          <button
-                            type="button"
-                            className="button button--small button--danger"
-                            onClick={() => {
-                              resetDeckStats(key);
-                              setConfirming(null);
-                            }}
-                          >
-                            {t("deckStats.resetConfirm")}
-                          </button>
-                          <button type="button" className="button button--small" onClick={() => setConfirming(null)}>
-                            {t("deckStats.resetCancel")}
-                          </button>
-                        </span>
-                      ) : (
-                        <button type="button" className="button button--small" onClick={() => setConfirming(key)}>
-                          {t("deckStats.reset")}
+    <Modal title={t("deckStats.title")} closeLabel={t("deckStats.close")} onClose={onClose}>
+      <p className="muted small">{t("deckStats.hint")}</p>
+      {rows.length === 0 ? (
+        <p className="muted">{t("deckStats.none")}</p>
+      ) : (
+        <table className="deck-stats">
+          <thead>
+            <tr className="muted small">
+              <th scope="col">{t("deckStats.deck")}</th>
+              <th scope="col">{t("deckStats.friends")}</th>
+              <th scope="col">{t("deckStats.ai")}</th>
+              <th scope="col">{t("deckStats.last")}</th>
+              <td />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([key, record]) => {
+              const deck = named(key);
+              return (
+                <tr key={key}>
+                  <th scope="row">
+                    <span className="precons__name">
+                      <strong>{deck?.name ?? t("deckStats.unknown")}</strong>
+                      {deck?.colors !== undefined && <DeckColors colors={deck.colors} />}
+                    </span>
+                    {deck && <span className="muted small">{t(`deckStats.${deck.kind}`)}</span>}
+                  </th>
+                  <TallyCell tally={record.friends} />
+                  <TallyCell tally={record.ai} />
+                  <td className="muted small">{date.format(record.last)}</td>
+                  <td>
+                    {confirming === key ? (
+                      <span className="decks__item-actions">
+                        <button
+                          type="button"
+                          className="button button--small button--danger"
+                          onClick={() => {
+                            resetDeckStats(key);
+                            setConfirming(null);
+                          }}
+                        >
+                          {t("deckStats.resetConfirm")}
                         </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row">{t("deckStats.all")}</th>
-                <TallyCell tally={sum(rows.map(([, r]) => r.friends))} />
-                <TallyCell tally={sum(rows.map(([, r]) => r.ai))} />
-                <td />
-                <td />
-              </tr>
-            </tfoot>
-          </table>
-        )}
-      </div>
-    </div>
+                        <button type="button" className="button button--small" onClick={() => setConfirming(null)}>
+                          {t("deckStats.resetCancel")}
+                        </button>
+                      </span>
+                    ) : (
+                      <button type="button" className="button button--small" onClick={() => setConfirming(key)}>
+                        {t("deckStats.reset")}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{t("deckStats.all")}</th>
+              <TallyCell tally={sum(rows.map(([, r]) => r.friends))} />
+              <TallyCell tally={sum(rows.map(([, r]) => r.ai))} />
+              <td />
+              <td />
+            </tr>
+          </tfoot>
+        </table>
+      )}
+    </Modal>
   );
 }
 

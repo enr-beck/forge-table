@@ -109,12 +109,14 @@ public final class GameModes {
         return deck.getMain().countAll() + (commander == null ? 0 : commander.countAll());
     }
 
+    /** Our answer when a deck with a commander is to be played as a constructed one (phase 039). */
+    static final String COMMANDER_ONLY =
+            "A deck with a commander is played only in Commander, Brawl, Oathbreaker or Tiny Leaders.";
+
     /** Why the deck cannot be played in a room of this game type, or null when it can. */
     public static String deckProblem(Deck deck, GameType type) {
         if (!isCommanderType(type)) {
-            return hasCommander(deck)
-                    ? "A deck with a commander is played only in Commander, Brawl, Oathbreaker or Tiny Leaders."
-                    : constructedSizeProblem(deck, type);
+            return hasCommander(deck) ? COMMANDER_ONLY : constructedSizeProblem(deck, type);
         }
         if (!hasCommander(deck)) {
             return "A " + DeckFormats.nameOf(type) + " room needs a deck with a Commander section.";
