@@ -58,6 +58,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Bot-vs-AI games repeat per seed if the bot acts only when Forge waits (`FuzzBot`); traps: the "waiting" display, no new prompt after an empty choice, *End Turn*, the AI's time-limited Monte Carlo search
 - Nightly fuzz run red: a huge board (Doubling Season + Oko) never ends and starves later games in the same JVM; puzzles Forge cannot set up
 - `FuzzRepeatTest` red once: the bot answered a prompt twice on a slow machine; it now asks the seat whether Forge waits (`Seat.settledPrompt`)
+- Nightly fuzz run red: a lone blocker on a menace attacker the bot could not take back; counters that double (`FT_MAX_COUNTERS`)
 
 ## CI, TypeScript, hosting → [ci-and-tooling.md](learnings/ci-and-tooling.md)
 - `ci-watch` finds no run: branch filter, `paths-ignore`

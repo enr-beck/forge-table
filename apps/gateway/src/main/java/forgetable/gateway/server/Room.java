@@ -489,7 +489,8 @@ final class Room {
                                     Duration.ofMillis(settings.tipTimeoutMs()),
                                     images));
                 } else {
-                    rp.setPlayer(GuardedAi.create(s.name, 1, aiProfile, settings.maxPermanents()));
+                    rp.setPlayer(
+                            GuardedAi.create(s.name, 1, aiProfile, settings.maxPermanents(), settings.maxCounters()));
                 }
                 players.add(rp);
             }
@@ -525,7 +526,7 @@ final class Room {
                     throw e;
                 }
             }
-            BoardGuard.play(game, settings.maxPermanents(), this::sendBoardLimit);
+            BoardGuard.play(game, settings.maxPermanents(), settings.maxCounters(), this::sendBoardLimit);
         });
         // HostedMatch wires each GUI to its human's PlayerControllerHuman and runs the game on its own thread.
         // With several games per match it waits between games for every human's "next game" (Seat.nextGame).

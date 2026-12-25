@@ -173,6 +173,14 @@ public final class Config {
         return positiveIntEnv("FT_MAX_PERMANENTS", 500);
     }
 
+    /**
+     * Most counters of one kind on one card; with more the game ends in a draw. Forge runs the triggers once per
+     * counter added, so 27 Doubling Seasons doubling one +1/+1 counter (134 million) keep it busy for hours.
+     */
+    public static int maxCounters() {
+        return positiveIntEnv("FT_MAX_COUNTERS", 1000000);
+    }
+
     // ------------------------------------------------------------------ card images (phase 009)
 
     /** Card images from Scryfall through the gateway. false = clients get imageKey null and show text. */

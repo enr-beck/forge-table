@@ -5,8 +5,10 @@ import forge.ai.LobbyPlayerAi;
 import forge.game.Game;
 import forge.game.event.GameEvent;
 import forge.game.event.GameEventCardChangeZone;
+import forge.game.event.GameEventCardCounters;
 import forge.game.player.Player;
 import forge.player.GamePlayerUtil;
+import forgetable.gateway.protocol.ServerMessage;
 
 /**
  * Forge's AI player with the board limit of {@link BoardGuard} also in the copies of the game it thinks in. Forge's AI
@@ -21,33 +23,36 @@ public final class GuardedAi extends LobbyPlayerAi {
      * it ("a runaway copy must not kill the real game", FlatMonteCarloPicker.rollout).
      */
     static final class CopyTooLarge extends OutOfMemoryError {
-        final transient Player player;
+        /** What the table is told if the try-out ends the real game (see BoardGuard.play). */
+        final transient ServerMessage.BoardLimit limit;
 
-        CopyTooLarge(Player player) {
-            super("a player has too many permanents in the AI's copy of the game");
-            this.player = player;
+        CopyTooLarge(ServerMessage.BoardLimit limit) {
+            super("the AI's copy of the game is over a board limit");
+            this.limit = limit;
         }
     }
 
     private final int limit;
+    private final int counterLimit;
 
-    private GuardedAi(LobbyPlayerAi ai, int limit) {
+    private GuardedAi(LobbyPlayerAi ai, int limit, int counterLimit) {
         super(ai.getName(), null);
         setAiProfile(ai.getAiProfile());
         setAvatarIndex(ai.getAvatarIndex());
         setSleeveIndex(ai.getSleeveIndex());
         this.limit = limit;
+        this.counterLimit = counterLimit;
     }
 
-    /** An AI player as Forge makes it (GamePlayerUtil.createAiPlayer), with this limit. */
-    public static GuardedAi create(String name, int avatar, String profile, int limit) {
-        return new GuardedAi((LobbyPlayerAi) GamePlayerUtil.createAiPlayer(name, avatar, profile), limit);
+    /** An AI player as Forge makes it (GamePlayerUtil.createAiPlayer), with these limits (see BoardGuard). */
+    public static GuardedAi create(String name, int avatar, String profile, int limit, int counterLimit) {
+        return new GuardedAi((LobbyPlayerAi) GamePlayerUtil.createAiPlayer(name, avatar, profile), limit, counterLimit);
     }
 
     @Override
     public Player createIngamePlayer(Game game, int id) {
         Player player = super.createIngamePlayer(game, id);
-        game.subscribeToEvents(new CopyGuard(game, limit));
+        game.subscribeToEvents(new CopyGuard(game, limit, counterLimit));
         return player;
     }
 
@@ -55,19 +60,29 @@ public final class GuardedAi extends LobbyPlayerAi {
     static final class CopyGuard {
         private final Game game;
         private final int limit;
+        private final int counterLimit;
 
-        CopyGuard(Game game, int limit) {
+        CopyGuard(Game game, int limit, int counterLimit) {
             this.game = game;
             this.limit = limit;
+            this.counterLimit = counterLimit;
         }
 
         /** Called by Forge's event bus, see BoardGuard: an Error is the only thing it lets through. */
         @Subscribe
         public void onEvent(GameEvent event) {
-            if (event instanceof GameEventCardChangeZone && game.isSimulationCopy()) {
+            if (!game.isSimulationCopy()) {
+                return;
+            }
+            if (event instanceof GameEventCardCounters e) {
+                ServerMessage.BoardLimit over = BoardGuard.tooManyCounters(e, counterLimit);
+                if (over != null) {
+                    throw new CopyTooLarge(over);
+                }
+            } else if (event instanceof GameEventCardChangeZone) {
                 Player player = BoardGuard.overLimit(game, limit);
                 if (player != null) {
-                    throw new CopyTooLarge(player);
+                    throw new CopyTooLarge(BoardGuard.permanentsMessage(true, player, limit));
                 }
             }
         }

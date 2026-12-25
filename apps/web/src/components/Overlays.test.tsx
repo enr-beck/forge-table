@@ -50,7 +50,7 @@ describe("Notices", () => {
 });
 
 describe("Board limit", () => {
-  const board = { playerName: "Sam", permanents: 269, limit: 500 };
+  const board = { kind: "permanents" as const, playerName: "Sam", count: 269, limit: 500 };
 
   it("the warning names the player and stays until closed", () => {
     vi.useFakeTimers();

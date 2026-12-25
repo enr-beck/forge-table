@@ -378,14 +378,19 @@ final class FuzzBot {
                 }
             }
         }
-        // Forge's block prompt also takes a click on "another attacker to declare blockers for"; the selection lists
-        // only
-        // the possible blockers. Without it the bot could block one attacker only, and a board on which several must
-        // be blocked (puzzle PC_072115) would never go on.
+        // Forge's block prompt also takes a click on "another attacker to declare blockers for", and on a creature
+        // that already blocks the chosen attacker, which takes that block back (InputBlock.onCardSelected); the
+        // selection lists only the creatures that could block more. Without the attackers the bot could block one
+        // attacker only, and a board on which several must be blocked (puzzle PC_072115) would never go on. Without
+        // the blockers a lone blocker on an attacker with menace stayed there for good, every OK refused (nightly
+        // fuzz run 2026-12-24); a person at the table just clicks it again.
         if (buttons != null && buttons.path("block").asBoolean() && state != null) {
             for (JsonNode a : state.path("combat").path("attackers")) {
                 int id = a.path("attackerId").asInt();
                 out.putIfAbsent("card " + id, action("selectCard", "cardId", id));
+                for (JsonNode b : a.path("blockerIds")) {
+                    out.putIfAbsent("card " + b.asInt(), action("selectCard", "cardId", b.asInt()));
+                }
             }
         }
         if (withMana && buttons != null && buttons.path("autoPay").asBoolean() && state != null) {

@@ -72,7 +72,10 @@ export function GameOverDialog({
         {note && <p className="modal__text">{note}</p>}
         {boardLimit && (
           <p className="modal__text">
-            {t("gameOver.boardLimit", { name: boardLimit.playerName, limit: boardLimit.limit })}
+            {t(boardLimit.kind === "counters" ? "gameOver.counterLimit" : "gameOver.boardLimit", {
+              name: boardLimit.playerName,
+              limit: boardLimit.limit,
+            })}
           </p>
         )}
         {match && (

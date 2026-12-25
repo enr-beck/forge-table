@@ -38,6 +38,9 @@ export type Phase = (typeof PHASES)[number];
 export const MANA_COLORS = ["W", "U", "B", "R", "G", "C"] as const;
 export type ManaColor = (typeof MANA_COLORS)[number];
 
+/** What a boardLimit message counts: permanents of one player, or counters of one kind on one card. */
+export type BoardLimitKind = "permanents" | "counters";
+
 // ---------------------------------------------------------------- game state
 
 /**
@@ -662,14 +665,17 @@ export type ServerMessage =
    */
   | { readonly type: "gameEvents"; readonly events: readonly GameEventEntry[] }
   /**
-   * A player has very many permanents (FT_MAX_PERMANENTS), to everyone at the table. reached = false: a warning, once
-   * per game, at half the limit; true: more than the limit, the game ends in a draw and gameOver follows.
+   * The board gets too large for the server, to everyone at the table. kind "permanents": a player has very many
+   * permanents (FT_MAX_PERMANENTS); reached = false is a warning, once per game, at half the limit. kind "counters": a
+   * card of this player has more counters of one kind than FT_MAX_COUNTERS (no warning: counters double at once).
+   * reached = true: more than the limit, the game ends in a draw and gameOver follows. count: permanents or counters.
    */
   | {
       readonly type: "boardLimit";
       readonly reached: boolean;
+      readonly kind: BoardLimitKind;
       readonly playerName: string;
-      readonly permanents: number;
+      readonly count: number;
       readonly limit: number;
     }
   /** winner = winner of this game (null = draw). match = score when the room plays a match of several games. */

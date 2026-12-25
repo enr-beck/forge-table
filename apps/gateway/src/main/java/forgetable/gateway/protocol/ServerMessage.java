@@ -180,10 +180,12 @@ public sealed interface ServerMessage {
     record GameEvents(List<GameEventEntry> events) implements ServerMessage {}
 
     /**
-     * JSON type "boardLimit": a player has very many permanents. reached = false: warning, once per game, at half the
-     * limit; true: more than the limit (FT_MAX_PERMANENTS), the game ends in a draw and gameOver follows. To everyone.
+     * JSON type "boardLimit": the board gets too large for the server. To everyone. kind "permanents": a player has
+     * very many permanents; reached = false is a warning, once per game, at half the limit (FT_MAX_PERMANENTS). kind
+     * "counters": a card of this player has more counters of one kind than FT_MAX_COUNTERS (no warning). reached =
+     * true: more than the limit, the game ends in a draw and gameOver follows. count: permanents or counters.
      */
-    record BoardLimit(boolean reached, String playerName, int permanents, int limit) implements ServerMessage {}
+    record BoardLimit(boolean reached, String kind, String playerName, int count, int limit) implements ServerMessage {}
 
     /** winner = winner of this game (null = draw). match = score of a best-of match (phase 012), null for single games. */
     record GameOver(String winner, MatchInfo match) implements ServerMessage {}

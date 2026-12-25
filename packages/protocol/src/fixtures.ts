@@ -786,8 +786,9 @@ export const serverMessages: readonly ServerMessage[] = [
       { kind: "countered", playerId: 1, count: 1 },
     ],
   },
-  { type: "boardLimit", reached: false, playerName: "Sam", permanents: 269, limit: 500 },
-  { type: "boardLimit", reached: true, playerName: "Sam", permanents: 501, limit: 500 },
+  { type: "boardLimit", reached: false, kind: "permanents", playerName: "Sam", count: 269, limit: 500 },
+  { type: "boardLimit", reached: true, kind: "permanents", playerName: "Sam", count: 501, limit: 500 },
+  { type: "boardLimit", reached: true, kind: "counters", playerName: "Sam", count: 1048576, limit: 1000000 },
   { type: "gameOver", winner: "AI", match: null },
   {
     type: "gameOver",
