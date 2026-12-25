@@ -125,21 +125,13 @@ class ProfileRoutesTest {
     }
 
     private void start(int maxProfiles, int maxBytes, int burst) {
-        GatewaySettings settings = new GatewaySettings(
-                List.of(ORIGIN),
-                65536,
-                20,
-                40,
-                45,
-                900,
-                120,
-                20,
-                1800,
-                300,
-                2000,
-                10,
-                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
-                dir.resolve("no-web-client"));
+        GatewaySettings settings = GatewaySettings.fromConfig().with(v -> {
+            v.allowedOrigins = List.of(ORIGIN);
+            v.aiDeckPath = Path.of("../../decks/backup/green-stompy.txt")
+                    .toAbsolutePath()
+                    .normalize();
+            v.webDir = dir.resolve("no-web-client");
+        });
         server = new GatewayServer(settings, null, new ProfileRoutes(dir, maxProfiles, maxBytes, 1, burst));
         port = server.start("127.0.0.1", 0);
     }

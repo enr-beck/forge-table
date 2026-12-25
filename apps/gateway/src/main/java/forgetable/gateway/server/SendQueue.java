@@ -1,5 +1,6 @@
 package forgetable.gateway.server;
 
+import forgetable.gateway.Threads;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -57,8 +58,7 @@ final class SendQueue {
         this.wire = wire;
         this.maxBytes = maxBytes;
         this.timer = timer;
-        writer = new Thread(this::write, "ws-send");
-        writer.setDaemon(true); // does not keep the program running
+        writer = Threads.daemon("ws-send", this::write);
         writer.start();
     }
 

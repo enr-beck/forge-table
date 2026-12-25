@@ -74,21 +74,13 @@ class StaticFilesTest {
     }
 
     private int start(Path webDir) {
-        GatewaySettings settings = new GatewaySettings(
-                List.of(),
-                65536,
-                20,
-                40,
-                45,
-                900,
-                120,
-                20,
-                1800,
-                300,
-                2000,
-                10,
-                Path.of("../../decks/backup/green-stompy.txt").toAbsolutePath().normalize(),
-                webDir);
+        GatewaySettings settings = GatewaySettings.fromConfig().with(v -> {
+            v.allowedOrigins = List.of();
+            v.aiDeckPath = Path.of("../../decks/backup/green-stompy.txt")
+                    .toAbsolutePath()
+                    .normalize();
+            v.webDir = webDir;
+        });
         server = new GatewayServer(settings);
         return server.start("127.0.0.1", 0);
     }

@@ -38,21 +38,15 @@ class StalledConnectionTest {
     void theOthersInTheRoomDoNotWait() throws Exception {
         ForgeBootstrap.init(Config.forgeAssetsDir());
         // Heartbeat after 300 s: it must not be what closes the connection.
-        GatewayServer server = new GatewayServer(new GatewaySettings(
-                        List.of(ORIGIN),
-                        65536,
-                        1000,
-                        1000,
-                        300,
-                        900,
-                        120,
-                        20,
-                        1800,
-                        300,
-                        2000,
-                        10,
-                        Path.of("no-deck.txt"),
-                        Path.of("no-web-dir"))
+        GatewayServer server = new GatewayServer(GatewaySettings.fromConfig()
+                .with(v -> {
+                    v.allowedOrigins = List.of(ORIGIN);
+                    v.rateLimitPerSecond = 1000;
+                    v.rateLimitBurst = 1000;
+                    v.heartbeatTimeoutSeconds = 300;
+                    v.aiDeckPath = Path.of("no-deck.txt");
+                    v.webDir = Path.of("no-web-dir");
+                })
                 .withMaxSendQueueBytes(1_000_000));
         int port = server.start("127.0.0.1", 0);
         try (Socket stalled = new Socket()) {

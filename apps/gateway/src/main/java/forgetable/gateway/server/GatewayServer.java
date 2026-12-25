@@ -1,6 +1,7 @@
 package forgetable.gateway.server;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import forgetable.gateway.Threads;
 import forgetable.gateway.deck.GermanNames;
 import forgetable.gateway.images.CardImages;
 import forgetable.gateway.images.ImageCache;
@@ -38,11 +39,8 @@ public final class GatewayServer {
     private final Map<String, SendQueue> queues = new ConcurrentHashMap<>();
 
     /** Heartbeat check, pings, and the time limit for closing a connection. Nothing on it may wait for the network. */
-    private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "ws-timer");
-        t.setDaemon(true);
-        return t;
-    });
+    private final ScheduledExecutorService timer =
+            Executors.newSingleThreadScheduledExecutor(Threads.daemons("ws-timer"));
 
     /** Seconds between two pings to a browser, so that proxies and tunnels keep a quiet connection open. */
     private static final int PING_SECONDS = 15;
@@ -54,11 +52,7 @@ public final class GatewayServer {
      * while a player's dropped). On a thread of its own, onClose never runs inside a send. (An ExecutorService runs
      * submitted tasks on its own threads; a single-thread one keeps them in order.)
      */
-    private final ExecutorService closes = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "ws-close");
-        t.setDaemon(true);
-        return t;
-    });
+    private final ExecutorService closes = Executors.newSingleThreadExecutor(Threads.daemons("ws-close"));
 
     private Javalin app;
 

@@ -24,7 +24,7 @@ public final class DeckCheckMain {
         String text = Files.readString(Path.of(args[0]), StandardCharsets.UTF_8);
         ForgeBootstrap.init(Config.forgeAssetsDir());
         DeckCheck.Legality legality = DeckCheck.legality(text);
-        System.out.println("COLORS " + DeckCheck.colors(text));
+        System.out.println("COLORS " + legality.colors());
         System.out.println("LEGAL " + String.join(", ", legality.formats()));
         legality.unknownCards().forEach(name -> System.out.println("UNKNOWN " + name));
         legality.problems().forEach(problem -> System.out.println("PROBLEM " + oneLine(problem)));
