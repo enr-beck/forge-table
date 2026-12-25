@@ -19,7 +19,8 @@ import java.util.function.UnaryOperator;
  * <p>
  * Forge writes its log to be read by every player (face-down cards appear as "Morph" or "Face-down card (H3)").
  * We still check each entry with Forge's visibility: the card link only for a card this player may see, and an
- * entry is left out if its card is hidden from this player and the text names that card. Each entry is judged once,
+ * entry is left out if its card is hidden from this player and the text names that card. Lines about a cast that was
+ * broken off are left out for everybody ({@link #isBrokenOffCast}). Each entry is judged once,
  * when it is new; a reconnect gets the same lines again ({@link #all}), without the ids of cards hidden since.
  */
 final class GameLogFeed {
@@ -119,7 +120,8 @@ final class GameLogFeed {
         if (e.type() == null
                 || !SHOWN.contains(e.type())
                 || e.message() == null
-                || e.message().isBlank()) {
+                || e.message().isBlank()
+                || isBrokenOffCast(e)) {
             return null;
         }
         CardView card = e.sourceCard();
@@ -132,6 +134,15 @@ final class GameLogFeed {
             cardId = null;
         }
         return new LogEntry(kind(e.type()), textForPlayer.apply(e.message()), cardId);
+    }
+
+    /**
+     * Whether the entry is about a spell or ability that did not get onto the stack, e.g. "Shock (63) - [AI did not
+     * cast, no legal targets]". It names a card that may still be in a hand, but Forge does not pass the card along, so
+     * there is nothing to check with Forge's visibility. Everything that does get onto the stack comes with its card.
+     */
+    private static boolean isBrokenOffCast(GameLogEntry e) {
+        return e.type() == GameLogEntryType.STACK_ADD && e.sourceCard() == null;
     }
 
     /** Whether the text contains a name of this (hidden) card: its current face or its other face (face down). */

@@ -44,6 +44,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - "Pass until" ends without a prompt: the target phase is a skipped one; `PassUntil` lends it a stop
 - German card names: `CardTranslation` switches the whole program, and *Forest* is missing; `GermanNames` reads the file itself
 - Card ids identify a card, `CardView.getHiddenId` does not replace them: send ids only through `ViewProjector.cardId` (`CardIds`)
+- The log names a hand card when a cast is broken off: Forge passes no card along; `GameLogFeed.isBrokenOffCast`
 
 ## Gateway tests → [gateway-tests.md](learnings/gateway-tests.md)
 - **Hanging gateway tests:** `STALL`, transcripts in `target/*.jsonl`, clicks racing Forge's threads (`InputGate`)
