@@ -20,7 +20,7 @@ npm install
 
 - **Cloned already?** Skip `git clone`. If `vendor/forge` is empty (cloned without `--recurse-submodules`), run `git submodule update --init --depth 1 vendor/forge` in the repository.
 - **JDK 17 already installed?** `/usr/libexec/java_home -V` lists all JDKs; with a 17 among them, skip `temurin@17`.
-- **`node -v` must show 22 or newer.** If it shows an older one after `brew install node`, another Node comes first on `PATH` (`which -a node` lists them), usually from a version manager: switch the version there.
+- **`node -v` must show 22 or newer.** If it shows an older one after `brew install node`, another Node comes first on `PATH` (`which -a node` lists them), usually from a version manager: switch the version there. `.nvmrc` names the version for managers that read it (with nvm: `nvm install`, then `nvm use`).
 
 `JAVA_HOME` matters for Maven commands typed by hand: Homebrew's Maven otherwise uses Homebrew's newest Java. The scripts find JDK 17 themselves. Not in Git, so not on the second computer: `.env` and the profiles the gateway stores (`FT_PROFILE_DIR`).
 
