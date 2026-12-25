@@ -1,0 +1,16 @@
+# Goal: a player who is out is not asked anything any more (ScenarioMultiplayerTest).
+# Try: concede at once, then watch the two AI players.
+# Expect: p1 dies in its upkeep (Juzam Djinn, 1 life). Forge then reveals p1's face-down card to everybody, waiting for
+# each of them to close the dialog; the game must end by itself, without a dialog for you.
+activeplayer=p0
+activephase=MAIN1
+turn=4
+p0life=40
+p1life=1
+p2life=40
+p0battlefield=Mountain
+p1battlefield=Juzám Djinn
+p1exile=Grizzly Bears|FaceDown
+p0library=Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw;Colossal Dreadmaw
+p1library=Craw Wurm;Craw Wurm;Craw Wurm;Craw Wurm;Craw Wurm
+p2library=Serra Angel;Serra Angel;Serra Angel;Serra Angel;Serra Angel
