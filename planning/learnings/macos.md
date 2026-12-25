@@ -3,7 +3,7 @@
 Index: [learnings.md](../learnings.md). Format: problem – cause – workaround.
 Set-up: `docs/development.md`, "Development on a Mac".
 
-**Status 2026-12-24:** written from reading the scripts and testing on Linux, not fully tried on a real Mac yet (2026-12-25: only the checks at the start of `build-forge.sh`, not the build itself). Correct it after the first full run there.
+**Status 2026-12-25:** `build-forge.sh` and `dev.sh` work on the owner's Mac (Apple processor). Not tried there yet: `host.sh`, `scripts/check.sh` and the skills; those were only adapted from reading the scripts and testing on Linux.
 
 ## 2026-12-24 · Maven uses a newer Java than 17
 - **Problem:** `mvn -version` shows a Java newer than 17, although JDK 17 is installed.
