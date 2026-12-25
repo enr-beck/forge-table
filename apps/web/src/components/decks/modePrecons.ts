@@ -33,3 +33,8 @@ export function preconsForMode(precons: readonly Precon[] | null, mode: GameMode
       : p.formats.includes(MODE_FORMAT[mode]),
   );
 }
+
+/** The format the decks of a mode with a commander must be legal in; null in the other modes. */
+export function commanderFormat(mode: GameMode): string | null {
+  return mode === "constructed" || hasFixedDeck(mode) ? null : MODE_FORMAT[mode];
+}
