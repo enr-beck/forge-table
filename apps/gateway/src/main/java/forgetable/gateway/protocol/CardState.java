@@ -57,4 +57,41 @@ public record CardState(
         String frameColors,
         String layout,
         List<CardFace> parts,
-        List<Integer> exiledCardIds) {}
+        List<Integer> exiledCardIds) {
+
+    /** A card this player may not see: only the public facts. */
+    public static CardState hidden(
+            int id, String zone, Integer ownerId, Integer controllerId, boolean tapped, boolean faceDown) {
+        return new CardState(
+                id,
+                true,
+                zone,
+                ownerId,
+                controllerId,
+                null, // name
+                null, // manaCost
+                null, // typeLine
+                null, // text
+                null, // power
+                null, // toughness
+                null, // loyalty
+                null, // setCode
+                null, // imageKey
+                tapped,
+                faceDown,
+                false, // sick
+                false, // token
+                0, // damage
+                null, // attachedToId
+                Map.of(), // counters
+                List.of(), // keywords
+                false, // emblem
+                null, // otherFace
+                null, // currentText
+                null, // rarity
+                null, // frameColors
+                null, // layout
+                List.of(), // parts
+                List.of()); // exiledCardIds
+    }
+}

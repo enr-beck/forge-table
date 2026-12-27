@@ -8,29 +8,17 @@ import forge.game.event.GameEvent;
 import forge.game.event.GameEventFlipCoin;
 import forge.game.event.GameEventFlipOntoBattlefield;
 import forge.game.event.GameEventRollDie;
-import forge.game.phase.PhaseHandler;
-import forge.game.phase.PhaseType;
 import forge.game.player.PlayerView;
 import forge.game.player.RegisteredPlayer;
 import forge.game.spellability.SpellAbility;
-import forge.game.spellability.SpellAbilityStackInstance;
 import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.Selection;
-import forge.gamemodes.match.input.Input;
-import forge.gamemodes.match.input.InputAttack;
-import forge.gamemodes.match.input.InputBlock;
-import forge.gamemodes.match.input.InputConfirm;
-import forge.gamemodes.match.input.InputConfirmMulligan;
-import forge.gamemodes.match.input.InputLondonMulligan;
-import forge.gamemodes.match.input.InputPassPriority;
-import forge.gamemodes.match.input.PaymentInfo;
 import forge.gamemodes.net.IRemote;
 import forge.gamemodes.net.ProtocolGuiGame;
 import forge.gamemodes.net.event.GuiGameEvent;
 import forge.gamemodes.net.event.IdentifiableNetEvent;
 import forge.gamemodes.net.event.NetEvent;
 import forge.player.PlayerControllerHuman;
-import forge.util.Localizer;
 import forge.util.ThreadUtil;
 import forgetable.gateway.images.ImageRegistry;
 import forgetable.gateway.protocol.CardState;
@@ -74,7 +62,7 @@ public final class JsonGuiRemote implements IRemote {
     }
 
     /** ofClick: asked while a click is handled (ability menu), so it holds up the seat's action thread. */
-    private record Pending(RequestMapper.Prepared prepared, CompletableFuture<Object> answer, boolean ofClick) {}
+    private record Pending(Questions.Prepared prepared, CompletableFuture<Object> answer, boolean ofClick) {}
 
     private final Outbox out;
     /**
@@ -110,10 +98,6 @@ public final class JsonGuiRemote implements IRemote {
     volatile Runnable beforePending = () -> {};
     /** The room's gate (Seat sets it); the game thread counts as waiting while it waits for an answer here. */
     private volatile InputGate gate;
-    /** The player's own stops after blockers are declared, in their own turns and in the others' (setPhaseStops). */
-    private volatile boolean blockersStopOwn = true;
-
-    private volatile boolean blockersStopOthers = true;
 
     private final ImageRegistry images;
     private ProtocolGuiGame gui;
@@ -127,6 +111,8 @@ public final class JsonGuiRemote implements IRemote {
 
     private ViewProjector projector;
     private RequestMapper mapper;
+    /** What Forge asks right now. */
+    private OpenPrompt openPrompt;
     /** Forge's game log for this player (phase 036). */
     private GameLogFeed logFeed;
     /** Forge's game events for sounds (phase 049). */
@@ -155,6 +141,7 @@ public final class JsonGuiRemote implements IRemote {
     public void attach(ProtocolGuiGame gui, String deckColors, GameFormat nameFormat) {
         this.gui = gui;
         this.projector = new ViewProjector(gui, images, deckColors);
+        this.openPrompt = new OpenPrompt(gui, projector.passUntil());
         this.mapper = new RequestMapper(projector, nameFormat);
         this.logFeed = new GameLogFeed(projector::visibleCardId, projector::text);
     }
@@ -166,6 +153,11 @@ public final class JsonGuiRemote implements IRemote {
 
     public ViewProjector projector() {
         return projector;
+    }
+
+    /** The stops the player chose after blockers are declared (the gateway stops there in any case). */
+    public void setBlockersStops(boolean ownTurn, boolean otherTurns) {
+        openPrompt.setBlockersStops(ownTurn, otherTurns);
     }
 
     /** See the field: the seat holds this while it sends. */
@@ -186,15 +178,15 @@ public final class JsonGuiRemote implements IRemote {
             case showPromptMessage -> {
                 // (PlayerView player, String message, CardView card)
                 CardView card = (CardView) a[2];
-                SpellAbility trigger = askingTrigger(text(a[1]));
+                SpellAbility trigger = openPrompt.askingTrigger(text(a[1]));
                 askingTrigger = trigger;
-                String text = trigger == null ? text(a[1]) : withTriggerText(text(a[1]), trigger);
+                String text = trigger == null ? text(a[1]) : OpenPrompt.withTriggerText(text(a[1]), trigger);
                 boolean visible = card != null && gui.mayView(card);
-                List<CardState> shown = visible ? projector.shownCards(List.of(card)) : List.of();
+                List<CardState> shown = visible ? projector.options().shownCards(List.of(card)) : List.of();
                 out.send(new ServerMessage.Prompt(
                         projector.text(text),
                         visible ? projector.cardId(card) : null,
-                        isPriorityPrompt(text),
+                        OpenPrompt.isPriorityPrompt(text),
                         shown.isEmpty() ? null : shown.get(0),
                         trigger != null));
             }
@@ -206,13 +198,13 @@ public final class JsonGuiRemote implements IRemote {
                         (Boolean) a[3],
                         (Boolean) a[4],
                         (Boolean) a[5],
-                        isOwnManaCost(),
-                        nothingToRespond(),
-                        nothingToPlayInMain(),
-                        isQuestion(),
-                        mulliganStep(),
-                        isAttackDeclaration(),
-                        isBlockDeclaration(),
+                        openPrompt.isOwnManaCost(),
+                        openPrompt.nothingToRespond(),
+                        openPrompt.nothingToPlayInMain(),
+                        openPrompt.isQuestion(),
+                        openPrompt.mulliganStep(),
+                        openPrompt.isAttackDeclaration(),
+                        openPrompt.isBlockDeclaration(),
                         AiTips.mayAsk(gui.getGameController())));
             case setSelection -> {
                 // (Selection selection) – what the current prompt accepts and marks
@@ -335,139 +327,9 @@ public final class JsonGuiRemote implements IRemote {
         return answered;
     }
 
-    /**
-     * Forge's question about a "you may" trigger names only the card ("Use triggered ability of Elvish Pioneer?"),
-     * because with detailed prompts on, its own dialog shows the text elsewhere. Adds the trigger's text from Forge
-     * below the question, as Forge itself does with detailed prompts off. Forge asks while the trigger resolves, so
-     * it is the top of the stack; the card's name in the question makes sure it is this one. Exception: miracle asks
-     * before it uses the stack, and its question stays as Forge wrote it.
-     */
-    private static String withTriggerText(String text, SpellAbility trigger) {
-        String firstLine = triggerQuestion(trigger);
-        String ability = AutoYields.triggerText(trigger);
-        return ability.isBlank() ? text : firstLine + "\n" + ability + text.substring(firstLine.length());
-    }
-
-    /** The trigger on top of the stack if this is Forge's "you may" question about it, otherwise null. */
-    private SpellAbility askingTrigger(String text) {
-        if (!text.startsWith(Localizer.getInstance().getMessage("lblUseTriggeredAbilityOf"))
-                || !(gui.getGameController() instanceof PlayerControllerHuman controller)) {
-            return null;
-        }
-        // Not peekAbility(): it crashes on an empty stack, as when a miracle card asks while it is drawn.
-        SpellAbilityStackInstance item = controller.getGame().getStack().peek();
-        SpellAbility top = item == null ? null : item.getSpellAbility();
-        return top != null && top.isTrigger() && text.startsWith(triggerQuestion(top)) ? top : null;
-    }
-
-    private static String triggerQuestion(SpellAbility trigger) {
-        return Localizer.getInstance().getMessage("lblUseTriggeredAbilityOf") + " "
-                + trigger.getTrigger().getHostCard() + "?";
-    }
-
-    /** The trigger the open prompt asks about with "you may" (see askingTrigger), otherwise null. */
+    /** The trigger the open prompt asks about with "you may" (see OpenPrompt.askingTrigger), otherwise null. */
     public SpellAbility askingTrigger() {
         return askingTrigger;
-    }
-
-    /** Whether Forge's current prompt is a question with two answers (InputConfirm: yes/no, or keep/mulligan). */
-    private boolean isQuestion() {
-        if (!(gui.getGameController() instanceof PlayerControllerHuman controller)) {
-            return false;
-        }
-        Input input = controller.getInputQueue().getInput();
-        return input instanceof InputConfirm || input instanceof InputConfirmMulligan;
-    }
-
-    /**
-     * The step of the mulligan Forge's current prompt belongs to: "keep" (keep the opening hand?), "bottom" (choose
-     * the cards for the bottom of the library, London mulligan), otherwise null.
-     */
-    private String mulliganStep() {
-        if (!(gui.getGameController() instanceof PlayerControllerHuman controller)) {
-            return null;
-        }
-        Input input = controller.getInputQueue().getInput();
-        if (input instanceof InputConfirmMulligan) {
-            return "keep";
-        }
-        return input instanceof InputLondonMulligan ? "bottom" : null;
-    }
-
-    /** Whether Forge's current prompt asks this player to declare attackers. */
-    private boolean isAttackDeclaration() {
-        return gui.getGameController() instanceof PlayerControllerHuman controller
-                && controller.getInputQueue().getInput() instanceof InputAttack;
-    }
-
-    /** Whether Forge's current prompt asks this player to declare blockers. */
-    private boolean isBlockDeclaration() {
-        return gui.getGameController() instanceof PlayerControllerHuman controller
-                && controller.getInputQueue().getInput() instanceof InputBlock;
-    }
-
-    /**
-     * Whether the text is Forge's plain priority prompt (InputBase.getTurnPhasePriorityMessage). Told from the text,
-     * not from the open input: when Forge passes by itself, the input is already gone when its text arrives here.
-     */
-    private static boolean isPriorityPrompt(String text) {
-        return text.startsWith(Localizer.getInstance().getMessage("lblPriority") + ": ");
-    }
-
-    /** Whether Forge's current prompt asks for the mana of something this player is casting. */
-    private boolean isOwnManaCost() {
-        return gui.getGameController() instanceof PlayerControllerHuman controller
-                && PaymentInfo.isOwnManaCost(controller.getInputQueue().getInput());
-    }
-
-    /**
-     * Whether Forge asks for priority with something on the stack although this player cannot do anything, or
-     * after blockers are declared without a stop of the player's there (isUnchosenBlockersStop).
-     * The answer is Forge's own (hasAvailableActions, from the same scan as the playable-card highlights, made
-     * just before each priority prompt). Forge's matching setting YIELD_AUTO_PASS_NO_ACTIONS is not used: it
-     * also passes with an empty stack and would skip the player's main phases.
-     */
-    private boolean nothingToRespond() {
-        if (!(gui.getGameController() instanceof PlayerControllerHuman controller)
-                || !hasPriorityWithoutActions(controller)) {
-            return false;
-        }
-        return !controller.getGame().getStack().isEmpty() || isUnchosenBlockersStop(controller);
-    }
-
-    /**
-     * Whether Forge stops after blockers are declared although the player set no stop there: the gateway always
-     * keeps that stop for combat tricks (PlayerActions.setPhaseStops), so with nothing to do the client passes on.
-     */
-    private boolean isUnchosenBlockersStop(PlayerControllerHuman controller) {
-        PhaseHandler phases = controller.getGame().getPhaseHandler();
-        if (phases.getPhase() != PhaseType.COMBAT_DECLARE_BLOCKERS
-                || projector.passUntil().reached()) {
-            return false;
-        }
-        return phases.isPlayerTurn(controller.getPlayer()) ? !blockersStopOwn : !blockersStopOthers;
-    }
-
-    /** The stops the player chose after blockers are declared (the gateway stops there in any case). */
-    public void setBlockersStops(boolean ownTurn, boolean otherTurns) {
-        blockersStopOwn = ownTurn;
-        blockersStopOthers = otherTurns;
-    }
-
-    /** Whether Forge asks for priority in this player's own main phase, stack empty, with nothing left to play. */
-    private boolean nothingToPlayInMain() {
-        if (!(gui.getGameController() instanceof PlayerControllerHuman controller)
-                || !hasPriorityWithoutActions(controller)
-                || !controller.getGame().getStack().isEmpty()) {
-            return false;
-        }
-        PhaseHandler phases = controller.getGame().getPhaseHandler();
-        return phases.isPlayerTurn(controller.getPlayer()) && phases.getPhase().isMain();
-    }
-
-    private static boolean hasPriorityWithoutActions(PlayerControllerHuman controller) {
-        return controller.getInputQueue().getInput() instanceof InputPassPriority
-                && !controller.getPlayer().getView().hasAvailableActions();
     }
 
     @Override
@@ -475,7 +337,7 @@ public final class JsonGuiRemote implements IRemote {
         if (!(event instanceof GuiGameEvent e)) {
             return null;
         }
-        RequestMapper.Prepared prepared = mapper.prepare(e.getMethod(), e.getObjects());
+        Questions.Prepared prepared = mapper.prepare(e.getMethod(), e.getObjects());
         if (prepared == null) {
             return RequestMapper.immediateAnswer(e.getMethod(), e.getObjects());
         }
@@ -611,7 +473,7 @@ public final class JsonGuiRemote implements IRemote {
      * The answer to a click's question that does nothing: no to a yes/no question ("Use Serum Powder's ability?", whose
      * fallback is yes), otherwise the fallback, which is "nothing chosen" for the menus a click opens.
      */
-    private static Object declined(RequestMapper.Prepared prepared) {
+    private static Object declined(Questions.Prepared prepared) {
         return prepared.payload() instanceof RequestPayload.Confirm ? Boolean.FALSE : prepared.fallback();
     }
 

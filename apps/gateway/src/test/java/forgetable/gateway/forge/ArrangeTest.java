@@ -37,7 +37,7 @@ class ArrangeTest {
 
     private static List<String> arranged(List<Integer> top, List<Integer> bottom, boolean toTop, boolean toBottom) {
         ReplyValue.Arrangement places = new ReplyValue.Arrangement(top, bottom);
-        return RequestMapper.arranged(LIBRARY, LOOKED_AT, places, toTop, toBottom);
+        return Questions.arranged(LIBRARY, LOOKED_AT, places, toTop, toBottom);
     }
 
     private static void assertRefused(List<Integer> top, List<Integer> bottom, boolean toTop, boolean toBottom) {

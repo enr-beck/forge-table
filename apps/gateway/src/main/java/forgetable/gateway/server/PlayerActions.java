@@ -63,7 +63,7 @@ final class PlayerActions {
 
     void perform(IGameController controller, ClientAction action) throws InterruptedException {
         if (action instanceof ClientAction.SelectCard a) {
-            CardView card = remote.projector().findClickableCard(a.cardId());
+            CardView card = remote.projector().finder().clickableCard(a.cardId());
             if (card == null) {
                 throw new RoomException("unknown_card", "No card with id " + a.cardId());
             }
@@ -71,13 +71,13 @@ final class PlayerActions {
         } else if (action instanceof ClientAction.SelectCards a) {
             selectCards(controller, a.cardIds());
         } else if (action instanceof ClientAction.SelectPlayer a) {
-            PlayerView player = remote.projector().findPlayer(a.playerId());
+            PlayerView player = remote.projector().finder().player(a.playerId());
             if (player == null) {
                 throw new RoomException("unknown_player", "No player with id " + a.playerId());
             }
             controller.selectPlayer(player, null);
         } else if (action instanceof ClientAction.SelectStackItem a) {
-            StackItemView item = remote.projector().findStackItem(a.stackId());
+            StackItemView item = remote.projector().finder().stackItem(a.stackId());
             if (item == null) {
                 throw new RoomException("unknown_stack_item", "No stack item with id " + a.stackId());
             }
@@ -124,7 +124,7 @@ final class PlayerActions {
                 controller.sendYieldUpdate(new YieldUpdate.StackYield(you, true, true));
             }
         } else if (action instanceof ClientAction.StartAutoYield a) {
-            StackItemView item = remote.projector().findStackItem(a.stackId());
+            StackItemView item = remote.projector().finder().stackItem(a.stackId());
             // null = it has just resolved, nothing to do; the state shows whether it worked
             if (item != null && remote.projector().autoYields().start(item)) {
                 remote.sendState();
@@ -157,7 +157,7 @@ final class PlayerActions {
     private void selectCards(IGameController controller, List<Integer> cardIds) {
         List<CardView> cards = new ArrayList<>();
         for (Integer id : cardIds == null ? List.<Integer>of() : cardIds) {
-            CardView card = id == null ? null : remote.projector().findClickableCard(id);
+            CardView card = id == null ? null : remote.projector().finder().clickableCard(id);
             if (card == null) {
                 throw new RoomException("unknown_card", "No card with id " + id);
             }
@@ -170,7 +170,7 @@ final class PlayerActions {
     }
 
     private void passUntil(IGameController controller, ClientAction.PassUntil a) {
-        PlayerView player = remote.projector().findPlayer(a.playerId());
+        PlayerView player = remote.projector().finder().player(a.playerId());
         // singletonList, not List.of: the phase may be missing (null), and phases() then answers null
         Set<PhaseType> phase = phases(Collections.singletonList(a.phase()));
         if (player == null || phase == null) {

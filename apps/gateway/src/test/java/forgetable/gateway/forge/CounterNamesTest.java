@@ -20,6 +20,6 @@ class CounterNamesTest {
         counters.add(CounterEnumType.STUN, 3);
         counters.add(CounterType.getType("First Strike"));
 
-        assertEquals(Map.of("+1/+1", 2, "-1/-1", 1, "Stun", 3, "First Strike", 1), ViewProjector.counters(counters));
+        assertEquals(Map.of("+1/+1", 2, "-1/-1", 1, "Stun", 3, "First Strike", 1), CardStates.counters(counters));
     }
 }
