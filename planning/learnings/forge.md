@@ -64,3 +64,8 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Problem:** `CardView.getId` stays the same in every zone and follows the deck list, so it tells which card lies face down.
 - **Cause:** `getHiddenId` is made for Forge's own texts ("Face-down card (H57)"). Without a hidden number it answers with the real id; a card cast face down (`turnFaceDownNoUpdate`) gets no new one; it is the same for all viewers. `ControlGainEffect` writes the real id of a face-down creature into the log.
 - **Workaround:** `CardIds` gives each viewer own numbers and removes such ids from texts; send card ids only through `ViewProjector.cardId`. Not tied to a bug in Forge (it needs one number per viewer), so no `forgeStill…` test.
+
+## 2026-12-25 · The log names a hand card when a cast is broken off
+- **Problem:** every player and spectator read e.g. "Shock (63) - [AI did not cast, no legal targets]" while Shock was still in the AI's hand.
+- **Cause:** Forge fires `GameEventAddLog(STACK_ADD, text)` without the card, so there is nothing to check with `mayView`: `ComputerUtil.handlePlayingSpellAbility`, `MagicStack.abortIllegalAddition` and `returnStrandedSpell`, `PlayerControllerAi.playWithRollback` ("card #63"). What does get onto the stack comes with its card.
+- **Workaround:** `GameLogFeed.isBrokenOffCast` leaves out `STACK_ADD` lines without a card, for everybody. After a Forge update, check new `GameEventAddLog` calls without a card. Test: `ForgeBugsTest.forgeStillNamesTheHandCardOfABrokenOffCast`.

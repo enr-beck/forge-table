@@ -1,6 +1,7 @@
 package forgetable.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -110,6 +111,21 @@ class ScenarioCommonTest {
                             .filter("Forest"::equals)
                             .count());
             assertEquals(0, Scenario.untapped(s.me(), "Forest"), "the new Forest enters tapped");
+        }
+    }
+
+    /**
+     * Miracle: Forge asks about the drawn card before anything is on the stack, so there is no top ability to take the
+     * question's text from. Found by the fuzz test (puzzle MTGP_05): the prompt crashed, and the player saw Yes and No
+     * without a question.
+     */
+    @Test
+    void miracleAsksWithAnEmptyStack() throws Exception {
+        try (Scenario s = Scenario.start("miracle")) {
+            s.ok(); // upkeep -> draw step
+            JsonNode question = s.awaitPrompt("Use triggered ability of Blessings of Nature");
+            assertFalse(question.path("priority").asBoolean(), question.toString());
+            s.assertNoCrash();
         }
     }
 

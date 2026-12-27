@@ -1,0 +1,12 @@
+# Goal: a miracle card drawn while the stack is empty: Forge asks whether to reveal it (ScenarioCommonTest).
+# Try: pass priority in your upkeep and draw Blessings of Nature; answer Yes, then cast it for {G}.
+# Expect: a question names the card above the Yes and No buttons.
+activeplayer=human
+activephase=UPKEEP
+turn=3
+humanlife=20
+ailife=20
+humanhand=Island
+humanbattlefield=Forest;Grizzly Bears
+humanlibrary=Blessings of Nature;Island;Island;Island;Island
+ailibrary=Forest;Forest;Forest;Forest;Forest

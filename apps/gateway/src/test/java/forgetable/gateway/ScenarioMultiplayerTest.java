@@ -135,6 +135,25 @@ class ScenarioMultiplayerTest {
         }
     }
 
+    /**
+     * Found by the fuzz test (Commander, 3 seats): when a player loses, Forge reveals their face-down cards to all
+     * players who ever sat at the table and waits until each has closed the dialog, also for a player who is out and may
+     * have left long ago. The game stood still until FT_REPLY_TIMEOUT_SECONDS.
+     */
+    @Test
+    void aPlayerWhoIsOutIsNotAskedAnythingAnyMore() throws Exception {
+        try (Scenario s = Scenario.startCommander("face-down-out-multiplayer", 3)) {
+            int me = s.me().path("id").asInt();
+            int asked = s.bot.ofType("request").size(); // Forge's notice about the AI's deck at the start
+            s.act("{\"kind\":\"concede\"}");
+            s.awaitState(st -> out(st, me));
+            // The next player dies in their upkeep, so the game is over without the bot answering anything.
+            s.await("gameOver", m -> true);
+            assertEquals(asked, s.bot.ofType("request").size(), "asked although out of the game: " + s.bot.tail());
+            s.assertNoCrash();
+        }
+    }
+
     private static boolean out(JsonNode state, int playerId) {
         for (JsonNode p : state.path("players")) {
             if (p.path("id").asInt() == playerId) {

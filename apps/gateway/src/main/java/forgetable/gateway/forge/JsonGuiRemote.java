@@ -10,8 +10,10 @@ import forge.game.event.GameEventFlipOntoBattlefield;
 import forge.game.event.GameEventRollDie;
 import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
+import forge.game.player.PlayerView;
 import forge.game.player.RegisteredPlayer;
 import forge.game.spellability.SpellAbility;
+import forge.game.spellability.SpellAbilityStackInstance;
 import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.Selection;
 import forge.gamemodes.match.input.Input;
@@ -337,7 +339,8 @@ public final class JsonGuiRemote implements IRemote {
      * Forge's question about a "you may" trigger names only the card ("Use triggered ability of Elvish Pioneer?"),
      * because with detailed prompts on, its own dialog shows the text elsewhere. Adds the trigger's text from Forge
      * below the question, as Forge itself does with detailed prompts off. Forge asks while the trigger resolves, so
-     * it is the top of the stack; the card's name in the question makes sure it is this one.
+     * it is the top of the stack; the card's name in the question makes sure it is this one. Exception: miracle asks
+     * before it uses the stack, and its question stays as Forge wrote it.
      */
     private static String withTriggerText(String text, SpellAbility trigger) {
         String firstLine = triggerQuestion(trigger);
@@ -351,7 +354,9 @@ public final class JsonGuiRemote implements IRemote {
                 || !(gui.getGameController() instanceof PlayerControllerHuman controller)) {
             return null;
         }
-        SpellAbility top = controller.getGame().getStack().peekAbility();
+        // Not peekAbility(): it crashes on an empty stack, as when a miracle card asks while it is drawn.
+        SpellAbilityStackInstance item = controller.getGame().getStack().peek();
+        SpellAbility top = item == null ? null : item.getSpellAbility();
         return top != null && top.isTrigger() && text.startsWith(triggerQuestion(top)) ? top : null;
     }
 
@@ -474,6 +479,9 @@ public final class JsonGuiRemote implements IRemote {
         if (prepared == null) {
             return RequestMapper.immediateAnswer(e.getMethod(), e.getObjects());
         }
+        if (isOutWhileOthersPlay()) {
+            return prepared.fallback();
+        }
         int id = nextRequestId.getAndIncrement();
         // A question asked inside a click comes on the seat's action thread; only the game thread parks here.
         boolean ofClick = !ThreadUtil.isGameThread();
@@ -523,6 +531,22 @@ public final class JsonGuiRemote implements IRemote {
                 parkedIn.questionAnswered();
             }
         }
+    }
+
+    /**
+     * Whether this player has lost while the others play on (three or four players). Forge still asks them: when a
+     * player loses, it reveals that player's face-down cards to everybody who ever sat at the table and waits until each
+     * has closed the dialog. A player who is out may have left long ago, and the game would stand still until
+     * FT_REPLY_TIMEOUT_SECONDS. With two players the game is over by then, and the loser may take their time.
+     */
+    private boolean isOutWhileOthersPlay() {
+        GameView game = gui == null ? null : gui.getGameView();
+        PlayerView you = game == null ? null : projector.you();
+        return you != null
+                && you.getHasLost()
+                && !game.isGameOver()
+                && game.getPlayers() != null
+                && game.getPlayers().size() > 2;
     }
 
     /** How many questions are over; if it grew since a click arrived, the click was made before or beside one of them. */
