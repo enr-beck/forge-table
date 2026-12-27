@@ -1,26 +1,18 @@
 package forgetable.gateway.server;
 
 import forge.deck.Deck;
-import forge.deck.DeckgenUtil;
 import forge.game.GameType;
 import forgetable.gateway.Threads;
-import forgetable.gateway.deck.ForgeDecks;
 import forgetable.gateway.deck.GameModes;
-import forgetable.gateway.deck.PreconDecks;
-import forgetable.gateway.draft.DraftSetList;
 import forgetable.gateway.forge.Puzzles;
 import forgetable.gateway.images.ImageRegistry;
+import forgetable.gateway.protocol.ClientMessage;
 import forgetable.gateway.protocol.PuzzleInfo;
 import forgetable.gateway.protocol.ScenarioInfo;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -31,10 +23,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * All rooms of this gateway: invite codes, session tokens, limits, cleanup.
- *
- * Session tokens are 32 random bytes sent to the browser once; only their SHA-256 hash is kept here
- * (CLAUDE.md, section 3), so a memory dump or log never contains a usable token.
+ * All rooms and drafts of this gateway: invite codes, session tokens (SeatTokens), limits, cleanup.
  */
 public final class RoomRegistry {
 
@@ -49,17 +38,21 @@ public final class RoomRegistry {
     /** Result of creating, joining or resuming a draft. */
     record DraftMembership(DraftPod pod, DraftSeat seat, String token) {}
 
+    /** What a session token stands for. */
+    private record Place(Room room, Seat seat) {}
+
+    private record DraftPlace(DraftPod pod, DraftSeat seat) {}
+
     private final GatewaySettings settings;
     private final SecureRandom random = new SecureRandom();
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
-    private final Map<String, Seat> seatsByTokenHash = new ConcurrentHashMap<>();
-    private final Map<Seat, Room> roomsBySeat = new ConcurrentHashMap<>();
+    private final SeatTokens<Place> tokens = new SeatTokens<>();
+    private final AiDecks aiDecks;
     private final ScheduledExecutorService timers;
     private final ImageRegistry images;
     private final DraftSettings draftSettings;
     private final Map<String, DraftPod> drafts = new ConcurrentHashMap<>();
-    private final Map<String, DraftSeat> draftSeatsByTokenHash = new ConcurrentHashMap<>();
-    private final Map<DraftSeat, DraftPod> podsBySeat = new ConcurrentHashMap<>();
+    private final SeatTokens<DraftPlace> draftTokens = new SeatTokens<>();
     private final DraftReplays replays;
     private final DeckLinks deckLinks = new DeckLinks();
     /** One thread for all card suggestions, so a website is asked one question at a time (phase 083). */
@@ -79,6 +72,7 @@ public final class RoomRegistry {
         this.settings = settings;
         this.images = images;
         this.draftSettings = draftSettings;
+        this.aiDecks = new AiDecks(settings.aiDeckPath(), random);
         this.replays = new DraftReplays(this, images, draftSettings.maxReplays());
         this.timers = Executors.newSingleThreadScheduledExecutor(Threads.daemons("room-timers"));
         // Remove idle lobbies and old finished rooms every 10 seconds.
@@ -157,15 +151,15 @@ public final class RoomRegistry {
             throw new RoomException("bad_seats", "Constructed and Tiny Leaders rooms have two seats.");
         }
         String aiProfile = AiLevels.profileOf(aiLevel);
-        List<Deck> aiDecks = new ArrayList<>();
+        List<Deck> decks = new ArrayList<>();
         if (Seat.AI.equals(opponent)) {
             for (int i = 1; i < seatCount; i++) {
-                aiDecks.add(loadAiDeck(i == 1 ? aiDeckText : null, type));
+                decks.add(aiDecks.choose(i == 1 ? aiDeckText : null, type));
             }
         }
         Room room = newRoom(opponent, seatCount, aiProfile, type);
-        for (int i = 0; i < aiDecks.size(); i++) {
-            room.seatAi(i + 1, aiDecks.get(i), AiNames.forDeck(aiDecks.get(i), random));
+        for (int i = 0; i < decks.size(); i++) {
+            room.seatAi(i + 1, decks.get(i), AiNames.forDeck(decks.get(i), random));
         }
         return takeSeat(room, playerName);
     }
@@ -261,7 +255,7 @@ public final class RoomRegistry {
         List<Deck> decks = new ArrayList<>();
         List<String> names = new ArrayList<>();
         for (int i = 0; i < free; i++) {
-            Deck deck = loadAiDeck(null, room.mode());
+            Deck deck = aiDecks.choose(null, room.mode());
             decks.add(deck);
             names.add(AiNames.forDeck(deck, random));
         }
@@ -331,47 +325,17 @@ public final class RoomRegistry {
 
     // ------------------------------------------------------------------ drafts (phase 010)
 
-    DraftMembership createDraft(
-            String playerName,
-            String format,
-            Integer bestOf,
-            String setCode,
-            String seedText,
-            Integer seats,
-            String setMode,
-            List<String> setCodes) {
-        String set = setCode == null || setCode.isBlank() ? draftSettings.defaultSet() : setCode;
-        String mode = DraftPod.parseSetMode(setMode);
-        int seatCount = seats == null ? draftSettings.defaultSeats() : seats;
-        if (seatCount < 2 || seatCount > 8) {
-            throw new RoomException("bad_seats", "A draft has 2 to 8 seats.");
-        }
-        long seed = DraftPod.parseSeed(seedText);
-        DraftSetList sets = DraftPod.chooseSets(mode, set, setCodes, seed, null);
-        DraftPod.Format podFormat = DraftPod.Format.parse(format);
-        int games = DraftPod.checkBestOf(bestOf == null ? DraftPod.DEFAULT_BEST_OF : bestOf);
+    DraftMembership createDraft(ClientMessage.CreateDraft message) {
+        DraftOptions options = DraftOptions.of(message, draftSettings);
         DraftPod pod;
         synchronized (this) {
             if (drafts.size() >= draftSettings.maxDrafts()) {
                 throw new RoomException("too_many_drafts", "The gateway has no draft left. Try again later.");
             }
-            pod = new DraftPod(
-                    freeCode(),
-                    podFormat,
-                    games,
-                    mode,
-                    sets,
-                    seed,
-                    DraftPod.isTyped(seedText),
-                    seatCount,
-                    settings,
-                    draftSettings,
-                    timers,
-                    images,
-                    this);
+            pod = new DraftPod(freeCode(), options, settings, draftSettings, timers, images, this);
             drafts.put(pod.code, pod);
         }
-        return takeDraftSeat(pod, playerName);
+        return takeDraftSeat(pod, message.playerName());
     }
 
     DraftMembership joinDraft(String code, String playerName) {
@@ -383,39 +347,28 @@ public final class RoomRegistry {
     }
 
     DraftMembership resumeDraft(String token) {
-        DraftSeat seat = token == null ? null : draftSeatsByTokenHash.get(hash(token));
-        DraftPod pod = seat == null ? null : podsBySeat.get(seat);
-        if (pod == null) {
+        DraftPlace place = draftTokens.find(token);
+        if (place == null) {
             throw new RoomException("invalid_draft_token", "This draft session is no longer valid.");
         }
-        return new DraftMembership(pod, seat, token);
+        return new DraftMembership(place.pod(), place.seat(), token);
     }
 
     void leaveDraft(DraftPod pod, DraftSeat seat) {
-        String hash = pod.leave(seat);
-        if (hash != null) {
-            draftSeatsByTokenHash.remove(hash);
-        }
-        podsBySeat.remove(seat);
+        draftTokens.forget(pod.leave(seat));
     }
 
     private DraftMembership takeDraftSeat(DraftPod pod, String playerName) {
-        String token = newToken();
-        String tokenHash = hash(token);
+        String token = SeatTokens.newToken();
+        String tokenHash = SeatTokens.hash(token);
         DraftSeat seat = pod.takeSeat(playerName, tokenHash);
-        draftSeatsByTokenHash.put(tokenHash, seat);
-        podsBySeat.put(seat, pod);
+        draftTokens.put(tokenHash, new DraftPlace(pod, seat));
         return new DraftMembership(pod, seat, token);
     }
 
     private void forget(DraftPod pod) {
         drafts.remove(pod.code, pod);
-        for (String h : pod.close()) {
-            DraftSeat seat = draftSeatsByTokenHash.remove(h);
-            if (seat != null) {
-                podsBySeat.remove(seat);
-            }
-        }
+        pod.close().forEach(draftTokens::forget);
     }
 
     /** For tests: the draft with this code, or null. */
@@ -447,21 +400,16 @@ public final class RoomRegistry {
 
     /** Finds the seat a token was issued for, or throws invalid_token. */
     Membership resume(String token) {
-        Seat seat = token == null ? null : seatsByTokenHash.get(hash(token));
-        Room room = seat == null ? null : roomsBySeat.get(seat);
-        if (room == null) {
+        Place place = tokens.find(token);
+        if (place == null) {
             throw new RoomException("invalid_token", "This session is no longer valid.");
         }
-        return new Membership(room, seat, token);
+        return new Membership(place.room(), place.seat(), token);
     }
 
     /** The seat's player left: the token stops working. */
     void leave(Room room, Seat seat) {
-        String hash = room.leave(seat);
-        if (hash != null) {
-            seatsByTokenHash.remove(hash);
-        }
-        roomsBySeat.remove(seat);
+        tokens.forget(room.leave(seat));
     }
 
     // ------------------------------------------------------------------ cleanup
@@ -487,75 +435,16 @@ public final class RoomRegistry {
     // ------------------------------------------------------------------ helpers
 
     private Membership takeSeat(Room room, String playerName) {
-        String token = newToken();
-        String tokenHash = hash(token);
+        String token = SeatTokens.newToken();
+        String tokenHash = SeatTokens.hash(token);
         Seat seat = room.takeSeat(playerName, tokenHash);
-        seatsByTokenHash.put(tokenHash, seat);
-        roomsBySeat.put(seat, room);
+        tokens.put(tokenHash, new Place(room, seat));
         return new Membership(room, seat, token);
     }
 
     private void forget(Room room) {
         rooms.remove(room.code, room);
-        for (String h : room.close()) {
-            Seat seat = seatsByTokenHash.remove(h);
-            if (seat != null) {
-                roomsBySeat.remove(seat);
-            }
-        }
-    }
-
-    /**
-     * The AI's deck: the text, or the gateway's default (FT_AI_DECK; in Commander a random commander precon; in Brawl,
-     * Oathbreaker and Tiny Leaders a deck Forge builds around a random commander of that format, as its own "random
-     * deck" does, since Forge has no precons for them).
-     */
-    private Deck loadAiDeck(String aiDeckText, GameType mode) {
-        try {
-            Deck deck;
-            if (GameModes.hasFixedDeck(mode)) {
-                return GameModes.fixedDeck(mode);
-            }
-            if (aiDeckText != null) {
-                deck = ForgeDecks.fromClientText("AI", aiDeckText);
-            } else if (mode == GameType.Commander) {
-                List<String> precons = PreconDecks.commanderTexts();
-                deck = ForgeDecks.fromText("AI", precons.get(random.nextInt(precons.size())));
-            } else if (GameModes.isCommanderType(mode)) {
-                deck = generatedDeck(mode);
-            } else {
-                deck = ForgeDecks.fromFile(settings.aiDeckPath());
-            }
-            if (deck.getMain().countAll() == 0) {
-                throw new RoomException("invalid_deck", "The AI deck is empty.");
-            }
-            String problem = GameModes.deckProblem(deck, mode);
-            if (problem != null) {
-                throw new RoomException("invalid_deck", "AI deck: " + problem);
-            }
-            return deck;
-        } catch (IllegalArgumentException | IOException e) {
-            throw new RoomException("invalid_deck", e.getMessage());
-        }
-    }
-
-    /** How often Forge may build a random deck with a commander before the room is refused. */
-    private static final int DECK_GENERATION_TRIES = 10;
-
-    /**
-     * A deck Forge builds around a random commander of the format (Forge's "random deck"). Forge's generator now and
-     * then adds a card Forge's own deck check refuses (seen: Gleemox in Oathbreaker), so it builds another one until
-     * a deck passes that check; the verdict stays Forge's.
-     */
-    static Deck generatedDeck(GameType mode) {
-        Deck deck = null;
-        for (int i = 0; i < DECK_GENERATION_TRIES; i++) {
-            deck = DeckgenUtil.generateCommanderDeck(true, mode);
-            if (GameModes.deckProblem(deck, mode) == null) {
-                return deck;
-            }
-        }
-        return deck; // loadAiDeck names Forge's problem with the last one
+        room.close().forEach(tokens::forget);
     }
 
     private String randomCode() {
@@ -570,23 +459,8 @@ public final class RoomRegistry {
         return code == null ? "" : code.strip().toUpperCase(Locale.ROOT);
     }
 
-    private String newToken() {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    static String hash(String token) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is part of every Java runtime", e);
-        }
-    }
-
     /** For tests: the token hashes currently known (never the tokens themselves). */
     List<String> knownTokenHashes() {
-        return List.copyOf(seatsByTokenHash.keySet());
+        return tokens.hashes();
     }
 }

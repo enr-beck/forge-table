@@ -14,7 +14,7 @@ description: Add or change a message or field of the wire protocol between gatew
    | TS type | `packages/protocol/src/messages.ts` | same |
    | Example message | `packages/protocol/src/fixtures.ts` (never edit `fixtures/*.json` by hand) | same |
    | Java type | `protocol/ClientAction.java` | `protocol/ServerMessage.java`, for game state `protocol/GameState.java` and its parts |
-   | Translation | `server/Seat.java` (in a game), `server/Room.java` (lobby) | `forge/ViewProjector.java` (state), `forge/RequestMapper.java` (questions), `forge/JsonGuiRemote.java` (pushes) |
+   | Translation | `server/RoomMessages.java`, `DeckMessages.java`, `DraftMessages.java` (one per topic), `server/PlayerActions.java` (clicks in a game) | `forge/ViewProjector.java` (state), `forge/RequestMapper.java` (questions), `forge/JsonGuiRemote.java` (pushes) |
    | Web | the component that sends it | `apps/web/src/game/reducer.ts`, then the component |
    | Texts | `apps/web/src/i18n/en.json` and `de.json` | same |
 
