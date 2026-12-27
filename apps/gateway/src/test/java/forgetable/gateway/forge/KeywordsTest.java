@@ -29,7 +29,7 @@ class KeywordsTest {
         KeywordCollectionView keywords = new KeywordCollectionView(
                 List.of(view("Flying"), view("First Strike"), view("Ward:2"), view("Flying")));
 
-        List<KeywordState> out = ViewProjector.keywords(keywords);
+        List<KeywordState> out = CardStates.keywords(keywords);
 
         assertEquals(
                 List.of("Flying", "First Strike", "Ward {2}"),
@@ -49,9 +49,7 @@ class KeywordsTest {
 
         assertEquals(
                 List.of("Haste"),
-                ViewProjector.keywords(keywords).stream()
-                        .map(KeywordState::title)
-                        .toList());
+                CardStates.keywords(keywords).stream().map(KeywordState::title).toList());
     }
 
     /**
@@ -60,7 +58,7 @@ class KeywordsTest {
      */
     @Test
     void protectionFromAColourNamesTheColourOnce() {
-        List<KeywordState> out = ViewProjector.keywords(new KeywordCollectionView(List.of(
+        List<KeywordState> out = CardStates.keywords(new KeywordCollectionView(List.of(
                 view("Protection from red"),
                 view("Protection:Card.Dragon:Dragons"),
                 view("Protection from everything"),
@@ -89,19 +87,19 @@ class KeywordsTest {
 
     /**
      * Watches for Forge's fix: fails once Forge's own title no longer doubles the word. Then remove
-     * ViewProjector.doubledFrom, its call in ViewProjector.keywords, and this test.
+     * CardStates.doubledFrom, its call in CardStates.keywords, and this test.
      */
     @Test
     void forgeStillDoublesTheFromInItsOwnTitle() {
         assertEquals(
                 "Protection from from red",
                 view("Protection from red").title(),
-                "Forge fixed the doubled 'from': remove ViewProjector.doubledFrom and this test");
+                "Forge fixed the doubled 'from': remove CardStates.doubledFrom and this test");
     }
 
     @Test
     void noKeywords() {
-        assertEquals(List.of(), ViewProjector.keywords(null));
-        assertEquals(List.of(), ViewProjector.keywords(KeywordCollectionView.EMPTY));
+        assertEquals(List.of(), CardStates.keywords(null));
+        assertEquals(List.of(), CardStates.keywords(KeywordCollectionView.EMPTY));
     }
 }

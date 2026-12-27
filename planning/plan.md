@@ -109,6 +109,7 @@ Browser (apps/web, React)  ──WebSocket/JSON──▶  Gateway (apps/gateway,
 | 086 | [phase-086-commander-in-deck-choice.md](phase-086-commander-in-deck-choice.md) | Deck choice names the commander; every deck list shows an artwork per deck, own decks choose theirs | in progress |
 | 087 | [phase-087-hidden-card-ids.md](phase-087-hidden-card-ids.md) | Face-down cards carry a substitute number instead of their real id for everybody who may not identify them | in progress |
 | 088 | [phase-088-split-server.md](phase-088-split-server.md) | The gateway's large server classes split into plain ones, behaviour unchanged | done |
+| 089 | [phase-089-split-forge-translation.md](phase-089-split-forge-translation.md) | Translation between Forge and the protocol split into plain classes, behaviour unchanged | done |
 
 Phase files from 005 on are created when the phase starts. Ideas without a start date (timers, spectators, fixed tunnel address, deck management, Commander, …) live unnumbered in [backlog.md](backlog.md).
 

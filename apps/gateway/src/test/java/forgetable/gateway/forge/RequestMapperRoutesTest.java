@@ -31,7 +31,7 @@ class RequestMapperRoutesTest {
     @Test
     void confirmWithForgesLabels() {
         // (CardView card, String question, boolean defaultYes, List<String> options)
-        RequestMapper.Prepared p = mapper.prepare(
+        Questions.Prepared p = mapper.prepare(
                 ProtocolMethod.confirm, new Object[] {null, "Use the ability?", false, List.of("Play", "Draw")});
         RequestPayload.Confirm request = assertInstanceOf(RequestPayload.Confirm.class, p.payload());
         assertEquals("Use the ability?", request.text());
@@ -46,7 +46,7 @@ class RequestMapperRoutesTest {
     @Test
     void confirmDialogKeepsTitleAndButtons() {
         // (String message, String title, String yes, String no, boolean defaultYes) – e.g. "mana floating"
-        RequestMapper.Prepared p = mapper.prepare(
+        Questions.Prepared p = mapper.prepare(
                 ProtocolMethod.showConfirmDialog,
                 new Object[] {"Mana will be lost", "Mana floating", "OK", "Cancel", true});
         RequestPayload.Confirm request = assertInstanceOf(RequestPayload.Confirm.class, p.payload());
@@ -61,7 +61,7 @@ class RequestMapperRoutesTest {
     @Test
     void optionDialogAnswersWithTheIndex() {
         // (String message, String title, FSkinProp icon, List<String> options, int defaultOption)
-        RequestMapper.Prepared p = mapper.prepare(
+        Questions.Prepared p = mapper.prepare(
                 ProtocolMethod.showOptionDialog, new Object[] {"Pick one", "Title", null, List.of("A", "B", "C"), 2});
         RequestPayload.Choose request = assertInstanceOf(RequestPayload.Choose.class, p.payload());
         assertEquals(1, request.min());
@@ -79,7 +79,7 @@ class RequestMapperRoutesTest {
     @Test
     void inputDialogWithoutSuggestions() {
         // (String message, String title, FSkinProp icon, String initial, List<String> options, boolean numeric)
-        RequestMapper.Prepared p =
+        Questions.Prepared p =
                 mapper.prepare(ProtocolMethod.showInputDialog, new Object[] {"Name?", "Title", null, "x", null, false});
         RequestPayload.Input request = assertInstanceOf(RequestPayload.Input.class, p.payload());
         assertEquals(List.of(), request.suggestions());
@@ -93,7 +93,7 @@ class RequestMapperRoutesTest {
     void singleEntityOptionalMayBeNone() {
         List<Object> players = players(2);
         // (String title, List<GameEntityView> options, DelayedReveal reveal, boolean optional)
-        RequestMapper.Prepared p = mapper.prepare(
+        Questions.Prepared p = mapper.prepare(
                 ProtocolMethod.chooseSingleEntityForEffect, new Object[] {"Choose a player", players, null, true});
         RequestPayload.Choose request = assertInstanceOf(RequestPayload.Choose.class, p.payload());
         assertEquals(0, request.min());
@@ -114,7 +114,7 @@ class RequestMapperRoutesTest {
         assertEquals(List.of(), choices(-1, -1).fallback(), "Forge's reveal(): nothing to choose");
     }
 
-    private RequestMapper.Prepared choices(int min, int max) {
+    private Questions.Prepared choices(int min, int max) {
         // (String message, int min, int max, List<T> choices, List<T> selected, FSerializableFunction display)
         return mapper.prepare(
                 ProtocolMethod.getChoices, new Object[] {"Choose", min, max, List.of("A", "B", "C"), null, null});
@@ -122,7 +122,7 @@ class RequestMapperRoutesTest {
 
     @Test
     void singleEntityMandatoryNeedsOne() {
-        RequestMapper.Prepared p = mapper.prepare(
+        Questions.Prepared p = mapper.prepare(
                 ProtocolMethod.chooseSingleEntityForEffect, new Object[] {"Choose a player", players(2), null, false});
         assertEquals(1, ((RequestPayload.Choose) p.payload()).min());
         assertRefused(p, new ReplyValue.Indices(List.of()));
@@ -133,7 +133,7 @@ class RequestMapperRoutesTest {
     void severalEntitiesWithinForgesLimits() {
         List<Object> players = players(3);
         // (String title, List<GameEntityView> options, int min, int max, DelayedReveal reveal)
-        RequestMapper.Prepared p = mapper.prepare(
+        Questions.Prepared p = mapper.prepare(
                 ProtocolMethod.chooseEntitiesForEffect, new Object[] {"Choose players", players, 1, 2, null});
         RequestPayload.Choose request = assertInstanceOf(RequestPayload.Choose.class, p.payload());
         assertEquals(1, request.min());
@@ -149,7 +149,7 @@ class RequestMapperRoutesTest {
         targets.put("A", 3);
         targets.put("B", 3);
         // (CardView source, Map<Object, Integer> targets, int amount, boolean atLeastOne, String label)
-        RequestMapper.Prepared p =
+        Questions.Prepared p =
                 mapper.prepare(ProtocolMethod.assignGenericAmount, new Object[] {null, targets, 3, false, "counters"});
         RequestPayload.Distribute request = assertInstanceOf(RequestPayload.Distribute.class, p.payload());
         assertEquals(3, request.total());
@@ -175,7 +175,7 @@ class RequestMapperRoutesTest {
         targets.put("A", 5);
         targets.put("B", 5);
         targets.put("C", 5);
-        RequestMapper.Prepared p =
+        Questions.Prepared p =
                 mapper.prepare(ProtocolMethod.assignGenericAmount, new Object[] {null, targets, 5, true, "counters"});
         assertEquals(Map.of("A", 3, "B", 1, "C", 1), p.fallback());
     }
@@ -188,7 +188,7 @@ class RequestMapperRoutesTest {
         return out;
     }
 
-    private static void assertRefused(RequestMapper.Prepared p, ReplyValue reply) {
+    private static void assertRefused(Questions.Prepared p, ReplyValue reply) {
         assertThrows(IllegalArgumentException.class, () -> p.convert().apply(reply));
     }
 }
