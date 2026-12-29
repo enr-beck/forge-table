@@ -52,6 +52,18 @@ const TEXTS = {
       pictures: { "text-cards": "Ein Tisch mit Textkarten und offenem Spielprotokoll" },
     },
     highlights: {
+      "0.5.0": {
+        title: "Version 0.5.0: Intro und stabilere Partien",
+        text: "Zum Start läuft das Intro von Soft Cap Games. Partien zu dritt und zu viert warten nicht mehr auf jemanden, der schon ausgeschieden ist.",
+      },
+      "0.4.0": {
+        title: "Version 0.4.0: Tutorial und deutsche Kartennamen",
+        text: "Ein Tutorial für den Einstieg, deutsche Kartennamen, 205 weitere fertige Decks mit Anleitung und Kartenvorschläge für deinen Commander.",
+      },
+      "0.3.0": {
+        title: "Version 0.3.0: Cube-Draft und neuer Deckeditor",
+        text: "Draft aus dem eigenen Cube, Momir Basic, ein Deckeditor mit Filtern und Analyse, Decks per Link und eine Statistik für jedes Deck.",
+      },
       "0.2.0": {
         title: "Version 0.2.0: Commander, Deckbau und Rätsel",
         text: "Commander, Brawl und Oathbreaker mit bis zu vier Leuten, ein Deckeditor, 375 Rätsel gegen die KI, Zuschauer und Hilfe beim Draft.",
@@ -102,6 +114,18 @@ const TEXTS = {
       pictures: { "text-cards": "A table with text cards and the open game log" },
     },
     highlights: {
+      "0.5.0": {
+        title: "Version 0.5.0: intro and steadier games",
+        text: "The intro of Soft Cap Games plays at the start. Games of three or four no longer wait for someone who is already out.",
+      },
+      "0.4.0": {
+        title: "Version 0.4.0: tutorial and German card names",
+        text: "A tutorial for new players, German card names, 205 more ready-made decks with guides, and card suggestions for your commander.",
+      },
+      "0.3.0": {
+        title: "Version 0.3.0: cube drafts and a new deck editor",
+        text: "Drafts from your own cube, Momir Basic, a deck editor with filters and analysis, decks from links, and statistics for every deck.",
+      },
       "0.2.0": {
         title: "Version 0.2.0: Commander, deck building and puzzles",
         text: "Commander, Brawl and Oathbreaker with up to four people, a deck editor, 375 puzzles against the AI, spectators and help while drafting.",
