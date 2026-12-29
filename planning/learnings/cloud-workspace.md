@@ -25,3 +25,8 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Problem:** `check.sh full` took 11.5 min from a cold start (Java tests alone 587 s), too slow for the Stop hook that runs `scripts/check.sh` at every turn end.
 - **Cause:** the workspace has 4 cores, so the game tests run in one JVM (`forks()` needs 12 cores for 4 JVMs); the owner's machine needs ~90 s.
 - **Workaround:** `scripts/check.sh` runs `check.sh quick` (all fast steps plus `ProtocolContractTest` and `HiddenInfoTest`, ~1 min warm). The whole suite runs in CI; `scripts/check.sh --full` at the end of a phase, in the background with a 600000 ms timeout.
+
+## 2026-12-29 · README screenshots with card images
+- **Problem:** `doc-images.sh` shows text cards instead of card images in the cloud.
+- **Cause:** the network blocks Scryfall. Both hosts are needed: `api.scryfall.com` and `cards.scryfall.io` (the image files). With all scenes at once Scryfall may answer some requests with 429; those cards stay text cards.
+- **Workaround:** the owner allowed both hosts in the cloud environment; set `FT_CHROMIUM=/opt/pw-browsers/chromium`. Check `gateway.log` for 429 and do not copy a picture with text cards in it.
