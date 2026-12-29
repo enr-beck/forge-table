@@ -14,3 +14,5 @@ package-lock.json
 apps/web/public/softcap-splash.js
 # Written by packages/protocol/scripts/write-fixtures.ts, compared byte for byte by a test.
 packages/protocol/fixtures/
+# Written by scripts/website.mjs, npm test compares it.
+docs/website/
