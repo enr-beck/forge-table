@@ -8,6 +8,7 @@ import { PLAYED_DECK_KEY } from "../decks/useRecordGame.ts";
 import { DRAFT_SESSION_ERRORS, initialState, reducer, SESSION_ERRORS, type ConnectionStatus } from "../game/reducer.ts";
 import { storedPlayerName, type StartRequest } from "../game/startChoices.ts";
 import { useT } from "../i18n/I18nContext.tsx";
+import { afterIntro } from "../net/intro.ts";
 import { DRAFT_TOKEN_KEY, readStored, TOKEN_KEY, WATCH_KEY, writeStored } from "../net/storage.ts";
 import { useGateway, type Gateway, type SocketFactory } from "../net/useGateway.ts";
 
@@ -63,6 +64,8 @@ export function useSession({
   // dev.sh --scenario (phase 059): the gateway names its test scenario in `welcome`, and the first one of this page
   // starts it at once, unless a seat, draft or watched room is resumed. Later ones (reconnects) do not.
   const scenarioOffered = useRef(false);
+  // The connection opened while the intro was playing; the seat is taken back when it ends.
+  const resumeWaits = useRef(false);
   const [lobbyDeck, setLobbyDeck] = useState(storedDeck);
 
   const startOfferedScenario = (send: Gateway["send"]) => {
@@ -93,15 +96,13 @@ export function useSession({
   const onMessage = (message: ServerMessage, send: Gateway["send"]) => {
     storeSeats(message);
     dispatch({ type: "server", message });
-    if (message.type === "welcome" && message.scenario) startOfferedScenario(send);
+    if (message.type === "welcome" && message.scenario) afterIntro(() => startOfferedScenario(send));
     if (message.type === "gameEvents") onGameEvents(message.events, state.game?.youId ?? null);
     continueEntering(message, send);
   };
 
-  const onStatus = (status: ConnectionStatus, send: Gateway["send"]) => {
-    dispatch({ type: "connection", status });
-    if (status !== "open") return;
-    // After a reload or a dropped connection: take our seat back.
+  /** After a reload or a dropped connection: takes our seat back. */
+  const resumeSeats = (send: Gateway["send"]) => {
     const draftToken = readStored("session", DRAFT_TOKEN_KEY);
     if (draftToken && send({ type: "resumeDraft", token: draftToken })) dispatch({ type: "draftEntering" });
     const token = readStored("session", TOKEN_KEY);
@@ -111,6 +112,17 @@ export function useSession({
     if (watched && send({ type: "watchRoom", code: watched.code, playerName: watched.name })) {
       dispatch({ type: "entering" });
     }
+  };
+
+  const onStatus = (status: ConnectionStatus, send: Gateway["send"]) => {
+    dispatch({ type: "connection", status });
+    // A second connection during the intro must not take the seat back twice.
+    if (status !== "open" || resumeWaits.current) return;
+    resumeWaits.current = true;
+    afterIntro(() => {
+      resumeWaits.current = false;
+      resumeSeats(send);
+    });
   };
 
   const gateway = useGateway({

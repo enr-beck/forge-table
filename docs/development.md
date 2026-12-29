@@ -118,13 +118,14 @@ npm run lint
 npm run format:check   # fix with: npm run format
 npm test
 
-# Smoke test: two browsers play up to the first turn (starts gateway and web client itself;
+# Playwright: two browsers play up to the first turn (smoke test), and the intro (starts gateway and web client itself;
 # once: npx playwright install chromium)
 cd forge-table/apps/web
 npm run e2e
 ```
 
-- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`; the game tests use a fixed seed, but thread timing can still change the shuffle, so each test should pass with any draw; `-Dtest.seed=123` or `-Dtest.seed=random` tries others, where a failure may be the draw, not a bug), web and protocol Vitest (`npm test`), one Playwright smoke test (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
+- **Tests:** gateway JUnit 5 (`cd apps/gateway && mvn -q test`, one class: `mvn -q test -Dtest=HiddenInfoTest`; the game tests use a fixed seed, but thread timing can still change the shuffle, so each test should pass with any draw; `-Dtest.seed=123` or `-Dtest.seed=random` tries others, where a failure may be the draw, not a bug), web and protocol Vitest (`npm test`), the Playwright smoke test and the test of the intro (`npm run e2e -w @forge-table/web`). CI (`.github/workflows/ci.yml`) runs all of them plus an AI-vs-AI game.
+- **Intro:** `apps/web/public/softcap-splash.js` is an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand); change it there first, then copy it. It stays away from controlled browsers (`navigator.webdriver`), so tests and screenshots do not see it. Whatever starts a game by itself waits for its end (`afterIntro` in `net/intro.ts`).
 - **Style:** ESLint (`eslint.config.mjs`) and Prettier (`.prettierrc.json`) for web and protocol, Spotless with palantir-java-format for the gateway (`cd apps/gateway && mvn -q spotless:apply`), `.editorconfig` for everything; CI fails on violations. To skip the one-time reformats in `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## AI vs AI

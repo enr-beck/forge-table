@@ -15,6 +15,8 @@ export default defineConfig(
     "vendor/",
     "apps/gateway/",
     ".claude/",
+    // Same file in all games of Soft Cap Games, copied unchanged from enr-beck/soft-cap-brand.
+    "apps/web/public/softcap-splash.js",
   ]),
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   js.configs.recommended,
