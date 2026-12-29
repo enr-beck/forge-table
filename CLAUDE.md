@@ -50,7 +50,7 @@ Only Forge knows the game rules; everything else would drift from it.
 - Ideas without a concrete start go unnumbered into `planning/backlog.md` (open items only, grouped by topic, origin in parentheses). When a phase picks one up, move it to *Done and discarded* with "→ Phase NNN".
 
 ## 8. Tests
-- Gateway: JUnit 5. Web/protocol: Vitest. One Playwright smoke test (`apps/web/e2e/two-players.spec.ts`); visual checks go through the skill `browser-check` (scene and screenshots in the scratchpad, nothing temporary in the repo).
+- Gateway: JUnit 5. Web/protocol: Vitest. Playwright: one smoke test (`apps/web/e2e/two-players.spec.ts`) and the intro (`intro.spec.ts`), which needs a real browser; visual checks go through the skill `browser-check` (scene and screenshots in the scratchpad, nothing temporary in the repo).
 - New protocol message = new test.
 - Every feature that shows at the table gets a scenario to try it by hand (`apps/gateway/src/test/resources/scenarios/`, with a `# Goal:` / `# Try:` / `# Expect:` head, `docs/development.md`): the test's own file if it fits, otherwise a `try/try-<group>-<topic>.txt` in the same folder (groups: `docs/development.md`) that no test reads (only those are in the list of `dev.sh --scenarios`). The closing message of the phase names it with the command `./scripts/dev.sh --scenario <name>`.
 - Tests never load card images from Scryfall (`FT_IMAGES_ENABLED=false`, fake `ImageDownloader`), to keep them offline and fast. Switch images on only for a test that cannot work without them, with the reason in a comment.

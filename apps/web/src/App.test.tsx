@@ -20,6 +20,7 @@ afterEach(() => {
   vi.useRealTimers();
   sessionStorage.clear();
   localStorage.clear();
+  delete window.softCapSplash;
 });
 
 class FakeSocket implements SocketLike {
@@ -73,6 +74,21 @@ function setup(profiles?: ProfileApi) {
 }
 
 const TOKEN = "tok-123";
+
+/** The intro of Soft Cap Games is on the screen until `end` is called. */
+function playIntro() {
+  let resolve = () => {};
+  const done = new Promise<void>((r) => (resolve = r));
+  window.softCapSplash = { active: true, done };
+  return {
+    end: () =>
+      act(async () => {
+        window.softCapSplash = { active: false, done };
+        resolve();
+        await done;
+      }),
+  };
+}
 
 function seat(seat: number, name: string | null, extra: Partial<SeatState> = {}): SeatState {
   return {
@@ -504,6 +520,36 @@ describe("App", () => {
     const { current } = setup();
     current().open();
     expect(current().sent[0]).toEqual({ type: "resume", token: TOKEN });
+  });
+
+  it("intro: a stored seat is taken back only when it is over, and only once", async () => {
+    vi.useFakeTimers();
+    sessionStorage.setItem(TOKEN_KEY, TOKEN);
+    const intro = playIntro();
+    const { sockets, current } = setup();
+    current().open();
+    expect(current().last("resume")).toBeUndefined();
+    // The connection drops meanwhile and comes back.
+    current().drop();
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
+    expect(sockets).toHaveLength(2);
+    current().open();
+    expect(current().last("resume")).toBeUndefined();
+    await intro.end();
+    expect(current().sent.filter((m) => m.type === "resume")).toEqual([{ type: "resume", token: TOKEN }]);
+  });
+
+  it("intro: a test scenario starts only when it is over", async () => {
+    const intro = playIntro();
+    const { current } = setup();
+    current().open();
+    const scenario = { name: "block", goal: "Declaring blockers.", steps: [], expect: null };
+    current().receive({ type: "welcome", protocolVersion: PROTOCOL_VERSION, scenario, scenarios: false });
+    expect(current().last("startScenario")).toBeUndefined();
+    await intro.end();
+    expect(current().last("startScenario")).toBeDefined();
   });
 
   it("seat opened in another window: dialog, token forgotten", () => {
