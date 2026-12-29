@@ -1,0 +1,140 @@
+{
+  "format": 1,
+  "updated": "2026-12-22T12:00:00Z",
+  "languages": [
+    "de",
+    "en"
+  ],
+  "de": {
+    "text": "Ein Tisch für Sammelkartenspiele mit Freunden, und die freie Engine Forge kennt die Regeln. Einer von euch startet ihn auf dem eigenen Rechner, die anderen öffnen nur einen Link.",
+    "facts": [
+      "Kartenspiel mit eigenen Decks oder als Draft",
+      "Mit Freunden oder gegen die KI",
+      "Zum Selbstbetreiben, für private Runden"
+    ],
+    "features": [
+      {
+        "title": "Forge kennt die Regeln",
+        "text": "Was du spielen darfst, leuchtet. Pfeile zeigen Ziele, Angreifer und Blocker. Was nicht geht, wird gar nicht erst angeboten."
+      },
+      {
+        "title": "Einer startet, alle spielen",
+        "text": "Ein Skript macht deinen Rechner für die Runde erreichbar, ohne Konto und ohne Einstellungen am Router. Die anderen brauchen nur den Link und den Einladungscode."
+      },
+      {
+        "title": "54 Beispieldecks",
+        "text": "Oder dein eigenes: aus dem Deckeditor mit Kartensuche oder per Link von Moxfield, Archidekt, TappedOut und MTGGoldfish."
+      },
+      {
+        "title": "Draft und Sealed",
+        "text": "Für bis zu acht Plätze, aus einem Set oder einem eigenen Cube. Freie Plätze übernimmt die KI."
+      },
+      {
+        "title": "Auch zu dritt und zu viert",
+        "text": "Commander, Brawl und Oathbreaker spielt ihr mit bis zu vier Leuten. Wer zusehen will, sieht mit dem Einladungscode zu."
+      },
+      {
+        "title": "Handkarten bleiben geheim",
+        "text": "Jeder Browser bekommt nur, was die Person davor sehen darf. Und wer die Verbindung verliert, bekommt den eigenen Platz zurück."
+      }
+    ],
+    "picture": {
+      "file": "start.webp",
+      "width": 1440,
+      "height": 900,
+      "alt": "Startseite von Forge Table vor einer Vulkanlandschaft: Deck wählen, dann mit Freunden, gegen die KI oder einen Draft spielen."
+    },
+    "screens": [],
+    "gallery": {
+      "title": "Bilder sind kein Muss",
+      "text": "Der Tisch zeigt Karten auf Wunsch auch als Text. Was bisher geschah, steht im Spielprotokoll.",
+      "pictures": [
+        {
+          "file": "text-cards.webp",
+          "width": 1440,
+          "height": 900,
+          "alt": "Ein Tisch mit Textkarten und offenem Spielprotokoll",
+          "caption": "Ein Tisch mit Textkarten und offenem Spielprotokoll"
+        }
+      ]
+    },
+    "highlights": [
+      {
+        "time": "2026-12-22T12:00:00Z",
+        "title": "Version 0.2.0: Commander, Deckbau und Rätsel",
+        "text": "Commander, Brawl und Oathbreaker mit bis zu vier Leuten, ein Deckeditor, 375 Rätsel gegen die KI, Zuschauer und Hilfe beim Draft."
+      },
+      {
+        "time": "2026-12-19T12:00:00Z",
+        "title": "Version 0.1.0: der erste Tisch",
+        "text": "Kartenspiele mit Freunden im Browser, gegen die KI oder als Draft mit eigenem Deckbau."
+      }
+    ]
+  },
+  "en": {
+    "text": "A table for trading card games with friends, and the open-source engine Forge knows the rules. One of you starts it on their own computer, the others just open a link.",
+    "facts": [
+      "Card game with your own decks or as a draft",
+      "With friends or against the AI",
+      "Self-hosted, for private groups"
+    ],
+    "features": [
+      {
+        "title": "Forge knows the rules",
+        "text": "Whatever you may play lights up. Arrows show targets, attackers and blockers. What is not allowed is not even offered."
+      },
+      {
+        "title": "One starts it, everyone plays",
+        "text": "One script makes your computer reachable for your group, without an account or router settings. The others only need the link and the invite code."
+      },
+      {
+        "title": "54 sample decks",
+        "text": "Or your own: from the deck editor with card search, or by link from Moxfield, Archidekt, TappedOut and MTGGoldfish."
+      },
+      {
+        "title": "Draft and sealed",
+        "text": "For up to eight seats, from a set or from your own cube. The AI takes the empty ones."
+      },
+      {
+        "title": "For three or four, too",
+        "text": "Commander, Brawl and Oathbreaker work with up to four people. With the invite code, others can watch."
+      },
+      {
+        "title": "Hidden cards stay hidden",
+        "text": "Each browser only gets what its player may see. And if you lose the connection, you get your seat back."
+      }
+    ],
+    "picture": {
+      "file": "start.webp",
+      "width": 1440,
+      "height": 900,
+      "alt": "Start page of Forge Table in front of a volcanic landscape: choose a deck, then play with friends, against the AI or a draft."
+    },
+    "screens": [],
+    "gallery": {
+      "title": "Works without pictures",
+      "text": "If you like, the table shows cards as text. The game log has everything that happened so far.",
+      "pictures": [
+        {
+          "file": "text-cards.webp",
+          "width": 1440,
+          "height": 900,
+          "alt": "A table with text cards and the open game log",
+          "caption": "A table with text cards and the open game log"
+        }
+      ]
+    },
+    "highlights": [
+      {
+        "time": "2026-12-22T12:00:00Z",
+        "title": "Version 0.2.0: Commander, deck building and puzzles",
+        "text": "Commander, Brawl and Oathbreaker with up to four people, a deck editor, 375 puzzles against the AI, spectators and help while drafting."
+      },
+      {
+        "time": "2026-12-19T12:00:00Z",
+        "title": "Version 0.1.0: the first table",
+        "text": "Card games with friends in the browser, against the AI or as a draft with your own deck building."
+      }
+    ]
+  }
+}
