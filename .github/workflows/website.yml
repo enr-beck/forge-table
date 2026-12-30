@@ -31,4 +31,4 @@ jobs:
           fi
           # raw.githubusercontent.com may answer with the previous files for 5 minutes
           sleep 330
-          gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main
+          gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main -f game="${GITHUB_REPOSITORY#*/}"
