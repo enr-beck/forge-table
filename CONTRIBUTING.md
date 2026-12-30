@@ -49,6 +49,8 @@ Keep a pull request to one topic. Say what changes and why, and add a screenshot
 
 Add user-visible changes, new settings and protocol versions to `CHANGELOG.md` under `[Unreleased]`, and update the docs if behaviour changes.
 
+A new entry under *Added* also needs a look at the texts for the project's web page, `TEXTS` in `scripts/website.mjs`. Read them; if they should mention the feature, change them and run `npm run website`. If they still fit, write `Website texts: not affected, because <reason>` as a line of its own into the description of the pull request. A check asks for one of the two.
+
 ### Checks
 
 Run these before you open a pull request. CI runs them again on the pull request; for your first one, a maintainer has to start it.
