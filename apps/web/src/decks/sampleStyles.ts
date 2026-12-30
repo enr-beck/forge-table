@@ -8,10 +8,12 @@ export type SampleStyle = (typeof SAMPLE_STYLES)[number];
  * with a group of planeswalkers; control = answers everything first; ramp = lots of mana for huge spells.
  */
 const STYLES: Readonly<Record<string, SampleStyle>> = {
+  "abzan-ajani-lifegain": "synergy",
   "abzan-amalia-lifegain": "synergy",
   "abzan-galactus-sagas": "ramp",
   "abzan-mentor-planeswalkers": "planeswalkers",
   "azorius-auracite-control": "control",
+  "azorius-elspeth-tokens": "planeswalkers",
   "azorius-theorist-control": "control",
   "bant-battleship-ramp": "ramp",
   "bant-doubling-season-control": "planeswalkers",
@@ -23,6 +25,7 @@ const STYLES: Readonly<Record<string, SampleStyle>> = {
   "colorless-ugin-ramp": "ramp",
   "dimir-uldaros-graveyard": "control",
   "esper-pixie-bounce": "synergy",
+  "esper-vocalist-blink": "synergy",
   "five-color-lute-control": "control",
   "five-color-temple-shrines": "synergy",
   "five-color-voja-changelings": "aggro",

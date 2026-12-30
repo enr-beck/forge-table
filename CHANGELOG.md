@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **New sample decks Abzan Ajani Lifegain, Esper Vocalist Blink and Azorius Elspeth Tokens** (Standard): *Abzan Ajani Lifegain* plays many cheap creatures that gain life whenever another enters, and every gain grows Leonardo, Tigra and Ajani Resolute; *Esper Vocalist Blink* exiles its creatures and brings them back, so Black Cat and Salt Vampire take the opponent's cards again and again; *Azorius Elspeth Tokens* clears the board with Day of Judgment and lets its planeswalkers make tokens, doubled by Elspeth, Storm Slayer.
+
 ## [0.5.0] - 2026-12-29
 
 The intro of Soft Cap Games, development on a Mac, and fixes for games that waited for a player who was out or never ended. The protocol changed (version 82): everyone needs the new client, and a host has to update the gateway.
