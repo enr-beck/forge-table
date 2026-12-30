@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node scripts/website.mjs --check && npm run test --workspaces",
+    "test": "node scripts/website.mjs --check && vitest run --root scripts && npm run test --workspaces",
     "website": "node scripts/website.mjs",
     "build": "npm run build --workspaces"
   },
