@@ -1,0 +1,34 @@
+name: Update website
+
+# softcapgames.com reads the page about Forge Table from docs/website/ on main. This makes it do so soon after a change
+# instead of at night. Without the secret WEBSITE_TOKEN, nothing happens here:
+# https://github.com/enr-beck/softcapgames-website#pages-of-the-games
+on:
+  push:
+    branches: [main]
+    paths: ["docs/website/**"]
+  workflow_dispatch:
+
+permissions: {}
+
+# Only the newest change counts
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Start the update of the website
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::WEBSITE_TOKEN is not set, softcapgames.com fetches the page at night"
+            exit 0
+          fi
+          # raw.githubusercontent.com may answer with the previous files for 5 minutes
+          sleep 330
+          gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main
