@@ -6,6 +6,7 @@
 // Pictures: only those without card images, because the artwork belongs to Wizards of the Coast.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { versionsOf } from "./changelog.mjs";
 
 const root = new URL("../", import.meta.url);
 const out = new URL("docs/website/", root);
@@ -155,9 +156,9 @@ function picture(name, alt) {
 }
 
 // Released versions, newest first: '## [0.2.0] - 2026-12-22'
-const releases = [
-  ...readFileSync(new URL("CHANGELOG.md", root), "utf8").matchAll(/^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d\d-\d\d)/gm),
-].map(([, version, day]) => ({ version, time: `${day}T12:00:00Z` }));
+const releases = versionsOf(readFileSync(new URL("CHANGELOG.md", root), "utf8"))
+  .filter(({ day }) => day)
+  .map(({ version, day }) => ({ version, time: `${day}T12:00:00Z` }));
 
 function pageOf(language) {
   const { alt, gallery, highlights, ...rest } = TEXTS[language];
