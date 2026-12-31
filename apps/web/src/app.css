@@ -473,6 +473,10 @@ input[type="range"] {
 }
 /* Tiles in a row are equally tall; their buttons sit at the bottom, level with the neighbours' */
 .start__tiles,
+/* Logo of Soft Cap Games at the end of the page */
+.start__studio {
+  align-self: center;
+}
 .start__more {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));

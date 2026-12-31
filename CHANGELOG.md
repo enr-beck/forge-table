@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- The start page shows the logo of Soft Cap Games at the end.
+
 ## [0.5.0] - 2026-12-29
 
 The intro of Soft Cap Games, development on a Mac, and fixes for games that waited for a player who was out or never ended. The protocol changed (version 82): everyone needs the new client, and a host has to update the gateway.

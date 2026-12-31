@@ -270,6 +270,7 @@ export function StartScreen({
         )}
       </div>
       {!connected && <p className="muted">{t("start.notConnected")}</p>}
+      <img className="start__studio" src="/softcap-logo.svg" alt="Soft Cap Games" width={190} height={72} />
     </div>
   );
 }
