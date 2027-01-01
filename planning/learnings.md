@@ -62,6 +62,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - `FuzzRepeatTest` red once: the bot answered a prompt twice on a slow machine; it now asks the seat whether Forge waits (`Seat.settledPrompt`)
 - Nightly fuzz run red: a lone blocker on a menace attacker the bot could not take back; counters that double (`FT_MAX_COUNTERS`)
 - Nightly fuzz run red: Commander stalls because Forge asks a player who is out; *miracle* asks with an empty stack (`peekAbility` crashes)
+- Nightly fuzz run red: a stall right after the board warning is Forge being slow (Doubling Season copies), not hanging (`fuzz.largeBoardStallSeconds`)
 
 ## CI, TypeScript, hosting → [ci-and-tooling.md](learnings/ci-and-tooling.md)
 - `ci-watch` finds no run: branch filter, `paths-ignore`

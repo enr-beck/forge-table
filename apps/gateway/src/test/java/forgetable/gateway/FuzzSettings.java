@@ -22,6 +22,8 @@ import java.time.Duration;
  * @param maxPermanents the bot concedes once a player has more permanents: copies of copies (several Doubling Seasons
  *                      and Oko) grow so fast that Forge never finishes the next one and fills the memory
  * @param stall         no message from the gateway for this long while the bot has nothing to answer = stall
+ * @param largeBoardStall the same once the gateway has warned of a huge board (boardLimit): Forge gets slower with
+ *                      every copy, and until BoardGuard ends the game it sends nothing
  * @param quiet         the bot decides once the gateway has sent nothing for this long, see FuzzBot (50 ms like
  *                      TestClient.QUIET; the nightly run keeps the 100 ms of phase 037)
  * @param ignoredClick  a click that gets no message at all for this long was ignored by Forge: decide again
@@ -38,6 +40,7 @@ record FuzzSettings(
         int commanderTurns,
         int maxPermanents,
         Duration stall,
+        Duration largeBoardStall,
         Duration quiet,
         Duration ignoredClick,
         Path out) {
@@ -74,6 +77,7 @@ record FuzzSettings(
                 intProperty("fuzz.commanderTurns", 16),
                 intProperty("fuzz.maxPermanents", 150),
                 Duration.ofSeconds(intProperty("fuzz.stallSeconds", 15)),
+                Duration.ofSeconds(intProperty("fuzz.largeBoardStallSeconds", 120)),
                 Duration.ofMillis(intProperty("fuzz.quietMillis", 50)),
                 Duration.ofMillis(intProperty("fuzz.ignoredClickMillis", 1500)),
                 Path.of(System.getProperty("fuzz.out", "target/fuzz")));
