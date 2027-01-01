@@ -21,7 +21,7 @@ forge-table is meant for private groups of friends, not as a public service.
 - Booster draft and sealed for up to 8 seats, from Forge's sets or a cube (your own card list); the AI takes the empty ones
 - Replay a past draft pick by pick: every pack, every pick, every pool
 - Deck building from your picks, best of three with sideboarding, standings
-- 62 Standard sample decks, or build and save your own: deck editor with card search, Forge's format check and deck analysis; decks from Moxfield, Archidekt, TappedOut and MTGGoldfish by link
+- Over 800 preconstructed decks with guides, 62 Standard sample decks, or build and save your own: deck editor with card search, Forge's format check and deck analysis; decks from Moxfield, Archidekt, TappedOut and MTGGoldfish by link
 - Lost the connection or reloaded the page? You get your seat back
 
 **At the table**
@@ -91,4 +91,4 @@ GPL-3.0-or-later, because forge-table embeds Forge (GPL-3.0). See `LICENSE`.
 
 forge-table is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. It is not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
 The small set symbols beside set names come from the font [Keyrune](https://github.com/andrewgioia/keyrune) by Andrew Gioia (SIL OFL 1.1 and GPL-3.0); all set symbols are trademarks of Wizards of the Coast. The lists of preconstructed decks that Forge does not ship come from [magic-search-engine](https://github.com/taw/magic-search-engine) (MIT License, © Tomasz Wegrzanowski).
-forge-table ships no card images; only the screenshots in this README and in the guide show some. The gateway fetches card images from [Scryfall](https://scryfall.com) at run time and caches them locally on the hosting machine; cards are shown as text from Forge's card data when images are off or unavailable. Card images are shown whole and unaltered, so the artist name and copyright line stay visible; a player can choose to see only Scryfall's art crop on the cards, and the large preview then still shows the whole card (Scryfall's image guidelines). Card images and data courtesy of Scryfall; forge-table is not produced by or endorsed by Scryfall.
+forge-table ships no card images; only the screenshots in this README, in the guide and on softcapgames.com show some. The gateway fetches card images from [Scryfall](https://scryfall.com) at run time and caches them locally on the hosting machine; cards are shown as text from Forge's card data when images are off or unavailable. Card images are shown whole and unaltered, so the artist name and copyright line stay visible; a player can choose to see only Scryfall's art crop on the cards, and the large preview then still shows the whole card (Scryfall's image guidelines). Card images and data courtesy of Scryfall; forge-table is not produced by or endorsed by Scryfall.

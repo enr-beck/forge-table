@@ -1,0 +1,29 @@
+name: Website texts
+
+# Reminds of the texts on softcapgames.com when a pull request adds a feature (scripts/website-reminder.mjs).
+# A workflow of its own, because it has to run again when only the description is edited, and also for pull requests
+# that change nothing but Markdown, which ci.yml skips.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-texts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  reminder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The merge commit of the pull request; its first parent is the target branch.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - run: node scripts/website-reminder.mjs
+        env:
+          # Written by anybody: only ever as an environment variable, never inside "run".
+          PR_BODY: ${{ github.event.pull_request.body }}
