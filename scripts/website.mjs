@@ -12,6 +12,9 @@ import { versionsOf } from "./changelog.mjs";
 const root = new URL("../", import.meta.url);
 const out = new URL("docs/website/", root);
 const decks = readdirSync(new URL("decks/", root)).filter((file) => file.endsWith(".txt")).length;
+// Every preconstructed deck has a guide, so they are counted there; decks with the same name share one. Rounded down to hundreds.
+const guides = JSON.parse(readFileSync(new URL("apps/web/src/i18n/preconGuides/en.json", root), "utf8"));
+const precons = Math.floor(Object.keys(guides).length / 100) * 100;
 
 const TEXTS = {
   de: {
@@ -41,10 +44,10 @@ const TEXTS = {
         text: "Ein Skript macht deinen Rechner für die Runde erreichbar, ohne Konto und ohne Einstellungen am Router. Die anderen brauchen nur den Link und den Einladungscode.",
       },
       {
-        title: `${decks} Beispieldecks`,
+        title: `Über ${precons} fertige Decks`,
         tag: "Sammlung",
-        value: `${decks}`,
-        text: "Oder dein eigenes: aus dem Deckeditor mit Kartensuche oder per Link von Moxfield, Archidekt, TappedOut und MTGGoldfish.",
+        value: `${precons}+`,
+        text: `Preconstructed Decks seit 1995, jedes mit Anleitung, und ${decks} Beispieldecks. Oder dein eigenes: aus dem Deckeditor oder per Link, etwa von Moxfield.`,
       },
       {
         title: "Draft und Sealed",
@@ -153,10 +156,10 @@ const TEXTS = {
         text: "One script makes your computer reachable for your group, without an account or router settings. The others only need the link and the invite code.",
       },
       {
-        title: `${decks} sample decks`,
+        title: `Over ${precons} ready-made decks`,
         tag: "Collection",
-        value: `${decks}`,
-        text: "Or your own: from the deck editor with card search, or by link from Moxfield, Archidekt, TappedOut and MTGGoldfish.",
+        value: `${precons}+`,
+        text: `Preconstructed decks since 1995, each with a guide, and ${decks} sample decks. Or your own: from the deck editor or by link, for example from Moxfield.`,
       },
       {
         title: "Draft and sealed",
