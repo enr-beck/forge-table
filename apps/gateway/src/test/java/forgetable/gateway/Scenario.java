@@ -105,7 +105,9 @@ final class Scenario implements AutoCloseable {
                     mode,
                     "seats",
                     seats);
-            bot.await("joined", m -> true, Duration.ofSeconds(10));
+            // The first Commander room of a test run is slow: Forge reads its data to build the AI's decks (3 s alone,
+            // over 10 s on a busy CI machine). Every later room takes milliseconds.
+            bot.await("joined", m -> true, Duration.ofSeconds(60));
             bot.msg("type", "setDeck", "deck", deck);
             bot.await("deckResult", m -> m.path("ok").asBoolean(), Duration.ofSeconds(10));
             bot.msg("type", "setReady", "ready", true);
