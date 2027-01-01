@@ -1,0 +1,31 @@
+# Rakdos Darklight Graveyard - Standard
+# Source: https://moxfield.com/decks/t8r5T9mzwU2M4InM2biTqg
+4 Blood Crypt
+4 Bloodghast
+4 Carnage, Crimson Chaos
+1 Casey Jones, Vigilante
+4 Cool but Rude
+3 Dark Fortress
+4 Dark Matter Manipulator
+4 Darklight Phoenix
+2 Fanatical Firebrand
+3 Haunted Ridge
+2 Liliana the Repentant
+4 Masked Meower
+4 Moonshadow
+3 Mountain
+4 Starting Town
+4 Swamp
+3 The Ruinous Wrecking Crew
+3 Winter, Tormented Loner
+
+Sideboard
+2 Abrade
+2 Deathmark
+3 Duress
+1 Engineered Explosives
+1 Feed the Swarm
+1 Mai, Scornful Striker
+2 Soul-Guide Lantern
+1 Strategic Betrayal
+2 Tokka & Rahzar, Terrible Twos

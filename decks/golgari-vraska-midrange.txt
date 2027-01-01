@@ -1,0 +1,39 @@
+# Golgari Vraska Midrange - Standard
+# Source: own list (owner, 2027-01-01)
+2 Assassin's Trophy
+2 Ba Sing Se
+4 Deathcap Glade
+1 Demolition Field
+3 Emeritus of Abundance
+4 Forest
+1 Maelstrom Pulse
+1 Nowhere to Run
+4 Overgrown Tomb
+2 Professor Dellian Fel
+2 Ral Zarek, Guest Lecturer
+3 Requiting Hex
+3 Restless Cottage
+4 Salt Vampire
+2 Scrapshooter
+3 Simulacrum Shaper
+1 Strategic Betrayal
+1 Surrak, Elusive Hunter
+3 Swamp
+2 U.S.S. Discovery, at Black Alert
+2 Vicious Rivalry
+3 Vraska, the Cutting Glare
+4 Wastewood Verge
+3 Witherbloom Charm
+
+Sideboard
+2 Break Under Pressure
+2 Day of Black Sun
+2 Duress
+1 Garruk, Curse Breaker
+1 Garruk, Veiled Butcher
+1 Leatherhead, Swamp Stalker
+1 M.O.D.O.K.
+1 Qarsi Revenant
+1 Surrak, Elusive Hunter
+2 Terminal Criticism
+1 The End

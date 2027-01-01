@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **New sample decks Abzan Ajani Lifegain, Esper Vocalist Blink, Azorius Elspeth Tokens, Rakdos Darklight Graveyard, Grixis Deceit Control, Golgari Vraska Midrange, Orzhov Sephiroth Sacrifice and Jund Biotech Sacrifice** (Standard): *Abzan Ajani Lifegain* plays many cheap creatures that gain life whenever another enters, and every gain grows Leonardo, Tigra and Ajani Resolute; *Esper Vocalist Blink* exiles its creatures and brings them back, so Black Cat and Salt Vampire take the opponent's cards again and again; *Azorius Elspeth Tokens* clears the board with Day of Judgment and lets its planeswalkers make tokens, doubled by Elspeth, Storm Slayer; *Rakdos Darklight Graveyard* fills its graveyard and attacks with creatures that keep coming back from it, like Darklight Phoenix and Bloodghast; *Grixis Deceit Control* answers threats with removal and Ill-Timed Explosion and wins with Deceit and Eddymurk Crab; *Golgari Vraska Midrange* trades removal for threats, takes cards with Salt Vampire and wins with Vraska, the Cutting Glare; *Orzhov Sephiroth Sacrifice* sacrifices cheap creatures, and each death drains the opponent through Sephiroth; *Jund Biotech Sacrifice* sacrifices artifact tokens, and each one deals damage through Biotech Specialist.
+
 ### Changed
 - The start page shows the logo of Soft Cap Games at the end.
 

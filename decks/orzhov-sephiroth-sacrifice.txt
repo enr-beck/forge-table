@@ -1,0 +1,33 @@
+# Orzhov Sephiroth Sacrifice - Standard
+# Source: own list (owner, 2027-01-01)
+4 Bleachbone Verge
+4 Bloodghast
+1 Dalkovan Encampment
+4 Dark Matter Manipulator
+2 Deadly Precision
+2 Desperate Measures
+4 Emptiness
+4 Godless Shrine
+3 Infestation Sage
+4 Lake-town Lookout
+1 Multiversal Passage
+1 Plains
+4 Sephiroth, Fabled SOLDIER
+1 Spectacular Spider-Man
+3 Starting Town
+2 Stir Up Trouble
+3 Swamp
+2 Syr Vondam, Sunstar Exemplar
+3 Test of Loyalty
+4 The Sackville-Bagginses
+4 The Unicomplex
+
+Sideboard
+1 Authority of the Consuls
+3 Clarion Conqueror
+3 Duress
+2 Pyrrhic Strike
+1 Soul-Guide Lantern
+2 Spectacular Spider-Man
+1 Strategic Betrayal
+2 Tragic Trajectory
