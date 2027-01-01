@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import forge.gui.FThreads;
 import forgetable.gateway.server.ForgeAccess;
 import forgetable.gateway.server.GatewayServer;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -129,6 +130,9 @@ final class FuzzBot {
     /** Why the bot conceded ("turnLimit", "boardLimit"), null = it did not. */
     private String conceded;
 
+    /** The gateway warned of a huge board: Forge may now be busy for long without a message (see FuzzSettings). */
+    private boolean largeBoard;
+
     private int next;
     /** Messages read so far that say something about the game (not the bot's own, not pongs). */
     private int messagesRead;
@@ -175,14 +179,18 @@ final class FuzzBot {
             if (now - lastMessageNanos >= settings.quiet().toNanos() && act(now)) {
                 continue;
             }
-            if (now - Math.max(lastMessageNanos, lastActionNanos)
-                    > settings.stall().toNanos()) {
+            if (now - Math.max(lastMessageNanos, lastActionNanos) > patience().toNanos()) {
                 System.err.println(TestClient.gameThreadDump());
                 return outcome(
-                        "stall", "no message for " + settings.stall() + " and nothing to answer (game threads dumped)");
+                        "stall", "no message for " + patience() + " and nothing to answer (game threads dumped)");
             }
             Thread.sleep(5);
         }
+    }
+
+    /** How long Forge may send nothing before the game counts as stalled. */
+    private Duration patience() {
+        return largeBoard ? settings.largeBoardStall() : settings.stall();
     }
 
     // ------------------------------------------------------------------ reading
@@ -250,6 +258,7 @@ final class FuzzBot {
                 }
                 case "request" -> requests.put(m.path("requestId").asInt(), m.path("request"));
                 case "requestCancelled" -> requests.remove(m.path("requestId").asInt());
+                case "boardLimit" -> largeBoard = true;
                 case "gameOver" -> gameOver = m;
                 case "room" -> {
                     if (roomFinishedNanos == 0 && m.path("phase").asText().equals("finished")) {
