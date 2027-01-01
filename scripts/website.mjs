@@ -3,7 +3,8 @@
 //   node scripts/website.mjs --check  fails if docs/website/ is out of date (part of npm test)
 // Forge Table runs nowhere in public, so the website reads the files from the main branch every night. The format is
 // described in the README of softcapgames-website.
-// Pictures: only those without card images, because the artwork belongs to Wizards of the Coast.
+// Pictures: docs/images/website/, taken with .claude/skills/browser-check/doc-images.sh --website. Card images only show in
+// screenshots of the game (owner, 2027-01-01), never on their own, and `notice` says whose they are.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { versionsOf } from "./changelog.mjs";
@@ -21,36 +22,87 @@ const TEXTS = {
       "Zum Selbstbetreiben, für private Runden",
     ],
     alt: "Startseite von Forge Table vor einer Vulkanlandschaft: Deck wählen, dann mit Freunden, gegen die KI oder einen Draft spielen.",
+    // The top of the page is a game table: the two halves, the prompt and the turn
+    table: { opponent: "Deine Freunde", you: "Du", prompt: "Du hast Priorität.", turn: "Zug 1" },
+    titles: { news: "Spiel-Log: Neu im Spiel" },
+    notice:
+      "Forge Table ist ein inoffizieller Fan-Inhalt, erlaubt nach der Fan Content Policy von Wizards of the Coast. Von Wizards weder genehmigt noch unterstützt. Teile des verwendeten Materials sind Eigentum von Wizards of the Coast. ©Wizards of the Coast LLC. Kartenbilder über Scryfall. Scryfall steht nicht hinter diesem Projekt.",
     features: [
       {
         title: "Forge kennt die Regeln",
+        tag: "Regelwerk",
+        value: "§",
         text: "Was du spielen darfst, leuchtet. Pfeile zeigen Ziele, Angreifer und Blocker. Was nicht geht, wird gar nicht erst angeboten.",
       },
       {
         title: "Einer startet, alle spielen",
+        tag: "Verbindung",
+        value: "1 Link",
         text: "Ein Skript macht deinen Rechner für die Runde erreichbar, ohne Konto und ohne Einstellungen am Router. Die anderen brauchen nur den Link und den Einladungscode.",
       },
       {
         title: `${decks} Beispieldecks`,
+        tag: "Sammlung",
+        value: `${decks}`,
         text: "Oder dein eigenes: aus dem Deckeditor mit Kartensuche oder per Link von Moxfield, Archidekt, TappedOut und MTGGoldfish.",
       },
       {
         title: "Draft und Sealed",
+        tag: "Turnier",
+        value: "8 Plätze",
         text: "Für bis zu acht Plätze, aus einem Set oder einem eigenen Cube. Freie Plätze übernimmt die KI.",
       },
       {
         title: "Auch zu dritt und zu viert",
+        tag: "Runde",
+        value: "2–4",
         text: "Commander, Brawl und Oathbreaker spielt ihr mit bis zu vier Leuten. Wer zusehen will, sieht mit dem Einladungscode zu.",
       },
       {
         title: "Handkarten bleiben geheim",
+        tag: "Geheimnis",
+        value: "?",
         text: "Jeder Browser bekommt nur, was die Person davor sehen darf. Und wer die Verbindung verliert, bekommt den eigenen Platz zurück.",
       },
     ],
+    events: {
+      title: "Ein Abend, drei Phasen",
+      text: "Vom ersten Pick bis zum letzten Angriff.",
+      pictures: {
+        draft: {
+          title: "Ziehen",
+          text: "Ein Draft mit Freunden, freie Plätze übernimmt die KI. Auf Wunsch bewertet Forge jede Karte und empfiehlt drei.",
+          caption: "Der erste Pick eines Drafts mit Forges Wertungen",
+        },
+        stack: {
+          title: "Ausspielen",
+          text: "Der Stapel zeigt, was gleich passiert, das Spiel-Log, was schon war. Hier mit Textkarten, denn Bilder sind kein Muss.",
+          caption: "Ein Tisch mit Textkarten, Stapel und offenem Spiel-Log",
+        },
+        combat: {
+          title: "Kämpfen",
+          text: "Rote Pfeile greifen an, blaue blocken. Grün leuchtet, wer noch blocken kann.",
+          caption: "Ein Kampf mit drei Angreifern und zwei Blockern",
+        },
+      },
+    },
     gallery: {
-      title: "Bilder sind kein Muss",
-      text: "Der Tisch zeigt Karten auf Wunsch auch als Text. Was bisher geschah, steht im Spielprotokoll.",
-      pictures: { "text-cards": "Ein Tisch mit Textkarten und offenem Spielprotokoll" },
+      title: "Elf Stile für deinen Tisch",
+      text: "Jede Hälfte des Tisches zeigt eine Landschaft in den Farben des Decks. Den Stil sucht jeder selbst aus.",
+      more: "Oder zufällig: jedes Spiel ein anderer",
+      pictures: {
+        plain: "Schlicht",
+        woodblock: "Holzschnitt",
+        pixels: "Pixel-Art",
+        map: "Alte Landkarte",
+        glass: "Buntglas",
+        stars: "Sternkarte",
+        papercut: "Scherenschnitt",
+        manuscript: "Buchmalerei",
+        nouveau: "Jugendstil",
+        watercolor: "Aquarell",
+        blueprint: "Blaupause",
+      },
     },
     highlights: {
       "0.5.0": {
@@ -83,36 +135,86 @@ const TEXTS = {
       "Self-hosted, for private groups",
     ],
     alt: "Start page of Forge Table in front of a volcanic landscape: choose a deck, then play with friends, against the AI or a draft.",
+    table: { opponent: "Your friends", you: "You", prompt: "You have priority.", turn: "Turn 1" },
+    titles: { news: "Game log: new in the game" },
+    notice:
+      "Forge Table is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card images courtesy of Scryfall. Forge Table is not produced by or endorsed by Scryfall.",
     features: [
       {
         title: "Forge knows the rules",
+        tag: "Rulebook",
+        value: "§",
         text: "Whatever you may play lights up. Arrows show targets, attackers and blockers. What is not allowed is not even offered.",
       },
       {
         title: "One starts it, everyone plays",
+        tag: "Connection",
+        value: "1 link",
         text: "One script makes your computer reachable for your group, without an account or router settings. The others only need the link and the invite code.",
       },
       {
         title: `${decks} sample decks`,
+        tag: "Collection",
+        value: `${decks}`,
         text: "Or your own: from the deck editor with card search, or by link from Moxfield, Archidekt, TappedOut and MTGGoldfish.",
       },
       {
         title: "Draft and sealed",
+        tag: "Tournament",
+        value: "8 seats",
         text: "For up to eight seats, from a set or from your own cube. The AI takes the empty ones.",
       },
       {
         title: "For three or four, too",
+        tag: "Group",
+        value: "2–4",
         text: "Commander, Brawl and Oathbreaker work with up to four people. With the invite code, others can watch.",
       },
       {
         title: "Hidden cards stay hidden",
+        tag: "Secret",
+        value: "?",
         text: "Each browser only gets what its player may see. And if you lose the connection, you get your seat back.",
       },
     ],
+    events: {
+      title: "One evening, three phases",
+      text: "From the first pick to the last attack.",
+      pictures: {
+        draft: {
+          title: "Draw",
+          text: "A draft with friends, and the AI takes the empty seats. If you like, Forge rates every card and recommends three.",
+          caption: "The first pick of a draft with Forge's scores",
+        },
+        stack: {
+          title: "Play",
+          text: "The stack shows what happens next, the game log what has happened. Here with text cards, because it works without pictures too.",
+          caption: "A table with text cards, the stack and the open game log",
+        },
+        combat: {
+          title: "Fight",
+          text: "Red arrows attack, blue ones block. A green glow shows who can still block.",
+          caption: "A combat with three attackers and two blockers",
+        },
+      },
+    },
     gallery: {
-      title: "Works without pictures",
-      text: "If you like, the table shows cards as text. The game log has everything that happened so far.",
-      pictures: { "text-cards": "A table with text cards and the open game log" },
+      title: "Eleven styles for your table",
+      text: "Each half of the table shows a landscape in the colours of the deck. Everybody picks their own style.",
+      more: "Or at random: a new one every game",
+      pictures: {
+        plain: "Plain",
+        woodblock: "Woodblock print",
+        pixels: "Pixel art",
+        map: "Old map",
+        glass: "Stained glass",
+        stars: "Star chart",
+        papercut: "Paper cut",
+        manuscript: "Illuminated manuscript",
+        nouveau: "Art Nouveau",
+        watercolor: "Watercolour",
+        blueprint: "Blueprint",
+      },
     },
     highlights: {
       "0.5.0": {
@@ -148,9 +250,9 @@ function sizeOf(data, name) {
 }
 
 const files = new Map();
-function picture(name, alt) {
+function picture(name, alt, folder = "docs/images/website/") {
   const file = `${name}.webp`;
-  const data = readFileSync(new URL(`docs/images/${file}`, root));
+  const data = readFileSync(new URL(folder + file, root));
   files.set(file, data);
   return { file, ...sizeOf(data, file), alt };
 }
@@ -161,15 +263,22 @@ const releases = versionsOf(readFileSync(new URL("CHANGELOG.md", root), "utf8"))
   .map(({ version, day }) => ({ version, time: `${day}T12:00:00Z` }));
 
 function pageOf(language) {
-  const { alt, gallery, highlights, ...rest } = TEXTS[language];
+  const { alt, events, gallery, highlights, ...rest } = TEXTS[language];
   return {
     ...rest,
-    picture: picture("start", alt),
+    picture: picture("start", alt, "docs/images/"),
     screens: [],
+    events: {
+      ...events,
+      pictures: Object.entries(events.pictures).map(([name, texts]) => ({
+        ...picture(`${name}-${language}`, texts.caption),
+        ...texts,
+      })),
+    },
     gallery: {
       ...gallery,
-      pictures: Object.entries(gallery.pictures).map(([name, caption]) => ({
-        ...picture(name, caption),
+      pictures: Object.entries(gallery.pictures).map(([style, caption]) => ({
+        ...picture(`look-${style}`, caption),
         caption,
       })),
     },

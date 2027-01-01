@@ -12,29 +12,51 @@
       "Mit Freunden oder gegen die KI",
       "Zum Selbstbetreiben, für private Runden"
     ],
+    "table": {
+      "opponent": "Deine Freunde",
+      "you": "Du",
+      "prompt": "Du hast Priorität.",
+      "turn": "Zug 1"
+    },
+    "titles": {
+      "news": "Spiel-Log: Neu im Spiel"
+    },
+    "notice": "Forge Table ist ein inoffizieller Fan-Inhalt, erlaubt nach der Fan Content Policy von Wizards of the Coast. Von Wizards weder genehmigt noch unterstützt. Teile des verwendeten Materials sind Eigentum von Wizards of the Coast. ©Wizards of the Coast LLC. Kartenbilder über Scryfall. Scryfall steht nicht hinter diesem Projekt.",
     "features": [
       {
         "title": "Forge kennt die Regeln",
+        "tag": "Regelwerk",
+        "value": "§",
         "text": "Was du spielen darfst, leuchtet. Pfeile zeigen Ziele, Angreifer und Blocker. Was nicht geht, wird gar nicht erst angeboten."
       },
       {
         "title": "Einer startet, alle spielen",
+        "tag": "Verbindung",
+        "value": "1 Link",
         "text": "Ein Skript macht deinen Rechner für die Runde erreichbar, ohne Konto und ohne Einstellungen am Router. Die anderen brauchen nur den Link und den Einladungscode."
       },
       {
         "title": "54 Beispieldecks",
+        "tag": "Sammlung",
+        "value": "54",
         "text": "Oder dein eigenes: aus dem Deckeditor mit Kartensuche oder per Link von Moxfield, Archidekt, TappedOut und MTGGoldfish."
       },
       {
         "title": "Draft und Sealed",
+        "tag": "Turnier",
+        "value": "8 Plätze",
         "text": "Für bis zu acht Plätze, aus einem Set oder einem eigenen Cube. Freie Plätze übernimmt die KI."
       },
       {
         "title": "Auch zu dritt und zu viert",
+        "tag": "Runde",
+        "value": "2–4",
         "text": "Commander, Brawl und Oathbreaker spielt ihr mit bis zu vier Leuten. Wer zusehen will, sieht mit dem Einladungscode zu."
       },
       {
         "title": "Handkarten bleiben geheim",
+        "tag": "Geheimnis",
+        "value": "?",
         "text": "Jeder Browser bekommt nur, was die Person davor sehen darf. Und wer die Verbindung verliert, bekommt den eigenen Platz zurück."
       }
     ],
@@ -45,16 +67,120 @@
       "alt": "Startseite von Forge Table vor einer Vulkanlandschaft: Deck wählen, dann mit Freunden, gegen die KI oder einen Draft spielen."
     },
     "screens": [],
-    "gallery": {
-      "title": "Bilder sind kein Muss",
-      "text": "Der Tisch zeigt Karten auf Wunsch auch als Text. Was bisher geschah, steht im Spielprotokoll.",
+    "events": {
+      "title": "Ein Abend, drei Phasen",
+      "text": "Vom ersten Pick bis zum letzten Angriff.",
       "pictures": [
         {
-          "file": "text-cards.webp",
+          "file": "draft-de.webp",
+          "width": 2880,
+          "height": 1800,
+          "alt": "Der erste Pick eines Drafts mit Forges Wertungen",
+          "title": "Ziehen",
+          "text": "Ein Draft mit Freunden, freie Plätze übernimmt die KI. Auf Wunsch bewertet Forge jede Karte und empfiehlt drei.",
+          "caption": "Der erste Pick eines Drafts mit Forges Wertungen"
+        },
+        {
+          "file": "stack-de.webp",
+          "width": 2880,
+          "height": 1800,
+          "alt": "Ein Tisch mit Textkarten, Stapel und offenem Spiel-Log",
+          "title": "Ausspielen",
+          "text": "Der Stapel zeigt, was gleich passiert, das Spiel-Log, was schon war. Hier mit Textkarten, denn Bilder sind kein Muss.",
+          "caption": "Ein Tisch mit Textkarten, Stapel und offenem Spiel-Log"
+        },
+        {
+          "file": "combat-de.webp",
+          "width": 2880,
+          "height": 1800,
+          "alt": "Ein Kampf mit drei Angreifern und zwei Blockern",
+          "title": "Kämpfen",
+          "text": "Rote Pfeile greifen an, blaue blocken. Grün leuchtet, wer noch blocken kann.",
+          "caption": "Ein Kampf mit drei Angreifern und zwei Blockern"
+        }
+      ]
+    },
+    "gallery": {
+      "title": "Elf Stile für deinen Tisch",
+      "text": "Jede Hälfte des Tisches zeigt eine Landschaft in den Farben des Decks. Den Stil sucht jeder selbst aus.",
+      "more": "Oder zufällig: jedes Spiel ein anderer",
+      "pictures": [
+        {
+          "file": "look-plain.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Schlicht",
+          "caption": "Schlicht"
+        },
+        {
+          "file": "look-woodblock.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Holzschnitt",
+          "caption": "Holzschnitt"
+        },
+        {
+          "file": "look-pixels.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Pixel-Art",
+          "caption": "Pixel-Art"
+        },
+        {
+          "file": "look-map.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Alte Landkarte",
+          "caption": "Alte Landkarte"
+        },
+        {
+          "file": "look-glass.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Buntglas",
+          "caption": "Buntglas"
+        },
+        {
+          "file": "look-stars.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Sternkarte",
+          "caption": "Sternkarte"
+        },
+        {
+          "file": "look-papercut.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Scherenschnitt",
+          "caption": "Scherenschnitt"
+        },
+        {
+          "file": "look-manuscript.webp",
           "width": 1440,
-          "height": 900,
-          "alt": "Ein Tisch mit Textkarten und offenem Spielprotokoll",
-          "caption": "Ein Tisch mit Textkarten und offenem Spielprotokoll"
+          "height": 436,
+          "alt": "Buchmalerei",
+          "caption": "Buchmalerei"
+        },
+        {
+          "file": "look-nouveau.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Jugendstil",
+          "caption": "Jugendstil"
+        },
+        {
+          "file": "look-watercolor.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Aquarell",
+          "caption": "Aquarell"
+        },
+        {
+          "file": "look-blueprint.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Blaupause",
+          "caption": "Blaupause"
         }
       ]
     },
@@ -83,29 +209,51 @@
       "With friends or against the AI",
       "Self-hosted, for private groups"
     ],
+    "table": {
+      "opponent": "Your friends",
+      "you": "You",
+      "prompt": "You have priority.",
+      "turn": "Turn 1"
+    },
+    "titles": {
+      "news": "Game log: new in the game"
+    },
+    "notice": "Forge Table is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card images courtesy of Scryfall. Forge Table is not produced by or endorsed by Scryfall.",
     "features": [
       {
         "title": "Forge knows the rules",
+        "tag": "Rulebook",
+        "value": "§",
         "text": "Whatever you may play lights up. Arrows show targets, attackers and blockers. What is not allowed is not even offered."
       },
       {
         "title": "One starts it, everyone plays",
+        "tag": "Connection",
+        "value": "1 link",
         "text": "One script makes your computer reachable for your group, without an account or router settings. The others only need the link and the invite code."
       },
       {
         "title": "54 sample decks",
+        "tag": "Collection",
+        "value": "54",
         "text": "Or your own: from the deck editor with card search, or by link from Moxfield, Archidekt, TappedOut and MTGGoldfish."
       },
       {
         "title": "Draft and sealed",
+        "tag": "Tournament",
+        "value": "8 seats",
         "text": "For up to eight seats, from a set or from your own cube. The AI takes the empty ones."
       },
       {
         "title": "For three or four, too",
+        "tag": "Group",
+        "value": "2–4",
         "text": "Commander, Brawl and Oathbreaker work with up to four people. With the invite code, others can watch."
       },
       {
         "title": "Hidden cards stay hidden",
+        "tag": "Secret",
+        "value": "?",
         "text": "Each browser only gets what its player may see. And if you lose the connection, you get your seat back."
       }
     ],
@@ -116,16 +264,120 @@
       "alt": "Start page of Forge Table in front of a volcanic landscape: choose a deck, then play with friends, against the AI or a draft."
     },
     "screens": [],
-    "gallery": {
-      "title": "Works without pictures",
-      "text": "If you like, the table shows cards as text. The game log has everything that happened so far.",
+    "events": {
+      "title": "One evening, three phases",
+      "text": "From the first pick to the last attack.",
       "pictures": [
         {
-          "file": "text-cards.webp",
+          "file": "draft-en.webp",
+          "width": 2880,
+          "height": 1800,
+          "alt": "The first pick of a draft with Forge's scores",
+          "title": "Draw",
+          "text": "A draft with friends, and the AI takes the empty seats. If you like, Forge rates every card and recommends three.",
+          "caption": "The first pick of a draft with Forge's scores"
+        },
+        {
+          "file": "stack-en.webp",
+          "width": 2880,
+          "height": 1800,
+          "alt": "A table with text cards, the stack and the open game log",
+          "title": "Play",
+          "text": "The stack shows what happens next, the game log what has happened. Here with text cards, because it works without pictures too.",
+          "caption": "A table with text cards, the stack and the open game log"
+        },
+        {
+          "file": "combat-en.webp",
+          "width": 2880,
+          "height": 1800,
+          "alt": "A combat with three attackers and two blockers",
+          "title": "Fight",
+          "text": "Red arrows attack, blue ones block. A green glow shows who can still block.",
+          "caption": "A combat with three attackers and two blockers"
+        }
+      ]
+    },
+    "gallery": {
+      "title": "Eleven styles for your table",
+      "text": "Each half of the table shows a landscape in the colours of the deck. Everybody picks their own style.",
+      "more": "Or at random: a new one every game",
+      "pictures": [
+        {
+          "file": "look-plain.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Plain",
+          "caption": "Plain"
+        },
+        {
+          "file": "look-woodblock.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Woodblock print",
+          "caption": "Woodblock print"
+        },
+        {
+          "file": "look-pixels.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Pixel art",
+          "caption": "Pixel art"
+        },
+        {
+          "file": "look-map.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Old map",
+          "caption": "Old map"
+        },
+        {
+          "file": "look-glass.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Stained glass",
+          "caption": "Stained glass"
+        },
+        {
+          "file": "look-stars.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Star chart",
+          "caption": "Star chart"
+        },
+        {
+          "file": "look-papercut.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Paper cut",
+          "caption": "Paper cut"
+        },
+        {
+          "file": "look-manuscript.webp",
           "width": 1440,
-          "height": 900,
-          "alt": "A table with text cards and the open game log",
-          "caption": "A table with text cards and the open game log"
+          "height": 436,
+          "alt": "Illuminated manuscript",
+          "caption": "Illuminated manuscript"
+        },
+        {
+          "file": "look-nouveau.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Art Nouveau",
+          "caption": "Art Nouveau"
+        },
+        {
+          "file": "look-watercolor.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Watercolour",
+          "caption": "Watercolour"
+        },
+        {
+          "file": "look-blueprint.webp",
+          "width": 1200,
+          "height": 600,
+          "alt": "Blueprint",
+          "caption": "Blueprint"
         }
       ]
     },
