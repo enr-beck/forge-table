@@ -76,6 +76,11 @@ final class FuzzBot {
 
     /** How long one look at whether Forge waits may take; then the bot reads its messages and looks again. */
     private static final long LOOK_MILLIS = 200;
+    /**
+     * The bot pings this often, like the browser. Otherwise the gateway's heartbeat (45 s) closes the connection while
+     * Forge works on a huge board, and the bot never hears how the game ended (nightly fuzz run of 2027-01-02).
+     */
+    static final Duration PING_EVERY = Duration.ofSeconds(10);
     /** Pause after a look that found Forge busy. */
     private static final long BUSY_PAUSE_MILLIS = 20;
 
@@ -122,9 +127,9 @@ final class FuzzBot {
     private String lastClick = "";
 
     /** How often Forge refused OK in the open block prompt, see {@link #nextBlockClick}. */
-    private int refusedBlocks;
-    /** Creatures already sent against the attacker of this round of {@link #nextBlockClick}. */
-    private final java.util.Set<Integer> sentToBlock = new java.util.HashSet<>();
+    int refusedBlocks;
+    /** "attacker<blocker" pairs already tried in this round of {@link #nextBlockClick}. */
+    private final java.util.Set<String> sentToBlock = new java.util.HashSet<>();
 
     private int ignoredInRow;
     /** Why the bot conceded ("turnLimit", "boardLimit"), null = it did not. */
@@ -138,6 +143,10 @@ final class FuzzBot {
     private int messagesRead;
 
     private int pingsSent;
+    private long lastPingNanos = System.nanoTime();
+    /** PING_EVERY; a test without a gateway sets less. */
+    Duration pingEvery = PING_EVERY;
+
     private int pongsRead;
     /** Forge's random draws when the bot started (FuzzGame seeds right before); see Decision.draws. */
     private final long drawsAtStart = forge.util.MyRandom.callCount();
@@ -160,6 +169,9 @@ final class FuzzBot {
         while (true) {
             drain();
             long now = System.nanoTime();
+            if (now - lastPingNanos >= pingEvery.toNanos()) {
+                ping();
+            }
             if (gameOver != null) {
                 return outcome(
                         conceded != null ? conceded : "gameOver",
@@ -172,9 +184,9 @@ final class FuzzBot {
             if (roomFinishedNanos != 0 && now - roomFinishedNanos > GAME_OVER_GRACE_NANOS) {
                 return outcome("noGameOver", "the room finished without gameOver");
             }
-            if (now - start > settings.gameTime().toNanos()) {
+            if (now - start > gameTime().toNanos()) {
                 System.err.println(TestClient.gameThreadDump());
-                return outcome("timeout", "no gameOver within " + settings.gameTime() + " (game threads dumped)");
+                return outcome("timeout", "no gameOver within " + gameTime() + " (game threads dumped)");
             }
             if (now - lastMessageNanos >= settings.quiet().toNanos() && act(now)) {
                 continue;
@@ -193,9 +205,20 @@ final class FuzzBot {
         return largeBoard ? settings.largeBoardStall() : settings.stall();
     }
 
+    /** A huge board gets its longer silence on top, or a warning late in the game would end as a timeout. */
+    private Duration gameTime() {
+        return largeBoard ? settings.gameTime().plus(settings.largeBoardStall()) : settings.gameTime();
+    }
+
+    private void ping() {
+        lastPingNanos = System.nanoTime();
+        pingsSent++;
+        client.send("{\"type\":\"ping\"}");
+    }
+
     // ------------------------------------------------------------------ reading
 
-    private void drain() {
+    void drain() {
         while (true) {
             JsonNode m;
             synchronized (client.received) {
@@ -303,8 +326,7 @@ final class FuzzBot {
         CountDownLatch shown = new CountDownLatch(1);
         FThreads.invokeInEdtLater(shown::countDown);
         shown.await(LOOK_MILLIS, TimeUnit.MILLISECONDS);
-        client.send("{\"type\":\"ping\"}");
-        pingsSent++;
+        ping();
         long giveUp = System.nanoTime() + settings.stall().toNanos();
         while (pongsRead < pingsSent && System.nanoTime() < giveUp) {
             drain();
@@ -386,12 +408,14 @@ final class FuzzBot {
     }
 
     /** label -> message for everything but the buttons; withMana adds floating mana while paying. */
-    private Map<String, String> promptChoices(boolean withMana) {
+    Map<String, String> promptChoices(boolean withMana) {
         Map<String, String> out = new LinkedHashMap<>();
         if (selection != null) {
             for (String field : new String[] {"cardIds", "actionableIds"}) {
                 for (JsonNode id : selection.path(field)) {
-                    out.put("card " + id.asInt(), action("selectCard", "cardId", id.asInt()));
+                    if (!goneWhilePaying(id.asInt())) {
+                        out.put("card " + id.asInt(), action("selectCard", "cardId", id.asInt()));
+                    }
                 }
             }
             for (JsonNode t : selection.path("targets")) {
@@ -474,20 +498,46 @@ final class FuzzBot {
         send(choices.get(label));
     }
 
+    /**
+     * While a cost is paid, Forge goes on listing tokens that were just sacrificed for mana (Etherium Cell, puzzle
+     * PS_AER2). They are in no zone of the state any more, so a person cannot click them. Only while paying: in any
+     * other prompt an id the state does not know is worth a red run.
+     */
+    private boolean goneWhilePaying(int cardId) {
+        if (state == null || buttons == null || !buttons.path("autoPay").asBoolean()) {
+            return false;
+        }
+        for (JsonNode player : state.path("players")) {
+            for (JsonNode zone : player) {
+                for (JsonNode card : zone) {
+                    if (zone.isArray() && card.path("id").asInt(-1) == cardId) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
     private boolean isBlockPrompt() {
         return buttons != null && buttons.path("block").asBoolean();
     }
 
     /**
-     * After every ten refused OKs in one block prompt the next ten follow a plan instead of chance: everybody blocks one
+     * After ten refused OKs in one block prompt the next ten follow a plan instead of chance: everybody blocks one
      * attacker, the next attacker after each refusal. "All creatures able to block it do so" (Shinen of Life's Roar,
-     * puzzle PP13) needs just that, and random clicks hardly ever get there. Forge still decides what is a legal
-     * block. Null = click at random.
+     * puzzle PP13) needs just that, and random clicks hardly ever get there. Ten more follow the opposite plan,
+     * {@link #spreadBlocks}, then chance has its turn again. Forge still decides what is a legal block. Null = click at
+     * random.
      */
-    private String nextBlockClick() {
+    String nextBlockClick() {
         JsonNode attackers = state == null ? null : state.path("combat").path("attackers");
-        if (!isBlockPrompt() || refusedBlocks / 10 % 2 == 0 || attackers.isEmpty()) {
+        int plan = refusedBlocks / 10 % 3;
+        if (!isBlockPrompt() || plan == 0 || attackers.isEmpty()) {
             return null;
+        }
+        if (plan == 2) {
+            return spreadBlocks(attackers);
         }
         int target = attackers
                 .get(refusedBlocks % attackers.size())
@@ -508,7 +558,44 @@ final class FuzzBot {
             return "card " + target;
         }
         for (JsonNode c : selection.path("actionableIds")) {
-            if (!blocking.contains(c.asInt()) && sentToBlock.add(c.asInt())) {
+            if (!blocking.contains(c.asInt()) && sentToBlock.add(target + "<" + c.asInt())) {
+                return "card " + c.asInt();
+            }
+        }
+        return "ok";
+    }
+
+    /**
+     * One blocker for every attacker, as far as Forge lets them: "each creature must be blocked if able" (Joraga
+     * Invocation, puzzle PC_072115). Each refusal starts with another attacker, so a creature that could block several
+     * is not always used up by the same one.
+     */
+    private String spreadBlocks(JsonNode attackers) {
+        int chosen = selection.path("chosen").path(0).path("id").asInt(-1);
+        java.util.Set<Integer> blocking = new java.util.HashSet<>();
+        for (JsonNode a : attackers) {
+            int id = a.path("attackerId").asInt();
+            JsonNode blockers = a.path("blockerIds");
+            if (blockers.size() > 1) { // take the second one back, it is needed elsewhere
+                return "card " + (chosen == id ? blockers.get(1).asInt() : id);
+            }
+            blockers.forEach(b -> blocking.add(b.asInt()));
+        }
+        for (int i = 0; i < attackers.size(); i++) {
+            JsonNode a = attackers.get((refusedBlocks + i) % attackers.size());
+            int id = a.path("attackerId").asInt();
+            if (!a.path("blockerIds").isEmpty()) {
+                continue;
+            }
+            for (JsonNode c : selection.path("actionableIds")) {
+                String pair = id + "<" + c.asInt();
+                if (blocking.contains(c.asInt()) || sentToBlock.contains(pair)) {
+                    continue;
+                }
+                if (chosen != id) {
+                    return "card " + id;
+                }
+                sentToBlock.add(pair);
                 return "card " + c.asInt();
             }
         }

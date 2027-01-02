@@ -102,3 +102,10 @@ Index: [learnings.md](../learnings.md). Format: problem – cause – workaround
 - **Cause:** the AI had 11 Doubling Seasons and copied another one with *Caretaker's Talent*: 2^11 tokens. `BoardGuard` warned at 251 permanents and ends the game above 500, but Forge gets slower with every Doubling Season on the battlefield and needed about 32 s to get there (cloud workspace), without a message. The bot called 15 s of silence a stall.
 - **Fix:** after a `boardLimit` message `FuzzBot` waits `fuzz.largeBoardStallSeconds` (120) instead of `fuzz.stallSeconds`. Test: `FuzzBotTest`. People at a table wait just as long for the draw in such a game.
 - **For later:** repeat a stalled game with `-Dfuzz.stallSeconds=300 -Dfuzz.gameSeconds=420` first: it shows whether Forge hangs or is only slow.
+
+## 2027-01-02 · Nightly fuzz run red: three times the bot alone (run 53277563524)
+- **Problem:** 3 of 140 games failed, each repeats with its seeds: *Sultai Mutagen* vs *Bant Doubling Season* (stall), puzzle PS_AER2 (`unknown_card`, then stall), puzzle PC_072115 (timeout).
+- **Huge board:** 10 Doubling Seasons; `BoardGuard` ended the game after 85 to 100 s, but the waiting bot sent nothing, so the heartbeat (`FT_HEARTBEAT_TIMEOUT_SECONDS`, 45) had closed its connection, and the longer wait of the day before could not help. The bot now pings every 10 s as the browser does every 15, waits 180 s after the warning, and the game gets that time on top of its limit. Sign of this case: the spectator's transcript has `boardLimit` with `reached: true`, the bot's has not.
+- **Gone tokens:** while a cost is paid, Forge's `InputPayMana` still lists tokens that were sacrificed for mana (Etherium Cell). They are in no zone of the state, so nobody can click them in the client; the bot skips them while paying, only there.
+- **Blocks:** *Joraga Invocation* wants every attacker blocked. Forge then takes one blocker per attacker, and the bot's plan sent everybody to one. After twenty refused *OK*s it now spreads them (`FuzzBot.spreadBlocks`).
+- **For later:** the artifact's host is blocked in the cloud workspace; repeat the games with the seeds from the job log.

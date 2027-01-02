@@ -16,7 +16,7 @@ import java.time.Duration;
  * @param puzzleGames   puzzle games per run (phase 053)
  * @param seed          seed of the run: every game's seeds, decks and AI level are derived from it
  * @param only          set = play only this one game (from a repeat command), games and seed are ignored
- * @param gameTime      a game that is not over by then is reported as a timeout
+ * @param gameTime      a game that is not over by then is reported as a timeout (largeBoardStall comes on top after its warning)
  * @param maxTurns      the bot concedes after this turn (a long game is no bug, but costs time)
  * @param commanderTurns the same with three or four players, where every player's turn counts
  * @param maxPermanents the bot concedes once a player has more permanents: copies of copies (several Doubling Seasons
@@ -77,7 +77,7 @@ record FuzzSettings(
                 intProperty("fuzz.commanderTurns", 16),
                 intProperty("fuzz.maxPermanents", 150),
                 Duration.ofSeconds(intProperty("fuzz.stallSeconds", 15)),
-                Duration.ofSeconds(intProperty("fuzz.largeBoardStallSeconds", 120)),
+                Duration.ofSeconds(intProperty("fuzz.largeBoardStallSeconds", 180)),
                 Duration.ofMillis(intProperty("fuzz.quietMillis", 50)),
                 Duration.ofMillis(intProperty("fuzz.ignoredClickMillis", 1500)),
                 Path.of(System.getProperty("fuzz.out", "target/fuzz")));
