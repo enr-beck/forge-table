@@ -1,0 +1,34 @@
+# Izzet Stallion Opus - Standard
+# Source: own list (owner, 2027-01-01)
+1 Ashling, Rekindled
+3 Ashling's Command
+2 Avengers Disassembled
+4 Burst Lightning
+1 Chandra, Torch of Defiance
+4 Colorstorm Stallion
+4 Great Hall of the Biblioplex
+1 Improvisation Capstone
+4 Island
+4 Molten-Core Maestro
+4 Mountain
+2 Prismari Charm
+3 Rapturous Moment
+2 Sanar, Unfinished Genius
+2 Sear
+3 Spirebluff Canal
+4 Steam Vents
+3 Stock Up
+4 Stormcarved Coast
+4 Tablet of Discovery
+1 Thor, God of Thunder
+
+Sideboard
+1 Ajani Unrelenting
+1 Chandra, Torch of Defiance
+1 Disdainful Stroke
+2 Negate
+2 Soul-Guide Lantern
+2 Spell Pierce
+3 Spell Snare
+1 Thor, God of Thunder
+2 Traumatic Critique

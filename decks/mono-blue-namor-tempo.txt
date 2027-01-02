@@ -1,0 +1,28 @@
+# Mono Blue Namor Tempo - Standard
+# Source: own list (owner, 2027-01-01)
+1 Agna Qel'a
+4 Bounce Off
+4 Consult the Star Charts
+4 Eddymurk Crab
+3 Eluge, the Shoreless Sea
+3 Get Out
+2 Hydro-Man, Fluid Felon
+17 Island
+4 Namor the Sub-Mariner
+4 Opt
+2 Petrified Hamlet
+4 Sleight of Hand
+3 Spider-Sense
+3 Three Steps Ahead
+2 Winternight Stories
+
+Sideboard
+1 Aetherize
+2 Annul
+2 Flashfreeze
+2 Ghost Vacuum
+1 Glen Elendra's Answer
+1 Soul-Guide Lantern
+3 Sunderflock
+2 The Legend of Kuruk
+1 Wan Shi Tong, Librarian
