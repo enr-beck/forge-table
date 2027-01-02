@@ -31,6 +31,11 @@ test("the intro lies on top, ends by itself and does not come back after a reloa
   await expect(settingsButton(page)).toBeVisible();
   expect(await page.evaluate(() => window.softCapSplash?.active)).toBe(false);
   await expect(intro(page)).toHaveCount(0);
+
+  // the same logo stays at the end of the start page
+  const logo = page.getByRole("img", { name: "Soft Cap Games" });
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("a key that skips the intro does not reach the game", async ({ page }) => {
