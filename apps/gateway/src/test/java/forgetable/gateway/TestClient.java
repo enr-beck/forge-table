@@ -23,7 +23,7 @@ import java.util.function.Predicate;
  * otherwise Cancel, otherwise clicks its first hand card (e.g. to discard down to hand size), and
  * answers every question with its default. It never casts anything on purpose.
  */
-final class TestClient implements WebSocket.Listener {
+class TestClient implements WebSocket.Listener {
 
     static final String ORIGIN = "http://localhost:8080";
     static final ObjectMapper JSON = new ObjectMapper();

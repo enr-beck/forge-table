@@ -63,6 +63,7 @@ New entry: into the topic file (format: problem – cause – workaround, headin
 - Nightly fuzz run red: a lone blocker on a menace attacker the bot could not take back; counters that double (`FT_MAX_COUNTERS`)
 - Nightly fuzz run red: Commander stalls because Forge asks a player who is out; *miracle* asks with an empty stack (`peekAbility` crashes)
 - Nightly fuzz run red: a stall right after the board warning is Forge being slow (Doubling Season copies), not hanging (`fuzz.largeBoardStallSeconds`)
+- Nightly fuzz run red three times by the bot alone: no pings on a huge board, sacrificed tokens still offered as mana, one blocker per attacker needed
 
 ## CI, TypeScript, hosting → [ci-and-tooling.md](learnings/ci-and-tooling.md)
 - `ci-watch` finds no run: branch filter, `paths-ignore`
